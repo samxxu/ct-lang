@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1848 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=47736 emitted_after=131220 io_cap=4096
+     emitted_before=47736 emitted_after=131232 io_cap=4096
      (LANG-63 后复测：发射 C 190098 -> 190164（+66：deprecated 策略）；
       REV §10 修复 main/build-help 后 190164 -> 190192（+28）)
     (S1-01 后复测：发射 C 190192 -> 190241（+49：TModule 六个 const view +
@@ -1828,3 +1828,6 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
   发射 C **131217 → 131220**（+3：`get()` 的定义与原型各一行，外加 `set_src` 那行接收者表达式
   由标识符变成 `ct_grammar_PuCfg_get()->cname_src` 的两次调用；无新类型、无新字段声明之外的
   结构变化）。seed 两轮自举不变（`test/ast` 夹具新旧编译器逐字节一致，144,432 → 144,439 行）。
+
+- **SH-209 DG-09 第八片（`Mem2Writes` 的 `mem2_args`/`mem2_calls` 收进 `Mem2Writes`，`get()` 单例形态）后的 live 校准**：
+  `grammar/Mem2Writes.type.ct` 的两条 (a) 文件级 `Vec` 定义收为既有 `Mem2Writes` 记录的 `args`/`calls` 指针字段，两个表本体与该记录实例都是 `Mem2Writes::get()` 内的 function-local `static`（D-117 形态优先，battle `sh209-dg09-ab` 判 B；无文件作用域持有槽，(b) 行集与基线不动）。因 `pub struct Mem2Writes` 的导出面不能用私有 `ct_mem2_arg`/`ct_mem2_call` 作按值字段（ShellWriter E-TYPE-003），字段持指针、表留在 `get()` 内；三个访问函数各绑一次 `struct Mem2Writes *m2 = Mem2Writes::get();`。发射 C **131220 → 131232**（+12：`Mem2Writes.c` 删 2 行文件级全局、增 `get()` 原型/定义与三个函数内的 `m2` 绑定及表的引用改写；`Mem2Writes.h` 仍是全字段完整布局，只是两个字段变为指向 `Vec` 实例的指针；无新类型、无新导出类型）。seed 两轮自举不变（`test/ast` 夹具新旧编译器逐字节一致）。

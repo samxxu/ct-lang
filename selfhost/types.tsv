@@ -71,7 +71,7 @@ grammar	ExprChain	session
 grammar	LabelRow	row
 grammar	MapBuild	session
 grammar	MapBuildNs	host
-grammar	Mem2Writes	row
+grammar	Mem2Writes	host
 grammar	Mem2WritesNs	host
 grammar	ParseSupport	host
 grammar	ParseUnit	row

@@ -137,8 +137,6 @@ g_type	selfhost/ct-ast/semantics/TypeCheck.type.ct	95	1	TypeCheck	type-spec host
 g_unit_path	selfhost/ct-ast/grammar/ParseSupport.h.ct	237	1	ParseSupport	type-spec host
 g_verifier	selfhost/ct-ast/tir/Verifier.type.ct	100	1	Verifier	type-spec type_with_static
 mem2_acap	selfhost/ct-ast/grammar/Mem2Writes.type.ct	70	1	Mem2WritesNs	wide-set (SH-208 DG-05)
-mem2_args	selfhost/ct-ast/grammar/Mem2Writes.type.ct	68	1	Mem2WritesNs	wide-set (SH-208 DG-05)
-mem2_calls	selfhost/ct-ast/grammar/Mem2Writes.type.ct	71	1	Mem2WritesNs	wide-set (SH-208 DG-05)
 mem2_ccap	selfhost/ct-ast/grammar/Mem2Writes.type.ct	73	1	Mem2WritesNs	wide-set (SH-208 DG-05)
 mem2_nargs	selfhost/ct-ast/grammar/Mem2Writes.type.ct	69	1	Mem2WritesNs	wide-set (SH-208 DG-05)
 mem2_ncalls	selfhost/ct-ast/grammar/Mem2Writes.type.ct	72	1	Mem2WritesNs	wide-set (SH-208 DG-05)
