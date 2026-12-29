@@ -1,0 +1,61 @@
+---
+id: SH-231
+title: "macOS CI job 稳定撞上 90 分钟超时（显示为 cancelled），三平台绿的证据长期只剩 ubuntu 两平台"
+status: open
+area: selfhost
+severity: P2
+opened: 2026-12-29
+confirmed-by: 红证核实（run 注解原文：`The job has exceeded the maximum execution time of 1h30m0s`）
+---
+
+# SH-231 · macos-clang job 超出 `timeout-minutes: 90`
+
+## 红证（run 注解，非平台取消）
+
+历史上把 macOS 的 `cancelled` 记为「平台取消」。逐 run 拉
+`check-runs/<job>/annotations` 后确认：**同一个 `cancelled` 实际是 job 超时被终止**。
+
+| run | 代码 | macos-clang 结论 | 注解 |
+| --- | --- | --- | --- |
+| [52428829306](https://github.com/samxxu/ct-lang/actions/runs/52428829306) | `7b6925f35` | cancelled | `The job has exceeded the maximum execution time of 1h30m0s` |
+| [52435850485](https://github.com/samxxu/ct-lang/actions/runs/52435850485) | `6196c8d7f` | cancelled | 同上（起 03:25:12Z → 终 04:55:31Z，正好 90 分钟） |
+
+对照：ubuntu-gcc 同一 run 用时 **50–87 分钟**（`52435850485`：03:25:15Z → 04:52:02Z，
+87 分钟）已经贴着 90 分钟上限；macos-latest 更慢，必然先撞线。
+
+调度层面还有第二个放大器：D-82 把 `concurrency` 设成 `cancel-in-progress: false`
+（排队不取消），但 GitHub 对每个 concurrency group **只保留最新的一个 pending run**；
+实测 `52415497623` 在排队中被 `52422490806` 顶掉、`52435850485` 被
+`52449443280` 顶掉。所以「上一个 run 在 pending 里等 macOS 跑完」这条路走不通。
+
+无注释的 `cancelled`（如 `52442954833`、`52422490806`）是 pending 阶段被顶掉，
+与超时是两种不同的 `cancelled`，记录时必须分开。
+
+## 影响
+
+- 三平台绿的证据长期只剩 ubuntu 两平台；`macos-clang` 承担的唯一 BSD/Apple clang
+  差异面（`test/run.sh` 里 `skip` 掉的探针、`check-warnings.sh` 的 Apple clang 零告警口径）
+  自 `52402125324` 之后没有一次完整绿灯。
+- 排期与卡面把这类 cancelled 记成「平台侧取消」，掩盖了真实的可收敛缺陷（本卡）。
+
+## 处置方向（待裁决）
+
+1. **测量**：在 macOS 上逐 phase 计时（`test/run.sh`、`selfhost/check-ast.sh`、
+   `check-warnings.sh`、`gen-seed` 两轮、`test/ir` 等），拿到真实分布后再决定是
+   「拆分 job」还是「抬高上限」——不先量就抬上限只是把撞线时间往后推。
+2. **拆分优先**：macos 拆成两个 job（治理门 + 门禁一份、AST/L0 套件一份），
+   让每个 job 都远低于上限，且并行跑，总墙钟反而下降。
+3. **避免静默滴漏**：本卡同时要求把「90 分钟超时」与「pending 被顶掉」在排期/CI
+   台账里区分记录，避免把超时记成平台取消。
+
+## 验收
+
+- A1：macOS 上逐 phase 的实测计时（原始输出）成文，据此给出拆分或抬上限的判断。
+- A2：改造后 `macos-clang` 连续 ≥3 个 run 完成（`success` 或明确失败），且单 job
+  用时显著低于上限（目标 ≤ 50 分钟）。
+- A3：CI 台账/排期记录里，`cancelled(超时)` 与 `cancelled(pending 被顶掉)` 分开登记。
+
+## 关联
+
+[sh209-dg09-stage2](sh209-dg09-stage2.md)（阶段 II 每次 push 都触发 CI，是本卡的超时放大器）·
+[master-schedule](../../docs/planning/master-schedule.md)（当前 CI 记录口径）
