@@ -76,7 +76,8 @@ D-117 阶段 I 已把 `(a)` 值形态清到 `a_mutable_defs=0`；阶段 II 迁�
 - 止血后首个三平台 success：**`52518007677`**（代码 `87ab3fd36`，timeout 90→150）：
   ubuntu-gcc 85 分钟、ubuntu-clang-smoke 89 分钟、macos-clang 130 分钟，全部 success。
   SH-231 的拆分（单 job ≤50 分钟）与 C′ 预算棘轮仍待做（[D-118](../../docs/decisions/D-118.md)）。
-- 第二十一片 `OwnRows::g_own_rows` 已合入（`cf8301033`，b=109）；第二十二片（`g_own`）进行中。
+- 第二十二片 `OwnPlanner::g_own` 与第二十三片 `UnitGraphNsRec::g_ct_UnitGraphNsRec` 已合入（`3c41b54e1` / `b94db12d6`），合并后 **b=107、rows=107、ns_stateful_types=15**；`--register` diff=0。
+- 合并后探针的绝对 pin 已统一为 `b=107 / rows=107`（第二十二、二十三片并行，D-117 片记录里的 108 是各分支单独数字）。
 - 已知既有缺陷（非本卡引入，均已在独立 baseline 复现）：`test/ast/p52_index.sh` 的
   `INDEX_LIR / index_borrow_assign` 子例在临时 cwd 构建时自带 `struct Buf` 冲突；
   `test/check-global-owners.sh` 把函数的局部 static 计入宽口径 global 而未登记，应另立卡处理
