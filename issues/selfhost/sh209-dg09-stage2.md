@@ -587,3 +587,32 @@ return o;`，第二十一片的 function-local `static struct StrRetain own_rows
     `test/audit/ct_audit_all.sh` 的示例私有 struct 全局由 `g_lexer` 换为 `g_pat`；
     前二十三片探针的绝对 `b/rows/scan` pin 同步为 `106`，`ns_stateful_types` pin 保持
     `15`（形状断言不变）。
+
+- **2026-12-29 · 第二十五片（并行）：`grammar/ExprAdtCtor.h.ct` 的 `static struct ExprAdtCtor g_expr_adt_ctor;`**
+  - 分支 `issue/sh209-dg09-ah`（worktree `.temp/wt-sh209-dg09-ah`，基线 `659e1bbaa`，不 push/不 merge）。
+  - 候选：`g_expr_adt_ctor` 单文件、仅两处引用（文件级定义 + 既有 `ExprAdtCtor::get()` 的
+    `return &g_expr_adt_ctor;`），无跨单元公开 ABI 变更（`get()` 仍被 `Expr.h.ct:7945` 调用）、
+    无 `g_pkg`/`g_pat`、无 type-cap 新帽（`ExprAdtCtor` pin `host/1/5`）。
+  - 形态：删除文件作用域值定义（含 R3-1 注释），由既有 `ExprAdtCtor::get()` 内 function-local
+    `static struct ExprAdtCtor expr_adt_ctor_session;` 持有并返回其地址；`get()` 名/签名/
+    可见性与跨单元调用面不变，仍是 `impl ExprAdtCtor` 唯一成员。未新增 `get()`/类型/字段/
+    方法/`char *`/goto，无 D-116 形态，未改 `--emit-c` 产物集/ABI。`ExprAdtCtor` 的 1 字段
+    `e`（ExprCore.type.ct）与 `impl ExprNew for ExprAdtCtor` 的 5 个实例方法保持；函数局部
+    static 带 vptr 初始化走既有 `emit_vptr_stmts` 路径（同 `EmitBoundary.c` 的 `entry`、
+    `StmtMatch.c` 的 `match_host`）。
+  - 数字：`--class a` 0；`--class b` **107 → 106**（baseline 130，ratchet ok；与并行 Lexer
+    片合并后为 106 → 105）；`ns_stateful_types` **15**（不变）；`--register`
+    rows=106 scan=106 diff=0（合并后 105）（删除 `g_expr_adt_ctor` 行）；基线未动。
+  - 探针：`tools/expradtctor_state_check.py`（23 例自测）+
+    `test/ast/p209_expradtctor_state.sh` 接 `check-ast`（红：改前 checker 3 条违规、
+    `--class b` 107、register rows=107；绿：checker/探针 rc=0；行为夹具 `p84_syntax`、
+    `p84_docs`、`p86_adt_generic`、`lang55_adt_export_link`、`cap_adt`、`p3_functor`）。
+  - seed：两段自举重签（仍 **144,500 行**，仅 `ExprAdtCtor.c` 与 manifest 变化），`check-seed`
+    两轮逐字节。
+  - 门禁：`check-ast` 全绿（1977 passed / 0 failed / 5 skipped）、g1/g6/g7、libc/charstr、`oo-gates` 4/4、
+    `source_audit_gate.py --ct` 0 over baseline（`ExprAdtCtor.h.ct` H3 1 → 0，H7 保留）、
+    `p88_metrics` 9/9（发射 C 131272 不变）。
+  - 台账：`oo-global-owners.tsv` 删 `g_expr_adt_ctor` 行；`oo-type-spec.tsv` 的 `ExprAdtCtor`
+    行、DDR `ExprCoreRows1.md`、source-audit baseline、p88/backlog/D-117 第二十五片段同步；
+    `lang73-census.tsv` 的该 `.h.ct` 行数 529 → 525；前二十三片探针的绝对 `b/rows/scan` pin
+    同步为 106、`ns_stateful_types` pin 保持 15（形状断言不变）。

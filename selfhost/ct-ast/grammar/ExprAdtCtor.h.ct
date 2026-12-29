@@ -42,11 +42,6 @@ namespace grammar;
    the shared host, not to a second namespace type. */
 
 
-/* R3-1: the one host instance. File scope so the emitter writes the
-   trait vptr initialisers into the static initialiser once the family's
-   methods move onto this record. */
-static struct ExprAdtCtor g_expr_adt_ctor;
-
 /* R3-1: macros the moved family bodies use; a macro does not
    cross a unit boundary, so the host unit carries them. */
 #define N_ARROW 25
@@ -63,7 +58,8 @@ impl ExprAdtCtor {
     /* ct-free: factory -- singleton get for the adt ctor table */
     pub static struct ExprAdtCtor *get()
     {
-        return &g_expr_adt_ctor;
+        static struct ExprAdtCtor expr_adt_ctor_session;
+        return &expr_adt_ctor_session;
     }
 }
 

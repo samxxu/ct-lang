@@ -21,3 +21,5 @@
 结构后果：字段保持：struct Expr * e；5 实例 + 1 static；无 facade/namespace。
 测试策略：check-ast 0 failed；type_cap ExprAdtCtor 5；该单元夹具；goldens。
 C 名映射：ExprAdtCtor -> ExprAdtCtor。
+
+SH-209 DG-09 stage II（第二十四片，2026-12-29）：文件作用域值定义 `static struct ExprAdtCtor g_expr_adt_ctor;`（原 ExprAdtCtor.h.ct:48，连同 R3-1 注释）删除，唯一实例改由既有 `ExprAdtCtor::get()` 内 function-local `static struct ExprAdtCtor expr_adt_ctor_session;` 持有并返回其地址；`get()` 名/签名/可见性与 `Expr.h.ct:7945` 的跨单元调用面不变，仍是 `impl ExprAdtCtor` 唯一成员；`impl ExprNew for ExprAdtCtor` 的 5 个实例方法、`ExprAdtCtor` 的单字段 `e` 与 `use ExprNew;` 保持，无新类型/字段/方法/`char *`/goto，无 D-116 形态，未改 `--emit-c` 产物集/ABI，`g_pkg`/`g_pat` 未动。

@@ -2797,6 +2797,24 @@ if sh test/ast/p209_lexer_state.sh "$work/ct-ast" >"$work/p209lexer.out" 2>&1; t
 else
     bad "SH-209 DG-09 stage II Lexer host is function-scope" "$(sed -n '1,16p' "$work/p209lexer.out")"
 fi
+# SH-209 DG-09 stage II: the ExprAdtCtor host left the file scope.  The
+# `grammar/ExprAdtCtor.h.ct` (b) value `g_expr_adt_ctor` is now a
+# function-local `static struct ExprAdtCtor expr_adt_ctor_session;` in the
+# existing `ExprAdtCtor::get()` factory (same signature, same cross-unit
+# caller `Expr.h.ct:7945`), so `--class b` drops (107 -> 106 on this branch,
+# 106 -> 105 with the parallel Lexer slice), the register diff stays 0 and
+# `ns_stateful_types` stays 15.  The type carries ONE trait impl
+# (`impl ExprNew for ExprAdtCtor`, five instance methods), so the trait-vptr
+# static initialiser (`__grammar_exprnew_vptr`) is emitted into the
+# function-local static through the same `emit_vptr_stmts` path as
+# EmitBoundary/StmtMatch and the earlier stage II host slices; the probe pins
+# the shape, the DG-09 a/b/register numbers, the audit facts and the
+# ADT-constructor behaviour fixtures.
+if sh test/ast/p209_expradtctor_state.sh "$work/ct-ast" >"$work/p209expradtctor.out" 2>&1; then
+    ok "SH-209 DG-09 stage II ExprAdtCtor host is function-scope (no g_expr_adt_ctor file-scope value)"
+else
+    bad "SH-209 DG-09 stage II ExprAdtCtor host is function-scope" "$(sed -n '1,16p' "$work/p209expradtctor.out")"
+fi
 
 # SH-209 DG-11: the nine Module helper hosts keep a typed
 # `struct Module *m` back-pointer, with no cast at the bind or at each read.

@@ -49,7 +49,6 @@ selfhost/ct-ast/grammar/Expr.h.ct	349	g_atom	3e6d11b8b
 selfhost/ct-ast/grammar/Expr.h.ct	350	g_postfix	3e6d11b8b
 selfhost/ct-ast/grammar/Expr.h.ct	351	g_chain	3e6d11b8b
 selfhost/ct-ast/grammar/Expr.h.ct	481	g_expr	3e6d11b8b
-selfhost/ct-ast/grammar/ExprAdtCtor.h.ct	48	g_expr_adt_ctor	3e6d11b8b
 selfhost/ct-ast/grammar/ExprTypes.h.ct	254	g_expr_types	3e6d11b8b
 selfhost/ct-ast/grammar/ExprTypes.h.ct	257	g_chk_host	3e6d11b8b
 selfhost/ct-ast/grammar/MapBuild.h.ct	1167	g_mapbuild	3e6d11b8b
