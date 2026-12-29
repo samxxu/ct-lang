@@ -32,6 +32,11 @@ D-117 阶段 I 已把 `(a)` 值形态清到 `a_mutable_defs=0`；阶段 II 迁�
 > podman linux-verify **同步并行**（一线一 worktree，HEAD 一致、产物隔离），双绿即片级证据，
 > 片级证据墙钟降至 ~40–50 分钟。硬件依据：Mac Mini 24GB 双跑无障碍（USER 指示）。
 
+> **2026-12-30 [D-122](../../docs/decisions/D-122.md) 验证轮次制（修订 D-120 片级口径）**：
+> 一捆片一推；推后**树冻结**，五线同时并行（本地 macOS ∥ 本地 podman ∥ CI 三 job，同 HEAD）；
+> 全绿→下一片，有红→**一次性梳理、统一一个红→绿循环修复**。每轮 ≈1.5h（最慢线 CI 主导），
+> 剩余 25–35 捆片 ≈ 2–3 个工作日收口。D-120"不等 CI"条款废止，其余有效。
+
 ## 验收
 
 - `tools/check-dg09-scope.py --class b` 的 `b_mutable_defs` 随片**只降不增**，`--register` diff=0，`--class a` 仍为 0；
