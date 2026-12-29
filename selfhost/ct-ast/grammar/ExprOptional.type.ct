@@ -117,18 +117,14 @@ namespace grammar;
 
 
 
-/* R3-1: the one host instance. File scope so the emitter writes the
-   trait vptr initialisers into the static initialiser once the family's
-   methods move onto this record. */
-static struct ExprOptionalHost g_expr_optional;
-
 /* S3-03a: the singleton accessor and the pure trait-spelling helper are the
    only entries the old namespace carried; the five grammar entries already
    live on the ExprOptional trait impl. */
 impl ExprOptionalHost {
     pub static struct ExprOptionalHost *get()
     {
-        return &g_expr_optional;
+        static struct ExprOptionalHost expr_optional_session;
+        return &expr_optional_session;
     }
 
     pub static const char *trait_inst_spell(const char *tname, int nargs, char **args)

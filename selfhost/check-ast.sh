@@ -2566,6 +2566,21 @@ else
     bad "SH-209 DG-09 stage II ExprClosure host is function-scope" "$(sed -n '1,16p' "$work/p209exprclosure.out")"
 fi
 
+# SH-209 DG-09 stage II: the ExprOptional host left the file scope.  The
+# `grammar/ExprOptional.type.ct` (b) value `g_expr_optional` is now a
+# function-local `static struct ExprOptionalHost` in the existing
+# `ExprOptionalHost::get()` accessor (same signature, same cross-unit caller),
+# so `--class b` drops 120 -> 119 with the register diff at 0.  The trait-vptr
+# static initialiser is emitted into the function-local static through the
+# same `emit_vptr_stmts` path as EmitBoundary/StmtMatch; the probe pins the
+# shape, the DG-09 a/b/register numbers, the audit facts and the optional-chain
+# behaviour fixtures.
+if sh test/ast/p209_exproptional_state.sh "$work/ct-ast" >"$work/p209exproptional.out" 2>&1; then
+    ok "SH-209 DG-09 stage II ExprOptional host is function-scope (no g_expr_optional file-scope value)"
+else
+    bad "SH-209 DG-09 stage II ExprOptional host is function-scope" "$(sed -n '1,16p' "$work/p209exproptional.out")"
+fi
+
 # SH-209 DG-11: the nine Module helper hosts keep a typed
 # `struct Module *m` back-pointer, with no cast at the bind or at each read.
 if sh test/ast/p209_module_backptr.sh >"$work/p209backptr.out" 2>&1; then
