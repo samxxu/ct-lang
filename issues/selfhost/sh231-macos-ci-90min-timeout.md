@@ -32,6 +32,20 @@ confirmed-by: 红证核实（run 注解原文：`The job has exceeded the maximu
 无注释的 `cancelled`（如 `52442954833`、`52422490806`）是 pending 阶段被顶掉，
 与超时是两种不同的 `cancelled`，记录时必须分开。
 
+## 追加红证（2026-12-29，ubuntu-gcc 也超时）
+
+[52457101643](https://github.com/samxxu/ct-lang/actions/runs/52457101643)（代码 `ba6690c09`）：
+`ubuntu-gcc` 起 06:31:02Z、于 08:01:18Z 撞 90 分钟被终止（同为 `exceeded the maximum
+execution time of 1h30m0s`）；同一 run 的 `macos-clang` 亦是超时，只有
+`ubuntu-clang-smoke`（77 分钟）跑到 success。
+
+因此本卡从「macOS 专属」升级为「**整套 CI 已经顶到 90 分钟上限**」：ubuntu-gcc 在
+`52449443280` 中 76 分钟、`52435850485` 中 87 分钟，本 run 直接超时。AI 批次连续 push
+与 runner 负载都会让同一段脚本在 76～91 分钟之间摆动 → 间歇性全红/全取消。
+
+**本轮已采取的止血**（不改变单 job 预算）：批次落地改为「跑 CI 时不再 push」，
+把连续提交合并到一次 push，使 CI 只判最后一个提交。
+
 ## 影响
 
 - 三平台绿的证据长期只剩 ubuntu 两平台；`macos-clang` 承担的唯一 BSD/Apple clang
