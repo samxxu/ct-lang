@@ -2718,6 +2718,23 @@ else
     bad "SH-209 DG-09 stage II Memory host is function-scope" "$(sed -n '1,16p' "$work/p209memory.out")"
 fi
 
+# SH-209 DG-09 stage II: the TypeInitRewriteNs host left the file scope.  The
+# `semantics/TypeInitRewrite.type.ct` (b) value `g_ct_TypeInitRewriteNs` is now
+# a function-local `static struct TypeInitRewriteNs` in the existing
+# `TypeInitRewriteNs::get()` factory (same signature, same unit-internal
+# caller `tc_needs_init`), so `--class b` drops 111 -> 110, the register diff
+# stays 0 and `ns_stateful_types` drops 16 -> 15.  The type carries ONE trait
+# impl, so the trait-vptr static initialiser is emitted into the
+# function-local static through the same `emit_vptr_stmts` path as
+# EmitBoundary/StmtMatch and the earlier stage II slices; the probe pins the
+# shape, the DG-09 a/b/register numbers, the audit facts and the type-init
+# rewrite behaviour fixtures.
+if sh test/ast/p209_typeinitrewrite_state.sh "$work/ct-ast" >"$work/p209typeinitrewrite.out" 2>&1; then
+    ok "SH-209 DG-09 stage II TypeInitRewriteNs host is function-scope (no g_ct_TypeInitRewriteNs file-scope value)"
+else
+    bad "SH-209 DG-09 stage II TypeInitRewriteNs host is function-scope" "$(sed -n '1,16p' "$work/p209typeinitrewrite.out")"
+fi
+
 # SH-209 DG-11: the nine Module helper hosts keep a typed
 # `struct Module *m` back-pointer, with no cast at the bind or at each read.
 if sh test/ast/p209_module_backptr.sh >"$work/p209backptr.out" 2>&1; then

@@ -44,12 +44,14 @@ pub trait ct_TypeInitRewriteOps {
 pub struct TypeInitRewriteNs {
 } use ct_TypeInitRewriteOps;
 
-static struct TypeInitRewriteNs g_ct_TypeInitRewriteNs;
-
 impl TypeInitRewriteNs {
+    /* SH-209 D-117 stage II: the one TypeInitRewriteNs instance is a
+       function-local `static` held by its get() factory, so the unit carries
+       no file-scope holding slot. */
     pub static struct TypeInitRewriteNs *get()
     {
-        return &g_ct_TypeInitRewriteNs;
+        static struct TypeInitRewriteNs type_init_rewrite_session;
+        return &type_init_rewrite_session;
     }
 
     /* Public static face of the recursive trait method. */

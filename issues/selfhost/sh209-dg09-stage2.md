@@ -382,3 +382,55 @@ D-117 阶段 I 已把 `(a)` 值形态清到 `a_mutable_defs=0`；阶段 II 迁�
     并校正 verify 配方（`grep -c 'g_memory'` 2 → 0）；DDR `MemoryRows1.md`、source-audit
     baseline、p88/backlog/D-117 第十九片段同步；前十八片探针的绝对 `b/rows` pin 同步为 `111`、
     `ns_stateful_types` pin 保持 `16`（形状断言不变）。
+
+## 2026-12-29 阶段 II 第二十片：`TypeInitRewriteNs` 的 `g_ct_TypeInitRewriteNs` 收进既有 `TypeInitRewriteNs::get()` 的 function-local `static`
+
+`semantics/TypeInitRewrite.type.ct` 的 (b) 文件作用域值定义
+`static struct TypeInitRewriteNs g_ct_TypeInitRewriteNs;`（原 L47，文件内仅两处引用：
+文件级定义 + 既有 `TypeInitRewriteNs::get()` 的 `return &g_ct_TypeInitRewriteNs;`）已删除，
+唯一实例改由既有 `TypeInitRewriteNs::get()` 内 function-local
+`static struct TypeInitRewriteNs type_init_rewrite_session;` 持有并返回其地址（函数作用域，
+按 D-117 口径不计入 (a)/(b)，不新增文件作用域持有槽）。`get()` 名/签名/可见性不变；
+未新增 get()/类型/字段/方法/`char *`/goto，不引入 D-116 形态。该单元迁移后自身
+(a)/(b) 均为 0，且 `ns_stateful_types` 由 16 降到 15——`impl TypeInitRewriteNs` 不再引用
+任何文件作用域数据。
+
+- **候选选择**：`g_ct_TypeInitRewriteNs` 单文件、仅一处内部引用、无 `g_pkg`、无 type-cap
+  新帽。`TypeInitRewriteNs` 带**一个** trait impl（`impl ct_TypeInitRewriteOps for
+  TypeInitRewriteNs`，单实例方法 `tc_needs_init_rec`），旧生成 C 是文件级 `static` 带
+  vptr 静态初始化；函数局部 `static` 的 vptr 初始化走 emitter 既有的 `emit_vptr_stmts`
+  路径，已有 `EmitBoundary.c` 的 `entry`、`StmtMatch.c` 的 `match_host`、第十二至十九片
+  先例。不触碰 `g_pkg`、`g_pat`。`tc_needs_init` 仍经
+  `struct TypeInitRewriteNs *ns = TypeInitRewriteNs::get();` 再
+  `ns->tc_needs_init_rec(self_, type)`；`get` + `tc_needs_init` 仍在同一 impl 块；六块
+  `impl TypeInitRewriteNs` 的 7 个 static 成员全部保持。
+- **红→绿**：新增 `tools/typeinitrewrite_state_check.py`（24 例自测）+ `test/ast/
+  p209_typeinitrewrite_state.sh` 接 `check-ast`；改前（`64021566e` 源码 + 新 checker）
+  3 条违规（仍定义 `g_ct_TypeInitRewriteNs`、代码仍含旧名、`get()` 无 function-local
+  static），`--class b` 111、register rows=111 且仍含该行；改后 checker/探针 rc=0。
+- **验收**：`--class a` = **0**；`--class b` **111 → 110**（baseline 130，ratchet ok）；
+  `ns_stateful_types` **16 → 15**（baseline 26）；`--register` **rows=110 scan=110 diff=0**
+  （删除 `selfhost/ct-ast/semantics/TypeInitRewrite.type.ct:47 g_ct_TypeInitRewriteNs` 行）；
+  `dg09-scope-baseline.tsv` 未动。
+- **seed/门禁**：seed 两段自举重签（仍 128 `.c` + 130 `.h` / 144,499 行，`TypeInitRewrite.c`
+  仍 648 行，仅该文件与 manifest 变化；生成 C 的 `get()` 内 function-local static 带
+  `__semantics_ct_typeinitrewriteops_vptr` 初始化器），两轮逐字节，`check-seed` 两轮逐字节；
+  `check-ast` 全绿；g1/g6/g7、libc/charstr ratchet、`oo-gates` 4/4、
+  `source_audit_gate.py --ct` 0 over baseline（`TypeInitRewrite.type.ct` H3 1 → 0，H2/H4
+  保留，only-down）、`p88_metrics` 9/9（发射 C 131271 不变）；行为夹具 `46_long_init`、
+  `68_ns_static_init`、`180_map_brace_init`、`287_trait_array_vptr_init`、
+  `288_trait_array_noinit`、`291_adt_kind_rewrite`、`109`–`115`、`117` range-init 全套、
+  `lang45_agginit_call`、`p64_no_init_array`、`sh196_typeinit_guards` 全绿。
+- **台账**：`oo-global-owners.tsv` 删 `g_ct_TypeInitRewriteNs` 行；`oo-type-spec.tsv` 的
+  `TypeInitRewrite` / `TypeInitRewriteNs` 行改记持有槽与 verify 配方
+  （`grep -c 'static struct TypeInitRewriteNs g_ct_TypeInitRewriteNs;'` = 0）；DDR
+  `TypeInitRewriteRows1.md` 追加迁移记录；`source-audit-baseline.tsv` 删除该文件 H3 1 行；
+  `p88_metrics.md` 追加 live 校准（数字不变）；阶段 II 卡与 backlog 同步；前十九片探针的
+  绝对 `b=111 / rows=111` pin 随 ratchet 同步为 `b=110 / rows=110`，`ns_stateful_types`
+  pin 由 `16` 同步为 `15`（形状断言不变）。`types.tsv`、LANG-73 census、
+  `oo-cname-abi-baseline` 不涉（无 `.h.ct` 改动、无 kind/字段/方法变化）。
+- **残余**：剩余 110 条 (b) 单例存储仍待按定义分片；`g_pkg`（跨单元、非 static、触及 ABI）
+  与 `g_pat`（引用面大）仍保留在后续片范围外；`TypeInitRewriteNs` 的 0 字段 / 7 static
+  成员与 `TypeInitRewrite` 的 `int unused` 锚点未动，type-spec 目标的 `TypeInitRewrite`
+  合并留待另一张卡；`ref3-o0-audit-globals.tsv` / `s7-04-singleton-checklist.md` 是历史
+  审计快照（记录迁移前形态），本片不追溯改写。

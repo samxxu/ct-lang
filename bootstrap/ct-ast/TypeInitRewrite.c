@@ -32,8 +32,7 @@ int ct_semantics_TypeInitRewriteNs_tc_type_has_array_init(struct semantics_TypeC
 int ct_semantics_TypeInitRewriteNs_tc_init_item_text(struct semantics_TypeCheck * self_, const char * stype, const char * item, char * out, int cap);
 int ct_semantics_TypeInitRewriteNs_tc_rewrite_init_names(struct semantics_TypeCheck * self_, const char * in, char * out, int cap);
 int ct_semantics_TypeInitRewriteNs_tc_rewrite_init_text(struct semantics_TypeCheck * self_, const char * stype, const char * raw, char * * out, int * ocap);
-static struct semantics_TypeInitRewriteNs semantics_g_ct_TypeInitRewriteNs = { .__semantics_ct_typeinitrewriteops_vptr = &ct_semantics_TypeInitRewriteNs_semantics_ct_TypeInitRewriteOps_vtable };
-/* selfhost/ct-ast/semantics/TypeInitRewrite.type.ct:74 */
+/* selfhost/ct-ast/semantics/TypeInitRewrite.type.ct:76 */
 static int ct_semantics_TypeInitRewriteNs_semantics_ct_TypeInitRewriteOps_tc_needs_init_rec(void *self, struct semantics_TypeCheck * self_, const char * type) {
     struct semantics_TypeInitRewriteNs *_self = self;
     const char * base;
@@ -85,18 +84,19 @@ const struct semantics_ct_TypeInitRewriteOps_vtbl ct_semantics_TypeInitRewriteNs
     .tc_needs_init_rec = ct_semantics_TypeInitRewriteNs_semantics_ct_TypeInitRewriteOps_tc_needs_init_rec
 };
 
-/* selfhost/ct-ast/semantics/TypeInitRewrite.type.ct:50 */
+/* selfhost/ct-ast/semantics/TypeInitRewrite.type.ct:51 */
 struct semantics_TypeInitRewriteNs * ct_semantics_TypeInitRewriteNs_get(void) {
-    return (&semantics_g_ct_TypeInitRewriteNs);
+    static struct semantics_TypeInitRewriteNs type_init_rewrite_session = { .__semantics_ct_typeinitrewriteops_vptr = &ct_semantics_TypeInitRewriteNs_semantics_ct_TypeInitRewriteOps_vtable };
+    return (&type_init_rewrite_session);
 }
 
-/* selfhost/ct-ast/semantics/TypeInitRewrite.type.ct:56 */
+/* selfhost/ct-ast/semantics/TypeInitRewrite.type.ct:58 */
 int ct_semantics_TypeInitRewriteNs_tc_needs_init(struct semantics_TypeCheck * self_, const char * type) {
     struct semantics_TypeInitRewriteNs * ns = ct_semantics_TypeInitRewriteNs_get();
     return ns->__semantics_ct_typeinitrewriteops_vptr->tc_needs_init_rec(ns, self_, type);
 }
 
-/* selfhost/ct-ast/semantics/TypeInitRewrite.type.ct:104 */
+/* selfhost/ct-ast/semantics/TypeInitRewrite.type.ct:106 */
 int ct_semantics_TypeInitRewriteNs_tc_type_has_array_init(struct semantics_TypeCheck * self_, const char * type) {
     const char * base;
     int si;
@@ -127,7 +127,7 @@ int ct_semantics_TypeInitRewriteNs_tc_type_has_array_init(struct semantics_TypeC
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/TypeInitRewrite.type.ct:128 */
+/* selfhost/ct-ast/semantics/TypeInitRewrite.type.ct:130 */
 int ct_semantics_TypeInitRewriteNs_tc_init_item_text(struct semantics_TypeCheck * self_, const char * stype, const char * item, char * out, int cap) {
     const char * p;
     const char * rhs;
@@ -283,7 +283,7 @@ int ct_semantics_TypeInitRewriteNs_tc_init_item_text(struct semantics_TypeCheck 
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/TypeInitRewrite.type.ct:234 */
+/* selfhost/ct-ast/semantics/TypeInitRewrite.type.ct:236 */
 int ct_semantics_TypeInitRewriteNs_tc_rewrite_init_names(struct semantics_TypeCheck * self_, const char * in, char * out, int cap) {
     const char * id;
     const char * last;
@@ -438,7 +438,7 @@ int ct_semantics_TypeInitRewriteNs_tc_rewrite_init_names(struct semantics_TypeCh
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/TypeInitRewrite.type.ct:367 */
+/* selfhost/ct-ast/semantics/TypeInitRewrite.type.ct:369 */
 static __attribute__((unused)) int ct_semantics_TypeInitRewriteNs_init_text_reserve(char * * buf, int * cap, int need) {
     int ncap;
     char * grown;
@@ -464,7 +464,7 @@ static __attribute__((unused)) int ct_semantics_TypeInitRewriteNs_init_text_rese
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/TypeInitRewrite.type.ct:386 */
+/* selfhost/ct-ast/semantics/TypeInitRewrite.type.ct:388 */
 int ct_semantics_TypeInitRewriteNs_tc_rewrite_init_text(struct semantics_TypeCheck * self_, const char * stype, const char * raw, char * * out, int * ocap) {
     int len;
     int i;
