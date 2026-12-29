@@ -275,11 +275,6 @@ impl Stmt {
 
 
 
-/* R3-3: the one host instance. File scope so the emitter writes the
-   trait vptr initialisers into the static initialiser once the family's
-   methods move onto this record. */
-static struct StmtLoopHost g_stmt_loop;
-
 /* REF-3c O7.7: the one host instance is reached through an explicit
    static-only namespace. no-state: the namespace carries no state of its
    own; the instance and the role's state stay on `StmtLoopHost`. */
@@ -289,7 +284,8 @@ pub struct StmtLoopNs {
 impl StmtLoopNs {
     pub static struct StmtLoopHost *host()
     {
-        return &g_stmt_loop;
+        static struct StmtLoopHost stmt_loop_session;
+        return &stmt_loop_session;
     }
 }
 

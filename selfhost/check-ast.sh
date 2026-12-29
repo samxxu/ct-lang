@@ -2536,6 +2536,21 @@ else
     bad "SH-209 DG-09 stage II StmtControl host is function-scope" "$(sed -n '1,16p' "$work/p209stmtcontrol.out")"
 fi
 
+# SH-209 DG-09 stage II: the StmtLoop host left the file scope.  The
+# `grammar/StmtLoop.type.ct` (b) value `g_stmt_loop` is now a function-local
+# `static struct StmtLoopHost` in the existing `StmtLoopNs::host()`
+# accessor (same signature, same cross-unit caller), so `--class b` drops
+# 122 -> 121 and `ns_stateful_types` drops 21 -> 20 with the register diff at
+# 0.  The trait-vptr static initialiser is emitted into the function-local
+# static through the same `emit_vptr_stmts` path as EmitBoundary/StmtMatch;
+# the probe pins the shape, the DG-09 a/b/register numbers, the audit facts
+# and the loop/foreach/range behaviour fixtures.
+if sh test/ast/p209_stmtloop_state.sh "$work/ct-ast" >"$work/p209stmtloop.out" 2>&1; then
+    ok "SH-209 DG-09 stage II StmtLoop host is function-scope (no g_stmt_loop file-scope value)"
+else
+    bad "SH-209 DG-09 stage II StmtLoop host is function-scope" "$(sed -n '1,16p' "$work/p209stmtloop.out")"
+fi
+
 # SH-209 DG-11: the nine Module helper hosts keep a typed
 # `struct Module *m` back-pointer, with no cast at the bind or at each read.
 if sh test/ast/p209_module_backptr.sh >"$work/p209backptr.out" 2>&1; then
