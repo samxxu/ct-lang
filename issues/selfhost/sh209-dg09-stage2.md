@@ -76,7 +76,10 @@ D-117 阶段 I 已把 `(a)` 值形态清到 `a_mutable_defs=0`；阶段 II 迁�
 - 第七片 `StmtUninit g_stmt_uninit`：`b 124→123`、types 23→22，已合入 `26e3802d2`；CI **`52402125324`**（代码 `26e3802d2`）三平台 **success**。
 - 第八片 `StmtControl g_stmt_control`：`b 123→122`、types 22→21，已合入 `9f7af445f`；CI `52409278561` 在 pending 时被更新的 run 顶掉（cancelled）。
 - 第九片 `StmtLoop g_stmt_loop`：`b 122→121`、types 21→20，已合入 `9553bb92e`；CI `52415497623` 运行中。
-- 第十片（worktree）进行中。
+- 第十片 `ExprClosure g_expr_closure`：`b 121→120`、types 20 不变，已合入 `3f4ba26ca`；CI `52422490806` 在 pending 时被更新的 run 顶掉（cancelled）。
+- 第十一片 `ExprOptional g_expr_optional`：`b 120→119`、types 20 不变，已合入 `7b6925f35`；CI `52428829306` 排队中。
+- 第九片 CI `52415497623`：ubuntu 两平台 success，macOS 进行中。
+- 第十二片（worktree）进行中。
 - 说明：D-82 的并发队列每个 concurrency group 只保留最新一个 pending run，较早提交的 run 在 pending 时会被后续 push 顶掉；最新代码始终由最新 run 覆盖。
 - **2026-12-29 · 第三片：`semantics/TypeCheck.type.ct` 的 `static struct TypeCheck g_type;`**
   - 分支 `issue/sh209-dg09-l`（worktree `.temp/wt-sh209-dg09-l`，基线 `ddbc6f991`，不 push/不 merge）。
