@@ -60,6 +60,12 @@ D-117 阶段 I 已把 `(a)` 值形态清到 `a_mutable_defs=0`；阶段 II 迁�
 > 同 VPC/安全组克隆自 2G 模板实例，Region 显式 cn-shanghai；podman 不上临时 ECS。
 > RAM 子账号最小权限指引：[aliyun-ram-ak-guide](../../docs/guides/aliyun-ram-ak-guide.md)。
 
+> **2026-12-30 [D-127](../../docs/decisions/D-127.md) 临时 CI ECS 定型**：镜像换
+> `debian_12_15_x64`（与 gcc:12 同底座逐位等价）；专用密钥对 `ct-ci-runner`（不复用
+> pinguang）；RAM 子账号 `ct-ci-runner`（仅 5 个 ecs:Action）+ 专用 AK 已代建并实测；
+> 抢占式实价表入库（标准轮次 u1 4c8G ¥0.134/h ≈ ¥0.2/轮）。双拓扑口径：本地 DEV→
+> podman 双线；ECS DEV→临时 CI ECS（D-126），互斥不混用。
+
 ## 验收
 
 - `tools/check-dg09-scope.py --class b` 的 `b_mutable_defs` 随片**只降不增**，`--register` diff=0，`--class a` 仍为 0；

@@ -43,7 +43,8 @@ API_VERSION = "2014-05-26"
 TEMPLATE_INSTANCE = os.environ.get("ECS_CI_TEMPLATE", "i-uf6275hb2pbccm79dl0b")
 SPOT_TYPE_DEFAULT = os.environ.get("ECS_CI_TYPE", "ecs.e-c1m2.large")  # 2vCPU/4GiB
 IMAGE_DEFAULT = os.environ.get(
-    "ECS_CI_IMAGE", "ubuntu_24_04_x64_20G_alibase_20261123.vhd")
+    "ECS_CI_IMAGE", "debian_12_15_x64_20G_alibase_20261123.vhd")  # Debian 12 = dash+glibc+gcc-12，同 gcc:12 底座方言
+KEYPAIR_DEFAULT = os.environ.get("ECS_CI_KEYPAIR", "ct-ci-runner")  # D-127: 专用密钥对，不复用模板 pinguang
 NAME_DEFAULT = "ct-ci-ephemeral"
 
 
@@ -193,8 +194,8 @@ def cmd_create(args):
         "Amount": 1,
         "UniqueSuffix": "false",
     }
-    if t["key_pair"]:
-        params["KeyPairName"] = t["key_pair"]
+    if t["key_pair"] or KEYPAIR_DEFAULT:
+        params["KeyPairName"] = KEYPAIR_DEFAULT
     if args.auto_release:
         # YYYY-MM-DDTHH:MM:SSZ, now + N hours (AutoReleaseTime)
         params["AutoReleaseTime"] = time.strftime(
@@ -229,7 +230,11 @@ def cmd_exec(args):
         die(f"{args.id}: no public ip (status={st})")
     if not t["key_pair"]:
         die("template has no KeyPairName; SSH auth unknown", 2)
-    key = os.path.expanduser(f"~/.ssh/{t['key_pair']}.pem")
+    if t["key_pair"] and os.path.exists(os.path.expanduser(
+            f"~/.ssh/{t['key_pair']}.pem")):
+        key = os.path.expanduser(f"~/.ssh/{t['key_pair']}.pem")
+    else:
+        key = os.path.expanduser(f"~/.ssh/{KEYPAIR_DEFAULT}.pem")
     cmd = ["ssh", "-o", "StrictHostKeyChecking=no", "-o",
            "ConnectTimeout=10", "-i", key, f"root@{ip}"] + args.cmd
     rc = subprocess.call(cmd)
