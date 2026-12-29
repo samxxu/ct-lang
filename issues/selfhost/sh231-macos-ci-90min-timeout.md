@@ -19,6 +19,7 @@ confirmed-by: 红证核实（run 注解原文：`The job has exceeded the maximu
 | --- | --- | --- | --- |
 | [52428829306](https://github.com/samxxu/ct-lang/actions/runs/52428829306) | `7b6925f35` | cancelled | `The job has exceeded the maximum execution time of 1h30m0s` |
 | [52435850485](https://github.com/samxxu/ct-lang/actions/runs/52435850485) | `6196c8d7f` | cancelled | 同上（起 03:25:12Z → 终 04:55:31Z，正好 90 分钟） |
+| [52449443280](https://github.com/samxxu/ct-lang/actions/runs/52449443280) | `e8aca17d0` | cancelled | 同上（起 05:00:36Z → 终 06:30:54Z，正好 90 分钟；同 run 的 ubuntu-gcc 用 76 分钟、ubuntu-clang-smoke 用 50 分钟，两者 success） |
 
 对照：ubuntu-gcc 同一 run 用时 **50–87 分钟**（`52435850485`：03:25:15Z → 04:52:02Z，
 87 分钟）已经贴着 90 分钟上限；macos-latest 更慢，必然先撞线。
