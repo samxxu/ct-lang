@@ -10,7 +10,7 @@
 责任：ParseTrait 位于 selfhost/ct-ast/grammar/Parser.h.ct；字段：struct Parser *p, struct ParseGeneric *gen, struct ParseEnum *en 等 5 字段。
 不变量：5 个字段由 ParseTrait 方法写；外部只读。
 状态归属：ParseTrait。
-生命周期：随 ParseTrait；会话型由 parse 入口重置，行型随池。
+生命周期：进程期单例，由 ct_parse_bind() 内 function-local static 持有（SH-209 DG-09 阶段 II 捆绑片，D-119）；不再有文件作用域持有槽。
 依赖及注入：由 ParseTrait 注入；不反向拥有 Arena/Lexer。
 对外接口：trait_sig_text, trait_method_params_match, trait_method_dup, trait_index_marker, parse_trait_body, ptr_method。
 变化点：保持 object；写者收回 ParseTrait；view 只读。
@@ -161,3 +161,30 @@ C 名映射：PsLeakNs -> PsLeakNs。
 结构后果：字段保持：void *env; int (*in_builtin_layer)(void *env); int (*in_layer_file)(void *env, const char *base); int (*fail)(void *env, const char *msg); const char *(*last_error)(void *env); int (*expr_mentions)(void *env, int e, const char *name); int (*expr_returns)(void *env, int e, const char *name); int (*leak_return)(void *env, int ret, int conditional, int line); int (*leak_delete)(void *env, int e); void (*set_nowner)(void *env, int v)。
 测试策略：parser 夹具/诊断逐字；check-ast 0 failed；goldens 33/33。
 C 名映射：PsMemProbe -> PsMemProbe。
+
+## SH-209 DG-09 阶段 II 捆绑片（D-119）：`Parser` 的 `ParseTrait` slice 单例收进 `ct_parse_bind()` 的 function-local `static`
+
+同一文件同一宿主（`grammar/Parser.h.ct` 的 `Parser`）的 5 条 (b) slice 单例按 D-119 捆绑为一片。本段覆盖
+`ParseTrait`：文件作用域值定义 `static struct ParseTrait g_tr;`（原 L249）删除，改为既有
+`ct_parse_bind(...)` 内 function-local `static struct ParseTrait tr_session;`，该函数内
+`g_parse.slices.tr = &tr_session;` 与 `tr_session.p = &g_parse;` 及对 `gen`/`en`/`imp`/`body` 四个
+会话的 `&...` 引用全部改为对应局部变量地址；`g_parse`/`g_parse_decl` 仍按原样接线（本片不动）。
+`ParseGeneric`/`ParseEnum`/`ParseImpl`/`ParseBody` 的 `g_gen`/`g_en`/`g_imp`/`g_body` 见
+`ParseRows1.md` 同片段。
+
+- **形态合规**：D-117 形态优先，持有槽为函数作用域，无新文件作用域持有槽、无新类型/字段/方法/get()、
+  无 `char *`/goto、无 D-116 形态；未改 `--emit-c` 产物集/ABI。`ParseTrait` 的 5 字段布局与 6 个
+  `ParseTraitOps` trait 实例方法保持。
+- **vptr**：`ParseTrait` 带 `impl ParseTraitOps for ParseTrait`，生成 C 的 trait vptr 初始化器随实例进入
+  `ct_parse_bind()` 内 function-local static（既有 `emit_vptr_stmts` 路径）；`bootstrap/ct-ast/Parser.c`
+  文件级全局删除、`ct_parse_bind()` 内新增带 vptr 初始化器的 local static，行数不变。
+- **验收**：`--class a` 0；`--class b` **99 → 94**（5 条捆绑，baseline 130 不动，ratchet ok）；
+  `ns_stateful_types` 15（不变）；`--register` rows=94 scan=94 diff=0；seed 两段自举重签
+  （144,500 行不变），`check-seed` 两轮逐字节；`check-ast` 全绿；g1/g6/g7、libc/charstr ratchet、
+  `oo-gates` 4/4、`source_audit_gate.py --ct` 0 over baseline（`Parser.h.ct` H3 8 → 2）、
+  `p88_metrics` 9/9（发射 C 131272 不变）。
+- **红→绿**：`tools/parserslices_state_check.py`（34 例自测）对 5 个迁移点逐条给出负例，
+  `test/ast/p209_parserslices_state.sh` 接 `check-ast`；改前源码 + 新 checker 41 条违规，改后 rc=0。
+- **台账**：`oo-global-owners.tsv` 删 `g_tr` 行；`oo-type-spec.tsv` 的 `ParseTrait` 行与 `ParseSlices`
+  行改记 function-local 持有槽；source-audit baseline H3 8 → 2；p88/阶段 II 卡/backlog/D-117 捆绑片段
+  同步；前 31 片探针与 D-119 片探针的绝对 `b/rows` pin 同步为 94，`ns_stateful_types` pin 保持 15。

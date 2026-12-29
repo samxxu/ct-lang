@@ -2937,6 +2937,17 @@ if sh test/ast/p209_exprslices_state.sh "$work/ct-ast" >"$work/p209exprslices.ou
 else
     bad "SH-209 DG-09 stage II five Expr slice singletons are function-scope" "$(sed -n '1,16p' "$work/p209exprslices.out")"
 fi
+# SH-209 DG-09 stage II (D-119 bundle): Parser's five slice singletons
+# (g_tr/g_gen/g_en/g_imp/g_body) left the file scope for function-local
+# statics in ct_parse_bind(); `--class b` drops 99 -> 94, the register diff
+# stays 0 and ns_stateful_types stays 15.  The five structs carry trait vptr
+# initialisers through emit_vptr_stmts; the probe pins the shape, the DG-09
+# a/b/register numbers, the audit facts and the parser behaviour fixtures.
+if sh test/ast/p209_parserslices_state.sh "$work/ct-ast" >"$work/p209parserslices.out" 2>&1; then
+    ok "SH-209 DG-09 stage II Parser slice singletons are function-scope (no g_tr/g_gen/g_en/g_imp/g_body file-scope values)"
+else
+    bad "SH-209 DG-09 stage II Parser slice singletons are function-scope" "$(sed -n '1,16p' "$work/p209parserslices.out")"
+fi
 
 # SH-209 DG-11: the nine Module helper hosts keep a typed
 # `struct Module *m` back-pointer, with no cast at the bind or at each read.

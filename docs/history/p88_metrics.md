@@ -1949,3 +1949,16 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
 
 - **SH-209 DG-09 阶段 II 捆绑片（D-119，`grammar/Expr.h.ct` 的 `g_tmpl`/`g_conv`/`g_scan`/`g_atom`/`g_postfix` 收进 `ct_expr_bind()` 内 function-local `static`）后的 live 校准**：
   `grammar/Expr.h.ct` 的 (b) 文件作用域值定义 `static struct ExprTemplate g_tmpl;` / `static struct ExprConvert g_conv;` / `static struct ExprScan g_scan;` / `static struct ExprAtom g_atom;` / `static struct ExprPostfix g_postfix;`（原 L346-350，同文件同宿主 `Expr`，D-119 单片 5 条）删除，改为既有 `ct_expr_bind()` 内 function-local `static` 会话 `tmpl_session`/`conv_session`/`scan_session`/`atom_session`/`postfix_session`，函数内这五个名字及 `g_chain` 上的 `&g_*` 引用改为局部变量地址；`g_chain`（L346）与 `g_expr`（L476）保持文件作用域、留给后续片。未新增 `get()`/类型/字段/方法/`char *`/goto，无 D-116 形态；五个宿主均带 trait impl，生成的 vptr 初始化器（`__grammar_exprtemplateops_vptr`、`__grammar_exprconvertops_vptr`+`__grammar_exprconvertargops_vptr`、`__grammar_exprscanops_vptr`、`__grammar_expratomops_vptr` 等、`__grammar_exprpostfixops_vptr` 等）从文件级 static 转入 `ct_expr_bind()` 内 function-local static（同 `emit_vptr_stmts` 路径）。发射 C **131272 → 131272（不变）**：5 个文件级全局块删除与 5 个带 vptr 初始化器的 function-local static 新增正好抵消（`Expr.c` 行数不变）；seed 两段自举重签仍为 **144,500 行**（仅 `Expr.c` 与 manifest 变化，两轮逐字节一致）。`--class a` 仍 0，`--class b` **99 → 94**（baseline 130 不动，ratchet ok），`ns_stateful_types` 仍 15，`--register` rows=94 scan=94 diff=0；`source-audit-baseline.tsv` 该文件 H3 **7 → 2**（only-down；余下 H3 为 `g_chain`/`g_expr`）。
+- **SH-209 DG-09 阶段 II 捆绑片（D-119；`Parser` 的 `g_tr`/`g_gen`/`g_en`/`g_imp`/`g_body` 收进 `ct_parse_bind()` 内 function-local `static`）后的 live 校准**：
+  `grammar/Parser.h.ct` 的 5 条 (b) 文件作用域值定义（`g_tr`/`g_gen`/`g_en`/`g_imp`/`g_body`，原 L249–253）
+  删除，改为既有 `ct_parse_bind(...)` 内 5 条 function-local static（`tr_session`/`gen_session`/
+  `en_session`/`imp_session`/`body_session`），该函数内 30 条 slice 接线改为对应局部变量地址；
+  `g_parse`/`g_parse_decl` 接线不变。未新增类型/字段/方法/get()、无 `char *`/goto、无 D-116 形态；
+  5 个类型均带 trait impl，生成 C 的 vptr 初始化器随实例进入 function-local static（与
+  `EmitBoundary.c` 的 `entry`、`StmtMatch.c` 的 `match_host` 及第十二至三十片同走 `emit_vptr_stmts`）。
+  发射 C **131272 → 131272（不变）**：5 条文件级全局行（含多行 vptr 初始化器）与 5 条 function-local
+  static 行（含 vptr 初始化器）一一抵消，`Parser.c` 行数不变；seed 两段自举重签仍为 **144,500 行**
+  （仅 `Parser.c` 与 manifest 变化，两轮逐字节一致）。`--class a` 仍 0，`--class b` **99 → 94**
+  （5 条捆绑；与并行 Expr 捆绑片合并后 89；baseline 130 不动，ratchet ok），`ns_stateful_types` 仍 15，
+  `--register` rows=89 scan=89 diff=0（合并后 89）；`source-audit-baseline.tsv` 该文件 H3 **8 → 2**（only-down，
+  H4 4 / H5 45 保留）；`p88_metrics` 9/9。

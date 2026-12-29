@@ -55,13 +55,8 @@ selfhost/ct-ast/grammar/ParseUnit.h.ct	80	g_pe_parse	3e6d11b8b
 selfhost/ct-ast/grammar/ParseUnit.h.ct	81	g_pe_sup	3e6d11b8b
 selfhost/ct-ast/grammar/ParseUnit.h.ct	82	g_pe_sym	3e6d11b8b
 selfhost/ct-ast/grammar/ParseUnit.h.ct	111	g_ct_cnames	3e6d11b8b (line shifts with the D-117 (a) slice)
-selfhost/ct-ast/grammar/Parser.h.ct	249	g_tr	3e6d11b8b
-selfhost/ct-ast/grammar/Parser.h.ct	250	g_gen	3e6d11b8b
-selfhost/ct-ast/grammar/Parser.h.ct	251	g_en	3e6d11b8b
-selfhost/ct-ast/grammar/Parser.h.ct	252	g_imp	3e6d11b8b
-selfhost/ct-ast/grammar/Parser.h.ct	253	g_body	3e6d11b8b
-selfhost/ct-ast/grammar/Parser.h.ct	502	g_parse	3e6d11b8b
-selfhost/ct-ast/grammar/Parser.h.ct	7036	g_parse_decl	3e6d11b8b
+selfhost/ct-ast/grammar/Parser.h.ct	497	g_parse	3e6d11b8b
+selfhost/ct-ast/grammar/Parser.h.ct	7031	g_parse_decl	3e6d11b8b
 selfhost/ct-ast/grammar/Stmt.h.ct	250	g_agg	3e6d11b8b
 selfhost/ct-ast/grammar/Stmt.h.ct	251	g_own	3e6d11b8b
 selfhost/ct-ast/grammar/Stmt.h.ct	252	g_brace	3e6d11b8b

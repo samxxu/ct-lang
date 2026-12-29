@@ -5,7 +5,6 @@ g_adt_reg_template	selfhost/ct-ast/symbols/Symbols.h.ct	1496	1	Symbols	type-spec
 g_agg	selfhost/ct-ast/grammar/Stmt.h.ct	250	1	StmtAgg	type-spec host
 g_argtemp	selfhost/ct-ast/emit/EmitWriters.h.ct	525	1	Emitter	type-spec host
 g_assign	selfhost/ct-ast/grammar/Stmt.h.ct	253	1	StmtAssign	type-spec host
-g_body	selfhost/ct-ast/grammar/Parser.h.ct	242	1	ParseBody	type-spec host
 g_body_hook	selfhost/ct-ast/emit/EmitWriters.h.ct	968	1	EmitWriterNs	wide-set (SH-208 DG-05, fn-pointer)
 g_brace	selfhost/ct-ast/grammar/Stmt.h.ct	252	1	StmtBrace	type-spec host
 g_build	selfhost/ct-ast/build/Module.h.ct	347	1	Module	type-spec host
@@ -26,7 +25,6 @@ g_cwd	selfhost/ct-ast/source/Sh.h.ct	342	1	GcwdNs	wide-set (SH-208 DG-05)
 g_diag	selfhost/ct-ast/diag/Diag.h.ct	1009	1	Diag	type-spec host
 g_driver	selfhost/ct-ast/cli/Driver.h.ct	1540	1	Driver	type-spec session
 g_emit	selfhost/ct-ast/emit/Emitter.h.ct	1468	1	Emitter	type-spec host
-g_en	selfhost/ct-ast/grammar/Parser.h.ct	240	1	ParseEnum	type-spec host
 g_expr	selfhost/ct-ast/grammar/Expr.h.ct	487	2	Emitter	type-spec host
 g_expr_inst_override	selfhost/ct-ast/grammar/ExprTypeParse.type.ct	132	1	Expr	type-spec host
 g_expr_types	selfhost/ct-ast/grammar/ExprTypes.h.ct	254	1	ExprTypesHost	type-spec host
@@ -34,10 +32,8 @@ g_exprkind	selfhost/ct-ast/emit/EmitWriters.h.ct	527	1	Emitter	type-spec host
 g_extra	selfhost/ct-ast/semantics/ParseEntry.h.ct	346	1	PeEntry	type-spec type_with_static
 g_finish	selfhost/ct-ast/build/Module.h.ct	349	1	Module	type-spec host
 g_func	selfhost/ct-ast/emit/EmitWriters.h.ct	532	1	Emitter	type-spec host
-g_gen	selfhost/ct-ast/grammar/Parser.h.ct	239	1	ParseGeneric	type-spec host
 g_hexd	selfhost/ct-ast/pkg/PkgStore.type.ct	55	1	PkgShaNs	type-spec type_with_static
 g_hoist	selfhost/ct-ast/emit/EmitWriters.h.ct	521	1	Emitter	type-spec host
-g_imp	selfhost/ct-ast/grammar/Parser.h.ct	241	1	ParseImpl	type-spec host
 g_impl_reg_template	selfhost/ct-ast/symbols/Symbols.h.ct	1495	1	Symbols	type-spec host
 g_init	selfhost/ct-ast/emit/EmitWriters.h.ct	523	2	Emitter	type-spec host
 g_inl	selfhost/ct-ast/emit/EmitWriters.h.ct	526	1	Emitter	type-spec host
@@ -90,7 +86,6 @@ g_structtmpl_template	selfhost/ct-ast/symbols/Symbols.h.ct	1009	1	TmplReg	type-s
 g_symbols_template	selfhost/ct-ast/symbols/Symbols.h.ct	1492	1	Symbols	type-spec host
 g_tb	selfhost/ct-ast/tir/TBuilder.type.ct	3033	1	TBuilder	type-spec host
 g_tmpl_reg_template	selfhost/ct-ast/symbols/Symbols.h.ct	1493	1	Symbols	type-spec host
-g_tr	selfhost/ct-ast/grammar/Parser.h.ct	238	1	ParseTrait	type-spec host
 g_trait_slot_sym	selfhost/ct-ast/semantics/TraitSlot.type.ct	31	1	TraitSlot	type-spec row
 g_try	selfhost/ct-ast/emit/EmitWriters.h.ct	530	1	Emitter	type-spec host
 g_ty	selfhost/ct-ast/semantics/ParseEntry.h.ct	345	1	PeEntry	type-spec type_with_static

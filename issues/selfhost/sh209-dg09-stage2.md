@@ -901,3 +901,34 @@ vptr 初始化走既有 `emit_vptr_stmts` 路径（同 `EmitBoundary.c` 的 `ent
   `oo-global-owners.tsv` 删 5 行、source-audit baseline、p88；前 31 片探针 pin 同步为 94。
 - **残余**：剩余 94 条 (b) 仍待按定义分片；同文件 `g_chain` / `g_expr` 留待后续片；
   `g_pkg`/`g_pat` 仍在后续片范围外。
+## 2026-12-30 阶段 II 捆绑片（D-119）：`Parser` 的 5 条 slice 单例收进 `ct_parse_bind()` 的 function-local `static`
+
+`selfhost/ct-ast/grammar/Parser.h.ct` 中同一文件、同一宿主（`Parser`）的 5 条 (b) slice 单例按 D-119
+捆绑为一片：`g_tr`（`ParseTrait`，原 L249）、`g_gen`（`ParseGeneric`，L250）、`g_en`（`ParseEnum`，
+L251）、`g_imp`（`ParseImpl`，L252）、`g_body`（`ParseBody`，L253）五条文件作用域定义删除，改为既有
+`ct_parse_bind(...)` 内 5 条 function-local `static struct ParseXxx xxx_session;`，该函数内全部 `&g_*`
+引用改为对应局部变量地址；`g_parse`/`g_parse_decl` 保留给后续片、接线不变。未新增类型/字段/方法/get()、
+无 `char *`/goto、无 D-116 形态、未改 `--emit-c` 产物集/ABI；`g_pkg`/`g_pat` 未动。5 个类型均带 trait
+impl，vptr 初始化器随实例进入 function-local static（既有 `emit_vptr_stmts` 路径），seed 两段自举重签
+与 `check-seed` 两轮逐字节验证。
+
+- **红→绿**：新增 `tools/parserslices_state_check.py`（34 例自测；5 个迁移点逐条含文件作用域定义复现 /
+  local static 缺失 / 接线改回三个负例）+ `test/ast/p209_parserslices_state.sh` 接 `check-ast`；改前源码
+  + 新 checker 41 条违规（5 个旧定义、5 个旧名、5 个 local static 缺失与 26 条接线缺失），改后
+  checker/探针 rc=0。
+- **验收**：`--class a` = **0**；`--class b` **99 → 94**（5 条，baseline 130 不动，ratchet ok；与并行
+  Expr 捆绑片合并后由 lead 统一为 89）；`ns_stateful_types` = **15**（不变）；`--register`
+  **rows=89 scan=89 diff=0**（合并后；单独片 94）（删除 `Parser.h.ct:249..253` 五条行，保留的 `g_parse`/`g_parse_decl` 行号
+  校正为 497/7031）；`dg09-scope-baseline.tsv` 未动。
+- **seed/门禁**：seed 两段自举重签（仍 144,500 行、128 `.c` + 130 `.h`，仅 `Parser.c` 与 manifest
+  变化），`check-seed` 两轮逐字节；`check-ast` 全绿；g1/g6/g7、libc/charstr ratchet、`oo-gates` 4/4、
+  `source_audit_gate.py --ct` 0 over baseline（`Parser.h.ct` H3 **8 → 2**，H4 4 / H5 45 保留）、
+  `p88_metrics` 9/9（发射 C 131272 不变）；parser 行为夹具（`p38_probe`、`p84_syntax`、`p86_tokens`、
+  `p69_calls`、`p70_switch`、`p84_match`、`p122_types_default`、`p86_docs`、`p86_adt_generic`、
+  `lang55_adt_export_link`）全绿。
+- **台账**：`oo-global-owners.tsv` 删 5 行；`oo-type-spec.tsv` 的 5 个 host 行与 `ParseSlices` 行改记
+  function-local 持有槽；DDR `ParseRows1.md` / `ParseRows2.md`；source-audit baseline H3 8 → 2；
+  `p88_metrics.md`；backlog；D-117 捆绑片段；前 31 片探针的绝对 `b/rows` pin 同步为 94，
+  `ns_stateful_types` pin 保持 15（形状断言不变）。
+- **残余**：本分支剩余 94 条 (b) 单例存储（合并后 89）；`g_parse`/`g_parse_decl` 留给后续片；
+  `g_pkg` 与 `g_pat` 仍保留在后续片范围外。

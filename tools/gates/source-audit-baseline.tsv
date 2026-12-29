@@ -65,7 +65,7 @@ selfhost/ct-ast/grammar/ParseSupport.h.ct	H3	2
 selfhost/ct-ast/grammar/ParseUnit.h.ct	H2	1
 selfhost/ct-ast/grammar/ParseUnit.h.ct	H3	11
 selfhost/ct-ast/grammar/ParseUnit.h.ct	H7	1
-selfhost/ct-ast/grammar/Parser.h.ct	H3	8
+selfhost/ct-ast/grammar/Parser.h.ct	H3	2
 selfhost/ct-ast/grammar/Parser.h.ct	H4	4
 selfhost/ct-ast/grammar/Parser.h.ct	H5	45
 selfhost/ct-ast/grammar/StdTable.type.ct	H2	1
