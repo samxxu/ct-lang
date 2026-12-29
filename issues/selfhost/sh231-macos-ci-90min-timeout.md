@@ -80,21 +80,35 @@ AST 套件单跑就要 50–77 分钟）。
 90 分钟预算已无余量；150 分钟可覆盖当前套件预算并恢复三平台绿证据。
 这**不满足**本卡的 A2（拆分到 ≤50 分钟）——拆分仍待做，本卡保持 open。
 
-## 处置方向（待裁决）
+## 处置方向（2026-12-29 已裁决，battle `sh231-ci-budget` 判 C′ / [D-118](../../docs/decisions/D-118.md)）
 
-1. **测量**：在 macOS 上逐 phase 计时（`test/run.sh`、`selfhost/check-ast.sh`、
-   `check-warnings.sh`、`gen-seed` 两轮、`test/ir` 等），拿到真实分布后再决定是
-   「拆分 job」还是「抬高上限」——不先量就抬上限只是把撞线时间往后推。
-2. **拆分优先**：macos 拆成两个 job（治理门 + 门禁一份、AST/L0 套件一份），
-   让每个 job 都远低于上限，且并行跑，总墙钟反而下降。
-3. **避免静默滴漏**：本卡同时要求把「90 分钟超时」与「pending 被顶掉」在排期/CI
-   台账里区分记录，避免把超时记成平台取消。
+> **USER 委托 battle 裁决（2026-12-29"你 battle 解决一下吧"）**。REQ/REV 取证与判词：
+> 红证 = `check-ast.sh` 11,062 行 / ~742 接入点 / 近月 152 commits 修改（只增不减实锤）
+> + 墙钟噪声 ±35%（本地 48m49s ↔ CI 50–77m）。
+
+| 方案 | 判定 | 理由 |
+| --- | --- | --- |
+| A 不立棘轮，只拆 job | 否 | 增长机器还在，拆完必然长回 |
+| B 墙钟棘轮（计时上限只降不升） | 否 | 墙钟噪声跨硬件不可比，必然假红 |
+| **C′ 结构性计数棘轮** | **✅** | 夹具 manifest 显式登记 + gate 校验"引用 ⊆ manifest"；计时只报告 |
+| D 三档分层（AST 套件移 nightly） | 否 | 每 push 失去 AST 验证，回归发现滞后 |
+
+1. **测量**（A1）：macOS 逐 phase 计时已部分取得（check-ast 48m49s / run.sh 7s），续跑补齐
+   `check-warnings.sh`、`gen-seed` 两轮、`test/ir` 分布——计时**只作报告**，不设门禁。
+2. **拆分优先**（A2 主验收）：macos/拆两个 job（治理门 + AST/L0 套件并行），单 job ≤50 分钟。
+3. **预算棘轮（C′，A2 附加验收）**：`check-ast.sh` 夹具登记 `tools/gates/check-ast-manifest.tsv`
+   （首跑冻结基线），新增 gate 校验"脚本引用的夹具 ⊆ manifest"，未登记接入即红；
+   上调基线 = 口径变更、须新 D；墙钟连续两跑 >120 分钟自动升级为口径变更候选（逃生阀）。
+   实施 = DEV 红先行（未登记夹具负例）→ manifest gate → 绿。
+4. **避免静默滴漏**（A3）：`cancelled(超时)` 与 `cancelled(pending 被顶掉)` 在台账分记
+   （本卡红证节已示范口径）。
 
 ## 验收
 
 - A1：macOS 上逐 phase 的实测计时（原始输出）成文，据此给出拆分或抬上限的判断。
 - A2：改造后 `macos-clang` 连续 ≥3 个 run 完成（`success` 或明确失败），且单 job
-  用时显著低于上限（目标 ≤ 50 分钟）。
+  用时显著低于上限（目标 ≤ 50 分钟）；**附加（D-118 判 C′）**：check-ast manifest
+  gate 红→绿（未登记夹具负例先行），基线入 `tools/gates/check-ast-manifest.tsv`。
 - A3：CI 台账/排期记录里，`cancelled(超时)` 与 `cancelled(pending 被顶掉)` 分开登记。
 
 ## 关联
