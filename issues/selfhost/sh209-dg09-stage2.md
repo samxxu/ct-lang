@@ -55,6 +55,11 @@ D-117 阶段 I 已把 `(a)` 值形态清到 `a_mutable_defs=0`；阶段 II 迁�
 > broker 服务化衔接，2 vCPU / 2–4GB RAM 下限）。三镜像（ubuntu:24.04 / gcc:12 /
 > debian:12-slim）已由 USER 预拉取。
 
+> **2026-12-30 [D-126](../../docs/decisions/D-126.md) 临时 CI ECS（RESTful 无 CLI）**：
+> `tools/ecs-ci.py` 全链路实跑通过（抢占式创建→就绪→SSH exec→强删，成本几分钱）；
+> 同 VPC/安全组克隆自 2G 模板实例，Region 显式 cn-shanghai；podman 不上临时 ECS。
+> RAM 子账号最小权限指引：[aliyun-ram-ak-guide](../../docs/guides/aliyun-ram-ak-guide.md)。
+
 ## 验收
 
 - `tools/check-dg09-scope.py --class b` 的 `b_mutable_defs` 随片**只降不增**，`--register` diff=0，`--class a` 仍为 0；
