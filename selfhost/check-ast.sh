@@ -2923,6 +2923,21 @@ else
     bad "SH-209 DG-09 stage II TypeInferHost host is function-scope" "$(sed -n '1,16p' "$work/p209typeinfer.out")"
 fi
 
+# SH-209 DG-09 stage II bundle (D-119): the five `Expr` slice singletons
+# `g_tmpl`/`g_conv`/`g_scan`/`g_atom`/`g_postfix` of
+# `grammar/Expr.h.ct` are now function-local statics inside the existing
+# `ct_expr_bind()` binder (same file, same host, <=5); `g_chain` and `g_expr`
+# stay file-scope for later slices.  `--class b` drops 99 -> 94, the register
+# diff stays 0 and `ns_stateful_types` stays 15; the probe pins the shape, the
+# DG-09 a/b/register numbers, the audit facts and the expression behaviour
+# fixtures (the five hosts' trait vptrs move through emit_vptr_stmts, gated by
+# the two-round seed re-sign and check-seed).
+if sh test/ast/p209_exprslices_state.sh "$work/ct-ast" >"$work/p209exprslices.out" 2>&1; then
+    ok "SH-209 DG-09 stage II five Expr slice singletons are function-scope (no g_tmpl/g_conv/g_scan/g_atom/g_postfix file-scope values)"
+else
+    bad "SH-209 DG-09 stage II five Expr slice singletons are function-scope" "$(sed -n '1,16p' "$work/p209exprslices.out")"
+fi
+
 # SH-209 DG-11: the nine Module helper hosts keep a typed
 # `struct Module *m` back-pointer, with no cast at the bind or at each read.
 if sh test/ast/p209_module_backptr.sh >"$work/p209backptr.out" 2>&1; then

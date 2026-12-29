@@ -42,13 +42,8 @@ selfhost/ct-ast/emit/EmitWriters.h.ct	536	g_support	3e6d11b8b
 selfhost/ct-ast/emit/EmitWriters.h.ct	539	g_own_host	3e6d11b8b
 selfhost/ct-ast/emit/Emitter.h.ct	1478	g_emit	3e6d11b8b
 selfhost/ct-ast/emit/Init.type.ct	429	g_init	3e6d11b8b
-selfhost/ct-ast/grammar/Expr.h.ct	346	g_tmpl	3e6d11b8b
-selfhost/ct-ast/grammar/Expr.h.ct	347	g_conv	3e6d11b8b
-selfhost/ct-ast/grammar/Expr.h.ct	348	g_scan	3e6d11b8b
-selfhost/ct-ast/grammar/Expr.h.ct	349	g_atom	3e6d11b8b
-selfhost/ct-ast/grammar/Expr.h.ct	350	g_postfix	3e6d11b8b
-selfhost/ct-ast/grammar/Expr.h.ct	351	g_chain	3e6d11b8b
-selfhost/ct-ast/grammar/Expr.h.ct	481	g_expr	3e6d11b8b
+selfhost/ct-ast/grammar/Expr.h.ct	346	g_chain	3e6d11b8b
+selfhost/ct-ast/grammar/Expr.h.ct	476	g_expr	3e6d11b8b
 selfhost/ct-ast/grammar/ExprTypes.h.ct	254	g_expr_types	3e6d11b8b
 selfhost/ct-ast/grammar/ExprTypes.h.ct	257	g_chk_host	3e6d11b8b
 selfhost/ct-ast/grammar/MapBuild.h.ct	1167	g_mapbuild	3e6d11b8b

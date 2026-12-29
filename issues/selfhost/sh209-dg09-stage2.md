@@ -871,3 +871,33 @@ vptr 初始化走既有 `emit_vptr_stmts` 路径（同 `EmitBoundary.c` 的 `ent
   由 lead 统一为 99）；`g_pkg`（跨单元、非 static、触及 ABI）与 `g_pat`（引用面大）
   仍在后续片范围外；`TypeInferHost` 的 1 字段 / `of()` 唯一 static / 8 个
   `TypeInferRec` 实例方法 / 8 个 `TypeInferQuery` static 未动，type-cap 未涉。
+
+## 2026-12-30 阶段 II 捆绑片（D-119，第一捆）：`grammar/Expr.h.ct` 的五个 `Expr` slice 单例收进 `ct_expr_bind()` 的 function-local `static`
+
+- **捆绑清单（同文件同宿主 `Expr`，5 条）**：`g_tmpl`（L346 → `tmpl_session`）、
+  `g_conv`（L347 → `conv_session`）、`g_scan`（L348 → `scan_session`）、
+  `g_atom`（L349 → `atom_session`）、`g_postfix`（L350 → `postfix_session`）。
+  五条都在 `ct_expr_bind()`（约 L7912 起）内被初始化与互相指向（L7949-7990 附近）。
+- **分支/基线**：`issue/sh209-dg09-ao`（worktree `.temp/wt-sh209-dg09-ao`，基线
+  `3b779703a`，不 push/不 merge）。
+- **形态**：删除 5 个文件作用域值定义，改为既有 `ct_expr_bind()` 内 function-local
+  `static struct ...` 会话；该函数内对 5 个名字的全部 `&g_*` 引用改为对应局部变量地址；
+  `g_chain`（文件作用域，L346）与 `g_expr`（L476）正常接线、留给后续片。无新增
+  类型/字段/方法/`get()`/`char *`/goto，无 D-116 形态，未改 `--emit-c` 产物集/ABI；
+  `g_pkg`/`g_pat` 未动。五个宿主均带 trait impl，vptr 初始化器走既有
+  `emit_vptr_stmts` 路径进入 function-local static。
+- **数字**：`--class a` 0；`--class b` **99 → 94**（baseline 130 不动，ratchet ok）；
+  `ns_stateful_types` 15（不变）；`--register` rows=94 scan=94 diff=0；`dg09-scope-baseline.tsv`
+  未动。
+- **探针**：`tools/exprslices_state_check.py`（自测含 5 个迁移点逐条负例）+
+  `test/ast/p209_exprslices_state.sh` 接 `check-ast`（红：基线源码 + 新 checker 47 条违规，
+  含 5 条文件级值与 5 个旧名；绿：checker/探针 rc=0；行为夹具 `p84_syntax`、`p86_tokens`、
+  `p86_adt_generic`、`p86_docs`、`p3_functor`、`p69_calls`、`p70_switch`、`p68_exprtypes`）。
+- **seed**：两段自举重签（仍 144,500 行，仅 `Expr.c` 与 manifest 变化），`check-seed` 两轮
+  逐字节。
+- **门禁**：`check-ast` 全绿、g1/g6/g7、libc/charstr ratchet、`oo-gates` 4/4、
+  `source_audit_gate.py --ct` 0 over baseline（`Expr.h.ct` H3 7 → 2）、`p88_metrics` 9/9。
+- **台账**：D-117「捆绑片」段、backlog、DDR `ExprCoreRows1X.md`、`oo-type-spec.tsv` 5 行、
+  `oo-global-owners.tsv` 删 5 行、source-audit baseline、p88；前 31 片探针 pin 同步为 94。
+- **残余**：剩余 94 条 (b) 仍待按定义分片；同文件 `g_chain` / `g_expr` 留待后续片；
+  `g_pkg`/`g_pat` 仍在后续片范围外。

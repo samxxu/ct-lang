@@ -121,3 +121,15 @@ C 名映射：ExprScan -> ExprScan。
 结构后果：字段保持：struct Expr *e; struct ExprConvert *conv; struct ExprScan *scan; struct ExprAtom *atom; struct ExprPostfix *postfix; struct ExprChain *chain。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：ExprTemplate -> ExprTemplate。
+
+## DG-09 阶段 II 捆绑迁移（D-119，2026-12-30）
+
+同文件同宿主 `Expr` 的五条 (b) 文件作用域值定义一并迁移（单片 ≤5）：`g_tmpl`、`g_conv`、
+`g_scan`、`g_atom`、`g_postfix`。五个宿主的持有槽改为既有 `ct_expr_bind()` 内 function-local
+`static` 对象 `tmpl_session` / `conv_session` / `scan_session` / `atom_session` /
+`postfix_session`，文件内这些名字及 `g_chain` 上的全部 `&g_*` 引用改为局部变量地址；
+`g_chain`（文件作用域）与 `g_expr`（文件作用域）接线未动、留给后续片。五个宿主的字段布局
+（6/6/8/6/6 字段）与 trait impl 实例方法（16；13+1；17；8+7+4+1；6+3+4+2）全部保持，
+未新增 get()/类型/字段/方法/`char *`/goto；vptr 初始化器走既有 `emit_vptr_stmts` 路径进入
+function-local static。`--class b` 99 → 94，`--register` diff=0，`ns_stateful_types` 仍 15，
+`--class a` 仍 0；`source-audit-baseline.tsv` 的 `Expr.h.ct` H3 7 → 2（only-down）。

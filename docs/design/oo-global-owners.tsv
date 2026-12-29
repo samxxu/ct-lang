@@ -5,7 +5,6 @@ g_adt_reg_template	selfhost/ct-ast/symbols/Symbols.h.ct	1496	1	Symbols	type-spec
 g_agg	selfhost/ct-ast/grammar/Stmt.h.ct	250	1	StmtAgg	type-spec host
 g_argtemp	selfhost/ct-ast/emit/EmitWriters.h.ct	525	1	Emitter	type-spec host
 g_assign	selfhost/ct-ast/grammar/Stmt.h.ct	253	1	StmtAssign	type-spec host
-g_atom	selfhost/ct-ast/grammar/Expr.h.ct	355	1	ExprAtom	type-spec host
 g_body	selfhost/ct-ast/grammar/Parser.h.ct	242	1	ParseBody	type-spec host
 g_body_hook	selfhost/ct-ast/emit/EmitWriters.h.ct	968	1	EmitWriterNs	wide-set (SH-208 DG-05, fn-pointer)
 g_brace	selfhost/ct-ast/grammar/Stmt.h.ct	252	1	StmtBrace	type-spec host
@@ -21,7 +20,6 @@ g_chk_host	selfhost/ct-ast/grammar/ExprTypes.h.ct	257	1	ExprTypesHost	type-spec 
 g_closure	selfhost/ct-ast/emit/EmitWriters.h.ct	537	1	Emitter	type-spec host
 g_cond	selfhost/ct-ast/emit/EmitWriters.h.ct	522	1	Emitter	type-spec host
 g_control	selfhost/ct-ast/emit/EmitWriters.h.ct	533	1	Emitter	type-spec host
-g_conv	selfhost/ct-ast/grammar/Expr.h.ct	353	1	ExprConvert	type-spec host
 g_ct_cnames	selfhost/ct-ast/grammar/ParseUnit.h.ct	93	1	PuCfg	manual (S5.5 REV R3)
 g_ct_dir_cnames	selfhost/ct-ast/source/Intern.h.ct	62	1	InternNs	manual (S5.5 REV R3)
 g_cwd	selfhost/ct-ast/source/Sh.h.ct	342	1	GcwdNs	wide-set (SH-208 DG-05)
@@ -79,10 +77,8 @@ g_pe_stream	selfhost/ct-ast/grammar/ParseUnit.h.ct	79	1	BndImports	type-spec typ
 g_pe_sup	selfhost/ct-ast/grammar/ParseUnit.h.ct	81	1	BndUnit	type-spec type_with_static
 g_pe_sym	selfhost/ct-ast/grammar/ParseUnit.h.ct	82	1	BndImports	type-spec type_with_static
 g_pkg	selfhost/ct-ast/pkg/PkgText.h.ct	105	1	GpkgNs	wide-set (SH-208 DG-05)
-g_postfix	selfhost/ct-ast/grammar/Expr.h.ct	356	1	ExprPostfix	type-spec host
 g_probe	selfhost/ct-ast/semantics/ParseEntry.h.ct	344	1	PeEntry	type-spec type_with_static
 g_recipe	selfhost/ct-ast/emit/EmitWriters.h.ct	536	1	Emitter	type-spec host
-g_scan	selfhost/ct-ast/grammar/Expr.h.ct	354	2	Module	type-spec host
 g_sem	selfhost/ct-ast/grammar/ParseSupport.h.ct	233	2	ParseSupport	type-spec host
 g_slices	selfhost/ct-ast/emit/EmitWriters.h.ct	520	1	Emitter	type-spec host
 g_special	selfhost/ct-ast/grammar/Stmt.h.ct	254	1	StmtSpecial	type-spec host
@@ -93,7 +89,6 @@ g_structdef_template	selfhost/ct-ast/symbols/Symbols.h.ct	1008	1	AdtTable	type-s
 g_structtmpl_template	selfhost/ct-ast/symbols/Symbols.h.ct	1009	1	TmplReg	type-spec session
 g_symbols_template	selfhost/ct-ast/symbols/Symbols.h.ct	1492	1	Symbols	type-spec host
 g_tb	selfhost/ct-ast/tir/TBuilder.type.ct	3033	1	TBuilder	type-spec host
-g_tmpl	selfhost/ct-ast/grammar/Expr.h.ct	352	1	ExprTemplate	type-spec host
 g_tmpl_reg_template	selfhost/ct-ast/symbols/Symbols.h.ct	1493	1	Symbols	type-spec host
 g_tr	selfhost/ct-ast/grammar/Parser.h.ct	238	1	ParseTrait	type-spec host
 g_trait_slot_sym	selfhost/ct-ast/semantics/TraitSlot.type.ct	31	1	TraitSlot	type-spec row

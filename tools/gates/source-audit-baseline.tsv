@@ -41,7 +41,7 @@ selfhost/ct-ast/emit/Init.type.ct	H3	1
 selfhost/ct-ast/emit/LirPrint.type.ct	H2	1
 selfhost/ct-ast/emit/LirPrint.type.ct	H3	1
 selfhost/ct-ast/emit/ShellWriter.type.ct	H4	1
-selfhost/ct-ast/grammar/Expr.h.ct	H3	7
+selfhost/ct-ast/grammar/Expr.h.ct	H3	2
 selfhost/ct-ast/grammar/Expr.h.ct	H4	3
 selfhost/ct-ast/grammar/Expr.h.ct	H5	45
 selfhost/ct-ast/grammar/Expr.h.ct	H7	1
