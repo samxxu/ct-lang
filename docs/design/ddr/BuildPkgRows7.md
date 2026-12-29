@@ -8,7 +8,7 @@
 文件：selfhost/ct-ast/tir/TBuilder.type.ct
 分类：object
 责任：持有唯一 `struct TBuilder *tb`（指向顶层 `g_tb`，仍是唯一 TBuilder）；提供 `get()`、`ct_tir_shadow_on`（static pure）与 4 个 build/shadow 实例方法。
-不变量：`g_tirentry` 是唯一实例；`tb` 由 get() 指向 `g_tb`（唯一 TBuilder）；4 个入口只通过 `self->tb->build` 委托。
+不变量：`tirentry_session` 是 `TirEntry::get()` 内 function-local static 的唯一实例（原文件级 `g_tirentry` 已删，D-117 阶段 II）；`tb` 由 get() 指向 `g_tb`（唯一 TBuilder）；4 个入口只通过 `self->tb->build` 委托。
 状态归属：TirEntry。
 生命周期：进程级单例；无 reset；随进程存活。
 依赖及注入：TBuilder/Arena/Symbols 通过 build 参数传入；不反向拥有上游。

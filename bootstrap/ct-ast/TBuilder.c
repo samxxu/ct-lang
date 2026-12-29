@@ -315,7 +315,6 @@ static __attribute__((unused)) struct tir_TBuilder tir_g_tb = { .__tir_tbuildero
         .stmts.__tir_stmtdeclops_vptr = &ct_tir_StmtBuilder_tir_StmtDeclOps_vtable,
         .stmts.__tir_stmtbuilderops_vptr = &ct_tir_StmtBuilder_tir_StmtBuilderOps_vtable,
         .blocks.__tir_blockbuilderops_vptr = &ct_tir_BlockBuilder_tir_BlockBuilderOps_vtable };
-static struct tir_TirEntry tir_g_tirentry;
 /* selfhost/ct-ast/tir/TBuilder.type.ct:496 */
 static __attribute__((unused)) int ct_tir_TbState_tir_TbStateOps_reserve(void *self, void * * slot, int * cap, int need, int row) {
     struct tir_TbState *_self = self;
@@ -3408,10 +3407,11 @@ const struct tir_TBuilderDeclOps_vtbl ct_tir_TBuilder_tir_TBuilderDeclOps_vtable
     .add_inst = ct_tir_TBuilder_tir_TBuilderDeclOps_add_inst
 };
 
-/* selfhost/ct-ast/tir/TBuilder.type.ct:3043 */
+/* selfhost/ct-ast/tir/TBuilder.type.ct:3041 */
 struct tir_TirEntry * ct_tir_TirEntry_get(void) {
-    tir_g_tirentry.tb = (&tir_g_tb);
-    return (&tir_g_tirentry);
+    static struct tir_TirEntry tirentry_session;
+    tirentry_session.tb = (&tir_g_tb);
+    return (&tirentry_session);
 }
 
 /* selfhost/ct-ast/tir/TBuilder.type.ct:3051 */

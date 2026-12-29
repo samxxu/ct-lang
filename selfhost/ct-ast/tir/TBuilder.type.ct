@@ -3037,13 +3037,13 @@ pub struct TirEntry {
     struct TBuilder *tb;
 }
 
-static struct TirEntry g_tirentry;
-
 impl TirEntry {
 pub static struct TirEntry *get()
 {
-    g_tirentry.tb = &g_tb;
-    return &g_tirentry;
+    static struct TirEntry tirentry_session;
+
+    tirentry_session.tb = &g_tb;
+    return &tirentry_session;
 }
 /* `CT_TIR=1` (or `shadow`) turns the TIR shadow on; unset, `0` and `off` keep
    the historical path. `CT_TIR_FAULT` implies the shadow so the verifier

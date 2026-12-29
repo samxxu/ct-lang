@@ -782,3 +782,31 @@ vptr 初始化走既有 `emit_vptr_stmts` 路径（同 `EmitBoundary.c` 的 `ent
     前二十七片探针的绝对 `b/rows/scan` pin 同步为 `102`、`ns_stateful_types` pin
     保持 `15`（形状断言不变）。与并行第二十八片（`g_ct_PkgStoreNsRec`）合并后由
     lead 统一为 101，本分支自洽（b=102、rows=102）。
+
+- **2026-12-29 · 第三十片（并行）：`tir/TBuilder.type.ct` 的 `static struct TirEntry g_tirentry;`**
+  - 分支 `issue/sh209-dg09-an`（worktree `.temp/wt-sh209-dg09-an`，基线 `11e180c50`，不 push/不 merge）。
+  - 候选：`g_tirentry` 单文件、仅两处引用（文件级定义 + 既有 `TirEntry::get()` 的
+    `return &g_tirentry;`），无跨单元公开 ABI、无 `g_pkg`/`g_pat`、无 type-cap 新帽；
+    同单元另一条 (b) `g_tb`（L3034）保留、本片不动。
+  - 形态：删除文件作用域值定义，由既有 `TirEntry::get()` 内 function-local
+    `static struct TirEntry tirentry_session;` 持有，设置 `.tb = &g_tb` 并返回其地址；
+    `get()` 名/签名/可见性与 `Lower.h.ct:950/1048`、`LowerEntry.type.ct:167`、
+    `Driver.h.ct:1445` 的调用面不变。未新增 `get()`/类型/字段/方法/`char *`/goto，
+    无 D-116 形态，未改 `--emit-c` 产物集/ABI。
+  - 数字：`--class a` 0；`--class b` **101 → 100**（baseline 130，ratchet ok）；
+    `ns_stateful_types` 15（未变）；`--register` rows=100 scan=100 diff=0（删除
+    `g_tirentry` 行，`g_tb` 行保留）；基线未动。
+  - 探针：`tools/tirentry_state_check.py`（31 例自测）+ `test/ast/p209_tirentry_state.sh`
+    接 `check-ast`（红：改前 checker 6 条违规、`--class b` 101、register rows=101；
+    绿：checker/探针 rc=0；行为夹具 `p88_emit`、`p209_lir_expect_state`、
+    `test/ir/run.sh` 的 `CT_IR_SELFHOST=0` 段全绿）。
+  - seed：两段自举重签（仍 **144,500 行**，仅 `TBuilder.c` 与 manifest 变化，
+    `TBuilder.c` 行数不变，无 vptr 初始化器），`check-seed` 两轮逐字节。
+  - 门禁：`check-ast` 全绿（1983 passed）、g1/g6/g7、libc/charstr、`oo-gates` 4/4、
+    `source_audit_gate.py --ct` 0 over baseline（`TBuilder.type.ct` H3 2 → 1）、
+    `p88_metrics` 9/9（发射 C 131272 不变）、完整 `test/ir/run.sh` 全绿。
+  - 台账：`oo-global-owners.tsv` 删 `g_tirentry` 行；`oo-type-spec.tsv` 的 `TirEntry`/`TBuilder`
+    行、DDR `BuildPkgRows7.md`、source-audit baseline、p88/backlog/D-117 第三十片段同步；
+    前二十九片探针的绝对 `b/rows/scan` pin 同步为 `100`、`ns_stateful_types` pin 保持 `15`
+    （形状断言不变）。与并行第三十一片（`g_ti`）合并后由 lead 统一为 99，本分支自洽
+    （b=100、rows=100）。

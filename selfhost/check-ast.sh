@@ -2867,6 +2867,23 @@ else
     bad "SH-209 DG-09 stage II TModule host is function-scope" "$(sed -n '1,16p' "$work/p209tmodule.out")"
 fi
 
+# SH-209 DG-09 stage II: the TirEntry host left the file scope.  The
+# `tir/TBuilder.type.ct` (b) value `g_tirentry` is now a function-local
+# `static struct TirEntry tirentry_session;` in the existing `TirEntry::get()`
+# accessor (same signature, same four cross-unit callers Lower / LowerEntry /
+# Driver), which still seeds `.tb = &g_tb` before returning its address, so
+# `--class b` drops 101 -> 100 on this branch, the register diff stays 0 and
+# `ns_stateful_types` stays 15.  The companion file-scope `g_tb` (the next
+# slice's target), the TBuilder host and its two trait impls stay untouched.
+# TirEntry has no trait impl here, so no vptr initialiser enters the local
+# static; the probe pins the shape, the DG-09 a/b/register numbers, the audit
+# facts and the emitter/LIR/TIR fixtures.
+if sh test/ast/p209_tirentry_state.sh "$work/ct-ast" >"$work/p209tirentry.out" 2>&1; then
+    ok "SH-209 DG-09 stage II TirEntry host is function-scope (no g_tirentry file-scope value)"
+else
+    bad "SH-209 DG-09 stage II TirEntry host is function-scope" "$(sed -n '1,16p' "$work/p209tirentry.out")"
+fi
+
 # SH-209 DG-09 stage II: the PkgStoreNsRec host left the file scope.  The
 # `pkg/PkgStore.type.ct` (b) value `g_ct_PkgStoreNsRec` is now a function-local
 # `static struct PkgStoreNsRec pkg_store_ns_rec_session;` in the existing
