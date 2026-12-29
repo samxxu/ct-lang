@@ -16,7 +16,6 @@ struct build_Cache;
 const struct build_CacheOps_vtbl ct_build_Cache_build_CacheOps_vtable;
 
 struct build_Cache * ct_build_Cache_get(void);
-static struct build_Cache build_g_cache = { .__build_cacheops_vptr = &ct_build_Cache_build_CacheOps_vtable };
 /* selfhost/ct-ast/build/Cache.type.ct:51 */
 static unsigned long ct_build_Cache_build_CacheOps_digest(void *self, const char * s) {
     struct build_Cache *_self = self;
@@ -257,6 +256,7 @@ const struct build_CacheOps_vtbl ct_build_Cache_build_CacheOps_vtable = {
 
 /* selfhost/ct-ast/build/Cache.type.ct:277 */
 struct build_Cache * ct_build_Cache_get(void) {
-    return (&build_g_cache);
+    static struct build_Cache cache_session = { .__build_cacheops_vptr = &ct_build_Cache_build_CacheOps_vtable };
+    return (&cache_session);
 }
 

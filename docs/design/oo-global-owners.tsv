@@ -10,7 +10,6 @@ g_body	selfhost/ct-ast/grammar/Parser.h.ct	242	1	ParseBody	type-spec host
 g_body_hook	selfhost/ct-ast/emit/EmitWriters.h.ct	968	1	EmitWriterNs	wide-set (SH-208 DG-05, fn-pointer)
 g_brace	selfhost/ct-ast/grammar/Stmt.h.ct	252	1	StmtBrace	type-spec host
 g_build	selfhost/ct-ast/build/Module.h.ct	347	1	Module	type-spec host
-g_cache	selfhost/ct-ast/build/Cache.type.ct	268	1	Cache	type-spec value
 g_call	selfhost/ct-ast/emit/EmitWriters.h.ct	528	1	Emitter	type-spec host
 g_calltail	selfhost/ct-ast/emit/EmitWriters.h.ct	529	1	Emitter	type-spec host
 g_cc	selfhost/ct-ast/build/Module.h.ct	345	1	Module	type-spec host

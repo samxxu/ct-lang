@@ -321,3 +321,32 @@ D-117 阶段 I 已把 `(a)` 值形态清到 `a_mutable_defs=0`；阶段 II 迁�
   - 台账：`oo-global-owners.tsv` 删 `g_stmt_switch` 行；`oo-type-spec.tsv` 的 StmtSwitchHost/StmtSwitchNs
     行改记持有槽；DDR `StmtSwitchRows1X.md`、source-audit baseline、p88/backlog/D-117 第十七片段同步；
     前十六片探针的绝对 `b/rows` pin 同步为 `113`、`ns_stateful_types` pin 同步为 `16`（形状断言不变）。
+
+- **2026-12-29 · 第十八片：`build/Cache.type.ct` 的 `static struct Cache g_cache;`**
+  - 分支 `issue/sh209-dg09-aa`（worktree `.temp/wt-sh209-dg09-aa`，基线 `64914da32`，不 push/不 merge）。
+  - 候选：`g_cache` 单文件、仅两处引用（文件级定义 + `Cache::get()` 的 `return &g_cache;`），
+    无 `g_pkg`、无 type-cap 新帽（`Cache` 未出现在 `tools/gates/type-cap-baseline.tsv`）；
+    同单元 `Cache` 带**一个** trait impl（`CacheOps`，6 实例方法 digest/key/paths/hit/store/file_digest），
+    删除后该单元**无任何**文件作用域数据定义。
+  - 形态：删除文件作用域值定义（连同「实例必须在 impl 之后——vptr 初始化器需要 vtable 前向声明」
+    注释，其实质移入工厂注释），由既有 `Cache::get()` 内
+    function-local `static struct Cache cache_session;` 持有并返回其地址；
+    `get()` 名/签名/可见性与 `main.ct:98`（`cache = build::Cache::get();` 后
+    `cache->version = CTC_VERSION;`）的跨单元调用面不变，且仍是 `impl Cache` 唯一成员。
+    未新增 get()/类型/字段/方法/`char *`/goto，无 D-116 形态，未改 `--emit-c` 产物集/ABI。
+    函数局部 static 的 vptr 初始化走既有 `emit_vptr_stmts` 路径（同 `EmitBoundary.c` 的 `entry`、
+    `StmtMatch.c` 的 `match_host`、第十二至十七片）；生成 C 的 `__build_cacheops_vptr`
+    初始化器随实例进入函数局部 static，文件级全局行删除与函数内 static 行新增各 1 行，
+    `Cache.c` 仍 262 行。
+  - 数字：`--class a` 0；`--class b` **113 → 112**（baseline 130，ratchet ok）；`ns_stateful_types` 16（不变）；
+    `--register` rows=112 scan=112 diff=0（删除 `g_cache` 行）；基线未动。
+  - 探针：`tools/cache_state_check.py`（21 例自测）+ `test/ast/p209_cache_state.sh`
+    接 `check-ast`（红：改前源码 checker 3 条违规——文件级 `g_cache`、旧名仍在、`get()` 无 function-local
+    static，`--class b` 113、register rows=112 scan=113 diff=1；绿：checker/探针 rc=0；行为夹具
+    `lang53_cache`、`sh183_cache_key_a0`、`cap_text`、`cap_path_real` 全绿）。
+  - seed：两段自举重签（144,499 行不变，仅 `Cache.c` 与 manifest 变化），`check-seed` 两轮逐字节。
+  - 门禁：`check-ast` 全绿、g1/g6/g7、libc/charstr（char * 6835 不变）、`oo-gates` 4/4、
+    `source_audit_gate.py --ct` 0 over baseline（`Cache.type.ct` H3 1→0）、`p88_metrics` 9/9（发射 C 131271 不变）。
+  - 台账：`oo-global-owners.tsv` 删 `g_cache` 行；`oo-type-spec.tsv` 的 Cache 行改记持有槽；
+    DDR `CacheRows1.md`、source-audit baseline、p88/backlog/D-117 第十八片段同步；
+    前十七片探针的绝对 `b/rows` pin 同步为 `112`、`ns_stateful_types` pin 保持 `16`（形状断言不变）。

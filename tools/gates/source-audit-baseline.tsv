@@ -3,7 +3,6 @@ selfhost/ct-ast/ast/StrPool.type.ct	H3	1
 selfhost/ct-ast/build/AmalgamWriter.h.ct	H4	3
 selfhost/ct-ast/build/AmalgamWriter.h.ct	H5	78
 selfhost/ct-ast/build/BuiltinLayer.type.ct	H3	1
-selfhost/ct-ast/build/Cache.type.ct	H3	1
 selfhost/ct-ast/build/Cache.type.ct	H4	2
 selfhost/ct-ast/build/Cache.type.ct	H5	9
 selfhost/ct-ast/build/CcCommand.type.ct	H2	1

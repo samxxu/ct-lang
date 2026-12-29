@@ -6,7 +6,6 @@
 # Regenerate with: python3 tools/check-dg09-scope.py --write-baseline
 #
 # file	line	name	snapshot
-selfhost/ct-ast/build/Cache.type.ct	273	g_cache	3e6d11b8b
 selfhost/ct-ast/build/Module.h.ct	341	g_mslices	3e6d11b8b
 selfhost/ct-ast/build/Module.h.ct	342	g_paths	3e6d11b8b
 selfhost/ct-ast/build/Module.h.ct	343	g_scan	3e6d11b8b

@@ -268,14 +268,15 @@ done:
     }
 }
 
-/* The instance lives after the impls: its vptr initialisers need the vtable
+/* REF-3b T1: the factory is a static method, not a free `cache_get`.
+   SH-209 D-117 stage II: the one instance is a function-local `static` held by
+   the factory itself, so the file scope carries no holding slot. It still
+   lives after the impls textually: its vptr initialisers need the vtable
    forward declarations the emitter places with each impl. */
-static struct Cache g_cache;
-
-/* REF-3b T1: the factory is a static method, not a free `cache_get`. */
 impl Cache {
     pub static struct Cache *get(void)
     {
-        return &g_cache;
+        static struct Cache cache_session;
+        return &cache_session;
     }
 }
