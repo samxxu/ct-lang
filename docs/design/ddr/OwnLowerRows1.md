@@ -149,7 +149,7 @@ C 名映射：LowerWalk -> LowerWalk。
 分类：row
 责任：StrRetain 位于 selfhost/ct-ast/semantics/OwnershipPlanner.type.ct；字段：Vec<struct sb_live_row> live, Vec<struct sb_block_row> blocks, Vec<struct sb_field_row> fields 等 11 字段。
 不变量：11 个字段由 OwnPlanner 方法写；外部只读。进程期单例由既有 `OwnRows::own_obj()` 内 function-local `static struct StrRetain` 持有（SH-209 DG-09 阶段 II），文件作用域无持有槽。
-状态归属：OwnPlanner（经 `g_own.rows` 绑定；`g_own` 仍是本单元另一条 (b)，不在本片范围）。
+状态归属：OwnPlanner（经 `OwnPlanner::get()->rows` 绑定；`OwnPlanner` 实例自身已由 `OwnPlanner::get()` 内的 function-local `static` 持有，文件作用域无 `g_own`）。
 生命周期：进程期；first-call 初始化，随 `OwnRows::own_obj()` 内的 function-local static；会话型由 lower/own 入口创建，行型随池。
 依赖及注入：由 OwnPlanner 注入；不反向拥有 Symbols/TModule。
 对外接口：直接字段访问。
@@ -167,6 +167,7 @@ C 名映射：StrRetain -> StrRetain。
 ## SH-209 DG-09 阶段 II 迁移记录（2026-12-29）
 
 - `static struct StrRetain g_own_rows;`（原文件级 L135）删除；既有 `OwnRows::own_obj()` 内改为 function-local `static struct StrRetain own_rows_session;`，并在 `if (!g_own.rows)` 分支把 `own_rows_session` 的地址写入 `g_own.rows`。`own_obj()` 名/签名/可见性与 `own_state()` 调用面不变，未新增 `get()`/类型/字段/方法/`char *`/goto，无 D-116 形态。
-- 同单元另一条 (b) `static struct OwnPlanner g_own;`（L271 → L269）明确保留、不在本片范围，探针 pin 其仍存在。
+- 同单元另一条 (b) `static struct OwnPlanner g_own;`（L271 → L269）当时明确保留、不在本片范围。第二十二片已把它删除并收进既有 `OwnPlanner::get()` 的 function-local `static struct OwnPlanner own_planner_session`；`OwnRows::own_obj()` 改为经 `OwnPlanner::get()` 取实例，本片的 `own_rows_session` function-local static 原样保留。`g_own` 现已不存在。
 - 数字：`--class a` = 0；`--class b` 110 → 109（baseline 130，ratchet ok）；`ns_stateful_types` = 15（该单元未计入零字段 `*Ns`；`g_own` 保留）；`--register` rows=109 scan=109 diff=0。
+- 第二十二片之后：`--class b` 109 → 108；`--register` rows=108 scan=108 diff=0；本单元不再有任何可变文件作用域数据（仅剩两张 const 表），`ns_stateful_types` 仍 15。
 - 台账：`docs/design/oo-global-owners.tsv` 删 `g_own_rows` 行；`docs/design/oo-type-spec.tsv` 的 StrRetain / OwnRows / OwnPlanner / sb_* 行改记持有槽；`tools/gates/source-audit-baseline.tsv` 相应下降（only-down）。

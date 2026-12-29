@@ -89,7 +89,7 @@ C 名映射：OwnHost -> OwnHost。
 分类：object
 责任：OwnPlanner 位于 selfhost/ct-ast/semantics/OwnershipPlanner.type.ct；字段：void * rows, struct OwnHost * host, int decision 等 4 字段。
 不变量：4 个字段由 OwnPlanner 方法写；外部只读。
-状态归属：OwnPlanner。
+状态归属：OwnPlanner；进程期唯一实例由既有 `OwnPlanner::get()` 内 function-local `static struct OwnPlanner own_planner_session` 持有（SH-209 DG-09 阶段 II 第二十二片），文件作用域无 `g_own`。
 生命周期：随 OwnPlanner；会话型由 lower/own 入口创建，行型随池。
 依赖及注入：由 OwnPlanner 注入；不反向拥有 Symbols/TModule。
 对外接口：sb_expr_is_zero, sb_expr_type_text, sb_ret_place_unsafe, sb_rhs_fresh, sb_rhs_place, adt_owns, adt_own_kind, own_decide, own_move_index。
@@ -129,7 +129,7 @@ C 名映射：OwnRet -> OwnRet。
 分类：namespace
 责任：OwnRows 是 selfhost/ct-ast/semantics/OwnershipPlanner.type.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
-状态归属：无自有字段状态；`StrRetain` 行表由 `OwnRows::own_obj()` 内 function-local `static` 持有并经 `g_own.rows` 绑定（SH-209 DG-09 阶段 II）。
+状态归属：无自有字段状态；`StrRetain` 行表由 `OwnRows::own_obj()` 内 function-local `static` 持有，`own_obj()` 经 `OwnPlanner::get()` 取 planner 并把其地址写入 `o->rows`（SH-209 DG-09 阶段 II）。
 生命周期：无自有字段；`StrRetain` 实例随 `own_obj()` 内的 function-local static 进程期存活。
 依赖及注入：由 OwnPlanner 注入；不反向拥有 Symbols/TModule。
 对外接口：get。
@@ -161,3 +161,11 @@ C 名映射：OwnRows -> OwnRows。
 结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast；leaks/ASan；own/lower 夹具；goldens 33/33。
 C 名映射：OwnRowsPush -> OwnRowsPush。
+
+## SH-209 DG-09 阶段 II 迁移记录：OwnPlanner（2026-12-29）
+
+- `static struct OwnPlanner g_own;`（原文件级 L269）删除；既有 `OwnPlanner::get()` 内改为 function-local `static struct OwnPlanner own_planner_session;` 并 `return &own_planner_session;`。`get()` 名/签名/可见性（`pub static`）不变；未新增 `get()`/类型/字段/方法/`char *`/goto，无 D-116 形态。
+- `OwnRows::own_obj()` 改为经 `OwnPlanner::get()` 取实例：`struct OwnPlanner *o = OwnPlanner::get(); if (!o->rows) o->rows = &own_rows_session; return o;`；第二十一片的 `static struct StrRetain own_rows_session;` 原样保留，`own_obj()`/`own_state()` 签名与调用面不变。
+- `OwnPlanner` 带 `impl OwnRec for OwnPlanner`（7 个实例方法）；函数局部 static 的 vptr 初始化沿用既有 `emit_vptr_stmts` 路径（与 `EmitBoundary.c` 的 `entry`、`StmtMatch.c` 的 `match_host` 等前例一致）。
+- 数字：`--class a` = 0；`--class b` 109 → 108（baseline 130，ratchet ok）；`ns_stateful_types` = 15（不变）；`--register` rows=108 scan=108 diff=0。本单元不再有任何可变文件作用域数据。
+- 台账：`oo-type-spec.tsv` 的 OwnPlanner / OwnRows / StrRetain / sb_* 行改记持有槽；DDR OwnLowerRows1.md 追加第二十二片说明；`source-audit-baseline.tsv` 该文件 H3 相应下降（only-down）；`p88_metrics.md` 追加 live 校准；阶段 II 卡与 backlog 同步。

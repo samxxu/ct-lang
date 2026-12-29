@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1848 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=47736 emitted_after=131271 io_cap=4096
+     emitted_before=47736 emitted_after=131272 io_cap=4096
      (LANG-63 后复测：发射 C 190098 -> 190164（+66：deprecated 策略）；
       REV §10 修复 main/build-help 后 190164 -> 190192（+28）)
     (S1-01 后复测：发射 C 190192 -> 190241（+49：TModule 六个 const view +
@@ -1904,3 +1904,7 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
 
 - **SH-209 DG-09 阶段 II 第二十一片（`OwnRows` 的 `g_own_rows` 收进既有 `OwnRows::own_obj()` 内 function-local `static`）后的 live 校准**：
   `semantics/OwnershipPlanner.type.ct` 的 (b) 文件作用域值定义 `static struct StrRetain g_own_rows;`（原 L135，文件内仅一处引用：`OwnRows::own_obj()` 的 `if (!g_own.rows) g_own.rows = &g_own_rows;`）删除，改为既有 `OwnRows::own_obj()` 内 function-local `static struct StrRetain own_rows_session;`，赋值改为 `if (!g_own.rows) g_own.rows = &own_rows_session;`。未新增类型/字段/方法/`char *`/goto，未新增 `get()`，`own_obj()` 名/签名/可见性与 `OwnRows::own_state()` 等调用面不变；`StrRetain` 是普通 11 字段记录（无 trait impl/vptr），`g_own` 保留为本单元另一条 (b)（不在本片范围）。发射 C **131271 → 131271（不变）**：文件级全局行删除与 `own_obj()` 内新增的 function-local static 行各 1 行、正好抵消，`OwnershipPlanner.c` 仍 3596 行；seed 两段自举重签仍为 144,499 行（仅 `OwnershipPlanner.c` 与 manifest 变化，两轮逐字节一致）。`--class a` 仍 0，`--class b` **110 → 109**（baseline 130 不动，ratchet ok），`ns_stateful_types` 仍 15（该单元无零字段 `*Ns`，`g_own` 保留），`--register` rows=109 scan=109 diff=0；`source-audit-baseline.tsv` 该文件 H3 **4 → 3**（only-down，H4 保留）。
+
+
+- **SH-209 DG-09 阶段 II 第二十二片（`OwnPlanner` 的 `g_own` 收进 `OwnPlanner::get()` 内 function-local `static`）后的 live 校准**：
+  `semantics/OwnershipPlanner.type.ct` 的 (b) 文件作用域值定义 `static struct OwnPlanner g_own;`（原 L269，文件内三处引用）删除，改为既有 `OwnPlanner::get()` 内 function-local `static struct OwnPlanner own_planner_session;` 并返回其地址；`OwnRows::own_obj()` 改为经 `OwnPlanner::get()` 取实例（`struct OwnPlanner *o = OwnPlanner::get(); if (!o->rows) o->rows = &own_rows_session; return o;`），第二十一片的 `static struct StrRetain own_rows_session;` 原样保留。未新增类型/字段/方法/`char *`/goto，未新增 `get()`；`get()` 名/签名/可见性与 `own_obj()`/`own_state()` 调用面不变。`OwnPlanner` 带 `impl OwnRec for OwnPlanner`：生成 C 的 vptr 静态初始化器进入 `get()` 内 function-local static（与 `EmitBoundary.c` 的 `entry`、`StmtMatch.c` 的 `match_host`、第十二至二十片同走 `emit_vptr_stmts`）。发射 C **131271 → 131272**（文件级全局行删除、`get()` 内新增 function-local static 行含 vptr 初始化器，净 +1 行；`OwnershipPlanner.c` 3596 → 3597 行）；seed 两段自举重签为 144,500 行（仅 `OwnershipPlanner.c` 与 manifest 变化，两轮逐字节一致）。`--class a` 仍 0，`--class b` **109 → 108**（baseline 130 不动，ratchet ok），`ns_stateful_types` 仍 15，`--register` rows=108 scan=108 diff=0；`source-audit-baseline.tsv` 该文件 H3 **3 → 2**（only-down，H4 2 保留；余下两条是 const 表）。

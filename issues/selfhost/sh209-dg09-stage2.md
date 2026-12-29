@@ -473,3 +473,57 @@ vptr 初始化负担）；未新增 `get()`/类型/字段/方法/`char *`/goto�
 - **残余**：剩余 109 条 (b) 单例存储待按定义分片；同单元 `g_own`（`OwnPlanner`
   文件作用域值）是下一片目标；`g_pkg`（跨单元、非 static、触及 ABI）与 `g_pat`
   （引用面大）仍在后续片范围外；本片未新增/收敛 type-cap 方法面。
+
+
+## 2026-12-29 阶段 II 第二十二片：`OwnPlanner` 的 `g_own` 收进既有 `OwnPlanner::get()` 的 function-local `static`
+
+`semantics/OwnershipPlanner.type.ct` 的 (b) 文件作用域值定义
+`static struct OwnPlanner g_own;`（原 L269，文件内三处引用：定义、既有
+`OwnPlanner::get()` 的 `return &g_own;`、既有 `OwnRows::own_obj()` 的
+`if (!g_own.rows) g_own.rows = &own_rows_session;` 与 `return &g_own;`）已删除，
+唯一实例改由既有 `OwnPlanner::get()` 内 function-local
+`static struct OwnPlanner own_planner_session;` 持有并返回其地址；`get()` 名/签名/
+可见性（`pub static`）不变。`OwnRows::own_obj()` 改为经 `OwnPlanner::get()` 取实例：
+`struct OwnPlanner *o = OwnPlanner::get(); if (!o->rows) o->rows = &own_rows_session;
+return o;`，第二十一片的 function-local `static struct StrRetain own_rows_session;`
+原样保留。未新增 `get()`/类型/字段/方法/`char *`/goto，无 D-116 形态，未改
+`--emit-c` 产物集/ABI。`OwnPlanner` 带 `impl OwnRec for OwnPlanner`（7 个实例方法），
+函数局部 static 的 vptr 初始化走既有 `emit_vptr_stmts` 路径（同 `EmitBoundary.c` 的
+`entry`、`StmtMatch.c` 的 `match_host`、第十二至二十片先例）。该单元迁移后自身
+没有可变文件作用域数据定义（仅剩两张 const 表），不再出现在 (b) 登记表中。
+
+- **红→绿**：新增 `tools/ownplanner_state_check.py`（25 例自测）+
+  `test/ast/p209_ownplanner_state.sh` 接 `check-ast`；同步更新第二十一片的
+  `tools/ownrows_state_check.py`（30 例自测，原 24 例；把「g_own 仍存在」的形状断言
+  改为「g_own 已收进 OwnPlanner::get()」并保留 own_rows_session 断言）与
+  `test/ast/p209_ownrows_state.sh`。改前（`cf8301033` 源码 + 新 checker）两个 checker
+  各 8 条违规（非 const 文件级数据为 `['g_own']`、旧名仍在、`get()` 无 function-local
+  static、未返回局部 static 地址、`get()` 局部 static 数为 0、`own_obj()` 未经
+  `OwnPlanner::get()`、未以其局部 static 播种、未返回 planner），`--class b` 109、
+  register rows=109 scan=109 diff=0；改后 checker/探针 rc=0。
+- **验收**：`--class a` = **0**；`--class b` **109 → 108**（baseline 130，ratchet
+  ok）；`ns_stateful_types` = **15**（不变；该单元无零字段 `*Ns`）；`--register`
+  **rows=108 scan=108 diff=0**（删除 `selfhost/ct-ast/semantics/OwnershipPlanner.type.ct:269
+  g_own` 行）；`dg09-scope-baseline.tsv` 未动。
+- **seed/门禁**：seed 两段自举重签（仍 128 `.c` + 130 `.h`，144,499 → **144,500** 行；
+  `OwnershipPlanner.c` 3596 → 3597 行，仅该文件与 manifest 变化），`check-seed` 两轮
+  逐字节；`check-ast` 全绿（1975 passed / 0 failed / 5 skipped）；g1/g6/g7、
+  libc/charstr ratchet、`oo-gates` 4/4、`source_audit_gate.py --ct` 0 over baseline
+  （该文件 H3 3 → 2，H4 2 保留；余下两条 H3 是 const 表）、`p88_metrics` 9/9
+  （发射 C **131271 → 131272**，`OwnershipPlanner.c` 净 +1 行）；行为夹具
+  `245_own_factory`、`246_own_null`、`247_own_try`、`248_own_factory_cross`、
+  `226_drop_order`、`244_cross_unit_drop`、`63_own_return_field`、
+  `202_borrow_owner_ok`、`p40_order_own`、`l56_match_ownership`、`p82_config`、
+  `p70_uninit`、`p70_definite`、`p49_own`、`p71_own` 全绿。
+- **台账**：`docs/design/oo-type-spec.tsv` 的 `OwnPlanner` / `OwnRows` / `StrRetain` /
+  `sb_*_row` 及同单元消费方行改记持有槽；DDR `OwnLowerRows2.md` 追加迁移记录、
+  `OwnLowerRows1.md` 追加第二十二片说明；`tools/gates/source-audit-baseline.tsv` 的
+  H3 3 → 2；`p88_metrics.md` 追加 live 校准（131272）；前二十一片探针的绝对
+  `b=109 / rows=109 / scan=109` pin 同步为 `108`，`ns_stateful_types` pin 保持 `15`
+  （形状断言不变）；`oo-global-owners.tsv` 本单元本来就没有 `g_own` 行（只有
+  `g_own_rows` 行已于第二十一片删除），故无需再删行。`types.tsv`、LANG-73 census、
+  `oo-cname-abi-baseline` 不涉（无 `.h.ct`、无 kind/字段/方法变化）。
+- **残余**：剩余 108 条 (b) 单例存储待按定义分片；`g_pkg`（跨单元、非 static、触及
+  ABI）与 `g_pat`（引用面大）仍保留在后续片范围外；`OwnPlanner::get()` 的 function-local
+  static 新增了 1 行发射 C，seed 相应 +1 行；`OwnPlanner` 的 4 字段 / 9 实例方法未动，
+  type-cap 未涉。
