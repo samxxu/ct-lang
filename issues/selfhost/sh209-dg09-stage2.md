@@ -22,6 +22,12 @@ D-117 阶段 I 已把 `(a)` 值形态清到 `a_mutable_defs=0`；阶段 II 迁�
 > check-ast 全绿、ratchet 只降不增、`--register` diff=0。捆绑片 CI 红则整片回退。
 > 预估剩余 ~107 条 → 约 25–35 片收口（叠加 D-118 拆 job 提速，阶段 II 预计 1–2 周内收口）。
 
+> **2026-12-30 [D-120](../../docs/decisions/D-120.md) 片级证据改本地**：片级证据 = 本地全门禁绿
+> （check-all 含 seed 两轮 + linux-verify podman），推送后不再等待 CI 结果、直接开下一片；
+> CI 三平台绿降为**战役收口要件**（DG-09 全战役 / SH-209 整卡收口行锚定一次全绿 run）。
+> 片级台账锚点改记本地证据（HEAD + 门禁摘要）；nightly 每日兜底，平台红发现即修。
+> 锁形/发版/ABI 触碰类提交不适用，仍逐次等 CI。
+
 ## 验收
 
 - `tools/check-dg09-scope.py --class b` 的 `b_mutable_defs` 随片**只降不增**，`--register` diff=0，`--class a` 仍为 0；
