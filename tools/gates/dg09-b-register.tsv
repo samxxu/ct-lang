@@ -53,7 +53,6 @@ selfhost/ct-ast/grammar/ExprTypes.h.ct	254	g_expr_types	3e6d11b8b
 selfhost/ct-ast/grammar/ExprTypes.h.ct	257	g_chk_host	3e6d11b8b
 selfhost/ct-ast/grammar/MapBuild.h.ct	1167	g_mapbuild	3e6d11b8b
 selfhost/ct-ast/grammar/ParseSupport.h.ct	232	g_sem	3e6d11b8b
-selfhost/ct-ast/grammar/ParseSupport.h.ct	234	g_support	3e6d11b8b
 selfhost/ct-ast/grammar/ParseUnit.h.ct	77	g_pe_arena	3e6d11b8b
 selfhost/ct-ast/grammar/ParseUnit.h.ct	78	g_pe_lex	3e6d11b8b
 selfhost/ct-ast/grammar/ParseUnit.h.ct	79	g_pe_stream	3e6d11b8b

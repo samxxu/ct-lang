@@ -616,3 +616,34 @@ return o;`，第二十一片的 function-local `static struct StrRetain own_rows
     行、DDR `ExprCoreRows1.md`、source-audit baseline、p88/backlog/D-117 第二十五片段同步；
     `lang73-census.tsv` 的该 `.h.ct` 行数 529 → 525；前二十三片探针的绝对 `b/rows/scan` pin
     同步为 106、`ns_stateful_types` pin 保持 15（形状断言不变）。
+
+
+- **2026-12-29 · 第二十六片：`grammar/ParseSupport.h.ct` 的 `static struct ParseSupport g_support;`**
+  - 分支 `issue/sh209-dg09-ai`（worktree `.temp/wt-sh209-dg09-ai`，基线 `174dd8dc1`，不 push/不 merge）。
+  - 候选：`g_support` 单文件、仅两处引用（文件级定义 + 既有 `ParseSupport::get()` 的
+    `return &g_support;`），无 `g_pkg`/`g_pat`、无 type-cap 新帽；同单元 `g_sem` 与
+    `g_unit_path` 属于范围外数据，保留本片不动；`ParseSupport` 大类型：3 字段
+    （wire/diag/flags）+ 82 实例方法（77 个固有 `ps_*` + 5 个 `SupportOps` trait 方法）。
+  - 形态：删除文件作用域值定义，由既有 `ParseSupport::get()` 内 function-local
+    `static struct ParseSupport parse_support_session;` 持有并返回其地址；`get()` 名/签名/
+    可见性与 `Parser.h.ct:7101`、`ParseUnit.h.ct:268` 的跨单元调用面不变。未新增 `get()`/
+    类型/字段/方法/`char *`/goto，无 D-116 形态，未改 `--emit-c` 产物集/ABI。函数局部
+    static 带 vptr 初始化走既有 `emit_vptr_stmts` 路径（同 `EmitBoundary.c` 的 `entry`、
+    `StmtMatch.c` 的 `match_host`、第十二至二十五片）。
+  - 数字：`--class a` 0；`--class b` **105 → 104**（baseline 130，ratchet ok）；
+    `ns_stateful_types` = **15**（不变）；`--register` rows=104 scan=104 diff=0
+    （删除 `g_support` 行）；基线未动。
+  - 探针：`tools/parsesupport_state_check.py`（24 例自测）+ `test/ast/p209_parsesupport_state.sh`
+    接 `check-ast`（红：改前 checker 3 条违规、`--class b` 105、register rows=105 scan=104
+    diff=1；绿：checker/探针 rc=0；parser 行为夹具 `p38_probe`、`p84_syntax`、`p86_tokens`、
+    `p69_calls`、`p70_switch`、`p25_static_argtype`、`p20_type_host_arity`、
+    `p122_types_default`、`p86_docs` 全绿）。
+  - seed：两段自举重签（`ParseSupport.c` 行数不变，仅该文件与 manifest 变化），`check-seed`
+    两轮逐字节。
+  - 门禁：`check-ast` 全绿（约 1979 passed）、g1/g6/g7、libc/charstr、`oo-gates` 4/4、
+    `source_audit_gate.py --ct` 0 over baseline（`ParseSupport.h.ct` H3 3 → 2）、
+    `p88_metrics` 9/9（发射 C 131272 不变）。
+  - 台账：`oo-global-owners.tsv` 删 `g_support` 行；`oo-type-spec.tsv` 的 `ParseSupport` 行、
+    DDR `StdTableRows1.md`、source-audit baseline、p88/backlog/D-117 第二十六片段同步；
+    `lang73-census.tsv` 的该 `.h.ct` 行数 2453 → 2452；前二十五片探针的绝对 `b/rows/scan`
+    pin 同步为 `104`、`ns_stateful_types` pin 保持 `15`（形状断言不变）。

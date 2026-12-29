@@ -2816,6 +2816,25 @@ else
     bad "SH-209 DG-09 stage II ExprAdtCtor host is function-scope" "$(sed -n '1,16p' "$work/p209expradtctor.out")"
 fi
 
+# SH-209 DG-09 stage II: the ParseSupport host left the file scope.  The
+# `grammar/ParseSupport.h.ct` (b) value `g_support` is now a function-local
+# `static struct ParseSupport parse_support_session;` in the existing
+# `ParseSupport::get()` accessor (same signature, same cross-unit callers
+# `Parser.h.ct:7101` / `ParseUnit.h.ct:268`), so `--class b` drops
+# 105 -> 104 on this branch, the register diff stays 0 and
+# `ns_stateful_types` stays 15.  The type carries ONE trait impl
+# (`impl SupportOps for ParseSupport`, five instance methods), so the
+# trait-vptr static initialiser (`__grammar_supportops_vptr`) is emitted into
+# the function-local static through the same `emit_vptr_stmts` path as
+# EmitBoundary/StmtMatch and the earlier stage II host slices; the probe pins
+# the shape, the DG-09 a/b/register numbers, the audit facts and the parser
+# behaviour fixtures.
+if sh test/ast/p209_parsesupport_state.sh "$work/ct-ast" >"$work/p209parsesupport.out" 2>&1; then
+    ok "SH-209 DG-09 stage II ParseSupport host is function-scope (no g_support file-scope value)"
+else
+    bad "SH-209 DG-09 stage II ParseSupport host is function-scope" "$(sed -n '1,16p' "$work/p209parsesupport.out")"
+fi
+
 # SH-209 DG-11: the nine Module helper hosts keep a typed
 # `struct Module *m` back-pointer, with no cast at the bind or at each read.
 if sh test/ast/p209_module_backptr.sh >"$work/p209backptr.out" 2>&1; then

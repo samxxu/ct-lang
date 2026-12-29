@@ -231,8 +231,6 @@ static void put_json_parse(FILE *f, const char *s);
 
 static struct PsSem *g_sem;
 
-static struct ParseSupport g_support;
-
 static const char *g_unit_path = "";
 
 
@@ -955,7 +953,8 @@ pub void * ps_ty(){
 }
 
 pub static struct ParseSupport *get(){
-    return &g_support;
+    static struct ParseSupport parse_support_session;
+    return &parse_support_session;
 }
 
 pub int ps_opaque_value_check( const char *type, struct Pos srcpos){

@@ -21,3 +21,5 @@
 结构后果：字段保持：struct PsWire wire; struct PsDiag diag; struct PsFlags flags。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：ParseSupport -> ParseSupport。
+
+SH-209 DG-09 stage II（第二十六片，2026-12-29）：文件作用域值定义 `static struct ParseSupport g_support;`（原 ParseSupport.h.ct:234）删除，唯一实例改由既有 `ParseSupport::get()` 内 function-local `static struct ParseSupport parse_support_session;` 持有并返回其地址；`get()` 名/签名/可见性与 `Parser.h.ct:7101`、`ParseUnit.h.ct:268` 的跨单元调用面不变；`ParseSupport` 的 3 字段（wire/diag/flags）与 82 实例方法（77 ps_* + 5 SupportOps）保持，`impl SupportOps for ParseSupport` 的 trait 实例方法保持，函数局部 static 的 vptr 初始化走既有 `emit_vptr_stmts` 路径；无新类型/字段/方法/`char *`/goto，无 D-116 形态，未改 `--emit-c` 产物集/ABI；同单元 `g_sem`（PsSem 集群）与 `g_unit_path` 范围外未动。
