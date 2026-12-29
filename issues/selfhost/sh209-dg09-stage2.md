@@ -195,3 +195,13 @@ D-117 阶段 I 已把 `(a)` 值形态清到 `a_mutable_defs=0`；阶段 II 迁�
   - seed：两段自举重签（144,499 行不变，仅 `StmtLoop.c` 与 manifest 变化），`check-seed` 两轮逐字节。
   - 门禁：`check-ast` 全绿、g1/g6/g7、libc/charstr、`oo-gates` 4/4、`source_audit_gate.py --ct` 0 over baseline（`StmtLoop.type.ct` H3 1→0）、`p88_metrics` 9/9（发射 C 131271 不变）。
   - 台账：`oo-global-owners.tsv` 删 `g_stmt_loop` 行；`oo-type-spec.tsv` 的 StmtLoopHost/StmtLoopNs 行改记持有槽；DDR `StmtLoopRows1.md`、source-audit baseline、p88/backlog/D-117 第九片段同步；前八片探针的绝对 `b/rows` pin 同步为 `121`、`ns_stateful_types` pin 同步为 `20`（形状断言不变）。
+
+- **2026-12-29 · 第十片：`grammar/ExprClosure.type.ct` 的 `static struct ExprClosureHost g_expr_closure;`**
+  - 分支 `issue/sh209-dg09-s`（worktree `.temp/wt-sh209-dg09-s`，基线 `9553bb92e`，不 push/不 merge）。
+  - 候选：`g_expr_closure` 单文件、仅一处内部引用（`ExprClosureHost::get()` 的 `return &g_expr_closure;`），无跨单元公开 ABI、无 `g_pkg`、无 type-cap 新帽；同单元 `ExprClosureHost` 带 trait impl。
+  - 形态：删除文件作用域值定义（含相关 R3-1 注释），由既有 `ExprClosureHost::get()` 内 function-local `static struct ExprClosureHost expr_closure_session;` 持有并返回其地址；`get()` 名/签名/可见性与 `Expr.h.ct:7939` 的跨单元调用面不变。未新增类型/字段/方法/`char *`/goto，未新增 `get()`，无 D-116 形态，未改 `--emit-c` 产物集/ABI。函数局部 static 带 vptr 初始化走既有 `emit_vptr_stmts` 路径（同 `EmitBoundary.c` 的 `entry`、`StmtMatch.c` 的 `match_host`）。
+  - 数字：`--class a` 0；`--class b` **121 → 120**（baseline 130，ratchet ok）；`ns_stateful_types` 20（未变）；`--register` rows=120 scan=120 diff=0（删除 `g_expr_closure` 行）；基线未动。
+  - 探针：`tools/exprclosure_state_check.py`（12 例自测）+ `test/ast/p209_exprclosure_state.sh`（红：改前 checker 3 条违规、`--class b` 121、register rows=121；绿：checker/探针 rc=0；行为夹具 `70_closure_basic`、`72_closure_escape_return`、`84_closure_capture_rules`、`86_closure_impl_method`、`87_closure_ns_fn`、`145_generic_closure`、`p75_closure`、`p75_closure_neg` 全绿）。
+  - seed：两段自举重签（144,499 行不变，仅 `ExprClosure.c` 与 manifest 变化），`check-seed` 两轮逐字节。
+  - 门禁：`check-ast` 全绿、g1/g6/g7、libc/charstr、`oo-gates` 4/4、`source_audit_gate.py --ct` 0 over baseline（`ExprClosure.type.ct` H3 1→0）、`p88_metrics` 9/9（发射 C 131271 不变）。
+  - 台账：`oo-global-owners.tsv` 删 `g_expr_closure` 行；`oo-type-spec.tsv` 的 ExprClosureHost/ct_ExprClosureNs 行改记持有槽；DDR `ExprCoreRows1XXX.md`、source-audit baseline、p88/backlog/D-117 第十片段同步；前九片探针的绝对 `b/rows` pin 同步为 `120`、`ns_stateful_types` pin 保持 `20`（形状断言不变）。

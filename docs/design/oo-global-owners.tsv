@@ -37,7 +37,6 @@ g_en	selfhost/ct-ast/grammar/Parser.h.ct	240	1	ParseEnum	type-spec host
 g_expr	selfhost/ct-ast/grammar/Expr.h.ct	487	2	Emitter	type-spec host
 g_expr_adt_ctor	selfhost/ct-ast/grammar/ExprAdtCtor.h.ct	48	1	ExprAdtCtor	type-spec host
 g_expr_call_check	selfhost/ct-ast/grammar/ExprCallCheck.type.ct	219	1	ExprCallCheck	type-spec host
-g_expr_closure	selfhost/ct-ast/grammar/ExprClosure.type.ct	347	1	ExprClosureHost	type-spec host
 g_expr_inst_override	selfhost/ct-ast/grammar/ExprTypeParse.type.ct	132	1	Expr	type-spec host
 g_expr_instantiate	selfhost/ct-ast/grammar/ExprInstantiate.type.ct	149	1	ExprInstantiateHost	type-spec host
 g_expr_optional	selfhost/ct-ast/grammar/ExprOptional.type.ct	123	1	ExprOptionalHost	type-spec host
