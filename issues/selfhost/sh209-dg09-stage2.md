@@ -70,15 +70,14 @@ D-117 阶段 I 已把 `(a)` 值形态清到 `a_mutable_defs=0`；阶段 II 迁�
 - 首片 `EmitBoundary g_entry`：`b 130→129`、`a=0`、register diff=0；CI **`52350958490`**（代码 `8b12c6caa`）三平台 **success**。
 - 第二片 `StmtMatch g_stmt_match`：`b 129→128`；CI **`52364252023`**（代码 `ddbc6f991`）三平台 **success**。
 - 第四片 `Arena g_arena`：`b 127→126`；CI **`52379516226`**（代码 `6b94233d2`）三平台 **success**。
-- 第五片 `LverNs1 g_lver1_state`：`b 126→125`，已合入 `f26dbe138`；CI `52387107403` 排队中。
-- 第三片 `TypeCheck g_type`：`b 128→127`，已合入 `0ce3523e3`；CI `52371703145` cancelled（平台侧）；其代码已被后续 CI 覆盖。
-- 第六片 `StmtDefer g_stmt_defer`：`b 125→124`、types 24→23，已合入 `d39e757f1`；CI `52395052852` 排队期间被后续 push 的新 run 顶掉（cancelled，平台并发队列按组替换 pending），其代码已含在第七片 CI 中。
-- 第七片 `StmtUninit g_stmt_uninit`：`b 124→123`、types 23→22，已合入 `26e3802d2`；CI `52402125324` 三平台运行中。
-- 第五片 CI `52387107403`：ubuntu 两平台 success，macOS 被平台取消；失败后 rerun 在 pending 时被更新的 run 顶掉（cancelled）。其代码已被第七/八片 CI 覆盖。
-- 第八片 `StmtControl g_stmt_control`：`b 123→122`、types 22→21，已合入 `9f7af445f`；CI 排队中。
-- 第九片（worktree）进行中。
-- 第七片（`StmtUninitHost g_stmt_uninit`）开发中。
-- 第八片（`StmtControlHost g_stmt_control`）开发中。
+- 第四片 `Arena g_arena`：`b 127→126`；CI **`52379516226`**（代码 `6b94233d2`）三平台 **success**。
+- 第五片 `LverNs1 g_lver1_state`：`b 126→125`，已合入 `f26dbe138`；CI `52387107403` ubuntu 两平台 success、macOS 被平台取消；rerun 在 pending 时被更新的 run 顶掉。
+- 第六片 `StmtDefer g_stmt_defer`：`b 125→124`、types 24→23，已合入 `d39e757f1`；CI `52395052852` 在 pending 时被更新的 run 顶掉（cancelled）；其代码已含在第七片 CI 中。
+- 第七片 `StmtUninit g_stmt_uninit`：`b 124→123`、types 23→22，已合入 `26e3802d2`；CI **`52402125324`**（代码 `26e3802d2`）三平台 **success**。
+- 第八片 `StmtControl g_stmt_control`：`b 123→122`、types 22→21，已合入 `9f7af445f`；CI `52409278561` 在 pending 时被更新的 run 顶掉（cancelled）。
+- 第九片 `StmtLoop g_stmt_loop`：`b 122→121`、types 21→20，已合入 `9553bb92e`；CI `52415497623` 运行中。
+- 第十片（worktree）进行中。
+- 说明：D-82 的并发队列每个 concurrency group 只保留最新一个 pending run，较早提交的 run 在 pending 时会被后续 push 顶掉；最新代码始终由最新 run 覆盖。
 - **2026-12-29 · 第三片：`semantics/TypeCheck.type.ct` 的 `static struct TypeCheck g_type;`**
   - 分支 `issue/sh209-dg09-l`（worktree `.temp/wt-sh209-dg09-l`，基线 `ddbc6f991`，不 push/不 merge）。
   - 候选：`g_type` 单文件、仅一处内部引用（`TypeCheck::type_get()` 的 `return &g_type;`），
