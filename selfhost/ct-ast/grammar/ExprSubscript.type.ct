@@ -129,19 +129,20 @@ namespace grammar;
 #define CI_INFER    7
 #define CI_MAX_CAND 64
 
-
-static struct ExprSubscriptHost g_expr_subscript;
-
 /* REF-3c O7.7: the method-lookup helpers take the `Expr` host and keep no
    state of their own, so they live on explicit static-only namespaces.
-   no-state: the namespaces have no fields. */
+   no-state: the namespaces have no fields.
+   SH-209 DG-09 stage II: the one host instance lives in a function-local
+   `static` in `host()` below (D-117 形态优先), not at file scope; the emitter
+   still writes the trait vptr initialiser into that static initialiser. */
 pub struct ExprSubscriptNs {
 }
 
 impl ExprSubscriptNs {
     pub static struct ExprSubscriptHost *host()
     {
-        return &g_expr_subscript;
+        static struct ExprSubscriptHost expr_subscript_session;
+        return &expr_subscript_session;
     }
 
     pub static int ci_param_count(struct Expr *host,  int m)

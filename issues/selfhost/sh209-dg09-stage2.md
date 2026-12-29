@@ -251,3 +251,14 @@ D-117 阶段 I 已把 `(a)` 值形态清到 `a_mutable_defs=0`；阶段 II 迁�
   - seed：两段自举重签（144,499 行不变，仅 `ExprStaticType.c` 与 manifest 变化），`check-seed` 两轮逐字节。
   - 门禁：`check-ast` 全绿（1967 passed / 0 failed / 5 skipped）、g1/g6/g7、libc/charstr、`oo-gates` 4/4、`source_audit_gate.py --ct` 0 over baseline（`ExprStaticType.type.ct` H3 1→0）、`p88_metrics` 9/9（发射 C 131271 不变）。
   - 台账：`oo-global-owners.tsv` 删 `g_expr_static_type` 行；`oo-type-spec.tsv` 的 ExprStaticTypeHost/ExprStaticTypeNs 行改记持有槽；DDR `ExprStaticTypeRows1.md`、source-audit baseline、p88/backlog/D-117 第十四片段同步；前十三片探针的绝对 `b/rows` pin 同步为 `116`、`ns_stateful_types` pin 同步为 `19`（形状断言不变）。
+
+- **2026-12-29 · 第十五片：`grammar/ExprSubscript.type.ct` 的 `static struct ExprSubscriptHost g_expr_subscript;`**
+  - 分支 `issue/sh209-dg09-x`（worktree `.temp/wt-sh209-dg09-x`，基线 `e8aca17d0`，不 push/不 merge）。
+  - 候选：`g_expr_subscript` 单文件、仅一处内部引用（`ExprSubscriptNs::host()` 的 `return &g_expr_subscript;`），无 `g_pkg`、无 type-cap 新帽；同单元 `ExprSubscriptHost` 带**一个** trait impl（`ExprSubscript` 7 实例方法），旧生成 C 带一个 vptr 初始化器（`__grammar_exprsubscript_vptr`）。
+  - 形态：删除文件作用域值定义（连同其前置 REF-3c O7.7 注释改写），由既有 `ExprSubscriptNs::host()` 内 function-local `static struct ExprSubscriptHost expr_subscript_session;` 持有并返回其地址；`host()` 名/签名/可见性与 `Expr.h.ct:7941` 的跨单元调用面不变。未新增类型/字段/方法/`char *`/goto，未新增 `get()`，无 D-116 形态，未改 `--emit-c` 产物集/ABI。函数局部 static 的 vptr 初始化走既有 `emit_vptr_stmts` 路径（同 `EmitBoundary.c` 的 `entry`、`StmtMatch.c` 的 `match_host`、第十二/十三/十四片 `ExprCallCheck`/`ExprInstantiateHost`/`ExprStaticTypeHost`）。
+  - 数字：`--class a` 0；`--class b` **116 → 115**（baseline 130，ratchet ok）；`ns_stateful_types` **19 → 18**（`impl ExprSubscriptNs` 不再引用文件作用域数据）；`--register` rows=115 scan=115 diff=0（删除 `g_expr_subscript` 行）；基线未动。
+  - 探针：`tools/exprsubscript_state_check.py`（19 例自测）+ `test/ast/p209_exprsubscript_state.sh`（红：改前 checker 3 条违规、`--class b` 116、register rows=116 且仍含该行；绿：checker/探针 rc=0；行为夹具 `24x_custom_index_read`、`p52_read`、`p52_write`、`p52_generic`、`p52_str_only`、`p52_c_passthrough`、`index_borrow_assign`、`index_borrow_write`、`index_overload_both`、`165`–`169`/`172`/`174`/`177`–`179`/`200`/`201`/`263` 目录用例 + `p52_subscript`、`p72_subscript`、`p79_index`、`i2_index`、`i2_index_syntax`、`i2_index_write`、`p69_containers` 全绿）。
+  - 已知不涉：`test/ast/p52_index.sh` 的 `INDEX_LIR / index_borrow_assign` 子例在**改前基线**同样失败（fixture 在临时 cwd 下自带 `struct Buf` 与运行时冲突），非本片引入，故未纳入本片探针的证据集。
+  - seed：两段自举重签（144,499 行不变，`ExprSubscript.c` 仍 1120 行，仅该文件与 manifest 变化），`check-seed` 两轮逐字节。
+  - 门禁：`check-ast` 全绿（1968 passed / 0 failed / 5 skipped）、g1/g6/g7、libc/charstr、`oo-gates` 4/4、`source_audit_gate.py --ct` 0 over baseline（`ExprSubscript.type.ct` H3 1→0）、`p88_metrics` 9/9（发射 C 131271 不变）。
+  - 台账：`oo-global-owners.tsv` 删 `g_expr_subscript` 行；`oo-type-spec.tsv` 的 ExprSubscriptHost/ExprSubscriptNs 行改记持有槽；DDR `ExprSubscriptRows1.md`、source-audit baseline、p88/backlog/D-117 第十五片段同步；前十四片探针的绝对 `b/rows` pin 同步为 `115`、`ns_stateful_types` pin 同步为 `18`（形状断言不变）。
