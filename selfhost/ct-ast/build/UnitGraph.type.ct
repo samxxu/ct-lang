@@ -85,12 +85,11 @@ pub trait ct_UnitGraphNsRecOps {
 pub struct UnitGraphNsRec {
 } use ct_UnitGraphNsRecOps;
 
-static struct UnitGraphNsRec g_ct_UnitGraphNsRec;
-
 impl UnitGraphNsRec {
     pub static struct UnitGraphNsRec *get()
     {
-        return &g_ct_UnitGraphNsRec;
+        static struct UnitGraphNsRec unit_graph_ns_rec_session;
+        return &unit_graph_ns_rec_session;
     }
 }
 

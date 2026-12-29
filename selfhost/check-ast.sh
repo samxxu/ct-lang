@@ -2755,7 +2755,7 @@ fi
 # function-local `static struct OwnPlanner` in the existing `OwnPlanner::get()`
 # accessor (same name/signature/visibility), and `OwnRows::own_obj()` reaches
 # the planner through `get()` while keeping the previous slice's function-local
-# `static struct StrRetain own_rows_session`.  `--class b` drops 109 -> 108 and
+# `static struct StrRetain own_rows_session`.  `--class b` drops 109 -> 108 (107 with the parallel OwnPlanner slice) and
 # the register diff stays 0; the unit has no mutable file-scope data left.
 # `OwnPlanner` carries the `OwnRec` trait impl, so the function-local static's
 # vptr initialisation goes through the existing `emit_vptr_stmts` path.  The
@@ -2765,6 +2765,24 @@ if sh test/ast/p209_ownplanner_state.sh "$work/ct-ast" >"$work/p209ownplanner.ou
     ok "SH-209 DG-09 stage II OwnPlanner host is function-scope (no g_own file-scope value)"
 else
     bad "SH-209 DG-09 stage II OwnPlanner host is function-scope" "$(sed -n '1,16p' "$work/p209ownplanner.out")"
+fi
+
+# SH-209 DG-09 stage II: the UnitGraphNsRec host left the file scope.  The
+# `build/UnitGraph.type.ct` (b) value `g_ct_UnitGraphNsRec` is now a
+# function-local `static struct UnitGraphNsRec` in the existing
+# `UnitGraphNsRec::get()` factory (same signature, same in-unit caller
+# `unitgraph_cache_order`), so `--class b` drops 109 -> 108 (107 with the parallel OwnPlanner slice), the register diff
+# stays 0 and `ns_stateful_types` stays 15 (the type ends in `NsRec`, not
+# `Ns`).  The type carries ONE trait impl, so the trait-vptr static
+# initialiser (`__build_ct_unitgraphnsrecops_vptr`) is emitted into the
+# function-local static through the same `emit_vptr_stmts` path as
+# EmitBoundary/StmtMatch and the earlier stage II host slices; the probe pins
+# the shape, the DG-09 a/b/register numbers, the audit facts and the
+# unit-graph/build/cache behaviour fixtures.
+if sh test/ast/p209_unitgraph_state.sh "$work/ct-ast" >"$work/p209unitgraph.out" 2>&1; then
+    ok "SH-209 DG-09 stage II UnitGraphNsRec host is function-scope (no g_ct_UnitGraphNsRec file-scope value)"
+else
+    bad "SH-209 DG-09 stage II UnitGraphNsRec host is function-scope" "$(sed -n '1,16p' "$work/p209unitgraph.out")"
 fi
 
 # SH-209 DG-11: the nine Module helper hosts keep a typed
