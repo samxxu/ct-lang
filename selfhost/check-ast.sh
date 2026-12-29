@@ -2834,6 +2834,24 @@ if sh test/ast/p209_parsesupport_state.sh "$work/ct-ast" >"$work/p209parsesuppor
 else
     bad "SH-209 DG-09 stage II ParseSupport host is function-scope" "$(sed -n '1,16p' "$work/p209parsesupport.out")"
 fi
+# SH-209 DG-09 stage II: the PkgShaNsRec host left the file scope.  The
+# `pkg/PkgStore.type.ct` (b) value `g_ct_PkgShaNsRec` is now a function-local
+# `static struct PkgShaNsRec pkg_sha_ns_rec_session;` in the existing
+# `PkgShaNsRec::get()` accessor (same signature, same in-unit caller
+# `struct PkgShaNsRec *ns = PkgShaNsRec::get();` in PkgShaNs::sha_collect), so
+# `--class b` drops 105 -> 104, the register diff stays 0 and
+# `ns_stateful_types` stays 15 (the type ends in `NsRec`, not `Ns`).  The
+# unit's other (b) value `g_ct_PkgStoreNsRec` is the next slice and is
+# untouched.  The type carries `use ct_PkgShaNsRecOps`, so the trait-vptr
+# static initialiser is emitted into the function-local static through the
+# same `emit_vptr_stmts` path as EmitBoundary/StmtMatch and the earlier stage
+# II host slices; the probe pins the shape, the DG-09 a/b/register numbers,
+# the audit facts and the SHA/deep-path/rotate/pkg behaviour fixtures.
+if sh test/ast/p209_pkgsha_state.sh "$work/ct-ast" >"$work/p209pkgsha.out" 2>&1; then
+    ok "SH-209 DG-09 stage II PkgShaNsRec host is function-scope (no g_ct_PkgShaNsRec file-scope value)"
+else
+    bad "SH-209 DG-09 stage II PkgShaNsRec host is function-scope" "$(sed -n '1,16p' "$work/p209pkgsha.out")"
+fi
 
 # SH-209 DG-11: the nine Module helper hosts keep a typed
 # `struct Module *m` back-pointer, with no cast at the bind or at each read.

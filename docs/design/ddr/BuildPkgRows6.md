@@ -10,7 +10,7 @@
 责任：PkgShaNsRec 是 selfhost/ct-ast/pkg/PkgStore.type.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
-生命周期：无运行时状态。
+生命周期：进程期唯一实例由既有 `PkgShaNsRec::get()` 内 function-local `static struct PkgShaNsRec pkg_sha_ns_rec_session` 持有（SH-209 DG-09 阶段 II），无文件作用域持有槽；类型仍 0 字段。
 依赖及注入：由 PkgShaNsRec 注入；不反向拥有 Symbols/Arena。
 对外接口：get。
 变化点：保持无状态；不新增字段/get/singleton。
@@ -161,3 +161,27 @@ C 名映射：StmtBuilder -> StmtBuilder。
 结构后果：字段保持：struct BuildContext *ctx; struct TModule *m; int unit; int file; int scope; int func_decl; int self_type; int in_template; int ret_type; int mod_unit; int *stack; int nstack; int stackcap; int failed。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
 C 名映射：TbState -> TbState。
+
+
+## SH-209 DG-09 阶段 II 第二十七片（`PkgShaNsRec` 的持有槽）
+
+- 迁移前：`static struct PkgShaNsRec g_ct_PkgShaNsRec;`（`PkgStore.type.ct` 原 L449，D-117 (b)
+  文件作用域值定义）是唯一实例，`PkgShaNsRec::get()` 返回其地址；文件内仅两处引用。
+- 迁移后：该文件作用域定义删除；同一进程期实例由既有 `PkgShaNsRec::get()` 内
+  function-local `static struct PkgShaNsRec pkg_sha_ns_rec_session;` 持有并返回。函数作用域
+  按 D-117 口径不计入 (a)/(b)，不新增文件作用域持有槽。`get()` 名/签名/可见性
+  （`pub static struct PkgShaNsRec *`）与同单元 `PkgShaNs::sha_collect` 的调用面不变。
+- 不变：`PkgShaNsRec` 的 7 个类型布局、0 字段、`use ct_PkgShaNsRecOps;`、
+  `impl PkgShaNsRec` 的既有 static inline `ror32` 与 `get()`、`impl ct_PkgShaNsRecOps for
+  PkgShaNsRec` 的唯一实例方法 `sha_collect_rec` 与 trait 原型。未新增 get()/类型/字段/方法/
+  `char *`/goto，无 D-116 形态，未改 `--emit-c` 产物集/ABI。
+- 范围外保留：同文件另一条 (b) `g_ct_PkgStoreNsRec`（原 L611，下一片）、两条 const 表
+  `g_hexd`/`g_sha_k` 与 `g_pkg`/`g_pat` 未动。
+- `PkgShaNsRec` 带一个 trait impl：`ct_PkgShaNsRecOps` 的 vptr 初始化器进入 `get()` 内
+  function-local static，走既有 `emit_vptr_stmts` 路径（同 `EmitBoundary.c` 的 `entry`、
+  `StmtMatch.c` 的 `match_host`、第十二至二十五片）。
+- 验证：`tools/pkgsha_state_check.py`（27 例自测）+ `test/ast/p209_pkgsha_state.sh`；
+  `--class a` 0、`--class b` **105 → 104**、`--register` rows=104 scan=104 diff=0、
+  `ns_stateful_types` 15 不变；seed 两段自举重签并 `check-seed` 两轮逐字节；行为夹具
+  `pkg31_sha_collect_store`、`pkg31_deep_path`、`pkg32_long_dep`、`pkg33_long_store`、
+  `p192_ct_ror`、`p209_free_ladder_sha`、`test/pkg/run.sh`。

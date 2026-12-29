@@ -647,3 +647,35 @@ return o;`，第二十一片的 function-local `static struct StrRetain own_rows
     DDR `StdTableRows1.md`、source-audit baseline、p88/backlog/D-117 第二十六片段同步；
     `lang73-census.tsv` 的该 `.h.ct` 行数 2453 → 2452；前二十五片探针的绝对 `b/rows/scan`
     pin 同步为 `104`、`ns_stateful_types` pin 保持 `15`（形状断言不变）。
+- **2026-12-29 · 第二十七片（并行）：`pkg/PkgStore.type.ct` 的 `static struct PkgShaNsRec g_ct_PkgShaNsRec;`**
+  - 分支 `issue/sh209-dg09-aj`（worktree `.temp/wt-sh209-dg09-aj`，基线 `174dd8dc1`，不 push/不 merge）。
+  - 候选：`g_ct_PkgShaNsRec` 单文件、仅两处引用（文件级定义 + 既有 `PkgShaNsRec::get()` 的
+    `return &g_ct_PkgShaNsRec;`），无跨单元公开 ABI 变更（`get()` 由同单元 `PkgShaNs::sha_collect`
+    调用），无 `g_pkg`/`g_pat`、无 type-cap 新帽；同单元另一条 (b) `g_ct_PkgStoreNsRec`
+    （原 L611）属下一片，明确保留。
+  - 形态：删除文件作用域值定义，由既有 `PkgShaNsRec::get()` 内 function-local
+    `static struct PkgShaNsRec pkg_sha_ns_rec_session;` 持有并返回其地址；`get()` 名/签名/
+    可见性与调用面不变。未新增 get()/类型/字段/方法/`char *`/goto，无 D-116 形态，
+    未改 `--emit-c` 产物集/ABI。`PkgShaNsRec` 带 `use ct_PkgShaNsRecOps` 与
+    `impl ct_PkgShaNsRecOps for PkgShaNsRec`（唯一实例方法 `sha_collect_rec`）；其 7 个
+    类型布局、0 字段、`impl PkgShaNsRec` 的既有 static inline `ror32` + `get()` 保持；
+    函数局部 static 的 trait vptr 初始化走既有 `emit_vptr_stmts` 路径（同 `EmitBoundary.c`
+    的 `entry`、`StmtMatch.c` 的 `match_host`、第十二至二十五片）。
+  - 数字：`--class a` 0；`--class b` **105 → 104**（单独片；合并后 **104 → 103**，baseline 130，ratchet ok）；
+    `ns_stateful_types` **15**（不变）；`--register` rows=103 scan=103 diff=0（合并后 103）（删除
+    `g_ct_PkgShaNsRec` 行，`g_ct_PkgStoreNsRec` 行随删行 611 → 610）；基线未动。
+  - 探针：`tools/pkgsha_state_check.py`（27 例自测）+ `test/ast/p209_pkgsha_state.sh` 接
+    `check-ast`（红：改前源码 checker 3 条违规、`--class b` 105、register rows=104
+    scan=105 diff=3；绿：checker/探针 rc=0；行为夹具 `pkg31_sha_collect_store`、
+    `pkg31_deep_path`、`pkg32_long_dep`、`pkg33_long_store`、`p192_ct_ror`、
+    `p209_free_ladder_sha` 及 `test/pkg/run.sh` 全绿）。
+  - seed：两段自举重签（仍 **144,500 行**，仅 `PkgStore.c` 与 manifest 变化，`PkgStore.c`
+    仍 923 行），`check-seed` 两轮逐字节。
+  - 门禁：`check-ast` 全绿（1979 passed / 0 failed / 5 skipped）、g1/g6/g7、libc/charstr、
+    `oo-gates` 4/4、`source_audit_gate.py --ct` 0 over baseline（`PkgStore.type.ct`
+    H3 4 → 3，H2/H5 保留）、`p88_metrics` 9/9（发射 C 131272 不变）。
+  - 台账：`oo-global-owners.tsv` 删 `g_ct_PkgShaNsRec` 行；`oo-type-spec.tsv` 的
+    `PkgShaNsRec` 行改记持有槽；DDR `BuildPkgRows6.md`、source-audit baseline、p88/backlog/
+    D-117 第二十七片段同步；前二十五片探针的绝对 `b/rows/scan` pin 同步为 `104`、
+    `ns_stateful_types` pin 保持 `15`（形状断言不变）。与并行第二十六片（`g_support`）
+    合并后由 lead 统一为 103。

@@ -22,7 +22,6 @@ g_closure	selfhost/ct-ast/emit/EmitWriters.h.ct	537	1	Emitter	type-spec host
 g_cond	selfhost/ct-ast/emit/EmitWriters.h.ct	522	1	Emitter	type-spec host
 g_control	selfhost/ct-ast/emit/EmitWriters.h.ct	533	1	Emitter	type-spec host
 g_conv	selfhost/ct-ast/grammar/Expr.h.ct	353	1	ExprConvert	type-spec host
-g_ct_PkgShaNsRec	selfhost/ct-ast/pkg/PkgStore.type.ct	447	1	PkgShaNsRec	manual (S5.5 REV R3)
 g_ct_PkgStoreNsRec	selfhost/ct-ast/pkg/PkgStore.type.ct	571	1	PkgStoreNsRec	manual (S5.5 REV R3)
 g_ct_cnames	selfhost/ct-ast/grammar/ParseUnit.h.ct	93	1	PuCfg	manual (S5.5 REV R3)
 g_ct_dir_cnames	selfhost/ct-ast/source/Intern.h.ct	62	1	InternNs	manual (S5.5 REV R3)
