@@ -228,3 +228,13 @@ D-117 阶段 I 已把 `(a)` 值形态清到 `a_mutable_defs=0`；阶段 II 迁�
   - seed：两段自举重签（144,499 行不变，仅 `ExprCallCheck.c` 与 manifest 变化），`check-seed` 两轮逐字节。
   - 门禁：`check-ast` 全绿、g1/g6/g7、libc/charstr、`oo-gates` 4/4、`source_audit_gate.py --ct` 0 over baseline（`ExprCallCheck.type.ct` H3 1→0）、`p88_metrics` 9/9（发射 C 131271 不变）。
   - 台账：`oo-global-owners.tsv` 删 `g_expr_call_check` 行；`oo-type-spec.tsv` 的 ExprCallCheck/ct_ExprCallCheckNs 行改记持有槽；DDR `ExprCoreRows1XX.md`、source-audit baseline、p88/backlog/D-117 第十二片段同步；前十一片探针的绝对 `b/rows` pin 同步为 `118`、`ns_stateful_types` pin 保持 `20`（形状断言不变）。
+
+- **2026-12-29 · 第十三片：`grammar/ExprInstantiate.type.ct` 的 `static struct ExprInstantiateHost g_expr_instantiate;`**
+  - 分支 `issue/sh209-dg09-v`（worktree `.temp/wt-sh209-dg09-v`，基线 `6196c8d7f`，不 push/不 merge）。
+  - 候选：`g_expr_instantiate` 单文件、仅一处内部引用（`ExprInstantiateHost::get()` 的 `return &g_expr_instantiate;`），无 `g_pkg`、无 type-cap 新帽；同单元 `ExprInstantiateHost` 带**两个** trait impl（`ExprInstantiate` + `ExprInstantiateCallOps`），旧生成 C 带两个 vptr 初始化器。
+  - 形态：删除文件作用域值定义（含相关 R3-1 注释），由既有 `ExprInstantiateHost::get()` 内 function-local `static struct ExprInstantiateHost expr_instantiate_session;` 持有并返回其地址；`get()` 名/签名/可见性与 `Expr.h.ct:7935` 的跨单元调用面不变。未新增类型/字段/方法/`char *`/goto，未新增 `get()`，无 D-116 形态，未改 `--emit-c` 产物集/ABI。函数局部 static 的**双** vptr 初始化走既有 `emit_vptr_stmts` 路径（同 `EmitBoundary.c` 的 `entry`、`StmtMatch.c` 的 `match_host`、第十二片 `ExprCallCheck`）。
+  - 数字：`--class a` 0；`--class b` **118 → 117**（baseline 130，ratchet ok）；`ns_stateful_types` 20（未变）；`--register` rows=117 scan=117 diff=0（删除 `g_expr_instantiate` 行）；基线未动。
+  - 探针：`tools/exprinstantiate_state_check.py`（14 例自测）+ `test/ast/p209_exprinstantiate_state.sh`（红：改前 checker 3 条违规、`--class b` 118、register rows=118、探针 6 项失败；绿：checker/探针 rc=0；行为夹具 11 个 `*_generic_*` 目录用例 + `p42_generic`、`p114_generic_order`、`p86_adt_generic` 全绿）。
+  - seed：两段自举重签（144,499 行不变，仅 `ExprInstantiate.c` 与 manifest 变化），`check-seed` 两轮逐字节。
+  - 门禁：`check-ast` 全绿、g1/g6/g7、libc/charstr、`oo-gates` 4/4、`source_audit_gate.py --ct` 0 over baseline（`ExprInstantiate.type.ct` H3 1→0）、`p88_metrics` 9/9（发射 C 131271 不变）。
+  - 台账：`oo-global-owners.tsv` 删 `g_expr_instantiate` 行；`oo-type-spec.tsv` 的 ExprInstantiateHost/ct_ExprInstantiateNs 行改记持有槽；DDR `ExprInstantiateRows1.md`、source-audit baseline、p88/backlog/D-117 第十三片段同步；前十二片探针的绝对 `b/rows` pin 同步为 `117`、`ns_stateful_types` pin 保持 `20`（形状断言不变）。

@@ -2596,6 +2596,22 @@ else
     bad "SH-209 DG-09 stage II ExprCallCheck host is function-scope" "$(sed -n '1,16p' "$work/p209exprcallcheck.out")"
 fi
 
+# SH-209 DG-09 stage II: the ExprInstantiateHost host left the file scope.  The
+# `grammar/ExprInstantiate.type.ct` (b) value `g_expr_instantiate` is now a
+# function-local `static struct ExprInstantiateHost` in the existing
+# `ExprInstantiateHost::get()` accessor (same signature, same cross-unit
+# caller), so `--class b` drops 118 -> 117 with the register diff at 0.  The
+# type carries TWO trait impls, so both trait-vptr static initialisers are
+# emitted into the function-local static through the same `emit_vptr_stmts`
+# path as EmitBoundary/StmtMatch/ExprCallCheck; the probe pins the shape, the
+# DG-09 a/b/register numbers, the audit facts and the generic instantiation
+# behaviour fixtures.
+if sh test/ast/p209_exprinstantiate_state.sh "$work/ct-ast" >"$work/p209exprinstantiate.out" 2>&1; then
+    ok "SH-209 DG-09 stage II ExprInstantiateHost host is function-scope (no g_expr_instantiate file-scope value)"
+else
+    bad "SH-209 DG-09 stage II ExprInstantiateHost host is function-scope" "$(sed -n '1,16p' "$work/p209exprinstantiate.out")"
+fi
+
 # SH-209 DG-11: the nine Module helper hosts keep a typed
 # `struct Module *m` back-pointer, with no cast at the bind or at each read.
 if sh test/ast/p209_module_backptr.sh >"$work/p209backptr.out" 2>&1; then

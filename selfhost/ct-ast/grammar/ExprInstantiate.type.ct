@@ -142,20 +142,19 @@ pub int expr_generic_param( const char *name){
 
 
 
-/* R3-1: the one host instance. File scope so the emitter writes the
-   trait vptr initialisers into the static initialiser once the family's
-   methods move onto this record. */
-static struct ExprInstantiateHost g_expr_instantiate;
-
 /* REF-3c O7.7: the one host instance is reached through an explicit
    static-only namespace. no-state: the namespace carries no state of its
-   own; the instance and the role's state stay on `ExprInstantiateHost`. */
+   own; the instance and the role's state stay on `ExprInstantiateHost`.
+   SH-209 DG-09 stage II: the instance lives in a function-local `static`
+   here (D-117 形态优先), not at file scope; the emitter still writes the
+   trait vptr initialisers into that static initialiser. */
 /* S3-02c/d: the singleton accessor is the only entry the old namespace
    carried; the family methods already live on the trait impl. */
 impl ExprInstantiateHost {
     pub static struct ExprInstantiateHost *get()
     {
-        return &g_expr_instantiate;
+        static struct ExprInstantiateHost expr_instantiate_session;
+        return &expr_instantiate_session;
     }
 }
 
