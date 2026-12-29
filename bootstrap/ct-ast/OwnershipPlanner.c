@@ -1220,7 +1220,6 @@ static const char * semantics_g_scalar_types[] = {
 static const char * semantics_g_life_prefixes[] = {
     "Vec_", "Map_", "Option_", "Result_", 0
 };
-static struct semantics_OwnPlanner semantics_g_own = { .__semantics_ownrec_vptr = &ct_semantics_OwnPlanner_semantics_OwnRec_vtable };
 /* selfhost/ct-ast/semantics/OwnershipPlanner.type.ct:706 */
 static int ct_semantics_OwnPlanner_semantics_OwnRec_sb_expr_is_zero(void *self, struct semantics_OwnHost * h, int e) {
     struct semantics_OwnPlanner *_self = self;
@@ -1542,18 +1541,20 @@ const struct semantics_OwnRec_vtbl ct_semantics_OwnPlanner_semantics_OwnRec_vtab
     .adt_own_kind = ct_semantics_OwnPlanner_semantics_OwnRec_adt_own_kind
 };
 
-/* selfhost/ct-ast/semantics/OwnershipPlanner.type.ct:272 */
+/* selfhost/ct-ast/semantics/OwnershipPlanner.type.ct:270 */
 struct semantics_OwnPlanner * ct_semantics_OwnPlanner_get(void) {
-    return (&semantics_g_own);
+    static struct semantics_OwnPlanner own_planner_session = { .__semantics_ownrec_vptr = &ct_semantics_OwnPlanner_semantics_OwnRec_vtable };
+    return (&own_planner_session);
 }
 
-/* selfhost/ct-ast/semantics/OwnershipPlanner.type.ct:311 */
+/* selfhost/ct-ast/semantics/OwnershipPlanner.type.ct:310 */
 struct semantics_OwnPlanner * ct_semantics_OwnRows_own_obj(void) {
     static struct semantics_StrRetain own_rows_session;
-    if ((!semantics_g_own.rows))     {
-        semantics_g_own.rows = (&own_rows_session);
+    struct semantics_OwnPlanner * o = ct_semantics_OwnPlanner_get();
+    if ((!o->rows))     {
+        o->rows = (&own_rows_session);
     }
-    return (&semantics_g_own);
+    return o;
 }
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.type.ct:320 */

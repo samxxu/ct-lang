@@ -266,12 +266,11 @@ pub struct OwnPlanner {
     int ret_move;            /* move row index from the RETURN decision */
 } use OwnRec;
 
-static struct OwnPlanner g_own;
-
 impl OwnPlanner {
     pub static struct OwnPlanner * get()
     {
-        return &g_own;
+        static struct OwnPlanner own_planner_session;
+        return &own_planner_session;
     }
 }
 
@@ -311,8 +310,9 @@ impl OwnRows {
     pub static struct OwnPlanner * own_obj(void)
 {
     static struct StrRetain own_rows_session;
-    if (!g_own.rows) g_own.rows = &own_rows_session;
-    return &g_own;
+    struct OwnPlanner *o = OwnPlanner::get();
+    if (!o->rows) o->rows = &own_rows_session;
+    return o;
 }
 }
 

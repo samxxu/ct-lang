@@ -2750,6 +2750,23 @@ else
     bad "SH-209 DG-09 stage II OwnRows StrRetain host is function-scope" "$(sed -n '1,16p' "$work/p209ownrows.out")"
 fi
 
+# SH-209 DG-09 stage II: the OwnPlanner `OwnPlanner` host left the file scope.
+# `semantics/OwnershipPlanner.type.ct`'s (b) value `g_own` is now a
+# function-local `static struct OwnPlanner` in the existing `OwnPlanner::get()`
+# accessor (same name/signature/visibility), and `OwnRows::own_obj()` reaches
+# the planner through `get()` while keeping the previous slice's function-local
+# `static struct StrRetain own_rows_session`.  `--class b` drops 109 -> 108 and
+# the register diff stays 0; the unit has no mutable file-scope data left.
+# `OwnPlanner` carries the `OwnRec` trait impl, so the function-local static's
+# vptr initialisation goes through the existing `emit_vptr_stmts` path.  The
+# probe pins the shape, the DG-09 a/b/register numbers, the audit facts and
+# the ownership / drop / borrow / leak behaviour fixtures.
+if sh test/ast/p209_ownplanner_state.sh "$work/ct-ast" >"$work/p209ownplanner.out" 2>&1; then
+    ok "SH-209 DG-09 stage II OwnPlanner host is function-scope (no g_own file-scope value)"
+else
+    bad "SH-209 DG-09 stage II OwnPlanner host is function-scope" "$(sed -n '1,16p' "$work/p209ownplanner.out")"
+fi
+
 # SH-209 DG-11: the nine Module helper hosts keep a typed
 # `struct Module *m` back-pointer, with no cast at the bind or at each read.
 if sh test/ast/p209_module_backptr.sh >"$work/p209backptr.out" 2>&1; then

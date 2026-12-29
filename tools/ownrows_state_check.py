@@ -1,29 +1,35 @@
 #!/usr/bin/env python3
-"""SH-209 DG-09 stage II: the OwnRows `StrRetain` host is function-scope.
+"""SH-209 DG-09 stage II: the OwnRows `StrRetain` and `OwnPlanner` hosts are
+function-scope.
 
 `semantics/OwnershipPlanner.type.ct` kept the one `StrRetain` instance in the
 file-scope value definition `static struct StrRetain g_own_rows;` (D-117 (b),
 register row `selfhost/ct-ast/semantics/OwnershipPlanner.type.ct:135
-g_own_rows`).  Stage II deletes that definition and holds the same
-process-lifetime instance in a function-local `static struct StrRetain` inside
-the existing `OwnRows::own_obj()` accessor.  `--class b` drops 110 -> 109 with
-no new file-scope data, no new (a) value, no new type/field/method and no
-`char *`/goto.
+g_own_rows`), and the one `OwnPlanner` instance in the file-scope value
+`static struct OwnPlanner g_own;` (register row
+`selfhost/ct-ast/semantics/OwnershipPlanner.type.ct:269 g_own`).  Stage II
+deletes both definitions and holds the same process-lifetime instances in
+function-local `static`s: `static struct StrRetain own_rows_session` inside
+the existing `OwnRows::own_obj()` accessor, and
+`static struct OwnPlanner own_planner_session` inside the existing
+`OwnPlanner::get()` accessor.  `own_obj()` now takes its instance through
+`OwnPlanner::get()` and seeds `o->rows` with its own function-local
+`StrRetain`.  `--class b` drops 109 -> 108 with no new file-scope data, no
+new (a) value, no new type/field/method and no `char *`/goto.
 
-The unit's other file-scope (b) definition, `static struct OwnPlanner g_own;`,
-is OUT of this slice and stays: the checker pins exactly that one mutable
-file-scope row (plus the two `const` lookup tables) and names it by shape.
-`g_own.rows` still points at the function-local `StrRetain`, so `own_obj()`'s
-name, `pub static` visibility and `struct OwnPlanner *` signature stay, and
+The unit now has no mutable file-scope definition at all -- only the two
+`const` lookup tables remain, and the checker pins that.  `OwnPlanner::get()`
+keeps its name, `pub static` visibility and `struct OwnPlanner *` signature;
+`own_obj()` keeps its name/signature and still returns the same planner;
 `own_state()` (plus every `OwnRows` / `OwnRowsPush` / `OwnSession` ... member)
-keeps its access spelling.  No `StrRetain::get()` is added (no new method),
-`impl OwnRows` / `impl OwnRowsPush` / `impl OwnSession` / ... keep exactly
-their members, `StrRetain` keeps its 11 declarators and `OwnPlanner` its 4.
+keeps its access spelling.  No `StrRetain::get()` / `OwnPlanner::get()` is
+added (no new method), `impl` blocks keep exactly their members, `StrRetain`
+keeps its 11 declarators and `OwnPlanner` its 4.
 
 `g_pkg` / `g_pat` are untouched.  The earlier stage II probes pin the
 absolute `b` / `rows` / `ns_stateful_types` numbers; this slice records
-`b=109`, `rows=109` and `ns_stateful_types=15` (the unit never contributed a
-zero-field `*Ns` type, and `g_own` keeps the unit in the (b) register).
+`b=108`, `rows=108` and `ns_stateful_types=15` (the unit never contributed a
+zero-field `*Ns` type; its two (b) rows are now both function-local).
 
 Usage:
   python3 tools/ownrows_state_check.py --check
@@ -42,8 +48,9 @@ TARGET = os.path.join("selfhost", "ct-ast", "semantics",
                       "OwnershipPlanner.type.ct")
 HOLDER = "StrRetain"
 SESSION = "own_rows_session"
+PLANNER_SESSION = "own_planner_session"
 RETIRED = "g_own_rows"
-KEPT = "g_own"
+RETIRED_PLANNER = "g_own"
 OWN_OBJ = "own_obj"
 OWN_STATE = "own_state"
 
@@ -187,12 +194,10 @@ def check_source(src):
 
     rows = [r for r in dg.scan_text(src) if not r["const"]]
     names = sorted(r["name"] for r in rows)
-    if names != [KEPT]:
-        fails.append("non-const file-scope data is %s, expected exactly %s "
-                     "(g_own is the out-of-scope (b) row; g_own_rows retired)"
-                     % (names, [KEPT]))
-    if any(r["class"] != "b" for r in rows):
-        fails.append("g_own changed class: %s" % rows)
+    if rows:
+        fails.append("non-const file-scope data is %s, expected none "
+                     "(g_own_rows and g_own are both function-local now)"
+                     % names)
     for table in ("g_scalar_types", "g_life_prefixes"):
         consts = [r for r in dg.scan_text(src)
                   if r["name"] == table and r["const"]]
@@ -200,6 +205,9 @@ def check_source(src):
             fails.append("the const lookup table %s is gone" % table)
     if re.search(r"\b" + RETIRED + r"\b", code):
         fails.append("the retired %s name is still in the code" % RETIRED)
+    if re.search(r"\b" + RETIRED_PLANNER + r"\b", code):
+        fails.append("the retired %s name is still in the code"
+                     % RETIRED_PLANNER)
 
     structs = dg._structs(src)
     if sorted(structs) != sorted(UNIT_TYPES):
@@ -298,6 +306,30 @@ def check_source(src):
     if re.search(r"\b" + HOLDER + r"\s*::\s*get\s*\(", code):
         fails.append("StrRetain::get() was added")
 
+    get_defs = list(re.finditer(
+        r"\bpub\s+static\s+struct\s+OwnPlanner\s*\*\s*get\s*"
+        r"\(\s*(?:void)?\s*\)\s*\{", code))
+    if len(get_defs) != 1:
+        fails.append("expected exactly one OwnPlanner::get() accessor, "
+                     "found %d" % len(get_defs))
+    else:
+        body = _brace_body(code, get_defs[0].end() - 1)
+        stores = re.findall(
+            r"\bstatic\s+struct\s+OwnPlanner\s+"
+            r"([A-Za-z_][A-Za-z0-9_]*)\s*;", body)
+        if stores != [PLANNER_SESSION]:
+            fails.append("OwnPlanner::get() has function-local static "
+                         "OwnPlanner stores %s, expected exactly [%s]"
+                         % (stores, PLANNER_SESSION))
+        if not re.search(r"\breturn\s*&\s*" + re.escape(PLANNER_SESSION)
+                         + r"\s*;", body):
+            fails.append("OwnPlanner::get() does not return the address of "
+                         "its local static")
+        extra = re.findall(r"(?m)^[ \t]*static\b[^\n;]*;", body)
+        if len(extra) != 1:
+            fails.append("OwnPlanner::get() declares %d local statics, "
+                         "expected 1" % len(extra))
+
     definitions = list(re.finditer(
         r"\bpub\s+static\s+struct\s+OwnPlanner\s*\*\s*"
         + OWN_OBJ + r"\s*\(\s*(?:void)?\s*\)\s*\{", code))
@@ -313,13 +345,22 @@ def check_source(src):
             fails.append("own_obj() has function-local static %s stores %s, "
                          "expected exactly [%s]"
                          % (HOLDER, stores, SESSION))
-        if not re.search(r"if\s*\(\s*!\s*g_own\.rows\s*\)\s*"
-                         r"g_own\.rows\s*=\s*&\s*" + re.escape(SESSION)
-                         + r"\s*;", body):
-            fails.append("own_obj() no longer seeds g_own.rows with its local "
-                         "static")
-        if not re.search(r"\breturn\s*&\s*g_own\s*;", body):
-            fails.append("own_obj() does not return &g_own")
+        gets = re.search(r"struct\s+OwnPlanner\s*\*\s*"
+                         r"([A-Za-z_][A-Za-z0-9_]*)\s*=\s*"
+                         r"OwnPlanner::get\s*\(\s*\)\s*;", body)
+        if not gets:
+            fails.append("own_obj() does not take its planner instance "
+                         "through OwnPlanner::get()")
+        handle = gets.group(1) if gets else r"\x00never"
+        if not re.search(r"if\s*\(\s*!\s*" + re.escape(handle)
+                         + r"->rows\s*\)\s*" + re.escape(handle)
+                         + r"->rows\s*=\s*&\s*"
+                         + re.escape(SESSION) + r"\s*;", body):
+            fails.append("own_obj() no longer seeds its planner's rows with "
+                         "its local static")
+        if not re.search(r"\breturn\s+" + re.escape(handle) + r"\s*;",
+                         body):
+            fails.append("own_obj() does not return its planner")
         if re.search(r"->\s*[A-Za-z_][A-Za-z0-9_]*\s*\(", body):
             fails.append("own_obj() calls a method through an instance handle")
         extra = re.findall(r"(?m)^[ \t]*static\b[^\n;]*;", body)
@@ -367,7 +408,6 @@ def _positive():
         else:
             out.append("pub struct %s {" % t)
             out.append("}")
-    out.append("static struct OwnPlanner g_own;")
     out.append("")
     for target in sorted(IMPL_BLOCKS):
         blocks, statics, inst = IMPL_BLOCKS[target]
@@ -387,9 +427,10 @@ def _positive():
                 out.append("    pub static struct OwnPlanner * own_obj(void)")
                 out.append("{")
                 out.append("    static struct StrRetain own_rows_session;")
-                out.append("    if (!g_own.rows) "
-                           "g_own.rows = &own_rows_session;")
-                out.append("    return &g_own;")
+                out.append("    struct OwnPlanner *o = OwnPlanner::get();")
+                out.append("    if (!o->rows) "
+                           "o->rows = &own_rows_session;")
+                out.append("    return o;")
                 out.append("}")
                 out.append("}")
                 continue
@@ -406,7 +447,9 @@ def _positive():
                 if target == "OwnPlanner" and n == "get":
                     out.append("    pub static struct OwnPlanner * get()")
                     out.append("    {")
-                    out.append("        return &g_own;")
+                    out.append("        static struct OwnPlanner "
+                               "own_planner_session;")
+                    out.append("        return &own_planner_session;")
                     out.append("    }")
                     continue
                 out.append("    pub static int %s(void)" % n)
@@ -437,21 +480,21 @@ def selftest():
             failures.append("%s: %r" % (name, got))
 
     STORE = "    static struct StrRetain own_rows_session;\n"
-    SEED = "    if (!g_own.rows) g_own.rows = &own_rows_session;\n"
+    GET_STORE = "        static struct OwnPlanner own_planner_session;\n"
+    SEED = "    if (!o->rows) o->rows = &own_rows_session;\n"
     case("positive", POSITIVE, True)
     case("file_scope_value",
-         POSITIVE.replace("static struct OwnPlanner g_own;",
-                          "static struct StrRetain g_own_rows;\n"
-                          "static struct OwnPlanner g_own;"),
+         POSITIVE.replace("impl OwnPlanner {",
+                          "static struct StrRetain g_own_rows;\n\n"
+                          "impl OwnPlanner {", 1),
          False)
     case("legacy_name_in_body",
-         POSITIVE.replace("g_own.rows = &own_rows_session;",
-                          "g_own.rows = &g_own_rows;"),
+         POSITIVE.replace("&own_rows_session;", "&g_own_rows;"),
          False)
     case("legacy_name_in_comment_ok",
-         POSITIVE.replace("static struct OwnPlanner g_own;",
-                          "/* retired g_own_rows: */\n"
-                          "static struct OwnPlanner g_own;"),
+         POSITIVE.replace("impl OwnPlanner {",
+                          "/* retired g_own_rows / g_own: */\n"
+                          "impl OwnPlanner {", 1),
          True)
     case("no_local_store", POSITIVE.replace(STORE, ""), False)
     case("handle_store",
@@ -465,15 +508,13 @@ def selftest():
     case("wrong_local_name",
          POSITIVE.replace(SESSION, "other_rows"), False)
     case("wrong_seed",
-         POSITIVE.replace("if (!g_own.rows) g_own.rows = &own_rows_session;",
-                          "if (!g_own.rows) g_own.rows = 0;"),
+         POSITIVE.replace(SEED, "    if (!o->rows) o->rows = 0;\n"),
          False)
     case("no_guard",
-         POSITIVE.replace("if (!g_own.rows) g_own.rows = &own_rows_session;",
-                          "g_own.rows = &own_rows_session;"),
+         POSITIVE.replace(SEED, "    o->rows = &own_rows_session;\n"),
          False)
     case("wrong_return",
-         POSITIVE.replace("return &g_own;", "return 0;"), False)
+         POSITIVE.replace("    return o;\n", "    return 0;\n"), False)
     case("own_state_changed",
          POSITIVE.replace("return (struct StrRetain *)"
                           "OwnRows::own_obj()->rows;",
@@ -510,8 +551,31 @@ def selftest():
     case("ownplanner_field_added",
          POSITIVE.replace("    int ret_move;\n",
                           "    int ret_move;\n    int extra;\n"), False)
-    case("g_own_migrated",
-         POSITIVE.replace("static struct OwnPlanner g_own;", ""), False)
+    case("g_own_file_scope",
+         POSITIVE.replace("impl OwnPlanner {",
+                          "static struct OwnPlanner g_own;\n\n"
+                          "impl OwnPlanner {", 1), False)
+    case("g_own_local_holder_missing",
+         POSITIVE.replace(GET_STORE, ""), False)
+    case("g_own_local_handle_store",
+         POSITIVE.replace("static struct OwnPlanner own_planner_session;",
+                          "static struct OwnPlanner *"
+                          "own_planner_session;"), False)
+    case("g_own_local_two_stores",
+         POSITIVE.replace(GET_STORE, GET_STORE
+                          + "        static struct OwnPlanner other;\n"),
+         False)
+    case("g_own_local_wrong_name",
+         POSITIVE.replace(PLANNER_SESSION, "planner"), False)
+    case("g_own_get_returns_file_scope",
+         POSITIVE.replace("return &own_planner_session;",
+                          "return &g_own;"), False)
+    case("g_own_get_returns_wrong",
+         POSITIVE.replace("return &own_planner_session;",
+                          "return 0;"), False)
+    case("own_obj_bypasses_get",
+         POSITIVE.replace("struct OwnPlanner *o = OwnPlanner::get();",
+                          "struct OwnPlanner *o = 0;"), False)
     case("second_unit_type",
          POSITIVE.replace("pub struct OwnHost {",
                           "pub struct ExtraKind {\n}\n"
@@ -528,14 +592,17 @@ def selftest():
         for f in failures:
             print("ownrows_state_check selftest: FAIL: " + f)
         return 1
-    print("ownrows_state_check selftest: ok (24 cases: source positive, "
+    print("ownrows_state_check selftest: ok (30 cases: source positive, "
           "file-scope value, legacy name in code, legacy name in comment ok, "
           "no local store, handle store, two local stores, wrong local name, "
           "wrong seed, no guard, wrong return, own_state changed, extra "
           "OwnRows static, extra OwnRows instance, StrRetain impl added, "
           "StrRetain field dropped, StrRetain field added, OwnPlanner field "
-          "added, g_own migrated, second unit type, trait method removed, "
-          "trait impl gone, own_obj() without void)")
+          "added, g_own back at file scope, g_own local holder missing, "
+          "g_own local handle store, g_own local two stores, g_own local "
+          "wrong name, g_own get returns file scope, g_own get returns "
+          "wrong, own_obj bypasses get(), second unit type, trait method "
+          "removed, trait impl gone, own_obj() without void)")
     return 0
 
 
@@ -557,9 +624,10 @@ def main(argv=None):
         for f in fails:
             print("ownrows_state_check: FAIL: " + f)
         return 1
-    print("ownrows_state_check: ok (no g_own_rows in %s; g_own stays the "
-          "single file-scope (b) row; OwnRows::own_obj() returns &g_own and "
-          "seeds g_own.rows with its one function-local static StrRetain; "
+    print("ownrows_state_check: ok (no g_own_rows or g_own at file scope in "
+          "%s; OwnRows::own_obj() takes the planner through OwnPlanner::get(), "
+          "seeds its rows with its one function-local static StrRetain; "
+          "OwnPlanner::get() holds its own function-local static; "
           "own_state() and every impl surface stay)" % TARGET)
     return 0
 
