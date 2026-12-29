@@ -93,8 +93,7 @@ selfhost/ct-ast/pkg/PkgStore.type.ct	611	g_ct_PkgStoreNsRec	3e6d11b8b
 selfhost/ct-ast/pkg/PkgText.h.ct	101	g_pkg	3e6d11b8b
 selfhost/ct-ast/semantics/CheckEntry.type.ct	64	g_ce_ty	3e6d11b8b
 selfhost/ct-ast/semantics/CheckEntry.type.ct	65	g_ce_mem	3e6d11b8b
-selfhost/ct-ast/semantics/OwnershipPlanner.type.ct	135	g_own_rows	3e6d11b8b
-selfhost/ct-ast/semantics/OwnershipPlanner.type.ct	271	g_own	3e6d11b8b
+selfhost/ct-ast/semantics/OwnershipPlanner.type.ct	269	g_own	3e6d11b8b
 selfhost/ct-ast/semantics/ParseEntry.h.ct	342	g_own	3e6d11b8b
 selfhost/ct-ast/semantics/ParseEntry.h.ct	343	g_leak	3e6d11b8b
 selfhost/ct-ast/semantics/ParseEntry.h.ct	344	g_probe	3e6d11b8b

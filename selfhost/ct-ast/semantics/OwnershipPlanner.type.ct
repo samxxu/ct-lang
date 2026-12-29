@@ -132,8 +132,6 @@ struct StrRetain {
     const char *recv;
 }
 
-static struct StrRetain g_own_rows;
-
 pub enum OwnDecision {
     OWN_NONE(),
     OWN_RETAIN(),
@@ -312,7 +310,8 @@ pub struct OwnClass {
 impl OwnRows {
     pub static struct OwnPlanner * own_obj(void)
 {
-    if (!g_own.rows) g_own.rows = &g_own_rows;
+    static struct StrRetain own_rows_session;
+    if (!g_own.rows) g_own.rows = &own_rows_session;
     return &g_own;
 }
 }

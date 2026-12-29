@@ -2735,6 +2735,21 @@ else
     bad "SH-209 DG-09 stage II TypeInitRewriteNs host is function-scope" "$(sed -n '1,16p' "$work/p209typeinitrewrite.out")"
 fi
 
+# SH-209 DG-09 stage II: the OwnRows `StrRetain` host left the file scope.  The
+# `semantics/OwnershipPlanner.type.ct` (b) value `g_own_rows` is now a
+# function-local `static struct StrRetain` in the existing `OwnRows::own_obj()`
+# accessor (same name/signature, same `OwnRows::own_state()` reader), so
+# `--class b` drops 110 -> 109, the register diff stays 0 and the unit's other
+# out-of-scope (b) row `g_own` is untouched (pinned in the probe).  The type is
+# a plain 11-field record (no trait impl / vptr initialiser); the probe pins
+# the shape, the DG-09 a/b/register numbers, the audit facts and the
+# ownership / drop / borrow / leak behaviour fixtures.
+if sh test/ast/p209_ownrows_state.sh "$work/ct-ast" >"$work/p209ownrows.out" 2>&1; then
+    ok "SH-209 DG-09 stage II OwnRows StrRetain host is function-scope (no g_own_rows file-scope value)"
+else
+    bad "SH-209 DG-09 stage II OwnRows StrRetain host is function-scope" "$(sed -n '1,16p' "$work/p209ownrows.out")"
+fi
+
 # SH-209 DG-11: the nine Module helper hosts keep a typed
 # `struct Module *m` back-pointer, with no cast at the bind or at each read.
 if sh test/ast/p209_module_backptr.sh >"$work/p209backptr.out" 2>&1; then
