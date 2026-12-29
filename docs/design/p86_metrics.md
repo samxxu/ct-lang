@@ -17,14 +17,14 @@
 
 | 文件 | 基线 | 当前 | Δ |
 | --- | --- | --- | --- |
-| `lex/Lexer.type.ct` | 391 | 642 | +251 |
+| `lex/Lexer.type.ct` | 391 | 637 | +246 |
 | `grammar/Expr.h.ct` | 8703 | 8710 | +7 |
 | `grammar/Parser.h.ct` | 4785 | 4795 | +10 |
 | `grammar/Stmt.h.ct` | 5055 | 5056 | +1 |
 | `grammar/MapBuild.h.ct` | 897 | 897 | 0 |
 | `grammar/ParseSupport.h.ct` | 759 | 759 | 0 |
 | `build/Module.h.ct` | 2934 | 2939 | +5 |
-| **合计（token 路径）** | **23524** | **23609** | **+85** |
+| **合计（token 路径）** | **23524** | **23604** | **+80** |
 | 发射 C 行数（自举树） | 45717 | 45817 | +100 |
 
 `Lexer.h.ct` 的 +67 行 = `TokView` + `srclen` + `lex_view`/`lex_view_ok`/

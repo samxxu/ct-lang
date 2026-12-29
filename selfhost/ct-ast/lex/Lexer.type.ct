@@ -244,12 +244,6 @@ impl LexOps for Lexer {
        `toknum` set for the parser to read. */
 }
 
-/* The instance lives after the impls: its vptr initialisers need the vtable
-   forward declarations the emitter places with each impl. */
-static struct Lexer g_lexer;
-
-
-
 /* ------------------------------------------------------------------------- *
  * REF-1 W2/R6-2e (D-045): the six-entry external face of the lexer.
  *
@@ -637,6 +631,7 @@ impl Lexer {
 }
     pub static struct Lexer * get()
 {
-    return &g_lexer;
+    static struct Lexer lexer_session;
+    return &lexer_session;
 }
 }

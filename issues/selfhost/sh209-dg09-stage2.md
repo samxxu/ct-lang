@@ -557,3 +557,33 @@ return o;`，第二十一片的 function-local `static struct StrRetain own_rows
     `UnitGraph`/`UnitGraphNsRec` 行、DDR `UnitGraphRows1.md`、source-audit baseline、
     p88/backlog/D-117 第二十三片段同步；前二十一片探针的绝对 `b/rows/scan` pin 同步为
     `108`（合并后由 lead 统一为 `107`）、`ns_stateful_types` pin 保持 `15`（形状断言不变）。
+- **2026-12-29 · 第二十四片：`lex/Lexer.type.ct` 的 `static struct Lexer g_lexer;`**
+  - 分支 `issue/sh209-dg09-ag`（worktree `.temp/wt-sh209-dg09-ag`，基线 `659e1bbaa`，不 push/不 merge）。
+  - 候选：`g_lexer` 单文件、仅两处引用（文件级定义 + 既有 `Lexer::get()` 的
+    `return &g_lexer;`），无跨单元公开 ABI（`get()` 由 `main.ct` 与
+    `ParseUnit.h.ct` 调用，名/签名不变）、无 `g_pkg`/`g_pat`、无 type-cap 新帽。
+  - 形态：删除文件作用域值定义（含 vptr 顺序注释），由既有 `Lexer::get()` 内
+    function-local `static struct Lexer lexer_session;` 持有并返回其地址；
+    `get()` 名/签名/可见性不变。未新增 `get()`/类型/字段/方法/`char *`/goto，
+    无 D-116 形态，未改 `--emit-c` 产物集/ABI；`impl Lexer` 的 10 个实例方法与唯一
+    static `get()`、`impl LexOps for Lexer` 的 5 个实例方法、`impl LexerNs` 的
+    `num_accumulate`、6 个类型布局保持。函数局部 static 带 `LexOps` vptr 初始化走既有
+    `emit_vptr_stmts` 路径（同 `EmitBoundary.c` 的 `entry`、`StmtMatch.c` 的 `match_host`）。
+  - 数字：`--class a` 0；`--class b` **107 → 106**（baseline 130，ratchet ok）；
+    `ns_stateful_types` = **15**（不变）；`--register` rows=106 scan=106 diff=0
+    （删除 `g_lexer` 行）；基线未动。
+  - 探针：`tools/lexer_state_check.py`（24 例自测）+ `test/ast/p209_lexer_state.sh`
+    （红：改前 checker 3 条违规、`--class b` 107、register rows=106 scan=107 diff=1；
+    绿：checker/探针 rc=0；行为夹具 `p86_tokens`、`p86_capi`、`p86_docs`、
+    `lang8_float_dot`）。
+  - seed：两段自举重签（仍 **144,500 行**，仅 `Lexer.c` 与 manifest 变化），`check-seed`
+    两轮逐字节。
+  - 门禁：`check-ast` 全绿（1977 passed / 0 failed / 5 skipped）、g1/g6/g7、libc/charstr、
+    `oo-gates` 4/4、`source_audit_gate.py --ct` 0 over baseline（`Lexer.type.ct` H3 1 → 0）、
+    `p88_metrics` 9/9（发射 C **131272 不变**）。
+  - 台账：`oo-global-owners.tsv` 删 `g_lexer` 行；`oo-type-spec.tsv` 的 `Lexer` 行改记
+    既有 `get()` 内 function-local 持有槽；DDR `BuildPkgRows1.md`、source-audit baseline、
+    `docs/design/p86_metrics.md`（Lexer 642 → 637）、p88/backlog/D-117 第二十四片段同步；
+    `test/audit/ct_audit_all.sh` 的示例私有 struct 全局由 `g_lexer` 换为 `g_pat`；
+    前二十三片探针的绝对 `b/rows/scan` pin 同步为 `106`，`ns_stateful_types` pin 保持
+    `15`（形状断言不变）。

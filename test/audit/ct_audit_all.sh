@@ -43,9 +43,9 @@ assert all(p.startswith("selfhost/ct-ast/") for p in units), list(units)
 u = units["selfhost/ct-ast/ast/NodeRef.type.ct"]
 assert u["kind"] == "hct" and u["namespace"] == "ast"
 assert "selfhost/ct-ast/ast/Arena.type.ct" in u["imports"], u["imports"]
-lexer = next(x for x in d["units"] if x["path"].endswith("lex/Lexer.type.ct"))
-g = next(x for x in lexer["globals"] if x["name"] == "g_lexer")
-assert "Lexer" in g["type"] and g["visibility"] == "private", g
+stmtmatch = next(x for x in d["units"] if x["path"].endswith("grammar/StmtMatch.type.ct"))
+g = next(x for x in stmtmatch["globals"] if x["name"] == "g_pat")
+assert "PatCtx" in g["type"] and g["visibility"] == "private", g
 t = next(x for x in u["types"] if x["name"].endswith("NodeRef"))
 assert [f["name"] for f in t["fields"]] == ["arena", "index"], t["fields"]
 assert all(f["visibility"] in ("pub", "private") for f in t["fields"])
@@ -89,7 +89,7 @@ for u in d["units"]:
     for p in u["imports"]:
         assert p in got, (u["path"], p)
 allg = [g for u in d["units"] for g in u["globals"]]
-assert any(g["name"] == "g_lexer" for g in allg), "g_lexer global missing"
+assert any(g["name"] == "g_pat" for g in allg), "g_pat global missing"
 calls = [c for u in d["units"] for c in u["calls"]]
 assert calls, "no calls"
 assert all(c.get("caller") for c in calls), calls[:2]

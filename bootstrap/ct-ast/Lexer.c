@@ -295,7 +295,6 @@ int ct_lex_Lexer_peek(struct lex_Lexer *);
 const struct lex_LexView * ct_lex_Lexer_view(struct lex_Lexer *);
 void ct_lex_Lexer_patch(struct lex_Lexer *, const struct lex_LexView * in);
 struct lex_Lexer * ct_lex_Lexer_get(void);
-static __attribute__((unused)) struct lex_Lexer lex_g_lexer = { .__lex_lexops_vptr = &ct_lex_Lexer_lex_LexOps_vtable };
 /* selfhost/ct-ast/lex/Lexer.type.ct:195 */
 
 /* selfhost/ct-ast/lex/Lexer.type.ct:203 */
@@ -317,13 +316,13 @@ static __attribute__((unused)) long ct_lex_LexerNs_num_accumulate(long v, int ba
     return ((v * base) + d);
 }
 
-/* selfhost/ct-ast/lex/Lexer.type.ct:268 */
+/* selfhost/ct-ast/lex/Lexer.type.ct:262 */
 int ct_lex_Lexer_view_ok(struct lex_Lexer *self) {
     struct lex_Lexer *_self = self;
     return (((_self->token.tokstr.len >= 0) && (_self->token.tokstr.ptr >= _self->cursor.src)) && ((_self->token.tokstr.ptr + _self->token.tokstr.len) <= (_self->cursor.src + _self->cursor.srclen)));
 }
 
-/* selfhost/ct-ast/lex/Lexer.type.ct:274 */
+/* selfhost/ct-ast/lex/Lexer.type.ct:268 */
 void ct_lex_Lexer_suffix(struct lex_Lexer *self, int start, int len) {
     struct lex_Lexer *_self = self;
     if (len < 0)     {
@@ -339,7 +338,7 @@ void ct_lex_Lexer_suffix(struct lex_Lexer *self, int start, int len) {
     }
 }
 
-/* selfhost/ct-ast/lex/Lexer.type.ct:284 */
+/* selfhost/ct-ast/lex/Lexer.type.ct:278 */
 void ct_lex_Lexer_tok_view(struct lex_Lexer *self, int start, int len) {
     struct lex_Lexer *_self = self;
     int avail = (_self->cursor.pos - start);
@@ -360,7 +359,7 @@ void ct_lex_Lexer_tok_view(struct lex_Lexer *self, int start, int len) {
     }
 }
 
-/* selfhost/ct-ast/lex/Lexer.type.ct:297 */
+/* selfhost/ct-ast/lex/Lexer.type.ct:291 */
 void ct_lex_Lexer_sync(struct lex_Lexer *self) {
     struct lex_Lexer *_self = self;
     _self->view.src = _self->cursor.src;
@@ -382,7 +381,7 @@ void ct_lex_Lexer_sync(struct lex_Lexer *self) {
     _self->view.suffix_len = _self->token.toksuffix.len;
 }
 
-/* selfhost/ct-ast/lex/Lexer.type.ct:317 */
+/* selfhost/ct-ast/lex/Lexer.type.ct:311 */
 void ct_lex_Lexer_scan_digit(struct lex_Lexer *self, int c) {
     struct lex_Lexer *_self = self;
     _self->token.toknum = 0;
@@ -470,7 +469,7 @@ void ct_lex_Lexer_scan_digit(struct lex_Lexer *self, int c) {
     return;
 }
 
-/* selfhost/ct-ast/lex/Lexer.type.ct:395 */
+/* selfhost/ct-ast/lex/Lexer.type.ct:389 */
 void ct_lex_Lexer_next_impl(struct lex_Lexer *self) {
     struct lex_Lexer *_self = self;
     int c;
@@ -664,14 +663,14 @@ void ct_lex_Lexer_next_impl(struct lex_Lexer *self) {
     ct_lex_Lexer_tok_view(_self, _self->cursor.tokstart, (_self->cursor.pos - _self->cursor.tokstart));
 }
 
-/* selfhost/ct-ast/lex/Lexer.type.ct:583 */
+/* selfhost/ct-ast/lex/Lexer.type.ct:577 */
 void ct_lex_Lexer_next(struct lex_Lexer *self) {
     struct lex_Lexer *_self = self;
     ct_lex_Lexer_next_impl(_self);
     ct_lex_Lexer_sync(_self);
 }
 
-/* selfhost/ct-ast/lex/Lexer.type.ct:588 */
+/* selfhost/ct-ast/lex/Lexer.type.ct:582 */
 void ct_lex_Lexer_init(struct lex_Lexer *self, const char * src, int len) {
     struct lex_Lexer *_self = self;
     _self->cursor.src = src;
@@ -694,19 +693,19 @@ void ct_lex_Lexer_init(struct lex_Lexer *self, const char * src, int len) {
     ct_lex_Lexer_next(_self);
 }
 
-/* selfhost/ct-ast/lex/Lexer.type.ct:609 */
+/* selfhost/ct-ast/lex/Lexer.type.ct:603 */
 int ct_lex_Lexer_peek(struct lex_Lexer *self) {
     struct lex_Lexer *_self = self;
     return _self->token.tok;
 }
 
-/* selfhost/ct-ast/lex/Lexer.type.ct:613 */
+/* selfhost/ct-ast/lex/Lexer.type.ct:607 */
 const struct lex_LexView * ct_lex_Lexer_view(struct lex_Lexer *self) {
     struct lex_Lexer *_self = self;
     return (&_self->view);
 }
 
-/* selfhost/ct-ast/lex/Lexer.type.ct:617 */
+/* selfhost/ct-ast/lex/Lexer.type.ct:611 */
 void ct_lex_Lexer_patch(struct lex_Lexer *self, const struct lex_LexView * in) {
     struct lex_Lexer *_self = self;
     _self->cursor.src = in->src;
@@ -729,8 +728,9 @@ void ct_lex_Lexer_patch(struct lex_Lexer *self, const struct lex_LexView * in) {
     ct_lex_Lexer_sync(_self);
 }
 
-/* selfhost/ct-ast/lex/Lexer.type.ct:638 */
+/* selfhost/ct-ast/lex/Lexer.type.ct:632 */
 struct lex_Lexer * ct_lex_Lexer_get(void) {
-    return (&lex_g_lexer);
+    static struct lex_Lexer lexer_session = { .__lex_lexops_vptr = &ct_lex_Lexer_lex_LexOps_vtable };
+    return (&lexer_session);
 }
 

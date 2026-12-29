@@ -2785,6 +2785,19 @@ else
     bad "SH-209 DG-09 stage II UnitGraphNsRec host is function-scope" "$(sed -n '1,16p' "$work/p209unitgraph.out")"
 fi
 
+# SH-209 DG-09 stage II Lexer host (D-117 (b)): the Lexer instance leaves the
+# file scope for a function-local `static struct Lexer lexer_session` inside
+# the existing `Lexer::get()` accessor; `get()`'s name/signature/visibility and
+# the cross-unit `lex::Lexer::get()` call surface are unchanged and `impl Lexer`
+# / `impl LexOps for Lexer` / `impl LexerNs` keep their member sets.  The
+# probe pins the shape, the DG-09 a/b/register numbers, the audit facts and the
+# token/C-boundary/docs/float-dot lexer behaviour fixtures.
+if sh test/ast/p209_lexer_state.sh "$work/ct-ast" >"$work/p209lexer.out" 2>&1; then
+    ok "SH-209 DG-09 stage II Lexer host is function-scope (no g_lexer file-scope value)"
+else
+    bad "SH-209 DG-09 stage II Lexer host is function-scope" "$(sed -n '1,16p' "$work/p209lexer.out")"
+fi
+
 # SH-209 DG-11: the nine Module helper hosts keep a typed
 # `struct Module *m` back-pointer, with no cast at the bind or at each read.
 if sh test/ast/p209_module_backptr.sh >"$work/p209backptr.out" 2>&1; then
