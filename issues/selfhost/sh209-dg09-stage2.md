@@ -49,6 +49,12 @@ D-117 阶段 I 已把 `(a)` 值形态清到 `a_mutable_defs=0`；阶段 II 迁�
 > （ash≠dash / musl≠glibc，方言保真优先）。DEV 实现 `tools/podman-broker`，落地前
 > 沿用同会话 start 纪律。
 
+> **2026-12-30 [D-125](../../docs/decisions/D-125.md) 执行环境瘦身**：DEV 建
+> `tools/gcc12-slim.Containerfile`（debian:12-slim + gcc-12，~400MB，与 gcc:12 同底座
+> 方言逐位等价，−70%）；可选云服务器原生执行形态（Linux 无 VM 层，podman 线整体外移，
+> broker 服务化衔接，2 vCPU / 2–4GB RAM 下限）。三镜像（ubuntu:24.04 / gcc:12 /
+> debian:12-slim）已由 USER 预拉取。
+
 ## 验收
 
 - `tools/check-dg09-scope.py --class b` 的 `b_mutable_defs` 随片**只降不增**，`--register` diff=0，`--class a` 仍为 0；
