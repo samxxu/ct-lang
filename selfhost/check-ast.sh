@@ -2841,8 +2841,9 @@ fi
 # `struct PkgShaNsRec *ns = PkgShaNsRec::get();` in PkgShaNs::sha_collect), so
 # `--class b` drops 105 -> 104, the register diff stays 0 and
 # `ns_stateful_types` stays 15 (the type ends in `NsRec`, not `Ns`).  The
-# unit's other (b) value `g_ct_PkgStoreNsRec` is the next slice and is
-# untouched.  The type carries `use ct_PkgShaNsRecOps`, so the trait-vptr
+# unit's other (b) value `g_ct_PkgStoreNsRec` is migrated by the next slice
+# (this probe pins the final unit shape, with no mutable file-scope data).
+# The type carries `use ct_PkgShaNsRecOps`, so the trait-vptr
 # static initialiser is emitted into the function-local static through the
 # same `emit_vptr_stmts` path as EmitBoundary/StmtMatch and the earlier stage
 # II host slices; the probe pins the shape, the DG-09 a/b/register numbers,
@@ -2851,6 +2852,26 @@ if sh test/ast/p209_pkgsha_state.sh "$work/ct-ast" >"$work/p209pkgsha.out" 2>&1;
     ok "SH-209 DG-09 stage II PkgShaNsRec host is function-scope (no g_ct_PkgShaNsRec file-scope value)"
 else
     bad "SH-209 DG-09 stage II PkgShaNsRec host is function-scope" "$(sed -n '1,16p' "$work/p209pkgsha.out")"
+fi
+
+# SH-209 DG-09 stage II: the PkgStoreNsRec host left the file scope.  The
+# `pkg/PkgStore.type.ct` (b) value `g_ct_PkgStoreNsRec` is now a function-local
+# `static struct PkgStoreNsRec pkg_store_ns_rec_session;` in the existing
+# `PkgStoreNsRec::get()` accessor (same signature, same in-unit caller
+# `struct PkgStoreNsRec *ns = PkgStoreNsRec::get();` in
+# PkgStoreNs::pkgo_copy_tree), so `--class b` drops 103 -> 102, the register
+# diff stays 0 and `ns_stateful_types` stays 15 (the type ends in `NsRec`, not
+# `Ns`).  After this slice the unit has no mutable file-scope data left, only
+# the g_hexd/g_sha_k const tables.  The type carries
+# `use ct_PkgStoreNsRecOps`, so the trait-vptr static initialiser is emitted
+# into the function-local static through the same `emit_vptr_stmts` path as
+# EmitBoundary/StmtMatch and the earlier stage II host slices; the probe pins
+# the shape, the DG-09 a/b/register numbers, the audit facts and the
+# copy-tree/deep-path/install/index/pkg behaviour fixtures.
+if sh test/ast/p209_pkgstorenrec_state.sh "$work/ct-ast" >"$work/p209pkgstorenrec.out" 2>&1; then
+    ok "SH-209 DG-09 stage II PkgStoreNsRec host is function-scope (no g_ct_PkgStoreNsRec file-scope value)"
+else
+    bad "SH-209 DG-09 stage II PkgStoreNsRec host is function-scope" "$(sed -n '1,16p' "$work/p209pkgstorenrec.out")"
 fi
 
 # SH-209 DG-11: the nine Module helper hosts keep a typed

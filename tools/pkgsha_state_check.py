@@ -25,19 +25,18 @@ manager behaviour fixtures.
 `struct PkgShaNsRec *` signature; its only caller `PkgStore.type.ct:461`
 (`struct PkgShaNsRec *ns = PkgShaNsRec::get();`) is unchanged.  `impl
 PkgShaNsRec` keeps the existing `ror32` static inline helper and `get()` only,
-with no instance member added.  The other file-scope (b) value in this file,
-`g_ct_PkgStoreNsRec` (owned by the next slice), is untouched and stays the only
-mutable file-scope definition in the unit; the two const tables `g_hexd` /
-`g_sha_k` are unchanged.  `g_pkg` / `g_pat` are untouched.
+with no instance member added.  The sibling file-scope (b) value
+`g_ct_PkgStoreNsRec` was migrated by the following slice; the unit now has no
+mutable file-scope data, and the two const tables `g_hexd` / `g_sha_k` are
+unchanged.  `g_pkg` / `g_pat` are untouched.
 
-The checker pins: no `g_ct_PkgShaNsRec` name left in the code, the unit's
-mutable file-scope data is exactly the untouched `g_ct_PkgStoreNsRec` row, the
-7 type layouts unchanged, exactly one `PkgShaNsRec::get()` returning its single
-function-local static `PkgShaNsRec` (`pkg_sha_ns_rec_session`), the two
-`impl PkgShaNsRec` blocks holding exactly `ror32` + `get` as statics and no
-instance member, the `ct_PkgShaNsRecOps` trait declaration and its one-entry
-impl, the `PkgShaNs::sha_collect` wrapper call surface, and the untouched
-`PkgStoreNsRec::get()` returning the file-scope `g_ct_PkgStoreNsRec`.
+The checker pins: no `g_ct_PkgShaNsRec` name left in the code, the unit has no
+mutable file-scope data, the 7 type layouts unchanged, exactly one
+`PkgShaNsRec::get()` returning its single function-local static `PkgShaNsRec`
+(`pkg_sha_ns_rec_session`), the two `impl PkgShaNsRec` blocks holding exactly
+`ror32` + `get` as statics and no instance member, the `ct_PkgShaNsRecOps`
+trait declaration and its one-entry impl, and the `PkgShaNs::sha_collect`
+wrapper call surface.
 
 Usage:
   python3 tools/pkgsha_state_check.py --check
@@ -65,8 +64,9 @@ TRAIT = "ct_PkgShaNsRecOps"
 # The unit's seven structs; none added or removed.
 UNIT_TYPES = ["PkgShaNs", "PkgShaNsRec", "PkgStore", "PkgStoreNs",
               "PkgStoreNsRec", "Sha256", "ShaPaths"]
-# The next slice's (b) value stays the only mutable file-scope definition.
-REMAINING = [("g_ct_PkgStoreNsRec", "b")]
+# After the following PkgStoreNsRec slice the unit has no mutable file-scope
+# data; only the g_hexd/g_sha_k const tables remain.
+REMAINING = []
 
 _DG09 = None
 
@@ -260,17 +260,6 @@ def check_source(src):
                      r"rel\s*,\s*sp\s*\)\s*;", code):
         fails.append("PkgShaNs::sha_collect lost its sha_collect_rec call")
 
-    store_defs = list(re.finditer(
-        r"\bpub\s+static\s+struct\s+PkgStoreNsRec\s*\*\s*get\s*\(\s*"
-        r"(?:void)?\s*\)\s*\{", code))
-    if len(store_defs) != 1:
-        fails.append("the untouched PkgStoreNsRec::get() accessor changed")
-    else:
-        sbody = _brace_body(code, store_defs[0].end() - 1)
-        if not re.search(r"\breturn\s*&\s*g_ct_PkgStoreNsRec\s*;", sbody):
-            fails.append("PkgStoreNsRec::get() no longer returns "
-                         "&g_ct_PkgStoreNsRec")
-
     return fails
 
 
@@ -302,8 +291,6 @@ struct Sha256 {
 struct ShaPaths {
     char *dir;
 }
-
-static struct PkgStoreNsRec g_ct_PkgStoreNsRec;
 
 impl PkgShaNsRec {
     static inline unsigned int ror32(unsigned int x, unsigned int n)
@@ -339,7 +326,8 @@ int sha_collect_rec(const char *dir, const char *rel, struct ShaPaths *sp)
 impl PkgStoreNsRec {
     pub static struct PkgStoreNsRec *get()
     {
-        return &g_ct_PkgStoreNsRec;
+        static struct PkgStoreNsRec pkg_store_ns_rec_session;
+        return &pkg_store_ns_rec_session;
     }
 }
 """
@@ -448,11 +436,16 @@ def selftest():
              "struct ShaPaths *sp);\n}",
              "pub trait ct_PkgShaNsRecOps {\n}"),
          False)
-    case("store_ns_global_removed",
-         POSITIVE.replace("static struct PkgStoreNsRec g_ct_PkgStoreNsRec;\n", ""),
+    case("next_host_value_added",
+         POSITIVE.replace("impl PkgStoreNsRec {",
+                          "static struct PkgStoreNsRec g_other;\n\n"
+                          "impl PkgStoreNsRec {", 1),
          False)
-    case("store_ns_get_touched",
-         POSITIVE.replace("return &g_ct_PkgStoreNsRec;", "return 0;"), False)
+    case("next_host_handle_added",
+         POSITIVE.replace("impl PkgStoreNsRec {",
+                          "static struct PkgStoreNsRec *g_other;\n\n"
+                          "impl PkgStoreNsRec {", 1),
+         False)
     case("second_file_scope_value",
          POSITIVE.replace("namespace pkg;\n",
                           "namespace pkg;\n\nstatic int g_extra_count;\n", 1),
@@ -484,9 +477,9 @@ def selftest():
           "wrong return, wrong accessor, instance-handle call, extra factory "
           "method, factory instance member, ror32 not static, trait impl gone, "
           "trait method lost, trait static added, host field added, host use "
-          "dropped, trait prototype removed, g_ct_PkgStoreNsRec removed, "
-          "PkgStoreNsRec::get() touched, second file-scope value, extra unit "
-          "type, get() with void, wrapper call changed, wrapper get removed)")
+          "dropped, trait prototype removed, next host value/handle added, "
+          "second file-scope value, extra unit type, get() with void, wrapper "
+          "call changed, wrapper get removed)")
     return 0
 
 
@@ -508,13 +501,12 @@ def main(argv=None):
         for f in fails:
             print("pkgsha_state_check: FAIL: " + f)
         return 1
-    print("pkgsha_state_check: ok (no g_ct_PkgShaNsRec in %s; the unit's only "
-          "mutable file-scope data is the untouched g_ct_PkgStoreNsRec row; "
-          "PkgShaNsRec::get() returns the one function-local static "
-          "PkgShaNsRec pkg_sha_ns_rec_session; PkgShaNsRec keeps its 7-type "
-          "unit surface, ror32 + get statics only, the ct_PkgShaNsRecOps trait "
-          "impl's one instance method and the PkgShaNs::sha_collect wrapper)"
-          % TARGET)
+    print("pkgsha_state_check: ok (no g_ct_PkgShaNsRec in %s; the unit has no "
+          "mutable file-scope data left; PkgShaNsRec::get() returns the one "
+          "function-local static PkgShaNsRec pkg_sha_ns_rec_session; "
+          "PkgShaNsRec keeps its 7-type unit surface, ror32 + get statics only, "
+          "the ct_PkgShaNsRecOps trait impl's one instance method and the "
+          "PkgShaNs::sha_collect wrapper)" % TARGET)
     return 0
 
 

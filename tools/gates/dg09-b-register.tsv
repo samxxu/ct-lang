@@ -84,7 +84,6 @@ selfhost/ct-ast/lir/Lower.h.ct	348	g_lw_proto	3e6d11b8b
 selfhost/ct-ast/lir/LowerExpr.type.ct	643	g_lw_step	3e6d11b8b
 selfhost/ct-ast/lir/LowerStmt.type.ct	438	g_lw_stmt_step	3e6d11b8b
 selfhost/ct-ast/lir/LowerTypes.type.ct	977	g_lw_types_step	3e6d11b8b
-selfhost/ct-ast/pkg/PkgStore.type.ct	610	g_ct_PkgStoreNsRec	3e6d11b8b
 selfhost/ct-ast/pkg/PkgText.h.ct	101	g_pkg	3e6d11b8b
 selfhost/ct-ast/semantics/CheckEntry.type.ct	64	g_ce_ty	3e6d11b8b
 selfhost/ct-ast/semantics/CheckEntry.type.ct	65	g_ce_mem	3e6d11b8b

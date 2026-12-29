@@ -50,9 +50,9 @@ C 名映射：PkgStoreNs -> PkgStoreNs。
 责任：PkgStoreNsRec 是 selfhost/ct-ast/pkg/PkgStore.type.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
 状态归属：无自有状态。
-生命周期：无运行时状态。
+生命周期：进程期唯一实例由既有 `PkgStoreNsRec::get()` 内 function-local `static struct PkgStoreNsRec pkg_store_ns_rec_session` 持有（SH-209 DG-09 阶段 II），无文件作用域持有槽；类型仍 0 字段。
 依赖及注入：由 PkgStoreNsRec 注入；不反向拥有 Symbols/Arena。
-对外接口：get。
+对外接口：get; pkgo_copy_tree_done。
 变化点：保持无状态；不新增字段/get/singleton。
 模式：0 字段静态命名空间/占位行。
 为什么是它：PkgStoreNsRec 只承担命名/转发，不需要状态对象。
@@ -185,3 +185,26 @@ C 名映射：TbState -> TbState。
   `ns_stateful_types` 15 不变；seed 两段自举重签并 `check-seed` 两轮逐字节；行为夹具
   `pkg31_sha_collect_store`、`pkg31_deep_path`、`pkg32_long_dep`、`pkg33_long_store`、
   `p192_ct_ror`、`p209_free_ladder_sha`、`test/pkg/run.sh`。
+
+## SH-209 DG-09 阶段 II 第二十八片（`PkgStoreNsRec` 的持有槽）
+
+- 迁移前：`static struct PkgStoreNsRec g_ct_PkgStoreNsRec;`（`PkgStore.type.ct` 原 L610，D-117 (b)
+  文件作用域值定义）是唯一实例，`PkgStoreNsRec::get()` 返回其地址；文件内仅两处引用。
+- 迁移后：该文件作用域定义删除；同一进程期实例由既有 `PkgStoreNsRec::get()` 内
+  function-local `static struct PkgStoreNsRec pkg_store_ns_rec_session;` 持有并返回。函数作用域
+  按 D-117 口径不计入 (a)/(b)，不新增文件作用域持有槽。`get()` 名/签名/可见性
+  （`pub static struct PkgStoreNsRec *`）与同单元 `PkgStoreNs::pkgo_copy_tree` 的调用面不变。
+- 不变：`PkgStoreNsRec` 的 7 个类型布局、0 字段、`use ct_PkgStoreNsRecOps;`、
+  `impl PkgStoreNsRec` 的既有 static helper `pkgo_copy_tree_done` 与 `get()`、
+  `impl ct_PkgStoreNsRecOps for PkgStoreNsRec` 的唯一实例方法 `pkgo_copy_tree_rec` 与 trait
+  原型。未新增 get()/类型/字段/方法/`char *`/goto，无 D-116 形态，未改 `--emit-c` 产物集/ABI。
+- 范围外保留：上一片 `PkgShaNsRec` 的 function-local 持有槽、两条 const 表
+  `g_hexd`/`g_sha_k` 与 `g_pkg`/`g_pat` 未动。本单元迁移后没有可变文件作用域数据定义。
+- `PkgStoreNsRec` 带一个 trait impl：`ct_PkgStoreNsRecOps` 的 vptr 初始化器进入 `get()` 内
+  function-local static，走既有 `emit_vptr_stmts` 路径（同 `EmitBoundary.c` 的 `entry`、
+  `StmtMatch.c` 的 `match_host`、第十二至二十七片）。
+- 验证：`tools/pkgstorenrec_state_check.py`（28 例自测）+ `test/ast/p209_pkgstorenrec_state.sh`；
+  `--class a` 0、`--class b` **103 → 102**、`--register` rows=102 scan=102 diff=0、
+  `ns_stateful_types` 15 不变；seed 两段自举重签并 `check-seed` 两轮逐字节；行为夹具
+  `pkg31_sha_collect_store`、`pkg31_deep_path`、`pkg32_long_dep`、`pkg33_long_store`、
+  `pkg17_thirdparty`、`pkg18_index_refresh`、`test/pkg/run.sh`。

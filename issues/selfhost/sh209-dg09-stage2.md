@@ -679,3 +679,50 @@ return o;`，第二十一片的 function-local `static struct StrRetain own_rows
     D-117 第二十七片段同步；前二十五片探针的绝对 `b/rows/scan` pin 同步为 `104`、
     `ns_stateful_types` pin 保持 `15`（形状断言不变）。与并行第二十六片（`g_support`）
     合并后由 lead 统一为 103。
+## 2026-12-29 阶段 II 第二十八片（并行）：`PkgStoreNsRec` 的 `g_ct_PkgStoreNsRec` 收进既有 `get()` 的 function-local `static`
+
+`pkg/PkgStore.type.ct` 的 (b) 文件作用域值定义 `static struct PkgStoreNsRec g_ct_PkgStoreNsRec;`
+（原 L610，文件内仅两处引用——文件级定义 + 既有 `PkgStoreNsRec::get()` 的
+`return &g_ct_PkgStoreNsRec;`）已删除，唯一实例改由既有 `PkgStoreNsRec::get()` 内 function-local
+`static struct PkgStoreNsRec pkg_store_ns_rec_session;` 持有并返回其地址（函数作用域，按 D-117 口径
+不计入 (a)/(b)，不新增文件作用域持有槽）。`get()` 名/签名/可见性（`pub static struct
+PkgStoreNsRec *`）与该单元 `PkgStoreNs::pkgo_copy_tree` 的 `struct PkgStoreNsRec *ns =
+PkgStoreNsRec::get();` 调用面不变。未新增 get()/类型/字段/方法/`char *`/goto，无 D-116 形态，
+未改 `--emit-c` 产物集/ABI。
+
+`PkgStoreNsRec` 的 7 个类型布局（`PkgShaNs`/`PkgShaNsRec`/`PkgStore`/`PkgStoreNs`/
+`PkgStoreNsRec`/`Sha256`/`ShaPaths`）保持：0 字段、`use ct_PkgStoreNsRecOps;`、`impl
+PkgStoreNsRec` 沿用既有 static helper `pkgo_copy_tree_done` 与 `get()`、`impl
+ct_PkgStoreNsRecOps for PkgStoreNsRec` 的唯一实例方法 `pkgo_copy_tree_rec` 与 trait 的 1 个
+原型保持。上一片 `g_ct_PkgShaNsRec` 的 function-local 迁移未动；本单元迁移后没有可变文件作用域
+数据定义，只剩两条 const 表 `g_hexd`/`g_sha_k`；`g_pkg`/`g_pat` 未动。函数局部 static 的 trait
+vptr 初始化走既有 `emit_vptr_stmts` 路径（同 `EmitBoundary.c` 的 `entry`、`StmtMatch.c` 的
+`match_host` 及第十二至二十七片）。
+
+- **红→绿**：新增 `tools/pkgstorenrec_state_check.py`（28 例自测）+ `test/ast/p209_pkgstorenrec_state.sh`
+  接 `check-ast`；同步更新上一片 `tools/pkgsha_state_check.py`（27 例自测）与
+  `test/ast/p209_pkgsha_state.sh` 以固定「本单元已无 (b)」的最终形态。改前源码 + 新 checker：
+  checker 3 条违规（仍定义 `g_ct_PkgStoreNsRec`、代码仍含旧名、`get()` 无 function-local static）、
+  `--class b` 103、`--register` rows=103 scan=103 diff=0；改后 checker/探针 rc=0。
+- **验收**：`--class a` = **0**；`--class b` **103 → 102**（baseline 130 不动，ratchet ok）；
+  `ns_stateful_types` = **15**（不变；类型名以 `NsRec` 结尾，该单元从未计入）；`--register`
+  **rows=102 scan=102 diff=0**（删除 `selfhost/ct-ast/pkg/PkgStore.type.ct:610
+  g_ct_PkgStoreNsRec` 行，该文件寄存器行数归零）；`dg09-scope-baseline.tsv` 未动。
+- **seed/门禁**：seed 两段自举重签（仍 128 `.c` + 130 `.h` / 144,500 行，仅 `PkgStore.c` 与
+  manifest 变化；生成 C 的 `get()` 内 function-local static 带
+  `__pkg_ct_pkgstorenrecops_vptr` 初始化器），`check-seed` 两轮逐字节；`check-ast` 全绿；
+  g1/g6/g7、libc/charstr ratchet、`oo-gates` 4/4、`source_audit_gate.py --ct` 0 over baseline
+  （`PkgStore.type.ct` H3 **3 → 2**，H2 1 / H5 3 保留，only-down）、`p88_metrics` 9/9（发射 C
+  131272 不变）；行为夹具 `pkg31_sha_collect_store`、`pkg31_deep_path`、`pkg32_long_dep`、
+  `pkg33_long_store`、`pkg17_thirdparty`、`pkg18_index_refresh`、`test/pkg/run.sh` 全绿。
+- **台账**：`oo-global-owners.tsv` 删 `g_ct_PkgStoreNsRec` 行；`oo-type-spec.tsv` 的
+  `PkgStoreNsRec` 行改记既有 `get()` 内 function-local 持有槽与 verify 配方，`PkgShaNsRec` 行
+  同步「两实例均 function-local、单元无可变文件作用域数据」；DDR `BuildPkgRows6.md` 更新并
+  追加第二十八片段；`tools/gates/source-audit-baseline.tsv` 该文件 H3 3 → 2；`p88_metrics.md`
+  追加 live 校准（131272 不变）；阶段 II 卡与 backlog 同步；前二十七片探针的绝对
+  `b/rows/scan` pin 同步为 102，`ns_stateful_types` pin 保持 15（形状断言不变）。
+  `types.tsv`、LANG-73 census、`oo-cname-abi-baseline` 不涉（无 `.h.ct`、无 kind/字段/方法变化）。
+- **残余**：本分支剩余 102 条 (b) 单例存储（与并行第二十九片合并后由 lead 统一为 101）；
+  `g_pkg`（跨单元、非 static、触及 ABI）与 `g_pat`（引用面大）仍在后续片范围外；
+  `PkgStoreNsRec` 的 0 字段 / `pkgo_copy_tree_done`+`get()` 两个 static / 1 个
+  `ct_PkgStoreNsRecOps` 实例方法 / `get()` 未动，type-cap 未涉。

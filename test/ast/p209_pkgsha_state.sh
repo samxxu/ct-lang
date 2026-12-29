@@ -7,10 +7,12 @@
 # The slice deletes that definition and holds the same process-lifetime
 # instance in a function-local `static struct PkgShaNsRec
 # pkg_sha_ns_rec_session;` inside the existing `PkgShaNsRec::get()` accessor,
-# which returns its address.  `--class b` drops 105 -> 104 and the register
-# diffs to 0.  `ns_stateful_types` stays 15 (the type ends in `NsRec`, not
-# `Ns`), and the unit's other file-scope (b) value, `g_ct_PkgStoreNsRec`
-# (owned by the next slice), is untouched.
+# which returns its address.  `--class b` drops 105 -> 104 (104 -> 102 after
+# the following PkgStoreNsRec slice) and the register diffs to 0.
+# `ns_stateful_types` stays 15 (the type ends in `NsRec`, not
+# `Ns`).  The following slice migrates the unit's other file-scope (b) value,
+# `g_ct_PkgStoreNsRec`, so the unit ends with no mutable file-scope data; this
+# probe pins that final state too (only the g_hexd/g_sha_k const tables).
 #
 # `PkgShaNsRec` carries `use ct_PkgShaNsRecOps;`, whose one instance method is
 # `sha_collect_rec`.  `PkgShaNs::sha_collect` keeps its static wrapper and the
@@ -28,16 +30,15 @@
 #
 # The probe has four parts:
 #   * the static shape (tools/pkgsha_state_check.py): no g_ct_PkgShaNsRec, the
-#     only mutable file-scope data left is the untouched g_ct_PkgStoreNsRec row,
+#     unit has no mutable file-scope data left,
 #     PkgShaNsRec::get() returns its single function-local static, the 7 type
 #     layouts, impl PkgShaNsRec (ror32 + get as statics, no instance member),
 #     the ct_PkgShaNsRecOps trait declaration/impl and the wrapper call surface;
-#   * the DG-09 gate: (a) 0, (b) 104 against the frozen 130 baseline, the
-#     register lost only the g_ct_PkgShaNsRec row and still diffs to 0;
-#   * the compiler's own audit facts: the unit's globals are the two const
-#     tables plus g_ct_PkgStoreNsRec, the PkgShaNsRec methods stay ror32/get
-#     static, sha_collect_rec stays an instance method and the type surface
-#     is unchanged;
+#   * the DG-09 gate: (a) 0, (b) 102 against the frozen 130 baseline, the
+#     register has no PkgStore.type.ct rows left and still diffs to 0;
+#   * the compiler's own audit facts: the unit's globals are only the two const
+#     tables, the PkgShaNsRec methods stay ror32/get static, sha_collect_rec
+#     stays an instance method and the type surface is unchanged;
 #   * the behaviour: the SHA store walk / symlink digest, deep dependency,
 #     long store path, rotate helper and sha cleanup probes stay green; the
 #     full `test/pkg/run.sh` suite is run separately in the slice evidence.
@@ -85,9 +86,11 @@ else
     bad "g_ct_PkgShaNsRec holder" "PkgShaNsRec::get() lost its function-local static"
 fi
 if grep -q 'static struct PkgStoreNsRec g_ct_PkgStoreNsRec;' selfhost/ct-ast/pkg/PkgStore.type.ct; then
-    ok "the next slice's g_ct_PkgStoreNsRec file-scope value is untouched"
+    bad "unit file-scope data" "g_ct_PkgStoreNsRec is still a file-scope value"
+elif grep -q 'static struct PkgStoreNsRec pkg_store_ns_rec_session;' selfhost/ct-ast/pkg/PkgStore.type.ct; then
+    ok "the following slice's g_ct_PkgStoreNsRec is function-local (unit has no mutable file-scope data)"
 else
-    bad "out-of-scope holder" "g_ct_PkgStoreNsRec was removed or changed by this slice"
+    bad "unit file-scope data" "PkgStoreNsRec has neither its retired global nor its function-local static"
 fi
 
 # --- the DG-09 gate itself ---------------------------------------------------
@@ -102,7 +105,7 @@ fi
 if python3 tools/check-dg09-scope.py --class b >"$work/dg09b.out" 2>&1; then
     first=$(head -1 "$work/dg09b.out")
     case $first in
-        *b_mutable_defs=103*baseline=130*ns_stateful_types=15*\ baseline=26*) ok "dg09 (b) ratchet: $first" ;;
+        *b_mutable_defs=102*baseline=130*ns_stateful_types=15*\ baseline=26*) ok "dg09 (b) ratchet: $first" ;;
         *) bad "dg09 (b) numbers" "$first" ;;
     esac
 else
@@ -116,15 +119,15 @@ else
 fi
 if awk -F '\t' '$1=="selfhost/ct-ast/pkg/PkgStore.type.ct"{print $3}' tools/gates/dg09-b-register.tsv | grep -qx 'g_ct_PkgShaNsRec'; then
     bad "dg09 (b) register shape" "the retired g_ct_PkgShaNsRec row is still registered"
-elif ! awk -F '\t' '$1=="selfhost/ct-ast/pkg/PkgStore.type.ct"{print $3}' tools/gates/dg09-b-register.tsv | grep -qx 'g_ct_PkgStoreNsRec'; then
-    bad "dg09 (b) register shape" "the next slice's g_ct_PkgStoreNsRec row left the register"
+elif [ "$(awk -F '\t' '$1=="selfhost/ct-ast/pkg/PkgStore.type.ct"' tools/gates/dg09-b-register.tsv | wc -l | tr -d ' ')" != 0 ]; then
+    bad "dg09 (b) register shape" "PkgStore.type.ct still has (b) rows in the register"
 else
-    ok "dg09 (b) register shape: PkgStore.type.ct registers only the untouched g_ct_PkgStoreNsRec row"
+    ok "dg09 (b) register shape: PkgStore.type.ct has no (b) rows left"
 fi
 if python3 tools/check-dg09-scope.py --register >"$work/dg09r.out" 2>&1; then
     first=$(head -1 "$work/dg09r.out")
     case $first in
-        *rows=103*scan=103*diff=0*) ok "dg09 (b) register: $first" ;;
+        *rows=102*scan=102*diff=0*) ok "dg09 (b) register: $first" ;;
         *) bad "dg09 (b) register numbers" "$first" ;;
     esac
 else
@@ -151,9 +154,10 @@ d = json.load(open(sys.argv[1]))
 units = {u["path"]: u for u in d["units"]}
 u = units["selfhost/ct-ast/pkg/PkgStore.type.ct"]
 gnames = [g["name"] for g in u["globals"]]
-assert gnames == ["g_hexd", "g_sha_k", "g_ct_PkgStoreNsRec"], \
+assert gnames == ["g_hexd", "g_sha_k"], \
     "file-scope globals changed: %s" % gnames
 assert "g_ct_PkgShaNsRec" not in gnames, "g_ct_PkgShaNsRec is still a global"
+assert "g_ct_PkgStoreNsRec" not in gnames, "g_ct_PkgStoreNsRec is still a global"
 fns = {f["name"]: f for f in u["functions"]}
 assert "sha_collect_rec" in fns and fns["sha_collect_rec"]["kind"] == "method", \
     "sha_collect_rec is no longer an instance method: %s" % fns.get("sha_collect_rec")
@@ -179,8 +183,8 @@ assert [m["name"] for m in ops["methods"]] == ["sha_collect_rec"], \
     "ct_PkgShaNsRecOps methods changed: %s" % ops["methods"]
 assert tys["pkg_PkgStoreNsRec"]["kind"] == "struct", \
     "PkgStoreNsRec is no longer a struct"
-print("audit facts: PkgStore.type.ct globals are g_hexd, g_sha_k and "
-      "g_ct_PkgStoreNsRec; PkgShaNsRec keeps 0 fields and ror32/get as static "
+print("audit facts: PkgStore.type.ct globals are only the g_hexd and g_sha_k "
+      "const tables; PkgShaNsRec keeps 0 fields and ror32/get as static "
       "methods, sha_collect_rec stays the ct_PkgShaNsRecOps instance method, "
       "and the unit's type surface is unchanged")
 PY_END
