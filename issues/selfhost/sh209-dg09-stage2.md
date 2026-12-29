@@ -218,3 +218,13 @@ D-117 阶段 I 已把 `(a)` 值形态清到 `a_mutable_defs=0`；阶段 II 迁�
   - seed：两段自举重签（144,499 行不变，仅 `ExprOptional.c` 与 manifest 变化），`check-seed` 两轮逐字节。
   - 门禁：`check-ast` 全绿、g1/g6/g7、libc/charstr、`oo-gates` 4/4、`source_audit_gate.py --ct` 0 over baseline（`ExprOptional.type.ct` H3 1→0）、`p88_metrics` 9/9（发射 C 131271 不变）。
   - 台账：`oo-global-owners.tsv` 删 `g_expr_optional` 行；`oo-type-spec.tsv` 的 ExprOptionalHost/ct_ExprOptionalNs 行改记持有槽；DDR `ExprOptionalRows1.md`、source-audit baseline、p88/backlog/D-117 第十一片段同步；前十片探针的绝对 `b/rows` pin 同步为 `119`、`ns_stateful_types` pin 保持 `20`（形状断言不变）。
+
+- **2026-12-29 · 第十二片：`grammar/ExprCallCheck.type.ct` 的 `static struct ExprCallCheck g_expr_call_check;`**
+  - 分支 `issue/sh209-dg09-u`（worktree `.temp/wt-sh209-dg09-u`，基线 `7b6925f35`，不 push/不 merge）。
+  - 候选：`g_expr_call_check` 单文件、仅一处内部引用（`ExprCallCheck::get()` 的 `return &g_expr_call_check;`），无跨单元公开 ABI、无 `g_pkg`、无 type-cap 新帽；同单元 `ExprCallCheck` 带 trait impl（`impl ExprBinding for ExprCallCheck`）。
+  - 形态：删除文件作用域值定义（含相关 R3-1 注释），由既有 `ExprCallCheck::get()` 内 function-local `static struct ExprCallCheck expr_call_check_session;` 持有并返回其地址；`get()` 名/签名/可见性与 `Expr.h.ct:7937` 的跨单元调用面不变。未新增类型/字段/方法/`char *`/goto，未新增 `get()`，无 D-116 形态，未改 `--emit-c` 产物集/ABI。函数局部 static 带 vptr 初始化走既有 `emit_vptr_stmts` 路径（同 `EmitBoundary.c` 的 `entry`、`StmtMatch.c` 的 `match_host`）。
+  - 数字：`--class a` 0；`--class b` **119 → 118**（baseline 130，ratchet ok）；`ns_stateful_types` 20（未变）；`--register` rows=118 scan=118 diff=0（删除 `g_expr_call_check` 行）；基线未动。
+  - 探针：`tools/exprcallcheck_state_check.py`（13 例自测）+ `test/ast/p209_exprcallcheck_state.sh`（红：改前 checker 3 条违规、`--class b` 119、register rows=119；绿：checker/探针 rc=0；行为夹具 `p69_calls`、`p25_static_argtype` 正/负例、`sh60_recv_mut` 正/负例、`p20_type_host_arity` 正/负例全绿）。
+  - seed：两段自举重签（144,499 行不变，仅 `ExprCallCheck.c` 与 manifest 变化），`check-seed` 两轮逐字节。
+  - 门禁：`check-ast` 全绿、g1/g6/g7、libc/charstr、`oo-gates` 4/4、`source_audit_gate.py --ct` 0 over baseline（`ExprCallCheck.type.ct` H3 1→0）、`p88_metrics` 9/9（发射 C 131271 不变）。
+  - 台账：`oo-global-owners.tsv` 删 `g_expr_call_check` 行；`oo-type-spec.tsv` 的 ExprCallCheck/ct_ExprCallCheckNs 行改记持有槽；DDR `ExprCoreRows1XX.md`、source-audit baseline、p88/backlog/D-117 第十二片段同步；前十一片探针的绝对 `b/rows` pin 同步为 `118`、`ns_stateful_types` pin 保持 `20`（形状断言不变）。
