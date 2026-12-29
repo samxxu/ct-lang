@@ -43,6 +43,12 @@ D-117 阶段 I 已把 `(a)` 值形态清到 `a_mutable_defs=0`；阶段 II 迁�
 > 红轮占比 / 返工面 / 平台红漏检四指标）呈 USER 复核后转永久。锁形/发版/ABI/golden
 > 重 pin 仍逐次等 CI，不进轮次制。
 
+> **2026-12-30 [D-124](../../docs/decisions/D-124.md) podman 服务化**：项目级常驻 VM +
+> session 客户端 + 任务指纹去重（同任务单次执行、同步拿结果）；本地轻量口径 =
+> 片级 `linux-verify --quick`（~10s）+ 完整 GCC 套件随轮次（~10m）；alpine 换底驳回
+> （ash≠dash / musl≠glibc，方言保真优先）。DEV 实现 `tools/podman-broker`，落地前
+> 沿用同会话 start 纪律。
+
 ## 验收
 
 - `tools/check-dg09-scope.py --class b` 的 `b_mutable_defs` 随片**只降不增**，`--register` diff=0，`--class a` 仍为 0；
