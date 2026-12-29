@@ -65,30 +65,23 @@ D-117 阶段 I 已把 `(a)` 值形态清到 `a_mutable_defs=0`；阶段 II 迁�
     `p209_emitboundary_instance.sh` 的 `b=129 / rows=129` pin 同步到 `128`（形状断言不变）。
     台账见 D-117「阶段 II 第二片」段。
 
-## CI / 进度（2026-12-28）
+## CI / 进度（2026-12-29）
 
-- 首片 `EmitBoundary g_entry`：`b 130→129`、`a=0`、register diff=0；CI **`52350958490`**（代码 `8b12c6caa`）三平台 **success**。
-- 第二片 `StmtMatch g_stmt_match`：`b 129→128`；CI **`52364252023`**（代码 `ddbc6f991`）三平台 **success**。
-- 第四片 `Arena g_arena`：`b 127→126`；CI **`52379516226`**（代码 `6b94233d2`）三平台 **success**。
-- 第四片 `Arena g_arena`：`b 127→126`；CI **`52379516226`**（代码 `6b94233d2`）三平台 **success**。
-- 第五片 `LverNs1 g_lver1_state`：`b 126→125`，已合入 `f26dbe138`；CI `52387107403` ubuntu 两平台 success、macOS 被平台取消；rerun 在 pending 时被更新的 run 顶掉。
-- 第六片 `StmtDefer g_stmt_defer`：`b 125→124`、types 24→23，已合入 `d39e757f1`；CI `52395052852` 在 pending 时被更新的 run 顶掉（cancelled）；其代码已含在第七片 CI 中。
-- 第七片 `StmtUninit g_stmt_uninit`：`b 124→123`、types 23→22，已合入 `26e3802d2`；CI **`52402125324`**（代码 `26e3802d2`）三平台 **success**。
-- 第八片 `StmtControl g_stmt_control`：`b 123→122`、types 22→21，已合入 `9f7af445f`；CI `52409278561` 在 pending 时被更新的 run 顶掉（cancelled）。
-- 第九片 `StmtLoop g_stmt_loop`：`b 122→121`、types 21→20，已合入 `9553bb92e`；CI `52415497623` 运行中。
-- 第十片 `ExprClosure g_expr_closure`：`b 121→120`、types 20 不变，已合入 `3f4ba26ca`；CI `52422490806` 在 pending 时被更新的 run 顶掉（cancelled）。
-- 第十一片 `ExprOptional g_expr_optional`：`b 120→119`、types 20 不变，已合入 `7b6925f35`；CI `52428829306` 排队中。
-- 第九片 CI `52415497623`：ubuntu 两平台 success，macOS 进行中。
-- 第十二片 `ExprCallCheck g_expr_call_check`：`b 119→118`，已合入 `6196c8d7f`；CI `52428829306` ubuntu 两平台 success、macOS 被平台取消。
-- 第十三片 `ExprInstantiate g_expr_instantiate`：`b 118→117`，已合入 `21d9c4d8b`；CI `52435850485` ubuntu-clang success、其余运行中。
-- 第十四片 `ExprStaticType g_expr_static_type`：`b 117→116`、types 20→19，已合入 `e8aca17d0`；CI `52449443280` 排队。
-- 第十五片 `ExprSubscript g_expr_subscript`：`b 116→115`、types 19→18，已合入 `ba6690c09`。
-- 第十六片 `ExprTypeParse g_expr_type_parse`：`b 115→114`、types 18→17，已合入。
-- 第十七片 `StmtSwitch g_stmt_switch`：`b 114→113`、types 17→16，已合入 `64914da32`。
-- 第十八片（worktree）进行中。
-- 2026-12-29 CI 记录：`8cde4b10` 的 `52474568431` ubuntu-gcc **success**（86 分钟），macos-clang／ubuntu-clang-smoke 均撞 90 分钟上限被终止（见 [SH-231](sh231-macos-ci-90min-timeout.md)）。
-- 已知既有缺陷（非本卡引入，均已在独立 baseline 复现）：`test/ast/p52_index.sh` 的 `INDEX_LIR / index_borrow_assign` 子例在临时 cwd 构建时自带 `struct Buf` 冲突；`test/check-global-owners.sh` 把函数的局部 static 计入宽口径 global 而未登记，应另立卡处理 SH-208 DG-05。
-- 说明：D-82 的并发队列每个 concurrency group 只保留最新一个 pending run，较早提交的 run 在 pending 时会被后续 push 顶掉；最新代码始终由最新 run 覆盖。
+- 三平台 **success**：`52350958490`（首片，代码 `8b12c6caa`）、`52364252023`（第二片，`ddbc6f991`）、
+  `52379516226`（第四片，`6b94233d2`）、`52402125324`（第七片，`26e3802d2`）。
+- 90 分钟上限时期：`52474568431`（`8cde4b10`）ubuntu-gcc success（86 分钟）、
+  `52457101643` 等 run 出现 ubuntu-gcc/macOS 撞 90 分钟超时；macOS 的 `cancelled` 经 run 注解
+  确认是 `exceeded the maximum execution time of 1h30m0s`，见 [SH-231](sh231-macos-ci-90min-timeout.md)。
+  第五/第六/第八/第十/第十二片等的 CI 在 pending 时被更新的 run 顶掉（D-82 只保留最新 pending）。
+- 止血后首个三平台 success：**`52518007677`**（代码 `87ab3fd36`，timeout 90→150）：
+  ubuntu-gcc 85 分钟、ubuntu-clang-smoke 89 分钟、macos-clang 130 分钟，全部 success。
+  SH-231 的拆分（单 job ≤50 分钟）与 C′ 预算棘轮仍待做（[D-118](../../docs/decisions/D-118.md)）。
+- 第二十一片 `OwnRows::g_own_rows` 已合入（`cf8301033`，b=109）；第二十二片（`g_own`）进行中。
+- 已知既有缺陷（非本卡引入，均已在独立 baseline 复现）：`test/ast/p52_index.sh` 的
+  `INDEX_LIR / index_borrow_assign` 子例在临时 cwd 构建时自带 `struct Buf` 冲突；
+  `test/check-global-owners.sh` 把函数的局部 static 计入宽口径 global 而未登记，应另立卡处理
+  SH-208 DG-05。
+
 - **2026-12-29 · 第三片：`semantics/TypeCheck.type.ct` 的 `static struct TypeCheck g_type;`**
   - 分支 `issue/sh209-dg09-l`（worktree `.temp/wt-sh209-dg09-l`，基线 `ddbc6f991`，不 push/不 merge）。
   - 候选：`g_type` 单文件、仅一处内部引用（`TypeCheck::type_get()` 的 `return &g_type;`），
