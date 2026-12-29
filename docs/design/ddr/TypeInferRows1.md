@@ -43,8 +43,8 @@ C 名映射：TypeInfer -> TypeInfer。
 分类：object
 责任：TypeInfer 位于 selfhost/ct-ast/semantics/TypeInfer.type.ct；字段：struct TypeCheck *ty。
 不变量：1 个字段由 TypeInfer 方法写；外部只读。
-状态归属：TypeInfer。
-生命周期：随 TypeInfer；会话/行按入口或池管理。
+状态归属：TypeInferHost。
+生命周期：随 TypeInfer；唯一实例由既有 TypeInferHost::of(struct TypeCheck *tc) 内 function-local static struct TypeInferHost type_infer_session 持有，of() 每次把 .ty 更新为新的 tc 并返回其地址（SH-209 DG-09 阶段 II；无文件作用域持有槽）。
 依赖及注入：由 TypeInfer 注入；不反向拥有上游宿主。
 对外接口：tc_expr_type, tc_expr_ctype, tc_expr_type_text, tc_expr_index, tc_expr_addr, tc_expr_deref, tc_expr_member_or_arrow, ctype_member。
 变化点：保持 object；写者收回 TypeInfer；view 只读。
@@ -135,3 +135,36 @@ C 名映射：TypeInferNode -> TypeInferNode。
 结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：TypeInferNodeExtra -> TypeInferNodeExtra。
+
+
+## SH-209 DG-09 阶段 II 第三十片（`TypeInferHost` 的 `g_ti` 收进既有 `of()` 的 function-local `static`）
+
+`semantics/TypeInfer.type.ct` 的 (b) 文件作用域值定义 `static struct TypeInferHost g_ti;`
+（原 L107，文件内仅两处引用：文件级定义 + 既有 `TypeInferHost::of(struct TypeCheck *tc)`
+的 `g_ti.ty = tc;` 与 `return &g_ti;`）已删除，唯一实例改由既有
+`TypeInferHost::of()` 内 function-local `static struct TypeInferHost type_infer_session;`
+持有；`of()` 仍然在每次调用时执行 `type_infer_session.ty = tc;` 并返回其地址，保持原先
+`g_ti` 的“同一对象随每次 tc 更新 .ty”语义（不是只在首次初始化）。`of()` 名/签名/可见性
+（`pub static struct TypeInferHost * of(struct TypeCheck *tc)`）与 8 个 `TypeInferQuery`
+入口的 `TypeInferHost::of(h)` 调用面不变。未新增 get()/类型/字段/方法/`char *`/goto，
+无 D-116 形态，未改 `--emit-c` 产物集/ABI；`TypeInferHost` 的 1 字段 `ty`、`use
+TypeInferRec;` 与 `impl TypeInferRec for TypeInferHost` 的 8 个实例方法全部保持；
+`g_pkg`/`g_pat` 未动。`TypeInferHost` 带**一个** trait impl：生成 C 的文件级 static 上的
+`__semantics_typeinferrec_vptr` 初始化器改由 `of()` 内 function-local static 承担（同
+`emit_vptr_stmts` 路径，与 `EmitBoundary.c` 的 `entry`、`StmtMatch.c` 的 `match_host` 及
+第十二至二十九片一致）；`bootstrap/ct-ast/TypeInfer.c` 只删 1 行文件级全局、在 `of()` 内
+加 1 行 local static（行数不变）。seed 两段自举重签（仍 144,500 行，仅 `TypeInfer.c` 与
+manifest 变化）并 `check-seed` 两轮逐字节。新增 `tools/typeinfer_state_check.py`（31 例
+自测）+ `test/ast/p209_typeinfer_state.sh` 接 `check-ast`。**红**（改前源码 + 新 checker）：
+checker 3 条违规（文件级 `g_ti`、旧名仍在、`of()` 无 function-local static）、`--class b` 101、
+register rows=101 scan=101 diff=0；**绿**：`--class a` 0、`--class b` **101 → 100**
+（baseline 130 ratchet ok）、`ns_stateful_types` 15（不变）、`--register` rows=100 scan=100
+diff=0、seed 两段自举重签、`check-seed` 两轮、`check-ast` 全绿、g1/g6/g7、libc/charstr、
+oo-gates 4/4、source-audit 0 over baseline（`TypeInfer.type.ct` H3 1→0，H2 1/H4 2 保留）、
+p88_metrics 9/9（发射 C 131272 不变）、类型推断行为夹具（`p68_exprtypes`、`p78_types`、
+`p122_types_default`、`p79_basic`、`p68_typebuf`、`p77_lang7_static_type`）全绿。
+台账：`oo-global-owners.tsv` 删 `g_ti` 行、`oo-type-spec.tsv` 的 `TypeInferHost` 行改记
+持有槽、source-audit baseline（H3 1→0）、p88/backlog/D-117 第三十片、阶段 II 卡记录；
+前二十九片探针的绝对 `b/rows/scan` pin 同步为 100、`ns_stateful_types` pin 保持 15
+（形状断言不变）。与并行第三十一片（`tir/TBuilder.type.ct` 的 `g_tirentry`）合并后由
+lead 统一为 99；本分支自洽（b=100、rows=100）。

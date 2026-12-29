@@ -104,7 +104,6 @@ pub struct TypeInferNodeExtra {
 pub struct TypeInferQuery {
 }
 
-static struct TypeInferHost g_ti;
 impl TypeInferIface {
     pub static int tc_is_iface_type_text(struct TypeCheck *h, const char *type, const char **tout)
 {
@@ -870,8 +869,9 @@ impl TypeInferRec for TypeInferHost {
 impl TypeInferHost {
     pub static struct TypeInferHost * of(struct TypeCheck *tc)
     {
-        g_ti.ty = tc;
-        return &g_ti;
+        static struct TypeInferHost type_infer_session;
+        type_infer_session.ty = tc;
+        return &type_infer_session;
     }
 }
 

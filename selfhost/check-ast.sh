@@ -2904,6 +2904,25 @@ else
     bad "SH-209 DG-09 stage II PkgStoreNsRec host is function-scope" "$(sed -n '1,16p' "$work/p209pkgstorenrec.out")"
 fi
 
+# SH-209 DG-09 stage II: the TypeInferHost host left the file scope.  The
+# `semantics/TypeInfer.type.ct` (b) value `g_ti` is now a function-local
+# `static struct TypeInferHost type_infer_session;` in the existing
+# `TypeInferHost::of(struct TypeCheck *tc)` factory (same name/signature; it
+# still updates `.ty = tc` on every call and returns its address, so all 8
+# TypeInferQuery entry points keep their `TypeInferHost::of(h)` surface), so
+# `--class b` drops 101 -> 100, the register diff stays 0 and
+# `ns_stateful_types` stays 15.  The type carries `use TypeInferRec`, so the
+# trait-vptr static initialiser is emitted into the function-local static
+# through the same `emit_vptr_stmts` path as EmitBoundary/StmtMatch and the
+# earlier stage II host slices; the probe pins the shape, the DG-09 a/b/register
+# numbers, the audit facts and the expression-type/matching/default-judgement
+# behaviour fixtures.
+if sh test/ast/p209_typeinfer_state.sh "$work/ct-ast" >"$work/p209typeinfer.out" 2>&1; then
+    ok "SH-209 DG-09 stage II TypeInferHost host is function-scope (no g_ti file-scope value)"
+else
+    bad "SH-209 DG-09 stage II TypeInferHost host is function-scope" "$(sed -n '1,16p' "$work/p209typeinfer.out")"
+fi
+
 # SH-209 DG-11: the nine Module helper hosts keep a typed
 # `struct Module *m` back-pointer, with no cast at the bind or at each read.
 if sh test/ast/p209_module_backptr.sh >"$work/p209backptr.out" 2>&1; then

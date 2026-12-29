@@ -1929,3 +1929,20 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
 
 - **SH-209 DG-09 阶段 II 第三十片（并行；`TirEntry` 的 `g_tirentry` 收进既有 `TirEntry::get()` 内 function-local `static`）后的 live 校准**：
   `tir/TBuilder.type.ct` 的 (b) 文件作用域值定义 `static struct TirEntry g_tirentry;`（原 L3040，文件内仅两处引用——文件级定义 + 既有 `TirEntry::get()` 的 `return &g_tirentry;`）删除，改为既有 `TirEntry::get()` 内 function-local `static struct TirEntry tirentry_session;` 持有，设置 `tb = &g_tb` 后返回其地址。未新增类型/字段/方法/`char *`/goto，未新增 `get()`，`get()` 名/签名/可见性与 `Lower.h.ct:950/1048`、`LowerEntry.type.ct:167`、`Driver.h.ct:1445` 的跨单元调用面不变；同单元另一条 (b) `static struct TBuilder g_tb;`（下一片目标）保留不动；`TBuilder` 的 6 字段 / 14 方法（`TBuilderOps` 6 + `TBuilderDeclOps` 8）与 8 个类型布局保持；`TirEntry` 本单元无 trait impl，无 vptr 初始化器。发射 C **131272 → 131272（不变）**：文件级全局行删除与 `get()` 内新增的 function-local static 行各 1 行、正好抵消，`TBuilder.c` 行数不变；seed 两段自举重签仍为 **144,500 行**（仅 `TBuilder.c` 与 manifest 变化，两轮逐字节一致）。`--class a` 仍 0，`--class b` **101 → 100**（baseline 130 不动，ratchet ok），`ns_stateful_types` 仍 15，`--register` rows=100 scan=100 diff=0；`source-audit-baseline.tsv` 该文件 H3 **2 → 1**（only-down，H5 14 保留）。
+- **SH-209 DG-09 阶段 II 第三十片（`TypeInferHost` 的 `g_ti` 收进既有 `of()` 内 function-local `static`）后的 live 校准**：
+  `semantics/TypeInfer.type.ct` 的 (b) 文件作用域值定义 `static struct TypeInferHost g_ti;`
+  （原 L107，文件内仅两处引用——文件级定义 + 既有 `TypeInferHost::of()` 的 `g_ti.ty = tc;` /
+  `return &g_ti;`）删除，改为既有 `TypeInferHost::of(struct TypeCheck *tc)` 内 function-local
+  `static struct TypeInferHost type_infer_session;` 持有并返回地址；`of()` 每次调用仍执行
+  `type_infer_session.ty = tc;`，保持同一对象随每次 tc 更新 `.ty` 的原语义。未新增
+  get()/类型/字段/方法/`char *`/goto，无 D-116 形态；`of()` 名/签名/可见性与 8 个
+  `TypeInferQuery` 入口的 `of(h)` 调用面不变；`TypeInferHost` 的 1 字段 `ty`、`use TypeInferRec;`
+  与 8 个 trait 实例方法保持；`g_pkg`/`g_pat` 未动。`TypeInferHost` 带**一个** trait impl：
+  生成 C 的 vptr 初始化器（`__semantics_typeinferrec_vptr`）进入 `of()` 内 function-local
+  static（与 `EmitBoundary.c` 的 `entry`、`StmtMatch.c` 的 `match_host`、第十二至二十九片同走
+  `emit_vptr_stmts`）。发射 C **131272 → 131272（不变）**：文件级全局行删除与 `of()` 内新增的
+  带 vptr 初始化器的 function-local static 行各 1 行、正好抵消，`TypeInfer.c` 仍 2103 行；
+  seed 两段自举重签仍为 **144,500 行**（仅 `TypeInfer.c` 与 manifest 变化，两轮逐字节一致）。
+  `--class a` 仍 0，`--class b` **101 → 100**（baseline 130 不动，ratchet ok），
+  `ns_stateful_types` 仍 15，`--register` rows=99 scan=99 diff=0（合并后 99）；
+  `source-audit-baseline.tsv` 删除该文件 H3 1 行（only-down，H2 1 / H4 2 保留）。
