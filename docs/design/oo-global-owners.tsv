@@ -103,7 +103,6 @@ g_sem	selfhost/ct-ast/grammar/ParseSupport.h.ct	233	2	ParseSupport	type-spec hos
 g_slices	selfhost/ct-ast/emit/EmitWriters.h.ct	520	1	Emitter	type-spec host
 g_special	selfhost/ct-ast/grammar/Stmt.h.ct	254	1	StmtSpecial	type-spec host
 g_stmt	selfhost/ct-ast/grammar/Stmt.h.ct	4329	1	Stmt	type-spec host
-g_stmt_loop	selfhost/ct-ast/grammar/StmtLoop.type.ct	288	1	StmtLoopHost	type-spec host
 g_stmt_switch	selfhost/ct-ast/grammar/StmtSwitch.type.ct	165	1	StmtSwitchHost	type-spec host
 g_stmtdecl	selfhost/ct-ast/emit/EmitWriters.h.ct	531	1	Emitter	type-spec host
 g_strpool	selfhost/ct-ast/ast/StrPool.h.ct	32	1	StrPool	type-spec singleton-instance (SH-209 DG-09)

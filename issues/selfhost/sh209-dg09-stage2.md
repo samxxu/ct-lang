@@ -185,3 +185,14 @@ D-117 阶段 I 已把 `(a)` 值形态清到 `a_mutable_defs=0`；阶段 II 迁�
   - seed：两段自举重签（144,499 行不变，仅 `StmtControl.c` 与 manifest 变化），`check-seed` 两轮逐字节。
   - 门禁：`check-ast` 全绿、g1/g6/g7、libc/charstr、`oo-gates` 4/4、`source_audit_gate.py --ct` 0 over baseline（`StmtControl.type.ct` H3 1→0）、`p88_metrics` 9/9（发射 C 131271 不变）。
   - 台账：`oo-global-owners.tsv` 删 `g_stmt_control` 行；`oo-type-spec.tsv` 的 StmtControlHost/StmtControlNs 行改记持有槽；DDR `StmtControlRows1.md`、source-audit baseline、p88/backlog/D-117 第八片段同步；前七片探针的绝对 `b/rows` pin 同步为 `122`、`ns_stateful_types` pin 同步为 `21`（形状断言不变）。
+
+
+- **2026-12-29 · 第九片：`grammar/StmtLoop.type.ct` 的 `static struct StmtLoopHost g_stmt_loop;`**
+  - 分支 `issue/sh209-dg09-r`（worktree `.temp/wt-sh209-dg09-r`，基线 `9f7af445f`，不 push/不 merge）。
+  - 候选：`g_stmt_loop` 单文件、仅一处内部引用（`StmtLoopNs::host()` 的 `return &g_stmt_loop;`），无跨单元公开 ABI、无 `g_pkg`、无 type-cap 新帽；同单元 `StmtLoopHost` 带 trait impl。
+  - 形态：删除文件作用域值定义（含相关 R3-3 注释），由既有 `StmtLoopNs::host()` 内 function-local `static struct StmtLoopHost stmt_loop_session;` 持有并返回其地址；`host()` 名/签名/可见性与 `Stmt.h.ct:4407` 的跨单元调用面不变。未新增 `StmtLoopHost::get()`，无新类型/字段/方法/`char *`/goto，无 D-116 形态，未改 `--emit-c` 产物集/ABI。函数局部 static 带 vptr 初始化走既有 `emit_vptr_stmts` 路径（同 `EmitBoundary.c` 的 `entry`、`StmtMatch.c` 的 `match_host`）。
+  - 数字：`--class a` 0；`--class b` **122 → 121**（baseline 130，ratchet ok）；`ns_stateful_types` **21 → 20**；`--register` rows=121 scan=121 diff=0（删除 `g_stmt_loop` 行）；基线未动。
+  - 探针：`tools/stmtloop_state_check.py`（13 例自测）+ `test/ast/p209_stmtloop_state.sh`（红：改前 checker 3 条违规、`--class b` 122；绿：checker/探针 rc=0；行为夹具 `92_loop_basic`、`102_loop_range_basic`、`105_loop_range_control`、`132_foreach_array_values`、`p84_match` 全绿）。
+  - seed：两段自举重签（144,499 行不变，仅 `StmtLoop.c` 与 manifest 变化），`check-seed` 两轮逐字节。
+  - 门禁：`check-ast` 全绿、g1/g6/g7、libc/charstr、`oo-gates` 4/4、`source_audit_gate.py --ct` 0 over baseline（`StmtLoop.type.ct` H3 1→0）、`p88_metrics` 9/9（发射 C 131271 不变）。
+  - 台账：`oo-global-owners.tsv` 删 `g_stmt_loop` 行；`oo-type-spec.tsv` 的 StmtLoopHost/StmtLoopNs 行改记持有槽；DDR `StmtLoopRows1.md`、source-audit baseline、p88/backlog/D-117 第九片段同步；前八片探针的绝对 `b/rows` pin 同步为 `121`、`ns_stateful_types` pin 同步为 `20`（形状断言不变）。
