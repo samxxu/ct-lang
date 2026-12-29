@@ -726,15 +726,16 @@ impl MemoryOps for Memory {
 
 
 
-/* The instance lives after the impls: its vptr initialisers need the vtable
-   forward declarations the emitter places with each impl. */
-static struct Memory g_memory;
-
-/* REF-3b: `Memory` factories. */
+/* REF-3b: `Memory` factories.
+   SH-209 D-117 stage II: the one instance is a function-local `static` held by
+   the factory itself (so the file scope carries no holding slot), which also
+   keeps it after the impls -- its vptr initialisers need the vtable forward
+   declarations the emitter places with each impl. */
 impl Memory {
     pub static struct Memory * get()
 {
-    return &g_memory;
+    static struct Memory memory_session;
+    return &memory_session;
 }
 }
 

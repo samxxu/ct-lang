@@ -350,3 +350,35 @@ D-117 阶段 I 已把 `(a)` 值形态清到 `a_mutable_defs=0`；阶段 II 迁�
   - 台账：`oo-global-owners.tsv` 删 `g_cache` 行；`oo-type-spec.tsv` 的 Cache 行改记持有槽；
     DDR `CacheRows1.md`、source-audit baseline、p88/backlog/D-117 第十八片段同步；
     前十七片探针的绝对 `b/rows` pin 同步为 `112`、`ns_stateful_types` pin 保持 `16`（形状断言不变）。
+
+- **2026-12-29 · 第十九片：`semantics/Memory.type.ct` 的 `static struct Memory g_memory;`**
+  - 分支 `issue/sh209-dg09-ab`（worktree `.temp/wt-sh209-dg09-ab`，基线 `4ddaaa0b4`，不 push/不 merge）。
+  - 候选：`g_memory` 单文件、仅两处引用（文件级定义 + `Memory::get()` 的 `return &g_memory;`），
+    无 `g_pkg`、无 type-cap 新帽（`Memory` pin `host/7/43`，only-down）；同单元 `Memory`
+    带**一个** trait impl（`MemoryOps`，12 实例方法），删除后该单元**无任何**文件作用域数据定义。
+  - 形态：删除文件作用域值定义（连同「实例必须在 impl 之后——vptr 初始化器需要 vtable 前向声明」
+    注释，其实质移入工厂注释），由既有 `Memory::get()` 内
+    function-local `static struct Memory memory_session;` 持有并返回其地址；
+    `get()` 名/签名/可见性与 `main.ct:107`（`mem = semantics::Memory::get();`）的跨单元
+    调用面不变，且仍是该 `impl Memory` 工厂块唯一成员。未新增 get()/类型/字段/方法/`char *`/goto，
+    无 D-116 形态，未改 `--emit-c` 产物集/ABI。函数局部 static 的 vptr 初始化走既有
+    `emit_vptr_stmts` 路径（同 `EmitBoundary.c` 的 `entry`、`StmtMatch.c` 的 `match_host`、
+    第十二至十八片）；生成 C 的 `__semantics_memoryops_vptr` 初始化器随实例进入函数局部
+    static，文件级全局行删除与函数内 static 行新增各 1 行，`Memory.c` 仍 838 行。
+  - 数字：`--class a` 0；`--class b` **112 → 111**（baseline 130，ratchet ok）；
+    `ns_stateful_types` 16（不变）；`--register` rows=111 scan=111 diff=0（删除 `g_memory` 行）；
+    基线未动。
+  - 探针：`tools/memory_state_check.py`（23 例自测）+ `test/ast/p209_memory_state.sh`
+    接 `check-ast`（红：改前源码 checker 3 条违规——文件级 `g_memory`、旧名仍在、`get()` 无
+    function-local static，`--class b` 112、register rows=112；绿：checker/探针 rc=0；
+    行为夹具 `245_own_factory`、`246_own_null`、`247_own_try`、`248_own_factory_cross`、
+    `226_drop_order`、`244_cross_unit_drop`、`63_own_return_field`、`202_borrow_owner_ok`、
+    `p40_order_own`、`l56_match_ownership`、`p82_config`、`p70_uninit`、`p70_definite` 全绿）。
+  - seed：两段自举重签（144,499 行不变，仅 `Memory.c` 与 manifest 变化），`check-seed` 两轮逐字节。
+  - 门禁：`check-ast` 全绿、g1/g6/g7、libc/charstr、`oo-gates` 4/4、
+    `source_audit_gate.py --ct` 0 over baseline（`Memory.type.ct` H3 1→0）、
+    `p88_metrics` 9/9（发射 C 131271 不变）。
+  - 台账：`oo-global-owners.tsv` 删 `g_memory` 行；`oo-type-spec.tsv` 的 Memory 行改记持有槽
+    并校正 verify 配方（`grep -c 'g_memory'` 2 → 0）；DDR `MemoryRows1.md`、source-audit
+    baseline、p88/backlog/D-117 第十九片段同步；前十八片探针的绝对 `b/rows` pin 同步为 `111`、
+    `ns_stateful_types` pin 保持 `16`（形状断言不变）。

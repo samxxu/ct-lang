@@ -2701,6 +2701,23 @@ else
     bad "SH-209 DG-09 stage II Cache host is function-scope" "$(sed -n '1,16p' "$work/p209cache.out")"
 fi
 
+
+# SH-209 DG-09 stage II: the Memory host left the file scope.  The
+# `semantics/Memory.type.ct` (b) value `g_memory` is now a function-local
+# `static struct Memory` in the existing `Memory::get()` factory (same
+# signature, same cross-unit caller `main.ct:107`), so `--class b` drops
+# 112 -> 111 with the register diff at 0.  The type carries ONE trait impl, so
+# the trait-vptr static initialiser (`__semantics_memoryops_vptr`) is emitted
+# into the function-local static through the same `emit_vptr_stmts` path as
+# EmitBoundary/StmtMatch, the stage II host slices and Cache; the probe pins
+# the shape, the DG-09 a/b/register numbers, the audit facts and the
+# ownership / drop / leak-analysis behaviour fixtures.
+if sh test/ast/p209_memory_state.sh "$work/ct-ast" >"$work/p209memory.out" 2>&1; then
+    ok "SH-209 DG-09 stage II Memory host is function-scope (no g_memory file-scope value)"
+else
+    bad "SH-209 DG-09 stage II Memory host is function-scope" "$(sed -n '1,16p' "$work/p209memory.out")"
+fi
+
 # SH-209 DG-11: the nine Module helper hosts keep a typed
 # `struct Module *m` back-pointer, with no cast at the bind or at each read.
 if sh test/ast/p209_module_backptr.sh >"$work/p209backptr.out" 2>&1; then

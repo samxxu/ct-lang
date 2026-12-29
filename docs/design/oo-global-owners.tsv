@@ -65,7 +65,6 @@ g_lwhost2_view	selfhost/ct-ast/lir/Lower.h.ct	317	1	LwHostNs2	manual (S5.5 REV R
 g_mapbuild	selfhost/ct-ast/grammar/MapBuild.h.ct	1201	1	MapBuild	type-spec session
 g_maps	selfhost/ct-ast/grammar/Parser.h.ct	7187	1	Parser	manual (S5.5 REV R3)
 g_match	selfhost/ct-ast/emit/EmitWriters.h.ct	535	1	Emitter	type-spec host
-g_memory	selfhost/ct-ast/semantics/Memory.type.ct	701	1	Memory	type-spec host
 g_misc	selfhost/ct-ast/emit/EmitWriters.h.ct	534	1	Emitter	type-spec host
 g_module	selfhost/ct-ast/build/Module.h.ct	1279	1	Module	type-spec host
 g_modunits	selfhost/ct-ast/build/Module.h.ct	344	1	Module	type-spec host
