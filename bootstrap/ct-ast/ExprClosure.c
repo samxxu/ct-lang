@@ -118,22 +118,21 @@ int ct_grammar_Expr_closure_walk(struct grammar_Expr *, int ci, int n, int pstar
 int ct_grammar_Expr_closure_walk_shadow(struct grammar_Expr *, int ci, int n);
 int ct_grammar_Expr_closure_walk_mutate(struct grammar_Expr *, int ci, int n);
 struct grammar_ExprClosureHost * ct_grammar_ExprClosureHost_get(void);
-static struct grammar_ExprClosureHost grammar_g_expr_closure = { .__grammar_exprclosure_vptr = &ct_grammar_ExprClosureHost_grammar_ExprClosure_vtable };
-/* selfhost/ct-ast/grammar/ExprClosure.type.ct:360 */
+/* selfhost/ct-ast/grammar/ExprClosure.type.ct:356 */
 static int ct_grammar_ExprClosureHost_grammar_ExprClosure_type_is_fnptr(void *self, const char * t) {
     struct grammar_ExprClosureHost *_self = self;
     (void)(_self->e);
     return ((t != 0) && (strstr(t, "(*") != 0));
 }
 
-/* selfhost/ct-ast/grammar/ExprClosure.type.ct:366 */
+/* selfhost/ct-ast/grammar/ExprClosure.type.ct:362 */
 static int ct_grammar_ExprClosureHost_grammar_ExprClosure_type_is_void_ptr(void *self, const char * t) {
     struct grammar_ExprClosureHost *_self = self;
     (void)(_self->e);
     return ((t != 0) && (strncmp(t, "void *", 6) == 0));
 }
 
-/* selfhost/ct-ast/grammar/ExprClosure.type.ct:372 */
+/* selfhost/ct-ast/grammar/ExprClosure.type.ct:368 */
 static int ct_grammar_ExprClosureHost_grammar_ExprClosure_formal_is_env_fn(void *self, const char * t) {
     struct grammar_ExprClosureHost *_self = self;
     const char * plist;
@@ -177,7 +176,7 @@ static int ct_grammar_ExprClosureHost_grammar_ExprClosure_formal_is_env_fn(void 
     return (item[6] != '*');
 }
 
-/* selfhost/ct-ast/grammar/ExprClosure.type.ct:397 */
+/* selfhost/ct-ast/grammar/ExprClosure.type.ct:393 */
 static int ct_grammar_ExprClosureHost_grammar_ExprClosure_arg_is_closure(void *self, int a) {
     struct grammar_ExprClosureHost *_self = self;
     const char * name;
@@ -198,7 +197,7 @@ static int ct_grammar_ExprClosureHost_grammar_ExprClosure_arg_is_closure(void *s
     return ((vi >= 0) && w11_scope_38->__symbols_scopecoreops_vptr->var_at(w11_scope_38, vi)->is_closure);
 }
 
-/* selfhost/ct-ast/grammar/ExprClosure.type.ct:412 */
+/* selfhost/ct-ast/grammar/ExprClosure.type.ct:408 */
 static int ct_grammar_ExprClosureHost_grammar_ExprClosure_closure_arg_count(void *self, int args) {
     struct grammar_ExprClosureHost *_self = self;
     int cur;
@@ -214,7 +213,7 @@ static int ct_grammar_ExprClosureHost_grammar_ExprClosure_closure_arg_count(void
     return n;
 }
 
-/* selfhost/ct-ast/grammar/ExprClosure.type.ct:425 */
+/* selfhost/ct-ast/grammar/ExprClosure.type.ct:421 */
 static int ct_grammar_ExprClosureHost_grammar_ExprClosure_closure_arg_check(void *self, struct source_Pos srcpos, const char * callee, int args, int fi) {
     struct grammar_ExprClosureHost *_self = self;
     const char * e8;
@@ -280,7 +279,7 @@ static int ct_grammar_ExprClosureHost_grammar_ExprClosure_closure_arg_check(void
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/ExprClosure.type.ct:487 */
+/* selfhost/ct-ast/grammar/ExprClosure.type.ct:483 */
 static int ct_grammar_ExprClosureHost_grammar_ExprClosure_map_closure_check(void *self, struct source_Pos srcpos, int args, int ti, int mi) {
     struct grammar_ExprClosureHost *_self = self;
     const char * ft;
@@ -334,7 +333,7 @@ static int ct_grammar_ExprClosureHost_grammar_ExprClosure_map_closure_check(void
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/ExprClosure.type.ct:545 */
+/* selfhost/ct-ast/grammar/ExprClosure.type.ct:541 */
 static int ct_grammar_ExprClosureHost_grammar_ExprClosure_decl_type_compat(void *self, const char * formal, const char * actual) {
     struct grammar_ExprClosureHost *_self = self;
     const char * fb;
@@ -349,7 +348,7 @@ static int ct_grammar_ExprClosureHost_grammar_ExprClosure_decl_type_compat(void 
     return r;
 }
 
-/* selfhost/ct-ast/grammar/ExprClosure.type.ct:559 */
+/* selfhost/ct-ast/grammar/ExprClosure.type.ct:555 */
 static int ct_grammar_ExprClosureHost_grammar_ExprClosure_closure_bind(void *self, int ci, const char * host, const char * vname) {
     struct grammar_ExprClosureHost *_self = self;
     int vi;
@@ -370,13 +369,13 @@ static int ct_grammar_ExprClosureHost_grammar_ExprClosure_closure_bind(void *sel
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/ExprClosure.type.ct:577 */
+/* selfhost/ct-ast/grammar/ExprClosure.type.ct:573 */
 static int ct_grammar_ExprClosureHost_grammar_ExprClosure_closure_arg_bind(void *self, int ci, const char * ftype) {
     struct grammar_ExprClosureHost *_self = self;
     return ct_grammar_Expr_closure_match(_self->e, ci, ftype, 1, 1);
 }
 
-/* selfhost/ct-ast/grammar/ExprClosure.type.ct:582 */
+/* selfhost/ct-ast/grammar/ExprClosure.type.ct:578 */
 static int ct_grammar_ExprClosureHost_grammar_ExprClosure_parse_closure(void *self) {
     struct grammar_ExprClosureHost *_self = self;
     const char * typebuf;
@@ -773,8 +772,9 @@ int ct_grammar_Expr_closure_walk_mutate(struct grammar_Expr *self, int ci, int n
     return _ct_retval148;
 }
 
-/* selfhost/ct-ast/grammar/ExprClosure.type.ct:353 */
+/* selfhost/ct-ast/grammar/ExprClosure.type.ct:348 */
 struct grammar_ExprClosureHost * ct_grammar_ExprClosureHost_get(void) {
-    return (&grammar_g_expr_closure);
+    static struct grammar_ExprClosureHost expr_closure_session = { .__grammar_exprclosure_vptr = &ct_grammar_ExprClosureHost_grammar_ExprClosure_vtable };
+    return (&expr_closure_session);
 }
 
