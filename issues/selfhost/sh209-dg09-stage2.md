@@ -83,7 +83,7 @@ D-117 阶段 I 已把 `(a)` 值形态清到 `a_mutable_defs=0`；阶段 II 迁�
 - 第十三片 `ExprInstantiate g_expr_instantiate`：`b 118→117`，已合入 `21d9c4d8b`；CI `52435850485` ubuntu-clang success、其余运行中。
 - 第十四片 `ExprStaticType g_expr_static_type`：`b 117→116`、types 20→19，已合入 `e8aca17d0`；CI `52449443280` 排队。
 - 第十五片 `ExprSubscript g_expr_subscript`：`b 116→115`、types 19→18，已合入 `ba6690c09`。
-- 第十六片（worktree）进行中。
+- 第十六片 `ExprTypeParse g_expr_type_parse`：`b 115→114`、types 18→17，已合入。
 - 已知既有缺陷（非本卡引入，均已在独立 baseline 复现）：`test/ast/p52_index.sh` 的 `INDEX_LIR / index_borrow_assign` 子例在临时 cwd 构建时自带 `struct Buf` 冲突；`test/check-global-owners.sh` 把函数的局部 static 计入宽口径 global 而未登记，应另立卡处理 SH-208 DG-05。
 - 说明：D-82 的并发队列每个 concurrency group 只保留最新一个 pending run，较早提交的 run 在 pending 时会被后续 push 顶掉；最新代码始终由最新 run 覆盖。
 - **2026-12-29 · 第三片：`semantics/TypeCheck.type.ct` 的 `static struct TypeCheck g_type;`**
@@ -264,3 +264,30 @@ D-117 阶段 I 已把 `(a)` 值形态清到 `a_mutable_defs=0`；阶段 II 迁�
   - seed：两段自举重签（144,499 行不变，`ExprSubscript.c` 仍 1120 行，仅该文件与 manifest 变化），`check-seed` 两轮逐字节。
   - 门禁：`check-ast` 全绿（1968 passed / 0 failed / 5 skipped）、g1/g6/g7、libc/charstr、`oo-gates` 4/4、`source_audit_gate.py --ct` 0 over baseline（`ExprSubscript.type.ct` H3 1→0）、`p88_metrics` 9/9（发射 C 131271 不变）。
   - 台账：`oo-global-owners.tsv` 删 `g_expr_subscript` 行；`oo-type-spec.tsv` 的 ExprSubscriptHost/ExprSubscriptNs 行改记持有槽；DDR `ExprSubscriptRows1.md`、source-audit baseline、p88/backlog/D-117 第十五片段同步；前十四片探针的绝对 `b/rows` pin 同步为 `115`、`ns_stateful_types` pin 同步为 `18`（形状断言不变）。
+
+- **2026-12-29 · 第十六片：`grammar/ExprTypeParse.type.ct` 的 `static struct ExprTypeParseHost g_expr_type_parse;`**
+  - 分支 `issue/sh209-dg09-y`（worktree `.temp/wt-sh209-dg09-y`，基线 `ba6690c09`，不 push/不 merge）。
+  - 候选：`g_expr_type_parse` 单文件、仅一处内部引用（`ExprTypeParseNs::host()` 的 `return &g_expr_type_parse;`），
+    无 `g_pkg`、无 type-cap 新帽；同单元 `ExprTypeParseHost` 带**一个** trait impl（`ExprTypeParse`，7 实例方法），
+    `type-cap` pin `row/2/7` 不变。
+  - 形态：删除文件作用域值定义（连同前置 REF-3c O7.7 注释改写），由既有 `ExprTypeParseNs::host()` 内
+    function-local `static struct ExprTypeParseHost expr_type_parse_session;` 持有并返回其地址；
+    `host()` 名/签名/可见性与 `Expr.h.ct:7933` 的跨单元调用面不变。未新增 get()/类型/字段/方法/`char *`/goto，
+    无 D-116 形态，未改 `--emit-c` 产物集/ABI。函数局部 static 的 vptr 初始化走既有 `emit_vptr_stmts` 路径
+    （同 `EmitBoundary.c` 的 `entry`、`StmtMatch.c` 的 `match_host`、第十二至十五片）。
+  - 范围外保留：同单元 `static const char *g_expr_inst_override = 0;`（REF-3 O5b / R4-4，归 `Expr`）不迁；
+    探针 pin 其仍恰好 1 条定义，故该单元 source-audit H3 只从 2 降到 1（不是 0）。
+  - 数字：`--class a` 0；`--class b` **115 → 114**（baseline 130，ratchet ok）；`ns_stateful_types` **18 → 17**；
+    `--register` rows=114 scan=114 diff=0（删除 `g_expr_type_parse` 行）；基线未动。
+  - 探针：`tools/exprtypeparse_state_check.py`（20 例自测）+ `test/ast/p209_exprtypeparse_state.sh` 接 `check-ast`
+    （红：改前源码 checker 3 条违规、`--class b` 115、register rows=115 且仍含该行；绿：checker/探针 rc=0；
+    行为夹具 `p3_functor`、`21_fnptr`、`25_fnptr_libfn`、`27_fnptr_forms`、`39_builtin_types`、`47_vararg_fnptr`、
+    `123`–`128`、`136`、`137`、`294`、`304`、`318_mem2_fnptr`、`p78_types`、`p122_types_default`、`p68_typebuf`、
+    `p114_generic_order`、`p77_lang7_static_type` 全绿）。
+  - seed：两段自举重签（144,499 行不变，`ExprTypeParse.c` 仍 1591 行，仅该文件与 manifest 变化），
+    `check-seed` 两轮逐字节。
+  - 门禁：`check-ast` 全绿、g1/g6/g7、libc/charstr、`oo-gates` 4/4、`source_audit_gate.py --ct` 0 over baseline
+    （`ExprTypeParse.type.ct` H3 2→1）、`p88_metrics` 9/9（发射 C 131271 不变）。
+  - 台账：`oo-global-owners.tsv` 删 `g_expr_type_parse` 行；`oo-type-spec.tsv` 的 ExprTypeParseHost/ExprTypeParseNs
+    行改记持有槽；DDR `ExprTypeParseRows1.md`、source-audit baseline、p88/backlog/D-117 第十六片段同步；
+    前十五片探针的绝对 `b/rows` pin 同步为 `114`、`ns_stateful_types` pin 同步为 `17`（形状断言不变）。

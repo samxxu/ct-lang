@@ -34,7 +34,7 @@
 #     `ExprStaticTypeNs::host()` returning its single function-local static,
 #     the 3 ExprStaticTypeNs static members, and the 17 trait-impl instance
 #     methods;
-#   * the DG-09 gate: (a) 0, (b) 115 against the frozen 130 baseline, the
+#   * the DG-09 gate: (a) 0, (b) 114 against the frozen 130 baseline, the
 #     register lost only the g_expr_static_type row and still diffs to 0;
 #   * the compiler's own audit facts: the unit has no file-scope global, host
 #     and the 2 pure helpers are static members, ExprStaticTypeHost still has
@@ -92,7 +92,7 @@ fi
 if python3 tools/check-dg09-scope.py --class b >"$work/dg09b.out" 2>&1; then
     first=$(head -1 "$work/dg09b.out")
     case $first in
-        *b_mutable_defs=115*baseline=130*ns_stateful_types=18*\ baseline=26*) ok "dg09 (b) ratchet: $first" ;;
+        *b_mutable_defs=114*baseline=130*ns_stateful_types=17*\ baseline=26*) ok "dg09 (b) ratchet: $first" ;;
         *) bad "dg09 (b) numbers" "$first" ;;
     esac
 else
@@ -114,7 +114,7 @@ fi
 if python3 tools/check-dg09-scope.py --register >"$work/dg09r.out" 2>&1; then
     first=$(head -1 "$work/dg09r.out")
     case $first in
-        *rows=115*scan=115*diff=0*) ok "dg09 (b) register: $first" ;;
+        *rows=114*scan=114*diff=0*) ok "dg09 (b) register: $first" ;;
         *) bad "dg09 (b) register numbers" "$first" ;;
     esac
 else

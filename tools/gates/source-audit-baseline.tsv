@@ -57,7 +57,7 @@ selfhost/ct-ast/grammar/ExprStaticType.type.ct	H5	7
 selfhost/ct-ast/grammar/ExprSubscript.type.ct	H5	21
 selfhost/ct-ast/grammar/ExprTraitInst.type.ct	H2	1
 selfhost/ct-ast/grammar/ExprTry.type.ct	H2	1
-selfhost/ct-ast/grammar/ExprTypeParse.type.ct	H3	2
+selfhost/ct-ast/grammar/ExprTypeParse.type.ct	H3	1
 selfhost/ct-ast/grammar/ExprTypeParse.type.ct	H4	2
 selfhost/ct-ast/grammar/ExprTypeParse.type.ct	H5	4
 selfhost/ct-ast/grammar/ExprTypeText.type.ct	H2	1

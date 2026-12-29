@@ -136,18 +136,21 @@ static const char *g_expr_inst_override = 0;
    instance identity. */
 /* Free functions the methods call: declaration before the impl. */
 
-static struct ExprTypeParseHost g_expr_type_parse;
-
 /* REF-3c O7.7: the singleton accessor and the two stateless spelling
    helpers live on an explicit static-only namespace. no-state: the namespace
-   has no fields; the helpers take their inputs as arguments. */
+   has no fields; the helpers take their inputs as arguments.
+   SH-209 DG-09 stage II: the one host instance lives in a function-local
+   `static` in `host()` below (D-117 形态优先), not at file scope; the emitter
+   still writes the `ExprTypeParse` trait vptr initialiser into that static
+   initialiser. */
 pub struct ExprTypeParseNs {
 }
 
 impl ExprTypeParseNs {
     pub static struct ExprTypeParseHost *host()
     {
-        return &g_expr_type_parse;
+        static struct ExprTypeParseHost expr_type_parse_session;
+        return &expr_type_parse_session;
     }
 
     pub static const char *inst_spell(const char *tname, int nargs, char **args)
