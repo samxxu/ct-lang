@@ -438,18 +438,19 @@ pub const char *ctype_slice_range( int n, int *array_depth, int depth){
 
 
 /* REF-3c O7.7: the abstract-declarator helpers take only their arguments,
-   and the singleton accessor only returns the file-scope instance, so both
-   live on an explicit static-only namespace. no-state: the namespace has no
-   fields. */
-static struct ExprStaticTypeHost g_expr_static_type;
-
+   and the singleton accessor only returns the one instance, so both live on an
+   explicit static-only namespace. no-state: the namespace has no fields.
+   SH-209 DG-09 stage II: the instance lives in a function-local `static` in
+   `host()` below (D-117 形态优先), not at file scope; the emitter still writes
+   the three trait vptr initialisers into that static initialiser. */
 pub struct ExprStaticTypeNs {
 }
 
 impl ExprStaticTypeNs {
     pub static struct ExprStaticTypeHost *host()
     {
-        return &g_expr_static_type;
+        static struct ExprStaticTypeHost expr_static_type_session;
+        return &expr_static_type_session;
     }
 
     /* D-029: split the abstract function-pointer spelling `R (*)(A, B)` into its

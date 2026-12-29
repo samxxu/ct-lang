@@ -238,3 +238,13 @@ D-117 阶段 I 已把 `(a)` 值形态清到 `a_mutable_defs=0`；阶段 II 迁�
   - seed：两段自举重签（144,499 行不变，仅 `ExprInstantiate.c` 与 manifest 变化），`check-seed` 两轮逐字节。
   - 门禁：`check-ast` 全绿、g1/g6/g7、libc/charstr、`oo-gates` 4/4、`source_audit_gate.py --ct` 0 over baseline（`ExprInstantiate.type.ct` H3 1→0）、`p88_metrics` 9/9（发射 C 131271 不变）。
   - 台账：`oo-global-owners.tsv` 删 `g_expr_instantiate` 行；`oo-type-spec.tsv` 的 ExprInstantiateHost/ct_ExprInstantiateNs 行改记持有槽；DDR `ExprInstantiateRows1.md`、source-audit baseline、p88/backlog/D-117 第十三片段同步；前十二片探针的绝对 `b/rows` pin 同步为 `117`、`ns_stateful_types` pin 保持 `20`（形状断言不变）。
+
+- **2026-12-29 · 第十四片：`grammar/ExprStaticType.type.ct` 的 `static struct ExprStaticTypeHost g_expr_static_type;`**
+  - 分支 `issue/sh209-dg09-w`（worktree `.temp/wt-sh209-dg09-w`，基线 `21d9c4d8b`，不 push/不 merge）。
+  - 候选：`g_expr_static_type` 单文件、仅一处内部引用（`ExprStaticTypeNs::host()` 的 `return &g_expr_static_type;`），无 `g_pkg`、无 type-cap 新帽；同单元 `ExprStaticTypeHost` 带**三个** trait impl（`ExprStaticType` 6 + `ExprStaticTypeCtypeOps` 10 + `ExprStaticTypeFnptrOps` 1 = 17 实例方法），旧生成 C 带三个 vptr 初始化器。
+  - 形态：删除文件作用域值定义（连同其前置 REF-3c O7.7 注释改写），由既有 `ExprStaticTypeNs::host()` 内 function-local `static struct ExprStaticTypeHost expr_static_type_session;` 持有并返回其地址；`host()` 名/签名/可见性与 `Expr.h.ct:7931` 的跨单元调用面不变。未新增类型/字段/方法/`char *`/goto，未新增 `get()`，无 D-116 形态，未改 `--emit-c` 产物集/ABI。函数局部 static 的**三** vptr 初始化走既有 `emit_vptr_stmts` 路径（同 `EmitBoundary.c` 的 `entry`、`StmtMatch.c` 的 `match_host`、第十二/十三片 `ExprCallCheck` / `ExprInstantiateHost`）。
+  - 数字：`--class a` 0；`--class b` **117 → 116**（baseline 130，ratchet ok）；`ns_stateful_types` **20 → 19**（`impl ExprStaticTypeNs` 不再引用文件作用域数据）；`--register` rows=116 scan=116 diff=0（删除 `g_expr_static_type` 行）；基线未动。
+  - 探针：`tools/exprstatictype_state_check.py`（18 例自测）+ `test/ast/p209_exprstatictype_state.sh`（红：改前 checker 3 条违规、`--class b` 117、register rows=117 且仍含该行；绿：checker/探针 rc=0；行为夹具 `21_fnptr`、`27_fnptr_forms`、`25_fnptr_libfn`、`47_vararg_fnptr`、`196_container_element`、`198_container_iface`、`295_container_cascade`、`326_return_local_container`、`170/171/176_vec_subscript_fnptr*` + `p77_lang7_static_type`、`p69_containers`、`p84_layout` 全绿）。
+  - seed：两段自举重签（144,499 行不变，仅 `ExprStaticType.c` 与 manifest 变化），`check-seed` 两轮逐字节。
+  - 门禁：`check-ast` 全绿（1967 passed / 0 failed / 5 skipped）、g1/g6/g7、libc/charstr、`oo-gates` 4/4、`source_audit_gate.py --ct` 0 over baseline（`ExprStaticType.type.ct` H3 1→0）、`p88_metrics` 9/9（发射 C 131271 不变）。
+  - 台账：`oo-global-owners.tsv` 删 `g_expr_static_type` 行；`oo-type-spec.tsv` 的 ExprStaticTypeHost/ExprStaticTypeNs 行改记持有槽；DDR `ExprStaticTypeRows1.md`、source-audit baseline、p88/backlog/D-117 第十四片段同步；前十三片探针的绝对 `b/rows` pin 同步为 `116`、`ns_stateful_types` pin 同步为 `19`（形状断言不变）。

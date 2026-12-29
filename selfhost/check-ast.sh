@@ -2612,6 +2612,24 @@ else
     bad "SH-209 DG-09 stage II ExprInstantiateHost host is function-scope" "$(sed -n '1,16p' "$work/p209exprinstantiate.out")"
 fi
 
+# SH-209 DG-09 stage II: the ExprStaticTypeHost host left the file scope.  The
+# `grammar/ExprStaticType.type.ct` (b) value `g_expr_static_type` is now a
+# function-local `static struct ExprStaticTypeHost` in the existing
+# `ExprStaticTypeNs::host()` accessor (same signature, same cross-unit caller),
+# so `--class b` drops 117 -> 116 (and `ns_stateful_types` 20 -> 19, the
+# namespace no longer reaches file-scope data) with the register diff at 0.
+# The type carries THREE trait impls, so all three trait-vptr static
+# initialisers are emitted into the function-local static through the same
+# `emit_vptr_stmts` path as EmitBoundary/StmtMatch/ExprCallCheck/
+# ExprInstantiateHost; the probe pins the shape, the DG-09 a/b/register
+# numbers, the audit facts and the static-type / type-expression behaviour
+# fixtures.
+if sh test/ast/p209_exprstatictype_state.sh "$work/ct-ast" >"$work/p209exprstatictype.out" 2>&1; then
+    ok "SH-209 DG-09 stage II ExprStaticTypeHost host is function-scope (no g_expr_static_type file-scope value)"
+else
+    bad "SH-209 DG-09 stage II ExprStaticTypeHost host is function-scope" "$(sed -n '1,16p' "$work/p209exprstatictype.out")"
+fi
+
 # SH-209 DG-11: the nine Module helper hosts keep a typed
 # `struct Module *m` back-pointer, with no cast at the bind or at each read.
 if sh test/ast/p209_module_backptr.sh >"$work/p209backptr.out" 2>&1; then
