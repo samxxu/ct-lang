@@ -79,7 +79,10 @@ D-117 阶段 I 已把 `(a)` 值形态清到 `a_mutable_defs=0`；阶段 II 迁�
 - 第十片 `ExprClosure g_expr_closure`：`b 121→120`、types 20 不变，已合入 `3f4ba26ca`；CI `52422490806` 在 pending 时被更新的 run 顶掉（cancelled）。
 - 第十一片 `ExprOptional g_expr_optional`：`b 120→119`、types 20 不变，已合入 `7b6925f35`；CI `52428829306` 排队中。
 - 第九片 CI `52415497623`：ubuntu 两平台 success，macOS 进行中。
-- 第十二片（worktree）进行中。
+- 第十二片 `ExprCallCheck g_expr_call_check`：`b 119→118`，已合入 `6196c8d7f`；CI `52428829306` ubuntu 两平台 success、macOS 被平台取消。
+- 第十三片 `ExprInstantiate g_expr_instantiate`：`b 118→117`，已合入 `21d9c4d8b`；CI `52435850485` ubuntu-clang success、其余运行中。
+- 第十四片 `ExprStaticType g_expr_static_type`：`b 117→116`、types 20→19，已合入 `e8aca17d0`；CI `52449443280` 排队。
+- 第十五片（worktree）进行中。
 - 说明：D-82 的并发队列每个 concurrency group 只保留最新一个 pending run，较早提交的 run 在 pending 时会被后续 push 顶掉；最新代码始终由最新 run 覆盖。
 - **2026-12-29 · 第三片：`semantics/TypeCheck.type.ct` 的 `static struct TypeCheck g_type;`**
   - 分支 `issue/sh209-dg09-l`（worktree `.temp/wt-sh209-dg09-l`，基线 `ddbc6f991`，不 push/不 merge）。
