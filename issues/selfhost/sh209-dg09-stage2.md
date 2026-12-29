@@ -434,3 +434,49 @@ D-117 阶段 I 已把 `(a)` 值形态清到 `a_mutable_defs=0`；阶段 II 迁�
   成员与 `TypeInitRewrite` 的 `int unused` 锚点未动，type-spec 目标的 `TypeInitRewrite`
   合并留待另一张卡；`ref3-o0-audit-globals.tsv` / `s7-04-singleton-checklist.md` 是历史
   审计快照（记录迁移前形态），本片不追溯改写。
+
+
+## 2026-12-29 阶段 II 第二十一片：`OwnRows` 的 `g_own_rows` 收进既有 `OwnRows::own_obj()` 的 function-local `static`
+
+`semantics/OwnershipPlanner.type.ct` 的 (b) 文件作用域值定义
+`static struct StrRetain g_own_rows;`（原 L135，文件内仅一处引用：既有
+`OwnRows::own_obj()` 中的 `if (!g_own.rows) g_own.rows = &g_own_rows;`）已删除，
+唯一实例改由既有 `OwnRows::own_obj()` 内 function-local
+`static struct StrRetain own_rows_session;` 持有，赋值改为
+`if (!g_own.rows) g_own.rows = &own_rows_session;`。`own_obj()` 名/签名/可见性不变，
+`OwnRows::own_state()` 等调用面不变。`StrRetain` 是普通 11 字段记录（无 trait impl /
+vptr 初始化负担）；未新增 `get()`/类型/字段/方法/`char *`/goto，不引入 D-116 形态，
+未改 `--emit-c` 产物集/ABI。同单元另一条 (b) `static struct OwnPlanner g_own;`
+（L271 → L269）**明确保留、本片不动**，探针 pin 其仍存在；`g_pkg`/`g_pat` 未动。
+
+- **标准形态**：按 D-117 形态优先，持有槽由既有 `OwnRows::own_obj()` 内的
+  function-local `static` 提供，未采用文件作用域值/句柄替代；`g_own` 仍是该单元
+  唯一保留的 (b) 行。
+- **红→绿**：新增 `tools/ownrows_state_check.py`（24 例自测）+ `test/ast/p209_ownrows_state.sh`
+  接 `check-ast`；改前（`a3eb2d754` 源码 + 新 checker）checker 5 条违规（非 const
+  文件级数据为 `g_own`/`g_own_rows`、旧名仍在、`own_obj()` 无 function-local static、
+  未以局部 static 播种、局部 static 数为 0），`--class b` 110、register rows=110
+  scan=109 diff=3；改后 checker/探针 rc=0。
+- **验收**：`--class a` = **0**；`--class b` **110 → 109**（baseline 130，ratchet
+  ok）；`ns_stateful_types` = **15**（不变；该单元无零字段 `*Ns`，`g_own` 保留）；
+  `--register` **rows=109 scan=109 diff=0**（删除
+  `selfhost/ct-ast/semantics/OwnershipPlanner.type.ct:135 g_own_rows` 行，`g_own`
+  行 271 → 269）；`dg09-scope-baseline.tsv` 未动。
+- **seed/门禁**：seed 两段自举重签（仍 128 `.c` + 130 `.h` / 144,499 行，
+  `OwnershipPlanner.c` 仍 3596 行，仅该文件与 manifest 变化），`check-seed` 两轮逐字节；
+  `check-ast` 全绿（1974 passed / 0 failed / 5 skipped）；g1/g6/g7、libc/charstr ratchet、
+  `oo-gates` 4/4、`source_audit_gate.py --ct` 0 over baseline（该文件 H3 4 → 3，H4 2 保留）、
+  `p88_metrics` 9/9（发射 C 131271 不变）；行为夹具 `245_own_factory`、`246_own_null`、
+  `247_own_try`、`248_own_factory_cross`、`226_drop_order`、`244_cross_unit_drop`、
+  `63_own_return_field`、`202_borrow_owner_ok`、`p40_order_own`、`l56_match_ownership`、
+  `p82_config`、`p70_uninit`、`p70_definite`、`p49_own`、`p71_own` 全绿。
+- **台账**：`docs/design/oo-global-owners.tsv` 删 `g_own_rows` 行；`docs/design/oo-type-spec.tsv`
+  的 `StrRetain` / `OwnRows` / `OwnPlanner` / `sb_*_row` 行改记 function-local 持有槽；
+  DDR `OwnLowerRows1.md`（StrRetain）与 `OwnLowerRows2.md`（OwnRows）追加迁移记录；
+  `tools/gates/source-audit-baseline.tsv` 的 H3 4 → 3；`p88_metrics.md` 追加 live 校准；
+  前二十片探针的绝对 `b=110 / rows=110 / scan=110` pin 同步为 `109`，
+  `ns_stateful_types` pin 保持 `15`（形状断言不变）；`types.tsv`、LANG-73 census、
+  `oo-cname-abi-baseline` 不涉（无 `.h.ct`、无 kind/字段/方法变化）。
+- **残余**：剩余 109 条 (b) 单例存储待按定义分片；同单元 `g_own`（`OwnPlanner`
+  文件作用域值）是下一片目标；`g_pkg`（跨单元、非 static、触及 ABI）与 `g_pat`
+  （引用面大）仍在后续片范围外；本片未新增/收敛 type-cap 方法面。

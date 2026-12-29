@@ -148,16 +148,25 @@ C 名映射：LowerWalk -> LowerWalk。
 文件：selfhost/ct-ast/semantics/OwnershipPlanner.type.ct
 分类：row
 责任：StrRetain 位于 selfhost/ct-ast/semantics/OwnershipPlanner.type.ct；字段：Vec<struct sb_live_row> live, Vec<struct sb_block_row> blocks, Vec<struct sb_field_row> fields 等 11 字段。
-不变量：11 个字段由 OwnPlanner 方法写；外部只读。
-状态归属：OwnPlanner。
-生命周期：随 OwnPlanner；会话型由 lower/own 入口创建，行型随池。
+不变量：11 个字段由 OwnPlanner 方法写；外部只读。进程期单例由既有 `OwnRows::own_obj()` 内 function-local `static struct StrRetain` 持有（SH-209 DG-09 阶段 II），文件作用域无持有槽。
+状态归属：OwnPlanner（经 `g_own.rows` 绑定；`g_own` 仍是本单元另一条 (b)，不在本片范围）。
+生命周期：进程期；first-call 初始化，随 `OwnRows::own_obj()` 内的 function-local static；会话型由 lower/own 入口创建，行型随池。
 依赖及注入：由 OwnPlanner 注入；不反向拥有 Symbols/TModule。
 对外接口：直接字段访问。
 变化点：保持 row；写者收回 OwnPlanner；view 只读。
 模式：row（所有权/降级数据）。
 为什么是它：StrRetain 的职责单一，放在 OwnPlanner 下可共享 lower 上下文。
 为什么不是更简单写法：为每行建独立对象会复制 owner/表状态。
-为什么不是别的模式：不做额外 singleton，生命周期随 OwnPlanner。
+为什么不是别的模式：不做额外 singleton，生命周期随 `OwnRows::own_obj()` 内的 function-local static。
 结构后果：字段保持：Vec<struct sb_live_row> live; Vec<struct sb_block_row> blocks; Vec<struct sb_field_row> fields; Vec<struct sb_local_row> locals; int pending; int loop_pending; int switch_pending; int branch_hold; int hitparam; const char *method; const char *recv。
 测试策略：check-ast；leaks/ASan；own/lower 夹具；goldens 33/33。
+测试策略（本片）：check-ast 0 failed；`tools/ownrows_state_check.py` +
+`test/ast/p209_ownrows_state.sh`（形态 / 审计事实 / dg09 a·b·register / 所有权·drop·借用·泄漏分析行为）。
 C 名映射：StrRetain -> StrRetain。
+
+## SH-209 DG-09 阶段 II 迁移记录（2026-12-29）
+
+- `static struct StrRetain g_own_rows;`（原文件级 L135）删除；既有 `OwnRows::own_obj()` 内改为 function-local `static struct StrRetain own_rows_session;`，并在 `if (!g_own.rows)` 分支把 `own_rows_session` 的地址写入 `g_own.rows`。`own_obj()` 名/签名/可见性与 `own_state()` 调用面不变，未新增 `get()`/类型/字段/方法/`char *`/goto，无 D-116 形态。
+- 同单元另一条 (b) `static struct OwnPlanner g_own;`（L271 → L269）明确保留、不在本片范围，探针 pin 其仍存在。
+- 数字：`--class a` = 0；`--class b` 110 → 109（baseline 130，ratchet ok）；`ns_stateful_types` = 15（该单元未计入零字段 `*Ns`；`g_own` 保留）；`--register` rows=109 scan=109 diff=0。
+- 台账：`docs/design/oo-global-owners.tsv` 删 `g_own_rows` 行；`docs/design/oo-type-spec.tsv` 的 StrRetain / OwnRows / OwnPlanner / sb_* 行改记持有槽；`tools/gates/source-audit-baseline.tsv` 相应下降（only-down）。

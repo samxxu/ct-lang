@@ -119,7 +119,7 @@ selfhost/ct-ast/semantics/BuildChecks.type.ct	H4	1
 selfhost/ct-ast/semantics/CheckEntry.type.ct	H2	1
 selfhost/ct-ast/semantics/CheckEntry.type.ct	H3	2
 selfhost/ct-ast/semantics/DiagApi.type.ct	H2	1
-selfhost/ct-ast/semantics/OwnershipPlanner.type.ct	H3	4
+selfhost/ct-ast/semantics/OwnershipPlanner.type.ct	H3	3
 selfhost/ct-ast/semantics/OwnershipPlanner.type.ct	H4	2
 selfhost/ct-ast/semantics/ParseBoundary.h.ct	H2	1
 selfhost/ct-ast/semantics/ParseEntry.h.ct	H2	1

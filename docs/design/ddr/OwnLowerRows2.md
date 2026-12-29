@@ -129,8 +129,8 @@ C 名映射：OwnRet -> OwnRet。
 分类：namespace
 责任：OwnRows 是 selfhost/ct-ast/semantics/OwnershipPlanner.type.ct 的 0 字段静态命名空间/占位行，无自有字段。
 不变量：不持有状态；不复制上游宿主字段；只做纯转发或名称锚点。
-状态归属：无自有状态。
-生命周期：无运行时状态。
+状态归属：无自有字段状态；`StrRetain` 行表由 `OwnRows::own_obj()` 内 function-local `static` 持有并经 `g_own.rows` 绑定（SH-209 DG-09 阶段 II）。
+生命周期：无自有字段；`StrRetain` 实例随 `own_obj()` 内的 function-local static 进程期存活。
 依赖及注入：由 OwnPlanner 注入；不反向拥有 Symbols/TModule。
 对外接口：get。
 变化点：保持 object；写者收回 OwnPlanner；view 只读。
