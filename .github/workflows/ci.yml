@@ -31,7 +31,9 @@ jobs:
   # compiler the project documents for the L0 build.
   ubuntu-gcc:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    # SH-231: 90 分钟预算已被用尽（ubuntu-gcc 实测 76–91 分钟、macOS 76–100+ 分钟）。
+    # 先抬到 150 恢复三平台绿证据；拆分见 issues/selfhost/sh231-macos-ci-90min-timeout.md。
+    timeout-minutes: 150
     env:
       CC: gcc
       CT_SKIP_EXTERNAL_NET: "1"
@@ -182,7 +184,8 @@ jobs:
   # the full suite too (Apple clang is the "zero warnings" baseline).
   macos-clang:
     runs-on: macos-latest
-    timeout-minutes: 90
+    # SH-231: 见 ubuntu-gcc 的说明。
+    timeout-minutes: 150
     env:
       CC: clang
       CT_SKIP_EXTERNAL_NET: "1"
@@ -242,8 +245,8 @@ jobs:
     runs-on: ubuntu-latest
     # CI-25 follow-up (D-44): the AST suite plus warning-free pass now runs longer
     # than 45 min on a slow runner (it was killed mid-SH-126 B4, still making
-    # progress); 90 min matches the main jobs.
-    timeout-minutes: 90
+    # progress); 150 min (SH-231) covers the current suite budget.
+    timeout-minutes: 150
     env:
       CC: clang
       CT_SKIP_EXTERNAL_NET: "1"

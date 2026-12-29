@@ -73,6 +73,13 @@ AST 套件单跑就要 50–77 分钟）。
 `ci-gates` + L0 + AST + warnings 就撞满 90 分钟——**AST 套件是主要成本项**，
 而 macOS runner 普遍比 ubuntu runner 慢一档。
 
+## 已落地的止血（2026-12-29）
+
+先做最小、可回退的一步：`.github/workflows/ci.yml` 三个 job 的 `timeout-minutes`
+由 90 抬到 **150**（注释里指回本卡）。理由：三平台在 76–91 分钟之间摆动，
+90 分钟预算已无余量；150 分钟可覆盖当前套件预算并恢复三平台绿证据。
+这**不满足**本卡的 A2（拆分到 ≤50 分钟）——拆分仍待做，本卡保持 open。
+
 ## 处置方向（待裁决）
 
 1. **测量**：在 macOS 上逐 phase 计时（`test/run.sh`、`selfhost/check-ast.sh`、
