@@ -43,6 +43,12 @@ execution time of 1h30m0s`）；同一 run 的 `macos-clang` 亦是超时，只�
 `52449443280` 中 76 分钟、`52435850485` 中 87 分钟，本 run 直接超时。AI 批次连续 push
 与 runner 负载都会让同一段脚本在 76～91 分钟之间摆动 → 间歇性全红/全取消。
 
+[52474568431](https://github.com/samxxu/ct-lang/actions/runs/52474568431)（代码 `8cde4b10`，
+本批唯一一次 push 后的 run）：`ubuntu-gcc` 86 分钟 **success**，
+`macos-clang`／`ubuntu-clang-smoke` 都在 90 分钟整点被终止——**三个 job 全部贴着上限**。
+这说明现在的问题不是某一个平台慢，而是**整套门禁的预算已经用尽**（ubuntu-clang-smoke 的
+AST 套件单跑就要 50–77 分钟）。
+
 **本轮已采取的止血**（不改变单 job 预算）：批次落地改为「跑 CI 时不再 push」，
 把连续提交合并到一次 push，使 CI 只判最后一个提交。
 

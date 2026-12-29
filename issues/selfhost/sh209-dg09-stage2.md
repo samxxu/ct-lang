@@ -84,6 +84,9 @@ D-117 阶段 I 已把 `(a)` 值形态清到 `a_mutable_defs=0`；阶段 II 迁�
 - 第十四片 `ExprStaticType g_expr_static_type`：`b 117→116`、types 20→19，已合入 `e8aca17d0`；CI `52449443280` 排队。
 - 第十五片 `ExprSubscript g_expr_subscript`：`b 116→115`、types 19→18，已合入 `ba6690c09`。
 - 第十六片 `ExprTypeParse g_expr_type_parse`：`b 115→114`、types 18→17，已合入。
+- 第十七片 `StmtSwitch g_stmt_switch`：`b 114→113`、types 17→16，已合入 `64914da32`。
+- 第十八片（worktree）进行中。
+- 2026-12-29 CI 记录：`8cde4b10` 的 `52474568431` ubuntu-gcc **success**（86 分钟），macos-clang／ubuntu-clang-smoke 均撞 90 分钟上限被终止（见 [SH-231](sh231-macos-ci-90min-timeout.md)）。
 - 已知既有缺陷（非本卡引入，均已在独立 baseline 复现）：`test/ast/p52_index.sh` 的 `INDEX_LIR / index_borrow_assign` 子例在临时 cwd 构建时自带 `struct Buf` 冲突；`test/check-global-owners.sh` 把函数的局部 static 计入宽口径 global 而未登记，应另立卡处理 SH-208 DG-05。
 - 说明：D-82 的并发队列每个 concurrency group 只保留最新一个 pending run，较早提交的 run 在 pending 时会被后续 push 顶掉；最新代码始终由最新 run 覆盖。
 - **2026-12-29 · 第三片：`semantics/TypeCheck.type.ct` 的 `static struct TypeCheck g_type;`**
