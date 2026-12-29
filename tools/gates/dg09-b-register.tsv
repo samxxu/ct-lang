@@ -78,7 +78,6 @@ selfhost/ct-ast/grammar/Stmt.h.ct	253	g_assign	3e6d11b8b
 selfhost/ct-ast/grammar/Stmt.h.ct	254	g_special	3e6d11b8b
 selfhost/ct-ast/grammar/Stmt.h.ct	4355	g_stmt	3e6d11b8b
 selfhost/ct-ast/grammar/StmtMatch.type.ct	163	g_pat	3e6d11b8b
-selfhost/ct-ast/grammar/StmtSwitch.type.ct	155	g_stmt_switch	3e6d11b8b
 selfhost/ct-ast/grammar/TypeChk.type.ct	72	g_chk	3e6d11b8b
 selfhost/ct-ast/lex/Lexer.type.ct	249	g_lexer	3e6d11b8b
 selfhost/ct-ast/lir/CleanupPlanner.type.ct	74	g_lw_cleanup_ops	3e6d11b8b

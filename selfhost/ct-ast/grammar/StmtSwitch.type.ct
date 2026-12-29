@@ -149,21 +149,21 @@ impl Stmt {
 
 
 
-/* R3-3: the one host instance. File scope so the emitter writes the
-   trait vptr initialisers into the static initialiser once the family's
-   methods move onto this record. */
-static struct StmtSwitchHost g_stmt_switch;
-
 /* REF-3c O7.7: the one host instance is reached through an explicit
    static-only namespace. no-state: the namespace carries no state of its
-   own; the instance and the role's state stay on `StmtSwitchHost`. */
+   own; the instance and the role's state stay on `StmtSwitchHost`.
+   SH-209 DG-09 stage II: the one host instance lives in a function-local
+   `static` in `host()` below (D-117 形态优先), not at file scope; the emitter
+   still writes the `StmtSwitch` trait vptr initialiser into that static
+   initialiser. */
 pub struct StmtSwitchNs {
 }
 
 impl StmtSwitchNs {
     pub static struct StmtSwitchHost *host()
     {
-        return &g_stmt_switch;
+        static struct StmtSwitchHost stmt_switch_session;
+        return &stmt_switch_session;
     }
 }
 

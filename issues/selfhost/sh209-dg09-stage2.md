@@ -291,3 +291,30 @@ D-117 阶段 I 已把 `(a)` 值形态清到 `a_mutable_defs=0`；阶段 II 迁�
   - 台账：`oo-global-owners.tsv` 删 `g_expr_type_parse` 行；`oo-type-spec.tsv` 的 ExprTypeParseHost/ExprTypeParseNs
     行改记持有槽；DDR `ExprTypeParseRows1.md`、source-audit baseline、p88/backlog/D-117 第十六片段同步；
     前十五片探针的绝对 `b/rows` pin 同步为 `114`、`ns_stateful_types` pin 同步为 `17`（形状断言不变）。
+
+- **2026-12-29 · 第十七片：`grammar/StmtSwitch.type.ct` 的 `static struct StmtSwitchHost g_stmt_switch;`**
+  - 分支 `issue/sh209-dg09-z`（worktree `.temp/wt-sh209-dg09-z`，基线 `8cde4b106`，不 push/不 merge）。
+  - 候选：`g_stmt_switch` 单文件、仅两处引用（文件级定义 + `StmtSwitchNs::host()` 的 `return &g_stmt_switch;`），
+    无 `g_pkg`、无 type-cap 新帽；同单元 `StmtSwitchHost` 带**一个** trait impl（`StmtSwitch`，8 实例方法），
+    `type-cap` pin `row/3/8` 不变；删除后该单元**无任何**文件作用域数据定义。
+  - 形态：删除文件作用域值定义（连同其 R3-3 注释），由既有 `StmtSwitchNs::host()` 内
+    function-local `static struct StmtSwitchHost stmt_switch_session;` 持有并返回其地址；
+    `host()` 名/签名/可见性与 `Stmt.h.ct:4405`（`g_stmt.slices.switch_ = StmtSwitchNs::host();`）的跨单元
+    调用面不变，且仍是该命名空间唯一（static）成员。未新增 get()/类型/字段/方法/`char *`/goto，
+    无 D-116 形态，未改 `--emit-c` 产物集/ABI。函数局部 static 的 vptr 初始化走既有 `emit_vptr_stmts` 路径
+    （同 `EmitBoundary.c` 的 `entry`、`StmtMatch.c` 的 `match_host`、第十二至十六片）；
+    生成 C 的 `__grammar_stmtswitch_vptr` 初始化器随实例进入函数局部 static，
+    文件级全局行删除与函数内 static 行新增各 1 行，`StmtSwitch.c` 行数不变。
+  - 数字：`--class a` 0；`--class b` **114 → 113**（baseline 130，ratchet ok）；`ns_stateful_types` **17 → 16**；
+    `--register` rows=113 scan=113 diff=0（删除 `g_stmt_switch` 行）；基线未动。
+  - 探针：`tools/stmtswitch_state_check.py`（24 例自测，含 StmtCore 布局 3 例）+ `test/ast/p209_stmtswitch_state.sh`
+    接 `check-ast`（红：改前源码 checker 3 条违规——文件级 `g_stmt_switch`、旧名仍在、`host()` 无 function-local
+    static，`--class b` 114、register rows=114 且仍含该行；绿：checker/探针 rc=0；行为夹具 `28_switch`、
+    `32_goto`、`41_case_range`、`100_loop_contextual_label`、`77_closure_goto`、`p40_return_case`、
+    `p70_switch`、`p70_cfg`、`p38_probe`、`p84_match` 全绿）。
+  - seed：两段自举重签（144,499 行不变，仅 `StmtSwitch.c` 与 manifest 变化），`check-seed` 两轮逐字节。
+  - 门禁：`check-ast` 全绿、g1/g6/g7、libc/charstr（char * 6835 不变）、`oo-gates` 4/4、
+    `source_audit_gate.py --ct` 0 over baseline（`StmtSwitch.type.ct` H3 1→0）、`p88_metrics` 9/9（发射 C 131271 不变）。
+  - 台账：`oo-global-owners.tsv` 删 `g_stmt_switch` 行；`oo-type-spec.tsv` 的 StmtSwitchHost/StmtSwitchNs
+    行改记持有槽；DDR `StmtSwitchRows1X.md`、source-audit baseline、p88/backlog/D-117 第十七片段同步；
+    前十六片探针的绝对 `b/rows` pin 同步为 `113`、`ns_stateful_types` pin 同步为 `16`（形状断言不变）。

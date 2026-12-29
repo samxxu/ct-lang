@@ -105,7 +105,6 @@ const struct grammar_StmtSwitch_vtbl ct_grammar_StmtSwitchHost_grammar_StmtSwitc
 int ct_grammar_Stmt_ensure_label_capacity(struct grammar_Stmt *, int need);
 int ct_grammar_Stmt_ensure_goto_capacity(struct grammar_Stmt *, int need);
 struct grammar_StmtSwitchHost * ct_grammar_StmtSwitchNs_host(void);
-static struct grammar_StmtSwitchHost grammar_g_stmt_switch = { .__grammar_stmtswitch_vptr = &ct_grammar_StmtSwitchHost_grammar_StmtSwitch_vtable };
 /* selfhost/ct-ast/grammar/StmtSwitch.type.ct:171 */
 static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_map_fold_num(void *self, int n, long * out) {
     struct grammar_StmtSwitchHost *_self = self;
@@ -627,8 +626,9 @@ int ct_grammar_Stmt_ensure_goto_capacity(struct grammar_Stmt *self, int need) {
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtSwitch.type.ct:164 */
+/* selfhost/ct-ast/grammar/StmtSwitch.type.ct:163 */
 struct grammar_StmtSwitchHost * ct_grammar_StmtSwitchNs_host(void) {
-    return (&grammar_g_stmt_switch);
+    static struct grammar_StmtSwitchHost stmt_switch_session = { .__grammar_stmtswitch_vptr = &ct_grammar_StmtSwitchHost_grammar_StmtSwitch_vtable };
+    return (&stmt_switch_session);
 }
 
