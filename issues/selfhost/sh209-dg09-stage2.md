@@ -16,6 +16,12 @@ D-117 阶段 I 已把 `(a)` 值形态清到 `a_mutable_defs=0`；阶段 II 迁�
 `X::get()` 内 function-local `static` 形态（不计入 `(b)`，D-117 形态优先），不得以文件作用域持有槽替代；
 不得新增 `(a)`。`g_pkg`（`pkg/PkgText.h.ct`，非 static、跨单元）须另立触及 ABI 的 D，本卡不动。
 
+> **2026-12-30 [D-119](../../docs/decisions/D-119.md) 捆绑提速**：允许单片捆绑**同文件且同宿主**的
+> 多条 `(b)` 迁移，**单片 ≤5 条**；跨文件/跨宿主/特殊形态解（如首片 `g_entry` 绕道 companion）
+> 仍单条切片。证据要求不变：红探针覆盖捆绑内全部迁移点（负例逐条）、seed 两轮、
+> check-ast 全绿、ratchet 只降不增、`--register` diff=0。捆绑片 CI 红则整片回退。
+> 预估剩余 ~107 条 → 约 25–35 片收口（叠加 D-118 拆 job 提速，阶段 II 预计 1–2 周内收口）。
+
 ## 验收
 
 - `tools/check-dg09-scope.py --class b` 的 `b_mutable_defs` 随片**只降不增**，`--register` diff=0，`--class a` 仍为 0；
