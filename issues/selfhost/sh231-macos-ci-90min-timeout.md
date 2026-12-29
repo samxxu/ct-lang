@@ -39,6 +39,20 @@ confirmed-by: 红证核实（run 注解原文：`The job has exceeded the maximu
   自 `52402125324` 之后没有一次完整绿灯。
 - 排期与卡面把这类 cancelled 记成「平台侧取消」，掩盖了真实的可收敛缺陷（本卡）。
 
+## 本地实测（2026-12-29，Apple silicon 12 核 / 本机）
+
+同一提交 `6565d8f23` 在工作树上直接计时（与 CI 同一批脚本）：
+
+| 脚本 | 墙钟 | 结论 |
+| --- | --- | --- |
+| `bash test/run.sh` | **7 秒** | L0 套件本身不是瓶颈 |
+| `bash selfhost/check-ast.sh` | **48 分 49 秒**（`real 2929.21`） | 单一阶段吃掉一半预算 |
+
+对应的 CI 侧旁证：ubuntu-clang-smoke（`test/run.sh` + `check-ast.sh` + `check-warnings.sh`）
+50–56 分钟，ubuntu-gcc（治理门 + 全套）76–87 分钟；macos-latest 只跑一份
+`ci-gates` + L0 + AST + warnings 就撞满 90 分钟——**AST 套件是主要成本项**，
+而 macOS runner 普遍比 ubuntu runner 慢一档。
+
 ## 处置方向（待裁决）
 
 1. **测量**：在 macOS 上逐 phase 计时（`test/run.sh`、`selfhost/check-ast.sh`、
