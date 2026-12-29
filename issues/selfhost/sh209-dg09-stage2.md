@@ -205,3 +205,13 @@ D-117 阶段 I 已把 `(a)` 值形态清到 `a_mutable_defs=0`；阶段 II 迁�
   - seed：两段自举重签（144,499 行不变，仅 `ExprClosure.c` 与 manifest 变化），`check-seed` 两轮逐字节。
   - 门禁：`check-ast` 全绿、g1/g6/g7、libc/charstr、`oo-gates` 4/4、`source_audit_gate.py --ct` 0 over baseline（`ExprClosure.type.ct` H3 1→0）、`p88_metrics` 9/9（发射 C 131271 不变）。
   - 台账：`oo-global-owners.tsv` 删 `g_expr_closure` 行；`oo-type-spec.tsv` 的 ExprClosureHost/ct_ExprClosureNs 行改记持有槽；DDR `ExprCoreRows1XXX.md`、source-audit baseline、p88/backlog/D-117 第十片段同步；前九片探针的绝对 `b/rows` pin 同步为 `120`、`ns_stateful_types` pin 保持 `20`（形状断言不变）。
+
+- **2026-12-29 · 第十一片：`grammar/ExprOptional.type.ct` 的 `static struct ExprOptionalHost g_expr_optional;`**
+  - 分支 `issue/sh209-dg09-t`（worktree `.temp/wt-sh209-dg09-t`，基线 `3f4ba26ca`，不 push/不 merge）。
+  - 候选：`g_expr_optional` 单文件、仅一处内部引用（`ExprOptionalHost::get()` 的 `return &g_expr_optional;`），无跨单元公开 ABI、无 `g_pkg`、无 type-cap 新帽；同单元 `ExprOptionalHost` 带 trait impl。
+  - 形态：删除文件作用域值定义（含相关 R3-1 注释），由既有 `ExprOptionalHost::get()` 内 function-local `static struct ExprOptionalHost expr_optional_session;` 持有并返回其地址；`get()` 名/签名/可见性与 `Expr.h.ct:7943` 的跨单元调用面不变。未新增类型/字段/方法/`char *`/goto，未新增 `get()`，无 D-116 形态，未改 `--emit-c` 产物集/ABI。函数局部 static 带 vptr 初始化走既有 `emit_vptr_stmts` 路径（同 `EmitBoundary.c` 的 `entry`、`StmtMatch.c` 的 `match_host`）。
+  - 数字：`--class a` 0；`--class b` **120 → 119**（baseline 130，ratchet ok）；`ns_stateful_types` 20（未变）；`--register` rows=119 scan=119 diff=0（删除 `g_expr_optional` 行）；基线未动。
+  - 探针：`tools/exproptional_state_check.py`（13 例自测）+ `test/ast/p209_exproptional_state.sh`（红：改前 checker 3 条违规、`--class b` 120、register rows=120；绿：checker/探针 rc=0；行为夹具 `p53_ptr_field`、`p53_field_ptr`、`p53_map_value`、`p53_map_ptr_sub`、`p53_ptr_sub`、`p53_chain`、`p53_eval_once`、`p53_ternary_dot5` 与 `p53_optional.sh` 全绿）。
+  - seed：两段自举重签（144,499 行不变，仅 `ExprOptional.c` 与 manifest 变化），`check-seed` 两轮逐字节。
+  - 门禁：`check-ast` 全绿、g1/g6/g7、libc/charstr、`oo-gates` 4/4、`source_audit_gate.py --ct` 0 over baseline（`ExprOptional.type.ct` H3 1→0）、`p88_metrics` 9/9（发射 C 131271 不变）。
+  - 台账：`oo-global-owners.tsv` 删 `g_expr_optional` 行；`oo-type-spec.tsv` 的 ExprOptionalHost/ct_ExprOptionalNs 行改记持有槽；DDR `ExprOptionalRows1.md`、source-audit baseline、p88/backlog/D-117 第十一片段同步；前十片探针的绝对 `b/rows` pin 同步为 `119`、`ns_stateful_types` pin 保持 `20`（形状断言不变）。
