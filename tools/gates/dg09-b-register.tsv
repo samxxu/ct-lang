@@ -52,7 +52,6 @@ selfhost/ct-ast/grammar/Expr.h.ct	350	g_postfix	3e6d11b8b
 selfhost/ct-ast/grammar/Expr.h.ct	351	g_chain	3e6d11b8b
 selfhost/ct-ast/grammar/Expr.h.ct	481	g_expr	3e6d11b8b
 selfhost/ct-ast/grammar/ExprAdtCtor.h.ct	48	g_expr_adt_ctor	3e6d11b8b
-selfhost/ct-ast/grammar/ExprCallCheck.type.ct	217	g_expr_call_check	3e6d11b8b
 selfhost/ct-ast/grammar/ExprInstantiate.type.ct	148	g_expr_instantiate	3e6d11b8b
 selfhost/ct-ast/grammar/ExprStaticType.type.ct	444	g_expr_static_type	3e6d11b8b
 selfhost/ct-ast/grammar/ExprSubscript.type.ct	133	g_expr_subscript	3e6d11b8b
