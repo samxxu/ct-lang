@@ -60,7 +60,7 @@ D-117 阶段 I 已把 `(a)` 值形态清到 `a_mutable_defs=0`；阶段 II 迁�
     （红：改前 checker 3 条违规、`--class b` 129、register rows=129；
     绿：checker/探针 rc=0；行为夹具 `p84_match`、`l29b5_match_expr`）。
   - seed：两段自举重签（仍 144,499 行，仅 `StmtMatch.c` 与 manifest 变化），`check-seed` 两轮逐字节。
-  - 门禁：`check-ast` 全绿、g1/g6/g7、libc/charstr、`oo-gates`、`source_audit_gate.py --ct`
+  - 门禁：`check-ast` 全绿（1981 passed / 0 failed / 5 skipped）、g1/g6/g7、libc/charstr、`oo-gates`、`source_audit_gate.py --ct`
     0 over baseline、`p88_metrics` 9/9（发射 C 131271 不变）。前一阶段 II 探针
     `p209_emitboundary_instance.sh` 的 `b=129 / rows=129` pin 同步到 `128`（形状断言不变）。
     台账见 D-117「阶段 II 第二片」段。
@@ -726,3 +726,32 @@ vptr 初始化走既有 `emit_vptr_stmts` 路径（同 `EmitBoundary.c` 的 `ent
   `g_pkg`（跨单元、非 static、触及 ABI）与 `g_pat`（引用面大）仍在后续片范围外；
   `PkgStoreNsRec` 的 0 字段 / `pkgo_copy_tree_done`+`get()` 两个 static / 1 个
   `ct_PkgStoreNsRecOps` 实例方法 / `get()` 未动，type-cap 未涉。
+- **2026-12-29 · 第二十九片（并行）：`tir/TModule.type.ct` 的 `static struct TModule g_tir;`**
+  - 分支 `issue/sh209-dg09-al`（worktree `.temp/wt-sh209-dg09-al`，基线 `718024687`，不 push/不 merge）。
+  - 候选：`g_tir` 单文件、仅两处引用（文件级定义 + 既有 `TModule::get()` 的
+    `return &g_tir;`），无跨单元公开 ABI 变更（`get()` 的四处调用
+    `TBuilder.type.ct:2441`、`LirExpect.type.ct:152`、`Lower.h.ct:930/1035` 不变），
+    无 `g_pkg`/`g_pat`、无 type-cap 新帽；`TModule` 在本单元无 trait impl。
+  - 形态：删除文件作用域值定义与旧注释，由既有 `TModule::get()` 内 function-local
+    `static struct TModule t_module_session;` 持有并返回其地址；`get()` 名/签名/
+    可见性与跨单元调用面不变。该单元迁移后没有任何文件作用域数据定义，8 个
+    `impl TModule` 块的 5 static + 89 instance 成员（含 6 个 const view 与
+    `graph_has_cycle`）与 `TModuleTypes.type.ct` 的 6 字段布局保持。未新增
+    `get()`/类型/字段/方法/`char *`/goto，无 D-116 形态，未改 `--emit-c` 产物集/ABI。
+  - 数字：`--class a` 0；`--class b` **103 → 102**（单独片；与第二十八片合并后 **102 → 101**，baseline 130，ratchet ok）；
+    `ns_stateful_types` = **15**（不变）；`--register` rows=101 scan=101 diff=0（合并后 101）
+    （删除 `g_tir` 行）；基线未动。
+  - 探针：`tools/tmodule_state_check.py`（23 例自测）+ `test/ast/p209_tmodule_state.sh`
+    接 `check-ast`（红：改前 checker 4 条违规、`--class b` 103、register rows=103；
+    绿：checker/探针 rc=0；行为夹具 `p88_emit`、`p209_lir_expect_state`、
+    `p209_lir_deps` 全绿）。
+  - seed：两段自举重签（仍 **144,500 行**，仅 `TModule.c` 与 manifest 变化，
+    `TModule.c` 仍 1653 行；无 vptr 初始化器），`check-seed` 两轮逐字节。
+  - 门禁：`check-ast` 全绿、g1/g6/g7、libc/charstr、`oo-gates` 4/4、
+    `source_audit_gate.py --ct` 0 over baseline（`TModule.type.ct` H3 1 → 0）、
+    `p88_metrics` 9/9（发射 C 131272 不变）、完整 `test/ir/run.sh` 全绿。
+  - 台账：`oo-global-owners.tsv` 删 `g_tir` 行；`oo-type-spec.tsv` 的 `TModule` 行、
+    DDR `TModule.md`、source-audit baseline、p88/backlog/D-117 第二十九片段同步；
+    前二十七片探针的绝对 `b/rows/scan` pin 同步为 `102`、`ns_stateful_types` pin
+    保持 `15`（形状断言不变）。与并行第二十八片（`g_ct_PkgStoreNsRec`）合并后由
+    lead 统一为 101，本分支自洽（b=102、rows=102）。

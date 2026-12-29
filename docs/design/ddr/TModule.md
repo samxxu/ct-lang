@@ -8,7 +8,7 @@
 责任：TModule 位于 selfhost/ct-ast/tir/TModule.type.ct,selfhost/ct-ast/tir/TModuleTypes.type.ct；字段：struct TirPools pools, struct TirBody body, struct TirAdt adt 等 6 字段。
 不变量：6 个字段由 TModule 方法写；外部只读。
 状态归属：TModule。
-生命周期：get() 返回 &g_tir；进程内初始化一次，跨编译单元复用；dispose 归 S1 迁移完成后按调用方决定，不新增 singleton。
+生命周期：get() 内 function-local static `t_module_session` 持有唯一实例并返回其地址（D-117 阶段 II，原文件级 `g_tir` 已删）；进程内初始化一次，跨编译单元复用；dispose 归 S1 迁移完成后按调用方决定，不新增 singleton。
 依赖及注入：Arena、Symbols、Diagnostics 由调用方持有并注入；TModule 不反向拥有这些宿主；graph 使用 TGraph，不复制其节点/边。
 对外接口：tir_type_intern, tmod_add_root, adt_view, adt_view_add_field, adt_view_add_variant, body_view, tmod_cspell, tmod_decl_add_param, tmod_decl_add_trait, tmod_expr_add_kid, tmod_file, files_view …。
 变化点：六区段字段布局、view 的 const 性、graph_has_cycle 收回、724 个 ct_Tmod* 引用迁移。

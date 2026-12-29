@@ -2853,6 +2853,19 @@ if sh test/ast/p209_pkgsha_state.sh "$work/ct-ast" >"$work/p209pkgsha.out" 2>&1;
 else
     bad "SH-209 DG-09 stage II PkgShaNsRec host is function-scope" "$(sed -n '1,16p' "$work/p209pkgsha.out")"
 fi
+# SH-209 DG-09 stage II: the TModule host left the file scope.  The
+# `tir/TModule.type.ct` (b) value `g_tir` is now a function-local
+# `static struct TModule t_module_session;` in the existing `TModule::get()`
+# accessor (same signature, same four cross-unit callers TBuilder / LirExpect /
+# Lower), so `--class b` drops 103 -> 102 on this branch, the register diff
+# stays 0 and `ns_stateful_types` stays 15.  TModule has no trait impl here, so
+# no vptr initialiser enters the local static; the probe pins the shape, the
+# DG-09 a/b/register numbers, the audit facts and the emitter/LIR fixtures.
+if sh test/ast/p209_tmodule_state.sh "$work/ct-ast" >"$work/p209tmodule.out" 2>&1; then
+    ok "SH-209 DG-09 stage II TModule host is function-scope (no g_tir file-scope value)"
+else
+    bad "SH-209 DG-09 stage II TModule host is function-scope" "$(sed -n '1,16p' "$work/p209tmodule.out")"
+fi
 
 # SH-209 DG-09 stage II: the PkgStoreNsRec host left the file scope.  The
 # `pkg/PkgStore.type.ct` (b) value `g_ct_PkgStoreNsRec` is now a function-local

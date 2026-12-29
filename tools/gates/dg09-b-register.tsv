@@ -106,5 +106,4 @@ selfhost/ct-ast/symbols/Symbols.type.ct	1482	g_impl_reg_template	3e6d11b8b
 selfhost/ct-ast/symbols/Symbols.type.ct	1483	g_adt_reg_template	3e6d11b8b
 selfhost/ct-ast/tir/TBuilder.type.ct	3034	g_tb	3e6d11b8b
 selfhost/ct-ast/tir/TBuilder.type.ct	3040	g_tirentry	3e6d11b8b
-selfhost/ct-ast/tir/TModule.type.ct	252	g_tir	3e6d11b8b
 selfhost/ct-ast/tir/Verifier.type.ct	100	g_verifier	3e6d11b8b

@@ -69,8 +69,6 @@ import source::Pos;
 #define CAP_LIMIT 65536
 #define NODE_LIMIT 16777216
 
-namespace tir;
-
 /* ------------------------------------------------------------------------- */
 /* TExprKind (contract §3.2) and the extra kinds the AST needs.              */
 /* ------------------------------------------------------------------------- */
@@ -249,15 +247,16 @@ namespace tir;
 #define TR_IMPORT           2
 #define TR_ABI_EXPORT       3
 
-static struct TModule g_tir;
+namespace tir;
 
 /* The singleton entry (S1a-0): the pool is process scoped and the
-   construction site is the static `g_tir`. There is no `new` because
-   the model is one object per process. */
+   construction site is the function-local static in `get()`. There is no
+   `new` because the model is one object per process. */
 impl TModule {
     pub static struct TModule *get(void)
 {
-    return &g_tir;
+    static struct TModule t_module_session;
+    return &t_module_session;
 }
 /* A+ battle verdict: the six read-only projections of the records TModule
    owns. The return type is `const struct X *` so a consumer cannot write the
