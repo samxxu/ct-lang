@@ -41,3 +41,15 @@ C 名映射：ParseEntry -> ParseEntry。
 结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：PeEntry -> PeEntry。
+
+## SH-209 DG-09 阶段 II 捆绑片（D-119）：`PeEntry` 的 5 条 hook 表 → `PeEntry::bind()` 内 function-local `static`
+
+`PeEntry` 名下 5 条 (b) 文件作用域值定义 `static struct PsOwnHooks g_own;` / `static struct PsLeakHooks
+g_leak;` / `static struct PsMemProbe g_probe;` / `static struct PsTyHooks g_ty;` / `static struct PsTyExtra
+g_extra;` 已删除，唯一实例由既有 `PeEntry::bind()` 内 5 条 function-local `static`（`own_session` /
+`leak_session` / `probe_session` / `ty_session` / `extra_session`）持有；52 条回调接线与 5 条
+`g_sem.<slot> = &<session>;` 接线保持，`PsSem::bind(&g_sem)` 保持。`static struct PsSem g_sem;` 仍为
+文件作用域、留给后续片。0 新增类型/字段/方法/get()，无 `char *`/goto；5 个宿主均为纯回调表（无 trait
+impl、无 vptr）。`--class b` 79 → 74，`--register` rows=74 scan=74 diff=0，`ns_stateful_types` 15；
+seed 两段自举重签（144,500 行不变，仅 `ParseEntry.c` 与 manifest），`check-seed` 两轮；
+`tools/peentry_state_check.py` + `test/ast/p209_peentry_state.sh` 覆该捆绑片全部迁移点。

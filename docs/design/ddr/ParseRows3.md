@@ -161,3 +161,15 @@ C 名映射：PsTyNs -> PsTyNs。
 结构后果：0 字段（空结构体）；全局在依赖行。
 测试策略：parser 夹具/诊断逐字；check-ast 0 failed；goldens 33/33。
 C 名映射：PsUtilNs -> PsUtilNs。
+
+## SH-209 DG-09 阶段 II 捆绑片（D-119）：`PsOwnHooks` 的 `g_own` / `PsTyHooks` 的 `g_ty` / `PsTyExtra` 的 `g_extra` → `PeEntry::bind()` 内 function-local `static`
+
+`semantics/ParseEntry.h.ct` 的 `static struct PsOwnHooks g_own;`（原 L342）、`static struct PsTyHooks
+g_ty;`（原 L345）、`static struct PsTyExtra g_extra;`（原 L346）已删除，改为 `PeEntry::bind()` 内
+`static struct PsOwnHooks own_session;` / `static struct PsTyHooks ty_session;` / `static struct PsTyExtra
+extra_session;`；`g_sem.own = &own_session;`（:409）、`g_sem.ty = &ty_session;`（:412）、`g_sem.extra =
+&extra_session;`（:413）保持。三宿主字段/方法集不变（仍为 0 方法的纯回调表），无 get()/类型/字段/
+方法新增。同名冲突提醒仍成立：本单元的 `g_own`（PsOwnHooks 表）与 `OwnershipPlanner.h.ct:268` /
+`Stmt.h.ct:251` 的 `g_own` 是不同符号。`--class b` 79 → 74（本片 5 条捆绑），`--register` diff=0，
+`ns_stateful_types` 15；seed 两段自举重签（144,500 行不变）；`tools/peentry_state_check.py` +
+`test/ast/p209_peentry_state.sh` 覆三迁移点。

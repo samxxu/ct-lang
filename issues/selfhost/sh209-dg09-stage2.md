@@ -997,4 +997,28 @@ trait impl，vptr 初始化器随实例进入 function-local static（既有 `em
     捆绑段；前 33 片探针的绝对 `b/rows/scan` pin 同步为 84，`ns_stateful_types` pin 保持 15（形状断言不变）。
   - **残余**：本分支剩余 84 条 (b) 单例存储；`g_slices` 引用面大（896 处 / 876 处在 `writers_init()` 之外）
     留待另卡设计；`g_inl`…`g_support`、`g_own_host`、`g_body_hook` 留给后续片；`g_pkg` 与 `g_pat` 仍保留在
-    后续片范围外。
+    后续片范围外。  - **2026-12-30 · 捆绑片（D-119）：`semantics/ParseEntry.h.ct` 的 5 条 hook 表单例 → `PeEntry::bind()` 内 function-local `static`**
+    - 分支 `issue/sh209-dg09-as`（worktree `.temp/wt-sh209-dg09-as`，基线 `a2b23e5c4`，不 push/不 merge）。
+    - **清单**：`g_own`（L342）→ `own_session`、`g_leak`（L343）→ `leak_session`、`g_probe`（L344）→
+      `probe_session`、`g_ty`（L345）→ `ty_session`、`g_extra`（L346）→ `extra_session`，全部为既有
+      `PeEntry::bind()` 内 function-local static；函数内 52 条回调接线与 5 条 `g_sem.<slot> = &<session>;`
+      改为局部变量，`PsSem::bind(&g_sem)` 保持。
+    - **g_sem 不迁**：`static struct PsSem g_sem;`（原 L347，现 L342）是 5 张表的聚合、经
+      `PsSem::bind(&g_sem)` 发布给 grammar 侧，按 lead 裁定保留文件作用域、留给后续片。
+    - **形态**：删除 5 条文件作用域值定义；未新增类型/字段/方法/get()，无 `char *`/goto，无 D-116 形态，
+      未改 `--emit-c` 产物集/ABI；`g_pkg`/`g_pat` 未动。5 宿主为纯回调表（无 trait impl、无 vptr）。
+    - **红→绿**：新增 `tools/peentry_state_check.py`（自测 + `--check`）+ `test/ast/p209_peentry_state.sh`
+      接 `check-ast`；改前源码 + 新 checker 5 个旧定义 + 5 个旧名 + 2 条 local statics 缺失 + 52 条回调
+      接线缺失 + 5 条 g_sem 接线缺失，改后 checker/探针 rc=0。
+    - **验收**：`--class a` = **0**；`--class b` **79 → 74**（baseline 130 不动，ratchet ok）；
+      `ns_stateful_types` = **15**（不变）；`--register` **rows=74 scan=74 diff=0**；`dg09-scope-baseline.tsv`
+      未动。
+    - **seed/门禁**：seed 两段自举重签（仍 128 `.c` + 130 `.h` / 144,500 行，仅 `ParseEntry.c` 与 manifest
+      变化），`check-seed` 两轮逐字节；`check-ast` 全绿；g1/g6/g7、libc/charstr、`oo-gates` 4/4、
+      `source_audit_gate.py --ct` 0 over baseline（`ParseEntry.h.ct` H3 6 → 1）、`p88_metrics` 9/9
+      （发射 C 131272 不变）；parser/semantics 行为夹具全绿。
+    - **台账**：`oo-global-owners.tsv` 删 4 行；`oo-type-spec.tsv` 的 5 个 host 行与 `PeEntry` 行；DDR
+      `ParseEntryRows1.md` / `ParseRows2.md` / `ParseRows3.md`；source-audit baseline；`p88_metrics.md`；
+      backlog；D-117 捆绑片段；前 34 片探针 pin 同步为 74，`ns_stateful_types` pin 保持 15。
+    - **残余**：本分支剩余 74 条 (b) 单例存储；`g_sem` 留给后续片；`g_pkg` 与 `g_pat` 仍保留在后续片
+      范围外。

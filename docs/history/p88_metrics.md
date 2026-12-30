@@ -1990,3 +1990,15 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
   `p88_metrics` 9/9。新增 `tools/emitslices_state_check.py`（38 例自测）+ `test/ast/p209_emitslices_state.sh`
   接 `check-ast`；`tools/emit_backptr_check.py` 的 5 个持有槽名同步为 `*_session`。前 33 片探针的绝对
   `b/rows/scan` pin 同步为 84。
+- **SH-209 DG-09 阶段 II 捆绑片（D-119）：`ParseEntry.h.ct` 的 5 条 hook 表 → `PeEntry::bind()` 内 function-local `static`**
+  （2026-12-30）：`semantics/ParseEntry.h.ct` 的 `g_own`/`g_leak`/`g_probe`/`g_ty`/`g_extra`（原 L342–346）
+  删除，改为既有 `PeEntry::bind()` 内 5 条 function-local static（`own_session`/`leak_session`/
+  `probe_session`/`ty_session`/`extra_session`），52 条回调接线与 5 条 `g_sem.<slot> = &<session>;` 保持，
+  `PsSem::bind(&g_sem)` 保持；`static struct PsSem g_sem;` 保留文件作用域（留给后续片）。未新增类型/
+  字段/方法/get()、无 `char *`/goto、无 D-116 形态；5 宿主为纯回调表（无 trait impl/无 vptr）。
+  发射 C **131272 不变**（`ParseEntry.c` 64 行增 / 64 行删，行数不变）；seed 两段自举重签仍为
+  **144,500 行**（仅 `ParseEntry.c` 与 manifest 变化），`check-seed` 两轮逐字节。`--class a` 0、
+  `--class b` **79 → 74**（5 条捆绑；baseline 130 不动，ratchet ok）、`ns_stateful_types` 15、
+  `--register` rows=74 scan=74 diff=0；source-audit baseline 该文件 H3 **6 → 1**；`p88_metrics` 9/9。
+  新增 `tools/peentry_state_check.py` + `test/ast/p209_peentry_state.sh` 接 `check-ast`。前 34 片探针的
+  绝对 `b/rows/scan` pin 同步为 74。

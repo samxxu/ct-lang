@@ -2973,6 +2973,19 @@ if sh test/ast/p209_emitslices_state.sh "$work/ct-ast" >"$work/p209emitslices.ou
 else
     bad "SH-209 DG-09 stage II EmitWriters slice singletons are function-scope" "$(sed -n '1,16p' "$work/p209emitslices.out")"
 fi
+# SH-209 DG-09 stage II bundle (D-119): five `PeEntry` hook tables of
+# `semantics/ParseEntry.h.ct` (g_own/g_leak/g_probe/g_ty/g_extra) are now
+# function-local statics in the existing `PeEntry::bind()` companion.  The
+# aggregate `g_sem` stays file-scope for a later slice (it is what
+# `PsSem::bind` receives).  `--class b` drops 79 -> 74, the register stays at
+# diff 0 and `ns_stateful_types` stays 15; the five hosts are plain callback
+# tables (no trait impl, no vptr), gated by the two-round seed re-sign and
+# check-seed.
+if sh test/ast/p209_peentry_state.sh "$work/ct-ast" >"$work/p209peentry.out" 2>&1; then
+    ok "SH-209 DG-09 stage II PeEntry hook tables are function-scope (no g_own/g_leak/g_probe/g_ty/g_extra file-scope values; g_sem stays file-scope)"
+else
+    bad "SH-209 DG-09 stage II PeEntry hook tables are function-scope" "$(sed -n '1,16p' "$work/p209peentry.out")"
+fi
 
 # SH-209 DG-11: the nine Module helper hosts keep a typed
 # `struct Module *m` back-pointer, with no cast at the bind or at each read.

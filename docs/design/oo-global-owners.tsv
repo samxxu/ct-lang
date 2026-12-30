@@ -24,7 +24,6 @@ g_expr	selfhost/ct-ast/grammar/Expr.h.ct	487	2	Emitter	type-spec host
 g_expr_inst_override	selfhost/ct-ast/grammar/ExprTypeParse.type.ct	132	1	Expr	type-spec host
 g_expr_types	selfhost/ct-ast/grammar/ExprTypes.h.ct	254	1	ExprTypesHost	type-spec host
 g_exprkind	selfhost/ct-ast/emit/EmitWriters.h.ct	527	1	Emitter	type-spec host
-g_extra	selfhost/ct-ast/semantics/ParseEntry.h.ct	346	1	PeEntry	type-spec type_with_static
 g_finish	selfhost/ct-ast/build/Module.h.ct	349	1	Module	type-spec host
 g_func	selfhost/ct-ast/emit/EmitWriters.h.ct	532	1	Emitter	type-spec host
 g_hexd	selfhost/ct-ast/pkg/PkgStore.type.ct	55	1	PkgShaNs	type-spec type_with_static
@@ -32,7 +31,6 @@ g_impl_reg_template	selfhost/ct-ast/symbols/Symbols.h.ct	1495	1	Symbols	type-spe
 g_inl	selfhost/ct-ast/emit/EmitWriters.h.ct	526	1	Emitter	type-spec host
 g_inst_reg_template	selfhost/ct-ast/symbols/Symbols.h.ct	1494	1	Symbols	type-spec host
 g_layout	selfhost/ct-ast/build/Module.h.ct	343	1	Module	type-spec host
-g_leak	selfhost/ct-ast/semantics/ParseEntry.h.ct	343	1	PeEntry	type-spec type_with_static
 g_lir	selfhost/ct-ast/lir/LModule.type.ct	343	1	LModule	type-spec host
 g_load	selfhost/ct-ast/build/Module.h.ct	348	1	Module	type-spec host
 g_lver2_view	selfhost/ct-ast/lir/LirExpect.type.ct	44	1	LverNs2	manual (S5.5 REV R3)
@@ -65,7 +63,6 @@ g_pe_stream	selfhost/ct-ast/grammar/ParseUnit.h.ct	79	1	BndImports	type-spec typ
 g_pe_sup	selfhost/ct-ast/grammar/ParseUnit.h.ct	81	1	BndUnit	type-spec type_with_static
 g_pe_sym	selfhost/ct-ast/grammar/ParseUnit.h.ct	82	1	BndImports	type-spec type_with_static
 g_pkg	selfhost/ct-ast/pkg/PkgText.h.ct	105	1	GpkgNs	wide-set (SH-208 DG-05)
-g_probe	selfhost/ct-ast/semantics/ParseEntry.h.ct	344	1	PeEntry	type-spec type_with_static
 g_recipe	selfhost/ct-ast/emit/EmitWriters.h.ct	536	1	Emitter	type-spec host
 g_sem	selfhost/ct-ast/grammar/ParseSupport.h.ct	233	2	ParseSupport	type-spec host
 g_slices	selfhost/ct-ast/emit/EmitWriters.h.ct	520	1	Emitter	type-spec host
@@ -79,7 +76,6 @@ g_tb	selfhost/ct-ast/tir/TBuilder.type.ct	3033	1	TBuilder	type-spec host
 g_tmpl_reg_template	selfhost/ct-ast/symbols/Symbols.h.ct	1493	1	Symbols	type-spec host
 g_trait_slot_sym	selfhost/ct-ast/semantics/TraitSlot.type.ct	31	1	TraitSlot	type-spec row
 g_try	selfhost/ct-ast/emit/EmitWriters.h.ct	530	1	Emitter	type-spec host
-g_ty	selfhost/ct-ast/semantics/ParseEntry.h.ct	345	1	PeEntry	type-spec type_with_static
 g_unit_path	selfhost/ct-ast/grammar/ParseSupport.h.ct	237	1	ParseSupport	type-spec host
 g_verifier	selfhost/ct-ast/tir/Verifier.type.ct	100	1	Verifier	type-spec type_with_static
 mem2_acap	selfhost/ct-ast/grammar/Mem2Writes.type.ct	70	1	Mem2WritesNs	wide-set (SH-208 DG-05)

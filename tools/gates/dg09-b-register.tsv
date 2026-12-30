@@ -67,12 +67,7 @@ selfhost/ct-ast/lir/LowerTypes.type.ct	977	g_lw_types_step	3e6d11b8b
 selfhost/ct-ast/pkg/PkgText.h.ct	101	g_pkg	3e6d11b8b
 selfhost/ct-ast/semantics/CheckEntry.type.ct	64	g_ce_ty	3e6d11b8b
 selfhost/ct-ast/semantics/CheckEntry.type.ct	65	g_ce_mem	3e6d11b8b
-selfhost/ct-ast/semantics/ParseEntry.h.ct	342	g_own	3e6d11b8b
-selfhost/ct-ast/semantics/ParseEntry.h.ct	343	g_leak	3e6d11b8b
-selfhost/ct-ast/semantics/ParseEntry.h.ct	344	g_probe	3e6d11b8b
-selfhost/ct-ast/semantics/ParseEntry.h.ct	345	g_ty	3e6d11b8b
-selfhost/ct-ast/semantics/ParseEntry.h.ct	346	g_extra	3e6d11b8b
-selfhost/ct-ast/semantics/ParseEntry.h.ct	347	g_sem	3e6d11b8b
+selfhost/ct-ast/semantics/ParseEntry.h.ct	342	g_sem	3e6d11b8b
 selfhost/ct-ast/semantics/TraitSlot.type.ct	31	g_trait_slot_sym	3e6d11b8b
 selfhost/ct-ast/source/Intern.h.ct	81	g_ct_dir_cnames	3e6d11b8b
 selfhost/ct-ast/symbols/Symbols.type.ct	994	g_msig_template	3e6d11b8b

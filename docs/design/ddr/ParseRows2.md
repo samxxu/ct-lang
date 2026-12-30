@@ -188,3 +188,12 @@ C 名映射：PsMemProbe -> PsMemProbe。
 - **台账**：`oo-global-owners.tsv` 删 `g_tr` 行；`oo-type-spec.tsv` 的 `ParseTrait` 行与 `ParseSlices`
   行改记 function-local 持有槽；source-audit baseline H3 8 → 2；p88/阶段 II 卡/backlog/D-117 捆绑片段
   同步；前 31 片探针与 D-119 片探针的绝对 `b/rows` pin 同步为 94，`ns_stateful_types` pin 保持 15。
+
+## SH-209 DG-09 阶段 II 捆绑片（D-119）：`PsLeakHooks` 的 `g_leak` / `PsMemProbe` 的 `g_probe` → `PeEntry::bind()` 内 function-local `static`
+
+`semantics/ParseEntry.h.ct` 的 `static struct PsLeakHooks g_leak;`（原 L343）与 `static struct PsMemProbe
+g_probe;`（原 L344）已删除，改为 `PeEntry::bind()` 内 `static struct PsLeakHooks leak_session;` 与
+`static struct PsMemProbe probe_session;`；`g_sem.leak = &leak_session;`（:410）与 `g_sem.probe =
+&probe_session;`（:411）保持。两宿主字段/方法集不变（仍为 0 方法的纯回调表），无 get()/类型/字段/
+方法新增。`--class b` 79 → 74（本片 5 条捆绑），`--register` diff=0，`ns_stateful_types` 15；seed 两段
+自举重签（144,500 行不变）；`tools/peentry_state_check.py` + `test/ast/p209_peentry_state.sh` 覆两迁移点。

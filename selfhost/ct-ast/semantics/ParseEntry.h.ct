@@ -339,78 +339,78 @@ static void sem_clear_error(void *env)
 }
 
 /* -- the tables ---------------------------------------------------------- */
-static struct PsOwnHooks g_own;
-static struct PsLeakHooks g_leak;
-static struct PsMemProbe g_probe;
-static struct PsTyHooks g_ty;
-static struct PsTyExtra g_extra;
 static struct PsSem g_sem;
 
 impl PeEntry {
     pub static void bind(void *mem, void *ty)
 {
-    g_own.env = mem;
-    g_own.own_reserve = sem_own_reserve;
-    g_own.mark_owned = sem_mark_owned;
-    g_own.own_decl = sem_own_decl;
-    g_own.set_own_decl = sem_set_own_decl;
-    g_own.own_kind = sem_own_kind;
-    g_own.set_own_kind = sem_set_own_kind;
-    g_own.own_var = sem_own_var;
-    g_own.set_own_var = sem_set_own_var;
-    g_own.own_base = sem_own_base;
-    g_own.set_own_base = sem_set_own_base;
-    g_own.nowner = sem_nowner;
+    static struct PsOwnHooks own_session;
+    static struct PsLeakHooks leak_session;
+    static struct PsMemProbe probe_session;
+    static struct PsTyHooks ty_session;
+    static struct PsTyExtra extra_session;
+    own_session.env = mem;
+    own_session.own_reserve = sem_own_reserve;
+    own_session.mark_owned = sem_mark_owned;
+    own_session.own_decl = sem_own_decl;
+    own_session.set_own_decl = sem_set_own_decl;
+    own_session.own_kind = sem_own_kind;
+    own_session.set_own_kind = sem_set_own_kind;
+    own_session.own_var = sem_own_var;
+    own_session.set_own_var = sem_set_own_var;
+    own_session.own_base = sem_own_base;
+    own_session.set_own_base = sem_set_own_base;
+    own_session.nowner = sem_nowner;
 
-    g_leak.env = mem;
-    g_leak.leak_active = sem_leak_active;
-    g_leak.set_leak_active = sem_set_leak_active;
-    g_leak.leak_frame = sem_leak_frame;
-    g_leak.set_leak_frame = sem_set_leak_frame;
-    g_leak.set_leak_impl = sem_set_leak_impl;
-    g_leak.ret_owned = sem_ret_owned;
-    g_leak.set_ret_owned = sem_set_ret_owned;
-    g_leak.leak_decl = sem_leak_decl;
-    g_leak.leak_scope = sem_leak_scope;
-    g_leak.leak_assign = sem_leak_assign;
+    leak_session.env = mem;
+    leak_session.leak_active = sem_leak_active;
+    leak_session.set_leak_active = sem_set_leak_active;
+    leak_session.leak_frame = sem_leak_frame;
+    leak_session.set_leak_frame = sem_set_leak_frame;
+    leak_session.set_leak_impl = sem_set_leak_impl;
+    leak_session.ret_owned = sem_ret_owned;
+    leak_session.set_ret_owned = sem_set_ret_owned;
+    leak_session.leak_decl = sem_leak_decl;
+    leak_session.leak_scope = sem_leak_scope;
+    leak_session.leak_assign = sem_leak_assign;
 
-    g_probe.env = mem;
-    g_probe.in_builtin_layer = sem_in_builtin_layer;
-    g_probe.in_layer_file = sem_in_layer_file;
-    g_probe.fail = sem_fail;
-    g_probe.last_error = sem_last_error;
-    g_probe.expr_mentions = sem_expr_mentions;
-    g_probe.expr_returns = sem_expr_returns;
-    g_probe.leak_return = sem_leak_return;
-    g_probe.leak_delete = sem_leak_delete;
-    g_probe.set_nowner = sem_set_nowner;
+    probe_session.env = mem;
+    probe_session.in_builtin_layer = sem_in_builtin_layer;
+    probe_session.in_layer_file = sem_in_layer_file;
+    probe_session.fail = sem_fail;
+    probe_session.last_error = sem_last_error;
+    probe_session.expr_mentions = sem_expr_mentions;
+    probe_session.expr_returns = sem_expr_returns;
+    probe_session.leak_return = sem_leak_return;
+    probe_session.leak_delete = sem_leak_delete;
+    probe_session.set_nowner = sem_set_nowner;
 
-    g_ty.env = ty;
-    g_ty.expr_type_text = sem_expr_type_text;
-    g_ty.expr_type = sem_expr_type;
-    g_ty.expr_ctype = sem_expr_ctype;
-    g_ty.expr_ctype_text = sem_expr_ctype_text;
-    g_ty.is_iface_type = sem_is_iface_type;
-    g_ty.is_iface_type_text = sem_is_iface_type_text;
-    g_ty.iface_ref_type = sem_iface_ref_type;
-    g_ty.iface_ref_type_text = sem_iface_ref_type_text;
+    ty_session.env = ty;
+    ty_session.expr_type_text = sem_expr_type_text;
+    ty_session.expr_type = sem_expr_type;
+    ty_session.expr_ctype = sem_expr_ctype;
+    ty_session.expr_ctype_text = sem_expr_ctype_text;
+    ty_session.is_iface_type = sem_is_iface_type;
+    ty_session.is_iface_type_text = sem_is_iface_type_text;
+    ty_session.iface_ref_type = sem_iface_ref_type;
+    ty_session.iface_ref_type_text = sem_iface_ref_type_text;
 
-    g_extra.env = ty;
-    g_extra.maybe_box = sem_maybe_box;
-    g_extra.last_error = sem_tc_last_error;
-    g_extra.inst_method_ret_text = sem_inst_method_ret_text;
-    g_extra.rewrite_init_text = sem_rewrite_init_text;
-    g_extra.clear_error = sem_clear_error;
-    g_extra.overload_count = sem_overload_count;
-    g_extra.overload_pos = sem_overload_pos;
-    g_extra.overload_key_text = sem_overload_key_text;
-    g_extra.trait_slot_suffix = sem_trait_slot_suffix;
+    extra_session.env = ty;
+    extra_session.maybe_box = sem_maybe_box;
+    extra_session.last_error = sem_tc_last_error;
+    extra_session.inst_method_ret_text = sem_inst_method_ret_text;
+    extra_session.rewrite_init_text = sem_rewrite_init_text;
+    extra_session.clear_error = sem_clear_error;
+    extra_session.overload_count = sem_overload_count;
+    extra_session.overload_pos = sem_overload_pos;
+    extra_session.overload_key_text = sem_overload_key_text;
+    extra_session.trait_slot_suffix = sem_trait_slot_suffix;
 
-    g_sem.own = &g_own;
-    g_sem.leak = &g_leak;
-    g_sem.probe = &g_probe;
-    g_sem.ty = &g_ty;
-    g_sem.extra = &g_extra;
+    g_sem.own = &own_session;
+    g_sem.leak = &leak_session;
+    g_sem.probe = &probe_session;
+    g_sem.ty = &ty_session;
+    g_sem.extra = &extra_session;
     PsSem::bind(&g_sem);
 }
 }
