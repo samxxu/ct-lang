@@ -1,0 +1,97 @@
+{
+ "battle": "sh209-dg09-gpkg",
+ "seat": "judge",
+ "head": "dc227f3a1",
+ "date": "2026-12-30",
+ "environment": {
+  "os": "macOS (Darwin arm64)",
+  "head": "dc227f3a19be387eb84f5038e5fcdbc2dd93bb24",
+  "date": "2026-12-30"
+ },
+ "evidence": [
+  {
+   "id": "V-1",
+   "command": "python3 tools/check-dg09-scope.py --class b",
+   "output": "dg09(b): b_mutable_defs=1  baseline=130  ns_stateful_types=5  baseline=26  files=1 [info]\ndg09(b): ratchet ok",
+   "exit": 0,
+   "reproduced": true
+  },
+  {
+   "id": "V-2",
+   "command": "python3 tools/check-dg09-scope.py --register",
+   "output": "dg09(b-register): rows=1  scan=1  diff=0",
+   "exit": 0,
+   "reproduced": true
+  },
+  {
+   "id": "V-3",
+   "command": "python3 tools/check-dg09-scope.py --class a",
+   "output": "dg09(a): a_mutable_defs=0  (target 0)  files=0 [info]\ndg09(a): ratchet ok (a=0 <= baseline=13, remaining=0)",
+   "exit": 0,
+   "reproduced": true
+  },
+  {
+   "id": "V-4",
+   "command": "python3 tools/dg09_tozero_state_check.py --check",
+   "output": "dg09_tozero_state_check: ok (no retired (b) file-scope store remains; only g_pkg stays out of scope)",
+   "exit": 0,
+   "reproduced": true
+  },
+  {
+   "id": "V-5",
+   "command": "grep -c 'extern struct pkg_Pkg pkg_g_pkg;' bootstrap/ct-ast/PkgText.h",
+   "output": "1",
+   "exit": 0,
+   "reproduced": true
+  }
+ ],
+ "checks": [
+  {
+   "id": "J-1",
+   "judgement": "J-1",
+   "side": "judge",
+   "command": "cat docs/decisions/D-129.md",
+   "cwd": "/Users/samxx/dsh-ws/ct-lang",
+   "exit": 0,
+   "output": "D-129 闭合 D-117:2072-2075 与阶段 II 卡 :17 的待裁决"
+  },
+  {
+   "id": "J-2",
+   "judgement": "J-2",
+   "side": "judge",
+   "command": "grep -c 'extern struct pkg_Pkg pkg_g_pkg;' bootstrap/ct-ast/PkgText.h",
+   "cwd": "/Users/samxx/dsh-ws/ct-lang",
+   "exit": 0,
+   "output": "1（导出符号不变，选 B）"
+  },
+  {
+   "id": "J-3",
+   "judgement": "J-3",
+   "side": "judge",
+   "command": "python3 tools/check-dg09-scope.py --register",
+   "cwd": "/Users/samxx/dsh-ws/ct-lang",
+   "exit": 0,
+   "output": "rows=1 scan=1 diff=0，与 p209_tozero_state.sh:35,50 的精确值断言联合锚定 b=1 终态"
+  },
+  {
+   "id": "J-4",
+   "judgement": "J-4",
+   "side": "judge",
+   "command": "cat battle/sh209-dg09-gpkg/verdict.md",
+   "cwd": "/Users/samxx/dsh-ws/ct-lang",
+   "exit": 0,
+   "output": "A 代价 4 处机检/夹具翻面 + ABI 类逐次 CI；B 需 1 份签字 decision（本 D-129）"
+  }
+ ],
+ "anchors": [
+  {
+   "file": "docs/decisions/D-129.md",
+   "line": 1
+  },
+  {
+   "file": "selfhost/ct-ast/pkg/PkgText.h.ct",
+   "line": 101
+  }
+ ],
+ "summary": "battle sh209-dg09-gpkg 判 B：DG-09 阶段 II 以 b=1 收口，g_pkg 登记为明示例外（D-129）；P-1..P-5 已落库并由 REV 签收。"
+}

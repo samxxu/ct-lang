@@ -1,0 +1,12 @@
+# battle/sh209-dg09-gpkg 归档（closed）
+
+| 项 | 值 |
+| --- | --- |
+| 状态 | `closed`（判决与 ADR 已落盘；不再开轮） |
+| 争点 | 见 question.md |
+| 轮次 | 1 |
+| 判决 | 见 verdict.md |
+| ADR | [docs/decisions/D-129.md](../../docs/decisions/D-129.md) |
+| 用户裁定 | B: b=1 收口 + g_pkg 明示例外 (D-129) |
+| 关联 Issue | 见 question.md |
+| 归档人 | EDITOR（2026-12-30） |
