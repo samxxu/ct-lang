@@ -278,7 +278,7 @@ src = open(sys.argv[1], encoding="utf-8").read()
 # REF-3 O6: the arm now calls the `ct_EmitExprKind` method through the
 # writer composition record; the deletion still has to take the arm away.
 pat = re.compile(r"[ \t]*NodeKind\.NK_NUM\(\) => \{\n"
-                 r"[ \t]*return g_slices\.exprkind->em_expr_num\(\s*n, N_NUM\);\n"
+                 r"[ \t]*return [A-Za-z_][A-Za-z0-9_]*->slices\.exprkind->em_expr_num\(\s*n, N_NUM\);\n"
                  r"[ \t]*\}\n")
 if not pat.search(src):
     raise SystemExit("the N_NUM arm is missing")

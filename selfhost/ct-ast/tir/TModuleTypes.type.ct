@@ -427,4 +427,6 @@ pub struct TModule {
     struct TirFiles files;
     struct TGraph graph;
     struct TirStats stats;
+    int verifier_errors;
+    int verifier_quiet;
 }

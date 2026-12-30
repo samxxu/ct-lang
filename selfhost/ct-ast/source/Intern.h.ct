@@ -40,6 +40,11 @@ namespace source;
    instance is the function-local `static` inside `Intern::get()` (battle
    `sh209-dg09-ab`, verdict B): it is function scope, so the file adds no (a)
    or (b) definition. */
+#define CT_DIR_CNAME_MAX 512
+pub struct CtDirCName {
+    const char *type;
+    const char *cname;
+};
 pub struct Intern {
     int unused;
     int ct_dir_ncname;
@@ -47,6 +52,7 @@ pub struct Intern {
     int *ilen;
     int icap;
     int icount;
+    struct CtDirCName ct_dir_cnames[512];
 }
 /* REF-3c O7.6: the pool helpers stay on the 0-field static namespace in this
    unit and reach the state through `Intern::get()`. */
@@ -71,14 +77,6 @@ pub const char *ct_internf(const char *fmt, ...);
 /* S5.5: `#c-name` source-type -> C-name rows (unit-global, one build). The
    parser pre-scan writes them; Parser/TIR/emitter read them. Kept in `source`
    so the Symbols unit's W11 facade gate stays closed. */
-#define CT_DIR_CNAME_MAX 512
-struct CtDirCName {
-    const char *type;
-    const char *cname;
-};
-/* D-117 (b): the row table itself stays a file-scope static array (registered
-   row, baseline 130); only its cursor moved onto the Intern singleton. */
-static struct CtDirCName g_ct_dir_cnames[CT_DIR_CNAME_MAX];
 
 /* ct-free: entry -- facade over the #c-name directive table (S5.5-02) */
 pub void ct_dir_cname_reset(void)
@@ -93,12 +91,12 @@ pub int ct_dir_cname_add(const char *type, const char *cname)
     struct Intern *in = Intern::get();
     if (!type || !cname || in->ct_dir_ncname >= CT_DIR_CNAME_MAX) return -1;
     for (i = 0; i < in->ct_dir_ncname; i++) {
-        if (strcmp(g_ct_dir_cnames[i].type, type) != 0) continue;
-        if (strcmp(g_ct_dir_cnames[i].cname, cname) == 0) return 0;
+        if (strcmp(Intern::get()->ct_dir_cnames[i].type, type) != 0) continue;
+        if (strcmp(Intern::get()->ct_dir_cnames[i].cname, cname) == 0) return 0;
         return -2; /* two units demand different C names for one source type */
     }
-    g_ct_dir_cnames[in->ct_dir_ncname].type = type;
-    g_ct_dir_cnames[in->ct_dir_ncname].cname = cname;
+    Intern::get()->ct_dir_cnames[in->ct_dir_ncname].type = type;
+    Intern::get()->ct_dir_cnames[in->ct_dir_ncname].cname = cname;
     in->ct_dir_ncname++;
     return 0;
 }
@@ -110,7 +108,7 @@ pub const char *ct_dir_cname_for(const char *type)
     struct Intern *in = Intern::get();
     if (!type) return (const char *)0;
     for (i = 0; i < in->ct_dir_ncname; i++)
-        if (strcmp(g_ct_dir_cnames[i].type, type) == 0) return g_ct_dir_cnames[i].cname;
+        if (strcmp(Intern::get()->ct_dir_cnames[i].type, type) == 0) return Intern::get()->ct_dir_cnames[i].cname;
     return (const char *)0;
 }
 

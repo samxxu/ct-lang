@@ -640,13 +640,12 @@ pub struct LwStep {
     struct LowerSession *s;
 } use LwStepOps;
 
-static struct LwStep g_lw_step;
-
 impl LwStep {
     pub static struct LwStep *lw_step(struct LowerSession *w)
     {
-        g_lw_step.s = w;
-        return &g_lw_step;
+        static struct LwStep lw_step_session;
+        lw_step_session.s = w;
+        return &lw_step_session;
     }
 }
 

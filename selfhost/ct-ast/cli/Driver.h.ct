@@ -1588,7 +1588,12 @@ impl DriverOps for Driver {
    trim/header/map/model tail. */
 
 
-static struct Driver g_driver;
+/* ct-free: entry -- session holder for the compile-mode driver */
+static struct Driver *driver_session(void)
+{
+    static struct Driver d;
+    return &d;
+}
 
 /* Only primitives cross the unit boundary. Every pointer to another unit's type
    goes in as `void *` and is cast here, because a generated header carries no
@@ -1598,14 +1603,15 @@ pub void ct_driver_bind(void *arena, void *lex, void *sym, void *mem, void *m, v
 /* ct-free: ffi -- pkg command/ABI entry kept free for the historical surface */
 void ct_driver_bind(void *arena, void *lex, void *sym, void *mem, void *m, void *p, const char *version)
 {
-    g_driver.arena = (struct Arena *)arena;
-    g_driver.lex = (struct Lexer *)lex;
-    g_driver.stream = lex::TokenStream::new((struct Lexer *)lex);
-    g_driver.sym = (struct Symbols *)sym;
-    g_driver.mem = (struct Memory *)mem;
-    g_driver.m = (struct Module *)m;
-    g_driver.p = (struct Parser *)p;
-    g_driver.version = version;
+    struct Driver *d = driver_session();
+    d->arena = (struct Arena *)arena;
+    d->lex = (struct Lexer *)lex;
+    d->stream = lex::TokenStream::new((struct Lexer *)lex);
+    d->sym = (struct Symbols *)sym;
+    d->mem = (struct Memory *)mem;
+    d->m = (struct Module *)m;
+    d->p = (struct Parser *)p;
+    d->version = version;
     /* DG-10: the call-rewrite rows travel through the lower entry, not a
        lir -> grammar import. The parser's table is process-wide and stable,
        so install its address once at bind time. */
@@ -1616,5 +1622,5 @@ pub int ct_driver_run(int argc, char **argv);
 /* ct-free: ffi -- pkg command/ABI entry kept free for the historical surface */
 int ct_driver_run(int argc, char **argv)
 {
-    return g_driver.run(argc, argv);
+    return driver_session()->run(argc, argv);
 }

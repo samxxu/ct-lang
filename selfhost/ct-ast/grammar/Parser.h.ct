@@ -494,25 +494,27 @@ pub struct ParseDecl {
    be cut before `find_struct`. */
 /* Globals referenced by the methods above. */
 
-static struct Parser g_parse;
 
 /* S2-02: the one cross-unit access to the parser-owned call-rewrite tables.
    A field path (`Parser::get()->scratch.calltemps`) does not type-check in the
    downstream units (the nested row's type is opaque there), and a Parser method
    would add to the 17>14 capacity red (SH-178). A free function keeps the
    method face unchanged. */
+impl Parser {
+pub static struct Parser *get(){
+    static struct Parser parser_session;
+    return &parser_session;
+}
+}
+
 /* ct-free: entry -- session accessor for the parser scratch calltemps */
 pub struct CallTemps *ct_parser_calltemps(void)
 {
-    return &g_parse.scratch.calltemps;
+    struct Parser *pp = Parser::get();
+    return &pp->scratch.calltemps;
 }
 
 
-impl Parser {
-pub static struct Parser *get(){
-    return &g_parse;
-}
-}
 
 /* REF-3c O7.7: the driver wrappers and the stateless parse helpers live on
    explicit static-only namespaces. no-state: neither namespace has fields. */
@@ -7028,8 +7030,6 @@ impl ParseImplInstOps for Parser {
     }
 }
 
-static struct ParseDecl g_parse_decl;
-
 /* Storage for the tables whose element types belong to other units (see the
    comment on the fields): a generated header carries no `#include`, so the
    arrays stay here and `g_parse` points at them. SH-195 D2: the map table is
@@ -7042,11 +7042,12 @@ static struct ParseDecl g_parse_decl;
 /* ct-free: callback -- statement-layer hook installed in the expression closure slice */
 static int parser_st_hook(int op, int arg)
 {
-    if (op == 1) return g_parse.wire.st->slices.defer->try_attach(arg);
+    struct Parser *pp = Parser::get();
+    if (op == 1) return pp->wire.st->slices.defer->try_attach(arg);
     /* LANG-29 S4 / B5: op 3 is the expression-form lookahead, op 2 the reader. */
-    if (op == 2) return g_parse.wire.st->slices.match->parse_match_expr();
-    if (op == 3) return g_parse.wire.st->slices.match->expr_match_ahead();
-    return g_parse.wire.st->parse_block();
+    if (op == 2) return pp->wire.st->slices.match->parse_match_expr();
+    if (op == 3) return pp->wire.st->slices.match->expr_match_ahead();
+    return pp->wire.st->parse_block();
 }
 
 /* The parser's shared primitives live in support.h.ct; the driver reaches all
@@ -7060,73 +7061,75 @@ void ct_parse_bind(void *arena, void *lex, void *sym, void *build_mode, void *ch
     static struct ParseEnum en_session;
     static struct ParseImpl imp_session;
     static struct ParseBody body_session;
-    g_parse.wire.arena = (struct Arena *)arena;
-    g_parse.wire.lex = (struct Lexer *)lex;
-    g_parse.wire.stream = lex::TokenStream::new((struct Lexer *)lex);
-    g_parse.wire.sym = (struct Symbols *)sym;
-    g_parse.state.build_mode = (int *)build_mode;
-    g_parse.state.check_mode = (int *)check_mode;
-    g_parse.slices.tr = &tr_session;
-    tr_session.p = &g_parse;
+    static struct ParseDecl parse_decl_session;
+    struct Parser *pp = Parser::get();
+    pp->wire.arena = (struct Arena *)arena;
+    pp->wire.lex = (struct Lexer *)lex;
+    pp->wire.stream = lex::TokenStream::new((struct Lexer *)lex);
+    pp->wire.sym = (struct Symbols *)sym;
+    pp->state.build_mode = (int *)build_mode;
+    pp->state.check_mode = (int *)check_mode;
+    pp->slices.tr = &tr_session;
+    tr_session.p = pp;
     tr_session.gen = &gen_session;
     tr_session.en = &en_session;
     tr_session.imp = &imp_session;
     tr_session.body = &body_session;
-    g_parse.slices.gen = &gen_session;
-    gen_session.p = &g_parse;
+    pp->slices.gen = &gen_session;
+    gen_session.p = pp;
     gen_session.tr = &tr_session;
     gen_session.en = &en_session;
     gen_session.imp = &imp_session;
     gen_session.body = &body_session;
-    g_parse.slices.en = &en_session;
-    en_session.p = &g_parse;
+    pp->slices.en = &en_session;
+    en_session.p = pp;
     en_session.tr = &tr_session;
     en_session.gen = &gen_session;
     en_session.imp = &imp_session;
     en_session.body = &body_session;
-    g_parse.slices.imp = &imp_session;
-    imp_session.p = &g_parse;
+    pp->slices.imp = &imp_session;
+    imp_session.p = pp;
     imp_session.tr = &tr_session;
     imp_session.gen = &gen_session;
     imp_session.en = &en_session;
     imp_session.body = &body_session;
-    g_parse.slices.body = &body_session;
-    body_session.p = &g_parse;
+    pp->slices.body = &body_session;
+    body_session.p = pp;
     body_session.tr = &tr_session;
     body_session.gen = &gen_session;
     body_session.en = &en_session;
     body_session.imp = &imp_session;
-    g_parse.decl = &g_parse_decl;
-    g_parse_decl.p = &g_parse;
-    g_parse.wire.sup = ParseSupport::get();
-    g_parse.wire.sup->wire.arena = (struct Arena *)arena;
-    g_parse.wire.sup->wire.lex = (struct Lexer *)lex;
-    g_parse.wire.sup->wire.stream = lex::TokenStream::new((struct Lexer *)lex);
-    g_parse.wire.sup->wire.sym = (struct Symbols *)sym;
+    pp->decl = &parse_decl_session;
+    parse_decl_session.p = pp;
+    pp->wire.sup = ParseSupport::get();
+    pp->wire.sup->wire.arena = (struct Arena *)arena;
+    pp->wire.sup->wire.lex = (struct Lexer *)lex;
+    pp->wire.sup->wire.stream = lex::TokenStream::new((struct Lexer *)lex);
+    pp->wire.sup->wire.sym = (struct Symbols *)sym;
     /* SH-195 D2: the call table is a core `Vec<Call>` owned by this unit;
        no fixed BSS block is allocated here. */
-    g_parse.tables.mapcap = MAX_MAPS;
+    pp->tables.mapcap = MAX_MAPS;
     /* the `map` construct (mapbuild.h.ct) reads the same cursor, primitives and
        tables, and records into the map array this unit owns */
-    ct_mapbuild_bind(lex, g_parse.wire.sup, sym, &g_parse.tables.maps, &g_parse.tables.nmaps,
-                     &g_parse.tables.mapcap, &g_parse.scratch.unit_is_map);
+    ct_mapbuild_bind(lex, pp->wire.sup, sym, &pp->tables.maps, &pp->tables.nmaps,
+                     &pp->tables.mapcap, &pp->scratch.unit_is_map);
     /* the expression chain: it reads the same cursor and primitives, and writes
        the call table and the current-function name this unit owns */
-    g_parse.scratch.cur_func = "";
-    g_parse.tables.ns_decl = "";
-    g_parse.state.cur_record = "";
-    ct_expr_bind(arena, lex, sym, g_parse.wire.sup, &g_parse.scratch.cur_func, &g_parse.tables.calls, &g_parse.tables.ncalls,
-                 &g_parse.tables.maps, &g_parse.tables.nmaps);
-    g_parse.wire.ex = Expr::get();
-    g_parse.wire.ex->wire.ct = &g_parse.scratch.calltemps;
+    pp->scratch.cur_func = "";
+    pp->tables.ns_decl = "";
+    pp->state.cur_record = "";
+    ct_expr_bind(arena, lex, sym, pp->wire.sup, &pp->scratch.cur_func, &pp->tables.calls, &pp->tables.ncalls,
+                 &pp->tables.maps, &pp->tables.nmaps);
+    pp->wire.ex = Expr::get();
+    pp->wire.ex->wire.ct = &pp->scratch.calltemps;
     /* the statement layer reads the same cursor and tables and writes nodes
        through the same primitives */
-    ct_stmt_bind(arena, lex, sym, g_parse.wire.sup, g_parse.wire.ex);
-    g_parse.wire.st = Stmt::get();
-    g_parse.wire.ex->slices.closure->st_hook = parser_st_hook;
+    ct_stmt_bind(arena, lex, sym, pp->wire.sup, pp->wire.ex);
+    pp->wire.st = Stmt::get();
+    pp->wire.ex->slices.closure->st_hook = parser_st_hook;
     /* P-7.2: the expression / statement layers note a slice through
        `ParseSupport`, which is the one collaborator all three share. */
-    g_parse.wire.sup->flags.slice_used = &g_parse.state.slice_used;
+    pp->wire.sup->flags.slice_used = &pp->state.slice_used;
 }
 
 
@@ -7152,8 +7155,9 @@ pub int ct_parse_io_call_line(int i);
 /* ct-free: entry -- session accessor for the io-call line table */
 int ct_parse_io_call_line(int i)
 {
-    if (i < 0 || i >= ExprCoreNs::expr_call_site(g_parse.wire.ex->slices.call_check)->nio) return 0;
-    return ExprCoreNs::expr_call_site(g_parse.wire.ex->slices.call_check)->io_line[i];
+    struct Parser *pp = Parser::get();
+    if (i < 0 || i >= ExprCoreNs::expr_call_site(pp->wire.ex->slices.call_check)->nio) return 0;
+    return ExprCoreNs::expr_call_site(pp->wire.ex->slices.call_check)->io_line[i];
 }
 
 

@@ -3031,8 +3031,6 @@ impl TBuilderDeclOps for TBuilder {
    because a host-typed *nested* field does not receive the generated vtable
    initializers (only a top-level host static does); `g_tb` stays that one
    top-level static and TirEntry.tb points at it. */
-static struct TBuilder g_tb;
-
 pub struct TirEntry {
     struct TBuilder *tb;
 }
@@ -3040,9 +3038,10 @@ pub struct TirEntry {
 impl TirEntry {
 pub static struct TirEntry *get()
 {
+    static struct TBuilder tb_session;
     static struct TirEntry tirentry_session;
 
-    tirentry_session.tb = &g_tb;
+    tirentry_session.tb = &tb_session;
     return &tirentry_session;
 }
 /* `CT_TIR=1` (or `shadow`) turns the TIR shadow on; unset, `0` and `off` keep

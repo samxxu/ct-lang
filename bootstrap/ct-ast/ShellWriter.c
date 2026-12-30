@@ -169,8 +169,8 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellWriterOps_write
             return _self->__emit_shellwriterops_vptr->wfail(_self, "cannot form the header guard");
         }
     }
-    struct source_Scratch * _ct_tmp671 = ct_source_Scratch_get();
-    f = ct_source_Scratch_product_open(_ct_tmp671, path, "w");
+    struct source_Scratch * _ct_tmp672 = ct_source_Scratch_get();
+    f = ct_source_Scratch_product_open(_ct_tmp672, path, "w");
     if ((!f))     {
         return _self->__emit_shellwriterops_vptr->wfail(_self, "cannot write the header (a symbolic link or non-regular file is in the way)");
     }
@@ -386,8 +386,8 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellWriterOps_emit_
     const char * text;
     int i;
     int nl = 0;
-    struct ast_StrPool * _ct_tmp672 = ct_ast_StrPool_get();
-    text = ct_ast_StrPool_at(_ct_tmp672, (int)((*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).num));
+    struct ast_StrPool * _ct_tmp673 = ct_ast_StrPool_get();
+    text = ct_ast_StrPool_at(_ct_tmp673, (int)((*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).num));
     for (i = 0; text[i]; i++)     {
         if (text[i] == '\n')         {
             nl++;
@@ -454,8 +454,8 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellWriterOps_emit_
             continue;
         }
         n = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_node(_self->ctx->plan, r);
-        struct ast_StrPool * _ct_tmp673 = ct_ast_StrPool_get();
-        lit = ct_ast_StrPool_at(_ct_tmp673, (int)((*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).num));
+        struct ast_StrPool * _ct_tmp674 = ct_ast_StrPool_get();
+        lit = ct_ast_StrPool_at(_ct_tmp674, (int)((*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).num));
         if ((!any))         {
             fputs("\n/* PH-80: immortal String literal headers */\n", _self->ctx->host->env.out);
         }
@@ -557,10 +557,10 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellHeaderOps_heade
     if (u < 0)     {
         return 0;
     }
-    struct symbols_AdtTable * _ct_tmp674 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-    ins = _ct_tmp674->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp674->regs->inst, (&n));
     struct symbols_AdtTable * _ct_tmp675 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-    tps = _ct_tmp675->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp675->regs->tmpl, (&tn));
+    ins = _ct_tmp675->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp675->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp676 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
+    tps = _ct_tmp676->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp676->regs->tmpl, (&tn));
     if (((((!ins) || (!tps)) || (ii < 0)) || (ii >= n)))     {
         return 0;
     }
@@ -692,11 +692,11 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellHeaderOps_heade
             }
         }
     }
-    struct symbols_AdtTable * _ct_tmp676 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-    jj = _ct_tmp676->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp676->regs->inst, b);
+    struct symbols_AdtTable * _ct_tmp677 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
+    jj = _ct_tmp677->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp677->regs->inst, b);
     if (jj >= 0)     {
-        struct symbols_AdtTable * _ct_tmp677 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-        ins = _ct_tmp677->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp677->regs->inst, (&nins));
+        struct symbols_AdtTable * _ct_tmp678 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
+        ins = _ct_tmp678->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp678->regs->inst, (&nins));
         if ((!ins))         {
             return 0;
         }
@@ -706,8 +706,8 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellHeaderOps_heade
             }
         }
         tmpl = ins[jj].tmpl_row;
-        struct symbols_AdtTable * _ct_tmp678 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-        tps = _ct_tmp678->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp678->regs->tmpl, (&tn));
+        struct symbols_AdtTable * _ct_tmp679 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
+        tps = _ct_tmp679->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp679->regs->tmpl, (&tn));
         if (((((!tps) || (tmpl < 0)) || (tmpl >= tn)) || (!tps[tmpl].is_pub)))         {
             return 0;
         }
@@ -809,11 +809,11 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellHeaderOps_heade
     while ((((*b) == ' ') || ((*b) == '\t')))     {
         b++;
     }
-    struct symbols_AdtTable * _ct_tmp679 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-    jj = _ct_tmp679->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp679->regs->inst, b);
+    struct symbols_AdtTable * _ct_tmp680 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
+    jj = _ct_tmp680->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp680->regs->inst, b);
     if (jj >= 0)     {
-        struct symbols_AdtTable * _ct_tmp680 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-        ins = _ct_tmp680->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp680->regs->inst, (&nins));
+        struct symbols_AdtTable * _ct_tmp681 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
+        ins = _ct_tmp681->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp681->regs->inst, (&nins));
         if ((!ins))         {
             return 0;
         }
@@ -827,8 +827,8 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellHeaderOps_heade
     struct symbols_AdtTable * adt_821 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
     adi = adt_821->__symbols_structops_vptr->adt_from_type(adt_821, b);
     if (adi >= 0)     {
-        struct symbols_AdtTable * _ct_tmp681 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-        adts = _ct_tmp681->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp681->regs->adt, (&nads));
+        struct symbols_AdtTable * _ct_tmp682 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
+        adts = _ct_tmp682->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp682->regs->adt, (&nads));
         if (((adts && (adi < nads)) && (!adts[adi].is_pub)))         {
             (*leaf) = ((adts[adi].name && adts[adi].name[0]) ? adts[adi].name : adts[adi].full);
             return 1;
@@ -859,8 +859,8 @@ static __attribute__((unused)) const char * ct_emit_ShellWriter_emit_ShellHeader
     int changed;
     int tagged;
     const char * enc;
-    struct symbols_AdtTable * _ct_tmp682 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-    ins = _ct_tmp682->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp682->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp683 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
+    ins = _ct_tmp683->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp683->regs->inst, (&n));
     if ((((!ins) || (ii < 0)) || (ii >= n)))     {
         return (const char *)(0);
     }
@@ -912,8 +912,8 @@ static __attribute__((unused)) const char * ct_emit_ShellWriter_emit_ShellHeader
         while ((((*b) == ' ') || ((*b) == '\t')))         {
             b++;
         }
-        struct symbols_AdtTable * _ct_tmp683 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-        jj = _ct_tmp683->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp683->regs->inst, b);
+        struct symbols_AdtTable * _ct_tmp684 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
+        jj = _ct_tmp684->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp684->regs->inst, b);
         if (((jj >= 0) && (jj != ii)))         {
             const char * iname = _self->__emit_shellheaderops_vptr->header_inst_display_at(_self, jj, (depth + 1));
             const char * sp;
@@ -971,8 +971,8 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellHeaderOps_heade
     int n;
     int k;
     struct symbols_StructInst * ins;
-    struct symbols_AdtTable * _ct_tmp684 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-    ins = _ct_tmp684->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp684->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp685 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
+    ins = _ct_tmp685->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp685->regs->inst, (&n));
     if (((((!ins) || (ii < 0)) || (ii >= n)) || (depth > 16)))     {
         return 0;
     }
@@ -1012,8 +1012,8 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellHeaderOps_heade
         while ((((*b) == ' ') || ((*b) == '\t')))         {
             b++;
         }
-        struct symbols_AdtTable * _ct_tmp685 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-        jj = _ct_tmp685->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp685->regs->inst, b);
+        struct symbols_AdtTable * _ct_tmp686 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
+        jj = _ct_tmp686->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp686->regs->inst, b);
         if (jj >= 0)         {
             if (((jj != ii) && _self->__emit_shellheaderops_vptr->header_inst_forward(_self, jj, (depth + 1))))             {
                 return 1;
@@ -1042,8 +1042,8 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellHeaderOps_heade
     if (depth > 16)     {
         return 0;
     }
-    struct symbols_AdtTable * _ct_tmp686 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-    ins = _ct_tmp686->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp686->regs->inst, (&ninst));
+    struct symbols_AdtTable * _ct_tmp687 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
+    ins = _ct_tmp687->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp687->regs->inst, (&ninst));
     if ((((!ins) || (ii < 0)) || (ii >= ninst)))     {
         return 0;
     }
@@ -1065,8 +1065,8 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellHeaderOps_heade
         if (strncmp(b, "struct ", 7) == 0)         {
             b += 7;
         }
-        struct symbols_AdtTable * _ct_tmp687 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-        jj = _ct_tmp687->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp687->regs->inst, b);
+        struct symbols_AdtTable * _ct_tmp688 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
+        jj = _ct_tmp688->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp688->regs->inst, b);
         if (jj >= 0)         {
             if (_self->__emit_shellheaderops_vptr->header_elem_cycle(_self, root_si, jj, (depth + 1)))             {
                 return 1;
@@ -1112,8 +1112,8 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellHeaderWriteOps_
     int nr = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_count(_self->ctx->plan);
     int r;
     int ninst = 0;
-    struct symbols_AdtTable * _ct_tmp688 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-    struct symbols_StructInst * ins = _ct_tmp688->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp688->regs->inst, (&ninst));
+    struct symbols_AdtTable * _ct_tmp689 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
+    struct symbols_StructInst * ins = _ct_tmp689->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp689->regs->inst, (&ninst));
     for (r = 0; r < nr; r++)     {
         int si;
         int fi;
@@ -1745,10 +1745,10 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellCellOps_elem_ha
     if ((!want))     {
         return 0;
     }
-    struct symbols_AdtTable * _ct_tmp689 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-    im = _ct_tmp689->regs->impl.__symbols_implops_vptr->ct_impls(&_ct_tmp689->regs->impl, (&n));
     struct symbols_AdtTable * _ct_tmp690 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-    inst = _ct_tmp690->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp690->regs->inst, base);
+    im = _ct_tmp690->regs->impl.__symbols_implops_vptr->ct_impls(&_ct_tmp690->regs->impl, (&n));
+    struct symbols_AdtTable * _ct_tmp691 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
+    inst = _ct_tmp691->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp691->regs->inst, base);
     if (inst >= 0)     {
         got_r = 0;
         got_rel = 0;
@@ -1879,8 +1879,8 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellCellOps_emit_Bo
     int r;
     struct symbols_StructInst * ins;
     int n;
-    struct symbols_AdtTable * _ct_tmp691 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-    ins = _ct_tmp691->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp691->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp692 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
+    ins = _ct_tmp692->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp692->regs->inst, (&n));
     if ((!ins))     {
         return 0;
     }
@@ -1939,8 +1939,8 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellCellOps_emit_Bo
     int r;
     int n;
     struct symbols_StructInst * ins;
-    struct symbols_AdtTable * _ct_tmp692 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-    ins = _ct_tmp692->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp692->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp693 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
+    ins = _ct_tmp693->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp693->regs->inst, (&n));
     if ((!ins))     {
         return 0;
     }
@@ -2102,8 +2102,8 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellCellOps_emit_st
             {
                 int m;
                 int nimpls;
-                struct symbols_AdtTable * _ct_tmp693 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-                struct symbols_StructImpl * im = _ct_tmp693->regs->impl.__symbols_implops_vptr->ct_impls(&_ct_tmp693->regs->impl, (&nimpls));
+                struct symbols_AdtTable * _ct_tmp694 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
+                struct symbols_StructImpl * im = _ct_tmp694->regs->impl.__symbols_implops_vptr->ct_impls(&_ct_tmp694->regs->impl, (&nimpls));
                 if ((((!im) || (ki < 0)) || (ki >= nimpls)))                 {
                     continue;
                 }
@@ -2202,12 +2202,12 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellGlueOps_impl_em
     struct symbols_StructImpl * im;
     int exported;
     int statik;
-    struct symbols_AdtTable * _ct_tmp694 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-    ins = _ct_tmp694->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp694->regs->inst, (&ninsts));
     struct symbols_AdtTable * _ct_tmp695 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-    tps = _ct_tmp695->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp695->regs->tmpl, (&ntmpls));
+    ins = _ct_tmp695->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp695->regs->inst, (&ninsts));
     struct symbols_AdtTable * _ct_tmp696 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-    im = _ct_tmp696->regs->impl.__symbols_implops_vptr->ct_impls(&_ct_tmp696->regs->impl, (&nimpls));
+    tps = _ct_tmp696->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp696->regs->tmpl, (&ntmpls));
+    struct symbols_AdtTable * _ct_tmp697 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
+    im = _ct_tmp697->regs->impl.__symbols_implops_vptr->ct_impls(&_ct_tmp697->regs->impl, (&nimpls));
     (void)(nimpls);
     (void)(ntmpls);
     iname = ins[ii].name;
@@ -2224,12 +2224,12 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellGlueOps_impl_em
         }
     }
     {
-        struct symbols_AdtTable * _ct_tmp697 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-        struct symbols_StructImpl * impls = _ct_tmp697->regs->impl.__symbols_implops_vptr->ct_impls(&_ct_tmp697->regs->impl, (&nimpls));
+        struct symbols_AdtTable * _ct_tmp698 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
+        struct symbols_StructImpl * impls = _ct_tmp698->regs->impl.__symbols_implops_vptr->ct_impls(&_ct_tmp698->regs->impl, (&nimpls));
         tname = impls[ki].use;
     }
-    struct source_Scratch * _ct_tmp698 = ct_source_Scratch_get();
-    cuse = ct_source_Scratch_scratch_alloc(_ct_tmp698, TEXT_LIMIT);
+    struct source_Scratch * _ct_tmp699 = ct_source_Scratch_get();
+    cuse = ct_source_Scratch_scratch_alloc(_ct_tmp699, TEXT_LIMIT);
     struct symbols_AliasTable * w11_aliases_487 = ct_symbols_Symbols_aliases(_self->ctx->host->env.sym)->table;
     if (w11_aliases_487->__symbols_traitops_vptr->impl_use_concrete(w11_aliases_487, tname, ins[ii].nargs, ct_Vec_char_p_at(&ins[ii].carg, 0), ct_Vec_char_p_at(&ins[ii].ctype, 0), (-1), (char *)(cuse), TEXT_LIMIT) != 0)     {
         return (-1);
@@ -2344,10 +2344,10 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellGlueOps_impl_em
         one = ct_source_ct_scratch_fmt("struct %s", iname);
         fprintf(_self->ctx->host->env.out, "    %s *_self = self;\n", one);
     }
-    struct semantics_OwnHost * _ct_tmp699 = ct_emit_own_host();
-    ct_semantics_OwnHost_sb_push_params(_ct_tmp699, (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).a, 0, ((statik && _self->ctx->host->gen.ginst[0]) ? 1 : 0));
     struct semantics_OwnHost * _ct_tmp700 = ct_emit_own_host();
-    ct_semantics_OwnHost_sb_retain_params(_ct_tmp700, 1);
+    ct_semantics_OwnHost_sb_push_params(_ct_tmp700, (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).a, 0, ((statik && _self->ctx->host->gen.ginst[0]) ? 1 : 0));
+    struct semantics_OwnHost * _ct_tmp701 = ct_emit_own_host();
+    ct_semantics_OwnHost_sb_retain_params(_ct_tmp701, 1);
     ct_symbols_Symbols_ctx(_self->ctx->host->env.sym)->self_mode = (statik ? 0 : 1);
     body = (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).b;
     for (k = (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).a; k > 0; k = (*ct_ast_Arena_node(_self->ctx->host->env.arena, k)).next)     {
@@ -2397,10 +2397,10 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellGlueOps_impl_em
     const char * cuse;
     struct symbols_StructImpl * im;
     struct symbols_StructInst * ins;
-    struct symbols_AdtTable * _ct_tmp701 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-    im = _ct_tmp701->regs->impl.__symbols_implops_vptr->ct_impls(&_ct_tmp701->regs->impl, (&nimpls));
     struct symbols_AdtTable * _ct_tmp702 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-    ins = _ct_tmp702->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp702->regs->inst, (&ninsts));
+    im = _ct_tmp702->regs->impl.__symbols_implops_vptr->ct_impls(&_ct_tmp702->regs->impl, (&nimpls));
+    struct symbols_AdtTable * _ct_tmp703 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
+    ins = _ct_tmp703->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp703->regs->inst, (&ninsts));
     if (((((((!im) || (!ins)) || (ki < 0)) || (ki >= nimpls)) || (ii < 0)) || (ii >= ninsts)))     {
         return 0;
     }
@@ -2414,8 +2414,8 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellGlueOps_impl_em
         struct symbols_AliasTable * w11_aliases_489 = ct_symbols_Symbols_aliases(_self->ctx->host->env.sym)->table;
         int builtin = (((strcmp(im[ki].use, "Drop") == 0) || (strcmp(im[ki].use, "Handback") == 0)) && (w11_aliases_489->__symbols_traitops_vptr->find_trait(w11_aliases_489, im[ki].use) < 0));
         if ((!builtin))         {
-            struct source_Scratch * _ct_tmp703 = ct_source_Scratch_get();
-            cuse = ct_source_Scratch_scratch_alloc(_ct_tmp703, TEXT_LIMIT);
+            struct source_Scratch * _ct_tmp704 = ct_source_Scratch_get();
+            cuse = ct_source_Scratch_scratch_alloc(_ct_tmp704, TEXT_LIMIT);
             struct symbols_AliasTable * w11_aliases_490 = ct_symbols_Symbols_aliases(_self->ctx->host->env.sym)->table;
             if (w11_aliases_490->__symbols_traitops_vptr->impl_use_concrete(w11_aliases_490, im[ki].use, ins[ii].nargs, ct_Vec_char_p_at(&ins[ii].carg, 0), ct_Vec_char_p_at(&ins[ii].ctype, 0), (-1), (char *)(cuse), TEXT_LIMIT) != 0)             {
                 return (-1);
@@ -2455,10 +2455,10 @@ static __attribute__((unused)) void ct_emit_ShellWriter_emit_ShellGlueOps_impl_i
     int nt;
     struct symbols_StructImpl * im;
     struct symbols_StructInst * ins;
-    struct symbols_AdtTable * _ct_tmp704 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-    im = _ct_tmp704->regs->impl.__symbols_implops_vptr->ct_impls(&_ct_tmp704->regs->impl, (&n));
     struct symbols_AdtTable * _ct_tmp705 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-    ins = _ct_tmp705->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp705->regs->inst, (&nins));
+    im = _ct_tmp705->regs->impl.__symbols_implops_vptr->ct_impls(&_ct_tmp705->regs->impl, (&n));
+    struct symbols_AdtTable * _ct_tmp706 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
+    ins = _ct_tmp706->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp706->regs->inst, (&nins));
     _self->ctx->host->gen.gtntparam = 0;
     _self->ctx->host->gen.ginst = "";
     if (((((((!im) || (!ins)) || (ki < 0)) || (ki >= n)) || (ii < 0)) || (ii >= nins)))     {
@@ -2499,8 +2499,8 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellGlueOps_impl_me
     int m;
     int nimpls;
     struct symbols_StructImpl * im;
-    struct symbols_AdtTable * _ct_tmp706 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-    im = _ct_tmp706->regs->impl.__symbols_implops_vptr->ct_impls(&_ct_tmp706->regs->impl, (&nimpls));
+    struct symbols_AdtTable * _ct_tmp707 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
+    im = _ct_tmp707->regs->impl.__symbols_implops_vptr->ct_impls(&_ct_tmp707->regs->impl, (&nimpls));
     if ((!im))     {
         return 0;
     }
@@ -2592,8 +2592,8 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellGlueOps_inst_em
     struct symbols_StructInst * ins;
     const char * elem;
     const char * elem2;
-    struct symbols_AdtTable * _ct_tmp707 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-    ins = _ct_tmp707->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp707->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp708 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
+    ins = _ct_tmp708->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp708->regs->inst, (&n));
     if ((((!ins) || (ii < 0)) || (ii >= n)))     {
         return 0;
     }
@@ -2701,8 +2701,8 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellGlueOps_inst_em
     struct symbols_StructInst * ins;
     const char * elem;
     const char * elem2;
-    struct symbols_AdtTable * _ct_tmp708 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-    ins = _ct_tmp708->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp708->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp709 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
+    ins = _ct_tmp709->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp709->regs->inst, (&n));
     if ((((!ins) || (ii < 0)) || (ii >= n)))     {
         return 0;
     }

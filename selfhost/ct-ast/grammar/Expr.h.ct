@@ -343,7 +343,6 @@ pub struct ExprChain {
     struct ExprAtom *atom;
     struct ExprPostfix *postfix;
 } use ExprChainOps;
-static struct ExprChain g_chain;
 
 /* Argument count of a call: `parse_args` hands back the first node of the
    chain, or 0 for an empty list, and a fresh node carries `next = -1`. */
@@ -472,11 +471,10 @@ static struct ExprChain g_chain;
    Answers its variable index in `*cvi`; 0 when `init` is not a view. */
 
 
-/* Globals referenced by the methods above. */
-static struct Expr g_expr;
 
 
 
+struct Expr;
 impl Expr {
 pub void expr_view_bind( const char *name, int init){
     struct ParseCtx *w11_ctx_208 = self->wire.sym->ctx();
@@ -588,7 +586,8 @@ pub int expr_dot_call_ahead(){
 }
 
 pub static struct Expr *get(){
-    return &g_expr;
+    static struct Expr expr_session;
+    return &expr_session;
 }
 
 pub int expr_borrow_root( int n){
@@ -7912,89 +7911,91 @@ void ct_expr_bind(void *arena, void *lex, void *sym, void *sup, void *cur_func, 
     static struct ExprScan scan_session;
     static struct ExprAtom atom_session;
     static struct ExprPostfix postfix_session;
-    g_expr.wire.arena = (struct Arena *)arena;
-    g_expr.wire.lex = (struct Lexer *)lex;
-    g_expr.wire.stream = lex::TokenStream::new((struct Lexer *)lex);
-    g_expr.wire.sym = (struct Symbols *)sym;
-    g_expr.wire.sup = (struct ParseSupport *)sup;
-    g_expr.tables.cur_func = (const char **)cur_func;
-    g_expr.tables.calls = (Vec<Call> *)calls;
-    g_expr.tables.ncalls = (int *)ncalls;
-    g_expr.tables.maps = (Vec<MapTable> *)maps;
-    g_expr.tables.nmaps = (int *)nmaps;
+    static struct ExprChain chain_session;
+    struct Expr *ep = Expr::get();
+    ep->wire.arena = (struct Arena *)arena;
+    ep->wire.lex = (struct Lexer *)lex;
+    ep->wire.stream = lex::TokenStream::new((struct Lexer *)lex);
+    ep->wire.sym = (struct Symbols *)sym;
+    ep->wire.sup = (struct ParseSupport *)sup;
+    ep->tables.cur_func = (const char **)cur_func;
+    ep->tables.calls = (Vec<Call> *)calls;
+    ep->tables.ncalls = (int *)ncalls;
+    ep->tables.maps = (Vec<MapTable> *)maps;
+    ep->tables.nmaps = (int *)nmaps;
     /* R3-1: the nine field hosts are file-scope statics of their own units.
        Bind each one's back-pointer to this object once, before any family
        field is touched; the accessors are ordinary pub functions, so the
        link graph stays the one `Expr` already had. */
     /* R4-4: the precedence chain owns both its depth and the measured cap. */
-    g_expr.prec.max = 1024;
-    g_expr.slices.static_type = ExprStaticTypeNs::host();
-    g_expr.slices.static_type->e = &g_expr;
-    g_expr.slices.type_parse = ExprTypeParseNs::host();
-    g_expr.slices.type_parse->e = &g_expr;
-    g_expr.slices.instantiate = ExprInstantiateHost::get();
-    g_expr.slices.instantiate->e = &g_expr;
-    g_expr.slices.call_check = ExprCallCheck::get();
-    g_expr.slices.call_check->e = &g_expr;
-    g_expr.slices.closure = ExprClosureHost::get();
-    g_expr.slices.closure->e = &g_expr;
-    g_expr.slices.subscript = ExprSubscriptNs::host();
-    g_expr.slices.subscript->e = &g_expr;
-    g_expr.slices.optional = ExprOptionalHost::get();
-    g_expr.slices.optional->e = &g_expr;
-    g_expr.slices.adt_ctor = ExprAdtCtor::get();
-    g_expr.slices.adt_ctor->e = &g_expr;
-    g_expr.slices.types = ExprTypesHost::get();
-    g_expr.slices.types->e = &g_expr;
-    g_expr.slices.tmpl = &tmpl_session;
-    tmpl_session.e = &g_expr;
+    ep->prec.max = 1024;
+    ep->slices.static_type = ExprStaticTypeNs::host();
+    ep->slices.static_type->e = ep;
+    ep->slices.type_parse = ExprTypeParseNs::host();
+    ep->slices.type_parse->e = ep;
+    ep->slices.instantiate = ExprInstantiateHost::get();
+    ep->slices.instantiate->e = ep;
+    ep->slices.call_check = ExprCallCheck::get();
+    ep->slices.call_check->e = ep;
+    ep->slices.closure = ExprClosureHost::get();
+    ep->slices.closure->e = ep;
+    ep->slices.subscript = ExprSubscriptNs::host();
+    ep->slices.subscript->e = ep;
+    ep->slices.optional = ExprOptionalHost::get();
+    ep->slices.optional->e = ep;
+    ep->slices.adt_ctor = ExprAdtCtor::get();
+    ep->slices.adt_ctor->e = ep;
+    ep->slices.types = ExprTypesHost::get();
+    ep->slices.types->e = ep;
+    ep->slices.tmpl = &tmpl_session;
+    tmpl_session.e = ep;
     tmpl_session.conv = &conv_session;
     tmpl_session.scan = &scan_session;
     tmpl_session.atom = &atom_session;
     tmpl_session.postfix = &postfix_session;
-    tmpl_session.chain = &g_chain;
-    g_expr.slices.conv = &conv_session;
-    conv_session.e = &g_expr;
+    tmpl_session.chain = &chain_session;
+    ep->slices.conv = &conv_session;
+    conv_session.e = ep;
     conv_session.tmpl = &tmpl_session;
     conv_session.scan = &scan_session;
     conv_session.atom = &atom_session;
     conv_session.postfix = &postfix_session;
-    conv_session.chain = &g_chain;
-    g_expr.slices.scan = &scan_session;
-    scan_session.e = &g_expr;
+    conv_session.chain = &chain_session;
+    ep->slices.scan = &scan_session;
+    scan_session.e = ep;
     scan_session.tmpl = &tmpl_session;
     scan_session.conv = &conv_session;
     scan_session.atom = &atom_session;
     scan_session.postfix = &postfix_session;
-    scan_session.chain = &g_chain;
-    g_expr.slices.atom = &atom_session;
-    atom_session.e = &g_expr;
+    scan_session.chain = &chain_session;
+    ep->slices.atom = &atom_session;
+    atom_session.e = ep;
     atom_session.tmpl = &tmpl_session;
     atom_session.conv = &conv_session;
     atom_session.scan = &scan_session;
     atom_session.postfix = &postfix_session;
-    atom_session.chain = &g_chain;
-    g_expr.slices.postfix = &postfix_session;
-    postfix_session.e = &g_expr;
+    atom_session.chain = &chain_session;
+    ep->slices.postfix = &postfix_session;
+    postfix_session.e = ep;
     postfix_session.tmpl = &tmpl_session;
     postfix_session.conv = &conv_session;
     postfix_session.scan = &scan_session;
     postfix_session.atom = &atom_session;
-    postfix_session.chain = &g_chain;
-    g_expr.slices.chain = &g_chain;
-    g_chain.e = &g_expr;
-    g_chain.tmpl = &tmpl_session;
-    g_chain.conv = &conv_session;
-    g_chain.scan = &scan_session;
-    g_chain.atom = &atom_session;
-    g_chain.postfix = &postfix_session;
-    g_expr.slices.closure->postfix_seed = -1;
-    g_expr.slices.closure->into_node = -1;
+    postfix_session.chain = &chain_session;
+    ep->slices.chain = &chain_session;
+    chain_session.e = ep;
+    chain_session.tmpl = &tmpl_session;
+    chain_session.conv = &conv_session;
+    chain_session.scan = &scan_session;
+    chain_session.atom = &atom_session;
+    chain_session.postfix = &postfix_session;
+    ep->slices.closure->postfix_seed = -1;
+    ep->slices.closure->into_node = -1;
     /* S1a-0 C2p-5: the pool-text slots are non-NULL before the first use. */
-    ExprCoreNs::expr_type_spelling(g_expr.slices.type_parse)->fnptr_name = "";
-    ExprCoreNs::expr_type_spelling(g_expr.slices.type_parse)->fnptr_dims = "";
-    ExprCoreNs::expr_type_spelling(g_expr.slices.type_parse)->decl_prefix = "";
-    ExprCoreNs::expr_type_spelling(g_expr.slices.type_parse)->in_generic_bound = "";
+    ExprCoreNs::expr_type_spelling(ep->slices.type_parse)->fnptr_name = "";
+    ExprCoreNs::expr_type_spelling(ep->slices.type_parse)->fnptr_dims = "";
+    ExprCoreNs::expr_type_spelling(ep->slices.type_parse)->decl_prefix = "";
+    ExprCoreNs::expr_type_spelling(ep->slices.type_parse)->in_generic_bound = "";
 }
 /* ct-free: factory -- the process-wide Expr session each parse binds once */
 

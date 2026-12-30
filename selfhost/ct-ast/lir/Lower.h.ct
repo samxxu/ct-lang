@@ -311,26 +311,24 @@ pub struct LwHostNs1 {
     struct LowerConfig g_lir_config;
 }
 
-static struct LwHostNs1 g_lwhost1_state;
-
 pub struct LwHostNs2 {
     struct LwHostNs1 *owner;
 }
 
-static struct LwHostNs2 g_lwhost2_view;
-
 impl LwHostNs1 {
     pub static struct LwHostNs1 *get()
     {
-        return &g_lwhost1_state;
+        static struct LwHostNs1 lwhost1_session;
+        return &lwhost1_session;
     }
 }
 
 impl LwHostNs2 {
     pub static struct LwHostNs2 *get()
     {
-        g_lwhost2_view.owner = LwHostNs1::get();
-        return &g_lwhost2_view;
+        static struct LwHostNs2 lwhost2_session;
+        lwhost2_session.owner = LwHostNs1::get();
+        return &lwhost2_session;
     }
 }
 
@@ -338,15 +336,13 @@ impl LwHostNs2 {
 /* ct-free: entry -- lir installs the parser CallTemps table through the entry (DG-10) */
 pub void ct_lir_set_calltemps(struct CallTemps *ct)
 {
-    g_lwhost1_state.g_lir_config.calltemps = ct;
+    LwHostNs1::get()->g_lir_config.calltemps = ct;
 }
 
 /* REF-3c O7.3: the vptr prototype. A heap session cannot have its
 trait vtable pointers initialised by a static initialiser, so `lw_session_new`
 copies this zeroed prototype (compiler-emitted vptr fields) into the fresh
 object. */
-static struct LowerSession g_lw_proto;
-
 /* REF-3c O7.3: the session factory lives in the lowering host, not in
    LowerSession.h.ct. `LowerSession` is the trait-carrying object (its
    recursive methods dispatch through a compiler-emitted vtable pointer), and a
@@ -367,7 +363,8 @@ impl LwSessionFactory {
        would SIGSEGV, and -O2's -fdelete-null-pointer-checks may legally delete
        a check that only guards a dead dereference (SH-199). */
     if (!w) return 0;
-    *w = g_lw_proto;
+    static struct LowerSession lw_proto_session;
+    *w = lw_proto_session;
     w->tables.hrefs = LowerSession::href_table_new();
     w->tables.hoist = LowerSession::slot_table_new();
     w->tables.into = LowerSession::into_table_new();

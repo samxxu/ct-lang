@@ -169,6 +169,7 @@ const struct emit_EmitOps_vtbl ct_emit_Emitter_emit_EmitOps_vtable;
 
 void ct_emit_ct_emit_set_body_hook(int (*)(const char *, void *, int, int, int *, int));
 void ct_emit_EmitCfg_shell_ctx_init(struct emit_WriterContext * ctx, struct emit_Emitter * e, int unit, int header);
+struct emit_Emitter * ct_emit_EmitBind_get(void);
 void ct_emit_EmitBind_bind(void * arena, void * sym, void * ty, void * lex, const char * version, char * * outdir, const char * prog);
 void ct_emit_EmitBind_bind_tables(void * units, int * nunits, void * maps, int * nmaps, void * calls, int * ncalls, int * build_mode, int * line_mode, int * line_force, int * runtime_checks, int * abi_mode, int * abi_root, int * abi_exports, int * abi_n);
 int ct_emit_EmitRun_abi_source(const char * path);
@@ -197,9 +198,6 @@ int ct_emit_EmitRun_error_col(void);
 void ct_emit_EmitBind_bind_io_mask(int mask);
 void ct_emit_EmitCfg_set_no_write(int on);
 int ct_emit_EmitCfg_no_write(void);
-static struct emit_Emitter emit_g_emit = { .__emit_emitops_vptr = &ct_emit_Emitter_emit_EmitOps_vtable,
-        .__emit_emittertryops_vptr = &ct_emit_Emitter_emit_EmitterTryOps_vtable,
-        .__emit_emitinvariant_vptr = &ct_emit_Emitter_emit_EmitInvariant_vtable };
 /* selfhost/ct-ast/emit/Emitter.h.ct:1009 */
 static int ct_emit_Emitter_emit_EmitOps_emit_program(void *self, int prog) {
     struct emit_Emitter *_self = self;
@@ -420,8 +418,8 @@ static int ct_emit_Emitter_emit_EmitOps_emit_unit(void *self, int u) {
     _self->fails.failcol = 0;
     _self->gen.gprefix = _self->view.units[u].nsprefix;
     path = ct_source_ct_scratch_fmt("%s/%s.c", (*_self->abi.outdir), _self->view.units[u].base);
-    struct source_Scratch * _ct_tmp711 = ct_source_Scratch_get();
-    f = ct_source_Scratch_product_open(_ct_tmp711, path, "w");
+    struct source_Scratch * _ct_tmp712 = ct_source_Scratch_get();
+    f = ct_source_Scratch_product_open(_ct_tmp712, path, "w");
     if ((!f))     {
         return _self->__emit_emitops_vptr->fail(_self, "cannot write the output file (a symbolic link or non-regular file is in the way)");
     }
@@ -556,91 +554,108 @@ void ct_emit_EmitCfg_shell_ctx_init(struct emit_WriterContext * ctx, struct emit
     ctx->slice_used = e->modes.slice_used;
 }
 
-/* selfhost/ct-ast/emit/Emitter.h.ct:1487 */
+/* selfhost/ct-ast/emit/Emitter.h.ct:1483 */
+struct emit_Emitter * ct_emit_EmitBind_get(void) {
+    static struct emit_Emitter emitter_session = { .__emit_emitops_vptr = &ct_emit_Emitter_emit_EmitOps_vtable,
+        .__emit_emittertryops_vptr = &ct_emit_Emitter_emit_EmitterTryOps_vtable,
+        .__emit_emitinvariant_vptr = &ct_emit_Emitter_emit_EmitInvariant_vtable };
+    return (&emitter_session);
+}
+
+/* selfhost/ct-ast/emit/Emitter.h.ct:1489 */
 void ct_emit_EmitBind_bind(void * arena, void * sym, void * ty, void * lex, const char * version, char * * outdir, const char * prog) {
-    emit_g_emit.env.arena = (struct ast_Arena *)(arena);
-    emit_g_emit.env.sym = (struct symbols_Symbols *)(sym);
-    emit_g_emit.env.ty = (struct semantics_TypeCheck *)(ty);
-    emit_g_emit.env.lex = (struct lex_Lexer *)(lex);
-    emit_g_emit.env.version = version;
-    emit_g_emit.env.plan = ct_lir_LModule_plan();
-    emit_g_emit.abi.outdir = outdir;
-    emit_g_emit.abi.prog = prog;
-    ct_emit_InitNs_bind(sym, (void * *)((&emit_g_emit.env.out)));
-    emit_g_emit.gen.init = ct_emit_Init_get();
-    emit_g_emit.fails.errmsg = "";
-    emit_g_emit.fails.cur_ret = "";
-    emit_g_emit.gen.gtname = "";
-    emit_g_emit.gen.ginst = "";
-    emit_g_emit.gen.cbody = 0;
-    emit_g_emit.modes.emit_layout = 0;
-    emit_g_emit.view.user_node_start = (-1);
-    emit_g_emit.view.self_trim = 0;
-    emit_g_emit.view.user_trim = 0;
-    ct_emit_Emitter_own_host_init((&emit_g_emit));
-    ct_emit_Emitter_writers_init((&emit_g_emit));
+    struct emit_Emitter * eg = ct_emit_EmitBind_get();
+    eg->env.arena = (struct ast_Arena *)(arena);
+    eg->env.sym = (struct symbols_Symbols *)(sym);
+    eg->env.ty = (struct semantics_TypeCheck *)(ty);
+    eg->env.lex = (struct lex_Lexer *)(lex);
+    eg->env.version = version;
+    eg->env.plan = ct_lir_LModule_plan();
+    eg->abi.outdir = outdir;
+    eg->abi.prog = prog;
+    ct_emit_InitNs_bind(sym, (void * *)((&eg->env.out)));
+    eg->gen.init = ct_emit_Init_get();
+    eg->fails.errmsg = "";
+    eg->fails.cur_ret = "";
+    eg->gen.gtname = "";
+    eg->gen.ginst = "";
+    eg->gen.cbody = 0;
+    eg->modes.emit_layout = 0;
+    eg->view.user_node_start = (-1);
+    eg->view.self_trim = 0;
+    eg->view.user_trim = 0;
+    ct_emit_Emitter_own_host_init(eg);
+    ct_emit_Emitter_writers_init(eg);
     ct_semantics_OwnSession_sb_clear(ct_emit_own_host());
 }
 
-/* selfhost/ct-ast/emit/Emitter.h.ct:1522 */
+/* selfhost/ct-ast/emit/Emitter.h.ct:1525 */
 void ct_emit_EmitBind_bind_tables(void * units, int * nunits, void * maps, int * nmaps, void * calls, int * ncalls, int * build_mode, int * line_mode, int * line_force, int * runtime_checks, int * abi_mode, int * abi_root, int * abi_exports, int * abi_n) {
-    emit_g_emit.view.units = (struct program_Unit *)(units);
-    emit_g_emit.view.nunits = nunits;
-    emit_g_emit.maps.maps = (struct Vec_program__MapTable *)(maps);
-    emit_g_emit.maps.nmaps = nmaps;
-    emit_g_emit.maps.calls = (struct Vec_program__Call *)(calls);
-    emit_g_emit.maps.ncalls = ncalls;
-    emit_g_emit.modes.build_mode = build_mode;
-    emit_g_emit.modes.line_mode = line_mode;
-    emit_g_emit.modes.line_force = line_force;
-    emit_g_emit.modes.runtime_checks = runtime_checks;
-    emit_g_emit.modes.io_mask = 0;
-    emit_g_emit.abi.abi_mode = abi_mode;
-    emit_g_emit.abi.abi_root = abi_root;
-    emit_g_emit.abi.abi_exports = abi_exports;
-    emit_g_emit.abi.abi_n = abi_n;
+    struct emit_Emitter * eg = ct_emit_EmitBind_get();
+    eg->view.units = (struct program_Unit *)(units);
+    eg->view.nunits = nunits;
+    eg->maps.maps = (struct Vec_program__MapTable *)(maps);
+    eg->maps.nmaps = nmaps;
+    eg->maps.calls = (struct Vec_program__Call *)(calls);
+    eg->maps.ncalls = ncalls;
+    eg->modes.build_mode = build_mode;
+    eg->modes.line_mode = line_mode;
+    eg->modes.line_force = line_force;
+    eg->modes.runtime_checks = runtime_checks;
+    eg->modes.io_mask = 0;
+    eg->abi.abi_mode = abi_mode;
+    eg->abi.abi_root = abi_root;
+    eg->abi.abi_exports = abi_exports;
+    eg->abi.abi_n = abi_n;
 }
 
-/* selfhost/ct-ast/emit/Emitter.h.ct:1553 */
+/* selfhost/ct-ast/emit/Emitter.h.ct:1557 */
 int ct_emit_EmitRun_abi_source(const char * path) {
-    return ct_emit_Emitter_write_abi_source((&emit_g_emit), path);
+    struct emit_Emitter * eg = ct_emit_EmitBind_get();
+    return ct_emit_Emitter_write_abi_source(eg, path);
 }
 
-/* selfhost/ct-ast/emit/Emitter.h.ct:1562 */
+/* selfhost/ct-ast/emit/Emitter.h.ct:1567 */
 void ct_emit_EmitBind_bind_units(void * units) {
-    emit_g_emit.view.units = (struct program_Unit *)(units);
+    struct emit_Emitter * eg = ct_emit_EmitBind_get();
+    eg->view.units = (struct program_Unit *)(units);
 }
 
-/* selfhost/ct-ast/emit/Emitter.h.ct:1574 */
+/* selfhost/ct-ast/emit/Emitter.h.ct:1580 */
 void ct_emit_EmitBind_bind_flags(int * freestanding, char * alloc_map, int * slice_used) {
-    emit_g_emit.modes.freestanding = freestanding;
-    emit_g_emit.alloc.alloc_map = alloc_map;
-    emit_g_emit.modes.slice_used = slice_used;
+    struct emit_Emitter * eg = ct_emit_EmitBind_get();
+    eg->modes.freestanding = freestanding;
+    eg->alloc.alloc_map = alloc_map;
+    eg->modes.slice_used = slice_used;
 }
 
-/* selfhost/ct-ast/emit/Emitter.h.ct:1584 */
+/* selfhost/ct-ast/emit/Emitter.h.ct:1591 */
 void ct_emit_EmitBind_bind_layout(int * emit_layout) {
-    emit_g_emit.modes.emit_layout = emit_layout;
+    struct emit_Emitter * eg = ct_emit_EmitBind_get();
+    eg->modes.emit_layout = emit_layout;
 }
 
-/* selfhost/ct-ast/emit/Emitter.h.ct:1599 */
+/* selfhost/ct-ast/emit/Emitter.h.ct:1607 */
 void ct_emit_EmitBind_bind_parse(int * nparams, void * pend_fields, int * npend) {
-    emit_g_emit.parse.nparams = nparams;
-    emit_g_emit.parse.pend_fields = (struct symbols_Field *)(pend_fields);
-    emit_g_emit.parse.npend = npend;
-}
-
-/* selfhost/ct-ast/emit/Emitter.h.ct:1610 */
-int ct_emit_EmitCfg_ntmp(void) {
-    return emit_g_emit.into.ntmp;
+    struct emit_Emitter * eg = ct_emit_EmitBind_get();
+    eg->parse.nparams = nparams;
+    eg->parse.pend_fields = (struct symbols_Field *)(pend_fields);
+    eg->parse.npend = npend;
 }
 
 /* selfhost/ct-ast/emit/Emitter.h.ct:1619 */
-void ct_emit_EmitCfg_set_out(void * out) {
-    emit_g_emit.env.out = (FILE *)(out);
+int ct_emit_EmitCfg_ntmp(void) {
+    struct emit_Emitter * eg = ct_emit_EmitBind_get();
+    return eg->into.ntmp;
 }
 
-/* selfhost/ct-ast/emit/Emitter.h.ct:1639 */
+/* selfhost/ct-ast/emit/Emitter.h.ct:1629 */
+void ct_emit_EmitCfg_set_out(void * out) {
+    struct emit_Emitter * eg = ct_emit_EmitBind_get();
+    eg->env.out = (FILE *)(out);
+}
+
+/* selfhost/ct-ast/emit/Emitter.h.ct:1650 */
 int ct_emit_EmitCfg_body_hook(const char * name, void * out, int ind, int ntmp, int * new_ntmp, int stmts) {
     {
         int (*body_hook)(const char *, void *, int, int, int *, int) = emit_g_body_hook;
@@ -651,53 +666,62 @@ int ct_emit_EmitCfg_body_hook(const char * name, void * out, int ind, int ntmp, 
     }
 }
 
-/* selfhost/ct-ast/emit/Emitter.h.ct:1655 */
+/* selfhost/ct-ast/emit/Emitter.h.ct:1666 */
 void ct_emit_EmitCfg_clear_builtins(void) {
-    emit_g_emit.view.nbuiltin = 0;
+    struct emit_Emitter * eg = ct_emit_EmitBind_get();
+    eg->view.nbuiltin = 0;
 }
 
-/* selfhost/ct-ast/emit/Emitter.h.ct:1664 */
+/* selfhost/ct-ast/emit/Emitter.h.ct:1676 */
 void ct_emit_EmitCfg_add_builtin(int u) {
-    if (emit_g_emit.view.nbuiltin < 9)     {
-        emit_g_emit.view.builtins[emit_g_emit.view.nbuiltin] = u;
-        emit_g_emit.view.nbuiltin += 1;
+    struct emit_Emitter * eg = ct_emit_EmitBind_get();
+    if (eg->view.nbuiltin < 9)     {
+        eg->view.builtins[eg->view.nbuiltin] = u;
+        eg->view.nbuiltin += 1;
     }
 }
 
-/* selfhost/ct-ast/emit/Emitter.h.ct:1681 */
+/* selfhost/ct-ast/emit/Emitter.h.ct:1694 */
 void ct_emit_EmitCfg_set_path(const char * path) {
-    emit_g_emit.env.path = path;
+    struct emit_Emitter * eg = ct_emit_EmitBind_get();
+    eg->env.path = path;
 }
 
-/* selfhost/ct-ast/emit/Emitter.h.ct:1693 */
+/* selfhost/ct-ast/emit/Emitter.h.ct:1707 */
 void ct_emit_EmitCfg_set_user_node_start(int n) {
-    emit_g_emit.view.user_node_start = n;
+    struct emit_Emitter * eg = ct_emit_EmitBind_get();
+    eg->view.user_node_start = n;
 }
 
-/* selfhost/ct-ast/emit/Emitter.h.ct:1704 */
+/* selfhost/ct-ast/emit/Emitter.h.ct:1719 */
 void ct_emit_EmitCfg_set_self_trim(int on) {
-    emit_g_emit.view.self_trim = on;
+    struct emit_Emitter * eg = ct_emit_EmitBind_get();
+    eg->view.self_trim = on;
 }
 
-/* selfhost/ct-ast/emit/Emitter.h.ct:1715 */
+/* selfhost/ct-ast/emit/Emitter.h.ct:1731 */
 void ct_emit_EmitCfg_set_user_trim(int on) {
-    emit_g_emit.view.user_trim = on;
+    struct emit_Emitter * eg = ct_emit_EmitBind_get();
+    eg->view.user_trim = on;
 }
 
-/* selfhost/ct-ast/emit/Emitter.h.ct:1735 */
+/* selfhost/ct-ast/emit/Emitter.h.ct:1752 */
 int ct_emit_EmitRun_program(int prog) {
-    ct_emit_Emitter_emit_sync_alloc((&emit_g_emit));
-    return emit_g_emit.__emit_emitops_vptr->emit_program(&emit_g_emit, prog);
+    struct emit_Emitter * eg = ct_emit_EmitBind_get();
+    ct_emit_Emitter_emit_sync_alloc(eg);
+    return eg->__emit_emitops_vptr->emit_program(eg, prog);
 }
 
-/* selfhost/ct-ast/emit/Emitter.h.ct:1745 */
+/* selfhost/ct-ast/emit/Emitter.h.ct:1763 */
 int ct_emit_EmitRun_unit(int u) {
-    ct_emit_Emitter_emit_sync_alloc((&emit_g_emit));
-    return emit_g_emit.__emit_emitops_vptr->emit_unit(&emit_g_emit, u);
+    struct emit_Emitter * eg = ct_emit_EmitBind_get();
+    ct_emit_Emitter_emit_sync_alloc(eg);
+    return eg->__emit_emitops_vptr->emit_unit(eg, u);
 }
 
-/* selfhost/ct-ast/emit/Emitter.h.ct:1755 */
+/* selfhost/ct-ast/emit/Emitter.h.ct:1774 */
 int ct_emit_EmitRun_unit_header(int u) {
+    struct emit_Emitter * eg = ct_emit_EmitBind_get();
     struct emit_WriterContext ctx;
     struct emit_ShellWriter w = { .__emit_shellwriterops_vptr = &ct_emit_ShellWriter_emit_ShellWriterOps_vtable,
         .__emit_shellheaderops_vptr = &ct_emit_ShellWriter_emit_ShellHeaderOps_vtable,
@@ -710,58 +734,67 @@ int ct_emit_EmitRun_unit_header(int u) {
         .__emit_declimplops_vptr = &ct_emit_DeclWriter_emit_DeclImplOps_vtable,
         .__emit_declinstops_vptr = &ct_emit_DeclWriter_emit_DeclInstOps_vtable,
         .__emit_declemitops_vptr = &ct_emit_DeclWriter_emit_DeclEmitOps_vtable };
-    ct_emit_EmitCfg_shell_ctx_init((&ctx), (&emit_g_emit), (-1), 1);
+    ct_emit_EmitCfg_shell_ctx_init((&ctx), eg, (-1), 1);
     dw.__emit_declwriterops_vptr->init(&dw, (&ctx));
     w.__emit_shellwriterops_vptr->init(&w, (&ctx), (&dw));
     return w.__emit_shellwriterops_vptr->write_unit_header(&w, u);
 }
 
-/* selfhost/ct-ast/emit/Emitter.h.ct:1771 */
+/* selfhost/ct-ast/emit/Emitter.h.ct:1791 */
 int ct_emit_EmitRun_header(const char * outc) {
-    return ct_emit_Emitter_write_header((&emit_g_emit), outc);
+    struct emit_Emitter * eg = ct_emit_EmitBind_get();
+    return ct_emit_Emitter_write_header(eg, outc);
 }
 
-/* selfhost/ct-ast/emit/Emitter.h.ct:1780 */
+/* selfhost/ct-ast/emit/Emitter.h.ct:1801 */
 int ct_emit_EmitRun_map(const char * dest, int prog, int u) {
-    return ct_emit_Emitter_write_map((&emit_g_emit), dest, prog, u);
+    struct emit_Emitter * eg = ct_emit_EmitBind_get();
+    return ct_emit_Emitter_write_map(eg, dest, prog, u);
 }
 
-/* selfhost/ct-ast/emit/Emitter.h.ct:1789 */
+/* selfhost/ct-ast/emit/Emitter.h.ct:1811 */
 int ct_emit_EmitRun_model(const char * dest, int prog) {
-    return ct_emit_Emitter_write_model((&emit_g_emit), dest, prog);
+    struct emit_Emitter * eg = ct_emit_EmitBind_get();
+    return ct_emit_Emitter_write_model(eg, dest, prog);
 }
 
-/* selfhost/ct-ast/emit/Emitter.h.ct:1798 */
+/* selfhost/ct-ast/emit/Emitter.h.ct:1821 */
 const char * ct_emit_EmitRun_last_error(void) {
-    return emit_g_emit.fails.errmsg;
+    struct emit_Emitter * eg = ct_emit_EmitBind_get();
+    return eg->fails.errmsg;
 }
 
-/* selfhost/ct-ast/emit/Emitter.h.ct:1808 */
+/* selfhost/ct-ast/emit/Emitter.h.ct:1832 */
 int ct_emit_EmitRun_error_line(void) {
-    return emit_g_emit.fails.failline;
+    struct emit_Emitter * eg = ct_emit_EmitBind_get();
+    return eg->fails.failline;
 }
 
-/* selfhost/ct-ast/emit/Emitter.h.ct:1818 */
+/* selfhost/ct-ast/emit/Emitter.h.ct:1843 */
 int ct_emit_EmitRun_error_col(void) {
-    return emit_g_emit.fails.failcol;
+    struct emit_Emitter * eg = ct_emit_EmitBind_get();
+    return eg->fails.failcol;
 }
 
-/* selfhost/ct-ast/emit/Emitter.h.ct:1826 */
+/* selfhost/ct-ast/emit/Emitter.h.ct:1852 */
 void ct_emit_EmitBind_bind_io_mask(int mask) {
-    emit_g_emit.modes.io_mask = mask;
+    struct emit_Emitter * eg = ct_emit_EmitBind_get();
+    eg->modes.io_mask = mask;
 }
 
-/* selfhost/ct-ast/emit/Emitter.h.ct:1835 */
+/* selfhost/ct-ast/emit/Emitter.h.ct:1862 */
 void ct_emit_EmitCfg_set_no_write(int on) {
-    emit_g_emit.modes.no_write = on;
+    struct emit_Emitter * eg = ct_emit_EmitBind_get();
+    eg->modes.no_write = on;
 }
 
-/* selfhost/ct-ast/emit/Emitter.h.ct:1844 */
+/* selfhost/ct-ast/emit/Emitter.h.ct:1872 */
 int ct_emit_EmitCfg_no_write(void) {
-    return emit_g_emit.modes.no_write;
+    struct emit_Emitter * eg = ct_emit_EmitBind_get();
+    return eg->modes.no_write;
 }
 
-/* selfhost/ct-ast/emit/Emitter.h.ct:1632 */
+/* selfhost/ct-ast/emit/Emitter.h.ct:1643 */
 void ct_emit_ct_emit_set_body_hook(int (*fn)(const char *, void *, int, int, int *, int)) {
     emit_g_body_hook = fn;
 }

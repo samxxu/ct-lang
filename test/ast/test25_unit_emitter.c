@@ -9,7 +9,7 @@
  * the harness enters through the exported `emit_expr` dispatcher (the same
  * path a real expression takes) after `ct_emit_Emitter_writers_init` injects the
  * writer objects; `EmitWriters.o` is linked normally.
- * `Emitter.c` is still included for `emit_g_emit` (the L0 test/unit
+ * `Emitter.c` is still included for `ct_emit_EmitBind_get()` (the L0 test/unit
  * recipe). The harness only touches the two fields each helper reads
  * (`arena`, `out`), never the build driver.
  *
@@ -65,9 +65,9 @@ int main(void)
             nodes[init_i].text4 = "";
         }
     }
-    /* The shipped emitter namespaces the global (`emit_g_emit`); the
-     * L2-era spelling `g_emit` no longer exists in the frozen seed's C. */
-    em = emit_g_emit;
+    /* SH-209 DG-09: the emitter singleton lives in EmitBind::get()'s
+     * function-local static; copy it out of the generated accessor. */
+    em = *ct_emit_EmitBind_get();
     em.env.arena = &arena;
     em.env.out = tmpfile();
     if (!em.env.out) {

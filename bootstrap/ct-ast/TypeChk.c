@@ -12,9 +12,9 @@ struct grammar_ChkPos;
 struct grammar_ChkHost;
 struct grammar_TypeChkNs;
 
+struct grammar_TypeChkNs * ct_grammar_TypeChkNs_get(void);
 void ct_grammar_TypeChkNs_chk_bind(struct grammar_ChkHost * host);
 void ct_grammar_TypeChkNs_chk_pos_set(struct grammar_ChkPos * p, struct source_Pos srcpos, int arg);
-void ct_grammar_TypeChkNs_chk_set_arg(struct grammar_ChkPos * p, int arg);
 int ct_grammar_TypeChkNs_chk_pos_line(struct grammar_ChkPos * p);
 int ct_grammar_TypeChkNs_chk_pos_col(struct grammar_ChkPos * p);
 int ct_grammar_TypeChkNs_chk_pos_arg(struct grammar_ChkPos * p);
@@ -24,84 +24,91 @@ int ct_grammar_TypeChkNs_chk_assignable(const char * formal, const char * actual
 int ct_grammar_TypeChkNs_chk_mcall_args(const char * ibase, const char * fname, int args);
 int ct_grammar_TypeChkNs_chk_callptr_args(const char * ftype, const char * callee, int args, struct source_Pos srcpos);
 int ct_grammar_TypeChkNs_chk_brace_init(const char * type, const char * raw, struct source_Pos srcpos);
-static struct grammar_ChkHost * grammar_g_chk;
-/* selfhost/ct-ast/grammar/TypeChk.type.ct:81 */
-void ct_grammar_TypeChkNs_chk_bind(struct grammar_ChkHost * host) {
-    grammar_g_chk = host;
+/* selfhost/ct-ast/grammar/TypeChk.type.ct:80 */
+struct grammar_TypeChkNs * ct_grammar_TypeChkNs_get(void) {
+    static struct grammar_TypeChkNs type_chk_ns_session;
+    return (&type_chk_ns_session);
 }
 
 /* selfhost/ct-ast/grammar/TypeChk.type.ct:86 */
+void ct_grammar_TypeChkNs_chk_bind(struct grammar_ChkHost * host) {
+    struct grammar_TypeChkNs * tcns = ct_grammar_TypeChkNs_get();
+    tcns->chk = host;
+}
+
+/* selfhost/ct-ast/grammar/TypeChk.type.ct:92 */
 void ct_grammar_TypeChkNs_chk_pos_set(struct grammar_ChkPos * p, struct source_Pos srcpos, int arg) {
     p->line = srcpos.line;
     p->col = srcpos.col;
     p->arg = arg;
 }
 
-/* selfhost/ct-ast/grammar/TypeChk.type.ct:93 */
-void ct_grammar_TypeChkNs_chk_set_arg(struct grammar_ChkPos * p, int arg) {
-    p->arg = arg;
-}
-
-/* selfhost/ct-ast/grammar/TypeChk.type.ct:98 */
+/* selfhost/ct-ast/grammar/TypeChk.type.ct:99 */
 int ct_grammar_TypeChkNs_chk_pos_line(struct grammar_ChkPos * p) {
     return p->line;
 }
 
-/* selfhost/ct-ast/grammar/TypeChk.type.ct:103 */
+/* selfhost/ct-ast/grammar/TypeChk.type.ct:104 */
 int ct_grammar_TypeChkNs_chk_pos_col(struct grammar_ChkPos * p) {
     return p->col;
 }
 
-/* selfhost/ct-ast/grammar/TypeChk.type.ct:108 */
+/* selfhost/ct-ast/grammar/TypeChk.type.ct:109 */
 int ct_grammar_TypeChkNs_chk_pos_arg(struct grammar_ChkPos * p) {
     return p->arg;
 }
 
-/* selfhost/ct-ast/grammar/TypeChk.type.ct:113 */
+/* selfhost/ct-ast/grammar/TypeChk.type.ct:114 */
 int ct_grammar_TypeChkNs_chk_type(int n, char * out, int cap, int * is_zero) {
-    if ((!grammar_g_chk))     {
+    struct grammar_TypeChkNs * tcns = ct_grammar_TypeChkNs_get();
+    if ((!tcns->chk))     {
         return 0;
     }
-    return grammar_g_chk->type(grammar_g_chk->ctx, n, out, cap, is_zero);
+    return tcns->chk->type(tcns->chk->ctx, n, out, cap, is_zero);
 }
 
-/* selfhost/ct-ast/grammar/TypeChk.type.ct:119 */
+/* selfhost/ct-ast/grammar/TypeChk.type.ct:121 */
 const char * ct_grammar_TypeChkNs_chk_type_text(int n, int * is_zero) {
-    if ((!grammar_g_chk))     {
+    struct grammar_TypeChkNs * tcns = ct_grammar_TypeChkNs_get();
+    if ((!tcns->chk))     {
         return (const char *)(0);
     }
-    return grammar_g_chk->type_text(grammar_g_chk->ctx, n, is_zero);
+    return tcns->chk->type_text(tcns->chk->ctx, n, is_zero);
 }
 
-/* selfhost/ct-ast/grammar/TypeChk.type.ct:125 */
+/* selfhost/ct-ast/grammar/TypeChk.type.ct:128 */
 int ct_grammar_TypeChkNs_chk_assignable(const char * formal, const char * actual, int is_zero, int diag) {
-    if ((!grammar_g_chk))     {
+    struct grammar_TypeChkNs * tcns = ct_grammar_TypeChkNs_get();
+    if ((!tcns->chk))     {
         return 0;
     }
-    return grammar_g_chk->assignable(grammar_g_chk->ctx, formal, actual, is_zero, diag);
+    return tcns->chk->assignable(tcns->chk->ctx, formal, actual, is_zero, diag);
 }
 
-/* selfhost/ct-ast/grammar/TypeChk.type.ct:131 */
+/* selfhost/ct-ast/grammar/TypeChk.type.ct:135 */
 int ct_grammar_TypeChkNs_chk_mcall_args(const char * ibase, const char * fname, int args) {
-    if ((!grammar_g_chk))     {
+    struct grammar_TypeChkNs * tcns = ct_grammar_TypeChkNs_get();
+    if ((!tcns->chk))     {
         return 0;
     }
-    return grammar_g_chk->mcall_args(grammar_g_chk->ctx, ibase, fname, args);
+    return tcns->chk->mcall_args(tcns->chk->ctx, ibase, fname, args);
 }
 
-/* selfhost/ct-ast/grammar/TypeChk.type.ct:137 */
+/* selfhost/ct-ast/grammar/TypeChk.type.ct:142 */
 int ct_grammar_TypeChkNs_chk_callptr_args(const char * ftype, const char * callee, int args, struct source_Pos srcpos) {
-    if ((!grammar_g_chk))     {
+    struct grammar_TypeChkNs * tcns = ct_grammar_TypeChkNs_get();
+    if ((!tcns->chk))     {
         return 0;
     }
-    return grammar_g_chk->callptr_args(grammar_g_chk->ctx, ftype, callee, args, srcpos);
+    return tcns->chk->callptr_args(tcns->chk->ctx, ftype, callee, args, srcpos);
 }
 
-/* selfhost/ct-ast/grammar/TypeChk.type.ct:144 */
+/* selfhost/ct-ast/grammar/TypeChk.type.ct:150 */
 int ct_grammar_TypeChkNs_chk_brace_init(const char * type, const char * raw, struct source_Pos srcpos) {
-    if ((!grammar_g_chk))     {
+    struct grammar_TypeChkNs * tcns = ct_grammar_TypeChkNs_get();
+    if ((!tcns->chk))     {
         return 0;
     }
-    return grammar_g_chk->brace_init(grammar_g_chk->ctx, type, raw, srcpos);
+    return tcns->chk->brace_init(tcns->chk->ctx, type, raw, srcpos);
 }
 

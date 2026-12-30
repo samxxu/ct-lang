@@ -320,6 +320,8 @@ struct tir_TModule {
     struct tir_TirFiles files;
     struct tir_TGraph graph;
     struct tir_TirStats stats;
+    int verifier_errors;
+    int verifier_quiet;
 };
 
 #endif

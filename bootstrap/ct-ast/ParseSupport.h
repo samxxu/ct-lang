@@ -202,6 +202,7 @@ int ct_grammar_PsUtilNs_pp_bad_macro_word(const char * t, int n);
 int ct_grammar_PsUtilNs_pp_define_class(const char * t, int len, int strict);
 int ct_grammar_PsUtilNs_pp_builtin_io(const char * name);
 void ct_grammar_PsSem_bind(struct grammar_PsSem * sem);
+struct grammar_PsSem * ct_grammar_PsSem_get(void);
 int ct_grammar_PsOwnNs_nowner(void);
 void ct_grammar_PsOwnNs_set_nowner(int v);
 int ct_grammar_PsOwnNs_own_decl(int i);

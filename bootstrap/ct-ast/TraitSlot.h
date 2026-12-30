@@ -23,7 +23,9 @@ struct ast_Arena;
 struct semantics_TraitSlot;
 struct semantics_TraitSlot {
     int unused;
+    struct symbols_Symbols * sym;
 };
+struct semantics_TraitSlot * ct_semantics_TraitSlot_get(void);
 void ct_semantics_TraitSlot_ct_trait_slot_set_sym(struct symbols_Symbols * sym);
 int ct_semantics_TraitSlot_ct_overload_count(int impl_node, const char * name);
 int ct_semantics_TraitSlot_ct_overload_pos(int impl_node, int m);

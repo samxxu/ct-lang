@@ -107,6 +107,7 @@
 #define PAT_K_INT   3
 #define PAT_K_PTR   4
 struct Buf;
+struct source_Scratch;
 struct Vec_char_p;
 struct source_Pos;
 struct symbols_StructDef;
@@ -125,47 +126,13 @@ struct grammar_PatGroup;
 struct Vec_grammar__PatBind;
 struct grammar_PatCtx;
 struct Vec_grammar__PatGroup;
+struct grammar_StmtMatchNs;
 struct grammar_MatchGroupNs;
 struct grammar_MatchArmNs;
-struct grammar_StmtMatchNs;
 const struct grammar_StmtMatchPatternOps_vtbl ct_grammar_StmtMatchHost_grammar_StmtMatchPatternOps_vtable;
 const struct grammar_StmtMatch_vtbl ct_grammar_StmtMatchHost_grammar_StmtMatch_vtable;
 const struct grammar_StmtMatchExprOps_vtbl ct_grammar_StmtMatchHost_grammar_StmtMatchExprOps_vtable;
 
-struct grammar_PatBind {
-    const char * name;
-    const char * type;
-    const char * path;
-};
-struct Vec_grammar__PatBind {
-    struct Buf * h;
-};
-
-struct grammar_PatGroup {
-    struct Vec_char conds;
-    struct Vec_char sig;
-    int root_form;
-    int root_variant;
-    struct Vec_grammar__PatBind binds;
-};
-struct Vec_grammar__PatGroup {
-    struct Buf * h;
-};
-
-struct grammar_PatCtx {
-    int adt;
-    const char * subject_type;
-    int is_ptr;
-    int non_adt;
-    int bind_head;
-    struct Vec_grammar__PatGroup grp;
-    struct Vec_char_p bname;
-    struct Vec_char_p btype;
-    struct Vec_char_p bpath;
-    const char * arm_conds;
-    const char * arm_sig;
-    const char * cbase;
-};
 static void Vec_grammar__PatBind__elem_retain(struct grammar_PatBind *e);
 static void Vec_grammar__PatBind__elem_release(struct grammar_PatBind *e);
 static void Vec_grammar__PatGroup__elem_retain(struct grammar_PatGroup *e);
@@ -630,6 +597,7 @@ static void __attribute__((unused)) Vec_grammar__PatGroup__elem_release(struct g
     if ((&((e)->binds))->h != 0) (void)ct_Vec_grammar__PatBind_release(&((e)->binds));
 }
 
+struct grammar_StmtMatchNs * ct_grammar_StmtMatchNs_get(void);
 int ct_grammar_MatchGroupNs_pat_buf_put(struct Vec_char * buf, const char * s);
 void ct_grammar_MatchGroupNs_pat_group_clear(struct grammar_PatGroup * g);
 void ct_grammar_MatchGroupNs_pat_groups_clear(struct Vec_grammar__PatGroup * grp);
@@ -662,32 +630,33 @@ int ct_grammar_Stmt_pm_arm_cover(struct grammar_Stmt *, int adt, int guarded, in
 int ct_grammar_Stmt_pme_subject(struct grammar_Stmt *, const char * tybuf, int * is_ptr, const char * * tname);
 int ct_grammar_Stmt_pme_arm_value(struct grammar_Stmt *, int pushed, int arm_line, int arm_col, int * body_out, int * yexpr_out, int * ytyped_out, int * block_form_out, int * yline_out, int * ycol_out, const char * * ytype_out);
 int ct_grammar_Stmt_pme_arm_asg(struct grammar_Stmt *, int pushed, int body, int yexpr, int yline, int ycol, const char * ytype, int arm_line, int arm_col, int ytyped, int * have_type_out, const char * * rtype_out, const char * * rkey_out, int * asg_out);
-static struct grammar_PatCtx grammar_g_pat;
-/* selfhost/ct-ast/grammar/StmtMatch.type.ct:1326 */
+/* selfhost/ct-ast/grammar/StmtMatch.type.ct:1347 */
 static int ct_grammar_StmtMatchHost_grammar_StmtMatchPatternOps_pat_begin(void *self, int adt, const char * subject_type, int is_ptr) {
     struct grammar_StmtMatchHost *_self = self;
     (void)_self;
-    ct_grammar_MatchGroupNs_pat_groups_clear((&grammar_g_pat.grp));
-    ct_Vec_char_p_clear(&grammar_g_pat.bname);
-    ct_Vec_char_p_clear(&grammar_g_pat.btype);
-    ct_Vec_char_p_clear(&grammar_g_pat.bpath);
-    grammar_g_pat.adt = adt;
-    grammar_g_pat.subject_type = ct_source_InternNs_intern((subject_type ? subject_type : ""));
-    grammar_g_pat.is_ptr = is_ptr;
-    grammar_g_pat.non_adt = (adt < 0);
-    grammar_g_pat.bind_head = (-1);
-    grammar_g_pat.arm_conds = "";
-    grammar_g_pat.arm_sig = "";
-    grammar_g_pat.cbase = "";
-    if (ct_grammar_MatchGroupNs_pat_groups_alloc((&grammar_g_pat.grp), 1))     {
+    struct grammar_StmtMatchNs * smns = ct_grammar_StmtMatchNs_get();
+    ct_grammar_MatchGroupNs_pat_groups_clear((&smns->pat.grp));
+    ct_Vec_char_p_clear(&smns->pat.bname);
+    ct_Vec_char_p_clear(&smns->pat.btype);
+    ct_Vec_char_p_clear(&smns->pat.bpath);
+    smns->pat.adt = adt;
+    smns->pat.subject_type = ct_source_InternNs_intern((subject_type ? subject_type : ""));
+    smns->pat.is_ptr = is_ptr;
+    smns->pat.non_adt = (adt < 0);
+    smns->pat.bind_head = (-1);
+    smns->pat.arm_conds = "";
+    smns->pat.arm_sig = "";
+    smns->pat.cbase = "";
+    if (ct_grammar_MatchGroupNs_pat_groups_alloc((&smns->pat.grp), 1))     {
         return (-1);
     }
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.type.ct:1348 */
+/* selfhost/ct-ast/grammar/StmtMatch.type.ct:1370 */
 static int ct_grammar_StmtMatchHost_grammar_StmtMatchPatternOps_pat_classify(void *self, const char * type, int * adt_out, int * si_out, int * is_ptr_out) {
     struct grammar_StmtMatchHost *_self = self;
+    struct grammar_StmtMatchNs * smns = ct_grammar_StmtMatchNs_get();
     char * buf;
     int n;
     int adt;
@@ -703,7 +672,8 @@ static int ct_grammar_StmtMatchHost_grammar_StmtMatchPatternOps_pat_classify(voi
         type = "";
     }
     n = (int)(strlen(type));
-    buf = (char *)(malloc(((size_t)(n) + 1)));
+    struct source_Scratch * _ct_tmp315 = ct_source_Scratch_get();
+    buf = ct_source_Scratch_scratch_alloc(_ct_tmp315, (n + 1));
     if ((!buf))     {
         return PAT_K_OTHER;
     }
@@ -781,16 +751,16 @@ static int ct_grammar_StmtMatchHost_grammar_StmtMatchPatternOps_pat_classify(voi
                     si = w11_adt_306->__symbols_structops_vptr->find_struct(w11_adt_306, (rr + 7));
                 }
             }
-            grammar_g_pat.cbase = ct_source_InternNs_intern(base);
+            smns->pat.cbase = ct_source_InternNs_intern(base);
         }
         else         {
             if (((strncmp(b, "union ", 6) == 0) || (strncmp(b, "enum ", 5) == 0)))             {
-                grammar_g_pat.cbase = ct_source_InternNs_intern(b);
+                smns->pat.cbase = ct_source_InternNs_intern(b);
             }
             else             {
                 struct symbols_AdtTable * w11_adt_307 = ct_symbols_Symbols_adt(_self->e->wire.sym);
                 si = w11_adt_307->__symbols_structops_vptr->find_struct(w11_adt_307, b);
-                grammar_g_pat.cbase = ct_source_InternNs_intern(b);
+                smns->pat.cbase = ct_source_InternNs_intern(b);
             }
         }
     }
@@ -799,10 +769,9 @@ static int ct_grammar_StmtMatchHost_grammar_StmtMatchPatternOps_pat_classify(voi
         if (strncmp(tag, "struct ", 7) == 0)         {
             tag += 7;
         }
-        grammar_g_pat.cbase = ct_source_InternNs_intern(tag);
+        smns->pat.cbase = ct_source_InternNs_intern(tag);
     }
-    if ((!grammar_g_pat.cbase))     {
-        free(buf);
+    if ((!smns->pat.cbase))     {
         return PAT_K_OTHER;
     }
     (*adt_out) = adt;
@@ -825,11 +794,10 @@ static int ct_grammar_StmtMatchHost_grammar_StmtMatchPatternOps_pat_classify(voi
             }
         }
     }
-    free(buf);
     return result;
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.type.ct:1434 */
+/* selfhost/ct-ast/grammar/StmtMatch.type.ct:1456 */
 static int ct_grammar_StmtMatchHost_grammar_StmtMatchPatternOps_pat_desc(void *self, int form, const char * text, const char * text2, long num) {
     struct grammar_StmtMatchHost *_self = self;
     int id;
@@ -849,74 +817,76 @@ static int ct_grammar_StmtMatchHost_grammar_StmtMatchPatternOps_pat_desc(void *s
     return id;
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.type.ct:1456 */
+/* selfhost/ct-ast/grammar/StmtMatch.type.ct:1478 */
 static int ct_grammar_StmtMatchHost_grammar_StmtMatchPatternOps_pat_parse_one(void *self, const char * type, const char * path) {
     struct grammar_StmtMatchHost *_self = self;
+    struct grammar_StmtMatchNs * smns = ct_grammar_StmtMatchNs_get();
     struct Vec_grammar__PatGroup base = { 0 };
     struct Vec_grammar__PatGroup acc = { 0 };
     int rc;
-    if (ct_grammar_MatchGroupNs_pat_groups_copy((&base), (&grammar_g_pat.grp)))     {
-        int _ct_retval315 = (-1);
-        if (acc.h != 0) (void)ct_Vec_grammar__PatGroup_release(&acc);
-        return _ct_retval315;
-    }
-    rc = _self->e->slices.match->__grammar_stmtmatchpatternops_vptr->pat_parse_atom(_self->e->slices.match, type, path);
-    if (rc < 0)     {
-        ct_grammar_MatchGroupNs_pat_groups_clear((&base));
+    if (ct_grammar_MatchGroupNs_pat_groups_copy((&base), (&smns->pat.grp)))     {
         int _ct_retval316 = (-1);
         if (acc.h != 0) (void)ct_Vec_grammar__PatGroup_release(&acc);
         return _ct_retval316;
     }
-    if ((!((ct_lex_TokenStream_peek(&_self->e->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "|"))))     {
+    rc = _self->e->slices.match->__grammar_stmtmatchpatternops_vptr->pat_parse_atom(_self->e->slices.match, type, path);
+    if (rc < 0)     {
         ct_grammar_MatchGroupNs_pat_groups_clear((&base));
-        int _ct_retval317 = rc;
+        int _ct_retval317 = (-1);
         if (acc.h != 0) (void)ct_Vec_grammar__PatGroup_release(&acc);
         return _ct_retval317;
     }
-    if (ct_grammar_MatchGroupNs_pat_groups_append((&acc), (&grammar_g_pat.grp)))     {
+    if ((!((ct_lex_TokenStream_peek(&_self->e->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "|"))))     {
         ct_grammar_MatchGroupNs_pat_groups_clear((&base));
-        int _ct_retval318 = (-1);
+        int _ct_retval318 = rc;
+        if (acc.h != 0) (void)ct_Vec_grammar__PatGroup_release(&acc);
         return _ct_retval318;
+    }
+    if (ct_grammar_MatchGroupNs_pat_groups_append((&acc), (&smns->pat.grp)))     {
+        ct_grammar_MatchGroupNs_pat_groups_clear((&base));
+        int _ct_retval319 = (-1);
+        return _ct_retval319;
     }
     while (((ct_lex_TokenStream_peek(&_self->e->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "|")))     {
         ct_grammar_ParseSupport_ps_lex_next(_self->e->wire.sup);
-        ct_grammar_MatchGroupNs_pat_groups_clear((&grammar_g_pat.grp));
-        if (ct_grammar_MatchGroupNs_pat_groups_copy((&grammar_g_pat.grp), (&base)))         {
-            ct_grammar_MatchGroupNs_pat_groups_clear((&acc));
-            ct_grammar_MatchGroupNs_pat_groups_clear((&base));
-            int _ct_retval319 = (-1);
-            return _ct_retval319;
-        }
-        rc = _self->e->slices.match->__grammar_stmtmatchpatternops_vptr->pat_parse_atom(_self->e->slices.match, type, path);
-        if (rc < 0)         {
+        ct_grammar_MatchGroupNs_pat_groups_clear((&smns->pat.grp));
+        if (ct_grammar_MatchGroupNs_pat_groups_copy((&smns->pat.grp), (&base)))         {
             ct_grammar_MatchGroupNs_pat_groups_clear((&acc));
             ct_grammar_MatchGroupNs_pat_groups_clear((&base));
             int _ct_retval320 = (-1);
             return _ct_retval320;
         }
-        if (ct_grammar_MatchGroupNs_pat_groups_append((&acc), (&grammar_g_pat.grp)))         {
+        rc = _self->e->slices.match->__grammar_stmtmatchpatternops_vptr->pat_parse_atom(_self->e->slices.match, type, path);
+        if (rc < 0)         {
             ct_grammar_MatchGroupNs_pat_groups_clear((&acc));
             ct_grammar_MatchGroupNs_pat_groups_clear((&base));
             int _ct_retval321 = (-1);
             return _ct_retval321;
         }
+        if (ct_grammar_MatchGroupNs_pat_groups_append((&acc), (&smns->pat.grp)))         {
+            ct_grammar_MatchGroupNs_pat_groups_clear((&acc));
+            ct_grammar_MatchGroupNs_pat_groups_clear((&base));
+            int _ct_retval322 = (-1);
+            return _ct_retval322;
+        }
     }
-    ct_grammar_MatchGroupNs_pat_groups_clear((&grammar_g_pat.grp));
-    if (ct_grammar_MatchGroupNs_pat_groups_copy((&grammar_g_pat.grp), (&acc)))     {
+    ct_grammar_MatchGroupNs_pat_groups_clear((&smns->pat.grp));
+    if (ct_grammar_MatchGroupNs_pat_groups_copy((&smns->pat.grp), (&acc)))     {
         ct_grammar_MatchGroupNs_pat_groups_clear((&acc));
         ct_grammar_MatchGroupNs_pat_groups_clear((&base));
-        int _ct_retval322 = (-1);
-        return _ct_retval322;
+        int _ct_retval323 = (-1);
+        return _ct_retval323;
     }
     ct_grammar_MatchGroupNs_pat_groups_clear((&acc));
     ct_grammar_MatchGroupNs_pat_groups_clear((&base));
-    int _ct_retval323 = rc;
-    return _ct_retval323;
+    int _ct_retval324 = rc;
+    return _ct_retval324;
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.type.ct:1506 */
+/* selfhost/ct-ast/grammar/StmtMatch.type.ct:1529 */
 static int ct_grammar_StmtMatchHost_grammar_StmtMatchPatternOps_pat_parse_atom(void *self, const char * type, const char * path) {
     struct grammar_StmtMatchHost *_self = self;
+    struct grammar_StmtMatchNs * smns = ct_grammar_StmtMatchNs_get();
     int line;
     int col;
     int kind;
@@ -1010,7 +980,7 @@ static int ct_grammar_StmtMatchHost_grammar_StmtMatchPatternOps_pat_parse_atom(v
         }
         else         {
             msgbuf = ct_source_ct_scratch_fmt("=%ld;", val);
-            if ((grammar_g_pat.non_adt && ct_grammar_MatchGroupNs_pat_cond_add(msgbuf)))             {
+            if ((smns->pat.non_adt && ct_grammar_MatchGroupNs_pat_cond_add(msgbuf)))             {
                 return (-1);
             }
         }
@@ -1076,15 +1046,15 @@ static int ct_grammar_StmtMatchHost_grammar_StmtMatchPatternOps_pat_parse_atom(v
                 if ((!gtb))                 {
                     return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
                 }
-                struct symbols_AdtTable * _ct_tmp324 = ct_symbols_Symbols_adt(_self->e->wire.sym);
-                adt_override = _ct_tmp324->regs->adt.__symbols_adtops_vptr->ct_adt_find(&_ct_tmp324->regs->adt, gtb);
+                struct symbols_AdtTable * _ct_tmp325 = ct_symbols_Symbols_adt(_self->e->wire.sym);
+                adt_override = _ct_tmp325->regs->adt.__symbols_adtops_vptr->ct_adt_find(&_ct_tmp325->regs->adt, gtb);
             }
         }
         if (adt_override < 0)         {
             return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), ct_source_ct_scratch_fmt("'%s' is not an ADT", gtb), ct_grammar_PsUtilNs_path());
         }
-        struct symbols_AdtTable * _ct_tmp325 = ct_symbols_Symbols_adt(_self->e->wire.sym);
-        adts2 = _ct_tmp325->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp325->regs->adt, (&nadts2));
+        struct symbols_AdtTable * _ct_tmp326 = ct_symbols_Symbols_adt(_self->e->wire.sym);
+        adts2 = _ct_tmp326->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp326->regs->adt, (&nadts2));
         if (((!adts2) || (adt_override >= nadts2)))         {
             return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "the ADT row is missing");
         }
@@ -1112,7 +1082,7 @@ static int ct_grammar_StmtMatchHost_grammar_StmtMatchPatternOps_pat_parse_atom(v
     (*ct_ast_Arena_node(_self->e->wire.arena, id)).b = 1;
     {
         const char * bp;
-        if (((path[0] == 0) && grammar_g_pat.is_ptr))         {
+        if (((path[0] == 0) && smns->pat.is_ptr))         {
             bp = "*";
         }
         else         {
@@ -1136,9 +1106,10 @@ static int ct_grammar_StmtMatchHost_grammar_StmtMatchPatternOps_pat_parse_atom(v
     return id;
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.type.ct:1683 */
+/* selfhost/ct-ast/grammar/StmtMatch.type.ct:1707 */
 static int ct_grammar_StmtMatchHost_grammar_StmtMatchPatternOps_pat_parse_top(void *self) {
     struct grammar_StmtMatchHost *_self = self;
+    struct grammar_StmtMatchNs * smns = ct_grammar_StmtMatchNs_get();
     int rc;
     int kind;
     int adt;
@@ -1148,28 +1119,28 @@ static int ct_grammar_StmtMatchHost_grammar_StmtMatchPatternOps_pat_parse_top(vo
     int col;
     line = ct_lex_TokenStream_line(&_self->e->wire.stream);
     col = ((ct_lex_TokenStream_tokstart(&_self->e->wire.stream) - ct_lex_TokenStream_lstart(&_self->e->wire.stream)) + 1);
-    if (grammar_g_pat.adt >= 0)     {
+    if (smns->pat.adt >= 0)     {
         struct symbols_Adt * adts;
         int nadts;
         const char * ctag;
-        struct symbols_AdtTable * _ct_tmp326 = ct_symbols_Symbols_adt(_self->e->wire.sym);
-        adts = _ct_tmp326->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp326->regs->adt, (&nadts));
-        ctag = ct_source_ct_internf("struct %s", adts[grammar_g_pat.adt].full);
+        struct symbols_AdtTable * _ct_tmp327 = ct_symbols_Symbols_adt(_self->e->wire.sym);
+        adts = _ct_tmp327->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp327->regs->adt, (&nadts));
+        ctag = ct_source_ct_internf("struct %s", adts[smns->pat.adt].full);
         if ((!ctag))         {
             return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
         }
-        grammar_g_pat.subject_type = ctag;
+        smns->pat.subject_type = ctag;
     }
-    kind = _self->e->slices.match->__grammar_stmtmatchpatternops_vptr->pat_classify(_self->e->slices.match, grammar_g_pat.subject_type, (&adt), (&si), (&ptr));
+    kind = _self->e->slices.match->__grammar_stmtmatchpatternops_vptr->pat_classify(_self->e->slices.match, smns->pat.subject_type, (&adt), (&si), (&ptr));
     if (((kind == PAT_K_OTHER) || (kind == PAT_K_PTR)))     {
-        grammar_g_pat.cbase = (grammar_g_pat.subject_type ? grammar_g_pat.subject_type : "");
-        return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), ct_source_ct_scratch_fmt("match needs an ADT, struct, or integer-like value, but '%s' is not supported", (grammar_g_pat.subject_type ? grammar_g_pat.subject_type : "")), ct_grammar_PsUtilNs_path());
+        smns->pat.cbase = (smns->pat.subject_type ? smns->pat.subject_type : "");
+        return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), ct_source_ct_scratch_fmt("match needs an ADT, struct, or integer-like value, but '%s' is not supported", (smns->pat.subject_type ? smns->pat.subject_type : "")), ct_grammar_PsUtilNs_path());
     }
-    rc = _self->e->slices.match->__grammar_stmtmatchpatternops_vptr->pat_parse_one(_self->e->slices.match, grammar_g_pat.subject_type, "");
+    rc = _self->e->slices.match->__grammar_stmtmatchpatternops_vptr->pat_parse_one(_self->e->slices.match, smns->pat.subject_type, "");
     if (rc < 0)     {
         return (-1);
     }
-    if (ct_Vec_grammar__PatGroup_len(&grammar_g_pat.grp) <= 0)     {
+    if (ct_Vec_grammar__PatGroup_len(&smns->pat.grp) <= 0)     {
         return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "expected a pattern");
     }
     return 0;
@@ -1184,9 +1155,10 @@ const struct grammar_StmtMatchPatternOps_vtbl ct_grammar_StmtMatchHost_grammar_S
     .pat_parse_top = ct_grammar_StmtMatchHost_grammar_StmtMatchPatternOps_pat_parse_top
 };
 
-/* selfhost/ct-ast/grammar/StmtMatch.type.ct:1720 */
+/* selfhost/ct-ast/grammar/StmtMatch.type.ct:1745 */
 static int ct_grammar_StmtMatchHost_grammar_StmtMatch_pat_commit(void *self) {
     struct grammar_StmtMatchHost *_self = self;
+    struct grammar_StmtMatchNs * smns = ct_grammar_StmtMatchNs_get();
     int i;
     int first;
     int last;
@@ -1196,7 +1168,7 @@ static int ct_grammar_StmtMatchHost_grammar_StmtMatch_pat_commit(void *self) {
     }
     first = (-1);
     last = (-1);
-    for (i = 0; i < ct_Vec_char_p_len(&grammar_g_pat.bname); i++)     {
+    for (i = 0; i < ct_Vec_char_p_len(&smns->pat.bname); i++)     {
         int bind;
         int decl;
         int raw;
@@ -1208,10 +1180,10 @@ static int ct_grammar_StmtMatchHost_grammar_StmtMatch_pat_commit(void *self) {
             ct_grammar_ParseSupport_ps_pop_scope(_self->e->wire.sup);
             return (-1);
         }
-        (*ct_ast_Arena_node(_self->e->wire.arena, bind)).text = ct_source_InternNs_intern(ct_Vec_char_p_get(&grammar_g_pat.bname, i));
-        (*ct_ast_Arena_node(_self->e->wire.arena, bind)).text2 = ct_source_InternNs_intern(ct_Vec_char_p_get(&grammar_g_pat.btype, i));
-        (*ct_ast_Arena_node(_self->e->wire.arena, bind)).text3 = ct_source_InternNs_intern(ct_Vec_char_p_get(&grammar_g_pat.bname, i));
-        (*ct_ast_Arena_node(_self->e->wire.arena, bind)).text4 = ct_source_InternNs_intern(ct_Vec_char_p_get(&grammar_g_pat.bpath, i));
+        (*ct_ast_Arena_node(_self->e->wire.arena, bind)).text = ct_source_InternNs_intern(ct_Vec_char_p_get(&smns->pat.bname, i));
+        (*ct_ast_Arena_node(_self->e->wire.arena, bind)).text2 = ct_source_InternNs_intern(ct_Vec_char_p_get(&smns->pat.btype, i));
+        (*ct_ast_Arena_node(_self->e->wire.arena, bind)).text3 = ct_source_InternNs_intern(ct_Vec_char_p_get(&smns->pat.bname, i));
+        (*ct_ast_Arena_node(_self->e->wire.arena, bind)).text4 = ct_source_InternNs_intern(ct_Vec_char_p_get(&smns->pat.bpath, i));
         if (((((!(*ct_ast_Arena_node(_self->e->wire.arena, bind)).text) || (!(*ct_ast_Arena_node(_self->e->wire.arena, bind)).text2)) || (!(*ct_ast_Arena_node(_self->e->wire.arena, bind)).text3)) || (!(*ct_ast_Arena_node(_self->e->wire.arena, bind)).text4)))         {
             ct_grammar_ParseSupport_ps_pop_scope(_self->e->wire.sup);
             return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
@@ -1228,8 +1200,8 @@ static int ct_grammar_StmtMatchHost_grammar_StmtMatch_pat_commit(void *self) {
         if (vi >= 0)         {
             w11_scope_359->__symbols_scopecoreops_vptr->var_at(w11_scope_359, vi)->initialized = 1;
         }
-        (*ct_ast_Arena_node(_self->e->wire.arena, decl)).text = ct_source_InternNs_intern(ct_Vec_char_p_get(&grammar_g_pat.btype, i));
-        (*ct_ast_Arena_node(_self->e->wire.arena, decl)).text2 = ct_source_InternNs_intern(ct_Vec_char_p_get(&grammar_g_pat.bname, i));
+        (*ct_ast_Arena_node(_self->e->wire.arena, decl)).text = ct_source_InternNs_intern(ct_Vec_char_p_get(&smns->pat.btype, i));
+        (*ct_ast_Arena_node(_self->e->wire.arena, decl)).text2 = ct_source_InternNs_intern(ct_Vec_char_p_get(&smns->pat.bname, i));
         (*ct_ast_Arena_node(_self->e->wire.arena, decl)).aux = 3;
         (*ct_ast_Arena_node(_self->e->wire.arena, decl)).a = raw;
         (*ct_ast_Arena_node(_self->e->wire.arena, raw)).aux = 0;
@@ -1244,12 +1216,12 @@ static int ct_grammar_StmtMatchHost_grammar_StmtMatch_pat_commit(void *self) {
         }
         last = bind;
     }
-    grammar_g_pat.bind_head = first;
+    smns->pat.bind_head = first;
     (void)(tail);
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.type.ct:1773 */
+/* selfhost/ct-ast/grammar/StmtMatch.type.ct:1799 */
 static int ct_grammar_StmtMatchHost_grammar_StmtMatch_match_ahead(void *self) {
     struct grammar_StmtMatchHost *_self = self;
     const char * p;
@@ -1328,9 +1300,10 @@ static int ct_grammar_StmtMatchHost_grammar_StmtMatch_match_ahead(void *self) {
     return ((*p) == '{');
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.type.ct:1823 */
+/* selfhost/ct-ast/grammar/StmtMatch.type.ct:1849 */
 static int ct_grammar_StmtMatchHost_grammar_StmtMatch_parse_match(void *self) {
     struct grammar_StmtMatchHost *_self = self;
+    struct grammar_StmtMatchNs * smns = ct_grammar_StmtMatchNs_get();
     int s;
     int e;
     int arms;
@@ -1446,13 +1419,13 @@ static int ct_grammar_StmtMatchHost_grammar_StmtMatch_parse_match(void *self) {
         if (_self->e->slices.match->__grammar_stmtmatchpatternops_vptr->pat_parse_top(_self->e->slices.match) != 0)         {
             return ct_grammar_StmtMatchNs_pm_cover_done(covered, (-1));
         }
-        for (ngi = 0; ngi < ct_Vec_grammar__PatGroup_len(&grammar_g_pat.grp); ngi++)         {
+        for (ngi = 0; ngi < ct_Vec_grammar__PatGroup_len(&smns->pat.grp); ngi++)         {
             if (ct_grammar_MatchArmNs_pat_group_catch(ngi))             {
                 ncatch++;
             }
         }
         arm_catch = (ncatch > 0);
-        arm_wild = ((ct_Vec_grammar__PatGroup_len(&grammar_g_pat.grp) == 1) && (ct_Vec_grammar__PatGroup_at(&grammar_g_pat.grp, 0)->root_form == PAT_WILD));
+        arm_wild = ((ct_Vec_grammar__PatGroup_len(&smns->pat.grp) == 1) && (ct_Vec_grammar__PatGroup_at(&smns->pat.grp, 0)->root_form == PAT_WILD));
         if (seen_catch)         {
             if (arm_wild)             {
                 return ct_grammar_StmtMatchNs_pm_cover_done(covered, ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(arm_line, arm_col), "duplicate wildcard match arm", ct_grammar_PsUtilNs_path()));
@@ -1465,7 +1438,7 @@ static int ct_grammar_StmtMatchHost_grammar_StmtMatch_parse_match(void *self) {
         if (_self->e->slices.match->__grammar_stmtmatch_vptr->pat_commit(_self->e->slices.match) != 0)         {
             return ct_grammar_StmtMatchNs_pm_cover_done(covered, (-1));
         }
-        arm_bind = grammar_g_pat.bind_head;
+        arm_bind = smns->pat.bind_head;
         guarded = ((ct_lex_TokenStream_peek(&_self->e->wire.stream) == T_ID) && ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "if"));
         if (ct_grammar_Stmt_pm_arm_cover(_self->e, adt, guarded, arm_catch, adts, covered, mention, (&ncov), (&seen_catch), (&guarded_catch), arm_line, arm_col) != 0)         {
             return ct_grammar_StmtMatchNs_pm_cover_done(covered, (-1));
@@ -1474,8 +1447,8 @@ static int ct_grammar_StmtMatchHost_grammar_StmtMatch_parse_match(void *self) {
             ct_grammar_ParseSupport_ps_pop_scope(_self->e->wire.sup);
             return ct_grammar_StmtMatchNs_pm_cover_done(covered, (-1));
         }
-        arm_sig = grammar_g_pat.arm_sig;
-        arm_conds = grammar_g_pat.arm_conds;
+        arm_sig = smns->pat.arm_sig;
+        arm_conds = smns->pat.arm_conds;
         if (((adt >= 0) && (arm_num >= 0)))         {
             arm_name = ct_source_InternNs_intern(adts[adt].variants[arm_num].name);
         }
@@ -1602,7 +1575,7 @@ const struct grammar_StmtMatch_vtbl ct_grammar_StmtMatchHost_grammar_StmtMatch_v
     .parse_match = ct_grammar_StmtMatchHost_grammar_StmtMatch_parse_match
 };
 
-/* selfhost/ct-ast/grammar/StmtMatch.type.ct:2066 */
+/* selfhost/ct-ast/grammar/StmtMatch.type.ct:2093 */
 static int ct_grammar_StmtMatchHost_grammar_StmtMatchExprOps_expr_match_ahead(void *self) {
     struct grammar_StmtMatchHost *_self = self;
     const char * p;
@@ -1681,9 +1654,10 @@ static int ct_grammar_StmtMatchHost_grammar_StmtMatchExprOps_expr_match_ahead(vo
     return ((*p) == '{');
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.type.ct:2116 */
+/* selfhost/ct-ast/grammar/StmtMatch.type.ct:2143 */
 static int ct_grammar_StmtMatchHost_grammar_StmtMatchExprOps_parse_match_expr(void *self) {
     struct grammar_StmtMatchHost *_self = self;
+    struct grammar_StmtMatchNs * smns = ct_grammar_StmtMatchNs_get();
     int s;
     int e;
     int arms;
@@ -1800,13 +1774,13 @@ static int ct_grammar_StmtMatchHost_grammar_StmtMatchExprOps_parse_match_expr(vo
         if (_self->e->slices.match->__grammar_stmtmatchpatternops_vptr->pat_parse_top(_self->e->slices.match) != 0)         {
             return (-1);
         }
-        for (ngi = 0; ngi < ct_Vec_grammar__PatGroup_len(&grammar_g_pat.grp); ngi++)         {
+        for (ngi = 0; ngi < ct_Vec_grammar__PatGroup_len(&smns->pat.grp); ngi++)         {
             if (ct_grammar_MatchArmNs_pat_group_catch(ngi))             {
                 ncatch++;
             }
         }
         arm_catch = (ncatch > 0);
-        arm_wild = ((ct_Vec_grammar__PatGroup_len(&grammar_g_pat.grp) == 1) && (ct_Vec_grammar__PatGroup_at(&grammar_g_pat.grp, 0)->root_form == PAT_WILD));
+        arm_wild = ((ct_Vec_grammar__PatGroup_len(&smns->pat.grp) == 1) && (ct_Vec_grammar__PatGroup_at(&smns->pat.grp, 0)->root_form == PAT_WILD));
         if (seen_wild)         {
             if (arm_wild)             {
                 return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(arm_line, arm_col), "duplicate wildcard match arm", ct_grammar_PsUtilNs_path());
@@ -1820,10 +1794,10 @@ static int ct_grammar_StmtMatchHost_grammar_StmtMatchExprOps_parse_match_expr(vo
             return (-1);
         }
         pushed = 1;
-        bind_head = grammar_g_pat.bind_head;
+        bind_head = smns->pat.bind_head;
         guarded = ((ct_lex_TokenStream_peek(&_self->e->wire.stream) == T_ID) && ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "if"));
         if ((!guarded))         {
-            for (ngi = 0; ngi < ct_Vec_grammar__PatGroup_len(&grammar_g_pat.grp); ngi++)             {
+            for (ngi = 0; ngi < ct_Vec_grammar__PatGroup_len(&smns->pat.grp); ngi++)             {
                 int v = ct_grammar_MatchArmNs_pat_group_variant(ngi);
                 if (v < 0)                 {
                     continue;
@@ -1841,7 +1815,7 @@ static int ct_grammar_StmtMatchHost_grammar_StmtMatchExprOps_parse_match_expr(vo
             }
         }
         else         {
-            for (ngi = 0; ngi < ct_Vec_grammar__PatGroup_len(&grammar_g_pat.grp); ngi++)             {
+            for (ngi = 0; ngi < ct_Vec_grammar__PatGroup_len(&smns->pat.grp); ngi++)             {
                 int v = ct_grammar_MatchArmNs_pat_group_mention(ngi);
                 if (v >= 0)                 {
                     mention[v] = 1;
@@ -1852,8 +1826,8 @@ static int ct_grammar_StmtMatchHost_grammar_StmtMatchExprOps_parse_match_expr(vo
             ct_grammar_ParseSupport_ps_pop_scope(_self->e->wire.sup);
             return (-1);
         }
-        arm_sig = grammar_g_pat.arm_sig;
-        arm_conds = grammar_g_pat.arm_conds;
+        arm_sig = smns->pat.arm_sig;
+        arm_conds = smns->pat.arm_conds;
         if (((!arm_sig) || (!arm_conds)))         {
             ct_grammar_ParseSupport_ps_pop_scope(_self->e->wire.sup);
             return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
@@ -1976,7 +1950,13 @@ const struct grammar_StmtMatchExprOps_vtbl ct_grammar_StmtMatchHost_grammar_Stmt
     .parse_match_expr = ct_grammar_StmtMatchHost_grammar_StmtMatchExprOps_parse_match_expr
 };
 
-/* selfhost/ct-ast/grammar/StmtMatch.type.ct:173 */
+/* selfhost/ct-ast/grammar/StmtMatch.type.ct:168 */
+struct grammar_StmtMatchNs * ct_grammar_StmtMatchNs_get(void) {
+    static struct grammar_StmtMatchNs stmt_match_ns_session;
+    return (&stmt_match_ns_session);
+}
+
+/* selfhost/ct-ast/grammar/StmtMatch.type.ct:183 */
 int ct_grammar_MatchGroupNs_pat_buf_put(struct Vec_char * buf, const char * s) {
     int n;
     int i;
@@ -1995,7 +1975,7 @@ int ct_grammar_MatchGroupNs_pat_buf_put(struct Vec_char * buf, const char * s) {
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.type.ct:185 */
+/* selfhost/ct-ast/grammar/StmtMatch.type.ct:195 */
 void ct_grammar_MatchGroupNs_pat_group_clear(struct grammar_PatGroup * g) {
     if (ct_Vec_char_len(&g->conds) > 0)     {
         ct_Vec_char_release(&g->conds);
@@ -2010,14 +1990,14 @@ void ct_grammar_MatchGroupNs_pat_group_clear(struct grammar_PatGroup * g) {
     g->root_variant = (-1);
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.type.ct:194 */
+/* selfhost/ct-ast/grammar/StmtMatch.type.ct:204 */
 void ct_grammar_MatchGroupNs_pat_groups_clear(struct Vec_grammar__PatGroup * grp) {
     if (ct_Vec_grammar__PatGroup_len(grp) > 0)     {
         ct_Vec_grammar__PatGroup_release(grp);
     }
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.type.ct:199 */
+/* selfhost/ct-ast/grammar/StmtMatch.type.ct:209 */
 int ct_grammar_MatchGroupNs_pat_group_init(struct grammar_PatGroup * g) {
     g->root_form = 0;
     g->root_variant = (-1);
@@ -2030,7 +2010,7 @@ int ct_grammar_MatchGroupNs_pat_group_init(struct grammar_PatGroup * g) {
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.type.ct:208 */
+/* selfhost/ct-ast/grammar/StmtMatch.type.ct:218 */
 int ct_grammar_MatchGroupNs_pat_groups_alloc(struct Vec_grammar__PatGroup * out, int n) {
     struct grammar_PatGroup empty;
     int i;
@@ -2049,7 +2029,7 @@ int ct_grammar_MatchGroupNs_pat_groups_alloc(struct Vec_grammar__PatGroup * out,
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.type.ct:222 */
+/* selfhost/ct-ast/grammar/StmtMatch.type.ct:232 */
 int ct_grammar_MatchGroupNs_pat_group_copy(struct grammar_PatGroup * dst, struct grammar_PatGroup * src) {
     int i;
     dst->root_form = src->root_form;
@@ -2068,7 +2048,7 @@ int ct_grammar_MatchGroupNs_pat_group_copy(struct grammar_PatGroup * dst, struct
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.type.ct:236 */
+/* selfhost/ct-ast/grammar/StmtMatch.type.ct:246 */
 int ct_grammar_MatchGroupNs_pat_groups_copy(struct Vec_grammar__PatGroup * out, struct Vec_grammar__PatGroup * src) {
     struct grammar_PatGroup empty;
     int i;
@@ -2084,16 +2064,17 @@ int ct_grammar_MatchGroupNs_pat_groups_copy(struct Vec_grammar__PatGroup * out, 
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.type.ct:249 */
+/* selfhost/ct-ast/grammar/StmtMatch.type.ct:259 */
 int ct_grammar_MatchGroupNs_pat_groups_append(struct Vec_grammar__PatGroup * acc, struct Vec_grammar__PatGroup * src) {
     return ct_grammar_MatchGroupNs_pat_groups_copy(acc, src);
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.type.ct:254 */
+/* selfhost/ct-ast/grammar/StmtMatch.type.ct:264 */
 int ct_grammar_MatchGroupNs_pat_cond_add(const char * row) {
+    struct grammar_StmtMatchNs * smns = ct_grammar_StmtMatchNs_get();
     int i;
-    for (i = 0; i < ct_Vec_grammar__PatGroup_len(&grammar_g_pat.grp); i++)     {
-        struct grammar_PatGroup * g = ct_Vec_grammar__PatGroup_at(&grammar_g_pat.grp, i);
+    for (i = 0; i < ct_Vec_grammar__PatGroup_len(&smns->pat.grp); i++)     {
+        struct grammar_PatGroup * g = ct_Vec_grammar__PatGroup_at(&smns->pat.grp, i);
         if (ct_grammar_MatchGroupNs_pat_buf_put((&g->conds), row))         {
             return (-1);
         }
@@ -2101,11 +2082,12 @@ int ct_grammar_MatchGroupNs_pat_cond_add(const char * row) {
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.type.ct:265 */
+/* selfhost/ct-ast/grammar/StmtMatch.type.ct:276 */
 int ct_grammar_MatchGroupNs_pat_sig_add(const char * s) {
+    struct grammar_StmtMatchNs * smns = ct_grammar_StmtMatchNs_get();
     int i;
-    for (i = 0; i < ct_Vec_grammar__PatGroup_len(&grammar_g_pat.grp); i++)     {
-        struct grammar_PatGroup * g = ct_Vec_grammar__PatGroup_at(&grammar_g_pat.grp, i);
+    for (i = 0; i < ct_Vec_grammar__PatGroup_len(&smns->pat.grp); i++)     {
+        struct grammar_PatGroup * g = ct_Vec_grammar__PatGroup_at(&smns->pat.grp, i);
         if (ct_grammar_MatchGroupNs_pat_buf_put((&g->sig), s))         {
             return (-1);
         }
@@ -2113,16 +2095,17 @@ int ct_grammar_MatchGroupNs_pat_sig_add(const char * s) {
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.type.ct:276 */
+/* selfhost/ct-ast/grammar/StmtMatch.type.ct:288 */
 int ct_grammar_MatchGroupNs_pat_group_bind_add(const char * name, const char * type, const char * path) {
+    struct grammar_StmtMatchNs * smns = ct_grammar_StmtMatchNs_get();
     int i;
     int j;
     struct grammar_PatBind b;
     b.name = name;
     b.type = type;
     b.path = path;
-    for (i = 0; i < ct_Vec_grammar__PatGroup_len(&grammar_g_pat.grp); i++)     {
-        struct grammar_PatGroup * g = ct_Vec_grammar__PatGroup_at(&grammar_g_pat.grp, i);
+    for (i = 0; i < ct_Vec_grammar__PatGroup_len(&smns->pat.grp); i++)     {
+        struct grammar_PatGroup * g = ct_Vec_grammar__PatGroup_at(&smns->pat.grp, i);
         for (j = 0; j < ct_Vec_grammar__PatBind_len(&g->binds); j++)         {
             if (strcmp(ct_Vec_grammar__PatBind_at(&g->binds, j)->name, name) == 0)             {
                 return (-2);
@@ -2135,17 +2118,18 @@ int ct_grammar_MatchGroupNs_pat_group_bind_add(const char * name, const char * t
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.type.ct:295 */
+/* selfhost/ct-ast/grammar/StmtMatch.type.ct:308 */
 void ct_grammar_MatchGroupNs_pat_root_set(int form, int variant) {
+    struct grammar_StmtMatchNs * smns = ct_grammar_StmtMatchNs_get();
     int i;
-    for (i = 0; i < ct_Vec_grammar__PatGroup_len(&grammar_g_pat.grp); i++)     {
-        struct grammar_PatGroup * g = ct_Vec_grammar__PatGroup_at(&grammar_g_pat.grp, i);
+    for (i = 0; i < ct_Vec_grammar__PatGroup_len(&smns->pat.grp); i++)     {
+        struct grammar_PatGroup * g = ct_Vec_grammar__PatGroup_at(&smns->pat.grp, i);
         g->root_form = form;
         g->root_variant = variant;
     }
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.type.ct:311 */
+/* selfhost/ct-ast/grammar/StmtMatch.type.ct:325 */
 int ct_grammar_MatchArmNs_pat_int_base(const char * b) {
     static const char * names[] = {
             "int", "char", "bool", "_Bool", "short", "long", "signed",
@@ -2188,7 +2172,7 @@ int ct_grammar_MatchArmNs_pat_int_base(const char * b) {
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.type.ct:351 */
+/* selfhost/ct-ast/grammar/StmtMatch.type.ct:365 */
 int ct_grammar_MatchArmNs_pat_char_value(const char * p, int len) {
     char c;
     if ((((len < 3) || (p[0] != '\'')) || (p[(len - 1)] != '\'')))     {
@@ -2237,13 +2221,14 @@ int ct_grammar_MatchArmNs_pat_char_value(const char * p, int len) {
     return (-1);
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.type.ct:373 */
+/* selfhost/ct-ast/grammar/StmtMatch.type.ct:387 */
 int ct_grammar_MatchArmNs_pat_group_variant(int gi) {
+    struct grammar_StmtMatchNs * smns = ct_grammar_StmtMatchNs_get();
     struct grammar_PatGroup * g;
-    if (((gi < 0) || (gi >= ct_Vec_grammar__PatGroup_len(&grammar_g_pat.grp))))     {
+    if (((gi < 0) || (gi >= ct_Vec_grammar__PatGroup_len(&smns->pat.grp))))     {
         return (-1);
     }
-    g = ct_Vec_grammar__PatGroup_at(&grammar_g_pat.grp, gi);
+    g = ct_Vec_grammar__PatGroup_at(&smns->pat.grp, gi);
     if (((g->root_form != PAT_VARIANT) || (g->root_variant < 0)))     {
         return (-1);
     }
@@ -2253,69 +2238,72 @@ int ct_grammar_MatchArmNs_pat_group_variant(int gi) {
     return g->root_variant;
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.type.ct:384 */
+/* selfhost/ct-ast/grammar/StmtMatch.type.ct:399 */
 int ct_grammar_MatchArmNs_pat_group_mention(int gi) {
+    struct grammar_StmtMatchNs * smns = ct_grammar_StmtMatchNs_get();
     struct grammar_PatGroup * g;
-    if (((gi < 0) || (gi >= ct_Vec_grammar__PatGroup_len(&grammar_g_pat.grp))))     {
+    if (((gi < 0) || (gi >= ct_Vec_grammar__PatGroup_len(&smns->pat.grp))))     {
         return (-1);
     }
-    g = ct_Vec_grammar__PatGroup_at(&grammar_g_pat.grp, gi);
+    g = ct_Vec_grammar__PatGroup_at(&smns->pat.grp, gi);
     if (((g->root_form != PAT_VARIANT) || (g->root_variant < 0)))     {
         return (-1);
     }
     return g->root_variant;
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.type.ct:394 */
+/* selfhost/ct-ast/grammar/StmtMatch.type.ct:410 */
 int ct_grammar_MatchArmNs_pat_group_catch(int gi) {
+    struct grammar_StmtMatchNs * smns = ct_grammar_StmtMatchNs_get();
     struct grammar_PatGroup * g;
-    if (((gi < 0) || (gi >= ct_Vec_grammar__PatGroup_len(&grammar_g_pat.grp))))     {
+    if (((gi < 0) || (gi >= ct_Vec_grammar__PatGroup_len(&smns->pat.grp))))     {
         return 0;
     }
-    g = ct_Vec_grammar__PatGroup_at(&grammar_g_pat.grp, gi);
+    g = ct_Vec_grammar__PatGroup_at(&smns->pat.grp, gi);
     if (((g->root_form == PAT_WILD) || (g->root_form == PAT_BINDER)))     {
         return 1;
     }
-    if ((((grammar_g_pat.adt < 0) && (g->root_form == PAT_STRUCT)) && (ct_Vec_char_len(&g->conds) <= 1)))     {
+    if ((((smns->pat.adt < 0) && (g->root_form == PAT_STRUCT)) && (ct_Vec_char_len(&g->conds) <= 1)))     {
         return 1;
     }
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.type.ct:406 */
+/* selfhost/ct-ast/grammar/StmtMatch.type.ct:423 */
 int ct_grammar_MatchArmNs_pat_arm_finish(int * arm_num) {
+    struct grammar_StmtMatchNs * smns = ct_grammar_StmtMatchNs_get();
     struct grammar_PatGroup * grp;
     struct Vec_char out = { 0 };
     int i;
     int all_same;
     int firstv;
-    grp = ct_Vec_grammar__PatGroup_at(&grammar_g_pat.grp, 0);
+    grp = ct_Vec_grammar__PatGroup_at(&smns->pat.grp, 0);
     (*arm_num) = (-1);
-    if (ct_Vec_grammar__PatGroup_len(&grammar_g_pat.grp) <= 0)     {
-        grammar_g_pat.arm_conds = ct_source_InternNs_intern("");
-        grammar_g_pat.arm_sig = ct_source_InternNs_intern("");
-        int _ct_retval327 = 0;
+    if (ct_Vec_grammar__PatGroup_len(&smns->pat.grp) <= 0)     {
+        smns->pat.arm_conds = ct_source_InternNs_intern("");
+        smns->pat.arm_sig = ct_source_InternNs_intern("");
+        int _ct_retval328 = 0;
         if (out.h != 0) (void)ct_Vec_char_release(&out);
-        return _ct_retval327;
+        return _ct_retval328;
     }
-    if (ct_Vec_grammar__PatGroup_len(&grammar_g_pat.grp) == 1)     {
-        if (((grammar_g_pat.adt >= 0) && (grp[0].root_form == PAT_VARIANT)))         {
+    if (ct_Vec_grammar__PatGroup_len(&smns->pat.grp) == 1)     {
+        if (((smns->pat.adt >= 0) && (grp[0].root_form == PAT_VARIANT)))         {
             (*arm_num) = grp[0].root_variant;
         }
-        grammar_g_pat.arm_conds = ct_source_InternNs_intern(((ct_Vec_char_len(&grp[0].conds) > 0) ? ct_Vec_char_at(&grp[0].conds, 0) : ""));
-        grammar_g_pat.arm_sig = ct_source_InternNs_intern(((ct_Vec_char_len(&grp[0].sig) > 0) ? ct_Vec_char_at(&grp[0].sig, 0) : ""));
-        if (((!grammar_g_pat.arm_conds) || (!grammar_g_pat.arm_sig)))         {
-            int _ct_retval328 = (-1);
+        smns->pat.arm_conds = ct_source_InternNs_intern(((ct_Vec_char_len(&grp[0].conds) > 0) ? ct_Vec_char_at(&grp[0].conds, 0) : ""));
+        smns->pat.arm_sig = ct_source_InternNs_intern(((ct_Vec_char_len(&grp[0].sig) > 0) ? ct_Vec_char_at(&grp[0].sig, 0) : ""));
+        if (((!smns->pat.arm_conds) || (!smns->pat.arm_sig)))         {
+            int _ct_retval329 = (-1);
             if (out.h != 0) (void)ct_Vec_char_release(&out);
-            return _ct_retval328;
+            return _ct_retval329;
         }
-        int _ct_retval329 = 0;
+        int _ct_retval330 = 0;
         if (out.h != 0) (void)ct_Vec_char_release(&out);
-        return _ct_retval329;
+        return _ct_retval330;
     }
     all_same = 1;
     firstv = (-1);
-    for (i = 0; i < ct_Vec_grammar__PatGroup_len(&grammar_g_pat.grp); i++)     {
+    for (i = 0; i < ct_Vec_grammar__PatGroup_len(&smns->pat.grp); i++)     {
         if (grp[i].root_form != PAT_VARIANT)         {
             all_same = 0;
             continue;
@@ -2329,68 +2317,68 @@ int ct_grammar_MatchArmNs_pat_arm_finish(int * arm_num) {
             }
         }
     }
-    if (((all_same && (grammar_g_pat.adt >= 0)) && (firstv >= 0)))     {
+    if (((all_same && (smns->pat.adt >= 0)) && (firstv >= 0)))     {
         (*arm_num) = firstv;
     }
-    for (i = 0; i < ct_Vec_grammar__PatGroup_len(&grammar_g_pat.grp); i++)     {
+    for (i = 0; i < ct_Vec_grammar__PatGroup_len(&smns->pat.grp); i++)     {
         if (((i > 0) && ct_grammar_MatchGroupNs_pat_buf_put((&out), "|")))         {
             if (ct_Vec_char_len(&out) > 0)             {
                 ct_Vec_char_release(&out);
             }
-            int _ct_retval330 = (-1);
-            return _ct_retval330;
+            int _ct_retval331 = (-1);
+            return _ct_retval331;
         }
         if (((!all_same) && (grp[i].root_form == PAT_VARIANT)))         {
-            const char * row = ct_source_ct_scratch_fmt("%stag=%d;", (grammar_g_pat.is_ptr ? "->" : "."), grp[i].root_variant);
+            const char * row = ct_source_ct_scratch_fmt("%stag=%d;", (smns->pat.is_ptr ? "->" : "."), grp[i].root_variant);
             if (ct_grammar_MatchGroupNs_pat_buf_put((&out), row))             {
                 if (ct_Vec_char_len(&out) > 0)                 {
                     ct_Vec_char_release(&out);
                 }
-                int _ct_retval331 = (-1);
-                return _ct_retval331;
+                int _ct_retval332 = (-1);
+                return _ct_retval332;
             }
         }
         if (ct_grammar_MatchGroupNs_pat_buf_put((&out), ((ct_Vec_char_len(&grp[i].conds) > 0) ? ct_Vec_char_at(&grp[i].conds, 0) : "")))         {
             if (ct_Vec_char_len(&out) > 0)             {
                 ct_Vec_char_release(&out);
             }
-            int _ct_retval332 = (-1);
-            return _ct_retval332;
-        }
-    }
-    grammar_g_pat.arm_conds = ct_source_InternNs_intern(((ct_Vec_char_len(&out) > 0) ? ct_Vec_char_at(&out, 0) : ""));
-    if (ct_Vec_char_len(&out) > 0)     {
-        ct_Vec_char_release(&out);
-    }
-    for (i = 0; i < ct_Vec_grammar__PatGroup_len(&grammar_g_pat.grp); i++)     {
-        if (((i > 0) && ct_grammar_MatchGroupNs_pat_buf_put((&out), "|")))         {
-            if (ct_Vec_char_len(&out) > 0)             {
-                ct_Vec_char_release(&out);
-            }
             int _ct_retval333 = (-1);
             return _ct_retval333;
         }
-        if (ct_grammar_MatchGroupNs_pat_buf_put((&out), ((ct_Vec_char_len(&grp[i].sig) > 0) ? ct_Vec_char_at(&grp[i].sig, 0) : "")))         {
+    }
+    smns->pat.arm_conds = ct_source_InternNs_intern(((ct_Vec_char_len(&out) > 0) ? ct_Vec_char_at(&out, 0) : ""));
+    if (ct_Vec_char_len(&out) > 0)     {
+        ct_Vec_char_release(&out);
+    }
+    for (i = 0; i < ct_Vec_grammar__PatGroup_len(&smns->pat.grp); i++)     {
+        if (((i > 0) && ct_grammar_MatchGroupNs_pat_buf_put((&out), "|")))         {
             if (ct_Vec_char_len(&out) > 0)             {
                 ct_Vec_char_release(&out);
             }
             int _ct_retval334 = (-1);
             return _ct_retval334;
         }
+        if (ct_grammar_MatchGroupNs_pat_buf_put((&out), ((ct_Vec_char_len(&grp[i].sig) > 0) ? ct_Vec_char_at(&grp[i].sig, 0) : "")))         {
+            if (ct_Vec_char_len(&out) > 0)             {
+                ct_Vec_char_release(&out);
+            }
+            int _ct_retval335 = (-1);
+            return _ct_retval335;
+        }
     }
-    grammar_g_pat.arm_sig = ct_source_InternNs_intern(((ct_Vec_char_len(&out) > 0) ? ct_Vec_char_at(&out, 0) : ""));
+    smns->pat.arm_sig = ct_source_InternNs_intern(((ct_Vec_char_len(&out) > 0) ? ct_Vec_char_at(&out, 0) : ""));
     if (ct_Vec_char_len(&out) > 0)     {
         ct_Vec_char_release(&out);
     }
-    if (((!grammar_g_pat.arm_conds) || (!grammar_g_pat.arm_sig)))     {
-        int _ct_retval335 = (-1);
-        return _ct_retval335;
+    if (((!smns->pat.arm_conds) || (!smns->pat.arm_sig)))     {
+        int _ct_retval336 = (-1);
+        return _ct_retval336;
     }
-    int _ct_retval336 = 0;
-    return _ct_retval336;
+    int _ct_retval337 = 0;
+    return _ct_retval337;
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.type.ct:470 */
+/* selfhost/ct-ast/grammar/StmtMatch.type.ct:488 */
 int ct_grammar_MatchArmNs_pat_cond_bind_ok(struct symbols_Symbols * sym, const char * type) {
     const char * r;
     if (ct_grammar_MatchArmNs_pat_int_base(type))     {
@@ -2404,7 +2392,7 @@ int ct_grammar_MatchArmNs_pat_cond_bind_ok(struct symbols_Symbols * sym, const c
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.type.ct:486 */
+/* selfhost/ct-ast/grammar/StmtMatch.type.ct:503 */
 struct grammar_StmtMatchHost * ct_grammar_StmtMatchNs_host(void) {
     static struct grammar_StmtMatchHost match_host = { .__grammar_stmtmatch_vptr = &ct_grammar_StmtMatchHost_grammar_StmtMatch_vtable,
         .__grammar_stmtmatchpatternops_vptr = &ct_grammar_StmtMatchHost_grammar_StmtMatchPatternOps_vtable,
@@ -2412,19 +2400,19 @@ struct grammar_StmtMatchHost * ct_grammar_StmtMatchNs_host(void) {
     return (&match_host);
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.type.ct:498 */
+/* selfhost/ct-ast/grammar/StmtMatch.type.ct:515 */
 int ct_grammar_StmtMatchNs_pm_cover_done(int * covered, int rc) {
     free(covered);
     return rc;
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.type.ct:507 */
+/* selfhost/ct-ast/grammar/StmtMatch.type.ct:524 */
 int ct_grammar_StmtMatchNs_pm_seen_done(int * seen, int rc) {
     free(seen);
     return rc;
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.type.ct:513 */
+/* selfhost/ct-ast/grammar/StmtMatch.type.ct:530 */
 const char * ct_grammar_StmtMatchNs_match_expr_type_key_text(const char * in) {
     const char * k;
     k = ct_symbols_TypeInstNs_type_key_low(in);
@@ -2447,8 +2435,9 @@ const char * ct_grammar_StmtMatchNs_match_expr_type_key_text(const char * in) {
     return ct_source_InternNs_intern(k);
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.type.ct:525 */
+/* selfhost/ct-ast/grammar/StmtMatch.type.ct:542 */
 int ct_grammar_StmtMatchNs_ppa_variant(struct grammar_StmtMatchHost * host, const char * type, const char * path, int kind, int adt, const char * bname, struct source_Pos srcpos) {
+    struct grammar_StmtMatchNs * smns = ct_grammar_StmtMatchNs_get();
     int first;
     int last;
     int i;
@@ -2489,8 +2478,8 @@ int ct_grammar_StmtMatchNs_ppa_variant(struct grammar_StmtMatchHost * host, cons
                 return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), msgbuf, ct_grammar_PsUtilNs_path());
             }
             if (other != adt)             {
-                struct symbols_AdtTable * _ct_tmp337 = ct_symbols_Symbols_adt(host->e->wire.sym);
-                adts = _ct_tmp337->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp337->regs->adt, (&nadts));
+                struct symbols_AdtTable * _ct_tmp338 = ct_symbols_Symbols_adt(host->e->wire.sym);
+                adts = _ct_tmp338->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp338->regs->adt, (&nadts));
                 if (((((((adts && (other >= 0)) && (other < nadts)) && (adt >= 0)) && (adt < nadts)) && adts[other].is_template) && (adts[adt].tmpl == other)))                 {
                     other = adt;
                 }
@@ -2501,8 +2490,8 @@ int ct_grammar_StmtMatchNs_ppa_variant(struct grammar_StmtMatchHost * host, cons
                 }
             }
             if (other != adt)             {
-                struct symbols_AdtTable * _ct_tmp338 = ct_symbols_Symbols_adt(host->e->wire.sym);
-                adts = _ct_tmp338->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp338->regs->adt, (&nadts));
+                struct symbols_AdtTable * _ct_tmp339 = ct_symbols_Symbols_adt(host->e->wire.sym);
+                adts = _ct_tmp339->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp339->regs->adt, (&nadts));
                 msgbuf = ct_source_ct_scratch_fmt("match arm names ADT '%s', but the subject is '%s'", adts[other].name, adts[adt].name);
                 return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), msgbuf, ct_grammar_PsUtilNs_path());
             }
@@ -2515,16 +2504,16 @@ int ct_grammar_StmtMatchNs_ppa_variant(struct grammar_StmtMatchHost * host, cons
         if ((!vname))         {
             return ct_grammar_ParseSupport_ps_fail(host->e->wire.sup, "out of memory");
         }
-        struct symbols_AdtTable * _ct_tmp339 = ct_symbols_Symbols_adt(host->e->wire.sym);
-        v = _ct_tmp339->regs->adt.__symbols_adtops_vptr->ct_adt_variant(&_ct_tmp339->regs->adt, adt, vname);
+        struct symbols_AdtTable * _ct_tmp340 = ct_symbols_Symbols_adt(host->e->wire.sym);
+        v = _ct_tmp340->regs->adt.__symbols_adtops_vptr->ct_adt_variant(&_ct_tmp340->regs->adt, adt, vname);
         if (v < 0)         {
-            struct symbols_AdtTable * _ct_tmp340 = ct_symbols_Symbols_adt(host->e->wire.sym);
-            adts = _ct_tmp340->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp340->regs->adt, (&nadts));
+            struct symbols_AdtTable * _ct_tmp341 = ct_symbols_Symbols_adt(host->e->wire.sym);
+            adts = _ct_tmp341->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp341->regs->adt, (&nadts));
             msgbuf = ct_source_ct_scratch_fmt("unknown variant '%s' of ADT '%s'", vname, adts[adt].name);
             return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(ct_lex_TokenStream_line(&host->e->wire.stream), ((ct_lex_TokenStream_tokstart(&host->e->wire.stream) - ct_lex_TokenStream_lstart(&host->e->wire.stream)) + 1)), msgbuf, ct_grammar_PsUtilNs_path());
         }
-        struct symbols_AdtTable * _ct_tmp341 = ct_symbols_Symbols_adt(host->e->wire.sym);
-        adts = _ct_tmp341->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp341->regs->adt, (&nadts));
+        struct symbols_AdtTable * _ct_tmp342 = ct_symbols_Symbols_adt(host->e->wire.sym);
+        adts = _ct_tmp342->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp342->regs->adt, (&nadts));
         ct_grammar_ParseSupport_ps_lex_next(host->e->wire.sup);
         if ((!((ct_lex_TokenStream_peek(&host->e->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&host->e->wire.stream, "("))))         {
             return ct_grammar_ParseSupport_ps_fail(host->e->wire.sup, "expected '(' after a variant name");
@@ -2556,7 +2545,7 @@ int ct_grammar_StmtMatchNs_ppa_variant(struct grammar_StmtMatchHost * host, cons
                     return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), msgbuf, ct_grammar_PsUtilNs_path());
                 }
             }
-            sep = ((path[0] == 0) ? (grammar_g_pat.is_ptr ? "->" : ".") : ".");
+            sep = ((path[0] == 0) ? (smns->pat.is_ptr ? "->" : ".") : ".");
             cp = ct_source_ct_scratch_fmt("%s%su.%s.%s", path, sep, adts[adt].variants[v].cname, adts[adt].variants[v].fields[i].name);
             child = host->e->slices.match->__grammar_stmtmatchpatternops_vptr->pat_parse_one(host->e->slices.match, adts[adt].variants[v].fields[i].type, cp);
             if (child < 0)             {
@@ -2614,8 +2603,9 @@ int ct_grammar_StmtMatchNs_ppa_variant(struct grammar_StmtMatchHost * host, cons
     return (-1);
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.type.ct:691 */
+/* selfhost/ct-ast/grammar/StmtMatch.type.ct:709 */
 int ct_grammar_StmtMatchNs_ppa_struct_pattern(struct grammar_StmtMatchHost * host, const char * type, const char * path, int kind, int si, const char * bname, struct source_Pos srcpos) {
+    struct grammar_StmtMatchNs * smns = ct_grammar_StmtMatchNs_get();
     const char * msgbuf = "";
     int id;
     int first;
@@ -2641,7 +2631,7 @@ int ct_grammar_StmtMatchNs_ppa_struct_pattern(struct grammar_StmtMatchHost * hos
     }
     struct symbols_AdtTable * w11_adt_301 = ct_symbols_Symbols_adt(host->e->wire.sym);
     sd = w11_adt_301->__symbols_structops_vptr->struct_at(w11_adt_301, si);
-    if (((strcmp(bname, sd->name) != 0) && (strcmp(bname, grammar_g_pat.cbase) != 0)))     {
+    if (((strcmp(bname, sd->name) != 0) && (strcmp(bname, smns->pat.cbase) != 0)))     {
         const char * rr;
         struct symbols_BareTable * w11_bares_57 = ct_symbols_Symbols_bares(host->e->wire.sym);
         rr = w11_bares_57->__symbols_nameops_vptr->resolve_type_text(w11_bares_57, bname);
@@ -2719,14 +2709,14 @@ int ct_grammar_StmtMatchNs_ppa_struct_pattern(struct grammar_StmtMatchHost * hos
             const char * fp;
             const char * sep;
             ct_grammar_ParseSupport_ps_lex_next(host->e->wire.sup);
-            sep = ((path[0] == 0) ? (grammar_g_pat.is_ptr ? "->" : ".") : ".");
+            sep = ((path[0] == 0) ? (smns->pat.is_ptr ? "->" : ".") : ".");
             fp = ct_source_ct_scratch_fmt("%s%s%s", path, sep, sd->__symbols_fieldrowops_vptr->field_at(sd, fi)->name);
             child = host->e->slices.match->__grammar_stmtmatchpatternops_vptr->pat_parse_one(host->e->slices.match, sd->__symbols_fieldrowops_vptr->field_at(sd, fi)->type, fp);
         }
         else         {
             const char * fp;
             const char * sep;
-            sep = ((path[0] == 0) ? (grammar_g_pat.is_ptr ? "->" : ".") : ".");
+            sep = ((path[0] == 0) ? (smns->pat.is_ptr ? "->" : ".") : ".");
             fp = ct_source_ct_scratch_fmt("%s%s%s", path, sep, sd->__symbols_fieldrowops_vptr->field_at(sd, fi)->name);
             child = host->e->slices.match->__grammar_stmtmatchpatternops_vptr->pat_desc(host->e->slices.match, PAT_BINDER, fname, sd->__symbols_fieldrowops_vptr->field_at(sd, fi)->type, 0);
             if (((child >= 0) && (ct_grammar_MatchGroupNs_pat_group_bind_add(fname, sd->__symbols_fieldrowops_vptr->field_at(sd, fi)->type, ct_source_InternNs_intern(fp)) == (-2))))             {
@@ -2792,29 +2782,30 @@ int ct_grammar_StmtMatchNs_ppa_struct_pattern(struct grammar_StmtMatchHost * hos
     return ct_grammar_StmtMatchNs_pm_seen_done(seen, id);
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.type.ct:916 */
+/* selfhost/ct-ast/grammar/StmtMatch.type.ct:935 */
 int ct_grammar_Stmt_pat_bind_finish(struct grammar_Stmt *self, struct source_Pos srcpos) {
     struct grammar_Stmt *_self = self;
+    struct grammar_StmtMatchNs * smns = ct_grammar_StmtMatchNs_get();
     const char * msgbuf = "";
     struct grammar_PatGroup * ref;
     int i;
     int k;
     int j;
-    ct_Vec_char_p_clear(&grammar_g_pat.bname);
-    ct_Vec_char_p_clear(&grammar_g_pat.btype);
-    ct_Vec_char_p_clear(&grammar_g_pat.bpath);
-    grammar_g_pat.bind_head = (-1);
-    if (ct_Vec_grammar__PatGroup_len(&grammar_g_pat.grp) <= 0)     {
+    ct_Vec_char_p_clear(&smns->pat.bname);
+    ct_Vec_char_p_clear(&smns->pat.btype);
+    ct_Vec_char_p_clear(&smns->pat.bpath);
+    smns->pat.bind_head = (-1);
+    if (ct_Vec_grammar__PatGroup_len(&smns->pat.grp) <= 0)     {
         return 0;
     }
-    ref = ct_Vec_grammar__PatGroup_at(&grammar_g_pat.grp, 0);
+    ref = ct_Vec_grammar__PatGroup_at(&smns->pat.grp, 0);
     for (i = 0; i < ct_Vec_grammar__PatBind_len(&ref->binds); i++)     {
         const char * nm = ct_Vec_grammar__PatBind_at(&ref->binds, i)->name;
         const char * ty = ct_Vec_grammar__PatBind_at(&ref->binds, i)->type;
         const char * path = ct_Vec_grammar__PatBind_at(&ref->binds, i)->path;
         int same = 1;
-        for (k = 1; k < ct_Vec_grammar__PatGroup_len(&grammar_g_pat.grp); k++)         {
-            struct grammar_PatGroup * g = ct_Vec_grammar__PatGroup_at(&grammar_g_pat.grp, k);
+        for (k = 1; k < ct_Vec_grammar__PatGroup_len(&smns->pat.grp); k++)         {
+            struct grammar_PatGroup * g = ct_Vec_grammar__PatGroup_at(&smns->pat.grp, k);
             int found = (-1);
             for (j = 0; j < ct_Vec_grammar__PatBind_len(&g->binds); j++)             {
                 if (strcmp(ct_Vec_grammar__PatBind_at(&g->binds, j)->name, nm) == 0)                 {
@@ -2834,8 +2825,8 @@ int ct_grammar_Stmt_pat_bind_finish(struct grammar_Stmt *self, struct source_Pos
                 same = 0;
             }
         }
-        for (k = 1; k < ct_Vec_grammar__PatGroup_len(&grammar_g_pat.grp); k++)         {
-            struct grammar_PatGroup * g = ct_Vec_grammar__PatGroup_at(&grammar_g_pat.grp, k);
+        for (k = 1; k < ct_Vec_grammar__PatGroup_len(&smns->pat.grp); k++)         {
+            struct grammar_PatGroup * g = ct_Vec_grammar__PatGroup_at(&smns->pat.grp, k);
             for (j = 0; j < ct_Vec_grammar__PatBind_len(&g->binds); j++)             {
                 int inref = 0;
                 int q;
@@ -2855,12 +2846,12 @@ int ct_grammar_Stmt_pat_bind_finish(struct grammar_Stmt *self, struct source_Pos
             struct Vec_char enc = { 0 };
             if ((!ct_grammar_MatchArmNs_pat_cond_bind_ok(_self->wire.sym, ty)))             {
                 msgbuf = ct_source_ct_scratch_fmt("an or-pattern cannot bind '%s' of type '%s' at different offsets"" (S5: integer payloads only)", nm, ty);
-                int _ct_retval342 = ct_diag_DiagBanner_sem_error(srcpos, msgbuf, ct_grammar_PsUtilNs_path());
+                int _ct_retval343 = ct_diag_DiagBanner_sem_error(srcpos, msgbuf, ct_grammar_PsUtilNs_path());
                 if (enc.h != 0) (void)ct_Vec_char_release(&enc);
-                return _ct_retval342;
+                return _ct_retval343;
             }
-            for (k = 0; k < ct_Vec_grammar__PatGroup_len(&grammar_g_pat.grp); k++)             {
-                struct grammar_PatGroup * g = ct_Vec_grammar__PatGroup_at(&grammar_g_pat.grp, k);
+            for (k = 0; k < ct_Vec_grammar__PatGroup_len(&smns->pat.grp); k++)             {
+                struct grammar_PatGroup * g = ct_Vec_grammar__PatGroup_at(&smns->pat.grp, k);
                 int found = (-1);
                 int q;
                 for (q = 0; q < ct_Vec_grammar__PatBind_len(&g->binds); q++)                 {
@@ -2874,8 +2865,8 @@ int ct_grammar_Stmt_pat_bind_finish(struct grammar_Stmt *self, struct source_Pos
                     if (ct_Vec_char_len(&enc) > 0)                     {
                         ct_Vec_char_release(&enc);
                     }
-                    int _ct_retval343 = ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "out of memory");
-                    return _ct_retval343;
+                    int _ct_retval344 = ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "out of memory");
+                    return _ct_retval344;
                 }
             }
             path = ct_source_InternNs_intern(((ct_Vec_char_len(&enc) > 0) ? ct_Vec_char_at(&enc, 0) : ""));
@@ -2883,24 +2874,24 @@ int ct_grammar_Stmt_pat_bind_finish(struct grammar_Stmt *self, struct source_Pos
                 ct_Vec_char_release(&enc);
             }
             if ((!path))             {
-                int _ct_retval344 = ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "out of memory");
-                return _ct_retval344;
+                int _ct_retval345 = ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "out of memory");
+                return _ct_retval345;
             }
         }
-        if (ct_Vec_char_p_push(&grammar_g_pat.bname, (char *)(nm)) == 0)         {
+        if (ct_Vec_char_p_push(&smns->pat.bname, (char *)(nm)) == 0)         {
             return (-1);
         }
-        if (ct_Vec_char_p_push(&grammar_g_pat.btype, (char *)(ty)) == 0)         {
+        if (ct_Vec_char_p_push(&smns->pat.btype, (char *)(ty)) == 0)         {
             return (-1);
         }
-        if (ct_Vec_char_p_push(&grammar_g_pat.bpath, (char *)(path)) == 0)         {
+        if (ct_Vec_char_p_push(&smns->pat.bpath, (char *)(path)) == 0)         {
             return (-1);
         }
     }
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.type.ct:1006 */
+/* selfhost/ct-ast/grammar/StmtMatch.type.ct:1026 */
 int ct_grammar_Stmt_pm_subject(struct grammar_Stmt *self, const char * tybuf, int * is_ptr, const char * * subject) {
     struct grammar_Stmt *_self = self;
     char * subjbuf;
@@ -2932,14 +2923,14 @@ int ct_grammar_Stmt_pm_subject(struct grammar_Stmt *self, const char * tybuf, in
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.type.ct:1030 */
+/* selfhost/ct-ast/grammar/StmtMatch.type.ct:1050 */
 int ct_grammar_Stmt_pm_alloc_cover(struct grammar_Stmt *self, int adt, struct symbols_Adt * * adts, int * nadts, int * * covered, int * * mention) {
     struct grammar_Stmt *_self = self;
     int i;
     if (adt >= 0)     {
         int nv;
-        struct symbols_AdtTable * _ct_tmp345 = ct_symbols_Symbols_adt(_self->wire.sym);
-        (*adts) = _ct_tmp345->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp345->regs->adt, nadts);
+        struct symbols_AdtTable * _ct_tmp346 = ct_symbols_Symbols_adt(_self->wire.sym);
+        (*adts) = _ct_tmp346->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp346->regs->adt, nadts);
         nv = (((*adts)[adt].nvariants > 0) ? (*adts)[adt].nvariants : 1);
         (*covered) = (int *)(calloc((size_t)((2 * nv)), sizeof((*(*covered)))));
         if ((!(*covered)))         {
@@ -2966,14 +2957,15 @@ int ct_grammar_Stmt_pm_alloc_cover(struct grammar_Stmt *self, int adt, struct sy
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.type.ct:1052 */
+/* selfhost/ct-ast/grammar/StmtMatch.type.ct:1072 */
 int ct_grammar_Stmt_pm_arm_cover(struct grammar_Stmt *self, int adt, int guarded, int arm_catch, struct symbols_Adt * adts, int * covered, int * mention, int * ncov, int * seen_catch, int * guarded_catch, int arm_line, int arm_col) {
     struct grammar_Stmt *_self = self;
+    struct grammar_StmtMatchNs * smns = ct_grammar_StmtMatchNs_get();
     int ngi;
     const char * msg = "";
     if ((!guarded))     {
         if (adt >= 0)         {
-            for (ngi = 0; ngi < ct_Vec_grammar__PatGroup_len(&grammar_g_pat.grp); ngi++)             {
+            for (ngi = 0; ngi < ct_Vec_grammar__PatGroup_len(&smns->pat.grp); ngi++)             {
                 int v = ct_grammar_MatchArmNs_pat_group_variant(ngi);
                 if (v < 0)                 {
                     continue;
@@ -2993,7 +2985,7 @@ int ct_grammar_Stmt_pm_arm_cover(struct grammar_Stmt *self, int adt, int guarded
     }
     else     {
         if (adt >= 0)         {
-            for (ngi = 0; ngi < ct_Vec_grammar__PatGroup_len(&grammar_g_pat.grp); ngi++)             {
+            for (ngi = 0; ngi < ct_Vec_grammar__PatGroup_len(&smns->pat.grp); ngi++)             {
                 int v = ct_grammar_MatchArmNs_pat_group_mention(ngi);
                 if (v >= 0)                 {
                     mention[v] = 1;
@@ -3007,7 +2999,7 @@ int ct_grammar_Stmt_pm_arm_cover(struct grammar_Stmt *self, int adt, int guarded
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.type.ct:1087 */
+/* selfhost/ct-ast/grammar/StmtMatch.type.ct:1108 */
 int ct_grammar_Stmt_pme_subject(struct grammar_Stmt *self, const char * tybuf, int * is_ptr, const char * * tname) {
     struct grammar_Stmt *_self = self;
     const char * b;
@@ -3035,7 +3027,7 @@ int ct_grammar_Stmt_pme_subject(struct grammar_Stmt *self, const char * tybuf, i
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.type.ct:1107 */
+/* selfhost/ct-ast/grammar/StmtMatch.type.ct:1128 */
 int ct_grammar_Stmt_pme_arm_value(struct grammar_Stmt *self, int pushed, int arm_line, int arm_col, int * body_out, int * yexpr_out, int * ytyped_out, int * block_form_out, int * yline_out, int * ycol_out, const char * * ytype_out) {
     struct grammar_Stmt *_self = self;
     int body = 0;
@@ -3139,7 +3131,7 @@ int ct_grammar_Stmt_pme_arm_value(struct grammar_Stmt *self, int pushed, int arm
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/StmtMatch.type.ct:1197 */
+/* selfhost/ct-ast/grammar/StmtMatch.type.ct:1218 */
 int ct_grammar_Stmt_pme_arm_asg(struct grammar_Stmt *self, int pushed, int body, int yexpr, int yline, int ycol, const char * ytype, int arm_line, int arm_col, int ytyped, int * have_type_out, const char * * rtype_out, const char * * rkey_out, int * asg_out) {
     struct grammar_Stmt *_self = self;
     int have_type = (*have_type_out);

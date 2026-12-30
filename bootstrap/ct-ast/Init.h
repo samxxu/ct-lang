@@ -48,7 +48,7 @@ struct emit_Init {
 void ct_emit_InitNs_indent(FILE * f, int n);
 const char * ct_emit_InitNs_unqualify(const char * type);
 const char * ct_emit_InitNs_type_key(const char * type, int strip_stars);
-void ct_emit_InitNs_bind(void * sym, void * * out);
 struct emit_Init * ct_emit_Init_get(void);
+void ct_emit_InitNs_bind(void * sym, void * * out);
 
 #endif

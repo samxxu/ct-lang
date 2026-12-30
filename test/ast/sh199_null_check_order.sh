@@ -2,7 +2,7 @@
 # SH-199: `lw_session_new` must check the `calloc` result before dereferencing it.
 #
 # The claim (SH-199 现象/验收):
-#   1. in the source, `if (!w) return 0;` precedes `*w = g_lw_proto;` -- an OOM
+#   1. in the source, `if (!w) return 0;` precedes `*w = lw_proto_session;` -- an OOM
 #      must not dereference NULL, and `-O2`'s -fdelete-null-pointer-checks must
 #      not be handed a dead check to delete;
 #   2. the same ordering reaches the generated C (the bootstrap seed is emitted
@@ -20,7 +20,7 @@ src="$root/selfhost/ct-ast/lir/Lower.h.ct"
 body=$(awk '/lw_session_new\(void\)/{f=1} f{print NR": "$0} f&&/^}/{exit}' "$src")
 
 chk_line=$(printf '%s\n' "$body" | grep -n 'if (!w) return 0;' | head -1 | cut -d: -f1)
-deref_line=$(printf '%s\n' "$body" | grep -n '\*w = g_lw_proto;' | head -1 | cut -d: -f1)
+deref_line=$(printf '%s\n' "$body" | grep -n '\*w = lw_proto_session;' | head -1 | cut -d: -f1)
 
 if [ -z "$chk_line" ] || [ -z "$deref_line" ]; then
     echo "FAIL sh199: could not locate the check ($chk_line) or the deref ($deref_line)" >&2
@@ -28,7 +28,7 @@ if [ -z "$chk_line" ] || [ -z "$deref_line" ]; then
 fi
 
 if [ "$chk_line" -ge "$deref_line" ]; then
-    echo "FAIL sh199: 'if (!w) return 0;' is at body line $chk_line, but '*w = g_lw_proto;' is at $deref_line -- the check must come first" >&2
+    echo "FAIL sh199: 'if (!w) return 0;' is at body line $chk_line, but '*w = lw_proto_session;' is at $deref_line -- the check must come first" >&2
     exit 1
 fi
 
@@ -38,7 +38,7 @@ seed="$root/bootstrap/ct-ast/Lower.c"
 if [ -f "$seed" ]; then
     sbody=$(awk '/lw_session_new\(void\)/{f=1} f{print} f&&/^}/{exit}' "$seed")
     schk=$(printf '%s\n' "$sbody" | grep -n 'if (!w)' | head -1 | cut -d: -f1)
-    sderef=$(printf '%s\n' "$sbody" | grep -n '\*w = g_lw_proto;' | head -1 | cut -d: -f1)
+    sderef=$(printf '%s\n' "$sbody" | grep -n '\*w = lw_proto_session;' | head -1 | cut -d: -f1)
     if [ -n "$schk" ] && [ -n "$sderef" ] && [ "$schk" -ge "$sderef" ]; then
         echo "FAIL sh199: the seed still dereferences before checking (check $schk >= deref $sderef) -- rerun selfhost/gen-seed.sh" >&2
         exit 1

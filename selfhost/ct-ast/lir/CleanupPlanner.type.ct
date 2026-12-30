@@ -71,8 +71,6 @@ pub struct LwCleanupOps {
     struct LowerSession *s;
 }
 
-static struct LwCleanupOps g_lw_cleanup_ops;
-
 pub struct CleanupPlanner {
     int unused;
 }
@@ -80,8 +78,9 @@ pub struct CleanupPlanner {
 impl CleanupPlanner {
     pub static struct LwCleanupOps *lw_cleanup_ops(struct LowerSession *w)
     {
-        g_lw_cleanup_ops.s = w;
-        return &g_lw_cleanup_ops;
+        static struct LwCleanupOps ops_session;
+        ops_session.s = w;
+        return &ops_session;
     }
 }
 
@@ -446,7 +445,6 @@ impl LwCleanupOps {
 impl LwCleanupOps {
     pub static struct LwCleanupOps *lw_cleanup_ops(struct LowerSession *w)
     {
-        g_lw_cleanup_ops.s = w;
-        return &g_lw_cleanup_ops;
+        return CleanupPlanner::lw_cleanup_ops(w);
     }
 }

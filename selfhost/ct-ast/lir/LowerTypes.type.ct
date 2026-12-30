@@ -974,13 +974,12 @@ pub struct LwTypesStep {
     struct LowerSession *s;
 } use LwTypesRec;
 
-static struct LwTypesStep g_lw_types_step;
-
 impl LwTypesStep {
     pub static struct LwTypesStep *lwtypes_step(struct LowerSession *w)
     {
-        g_lw_types_step.s = w;
-        return &g_lw_types_step;
+        static struct LwTypesStep lw_types_step_session;
+        lw_types_step_session.s = w;
+        return &lw_types_step_session;
     }
 }
 

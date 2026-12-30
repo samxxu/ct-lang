@@ -60,40 +60,41 @@ pub struct CheckPoint {
     const char *path;
 };
 
-/* The one check session; `main` binds the singletons once. */
-static struct TypeCheck *g_ce_ty;
-static struct Memory *g_ce_mem;
-
 impl CheckOpts {
 pub static void ct_check_entry_bind(void *ty, void *mem)
 {
-    g_ce_ty = (struct TypeCheck *)ty;
-    g_ce_mem = (struct Memory *)mem;
+    (void)ty;
+    (void)mem;
 }
 pub static void ct_check_entry_set_path(const char *path)
 {
-    if (g_ce_mem != 0) g_ce_mem->set_path(path);
+    struct Memory *cmem = Memory::get();
+    if (Memory::get() != 0) cmem->set_path(path);
 }
 pub static int ct_check_entry_in_builtin_layer(void)
 {
-    return g_ce_mem != 0 ? g_ce_mem->in_builtin_layer() : 0;
+    struct Memory *cmem = Memory::get();
+    return Memory::get() != 0 ? cmem->in_builtin_layer() : 0;
 }
 pub static void ct_check_entry_set_in_builtin_layer(int on)
 {
-    if (g_ce_mem != 0) g_ce_mem->set_in_builtin_layer(on);
+    struct Memory *cmem = Memory::get();
+    if (Memory::get() != 0) cmem->set_in_builtin_layer(on);
 }
 pub static int ct_check_entry_iface_type_text(const char *type, const char **tout)
 {
-    if (g_ce_ty == 0) {
+    struct TypeCheck *ctc = TypeCheck::type_get();
+    if (ctc == 0) {
         if (tout != 0) *tout = "";
         return 0;
     }
-    return TypeInferIface::tc_is_iface_type_text(g_ce_ty, type, tout);
+    return TypeInferIface::tc_is_iface_type_text(ctc, type, tout);
 }
 pub static int ct_check_entry_type_has_array_init(const char *type)
 {
-    if (g_ce_ty == 0) return 0;
-    return TypeInitRewriteNs::tc_type_has_array_init(g_ce_ty, type);
+    struct TypeCheck *ctc = TypeCheck::type_get();
+    if (ctc == 0) return 0;
+    return TypeInitRewriteNs::tc_type_has_array_init(ctc, type);
 }
 pub static const char *ct_check_entry_type_key_text(const char *in)
 {
@@ -108,22 +109,24 @@ pub static const char *ct_check_entry_type_key_text(const char *in)
 impl CheckOpts {
     pub int reset(struct CheckPoint *out)
 {
-    if (g_ce_ty == 0 || g_ce_mem == 0) return -1;
-    g_ce_mem->set_nowner(0);
-    g_ce_mem->set_leak_active(0);
-    g_ce_mem->set_leak_frame(-1);
-    g_ce_mem->set_leak_impl(0);
-    g_ce_mem->set_ret_owned(0);
+    struct TypeCheck *ctc = TypeCheck::type_get();
+    struct Memory *cmem = Memory::get();
+    if (ctc == 0 || Memory::get() == 0) return -1;
+    cmem->set_nowner(0);
+    cmem->set_leak_active(0);
+    cmem->set_leak_frame(-1);
+    cmem->set_leak_impl(0);
+    cmem->set_ret_owned(0);
     diag::DiagCfg::reset_all();
     if (out != 0) {
         out->units = (self != 0 && self->program != 0)
             ? self->program->unit_table.nunits : 0;
         out->check_mode = self != 0 ? self->check_mode : 0;
         out->types_level = self != 0 ? self->types_level : 0;
-        out->in_builtin_layer = g_ce_mem->in_builtin_layer();
+        out->in_builtin_layer = cmem->in_builtin_layer();
         out->errors = diag::DiagStats::nsem();
         out->warnings = diag::DiagStats::nwarn();
-        out->path = g_ce_mem->path();
+        out->path = cmem->path();
     }
     return 0;
 }

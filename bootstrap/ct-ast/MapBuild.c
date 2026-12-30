@@ -47,8 +47,6 @@ int ct_grammar_MapBuildNs_mapb_type_word(const char * s);
 int ct_grammar_MapBuildNs_mapb_all_caps(const char * s);
 int ct_grammar_MapBuildNs_mapb_param_index(struct program_MapBind * b, const char * name);
 struct grammar_MapBuild * ct_grammar_MapBuild_get(void);
-static struct grammar_MapBuild grammar_g_mapbuild = { .__grammar_mapbuildops_vptr = &ct_grammar_MapBuild_grammar_MapBuildOps_vtable,
-        .__grammar_mapbuildparseops_vptr = &ct_grammar_MapBuild_grammar_MapBuildParseOps_vtable };
 /* selfhost/ct-ast/grammar/MapBuild.h.ct:166 */
 static int ct_grammar_MapBuild_grammar_MapBuildOps_check_call(void *self, char * b, const char * inst) {
     struct grammar_MapBuild *_self = self;
@@ -1416,20 +1414,23 @@ int ct_grammar_MapBuildNs_mapb_param_index(struct program_MapBind * b, const cha
     return (-1);
 }
 
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:1188 */
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:1168 */
 struct grammar_MapBuild * ct_grammar_MapBuild_get(void) {
-    return (&grammar_g_mapbuild);
+    static struct grammar_MapBuild mapbuild_session = { .__grammar_mapbuildops_vptr = &ct_grammar_MapBuild_grammar_MapBuildOps_vtable,
+        .__grammar_mapbuildparseops_vptr = &ct_grammar_MapBuild_grammar_MapBuildParseOps_vtable };
+    return (&mapbuild_session);
 }
 
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:1173 */
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:1177 */
 void ct_grammar_ct_mapbuild_bind(void * lex, void * sup, void * sym, void * maps, int * nmaps, int * mapcap, int * unit_is_map) {
-    grammar_g_mapbuild.lex = (struct lex_Lexer *)(lex);
-    grammar_g_mapbuild.stream = ct_lex_TokenStream_new((struct lex_Lexer *)(lex));
-    grammar_g_mapbuild.sup = (struct grammar_ParseSupport *)(sup);
-    grammar_g_mapbuild.ex = ct_grammar_Expr_get();
-    grammar_g_mapbuild.sym = (struct symbols_Symbols *)(sym);
-    grammar_g_mapbuild.maps = (struct Vec_program__MapTable *)(maps);
-    grammar_g_mapbuild.nmaps = nmaps;
-    grammar_g_mapbuild.mapcap = mapcap;
-    grammar_g_mapbuild.unit_is_map = unit_is_map;
+    struct grammar_MapBuild * mb = ct_grammar_MapBuild_get();
+    mb->lex = (struct lex_Lexer *)(lex);
+    mb->stream = ct_lex_TokenStream_new((struct lex_Lexer *)(lex));
+    mb->sup = (struct grammar_ParseSupport *)(sup);
+    mb->ex = ct_grammar_Expr_get();
+    mb->sym = (struct symbols_Symbols *)(sym);
+    mb->maps = (struct Vec_program__MapTable *)(maps);
+    mb->nmaps = nmaps;
+    mb->mapcap = mapcap;
+    mb->unit_is_map = unit_is_map;
 }

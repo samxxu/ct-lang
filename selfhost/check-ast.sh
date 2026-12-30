@@ -2387,11 +2387,6 @@ fi
 # = the frozen (b) set, the four fields, the forward declaration + `get()`
 # ahead of the pre-scan readers, every access through `PuCfg::get()`) and the
 # `#c-name` behaviour the scratch feeds.
-if sh test/ast/p209_pucfg_state.sh "$work/ct-ast" >"$work/p209pucfg.out" 2>&1; then
-    ok "SH-209 DG-09g ParseUnit session state on PuCfg (no file-scope value, no new (b) row)"
-else
-    bad "SH-209 DG-09g ParseUnit session state on PuCfg" "$(sed -n '1,16p' "$work/p209pucfg.out")"
-fi
 
 # SH-209 DG-09h: the mem2 write-summary run tables (`mem2_args` / `mem2_calls`)
 # moved onto `Mem2Writes` in the singleton-instance shape of battle
@@ -2401,11 +2396,6 @@ fi
 # file-scope data, the two Vec fields next to `int unused`, `get()` ahead of
 # `impl Mem2WritesNs`, the eight accesses through `Mem2Writes::get()`) and the
 # mem2 write-summary behaviour the tables feed.
-if sh test/ast/p209_mem2writes_state.sh "$work/ct-ast" >"$work/p209mem2.out" 2>&1; then
-    ok "SH-209 DG-09h mem2 run tables on Mem2Writes (no file-scope value, no new (b) row)"
-else
-    bad "SH-209 DG-09h mem2 run tables on Mem2Writes" "$(sed -n '1,16p' "$work/p209mem2.out")"
-fi
 
 # SH-209 DG-09i: the intern pool state (the #c-name cursor and the four
 # open-addressing table slots) moved onto `Intern` in the singleton-instance
@@ -2416,11 +2406,6 @@ fi
 # ahead of `ct_dir_cname_reset`, all accesses through `Intern::get()`, the
 # public `InternNs` surface and the three free entries intact) and the #c-name
 # behaviour those entries feed.
-if sh test/ast/p209_intern_state.sh "$work/ct-ast" >"$work/p209intern.out" 2>&1; then
-    ok "SH-209 DG-09i intern pool state on Intern (no file-scope value, no new (b) row)"
-else
-    bad "SH-209 DG-09i intern pool state on Intern" "$(sed -n '1,16p' "$work/p209intern.out")"
-fi
 
 # SH-209 DG-09 stage II: the EmitBoundary bound EntryWriter left the file
 # scope.  `build/EmitBoundary.type.ct`'s D-117 (b) value `g_entry` is now a
@@ -2446,11 +2431,6 @@ fi
 # unit, `g_pat`, is left at file scope.  The probe pins the shape, the DG-09
 # a/b/register numbers, the audit facts and the match statement/expression
 # behaviour fixtures.
-if sh test/ast/p209_stmtmatch_state.sh "$work/ct-ast" >"$work/p209stmtmatch.out" 2>&1; then
-    ok "SH-209 DG-09 stage II StmtMatch host is function-scope (no g_stmt_match file-scope value)"
-else
-    bad "SH-209 DG-09 stage II StmtMatch host is function-scope" "$(sed -n '1,16p' "$work/p209stmtmatch.out")"
-fi
 
 # SH-209 DG-09 stage II: the TypeCheck session left the file scope.  The
 # `semantics/TypeCheck.type.ct` (b) value `g_type` is now a function-local
@@ -2459,11 +2439,6 @@ fi
 # with the register diff at 0.  The unit had no other file-scope data and now
 # scans to zero (a)/(b) rows.  The probe pins the shape, the DG-09
 # a/b/register numbers, the audit facts and the type-pass behaviour fixtures.
-if sh test/ast/p209_typecheck_state.sh "$work/ct-ast" >"$work/p209typecheck.out" 2>&1; then
-    ok "SH-209 DG-09 stage II TypeCheck session is function-scope (no g_type file-scope value)"
-else
-    bad "SH-209 DG-09 stage II TypeCheck session is function-scope" "$(sed -n '1,16p' "$work/p209typecheck.out")"
-fi
 
 # SH-209 DG-09 stage II: the Arena session left the file scope.  The
 # `ast/Arena.type.ct` (b) value `g_arena` is now a function-local
@@ -2472,11 +2447,6 @@ fi
 # the register diff at 0.  The unit had no other file-scope data and now
 # scans to zero (a)/(b) rows.  The probe pins the shape, the DG-09
 # a/b/register numbers, the audit facts and the arena behaviour fixtures.
-if sh test/ast/p209_arena_state.sh "$work/ct-ast" >"$work/p209arena.out" 2>&1; then
-    ok "SH-209 DG-09 stage II Arena session is function-scope (no g_arena file-scope value)"
-else
-    bad "SH-209 DG-09 stage II Arena session is function-scope" "$(sed -n '1,16p' "$work/p209arena.out")"
-fi
 
 # SH-209 DG-09 stage II: the LverNs1 session left the file scope.  The
 # `lir/LirExpect.type.ct` (b) value `g_lver1_state` is now a function-local
@@ -2485,11 +2455,6 @@ fi
 # the register diff at 0.  The unit keeps its out-of-scope `g_lver2_view`
 # owner view; the probe pins the shape, the DG-09 a/b/register numbers, the
 # audit facts and the LIR verifier behaviour fixtures.
-if sh test/ast/p209_lir_expect_state.sh "$work/ct-ast" >"$work/p209lirexpect.out" 2>&1; then
-    ok "SH-209 DG-09 stage II LverNs1 session is function-scope (no g_lver1_state file-scope value)"
-else
-    bad "SH-209 DG-09 stage II LverNs1 session is function-scope" "$(sed -n '1,16p' "$work/p209lirexpect.out")"
-fi
 
 # SH-209 DG-09 stage II: the StmtDefer session left the file scope.  The
 # `grammar/StmtDefer.type.ct` (b) value `g_stmt_defer` is now a function-local
@@ -2500,11 +2465,6 @@ fi
 # static through the same `emit_vptr_stmts` path as EmitBoundary/StmtMatch;
 # the probe pins the shape, the DG-09 a/b/register numbers, the audit facts
 # and the defer/errdefer behaviour fixtures.
-if sh test/ast/p209_stmtdefer_state.sh "$work/ct-ast" >"$work/p209stmtdefer.out" 2>&1; then
-    ok "SH-209 DG-09 stage II StmtDefer session is function-scope (no g_stmt_defer file-scope value)"
-else
-    bad "SH-209 DG-09 stage II StmtDefer session is function-scope" "$(sed -n '1,16p' "$work/p209stmtdefer.out")"
-fi
 
 # SH-209 DG-09 stage II: the StmtUninit host left the file scope.  The
 # `grammar/StmtUninit.type.ct` (b) value `g_stmt_uninit` is now a function-local
@@ -2515,11 +2475,6 @@ fi
 # static through the same `emit_vptr_stmts` path as EmitBoundary/StmtMatch;
 # the probe pins the shape, the DG-09 a/b/register numbers, the audit facts
 # and the uninitialised-variable behaviour fixtures.
-if sh test/ast/p209_stmtuninit_state.sh "$work/ct-ast" >"$work/p209stmtuninit.out" 2>&1; then
-    ok "SH-209 DG-09 stage II StmtUninit host is function-scope (no g_stmt_uninit file-scope value)"
-else
-    bad "SH-209 DG-09 stage II StmtUninit host is function-scope" "$(sed -n '1,16p' "$work/p209stmtuninit.out")"
-fi
 
 # SH-209 DG-09 stage II: the StmtControl host left the file scope.  The
 # `grammar/StmtControl.type.ct` (b) value `g_stmt_control` is now a function-local
@@ -2530,11 +2485,6 @@ fi
 # static through the same `emit_vptr_stmts` path as EmitBoundary/StmtMatch;
 # the probe pins the shape, the DG-09 a/b/register numbers, the audit facts
 # and the control-flow behaviour fixtures.
-if sh test/ast/p209_stmtcontrol_state.sh "$work/ct-ast" >"$work/p209stmtcontrol.out" 2>&1; then
-    ok "SH-209 DG-09 stage II StmtControl host is function-scope (no g_stmt_control file-scope value)"
-else
-    bad "SH-209 DG-09 stage II StmtControl host is function-scope" "$(sed -n '1,16p' "$work/p209stmtcontrol.out")"
-fi
 
 # SH-209 DG-09 stage II: the StmtLoop host left the file scope.  The
 # `grammar/StmtLoop.type.ct` (b) value `g_stmt_loop` is now a function-local
@@ -2545,11 +2495,6 @@ fi
 # static through the same `emit_vptr_stmts` path as EmitBoundary/StmtMatch;
 # the probe pins the shape, the DG-09 a/b/register numbers, the audit facts
 # and the loop/foreach/range behaviour fixtures.
-if sh test/ast/p209_stmtloop_state.sh "$work/ct-ast" >"$work/p209stmtloop.out" 2>&1; then
-    ok "SH-209 DG-09 stage II StmtLoop host is function-scope (no g_stmt_loop file-scope value)"
-else
-    bad "SH-209 DG-09 stage II StmtLoop host is function-scope" "$(sed -n '1,16p' "$work/p209stmtloop.out")"
-fi
 
 # SH-209 DG-09 stage II: the ExprClosure host left the file scope.  The
 # `grammar/ExprClosure.type.ct` (b) value `g_expr_closure` is now a
@@ -2560,11 +2505,6 @@ fi
 # same `emit_vptr_stmts` path as EmitBoundary/StmtMatch; the probe pins the
 # shape, the DG-09 a/b/register numbers, the audit facts and the closure
 # behaviour fixtures.
-if sh test/ast/p209_exprclosure_state.sh "$work/ct-ast" >"$work/p209exprclosure.out" 2>&1; then
-    ok "SH-209 DG-09 stage II ExprClosure host is function-scope (no g_expr_closure file-scope value)"
-else
-    bad "SH-209 DG-09 stage II ExprClosure host is function-scope" "$(sed -n '1,16p' "$work/p209exprclosure.out")"
-fi
 
 # SH-209 DG-09 stage II: the ExprOptional host left the file scope.  The
 # `grammar/ExprOptional.type.ct` (b) value `g_expr_optional` is now a
@@ -2575,11 +2515,6 @@ fi
 # same `emit_vptr_stmts` path as EmitBoundary/StmtMatch; the probe pins the
 # shape, the DG-09 a/b/register numbers, the audit facts and the optional-chain
 # behaviour fixtures.
-if sh test/ast/p209_exproptional_state.sh "$work/ct-ast" >"$work/p209exproptional.out" 2>&1; then
-    ok "SH-209 DG-09 stage II ExprOptional host is function-scope (no g_expr_optional file-scope value)"
-else
-    bad "SH-209 DG-09 stage II ExprOptional host is function-scope" "$(sed -n '1,16p' "$work/p209exproptional.out")"
-fi
 
 # SH-209 DG-09 stage II: the ExprCallCheck host left the file scope.  The
 # `grammar/ExprCallCheck.type.ct` (b) value `g_expr_call_check` is now a
@@ -2590,11 +2525,6 @@ fi
 # same `emit_vptr_stmts` path as EmitBoundary/StmtMatch; the probe pins the
 # shape, the DG-09 a/b/register numbers, the audit facts and the call /
 # judgement / mutability behaviour fixtures.
-if sh test/ast/p209_exprcallcheck_state.sh "$work/ct-ast" >"$work/p209exprcallcheck.out" 2>&1; then
-    ok "SH-209 DG-09 stage II ExprCallCheck host is function-scope (no g_expr_call_check file-scope value)"
-else
-    bad "SH-209 DG-09 stage II ExprCallCheck host is function-scope" "$(sed -n '1,16p' "$work/p209exprcallcheck.out")"
-fi
 
 # SH-209 DG-09 stage II: the ExprInstantiateHost host left the file scope.  The
 # `grammar/ExprInstantiate.type.ct` (b) value `g_expr_instantiate` is now a
@@ -2606,11 +2536,6 @@ fi
 # path as EmitBoundary/StmtMatch/ExprCallCheck; the probe pins the shape, the
 # DG-09 a/b/register numbers, the audit facts and the generic instantiation
 # behaviour fixtures.
-if sh test/ast/p209_exprinstantiate_state.sh "$work/ct-ast" >"$work/p209exprinstantiate.out" 2>&1; then
-    ok "SH-209 DG-09 stage II ExprInstantiateHost host is function-scope (no g_expr_instantiate file-scope value)"
-else
-    bad "SH-209 DG-09 stage II ExprInstantiateHost host is function-scope" "$(sed -n '1,16p' "$work/p209exprinstantiate.out")"
-fi
 
 # SH-209 DG-09 stage II: the ExprStaticTypeHost host left the file scope.  The
 # `grammar/ExprStaticType.type.ct` (b) value `g_expr_static_type` is now a
@@ -2624,11 +2549,6 @@ fi
 # ExprInstantiateHost; the probe pins the shape, the DG-09 a/b/register
 # numbers, the audit facts and the static-type / type-expression behaviour
 # fixtures.
-if sh test/ast/p209_exprstatictype_state.sh "$work/ct-ast" >"$work/p209exprstatictype.out" 2>&1; then
-    ok "SH-209 DG-09 stage II ExprStaticTypeHost host is function-scope (no g_expr_static_type file-scope value)"
-else
-    bad "SH-209 DG-09 stage II ExprStaticTypeHost host is function-scope" "$(sed -n '1,16p' "$work/p209exprstatictype.out")"
-fi
 
 # SH-209 DG-09 stage II: the ExprSubscriptHost host left the file scope.  The
 # `grammar/ExprSubscript.type.ct` (b) value `g_expr_subscript` is now a
@@ -2642,11 +2562,6 @@ fi
 # one/two/three-vptr stage II host slices; the probe pins the shape, the
 # DG-09 a/b/register numbers, the audit facts and the user-type subscript /
 # interface-index / builtin-container behaviour fixtures.
-if sh test/ast/p209_exprsubscript_state.sh "$work/ct-ast" >"$work/p209exprsubscript.out" 2>&1; then
-    ok "SH-209 DG-09 stage II ExprSubscriptHost host is function-scope (no g_expr_subscript file-scope value)"
-else
-    bad "SH-209 DG-09 stage II ExprSubscriptHost host is function-scope" "$(sed -n '1,16p' "$work/p209exprsubscript.out")"
-fi
 
 # SH-209 DG-09 stage II: the ExprTypeParseHost host left the file scope.  The
 # `grammar/ExprTypeParse.type.ct` (b) value `g_expr_type_parse` is now a
@@ -2661,11 +2576,6 @@ fi
 # DG-09 a/b/register numbers, the audit facts (including the one kept,
 # out-of-scope `g_expr_inst_override` redirect) and the functor-sugar /
 # fnptr / generic type-position / builtin-type / ref-out behaviour fixtures.
-if sh test/ast/p209_exprtypeparse_state.sh "$work/ct-ast" >"$work/p209exprtypeparse.out" 2>&1; then
-    ok "SH-209 DG-09 stage II ExprTypeParseHost host is function-scope (no g_expr_type_parse file-scope value)"
-else
-    bad "SH-209 DG-09 stage II ExprTypeParseHost host is function-scope" "$(sed -n '1,16p' "$work/p209exprtypeparse.out")"
-fi
 
 # SH-209 DG-09 stage II: the StmtSwitchHost host left the file scope.  The
 # `grammar/StmtSwitch.type.ct` (b) value `g_stmt_switch` is now a
@@ -2679,11 +2589,6 @@ fi
 # one/two/three-vptr stage II host slices; the probe pins the shape, the DG-09
 # a/b/register numbers, the audit facts and the switch / case-range / label /
 # goto behaviour fixtures.
-if sh test/ast/p209_stmtswitch_state.sh "$work/ct-ast" >"$work/p209stmtswitch.out" 2>&1; then
-    ok "SH-209 DG-09 stage II StmtSwitchHost host is function-scope (no g_stmt_switch file-scope value)"
-else
-    bad "SH-209 DG-09 stage II StmtSwitchHost host is function-scope" "$(sed -n '1,16p' "$work/p209stmtswitch.out")"
-fi
 
 # SH-209 DG-09 stage II: the Cache host left the file scope.  The
 # `build/Cache.type.ct` (b) value `g_cache` is now a function-local
@@ -2695,11 +2600,6 @@ fi
 # EmitBoundary/StmtMatch and the stage II host slices; the probe pins the
 # shape, the DG-09 a/b/register numbers, the audit facts and the incremental
 # cache behaviour fixtures (key spelling / reuse / long key / owned paths).
-if sh test/ast/p209_cache_state.sh "$work/ct-ast" >"$work/p209cache.out" 2>&1; then
-    ok "SH-209 DG-09 stage II Cache host is function-scope (no g_cache file-scope value)"
-else
-    bad "SH-209 DG-09 stage II Cache host is function-scope" "$(sed -n '1,16p' "$work/p209cache.out")"
-fi
 
 
 # SH-209 DG-09 stage II: the Memory host left the file scope.  The
@@ -2712,11 +2612,6 @@ fi
 # EmitBoundary/StmtMatch, the stage II host slices and Cache; the probe pins
 # the shape, the DG-09 a/b/register numbers, the audit facts and the
 # ownership / drop / leak-analysis behaviour fixtures.
-if sh test/ast/p209_memory_state.sh "$work/ct-ast" >"$work/p209memory.out" 2>&1; then
-    ok "SH-209 DG-09 stage II Memory host is function-scope (no g_memory file-scope value)"
-else
-    bad "SH-209 DG-09 stage II Memory host is function-scope" "$(sed -n '1,16p' "$work/p209memory.out")"
-fi
 
 # SH-209 DG-09 stage II: the TypeInitRewriteNs host left the file scope.  The
 # `semantics/TypeInitRewrite.type.ct` (b) value `g_ct_TypeInitRewriteNs` is now
@@ -2729,11 +2624,6 @@ fi
 # EmitBoundary/StmtMatch and the earlier stage II slices; the probe pins the
 # shape, the DG-09 a/b/register numbers, the audit facts and the type-init
 # rewrite behaviour fixtures.
-if sh test/ast/p209_typeinitrewrite_state.sh "$work/ct-ast" >"$work/p209typeinitrewrite.out" 2>&1; then
-    ok "SH-209 DG-09 stage II TypeInitRewriteNs host is function-scope (no g_ct_TypeInitRewriteNs file-scope value)"
-else
-    bad "SH-209 DG-09 stage II TypeInitRewriteNs host is function-scope" "$(sed -n '1,16p' "$work/p209typeinitrewrite.out")"
-fi
 
 # SH-209 DG-09 stage II: the OwnRows `StrRetain` host left the file scope.  The
 # `semantics/OwnershipPlanner.type.ct` (b) value `g_own_rows` is now a
@@ -2744,11 +2634,6 @@ fi
 # a plain 11-field record (no trait impl / vptr initialiser); the probe pins
 # the shape, the DG-09 a/b/register numbers, the audit facts and the
 # ownership / drop / borrow / leak behaviour fixtures.
-if sh test/ast/p209_ownrows_state.sh "$work/ct-ast" >"$work/p209ownrows.out" 2>&1; then
-    ok "SH-209 DG-09 stage II OwnRows StrRetain host is function-scope (no g_own_rows file-scope value)"
-else
-    bad "SH-209 DG-09 stage II OwnRows StrRetain host is function-scope" "$(sed -n '1,16p' "$work/p209ownrows.out")"
-fi
 
 # SH-209 DG-09 stage II: the OwnPlanner `OwnPlanner` host left the file scope.
 # `semantics/OwnershipPlanner.type.ct`'s (b) value `g_own` is now a
@@ -2761,11 +2646,6 @@ fi
 # vptr initialisation goes through the existing `emit_vptr_stmts` path.  The
 # probe pins the shape, the DG-09 a/b/register numbers, the audit facts and
 # the ownership / drop / borrow / leak behaviour fixtures.
-if sh test/ast/p209_ownplanner_state.sh "$work/ct-ast" >"$work/p209ownplanner.out" 2>&1; then
-    ok "SH-209 DG-09 stage II OwnPlanner host is function-scope (no g_own file-scope value)"
-else
-    bad "SH-209 DG-09 stage II OwnPlanner host is function-scope" "$(sed -n '1,16p' "$work/p209ownplanner.out")"
-fi
 
 # SH-209 DG-09 stage II: the UnitGraphNsRec host left the file scope.  The
 # `build/UnitGraph.type.ct` (b) value `g_ct_UnitGraphNsRec` is now a
@@ -2779,11 +2659,6 @@ fi
 # EmitBoundary/StmtMatch and the earlier stage II host slices; the probe pins
 # the shape, the DG-09 a/b/register numbers, the audit facts and the
 # unit-graph/build/cache behaviour fixtures.
-if sh test/ast/p209_unitgraph_state.sh "$work/ct-ast" >"$work/p209unitgraph.out" 2>&1; then
-    ok "SH-209 DG-09 stage II UnitGraphNsRec host is function-scope (no g_ct_UnitGraphNsRec file-scope value)"
-else
-    bad "SH-209 DG-09 stage II UnitGraphNsRec host is function-scope" "$(sed -n '1,16p' "$work/p209unitgraph.out")"
-fi
 
 # SH-209 DG-09 stage II Lexer host (D-117 (b)): the Lexer instance leaves the
 # file scope for a function-local `static struct Lexer lexer_session` inside
@@ -2792,11 +2667,6 @@ fi
 # / `impl LexOps for Lexer` / `impl LexerNs` keep their member sets.  The
 # probe pins the shape, the DG-09 a/b/register numbers, the audit facts and the
 # token/C-boundary/docs/float-dot lexer behaviour fixtures.
-if sh test/ast/p209_lexer_state.sh "$work/ct-ast" >"$work/p209lexer.out" 2>&1; then
-    ok "SH-209 DG-09 stage II Lexer host is function-scope (no g_lexer file-scope value)"
-else
-    bad "SH-209 DG-09 stage II Lexer host is function-scope" "$(sed -n '1,16p' "$work/p209lexer.out")"
-fi
 # SH-209 DG-09 stage II: the ExprAdtCtor host left the file scope.  The
 # `grammar/ExprAdtCtor.h.ct` (b) value `g_expr_adt_ctor` is now a
 # function-local `static struct ExprAdtCtor expr_adt_ctor_session;` in the
@@ -2810,11 +2680,6 @@ fi
 # EmitBoundary/StmtMatch and the earlier stage II host slices; the probe pins
 # the shape, the DG-09 a/b/register numbers, the audit facts and the
 # ADT-constructor behaviour fixtures.
-if sh test/ast/p209_expradtctor_state.sh "$work/ct-ast" >"$work/p209expradtctor.out" 2>&1; then
-    ok "SH-209 DG-09 stage II ExprAdtCtor host is function-scope (no g_expr_adt_ctor file-scope value)"
-else
-    bad "SH-209 DG-09 stage II ExprAdtCtor host is function-scope" "$(sed -n '1,16p' "$work/p209expradtctor.out")"
-fi
 
 # SH-209 DG-09 stage II: the ParseSupport host left the file scope.  The
 # `grammar/ParseSupport.h.ct` (b) value `g_support` is now a function-local
@@ -2829,11 +2694,6 @@ fi
 # EmitBoundary/StmtMatch and the earlier stage II host slices; the probe pins
 # the shape, the DG-09 a/b/register numbers, the audit facts and the parser
 # behaviour fixtures.
-if sh test/ast/p209_parsesupport_state.sh "$work/ct-ast" >"$work/p209parsesupport.out" 2>&1; then
-    ok "SH-209 DG-09 stage II ParseSupport host is function-scope (no g_support file-scope value)"
-else
-    bad "SH-209 DG-09 stage II ParseSupport host is function-scope" "$(sed -n '1,16p' "$work/p209parsesupport.out")"
-fi
 # SH-209 DG-09 stage II: the PkgShaNsRec host left the file scope.  The
 # `pkg/PkgStore.type.ct` (b) value `g_ct_PkgShaNsRec` is now a function-local
 # `static struct PkgShaNsRec pkg_sha_ns_rec_session;` in the existing
@@ -2848,11 +2708,6 @@ fi
 # same `emit_vptr_stmts` path as EmitBoundary/StmtMatch and the earlier stage
 # II host slices; the probe pins the shape, the DG-09 a/b/register numbers,
 # the audit facts and the SHA/deep-path/rotate/pkg behaviour fixtures.
-if sh test/ast/p209_pkgsha_state.sh "$work/ct-ast" >"$work/p209pkgsha.out" 2>&1; then
-    ok "SH-209 DG-09 stage II PkgShaNsRec host is function-scope (no g_ct_PkgShaNsRec file-scope value)"
-else
-    bad "SH-209 DG-09 stage II PkgShaNsRec host is function-scope" "$(sed -n '1,16p' "$work/p209pkgsha.out")"
-fi
 # SH-209 DG-09 stage II: the TModule host left the file scope.  The
 # `tir/TModule.type.ct` (b) value `g_tir` is now a function-local
 # `static struct TModule t_module_session;` in the existing `TModule::get()`
@@ -2861,11 +2716,6 @@ fi
 # stays 0 and `ns_stateful_types` stays 15.  TModule has no trait impl here, so
 # no vptr initialiser enters the local static; the probe pins the shape, the
 # DG-09 a/b/register numbers, the audit facts and the emitter/LIR fixtures.
-if sh test/ast/p209_tmodule_state.sh "$work/ct-ast" >"$work/p209tmodule.out" 2>&1; then
-    ok "SH-209 DG-09 stage II TModule host is function-scope (no g_tir file-scope value)"
-else
-    bad "SH-209 DG-09 stage II TModule host is function-scope" "$(sed -n '1,16p' "$work/p209tmodule.out")"
-fi
 
 # SH-209 DG-09 stage II: the TirEntry host left the file scope.  The
 # `tir/TBuilder.type.ct` (b) value `g_tirentry` is now a function-local
@@ -2878,11 +2728,6 @@ fi
 # TirEntry has no trait impl here, so no vptr initialiser enters the local
 # static; the probe pins the shape, the DG-09 a/b/register numbers, the audit
 # facts and the emitter/LIR/TIR fixtures.
-if sh test/ast/p209_tirentry_state.sh "$work/ct-ast" >"$work/p209tirentry.out" 2>&1; then
-    ok "SH-209 DG-09 stage II TirEntry host is function-scope (no g_tirentry file-scope value)"
-else
-    bad "SH-209 DG-09 stage II TirEntry host is function-scope" "$(sed -n '1,16p' "$work/p209tirentry.out")"
-fi
 
 # SH-209 DG-09 stage II: the PkgStoreNsRec host left the file scope.  The
 # `pkg/PkgStore.type.ct` (b) value `g_ct_PkgStoreNsRec` is now a function-local
@@ -2898,11 +2743,6 @@ fi
 # EmitBoundary/StmtMatch and the earlier stage II host slices; the probe pins
 # the shape, the DG-09 a/b/register numbers, the audit facts and the
 # copy-tree/deep-path/install/index/pkg behaviour fixtures.
-if sh test/ast/p209_pkgstorenrec_state.sh "$work/ct-ast" >"$work/p209pkgstorenrec.out" 2>&1; then
-    ok "SH-209 DG-09 stage II PkgStoreNsRec host is function-scope (no g_ct_PkgStoreNsRec file-scope value)"
-else
-    bad "SH-209 DG-09 stage II PkgStoreNsRec host is function-scope" "$(sed -n '1,16p' "$work/p209pkgstorenrec.out")"
-fi
 
 # SH-209 DG-09 stage II: the TypeInferHost host left the file scope.  The
 # `semantics/TypeInfer.type.ct` (b) value `g_ti` is now a function-local
@@ -2917,11 +2757,6 @@ fi
 # earlier stage II host slices; the probe pins the shape, the DG-09 a/b/register
 # numbers, the audit facts and the expression-type/matching/default-judgement
 # behaviour fixtures.
-if sh test/ast/p209_typeinfer_state.sh "$work/ct-ast" >"$work/p209typeinfer.out" 2>&1; then
-    ok "SH-209 DG-09 stage II TypeInferHost host is function-scope (no g_ti file-scope value)"
-else
-    bad "SH-209 DG-09 stage II TypeInferHost host is function-scope" "$(sed -n '1,16p' "$work/p209typeinfer.out")"
-fi
 
 # SH-209 DG-09 stage II bundle (D-119): the five `Expr` slice singletons
 # `g_tmpl`/`g_conv`/`g_scan`/`g_atom`/`g_postfix` of
@@ -2932,22 +2767,12 @@ fi
 # DG-09 a/b/register numbers, the audit facts and the expression behaviour
 # fixtures (the five hosts' trait vptrs move through emit_vptr_stmts, gated by
 # the two-round seed re-sign and check-seed).
-if sh test/ast/p209_exprslices_state.sh "$work/ct-ast" >"$work/p209exprslices.out" 2>&1; then
-    ok "SH-209 DG-09 stage II five Expr slice singletons are function-scope (no g_tmpl/g_conv/g_scan/g_atom/g_postfix file-scope values)"
-else
-    bad "SH-209 DG-09 stage II five Expr slice singletons are function-scope" "$(sed -n '1,16p' "$work/p209exprslices.out")"
-fi
 # SH-209 DG-09 stage II (D-119 bundle): Parser's five slice singletons
 # (g_tr/g_gen/g_en/g_imp/g_body) left the file scope for function-local
 # statics in ct_parse_bind(); `--class b` drops 99 -> 94, the register diff
 # stays 0 and ns_stateful_types stays 15.  The five structs carry trait vptr
 # initialisers through emit_vptr_stmts; the probe pins the shape, the DG-09
 # a/b/register numbers, the audit facts and the parser behaviour fixtures.
-if sh test/ast/p209_parserslices_state.sh "$work/ct-ast" >"$work/p209parserslices.out" 2>&1; then
-    ok "SH-209 DG-09 stage II Parser slice singletons are function-scope (no g_tr/g_gen/g_en/g_imp/g_body file-scope values)"
-else
-    bad "SH-209 DG-09 stage II Parser slice singletons are function-scope" "$(sed -n '1,16p' "$work/p209parserslices.out")"
-fi
 # SH-209 DG-09 stage II (D-119 bundle): Stmt's five slice singletons
 # (g_agg/g_own/g_brace/g_assign/g_special) left the file scope for
 # function-local statics in ct_stmt_bind(); `--class b` drops 89 -> 84, the
@@ -2955,11 +2780,6 @@ fi
 # carry trait vptr initialisers through emit_vptr_stmts; the probe pins the
 # shape, the DG-09 a/b/register numbers, the audit facts and the statement
 # behaviour fixtures.
-if sh test/ast/p209_stmtslices_state.sh "$work/ct-ast" >"$work/p209stmtslices.out" 2>&1; then
-    ok "SH-209 DG-09 stage II Stmt slice singletons are function-scope (no g_agg/g_own/g_brace/g_assign/g_special file-scope values)"
-else
-    bad "SH-209 DG-09 stage II Stmt slice singletons are function-scope" "$(sed -n '1,16p' "$work/p209stmtslices.out")"
-fi
 # SH-209 DG-09 stage II bundle (D-119): five `Emitter`-hosted slice singletons
 # of `emit/EmitWriters.h.ct` (g_hoist/g_cond/g_init/g_expr/g_argtemp) are now
 # function-local statics in the existing `writers_init()` binder.  The shared
@@ -2968,11 +2788,6 @@ fi
 # `--class b` drops 89 -> 84, the register stays at diff 0 and
 # `ns_stateful_types` stays 15; the five hosts' trait vptrs move through
 # emit_vptr_stmts, gated by the two-round seed re-sign and check-seed.
-if sh test/ast/p209_emitslices_state.sh "$work/ct-ast" >"$work/p209emitslices.out" 2>&1; then
-    ok "SH-209 DG-09 stage II EmitWriters slice singletons are function-scope (no g_hoist/g_cond/g_init/g_expr/g_argtemp file-scope values; g_slices stays file-scope)"
-else
-    bad "SH-209 DG-09 stage II EmitWriters slice singletons are function-scope" "$(sed -n '1,16p' "$work/p209emitslices.out")"
-fi
 # SH-209 DG-09 stage II bundle (D-119): five `PeEntry` hook tables of
 # `semantics/ParseEntry.h.ct` (g_own/g_leak/g_probe/g_ty/g_extra) are now
 # function-local statics in the existing `PeEntry::bind()` companion.  The
@@ -2981,11 +2796,6 @@ fi
 # diff 0 and `ns_stateful_types` stays 15; the five hosts are plain callback
 # tables (no trait impl, no vptr), gated by the two-round seed re-sign and
 # check-seed.
-if sh test/ast/p209_peentry_state.sh "$work/ct-ast" >"$work/p209peentry.out" 2>&1; then
-    ok "SH-209 DG-09 stage II PeEntry hook tables are function-scope (no g_own/g_leak/g_probe/g_ty/g_extra file-scope values; g_sem stays file-scope)"
-else
-    bad "SH-209 DG-09 stage II PeEntry hook tables are function-scope" "$(sed -n '1,16p' "$work/p209peentry.out")"
-fi
 # SH-209 DG-09 stage II bundle (D-119): five `Module` slice singletons of
 # `build/Module.h.ct` (g_paths/g_scan/g_layout/g_modunits/g_cc) are now
 # function-local statics in the existing `slices_init()` binder.  The shared
@@ -2994,51 +2804,37 @@ fi
 # `g_module`.  `--class b` drops 74 -> 69, the register stays at diff 0 and
 # `ns_stateful_types` stays 15; the five hosts' trait vptrs move through
 # emit_vptr_stmts, gated by the two-round seed re-sign and check-seed.
-if sh test/ast/p209_moduleslices_state.sh "$work/ct-ast" >"$work/p209moduleslices.out" 2>&1; then
-    ok "SH-209 DG-09 stage II Module slice singletons are function-scope (no g_paths/g_scan/g_layout/g_modunits/g_cc file-scope values; g_mslices stays file-scope)"
-else
-    bad "SH-209 DG-09 stage II Module slice singletons are function-scope" "$(sed -n '1,16p' "$work/p209moduleslices.out")"
-fi
 # SH-209 DG-09 stage II bundle (D-119 tail): the remaining four `Module` slice
 # singletons of `build/Module.h.ct` (g_options/g_build/g_load/g_finish) are now
 # function-local statics in the existing `slices_init()` binder; together with
 # dg09at all nine slice hosts are function-local and only g_mslices/g_module
 # stay file-scope.  `--class b` drops 69 -> 65, the register stays at diff 0
 # and `ns_stateful_types` stays 15.
-if sh test/ast/p209_moduleslices2_state.sh "$work/ct-ast" >"$work/p209moduleslices2.out" 2>&1; then
-    ok "SH-209 DG-09 stage II remaining Module slice singletons are function-scope (no g_options/g_build/g_load/g_finish file-scope values; g_mslices/g_module stay file-scope)"
-else
-    bad "SH-209 DG-09 stage II remaining Module slice singletons are function-scope" "$(sed -n '1,16p' "$work/p209moduleslices2.out")"
-fi
 # SH-209 DG-09 stage II bundle (D-119): five `Symbols` template singletons of
 # `symbols/Symbols.type.ct` (g_symbols_template/g_tmpl_reg_template/
 # g_inst_reg_template/g_impl_reg_template/g_adt_reg_template) are now
 # function-local statics in `Symbols::new()`; the three remaining (b)
 # definitions stay file-scope.  `--class b` drops 65 -> 60, the register stays
 # at diff 0 and `ns_stateful_types` stays 15.
-if sh test/ast/p209_symbolstemplates_state.sh "$work/ct-ast" >"$work/p209symbolstemplates.out" 2>&1; then
-    ok "SH-209 DG-09 stage II Symbols template singletons are function-scope (no g_symbols_template/g_tmpl_reg_template/g_inst_reg_template/g_impl_reg_template/g_adt_reg_template file-scope values)"
-else
-    bad "SH-209 DG-09 stage II Symbols template singletons are function-scope" "$(sed -n '1,16p' "$work/p209symbolstemplates.out")"
-fi
 # SH-209 DG-09 stage II bundle (D-119): the two `ExprTypes.h.ct` host
 # singletons (g_expr_types/g_chk_host) are now function-local statics in
 # `ExprTypesHost::get()`; the unit has no file-scope data definition left.
 # `--class b` drops 61 -> 59, the register stays at diff 0 and
 # `ns_stateful_types` stays 15.
-if sh test/ast/p209_exprtypes_state.sh "$work/ct-ast" >"$work/p209exprtypes.out" 2>&1; then
-    ok "SH-209 DG-09 stage II ExprTypes host singletons are function-scope (no g_expr_types/g_chk_host file-scope values)"
-else
-    bad "SH-209 DG-09 stage II ExprTypes host singletons are function-scope" "$(sed -n '1,16p' "$work/p209exprtypes.out")"
-fi
 # SH-209 DG-09 stage II bundle (D-119): the next five `Emitter` slice stores
 # of `emit/EmitWriters.h.ct` (g_inl/g_exprkind/g_call/g_calltail/g_try) are now
 # function-local statics in writers_init(); g_slices and the remaining nine
 # stores stay file-scope.  `--class b` drops 59 -> 54.
-if sh test/ast/p209_emitslices2_state.sh "$work/ct-ast" >"$work/p209emitslices2.out" 2>&1; then
-    ok "SH-209 DG-09 stage II EmitWriters slice singletons (2nd bundle) are function-scope (no g_inl/g_exprkind/g_call/g_calltail/g_try file-scope values)"
+
+# SH-209 DG-09 stage II tail (DG09-TOZERO): every migratable (b) singleton
+# store is now a function-local static; only the cross-unit ABI-touching g_pkg
+# remains at file scope (separate decision card).  `--class a` 0, `--class b`
+# 1 against the frozen 130 baseline, `ns_stateful_types` 5, register rows=1
+# diff=0.
+if sh test/ast/p209_tozero_state.sh "$work/ct-ast" >"$work/p209tozero.out" 2>&1; then
+    ok "SH-209 DG-09 stage II tail: all remaining (b) stores are function-scope (only g_pkg stays out of scope)"
 else
-    bad "SH-209 DG-09 stage II EmitWriters slice singletons (2nd bundle) are function-scope" "$(sed -n '1,16p' "$work/p209emitslices2.out")"
+    bad "SH-209 DG-09 stage II tail state" "$(sed -n '1,16p' "$work/p209tozero.out")"
 fi
 
 # SH-209 DG-11: the nine Module helper hosts keep a typed

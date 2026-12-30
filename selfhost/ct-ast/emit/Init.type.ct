@@ -424,26 +424,25 @@ impl InitOps for Init {
     }
 }
 
-/* The instance lives after the impls: its vptr initialisers need the vtable
-   forward declarations the emitter places with each impl. */
-static struct Init g_init;
-
 /* Only primitives cross the unit boundary (a generated header carries no
    #include, so the collaborators arrive as `void *` and are cast here). */
+
+impl Init {
+    pub static struct Init *get(void)
+    {
+        static struct Init init_session;
+        return &init_session;
+    }
+}
 
 impl InitNs {
     pub static void bind(void *sym, void **out)
     {
-    g_init.sym = (struct Symbols *)sym;
-    g_init.out = out;
+    struct Init *init = Init::get();
+    init->sym = (struct Symbols *)sym;
+    init->out = out;
 }
 }
 
 
 /* REF-3b T1: the factory is a static method, not a free `init_get`. */
-impl Init {
-    pub static struct Init *get(void)
-    {
-        return &g_init;
-    }
-}

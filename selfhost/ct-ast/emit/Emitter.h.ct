@@ -1473,10 +1473,6 @@ impl EmitOps for Emitter {
     }
 }
 
-/* The instance lives after the impls: its vptr initialisers need the vtable
-   forward declarations the emitter places with each impl. */
-static struct Emitter g_emit;
-
 /* Only primitives cross the unit boundary. Every pointer to another unit's
    type goes in as `void *` and is cast here, because a generated header carries
    no #include and a prototype that named `struct Symbols *` would
@@ -1484,34 +1480,41 @@ static struct Emitter g_emit;
    exceeds MAX_PARAMS. */
 
 impl EmitBind {
+    pub static struct Emitter *get(void)
+    {
+        static struct Emitter emitter_session;
+        return &emitter_session;
+    }
+
     pub static void bind(void *arena, void *sym, void *ty, void *lex,
                   const char *version, char **outdir, const char *prog)
     {
-    g_emit.env.arena = (struct Arena *)arena;
-    g_emit.env.sym = (struct Symbols *)sym;
-    g_emit.env.ty = (struct TypeCheck *)ty;
-    g_emit.env.lex = (struct Lexer *)lex;
-    g_emit.env.version = version;
-    g_emit.env.plan = lir::LModule::plan();
-    g_emit.abi.outdir = outdir;
-    g_emit.abi.prog = prog;
+    struct Emitter *eg = EmitBind::get();
+    eg->env.arena = (struct Arena *)arena;
+    eg->env.sym = (struct Symbols *)sym;
+    eg->env.ty = (struct TypeCheck *)ty;
+    eg->env.lex = (struct Lexer *)lex;
+    eg->env.version = version;
+    eg->env.plan = lir::LModule::plan();
+    eg->abi.outdir = outdir;
+    eg->abi.prog = prog;
     /* the vptr writer follows the emitter's output stream, which changes per
        unit, so it holds the address of the field rather than a copy */
-    InitNs::bind(sym, (void **)&g_emit.env.out);
-    g_emit.gen.init = Init::get();
+    InitNs::bind(sym, (void **)&eg->env.out);
+    eg->gen.init = Init::get();
     /* S1a-0 C2n-3: an unset pool text reads as the empty string, so the
        `text[0]` / `strcmp(text, "void")` readers keep their meaning. */
-    g_emit.fails.errmsg = "";
-    g_emit.fails.cur_ret = "";
-    g_emit.gen.gtname = "";
-    g_emit.gen.ginst = "";
-    g_emit.gen.cbody = 0;
-    g_emit.modes.emit_layout = 0;
-    g_emit.view.user_node_start = -1;
-    g_emit.view.self_trim = 0;
-    g_emit.view.user_trim = 0;
-    (&g_emit)->own_host_init();
-    (&g_emit)->writers_init();
+    eg->fails.errmsg = "";
+    eg->fails.cur_ret = "";
+    eg->gen.gtname = "";
+    eg->gen.ginst = "";
+    eg->gen.cbody = 0;
+    eg->modes.emit_layout = 0;
+    eg->view.user_node_start = -1;
+    eg->view.self_trim = 0;
+    eg->view.user_trim = 0;
+    eg->own_host_init();
+    eg->writers_init();
     semantics::OwnSession::sb_clear(own_host());
 }
 }
@@ -1524,21 +1527,22 @@ impl EmitBind {
                          int *line_force, int *runtime_checks, int *abi_mode,
                          int *abi_root, int *abi_exports, int *abi_n)
     {
-    g_emit.view.units = (struct Unit *)units;
-    g_emit.view.nunits = nunits;
-    g_emit.maps.maps = (Vec<MapTable> *)maps;
-    g_emit.maps.nmaps = nmaps;
-    g_emit.maps.calls = (Vec<Call> *)calls;
-    g_emit.maps.ncalls = ncalls;
-    g_emit.modes.build_mode = build_mode;
-    g_emit.modes.line_mode = line_mode;
-    g_emit.modes.line_force = line_force;
-    g_emit.modes.runtime_checks = runtime_checks;
-    g_emit.modes.io_mask = 0;
-    g_emit.abi.abi_mode = abi_mode;
-    g_emit.abi.abi_root = abi_root;
-    g_emit.abi.abi_exports = abi_exports;
-    g_emit.abi.abi_n = abi_n;
+    struct Emitter *eg = EmitBind::get();
+    eg->view.units = (struct Unit *)units;
+    eg->view.nunits = nunits;
+    eg->maps.maps = (Vec<MapTable> *)maps;
+    eg->maps.nmaps = nmaps;
+    eg->maps.calls = (Vec<Call> *)calls;
+    eg->maps.ncalls = ncalls;
+    eg->modes.build_mode = build_mode;
+    eg->modes.line_mode = line_mode;
+    eg->modes.line_force = line_force;
+    eg->modes.runtime_checks = runtime_checks;
+    eg->modes.io_mask = 0;
+    eg->abi.abi_mode = abi_mode;
+    eg->abi.abi_root = abi_root;
+    eg->abi.abi_exports = abi_exports;
+    eg->abi.abi_n = abi_n;
 }
 }
 
@@ -1552,7 +1556,8 @@ impl EmitBind {
 impl EmitRun {
     pub static int abi_source(const char *path)
     {
-    return (&g_emit)->write_abi_source( path);
+    struct Emitter *eg = EmitBind::get();
+    return eg->write_abi_source( path);
 }
 }
 
@@ -1561,7 +1566,8 @@ impl EmitRun {
 impl EmitBind {
     pub static void bind_units(void *units)
     {
-    g_emit.view.units = (struct Unit *)units;
+    struct Emitter *eg = EmitBind::get();
+    eg->view.units = (struct Unit *)units;
 }
 }
 
@@ -1573,9 +1579,10 @@ impl EmitBind {
 impl EmitBind {
     pub static void bind_flags(int *freestanding, char *alloc_map, int *slice_used)
     {
-    g_emit.modes.freestanding = freestanding;
-    g_emit.alloc.alloc_map = alloc_map;
-    g_emit.modes.slice_used = slice_used;
+    struct Emitter *eg = EmitBind::get();
+    eg->modes.freestanding = freestanding;
+    eg->alloc.alloc_map = alloc_map;
+    eg->modes.slice_used = slice_used;
 }
 }
 
@@ -1583,7 +1590,8 @@ impl EmitBind {
 impl EmitBind {
     pub static void bind_layout(int *emit_layout)
     {
-    g_emit.modes.emit_layout = emit_layout;
+    struct Emitter *eg = EmitBind::get();
+    eg->modes.emit_layout = emit_layout;
 }
 }
 
@@ -1598,9 +1606,10 @@ impl EmitBind {
 impl EmitBind {
     pub static void bind_parse(int *nparams, void *pend_fields, int *npend)
     {
-    g_emit.parse.nparams = nparams;
-    g_emit.parse.pend_fields = (struct Field *)pend_fields;
-    g_emit.parse.npend = npend;
+    struct Emitter *eg = EmitBind::get();
+    eg->parse.nparams = nparams;
+    eg->parse.pend_fields = (struct Field *)pend_fields;
+    eg->parse.npend = npend;
 }
 }
 
@@ -1609,7 +1618,8 @@ impl EmitBind {
 impl EmitCfg {
     pub static int ntmp(void)
     {
-    return g_emit.into.ntmp;
+    struct Emitter *eg = EmitBind::get();
+    return eg->into.ntmp;
 }
 }
 
@@ -1618,7 +1628,8 @@ impl EmitCfg {
 impl EmitCfg {
     pub static void set_out(void *out)
     {
-    g_emit.env.out = (FILE *)out;
+    struct Emitter *eg = EmitBind::get();
+    eg->env.out = (FILE *)out;
 }
 }
 
@@ -1654,7 +1665,8 @@ impl EmitCfg {
 impl EmitCfg {
     pub static void clear_builtins(void)
     {
-    g_emit.view.nbuiltin = 0;
+    struct Emitter *eg = EmitBind::get();
+    eg->view.nbuiltin = 0;
 }
 }
 
@@ -1663,14 +1675,15 @@ impl EmitCfg {
 impl EmitCfg {
     pub static void add_builtin(int u)
     {
+    struct Emitter *eg = EmitBind::get();
     /* SH-116: the array holds every layer unit; the cap once said four, so Box
        was loaded and then dropped here, and a user unit never included
        `Box.h` (its instances stayed local, with only a forward declaration of
        `struct BoxHdr`). SH-120 raises the array/cap to eight; D-036 D1
        raises it to nine for the layer's own mapping unit. */
-    if (g_emit.view.nbuiltin < 9) {
-        g_emit.view.builtins[g_emit.view.nbuiltin] = u;
-        g_emit.view.nbuiltin += 1;
+    if (eg->view.nbuiltin < 9) {
+        eg->view.builtins[eg->view.nbuiltin] = u;
+        eg->view.nbuiltin += 1;
     }
 }
 }
@@ -1680,7 +1693,8 @@ impl EmitCfg {
 impl EmitCfg {
     pub static void set_path(const char *path)
     {
-    g_emit.env.path = path;
+    struct Emitter *eg = EmitBind::get();
+    eg->env.path = path;
 }
 }
 
@@ -1692,7 +1706,8 @@ impl EmitCfg {
 impl EmitCfg {
     pub static void set_user_node_start(int n)
     {
-    g_emit.view.user_node_start = n;
+    struct Emitter *eg = EmitBind::get();
+    eg->view.user_node_start = n;
 }
 }
 
@@ -1703,7 +1718,8 @@ impl EmitCfg {
 impl EmitCfg {
     pub static void set_self_trim(int on)
     {
-    g_emit.view.self_trim = on;
+    struct Emitter *eg = EmitBind::get();
+    eg->view.self_trim = on;
 }
 }
 
@@ -1714,7 +1730,8 @@ impl EmitCfg {
 impl EmitCfg {
     pub static void set_user_trim(int on)
     {
-    g_emit.view.user_trim = on;
+    struct Emitter *eg = EmitBind::get();
+    eg->view.user_trim = on;
 }
 }
 
@@ -1734,8 +1751,9 @@ impl EmitCfg {
 impl EmitRun {
     pub static int program(int prog)
     {
-    (&g_emit)->emit_sync_alloc();
-    return g_emit.emit_program(prog);
+    struct Emitter *eg = EmitBind::get();
+    eg->emit_sync_alloc();
+    return eg->emit_program(prog);
 }
 }
 
@@ -1744,8 +1762,9 @@ impl EmitRun {
 impl EmitRun {
     pub static int unit(int u)
     {
-    (&g_emit)->emit_sync_alloc();
-    return g_emit.emit_unit(u);
+    struct Emitter *eg = EmitBind::get();
+    eg->emit_sync_alloc();
+    return eg->emit_unit(u);
 }
 }
 
@@ -1754,11 +1773,12 @@ impl EmitRun {
 impl EmitRun {
     pub static int unit_header(int u)
     {
+    struct Emitter *eg = EmitBind::get();
     struct WriterContext ctx;
     struct ShellWriter w;
     struct DeclWriter dw;
 
-    EmitCfg::shell_ctx_init(&ctx, &g_emit, -1, 1);
+    EmitCfg::shell_ctx_init(&ctx, eg, -1, 1);
     dw.init(&ctx);
     w.init(&ctx, &dw);
     return w.write_unit_header(u);
@@ -1770,7 +1790,8 @@ impl EmitRun {
 impl EmitRun {
     pub static int header(const char *outc)
     {
-    return (&g_emit)->write_header( outc);
+    struct Emitter *eg = EmitBind::get();
+    return eg->write_header( outc);
 }
 }
 
@@ -1779,7 +1800,8 @@ impl EmitRun {
 impl EmitRun {
     pub static int map(const char *dest, int prog, int u)
     {
-    return (&g_emit)->write_map( dest, prog, u);
+    struct Emitter *eg = EmitBind::get();
+    return eg->write_map( dest, prog, u);
 }
 }
 
@@ -1788,7 +1810,8 @@ impl EmitRun {
 impl EmitRun {
     pub static int model(const char *dest, int prog)
     {
-    return (&g_emit)->write_model( dest, prog);
+    struct Emitter *eg = EmitBind::get();
+    return eg->write_model( dest, prog);
 }
 }
 
@@ -1797,7 +1820,8 @@ impl EmitRun {
 impl EmitRun {
     pub static const char * last_error(void)
     {
-    return g_emit.fails.errmsg;
+    struct Emitter *eg = EmitBind::get();
+    return eg->fails.errmsg;
 }
 }
 
@@ -1807,7 +1831,8 @@ impl EmitRun {
 impl EmitRun {
     pub static int error_line(void)
     {
-    return g_emit.fails.failline;
+    struct Emitter *eg = EmitBind::get();
+    return eg->fails.failline;
 }
 }
 
@@ -1817,7 +1842,8 @@ impl EmitRun {
 impl EmitRun {
     pub static int error_col(void)
     {
-    return g_emit.fails.failcol;
+    struct Emitter *eg = EmitBind::get();
+    return eg->fails.failcol;
 }
 }
 
@@ -1825,7 +1851,8 @@ impl EmitRun {
 impl EmitBind {
     pub static void bind_io_mask(int mask)
     {
-    g_emit.modes.io_mask = mask;
+    struct Emitter *eg = EmitBind::get();
+    eg->modes.io_mask = mask;
 }
 }
 
@@ -1834,7 +1861,8 @@ impl EmitBind {
 impl EmitCfg {
     pub static void set_no_write(int on)
     {
-    g_emit.modes.no_write = on;
+    struct Emitter *eg = EmitBind::get();
+    eg->modes.no_write = on;
 }
 }
 
@@ -1843,6 +1871,7 @@ impl EmitCfg {
 impl EmitCfg {
     pub static int no_write(void)
     {
-    return g_emit.modes.no_write;
+    struct Emitter *eg = EmitBind::get();
+    return eg->modes.no_write;
 }
 }

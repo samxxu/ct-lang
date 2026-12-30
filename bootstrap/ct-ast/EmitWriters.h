@@ -64,7 +64,6 @@ struct emit_Emitter;
 struct semantics_OwnHost;
 struct semantics_FldSnap;
 struct semantics_OwnPlanner;
-struct emit_EmitWritersNs;
 struct emit_EmitWriters;
 struct emit_EmitBuf;
 struct emit_EmitHoist;
@@ -87,6 +86,7 @@ struct emit_EmitClosureHost;
 struct emit_EmitNode;
 struct emit_EmitSupport;
 struct emit_EmitSlices;
+struct emit_EmitWritersNs;
 struct emit_EmitHoistOps_vtbl {
     int (*ensure_hoist_capacity)(void *, int);
     int (*ensure_into_capacity)(void *, int);
@@ -414,9 +414,6 @@ extern const struct emit_EmitNodeOps_vtbl ct_emit_EmitNode_emit_EmitNodeOps_vtab
 extern const struct emit_EmitSupportOps_vtbl ct_emit_EmitSupport_emit_EmitSupportOps_vtable;
 extern const struct emit_EmitBufOps_vtbl ct_emit_EmitBuf_emit_EmitBufOps_vtable;
 
-struct emit_EmitWritersNs {
-    char _ct_pad;
-};
 struct emit_EmitWriters {
     int unused;
 };
@@ -440,6 +437,9 @@ struct emit_EmitSlices {
     struct emit_EmitClosureHost * closure;
     struct emit_EmitNode * node;
     struct emit_EmitSupport * support;
+};
+struct emit_EmitWritersNs {
+    struct emit_EmitSlices slices;
 };
 struct emit_EmitHoist {
     struct emit_Emitter * e;
@@ -525,6 +525,7 @@ struct emit_EmitBuf {
     const struct emit_EmitBufOps_vtbl *__emit_emitbufops_vptr;
 };
 struct semantics_OwnHost * ct_emit_own_host(void);
+struct emit_EmitWritersNs * ct_emit_EmitWritersNs_get(void);
 void ct_emit_Emitter_writers_init(struct emit_Emitter *);
 void ct_emit_Emitter_own_host_init(struct emit_Emitter *);
 const char * ct_emit_Emitter_map_copy_brackets(struct emit_Emitter *, const char * s);

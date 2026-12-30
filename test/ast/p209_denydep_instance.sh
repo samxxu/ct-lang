@@ -57,7 +57,7 @@ writes_default_session() {
     python3 - "$1" <<'PY_END'
 import re
 import sys
-pat = re.compile(r"(?<![A-Za-z0-9_])diag_g_diag\.deny_deprecated = ")
+pat = re.compile(r"(?:(?<![A-Za-z0-9_])diag_g_diag\.deny_deprecated|dgs->deny_deprecated|ct_diag_DiagStats_get\(\)->deny_deprecated) = ")
 sys.exit(0 if any(pat.search(l) for l in open(sys.argv[1], encoding="utf-8")) else 1)
 PY_END
 }

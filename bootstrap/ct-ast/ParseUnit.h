@@ -64,11 +64,22 @@ struct grammar_ParseUnitOpts {
     int c_strict;
     const char * path;
 };
+struct grammar_UnitCNameRow {
+    const char * type;
+    const char * cname;
+};
 struct grammar_PuCfg {
     int pe_inited;
     int cname_rows;
     char * cname_src;
     int cname_len;
+    struct ast_Arena * pe_arena;
+    struct lex_Lexer * pe_lex;
+    struct lex_TokenStream pe_stream;
+    struct grammar_Parser * pe_parse;
+    struct grammar_ParseSupport * pe_sup;
+    struct symbols_Symbols * pe_sym;
+    struct grammar_UnitCNameRow ct_cnames[512];
 };
 struct grammar_PuImports {
     char _ct_pad;

@@ -852,20 +852,20 @@ int ct_pkg_PkgLockNs_pkg_update_v2(const char * prog) {
     f = fopen("./ct.pkg", "r");
     if ((!f))     {
         fprintf(stderr, "ctc: cannot open './ct.pkg'\n");
-        int _ct_retval864 = 1;
-        if (lrows.h != 0) (void)ct_Vec_pkg__LockRow_release(&lrows);
-        return _ct_retval864;
-    }
-    fclose(f);
-    if (ct_pkg_PkgMetaIndexNs_pkgo_read_manifest((&pkg_g_pkg), ".", (&pname), (&pver), (&pdeps)) != 0)     {
-        fprintf(stderr, "ctc: cannot read './ct.pkg'\n");
         int _ct_retval865 = 1;
         if (lrows.h != 0) (void)ct_Vec_pkg__LockRow_release(&lrows);
         return _ct_retval865;
     }
-    if (ct_pkg_PkgLockNs_pkg_verify_lock(prog, 0, (&lrows), (&nlock)) != 0)     {
+    fclose(f);
+    if (ct_pkg_PkgMetaIndexNs_pkgo_read_manifest((&pkg_g_pkg), ".", (&pname), (&pver), (&pdeps)) != 0)     {
+        fprintf(stderr, "ctc: cannot read './ct.pkg'\n");
         int _ct_retval866 = 1;
+        if (lrows.h != 0) (void)ct_Vec_pkg__LockRow_release(&lrows);
         return _ct_retval866;
+    }
+    if (ct_pkg_PkgLockNs_pkg_verify_lock(prog, 0, (&lrows), (&nlock)) != 0)     {
+        int _ct_retval867 = 1;
+        return _ct_retval867;
     }
     rc = 0;
     for (i = 0; i < pdeps.n; i++)     {
@@ -874,8 +874,8 @@ int ct_pkg_PkgLockNs_pkg_update_v2(const char * prog) {
         char * dname = ct_pkg_PkgTextBufNs_pkgo_row((&pkg_g_pkg));
         char * spec;
         if ((!dname))         {
-            int _ct_retval867 = 1;
-            return _ct_retval867;
+            int _ct_retval868 = 1;
+            return _ct_retval868;
         }
         spec = ct_Vec_char_p_get(&pdeps.spec, i);
         if (((ct_pkg_PkgMetaIndexNs_pkgo_split_spec((&pkg_g_pkg), spec, (&path), (&range)) != 0) || (ct_pkg_PkgMetaIndexNs_pkgo_dep_name((&pkg_g_pkg), spec, dname, TEXT_LIMIT) != 0)))         {
@@ -897,35 +897,35 @@ int ct_pkg_PkgLockNs_pkg_update_v2(const char * prog) {
     }
     ct_pkg_PkgMetaNs_pkg_deps_free((&pdeps));
     if (rc != 0)     {
-        int _ct_retval868 = 1;
-        return _ct_retval868;
+        int _ct_retval869 = 1;
+        return _ct_retval869;
     }
     f = fopen("./ct.lock", "r");
     if ((!f))     {
         fprintf(stderr, "ctc: no './ct.lock'; run `%s get` first\n", prog);
-        int _ct_retval869 = 1;
-        return _ct_retval869;
+        int _ct_retval870 = 1;
+        return _ct_retval870;
     }
     if (((((fseek(f, 0, SEEK_END) != 0) || ((sz = ftell(f)) < 0)) || ((size_t)(sz) >= CAP_LIMIT)) || (fseek(f, 0, SEEK_SET) != 0)))     {
         fprintf(stderr, "ctc: ct.lock is too large to update\n");
         fclose(f);
-        int _ct_retval870 = 1;
-        return _ct_retval870;
+        int _ct_retval871 = 1;
+        return _ct_retval871;
     }
     buf = (char *)(malloc(((size_t)(sz) + 1)));
     if ((!buf))     {
         fprintf(stderr, "ctc: out of memory\n");
         fclose(f);
-        int _ct_retval871 = 1;
-        return _ct_retval871;
+        int _ct_retval872 = 1;
+        return _ct_retval872;
     }
     n = fread(buf, 1, (size_t)(sz), f);
     fclose(f);
     if (n != (size_t)(sz))     {
         free(buf);
         fprintf(stderr, "ctc: cannot read './ct.lock'\n");
-        int _ct_retval872 = 1;
-        return _ct_retval872;
+        int _ct_retval873 = 1;
+        return _ct_retval873;
     }
     buf[n] = 0;
     legacy = 0;
@@ -954,30 +954,30 @@ int ct_pkg_PkgLockNs_pkg_update_v2(const char * prog) {
         if ((!f))         {
             free(buf);
             fprintf(stderr, "ctc: cannot write 'ct.lock'\n");
-            int _ct_retval873 = 1;
-            return _ct_retval873;
+            int _ct_retval874 = 1;
+            return _ct_retval874;
         }
         fputs(buf, f);
         if (fclose(f) != 0)         {
             free(buf);
             fprintf(stderr, "ctc: cannot write 'ct.lock'\n");
-            int _ct_retval874 = 1;
-            return _ct_retval874;
+            int _ct_retval875 = 1;
+            return _ct_retval875;
         }
         free(buf);
         printf("updated %d package(s)\n", nlock);
-        int _ct_retval875 = 0;
-        return _ct_retval875;
+        int _ct_retval876 = 0;
+        return _ct_retval876;
     }
     free(buf);
     if (official)     {
         fprintf(stderr, "ctc: ct.lock pins both 'std/std' and 'ct/std'; ""remove the legacy row\n");
-        int _ct_retval876 = 1;
-        return _ct_retval876;
+        int _ct_retval877 = 1;
+        return _ct_retval877;
     }
     fprintf(stderr, "ctc: ct.lock has a legacy 'std/std' row\n""  this build has no built-in official pin to migrate it from;\n""  remove the row and re-add the dependency with an explicit source\n""  (a git URL, a local directory, or an index-resolved publisher/name)\n");
-    int _ct_retval877 = 1;
-    return _ct_retval877;
+    int _ct_retval878 = 1;
+    return _ct_retval878;
 }
 
 /* selfhost/ct-ast/pkg/PkgLock.type.ct:468 */
@@ -1064,17 +1064,17 @@ int ct_pkg_PkgLockNs_pkg_verify(const char * prog, int strict) {
     int nlock;
     nlock = 0;
     if ((strict && (ct_pkg_PkgLockNs_pkg_verify_strict() != 0)))     {
-        int _ct_retval878 = 1;
-        if (lrows.h != 0) (void)ct_Vec_pkg__LockRow_release(&lrows);
-        return _ct_retval878;
-    }
-    if (ct_pkg_PkgLockNs_pkg_verify_lock(prog, 1, (&lrows), (&nlock)) != 0)     {
         int _ct_retval879 = 1;
+        if (lrows.h != 0) (void)ct_Vec_pkg__LockRow_release(&lrows);
         return _ct_retval879;
     }
+    if (ct_pkg_PkgLockNs_pkg_verify_lock(prog, 1, (&lrows), (&nlock)) != 0)     {
+        int _ct_retval880 = 1;
+        return _ct_retval880;
+    }
     printf("verified %d package(s)\n", nlock);
-    int _ct_retval880 = 0;
-    return _ct_retval880;
+    int _ct_retval881 = 0;
+    return _ct_retval881;
 }
 
 /* selfhost/ct-ast/pkg/PkgLock.type.ct:551 */

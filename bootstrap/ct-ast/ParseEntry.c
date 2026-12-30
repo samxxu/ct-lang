@@ -70,14 +70,14 @@ static __attribute__((unused)) const char * ct_sem_overload_key_text(void *, con
 static __attribute__((unused)) const char * ct_sem_trait_slot_suffix(void *, int, int);
 static __attribute__((unused)) void ct_sem_clear_error(void *);
 void ct_semantics_PeEntry_bind(void * mem, void * ty);
-static struct grammar_PsSem semantics_g_sem;
-/* selfhost/ct-ast/semantics/ParseEntry.h.ct:345 */
+/* selfhost/ct-ast/semantics/ParseEntry.h.ct:344 */
 void ct_semantics_PeEntry_bind(void * mem, void * ty) {
     static struct grammar_PsOwnHooks own_session;
     static struct grammar_PsLeakHooks leak_session;
     static struct grammar_PsMemProbe probe_session;
     static struct grammar_PsTyHooks ty_session;
     static struct grammar_PsTyExtra extra_session;
+    static struct grammar_PsSem sem_session;
     own_session.env = mem;
     own_session.own_reserve = ct_sem_own_reserve;
     own_session.mark_owned = ct_sem_mark_owned;
@@ -130,12 +130,12 @@ void ct_semantics_PeEntry_bind(void * mem, void * ty) {
     extra_session.overload_pos = ct_sem_overload_pos;
     extra_session.overload_key_text = ct_sem_overload_key_text;
     extra_session.trait_slot_suffix = ct_sem_trait_slot_suffix;
-    semantics_g_sem.own = (&own_session);
-    semantics_g_sem.leak = (&leak_session);
-    semantics_g_sem.probe = (&probe_session);
-    semantics_g_sem.ty = (&ty_session);
-    semantics_g_sem.extra = (&extra_session);
-    ct_grammar_PsSem_bind((&semantics_g_sem));
+    sem_session.own = (&own_session);
+    sem_session.leak = (&leak_session);
+    sem_session.probe = (&probe_session);
+    sem_session.ty = (&ty_session);
+    sem_session.extra = (&extra_session);
+    ct_grammar_PsSem_bind((&sem_session));
 }
 
 /* selfhost/ct-ast/semantics/ParseEntry.h.ct:41 */

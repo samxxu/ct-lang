@@ -30,6 +30,7 @@
 #include "ct_runtime.h"
 
 struct Buf;
+struct source_Scratch;
 struct Vec_char_p;
 struct source_Pos;
 struct symbols_StructDef;
@@ -48,20 +49,54 @@ struct grammar_PatGroup;
 struct Vec_grammar__PatBind;
 struct grammar_PatCtx;
 struct Vec_grammar__PatGroup;
+struct grammar_StmtMatchNs;
 struct grammar_MatchGroupNs;
 struct grammar_MatchArmNs;
-struct grammar_StmtMatchNs;
 extern const struct grammar_StmtMatchPatternOps_vtbl ct_grammar_StmtMatchHost_grammar_StmtMatchPatternOps_vtable;
 extern const struct grammar_StmtMatch_vtbl ct_grammar_StmtMatchHost_grammar_StmtMatch_vtable;
 extern const struct grammar_StmtMatchExprOps_vtbl ct_grammar_StmtMatchHost_grammar_StmtMatchExprOps_vtable;
 
+struct grammar_PatBind {
+    const char * name;
+    const char * type;
+    const char * path;
+};
+struct Vec_grammar__PatBind {
+    struct Buf * h;
+};
+
+struct grammar_PatGroup {
+    struct Vec_char conds;
+    struct Vec_char sig;
+    int root_form;
+    int root_variant;
+    struct Vec_grammar__PatBind binds;
+};
+struct Vec_grammar__PatGroup {
+    struct Buf * h;
+};
+
+struct grammar_PatCtx {
+    int adt;
+    const char * subject_type;
+    int is_ptr;
+    int non_adt;
+    int bind_head;
+    struct Vec_grammar__PatGroup grp;
+    struct Vec_char_p bname;
+    struct Vec_char_p btype;
+    struct Vec_char_p bpath;
+    const char * arm_conds;
+    const char * arm_sig;
+    const char * cbase;
+};
+struct grammar_StmtMatchNs {
+    struct grammar_PatCtx pat;
+};
 struct grammar_MatchGroupNs {
     char _ct_pad;
 };
 struct grammar_MatchArmNs {
-    char _ct_pad;
-};
-struct grammar_StmtMatchNs {
     char _ct_pad;
 };
 struct Vec_grammar__PatBind ct_Vec_grammar__PatBind_from(struct grammar_PatBind * items, int n);
@@ -86,6 +121,7 @@ struct grammar_PatGroup ct_Vec_grammar__PatGroup_pop(void *self);
 void ct_Vec_grammar__PatGroup_clear(void *self);
 struct Vec_grammar__PatGroup ct_Vec_grammar__PatGroup_retain(void *self);
 int ct_Vec_grammar__PatGroup_release(void *self);
+struct grammar_StmtMatchNs * ct_grammar_StmtMatchNs_get(void);
 int ct_grammar_MatchGroupNs_pat_buf_put(struct Vec_char * buf, const char * s);
 void ct_grammar_MatchGroupNs_pat_group_clear(struct grammar_PatGroup * g);
 void ct_grammar_MatchGroupNs_pat_groups_clear(struct Vec_grammar__PatGroup * grp);

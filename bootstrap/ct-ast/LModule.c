@@ -284,8 +284,7 @@ int ct_lir_LModule_lmod_spell_add(int kind, int unit, int node, int parent, int 
 int ct_lir_LModule_lmod_spell_count(void);
 struct lir_LSpellRow * ct_lir_LModule_lmod_spell_row(int i);
 struct lir_ct_lshellrow * ct_lir_LModule_lmod_row(struct lir_LModulePlan * l, int i);
-static __attribute__((unused)) struct lir_LModule lir_g_lir = { .plan.__lir_lmoduleplanops_vptr = &ct_lir_LModulePlan_lir_LModulePlanOps_vtable };
-/* selfhost/ct-ast/lir/LModule.type.ct:965 */
+/* selfhost/ct-ast/lir/LModule.type.ct:973 */
 static __attribute__((unused)) int ct_lir_LModulePlan_lir_LModulePlanOps_shell_add_stage(void *self, int kind, int unit, int node, int aux, int hdr, const char * text) {
     struct lir_LModulePlan *_self = self;
     struct lir_ct_lshellrow * r;
@@ -303,26 +302,26 @@ static __attribute__((unused)) int ct_lir_LModulePlan_lir_LModulePlanOps_shell_a
     return 0;
 }
 
-/* selfhost/ct-ast/lir/LModule.type.ct:984 */
+/* selfhost/ct-ast/lir/LModule.type.ct:992 */
 static __attribute__((unused)) void ct_lir_LModulePlan_lir_LModulePlanOps_set_shell(void *self, int u, int header) {
     struct lir_LModulePlan *_self = self;
     _self->shell_u = u;
     _self->shell_header = header;
 }
 
-/* selfhost/ct-ast/lir/LModule.type.ct:990 */
+/* selfhost/ct-ast/lir/LModule.type.ct:998 */
 static __attribute__((unused)) int ct_lir_LModulePlan_lir_LModulePlanOps_shell_u(void *self) {
     struct lir_LModulePlan *_self = self;
     return _self->shell_u;
 }
 
-/* selfhost/ct-ast/lir/LModule.type.ct:995 */
+/* selfhost/ct-ast/lir/LModule.type.ct:1003 */
 static __attribute__((unused)) int ct_lir_LModulePlan_lir_LModulePlanOps_shell_header(void *self) {
     struct lir_LModulePlan *_self = self;
     return _self->shell_header;
 }
 
-/* selfhost/ct-ast/lir/LModule.type.ct:1000 */
+/* selfhost/ct-ast/lir/LModule.type.ct:1008 */
 static __attribute__((unused)) void ct_lir_LModulePlan_lir_LModulePlanOps_set_live(void *self, int * live, int n) {
     struct lir_LModulePlan *_self = self;
     int i;
@@ -339,7 +338,7 @@ static __attribute__((unused)) void ct_lir_LModulePlan_lir_LModulePlanOps_set_li
     _self->ready = 1;
 }
 
-/* selfhost/ct-ast/lir/LModule.type.ct:1011 */
+/* selfhost/ct-ast/lir/LModule.type.ct:1019 */
 static __attribute__((unused)) void ct_lir_LModulePlan_lir_LModulePlanOps_set_builtin_headers(void *self, int * bunit, const char * * bhead, int n) {
     struct lir_LModulePlan *_self = self;
     int i;
@@ -353,76 +352,76 @@ static __attribute__((unused)) void ct_lir_LModulePlan_lir_LModulePlanOps_set_bu
     }
 }
 
-/* selfhost/ct-ast/lir/LModule.type.ct:1023 */
+/* selfhost/ct-ast/lir/LModule.type.ct:1031 */
 static __attribute__((unused)) void ct_lir_LModulePlan_lir_LModulePlanOps_shell_reset(void *self) {
     struct lir_LModulePlan *_self = self;
     _self->nsrows = 0;
     _self->prog = 0;
 }
 
-/* selfhost/ct-ast/lir/LModule.type.ct:1029 */
+/* selfhost/ct-ast/lir/LModule.type.ct:1037 */
 static __attribute__((unused)) int ct_lir_LModulePlan_lir_LModulePlanOps_shell_add(void *self, int kind, int unit, int node, int aux, const char * text) {
     struct lir_LModulePlan *_self = self;
     return _self->__lir_lmoduleplanops_vptr->shell_add_stage(_self, kind, unit, node, aux, 0, text);
 }
 
-/* selfhost/ct-ast/lir/LModule.type.ct:1035 */
+/* selfhost/ct-ast/lir/LModule.type.ct:1043 */
 static __attribute__((unused)) int ct_lir_LModulePlan_lir_LModulePlanOps_row_count(void *self) {
     struct lir_LModulePlan *_self = self;
     return _self->nsrows;
 }
 
-/* selfhost/ct-ast/lir/LModule.type.ct:1040 */
+/* selfhost/ct-ast/lir/LModule.type.ct:1048 */
 static __attribute__((unused)) int ct_lir_LModulePlan_lir_LModulePlanOps_row_kind(void *self, int i) {
     struct lir_LModulePlan *_self = self;
     struct lir_ct_lshellrow * r = ct_lir_LModule_lmod_row(_self, i);
     return (r ? r->kind : 0);
 }
 
-/* selfhost/ct-ast/lir/LModule.type.ct:1046 */
+/* selfhost/ct-ast/lir/LModule.type.ct:1054 */
 static __attribute__((unused)) int ct_lir_LModulePlan_lir_LModulePlanOps_row_unit(void *self, int i) {
     struct lir_LModulePlan *_self = self;
     struct lir_ct_lshellrow * r = ct_lir_LModule_lmod_row(_self, i);
     return (r ? r->unit : (-1));
 }
 
-/* selfhost/ct-ast/lir/LModule.type.ct:1052 */
+/* selfhost/ct-ast/lir/LModule.type.ct:1060 */
 static __attribute__((unused)) int ct_lir_LModulePlan_lir_LModulePlanOps_row_node(void *self, int i) {
     struct lir_LModulePlan *_self = self;
     struct lir_ct_lshellrow * r = ct_lir_LModule_lmod_row(_self, i);
     return (r ? r->node : 0);
 }
 
-/* selfhost/ct-ast/lir/LModule.type.ct:1058 */
+/* selfhost/ct-ast/lir/LModule.type.ct:1066 */
 static __attribute__((unused)) int ct_lir_LModulePlan_lir_LModulePlanOps_row_aux(void *self, int i) {
     struct lir_LModulePlan *_self = self;
     struct lir_ct_lshellrow * r = ct_lir_LModule_lmod_row(_self, i);
     return (r ? r->aux : 0);
 }
 
-/* selfhost/ct-ast/lir/LModule.type.ct:1064 */
+/* selfhost/ct-ast/lir/LModule.type.ct:1072 */
 static __attribute__((unused)) int ct_lir_LModulePlan_lir_LModulePlanOps_row_hdr(void *self, int i) {
     struct lir_LModulePlan *_self = self;
     struct lir_ct_lshellrow * r = ct_lir_LModule_lmod_row(_self, i);
     return (r ? r->hdr : 0);
 }
 
-/* selfhost/ct-ast/lir/LModule.type.ct:1070 */
+/* selfhost/ct-ast/lir/LModule.type.ct:1078 */
 static __attribute__((unused)) const char * ct_lir_LModulePlan_lir_LModulePlanOps_row_text(void *self, int i) {
     struct lir_LModulePlan *_self = self;
     struct lir_ct_lshellrow * r = ct_lir_LModule_lmod_row(_self, i);
     return (r ? r->text : "");
 }
 
-/* selfhost/ct-ast/lir/LModule.type.ct:1076 */
+/* selfhost/ct-ast/lir/LModule.type.ct:1084 */
 static __attribute__((unused)) void ct_lir_LModulePlan_lir_LModulePlanOps_set_prog(void *self, int prog) {
     struct lir_LModulePlan *_self = self;
     _self->prog = prog;
 }
 
-/* selfhost/ct-ast/lir/LModule.type.ct:1081 */
+/* selfhost/ct-ast/lir/LModule.type.ct:1089 */
 
-/* selfhost/ct-ast/lir/LModule.type.ct:1086 */
+/* selfhost/ct-ast/lir/LModule.type.ct:1094 */
 static __attribute__((unused)) void ct_lir_LModulePlan_lir_LModulePlanOps_set_abi(void *self, int root, int * exports, int n) {
     struct lir_LModulePlan *_self = self;
     int i;
@@ -439,19 +438,19 @@ static __attribute__((unused)) void ct_lir_LModulePlan_lir_LModulePlanOps_set_ab
     }
 }
 
-/* selfhost/ct-ast/lir/LModule.type.ct:1098 */
+/* selfhost/ct-ast/lir/LModule.type.ct:1106 */
 static __attribute__((unused)) int ct_lir_LModulePlan_lir_LModulePlanOps_abi_root(void *self) {
     struct lir_LModulePlan *_self = self;
     return _self->abi_root;
 }
 
-/* selfhost/ct-ast/lir/LModule.type.ct:1103 */
+/* selfhost/ct-ast/lir/LModule.type.ct:1111 */
 static __attribute__((unused)) int ct_lir_LModulePlan_lir_LModulePlanOps_abi_n(void *self) {
     struct lir_LModulePlan *_self = self;
     return _self->abi_n;
 }
 
-/* selfhost/ct-ast/lir/LModule.type.ct:1108 */
+/* selfhost/ct-ast/lir/LModule.type.ct:1116 */
 static __attribute__((unused)) int ct_lir_LModulePlan_lir_LModulePlanOps_abi_export(void *self, int i) {
     struct lir_LModulePlan *_self = self;
     if (((i < 0) || (i >= _self->abi_n)))     {
@@ -483,14 +482,15 @@ const struct lir_LModulePlanOps_vtbl ct_lir_LModulePlan_lir_LModulePlanOps_vtabl
     .abi_export = ct_lir_LModulePlan_lir_LModulePlanOps_abi_export
 };
 
-/* selfhost/ct-ast/lir/LModule.type.ct:445 */
+/* selfhost/ct-ast/lir/LModule.type.ct:444 */
 struct lir_LModule * ct_lir_LModule_get(void) {
-    return (&lir_g_lir);
+    static struct lir_LModule lmodule_session = { .plan.__lir_lmoduleplanops_vptr = &ct_lir_LModulePlan_lir_LModulePlanOps_vtable };
+    return (&lmodule_session);
 }
 
 /* selfhost/ct-ast/lir/LModule.type.ct:449 */
 struct lir_LModulePlan * ct_lir_LModule_plan(void) {
-    return (&lir_g_lir.plan);
+    return (&ct_lir_LModule_get()->plan);
 }
 
 /* selfhost/ct-ast/lir/LModule.type.ct:453 */
@@ -994,16 +994,18 @@ int ct_lir_LmodFunc_lmod_add_header(struct lir_LModule * l, const char * text) {
 
 /* selfhost/ct-ast/lir/LModule.type.ct:877 */
 void ct_lir_LModule_lmod_map_plan_reset(void) {
-    lir_g_lir.plan.nmrows = 0;
+    struct lir_LModule * l = ct_lir_LModule_get();
+    l->plan.nmrows = 0;
 }
 
-/* selfhost/ct-ast/lir/LModule.type.ct:882 */
+/* selfhost/ct-ast/lir/LModule.type.ct:883 */
 int ct_lir_LModule_lmod_map_plan_add(int kind, int unit, int parent, int line, int a, int b, const char * t1, const char * t2, const char * t3, const char * t4, const char * t5) {
+    struct lir_LModule * l = ct_lir_LModule_get();
     struct lir_LMapRow * r;
-    if (ct_lir_LmodBase_lir_reserve((&lir_g_lir.plan.mrows), (&lir_g_lir.plan.mrowcap), (lir_g_lir.plan.nmrows + 1), (int)(sizeof(struct lir_LMapRow))) != 0)     {
+    if (ct_lir_LmodBase_lir_reserve((&l->plan.mrows), (&l->plan.mrowcap), (l->plan.nmrows + 1), (int)(sizeof(struct lir_LMapRow))) != 0)     {
         return (-1);
     }
-    r = ((struct lir_LMapRow *)(lir_g_lir.plan.mrows) + lir_g_lir.plan.nmrows);
+    r = ((struct lir_LMapRow *)(l->plan.mrows) + l->plan.nmrows);
     r->kind = kind;
     r->unit = unit;
     r->parent = parent;
@@ -1015,37 +1017,41 @@ int ct_lir_LModule_lmod_map_plan_add(int kind, int unit, int parent, int line, i
     r->t3 = ((t3 && t3[0]) ? ct_source_InternNs_intern(t3) : "");
     r->t4 = ((t4 && t4[0]) ? ct_source_InternNs_intern(t4) : "");
     r->t5 = ((t5 && t5[0]) ? ct_source_InternNs_intern(t5) : "");
-    lir_g_lir.plan.nmrows++;
+    l->plan.nmrows++;
     return 0;
 }
 
-/* selfhost/ct-ast/lir/LModule.type.ct:906 */
+/* selfhost/ct-ast/lir/LModule.type.ct:908 */
 int ct_lir_LModule_lmod_map_plan_count(void) {
-    return lir_g_lir.plan.nmrows;
+    struct lir_LModule * l = ct_lir_LModule_get();
+    return l->plan.nmrows;
 }
 
-/* selfhost/ct-ast/lir/LModule.type.ct:910 */
+/* selfhost/ct-ast/lir/LModule.type.ct:913 */
 struct lir_LMapRow * ct_lir_LModule_lmod_map_plan_row(int i) {
-    if (((i < 0) || (i >= lir_g_lir.plan.nmrows)))     {
+    struct lir_LModule * l = ct_lir_LModule_get();
+    if (((i < 0) || (i >= l->plan.nmrows)))     {
         return (struct lir_LMapRow *)(0);
     }
-    return ((struct lir_LMapRow *)(lir_g_lir.plan.mrows) + i);
-}
-
-/* selfhost/ct-ast/lir/LModule.type.ct:916 */
-void ct_lir_LModule_lmod_spell_reset(void) {
-    lir_g_lir.plan.nsprows = 0;
+    return ((struct lir_LMapRow *)(l->plan.mrows) + i);
 }
 
 /* selfhost/ct-ast/lir/LModule.type.ct:920 */
+void ct_lir_LModule_lmod_spell_reset(void) {
+    struct lir_LModule * l = ct_lir_LModule_get();
+    l->plan.nsprows = 0;
+}
+
+/* selfhost/ct-ast/lir/LModule.type.ct:925 */
 int ct_lir_LModule_lmod_spell_add(int kind, int unit, int node, int parent, int a, int b, const char * t1, const char * t2, const char * t3) {
+    struct lir_LModule * l = ct_lir_LModule_get();
     struct lir_LSpellRow * r;
     int i;
-    if (ct_lir_LmodBase_lir_reserve((&lir_g_lir.plan.sprows), (&lir_g_lir.plan.spcap), (lir_g_lir.plan.nsprows + 1), (int)(sizeof(struct lir_LSpellRow))) != 0)     {
+    if (ct_lir_LmodBase_lir_reserve((&l->plan.sprows), (&l->plan.spcap), (l->plan.nsprows + 1), (int)(sizeof(struct lir_LSpellRow))) != 0)     {
         return (-1);
     }
-    i = lir_g_lir.plan.nsprows;
-    r = ((struct lir_LSpellRow *)(lir_g_lir.plan.sprows) + i);
+    i = l->plan.nsprows;
+    r = ((struct lir_LSpellRow *)(l->plan.sprows) + i);
     r->kind = kind;
     r->unit = unit;
     r->node = node;
@@ -1055,24 +1061,26 @@ int ct_lir_LModule_lmod_spell_add(int kind, int unit, int node, int parent, int 
     r->t1 = ((t1 && t1[0]) ? ct_source_InternNs_intern(t1) : "");
     r->t2 = ((t2 && t2[0]) ? ct_source_InternNs_intern(t2) : "");
     r->t3 = ((t3 && t3[0]) ? ct_source_InternNs_intern(t3) : "");
-    lir_g_lir.plan.nsprows++;
+    l->plan.nsprows++;
     return i;
 }
 
-/* selfhost/ct-ast/lir/LModule.type.ct:945 */
+/* selfhost/ct-ast/lir/LModule.type.ct:951 */
 int ct_lir_LModule_lmod_spell_count(void) {
-    return lir_g_lir.plan.nsprows;
+    struct lir_LModule * l = ct_lir_LModule_get();
+    return l->plan.nsprows;
 }
 
-/* selfhost/ct-ast/lir/LModule.type.ct:949 */
+/* selfhost/ct-ast/lir/LModule.type.ct:956 */
 struct lir_LSpellRow * ct_lir_LModule_lmod_spell_row(int i) {
-    if (((i < 0) || (i >= lir_g_lir.plan.nsprows)))     {
+    struct lir_LModule * l = ct_lir_LModule_get();
+    if (((i < 0) || (i >= l->plan.nsprows)))     {
         return (struct lir_LSpellRow *)(0);
     }
-    return ((struct lir_LSpellRow *)(lir_g_lir.plan.sprows) + i);
+    return ((struct lir_LSpellRow *)(l->plan.sprows) + i);
 }
 
-/* selfhost/ct-ast/lir/LModule.type.ct:954 */
+/* selfhost/ct-ast/lir/LModule.type.ct:962 */
 struct lir_ct_lshellrow * ct_lir_LModule_lmod_row(struct lir_LModulePlan * l, int i) {
     if (((i < 0) || (i >= l->nsrows)))     {
         return 0;

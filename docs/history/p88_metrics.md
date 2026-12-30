@@ -6,9 +6,9 @@
 > 探针：`p88_emit`（切片清单 + 变异自测 + 66 语料逐字节）、`p88_fixpoint`（2/3 轮）、
 > `p88_metrics`（本文数字复算）。原始输出见 [test/probes/p88_evidence.txt](../../test/probes/p88_evidence.txt)。
 
-<!-- p88-metrics: emitter_before=8876 emitter_after=1848 total_slices=76 expr_slices=34
+<!-- p88-metrics: emitter_before=8876 emitter_after=1877 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=47736 emitted_after=131272 io_cap=4096
+     emitted_before=47736 emitted_after=131622 io_cap=4096
      (LANG-63 后复测：发射 C 190098 -> 190164（+66：deprecated 策略）；
       REV §10 修复 main/build-help 后 190164 -> 190192（+28）)
     (S1-01 后复测：发射 C 190192 -> 190241（+49：TModule 六个 const view +
@@ -2064,3 +2064,10 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
   **17 → 12**。新增 `tools/emitslices2_state_check.py` + `test/ast/p209_emitslices2_state.sh` 接 `check-ast`，
   并扩 `tools/emitslices_state_check.py` / `test/ast/p209_emitslices_state.sh` 覆盖 10 宿主。前 39 片探针 pin
   同步为 54。
+
+
+- **SH-209 DG-09 阶段 II 收尾（DG09-TOZERO，2026-12-30）**：剩余 53 条 (b) 单例迁入 function-local
+  static（捆绑片）；`Emitter.h.ct` 因迁移 helper 局部指针由 1848 → **1877** 行，发射 C 总量
+  131272 → **131622**（净 +350：局部持有与字段/方法改动；`p88_metrics` 的 76 slice 清单
+  (34/26/6/8/2) 与 io_cap 4096 不变，live 校准后 9/9）。seed 重签 144,500 → **144,911** 行。
+  `--class a` 0、`--class b` **54 → 1**、`ns_stateful_types` **15 → 5**。

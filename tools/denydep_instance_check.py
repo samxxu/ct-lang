@@ -192,7 +192,7 @@ def check(root):
     if setter is None:
         errors.append("%s: `DiagCfg::deny_deprecated` is gone" % TARGET)
     else:
-        if not re.search(r"g_diag\.%s\s*=\s*on\s*\?\s*1\s*:\s*0\s*;" % FIELD,
+        if not re.search(r"(?:g_diag\.|dgs->)%s\s*=\s*on\s*\?\s*1\s*:\s*0\s*;" % FIELD,
                          setter):
             errors.append("%s: `deny_deprecated` does not write "
                           "`g_diag.%s = on ? 1 : 0;`" % (TARGET, FIELD))

@@ -1162,31 +1162,29 @@ for (k = 0; k < self->sym->adt()->traits[ti].nm; k++) {
 }
 }
 
-/* The instance lives after the impls: its vptr initialisers need the vtable
-   forward declarations the emitter places with each impl. */
-static struct MapBuild g_mapbuild;
-
 /* Only primitives cross the unit boundary (a generated header carries no
    #include, so the collaborators arrive as `void *` and are cast here). */
+impl MapBuild {
+    pub static struct MapBuild * get()
+{
+    static struct MapBuild mapbuild_session;
+    return &mapbuild_session;
+}
+}
+
 pub void ct_mapbuild_bind(void *lex, void *sup, void *sym, void *maps, int *nmaps, int *mapcap, int *unit_is_map);
 /* ct-free: ffi -- cross-unit C binder; generated headers carry no #include so the void-pointer entry stays C-shaped */
 void ct_mapbuild_bind(void *lex, void *sup, void *sym, void *maps, int *nmaps, int *mapcap, int *unit_is_map)
 {
-    g_mapbuild.lex = (struct Lexer *)lex;
-    g_mapbuild.stream = lex::TokenStream::new((struct Lexer *)lex);
-    g_mapbuild.sup = (struct ParseSupport *)sup;
-    g_mapbuild.ex = grammar::Expr::get();
-    g_mapbuild.sym = (struct Symbols *)sym;
-    g_mapbuild.maps = (Vec<MapTable> *)maps;
-    g_mapbuild.nmaps = nmaps;
-    g_mapbuild.mapcap = mapcap;
-    g_mapbuild.unit_is_map = unit_is_map;
+    struct MapBuild *mb = MapBuild::get();
+    mb->lex = (struct Lexer *)lex;
+    mb->stream = lex::TokenStream::new((struct Lexer *)lex);
+    mb->sup = (struct ParseSupport *)sup;
+    mb->ex = grammar::Expr::get();
+    mb->sym = (struct Symbols *)sym;
+    mb->maps = (Vec<MapTable> *)maps;
+    mb->nmaps = nmaps;
+    mb->mapcap = mapcap;
+    mb->unit_is_map = unit_is_map;
 }
 
-
-impl MapBuild {
-    pub static struct MapBuild * get()
-{
-    return &g_mapbuild;
-}
-}

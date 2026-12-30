@@ -26,77 +26,82 @@ int ct_semantics_CheckOpts_ct_check_entry_iface_type_text(const char * type, con
 int ct_semantics_CheckOpts_ct_check_entry_type_has_array_init(const char * type);
 const char * ct_semantics_CheckOpts_ct_check_entry_type_key_text(const char * in);
 int ct_semantics_CheckOpts_reset(struct semantics_CheckOpts *, struct semantics_CheckPoint * out);
-static struct semantics_TypeCheck * semantics_g_ce_ty;
-static struct semantics_Memory * semantics_g_ce_mem;
-/* selfhost/ct-ast/semantics/CheckEntry.type.ct:68 */
+/* selfhost/ct-ast/semantics/CheckEntry.type.ct:64 */
 void ct_semantics_CheckOpts_ct_check_entry_bind(void * ty, void * mem) {
-    semantics_g_ce_ty = (struct semantics_TypeCheck *)(ty);
-    semantics_g_ce_mem = (struct semantics_Memory *)(mem);
+    (void)(ty);
+    (void)(mem);
 }
 
-/* selfhost/ct-ast/semantics/CheckEntry.type.ct:73 */
+/* selfhost/ct-ast/semantics/CheckEntry.type.ct:69 */
 void ct_semantics_CheckOpts_ct_check_entry_set_path(const char * path) {
-    if (semantics_g_ce_mem != 0)     {
-        ct_semantics_Memory_set_path(semantics_g_ce_mem, path);
+    struct semantics_Memory * cmem = ct_semantics_Memory_get();
+    if (ct_semantics_Memory_get() != 0)     {
+        ct_semantics_Memory_set_path(cmem, path);
     }
 }
 
-/* selfhost/ct-ast/semantics/CheckEntry.type.ct:77 */
+/* selfhost/ct-ast/semantics/CheckEntry.type.ct:74 */
 int ct_semantics_CheckOpts_ct_check_entry_in_builtin_layer(void) {
-    return ((semantics_g_ce_mem != 0) ? ct_semantics_Memory_in_builtin_layer(semantics_g_ce_mem) : 0);
+    struct semantics_Memory * cmem = ct_semantics_Memory_get();
+    return ((ct_semantics_Memory_get() != 0) ? ct_semantics_Memory_in_builtin_layer(cmem) : 0);
 }
 
-/* selfhost/ct-ast/semantics/CheckEntry.type.ct:81 */
+/* selfhost/ct-ast/semantics/CheckEntry.type.ct:79 */
 void ct_semantics_CheckOpts_ct_check_entry_set_in_builtin_layer(int on) {
-    if (semantics_g_ce_mem != 0)     {
-        ct_semantics_Memory_set_in_builtin_layer(semantics_g_ce_mem, on);
+    struct semantics_Memory * cmem = ct_semantics_Memory_get();
+    if (ct_semantics_Memory_get() != 0)     {
+        ct_semantics_Memory_set_in_builtin_layer(cmem, on);
     }
 }
 
-/* selfhost/ct-ast/semantics/CheckEntry.type.ct:85 */
+/* selfhost/ct-ast/semantics/CheckEntry.type.ct:84 */
 int ct_semantics_CheckOpts_ct_check_entry_iface_type_text(const char * type, const char * * tout) {
-    if (semantics_g_ce_ty == 0)     {
+    struct semantics_TypeCheck * ctc = ct_semantics_TypeCheck_type_get();
+    if (ctc == 0)     {
         if (tout != 0)         {
             (*tout) = "";
         }
         return 0;
     }
-    return ct_semantics_TypeInferIface_tc_is_iface_type_text(semantics_g_ce_ty, type, tout);
+    return ct_semantics_TypeInferIface_tc_is_iface_type_text(ctc, type, tout);
 }
 
 /* selfhost/ct-ast/semantics/CheckEntry.type.ct:93 */
 int ct_semantics_CheckOpts_ct_check_entry_type_has_array_init(const char * type) {
-    if (semantics_g_ce_ty == 0)     {
+    struct semantics_TypeCheck * ctc = ct_semantics_TypeCheck_type_get();
+    if (ctc == 0)     {
         return 0;
     }
-    return ct_semantics_TypeInitRewriteNs_tc_type_has_array_init(semantics_g_ce_ty, type);
+    return ct_semantics_TypeInitRewriteNs_tc_type_has_array_init(ctc, type);
 }
 
-/* selfhost/ct-ast/semantics/CheckEntry.type.ct:98 */
+/* selfhost/ct-ast/semantics/CheckEntry.type.ct:99 */
 const char * ct_semantics_CheckOpts_ct_check_entry_type_key_text(const char * in) {
     return ct_semantics_TypeCheck_type_key_text(in);
 }
 
-/* selfhost/ct-ast/semantics/CheckEntry.type.ct:109 */
+/* selfhost/ct-ast/semantics/CheckEntry.type.ct:110 */
 int ct_semantics_CheckOpts_reset(struct semantics_CheckOpts *self, struct semantics_CheckPoint * out) {
     struct semantics_CheckOpts *_self = self;
-    if (((semantics_g_ce_ty == 0) || (semantics_g_ce_mem == 0)))     {
+    struct semantics_TypeCheck * ctc = ct_semantics_TypeCheck_type_get();
+    struct semantics_Memory * cmem = ct_semantics_Memory_get();
+    if (((ctc == 0) || (ct_semantics_Memory_get() == 0)))     {
         return (-1);
     }
-    ct_semantics_Memory_set_nowner(semantics_g_ce_mem, 0);
-    ct_semantics_Memory_set_leak_active(semantics_g_ce_mem, 0);
-    ct_semantics_Memory_set_leak_frame(semantics_g_ce_mem, (-1));
-    ct_semantics_Memory_set_leak_impl(semantics_g_ce_mem, 0);
-    ct_semantics_Memory_set_ret_owned(semantics_g_ce_mem, 0);
+    ct_semantics_Memory_set_nowner(cmem, 0);
+    ct_semantics_Memory_set_leak_active(cmem, 0);
+    ct_semantics_Memory_set_leak_frame(cmem, (-1));
+    ct_semantics_Memory_set_leak_impl(cmem, 0);
+    ct_semantics_Memory_set_ret_owned(cmem, 0);
     ct_diag_DiagCfg_reset_all();
     if (out != 0)     {
         out->units = (((_self != 0) && (_self->program != 0)) ? _self->program->unit_table.nunits : 0);
         out->check_mode = ((_self != 0) ? _self->check_mode : 0);
         out->types_level = ((_self != 0) ? _self->types_level : 0);
-        out->in_builtin_layer = ct_semantics_Memory_in_builtin_layer(semantics_g_ce_mem);
+        out->in_builtin_layer = ct_semantics_Memory_in_builtin_layer(cmem);
         out->errors = ct_diag_DiagStats_nsem();
         out->warnings = ct_diag_DiagStats_nwarn();
-        out->path = ct_semantics_Memory_path(semantics_g_ce_mem);
+        out->path = ct_semantics_Memory_path(cmem);
     }
     return 0;
 }

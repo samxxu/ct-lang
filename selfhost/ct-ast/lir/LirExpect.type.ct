@@ -41,8 +41,6 @@ pub struct LverNs2 {
     struct LverNs1 *owner;
 }
 
-static struct LverNs2 g_lver2_view;
-
 impl LverNs1 {
     pub static struct LverNs1 *get()
     {
@@ -54,8 +52,9 @@ impl LverNs1 {
 impl LverNs2 {
     pub static struct LverNs2 *get()
     {
-        g_lver2_view.owner = LverNs1::get();
-        return &g_lver2_view;
+        static struct LverNs2 lver2_session;
+        lver2_session.owner = LverNs1::get();
+        return &lver2_session;
     }
 }
 

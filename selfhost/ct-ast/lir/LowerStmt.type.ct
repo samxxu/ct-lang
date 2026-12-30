@@ -435,13 +435,12 @@ pub struct LwStmtStep {
     struct LowerSession *s;
 } use LwStmtRec;
 
-static struct LwStmtStep g_lw_stmt_step;
-
 impl LwStmtStep {
     pub static struct LwStmtStep *lwstmt_step(struct LowerSession *w)
     {
-        g_lw_stmt_step.s = w;
-        return &g_lw_stmt_step;
+        static struct LwStmtStep lw_stmt_step_session;
+        lw_stmt_step_session.s = w;
+        return &lw_stmt_step_session;
     }
 }
 impl LwStmtRec for LwStmtStep {

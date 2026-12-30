@@ -97,7 +97,6 @@ pub struct Verifier {
     int quiet;
 }
 
-static struct Verifier g_verifier;
 
 /* The checkpoint methods. The count and the quiet flag live on the
    process-scoped `g_verifier`; the walk methods are instance methods
@@ -105,11 +104,11 @@ static struct Verifier g_verifier;
 impl Verifier {
     pub static void set_quiet(int quiet)
 {
-    g_verifier.quiet = quiet ? 1 : 0;
+    TModule::get()->verifier_quiet = quiet ? 1 : 0;
 }
     pub static int error_count(void)
 {
-    return g_verifier.errors;
+    return TModule::get()->verifier_errors;
 }
     pub void fail(struct TModule *m, int file, struct Pos srcpos,
                   const char *code, const char *msg)
@@ -256,9 +255,11 @@ impl Verifier {
 }
     pub static int run(struct TModule *m, int unit, struct Tmark *mark)
 {
-    struct Verifier *v = &g_verifier;
+    struct Verifier v_local;
+    struct Verifier *v = &v_local;
 
     v->errors = 0;
+    v->quiet = m->verifier_quiet;
     (void)unit;
     if (!m || !mark) return -1;
     if (m->pools_view()->nexprs == 0 && m->pools_view()->ndecls == 0) {
@@ -269,6 +270,7 @@ impl Verifier {
     v->check_value_class(m, mark);
     v->check_targets(m, mark);
     v->check_instances(m, mark);
+    m->verifier_errors = v->errors;
     if (v->errors > 0) {
         if (!v->quiet)
             fprintf(stderr, "tir: verifier: %d TIR invariant failure(s) in this unit\n",

@@ -172,7 +172,7 @@ pub struct BuildRun {
 pub struct Module;
 /* REF-3 O6 S2: the Module free-function hosts became real sub-objects. Each
    one keeps a Module back-pointer (`struct Module *m`) and a narrow trait; the
-   `g_*` below are the objects (one singleton each) and `g_mslices` is the
+   `g_*` below are the objects (one singleton each) and `ModuleBuild::slices()` is the
    composition record, injected by `module_slices_init` from `ct_module_bind`.
    The facade stays the ModuleOps object; build_main still owns the stage
    order and only calls the writers through the record. */
@@ -331,6 +331,14 @@ pub struct ModuleOptions {
 pub struct ModuleBuild {
     struct Module *m;
 } use ModuleBuildOps;
+
+impl ModuleBuild {
+    pub static struct ModuleSlices *slices(void)
+    {
+        static struct ModuleSlices mslices_session;
+        return &mslices_session;
+    }
+}
 pub struct ModuleLoad {
     struct Module *m;
 } use ModuleLoadOps;
@@ -338,7 +346,6 @@ pub struct ModuleFinish {
     struct Module *m;
 } use ModuleFinishOps;
 
-static struct ModuleSlices g_mslices;
 
 /* ct-free: entry -- thin facade into the owning object; no policy */
 
@@ -542,6 +549,7 @@ impl ModuleOps for Module {
 
     int read_file(const char *path)
     {
+        struct ModuleSlices *msl = ModuleBuild::slices();
         FILE *f;
         long sz;
         char *buf;
@@ -582,7 +590,7 @@ impl ModuleOps for Module {
            the next step dereferences it. Both failure paths run the same exit,
            so the buffer is released exactly once and the `free` count does not
            grow past SH-194's ratchet pin. */
-        if (g_mslices.paths->src_validate(buf, (int)sz, path) != 0
+        if (msl->paths->src_validate(buf, (int)sz, path) != 0
             || BndCfg::set_source(buf, (int)sz) != 0) {
             free(buf);
             return -1;
@@ -638,6 +646,7 @@ impl ModuleOps for Module {
        shared tables before its importers are parsed. Returns the unit index. */
     int load_unit(const char *path)
     {
+        struct ModuleSlices *msl = ModuleBuild::slices();
         char *dep;
         char *rel;
         char *mysrc;
@@ -648,7 +657,7 @@ impl ModuleOps for Module {
 
         for (u = 0; u < self->program.unit_table.nunits; u++)
             if (strcmp(self->program.unit_table.units->at(u)->path, path) == 0) return u;
-        if (g_mslices.units->lu_register( path, &u, &is_hdr, &is_map) != 0) return -1;
+        if (msl->units->lu_register( path, &u, &is_hdr, &is_map) != 0) return -1;
         if (self->read_file(path) != 0) return -1;
         mysrc = (char *)BndCfg::source();
         mysrclen = BndCfg::source_len();
@@ -663,7 +672,7 @@ impl ModuleOps for Module {
                 "#include \"%s.shim.h\"", self->program.unit_table.units->at(u)->base);
             if (strstr(mysrc, needle) != 0) {
                 char *dir;
-                if (g_mslices.scan->path_dir( path, &dir) != 0) return -1;
+                if (msl->scan->path_dir( path, &dir) != 0) return -1;
                 return semantics::DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(1, 1), program::prog_fmt(
                         "the built-in layer is incomplete: '%s' includes '%s.shim.h', which is not next to it (%s/%s.shim.h)",
                         path, self->program.unit_table.units->at(u)->base, dir, self->program.unit_table.units->at(u)->base), path);
@@ -680,7 +689,7 @@ impl ModuleOps for Module {
         nrels = BndImports::import_count(rb);
         for (i = 0; i < nrels; i++) {
             rel = (char *)BndImports::import_rel(rb, i);
-            if (g_mslices.scan->resolve_import( path, rel,
+            if (msl->scan->resolve_import( path, rel,
                                      &dep, &is_hdr, &dep_is_map,
                                      BndImports::import_line(rb, i)) != 0) return -1;
             (void)dep_is_map;
@@ -716,7 +725,7 @@ impl ModuleOps for Module {
                     if (udep->depu.get(k) == d) dup = 1;
             }
             if (dup) continue;
-            if (g_mslices.units->ensure_unit_dep_capacity( u, self->program.unit_table.units->at(u)->ndep + 1) != 0)
+            if (msl->units->ensure_unit_dep_capacity( u, self->program.unit_table.units->at(u)->ndep + 1) != 0)
                 return -1;
             {
                 struct Unit *urow = self->program.unit_table.units->at(u);
@@ -729,7 +738,7 @@ impl ModuleOps for Module {
            a failed set_source would leave the stream source NULL and the parse
            pass would dereference it, so the status must be honoured here too. */
         if (BndCfg::set_source(mysrc, mysrclen) != 0) return -1;
-        cstrict = (!is_map && g_mslices.paths->c_boundary_for( path)) ? 1 : 0;
+        cstrict = (!is_map && msl->paths->c_boundary_for( path)) ? 1 : 0;
         if (BndUnit::begin_unit(&self->program, u, path, cstrict) != 0) return -1;
         if (BndUnit::dep_exports(&self->program, u) != 0) return -1;
         /* S1a-0 C1: this unit's import slice begins at `rb`; the recursive
@@ -767,7 +776,7 @@ impl ModuleOps for Module {
            keeps its prologue / `-I` / shim copy. The warning is raw stderr, not
            a semantic warning: it must not count in `ct_diag_nwarn()` or turn
            `ct check` red. */
-        g_mslices.units->lu_shadow_warn( u);
+        msl->units->lu_shadow_warn( u);
         return u;
     }
 
@@ -822,6 +831,7 @@ impl ModuleOps for Module {
 
     int build_main(int argc, char **argv)
     {
+        struct ModuleSlices *msl = ModuleBuild::slices();
         struct BuildRun r;
 
         r.inputs = 0;
@@ -843,14 +853,14 @@ impl ModuleOps for Module {
         r.root = 0;
         r.root_u = -1;
         r.rc = 0;
-        if (g_mslices.options->br_options( &r, argc, argv)) return r.rc;
-        if (g_mslices.load->br_prepare( &r)) return r.rc;
-        if (g_mslices.load->br_load_builtin( &r)) return r.rc;
-        if (g_mslices.load->br_load_inputs( &r)) return r.rc;
-        if (g_mslices.build->br_lib( &r)) return r.rc;
-        if (g_mslices.load->br_cache( &r)) return r.rc;
-        if (g_mslices.load->br_emit( &r)) return r.rc;
-        return g_mslices.finish->br_finish( &r);
+        if (msl->options->br_options( &r, argc, argv)) return r.rc;
+        if (msl->load->br_prepare( &r)) return r.rc;
+        if (msl->load->br_load_builtin( &r)) return r.rc;
+        if (msl->load->br_load_inputs( &r)) return r.rc;
+        if (msl->build->br_lib( &r)) return r.rc;
+        if (msl->load->br_cache( &r)) return r.rc;
+        if (msl->load->br_emit( &r)) return r.rc;
+        return msl->finish->br_finish( &r);
     }
 
     /* SH-130: turn the per-unit products into the requested `--emit-c` shape.
@@ -886,12 +896,13 @@ impl ModuleOps for Module {
        error keeps its line, an output-file error has none. */
     int emit_program(int prog)
     {
+        struct ModuleSlices *msl = ModuleBuild::slices();
         const char *why;
         int rc;
         /* R6-2c S3: compile mode is one program; the emit entry resets the
            plan, builds the one program's rows (when the mode is not a build)
            and emits, so build only maps its two failure kinds. */
-        g_mslices.units->emit_bind();
+        msl->units->emit_bind();
         rc = EmitBoundaryRun::program(prog);
         if (rc == 1) return self->fail("cannot build the emission plan");
         if (rc != 0) {
@@ -911,10 +922,11 @@ impl ModuleOps for Module {
        test/ast/sh113_builtin_live.sh. */
     int setup_builtin_live(void)
     {
+        struct ModuleSlices *msl = ModuleBuild::slices();
         int u;
-        g_mslices.units->emit_bind();
+        msl->units->emit_bind();
         for (u = 0; u < BuiltinLayerNs::builtin_layer_count(&self->builtins); u++)
-            BuiltinLayerNs::builtin_layer_set_live(&self->builtins, u, g_mslices.units->builtin_live_for(
+            BuiltinLayerNs::builtin_layer_set_live(&self->builtins, u, msl->units->builtin_live_for(
                 BuiltinLayerNs::builtin_layer_unit(&self->builtins, u)));
         self->program.computed_live = 1;
         /* LANG-51: the semantic graph is a call graph, so a type-only use
@@ -927,7 +939,7 @@ impl ModuleOps for Module {
             while (changed) {
                 changed = 0;
                 for (fu = 0; fu < self->program.unit_table.nunits; fu++) {
-                    int own = g_mslices.units->builtin_slot( fu);
+                    int own = msl->units->builtin_slot( fu);
                     if (own >= 0 && !BuiltinLayerNs::builtin_layer_live(&self->builtins, own))
                         continue;
                     for (fl = 0; fl < BuiltinLayerNs::builtin_layer_count(&self->builtins); fl++) {
@@ -1035,10 +1047,11 @@ impl ModuleOps for Module {
 
     int write_map(const char *dest, int prog, int u)
     {
+        struct ModuleSlices *msl = ModuleBuild::slices();
         const char *why;
         /* S8 closeout: the emit entry selects the six JSON sections; the
            writer renders plan rows only (no symbol table / AST read). */
-        g_mslices.units->emit_bind();
+        msl->units->emit_bind();
         if (EmitBoundaryPlan::plan_map(prog, u) != 0) return self->fail("out of memory");
         if (EmitBoundaryRun::map(dest, prog, u) != 0) {
             why = EmitBoundaryRun::last_error();
@@ -1050,6 +1063,7 @@ impl ModuleOps for Module {
 
     int write_model(const char *dest, int prog)
     {
+        struct ModuleSlices *msl = ModuleBuild::slices();
         const char *why;
         int wu;
         /* SH-222 (3): the model's loc.file must be the unit that OWNS the node,
@@ -1061,7 +1075,7 @@ impl ModuleOps for Module {
                 break;
             }
         /* S8 closeout: same contract for the model's three sections. */
-        g_mslices.units->emit_bind();
+        msl->units->emit_bind();
         if (EmitBoundaryPlan::plan_model(prog) != 0) return self->fail("out of memory");
         if (EmitBoundaryRun::model(dest, prog) != 0) {
             why = EmitBoundaryRun::last_error();
@@ -1073,6 +1087,7 @@ impl ModuleOps for Module {
 
     void slices_init()
 {
+    struct ModuleSlices *msl = ModuleBuild::slices();
     static struct ModuleOptions options_session;
     static struct ModuleBuild build_session;
     static struct ModuleLoad load_session;
@@ -1083,73 +1098,83 @@ impl ModuleOps for Module {
     static struct ModuleUnits modunits_session;
     static struct ModuleCc cc_session;
     paths_session.m = (struct Module *)self;
-    g_mslices.paths = &paths_session;
+    msl->paths = &paths_session;
     scan_session.m = (struct Module *)self;
-    g_mslices.scan = &scan_session;
+    msl->scan = &scan_session;
     layout_session.m = (struct Module *)self;
-    g_mslices.layout = &layout_session;
+    msl->layout = &layout_session;
     modunits_session.m = (struct Module *)self;
-    g_mslices.units = &modunits_session;
+    msl->units = &modunits_session;
     cc_session.m = (struct Module *)self;
-    g_mslices.cc = &cc_session;
+    msl->cc = &cc_session;
     options_session.m = (struct Module *)self;
-    g_mslices.options = &options_session;
+    msl->options = &options_session;
     build_session.m = (struct Module *)self;
-    g_mslices.build = &build_session;
+    msl->build = &build_session;
     load_session.m = (struct Module *)self;
-    g_mslices.load = &load_session;
+    msl->load = &load_session;
     finish_session.m = (struct Module *)self;
-    g_mslices.finish = &finish_session;
+    msl->finish = &finish_session;
 }
     int c_boundary_for(const char *path)
 {
+    struct ModuleSlices *msl = ModuleBuild::slices();
     (void)self;
-    return g_mslices.paths->c_boundary_for(path);
+    return msl->paths->c_boundary_for(path);
 }
     int cycle_check()
 {
+    struct ModuleSlices *msl = ModuleBuild::slices();
     (void)self;
-    return g_mslices.paths->cycle_check();
+    return msl->paths->cycle_check();
 }
     int find_builtin(const char *in, const char *base, char **out)
 {
+    struct ModuleSlices *msl = ModuleBuild::slices();
     (void)self;
-    return g_mslices.scan->find_builtin(in, base, out);
+    return msl->scan->find_builtin(in, base, out);
 }
     int io_call_count()
 {
+    struct ModuleSlices *msl = ModuleBuild::slices();
     (void)self;
-    return g_mslices.paths->io_call_count();
+    return msl->paths->io_call_count();
 }
     int io_first_line(int from)
 {
+    struct ModuleSlices *msl = ModuleBuild::slices();
     (void)self;
-    return g_mslices.paths->io_first_line(from);
+    return msl->paths->io_first_line(from);
 }
     const char * io_first_name(int from)
 {
+    struct ModuleSlices *msl = ModuleBuild::slices();
     (void)self;
-    return g_mslices.paths->io_first_name(from);
+    return msl->paths->io_first_name(from);
 }
     int io_header_mask_tail(int from)
 {
+    struct ModuleSlices *msl = ModuleBuild::slices();
     (void)self;
-    return g_mslices.paths->io_header_mask_tail(from);
+    return msl->paths->io_header_mask_tail(from);
 }
     int leaks_for(const char *path)
 {
+    struct ModuleSlices *msl = ModuleBuild::slices();
     (void)self;
-    return g_mslices.paths->leaks_for(path);
+    return msl->paths->leaks_for(path);
 }
     int path_dir(const char *path, char **out)
 {
+    struct ModuleSlices *msl = ModuleBuild::slices();
     (void)self;
-    return g_mslices.scan->path_dir(path, out);
+    return msl->scan->path_dir(path, out);
 }
     int scan_forward_type_aliases(const char *path, int owner)
 {
+    struct ModuleSlices *msl = ModuleBuild::slices();
     (void)self;
-    return g_mslices.scan->scan_forward_type_aliases(path, owner);
+    return msl->scan->scan_forward_type_aliases(path, owner);
 }
 }
 
@@ -1311,7 +1336,6 @@ impl ModuleOps for Module {
 
 /* The instance lives after the impls: its vptr initialisers need the vtable
    forward declarations the emitter places with each impl. */
-static struct Module g_module;
 
 /* Storage for the unit table: its element type belongs to `unit.h.ct`, and a
    generated header carries no `#include`, so the array stays here and
@@ -1324,7 +1348,8 @@ static struct Module g_module;
 impl Module {
     pub static struct Module * get()
 {
-    return &g_module;
+    static struct Module module_session;
+    return &module_session;
 }
 }
 
@@ -1336,12 +1361,13 @@ pub void ct_module_free_flags(void);
 /* ct-free: entry -- thin facade into the owning object; no policy */
 void ct_module_free_flags(void)
 {
-    free(g_module.opts.cflags);
-    free(g_module.opts.ldflags);
-    g_module.opts.cflags = 0;
-    g_module.opts.cflagscap = 0;
-    g_module.opts.ldflags = 0;
-    g_module.opts.ldflagscap = 0;
+    struct Module *mod = Module::get();
+    free(mod->opts.cflags);
+    free(mod->opts.ldflags);
+    mod->opts.cflags = 0;
+    mod->opts.cflagscap = 0;
+    mod->opts.ldflags = 0;
+    mod->opts.ldflagscap = 0;
 }
 
 /* The driver wires the collaborators and the shared table once, before it
@@ -1354,27 +1380,29 @@ pub int ct_module_io_mask(int unit);
 /* ct-free: entry -- thin facade into the owning object; no policy */
 int ct_module_io_mask(int unit)
 {
-    return g_mslices.units->io_header_mask( unit);
+    struct ModuleSlices *msl = ModuleBuild::slices();
+    return msl->units->io_header_mask( unit);
 }
 
 /* ct-free: entry -- thin facade into the owning object; no policy */
 void ct_module_bind(void *arena, void *lex, void *sym, void *ty, void *mem, void *p, void *cache)
 {
-    g_module.slices_init();
+    struct Module *mod = Module::get();
+    mod->slices_init();
     /* S1: the parse session (lexer/parser) belongs to the grammar ParseUnit, not
        to the module layer; the two void* arguments stay in the ABI for the
        composition root and are ignored here. */
     (void)lex;
     (void)p;
-    program::BuildCtxNs::build_ctx_bind(&g_module.ctx, arena, sym);
-    g_module.cache = (struct Cache *)cache;
+    program::BuildCtxNs::build_ctx_bind(&mod->ctx, arena, sym);
+    mod->cache = (struct Cache *)cache;
     /* S2: the type/memory session is owned by the check entry, not by
        the module facade; the historical void* pair is forwarded once. */
     CheckBoundaryNs::check_boundary_bind(ty, mem);
-    if (!g_module.program.unit_table.units) {
+    if (!mod->program.unit_table.units) {
         struct Unit empty;
-        g_module.program.unit_table.units = (Vec<Unit> *)calloc(1, sizeof(Vec<Unit>));
-        if (!g_module.program.unit_table.units) {
+        mod->program.unit_table.units = (Vec<Unit> *)calloc(1, sizeof(Vec<Unit>));
+        if (!mod->program.unit_table.units) {
             fprintf(stderr, "ctc: out of memory\n");
             exit(1);
         }
@@ -1383,21 +1411,22 @@ void ct_module_bind(void *arena, void *lex, void *sym, void *ty, void *mem, void
            sentinel (nunits still 0), so an owner-0 probe is a false row, not a
            null dereference. */
         memset(&empty, 0, sizeof(empty));
-        if (g_module.program.unit_table.units->push(empty) == 0) {
+        if (mod->program.unit_table.units->push(empty) == 0) {
             fprintf(stderr, "ctc: out of memory\n");
             exit(1);
         }
     }
     /* PH-65 R1: both modes start from "resolve per path"; build_main and the
        driver may override it from the command line. */
-    g_module.opts.c_boundary = -1;
-    g_module.opts.show_c_boundary = 0;
-    g_module.opts.show_io_headers = 0;
+    mod->opts.c_boundary = -1;
+    mod->opts.show_c_boundary = 0;
+    mod->opts.show_io_headers = 0;
 }
 
 impl ModulePathOps for ModulePaths {
     void pkgroot_note_builtin(const char *cand, const char *base)
     {
+        struct ModuleSlices *msl = ModuleBuild::slices();
         size_t cl, bl;
 
         if (cand == 0 || base == 0) return;
@@ -1405,7 +1434,7 @@ impl ModulePathOps for ModulePaths {
         bl = strlen(base);
         if (cl <= bl + 1) return;
         if (cand[cl - bl - 1] != '/') return;
-        g_mslices.paths->builtin = program::prog_fmt("%.*s",
+        msl->paths->builtin = program::prog_fmt("%.*s",
                                                      (int)(cl - bl - 1), cand);
     }
     int pkgroot_under(const char *path, const char *root, size_t *len)
@@ -1450,34 +1479,38 @@ impl ModulePathOps for ModulePaths {
     }
     const char * pkgroot_cwd(void)
     {
+        struct ModuleSlices *msl = ModuleBuild::slices();
         char buf[4096];
 
-        if (g_mslices.paths->cwd == 0) {
+        if (msl->paths->cwd == 0) {
             if (getcwd(buf, sizeof buf) == 0) return (const char *)0;
-            g_mslices.paths->cwd = program::BuildApiNs::prog_dup(buf);
+            msl->paths->cwd = program::BuildApiNs::prog_dup(buf);
         }
-        return g_mslices.paths->cwd;
+        return msl->paths->cwd;
     }
     const char * pkgroot_core(void)
     {
+        struct ModuleSlices *msl = ModuleBuild::slices();
         const char *env;
         char *n;
 
-        if (g_mslices.paths->core != 0) return g_mslices.paths->core;
+        if (msl->paths->core != 0) return msl->paths->core;
         env = getenv("CT_CORE_DIR");
         if (env == 0 || env[0] == 0) env = getenv("CT_STD_DIR");
         if (env == 0 || env[0] == 0) env = "lib/core";
         ModuleBoundaryNs::ct_norm_path(env, &n);
-        g_mslices.paths->core = n;
-        return g_mslices.paths->core;
+        msl->paths->core = n;
+        return msl->paths->core;
     }
     const char * builtin_provenance_root(void)
     {
-        if (g_mslices.paths->builtin != 0) return g_mslices.paths->builtin;
-        return g_mslices.paths->pkgroot_core();
+        struct ModuleSlices *msl = ModuleBuild::slices();
+        if (msl->paths->builtin != 0) return msl->paths->builtin;
+        return msl->paths->pkgroot_core();
     }
     int pkgroot_for(Vec<char *> *incdirs, int ninc, const char *path, char **out)
     {
+        struct ModuleSlices *msl = ModuleBuild::slices();
         char *dir, *ndir, *cand, *ncand, *root, *cur;
         const char *slash;
         size_t rl, best;
@@ -1495,7 +1528,7 @@ impl ModulePathOps for ModulePaths {
         for (i = 0; i < ninc; i++) {
             if (incdirs == 0 || incdirs->get(i) == 0 || incdirs->get(i)[0] == 0) continue;
             ModuleBoundaryNs::ct_norm_path(incdirs->get(i), &ncand);
-            if (!g_mslices.paths->pkgroot_under(ndir, ncand, &rl)) continue;
+            if (!msl->paths->pkgroot_under(ndir, ncand, &rl)) continue;
             if (root == 0 || rl > best) {
                 root = ncand;
                 best = rl;
@@ -1504,15 +1537,15 @@ impl ModulePathOps for ModulePaths {
         /* The built-in layer / `./lib/core` are roots even without `-I`: the
            layer is not in the import roots, so without this its manifest would
            be a dead file (D-032 card §5). */
-        if (g_mslices.paths->builtin != 0) {
-            ModuleBoundaryNs::ct_norm_path(g_mslices.paths->builtin, &ncand);
-            if (g_mslices.paths->pkgroot_under(ndir, ncand, &rl) && (root == 0 || rl > best)) {
+        if (msl->paths->builtin != 0) {
+            ModuleBoundaryNs::ct_norm_path(msl->paths->builtin, &ncand);
+            if (msl->paths->pkgroot_under(ndir, ncand, &rl) && (root == 0 || rl > best)) {
                 root = ncand;
                 best = rl;
             }
         }
-        cand = (char *)g_mslices.paths->pkgroot_core();
-        if (cand != 0 && g_mslices.paths->pkgroot_under(ndir, cand, &rl)
+        cand = (char *)msl->paths->pkgroot_core();
+        if (cand != 0 && msl->paths->pkgroot_under(ndir, cand, &rl)
             && (root == 0 || rl > best)) {
             root = cand;
             best = rl;
@@ -1522,8 +1555,8 @@ impl ModulePathOps for ModulePaths {
            an external absolute path falls back to its own directory and stays
            strict (SH-93: the working directory is not an input). */
         if (root == 0) {
-            cand = (char *)g_mslices.paths->pkgroot_cwd();
-            if (cand != 0 && g_mslices.paths->pkgroot_under(ndir, cand, &rl)) {
+            cand = (char *)msl->paths->pkgroot_cwd();
+            if (cand != 0 && msl->paths->pkgroot_under(ndir, cand, &rl)) {
                 root = cand;
                 best = rl;
             }
@@ -1531,13 +1564,13 @@ impl ModulePathOps for ModulePaths {
         if (root == 0) root = ndir;
         cur = ndir;
         for (;;) {
-            if (g_mslices.paths->pkgroot_manifest_at(cur)) {
+            if (msl->paths->pkgroot_manifest_at(cur)) {
                 *out = cur;
                 return 1;
             }
             if (strcmp(cur, root) == 0) break;
             if (strlen(cur) <= strlen(root)) break;
-            cand = g_mslices.paths->pkgroot_parent(cur);
+            cand = msl->paths->pkgroot_parent(cur);
             if (cand == 0) break;
             cur = cand;
         }
@@ -1660,6 +1693,7 @@ impl ModulePathOps for ModulePaths {
     }
     int ct_unit_shadow_skip(int u)
     {
+        struct ModuleSlices *msl = ModuleBuild::slices();
         struct Module *m = self->m;
         (void)m;
         int mi, any = 0, live = 0, used = 0;
@@ -1670,13 +1704,14 @@ impl ModulePathOps for ModulePaths {
             if ((*BndTables::map_at(mi)).unit != u) continue;
             if ((*BndTables::map_at(mi)).is_binding) continue;
             any = 1;
-            if (g_mslices.paths->ct_map_row_live(BndTables::map_at(mi))) live = 1;
+            if (msl->paths->ct_map_row_live(BndTables::map_at(mi))) live = 1;
             if ((*BndTables::map_at(mi)).used) used = 1;
         }
         return any && !live && !used;
     }
     int c_boundary_for(const char *path)
     {
+        struct ModuleSlices *msl = ModuleBuild::slices();
         struct Module *mm = self->m;
         (void)mm;
         int r;
@@ -1688,7 +1723,7 @@ impl ModulePathOps for ModulePaths {
            over CT_C_BOUNDARY. A manifest without the key keeps the old
            behavior (S9 flipped the old allow window; `ct migrate` writes the
            key for an old package). */
-        if (g_mslices.paths->pkgroot_for(&mm->program.imports.incdirs, mm->program.imports.ninc, path, &root)) {
+        if (msl->paths->pkgroot_for(&mm->program.imports.incdirs, mm->program.imports.ninc, path, &root)) {
             r = ModuleBoundaryNs::c_manifest_boundary(root);
             if (r >= 0) return r;
         }
@@ -1703,13 +1738,14 @@ impl ModulePathOps for ModulePaths {
     }
     int leaks_for(const char *path)
     {
+        struct ModuleSlices *msl = ModuleBuild::slices();
         struct Module *mm = self->m;
         (void)mm;
         const char *v;
         char *root;
 
         if (path == 0 || path[0] == 0) return 0;
-        if (g_mslices.paths->pkgroot_for(&mm->program.imports.incdirs, mm->program.imports.ninc, path, &root)) {
+        if (msl->paths->pkgroot_for(&mm->program.imports.incdirs, mm->program.imports.ninc, path, &root)) {
             if (ModuleBoundaryNs::ct_pkg_key(root, "leaks", &v))
                 return strcmp(v, "error") == 0 ? 1 : 0;
         }
@@ -1833,6 +1869,7 @@ impl ModuleScanOps for ModuleScan {
     }
     int find_builtin(const char *in, const char *base, char **out)
     {
+        struct ModuleSlices *msl = ModuleBuild::slices();
         struct Module *mm = self->m;
         (void)mm;
         char *cand;
@@ -1860,8 +1897,8 @@ impl ModuleScanOps for ModuleScan {
                 return -2;
             }
             if (env_std && env_std[0] && strcmp(env_core, env_std) != 0
-                && !g_mslices.scan->env_warned) {
-                g_mslices.scan->env_warned = 1;
+                && !msl->scan->env_warned) {
+                msl->scan->env_warned = 1;
                 fprintf(stderr, "ctc: warning: CT_STD_DIR is deprecated; use CT_CORE_DIR\n");
             }
             cand = program::prog_fmt("%s/%s", env_core, base);
@@ -1869,14 +1906,14 @@ impl ModuleScanOps for ModuleScan {
             probe = fopen(cand, "r");
             if (!probe) return -1;
             fclose(probe);
-            g_mslices.paths->pkgroot_note_builtin(cand, base);
+            msl->paths->pkgroot_note_builtin(cand, base);
             *out = cand;
             return 0;
         }
         /* 3: the legacy key still works during the one-MINOR window. */
         if (env_std && env_std[0]) {
-            if (!g_mslices.scan->env_warned) {
-                g_mslices.scan->env_warned = 1;
+            if (!msl->scan->env_warned) {
+                msl->scan->env_warned = 1;
                 fprintf(stderr, "ctc: warning: CT_STD_DIR is deprecated; use CT_CORE_DIR\n");
             }
             if (stat(env_std, &st) == 0 && S_ISDIR(st.st_mode)) {
@@ -1885,7 +1922,7 @@ impl ModuleScanOps for ModuleScan {
                     probe = fopen(cand, "r");
                     if (probe) {
                         fclose(probe);
-                        g_mslices.paths->pkgroot_note_builtin(cand, base);
+                        msl->paths->pkgroot_note_builtin(cand, base);
                         *out = cand;
                         return 0;
                     }
@@ -1900,7 +1937,7 @@ impl ModuleScanOps for ModuleScan {
                 probe = fopen(cand, "r");
                 if (probe) {
                     fclose(probe);
-                    g_mslices.paths->pkgroot_note_builtin(cand, base);
+                    msl->paths->pkgroot_note_builtin(cand, base);
                     *out = cand;
                     return 0;
                 }
@@ -1914,7 +1951,7 @@ impl ModuleScanOps for ModuleScan {
                 probe = fopen(cand, "r");
                 if (probe) {
                     fclose(probe);
-                    g_mslices.paths->pkgroot_note_builtin(cand, base);
+                    msl->paths->pkgroot_note_builtin(cand, base);
                     *out = cand;
                     return 0;
                 }
@@ -1926,11 +1963,11 @@ impl ModuleScanOps for ModuleScan {
                 probe = fopen(cand, "r");
                 if (probe) {
                     fclose(probe);
-                    if (!g_mslices.scan->path_warned) {
-                        g_mslices.scan->path_warned = 1;
+                    if (!msl->scan->path_warned) {
+                        msl->scan->path_warned = 1;
                         fprintf(stderr, "ctc: warning: lib/std is deprecated; use lib/core (DOC-87)\n"); /* DOC-87 迁移回退 */
                     }
-                    g_mslices.paths->pkgroot_note_builtin(cand, base);
+                    msl->paths->pkgroot_note_builtin(cand, base);
                     *out = cand;
                     return 0;
                 }
@@ -1942,11 +1979,11 @@ impl ModuleScanOps for ModuleScan {
                 probe = fopen(cand, "r");
                 if (probe) {
                     fclose(probe);
-                    if (!g_mslices.scan->path_warned) {
-                        g_mslices.scan->path_warned = 1;
+                    if (!msl->scan->path_warned) {
+                        msl->scan->path_warned = 1;
                         fprintf(stderr, "ctc: warning: lib/std is deprecated; use lib/core (DOC-87)\n"); /* DOC-87 迁移回退 */
                     }
-                    g_mslices.paths->pkgroot_note_builtin(cand, base);
+                    msl->paths->pkgroot_note_builtin(cand, base);
                     *out = cand;
                     return 0;
                 }
@@ -2106,6 +2143,7 @@ impl ModuleScanOps for ModuleScan {
     int resolve_one(const char *from, const char *rel, char **out, int *is_hdr, int *is_map,
                     char **err, int line)
     {
+        struct ModuleSlices *msl = ModuleBuild::slices();
         struct Module *mm = self->m;
         (void)mm;
         char *dir;
@@ -2128,7 +2166,7 @@ impl ModuleScanOps for ModuleScan {
         *err = (char *)0;
         hit = 0;
         first_local = 0;
-        if (g_mslices.scan->path_dir( from, &dir) != 0) return -1;
+        if (msl->scan->path_dir( from, &dir) != 0) return -1;
         for (r = -1; r < mm->program.imports.ninc; r++) {
             root = (r < 0) ? dir : mm->program.imports.incdirs.get(r);
             st = ModuleBoundaryNs::ct_root_find(root, rel, &cand, &cand_hdr, &cand_map, &msg);
@@ -2189,7 +2227,7 @@ impl ModuleScanOps for ModuleScan {
                 if (line > 0) return semantics::DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(line, 1), bmsg, from);
                 return mm->fail(bmsg);
             }
-            broot = g_mslices.paths->builtin_provenance_root();
+            broot = msl->paths->builtin_provenance_root();
             bst = ModuleBoundaryNs::ct_root_find(broot, sub, &bcand, &bhdr, &bmap, &bmsg);
             if (bst < 0) {
                 if (line > 0) return semantics::DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(line, 1), bmsg, from);
@@ -2306,13 +2344,14 @@ impl ModuleScanOps for ModuleScan {
     }
     int src_wants_Box(const char *path)
     {
+        struct ModuleSlices *msl = ModuleBuild::slices();
         struct Module *mm = self->m;
         (void)mm;
         FILE *f;
         char line[1024];
         (void)mm;
 
-        if (g_mslices.scan->src_declares_Box(path)) return 0;
+        if (msl->scan->src_declares_Box(path)) return 0;
         f = fopen(path, "r");
         if (!f) return 0;
         while (fgets(line, sizeof line, f)) {
@@ -2361,6 +2400,7 @@ impl ModuleScanOps for ModuleScan {
     }
     int inputs_want_Box(const char **ins, int n)
     {
+        struct ModuleSlices *msl = ModuleBuild::slices();
         struct Module *mm = self->m;
         (void)mm;
         int i;
@@ -2369,9 +2409,9 @@ impl ModuleScanOps for ModuleScan {
            so the built-in layer must stay out even if another unit names
            `Box<...>`; otherwise the two templates collide. */
         for (i = 0; i < n; i++)
-            if (g_mslices.scan->src_declares_Box(ins[i])) return 0;
+            if (msl->scan->src_declares_Box(ins[i])) return 0;
         for (i = 0; i < n; i++)
-            if (g_mslices.scan->src_wants_Box( ins[i])) return 1;
+            if (msl->scan->src_wants_Box( ins[i])) return 1;
         return 0;
     }
 }
@@ -2379,11 +2419,12 @@ impl ModuleScanOps for ModuleScan {
 impl ModuleLayoutOps for ModuleLayout {
     int assign_layout_owners()
     {
+        struct ModuleSlices *msl = ModuleBuild::slices();
         struct Module *mm = self->m;
         (void)mm;
         int n, i;
 
-        g_mslices.units->emit_bind();
+        msl->units->emit_bind();
         if (semantics::BuildChecksAbiNs::build_checks_tag_forward_ptrs(&mm->program, mm->ctx.sym) != 0) return 1;
         n = semantics::BuildChecksAbiNs::build_checks_inst_count(mm->ctx.sym);
         for (i = 0; i < n; i++)
@@ -2393,6 +2434,7 @@ impl ModuleLayoutOps for ModuleLayout {
     }
     int inst_layout_owner(int ii)
     {
+        struct ModuleSlices *msl = ModuleBuild::slices();
         struct Module *mm = self->m;
         (void)mm;
         int n, v;
@@ -2401,7 +2443,7 @@ impl ModuleLayoutOps for ModuleLayout {
         if (ii < 0 || ii >= n) return -1;
         v = semantics::BuildChecksAbiNs::build_checks_layout_owner(mm->ctx.sym, ii);
         if (v >= 0) return v;
-        g_mslices.units->emit_bind();
+        msl->units->emit_bind();
         v = EmitBoundaryPlan::inst_layout_owner(ii);
         semantics::BuildChecksNs::build_checks_layout_owner_set(mm->ctx.sym, ii, v);
         return v;
@@ -2504,6 +2546,7 @@ impl ModuleLayoutOps for ModuleLayout {
     }
     int cache_key_of(int u, char **out)
     {
+        struct ModuleSlices *msl = ModuleBuild::slices();
         struct Module *mm = self->m;
         struct Unit *urow = mm->program.unit_table.units->at(u);
         (void)mm;
@@ -2558,7 +2601,7 @@ impl ModuleLayoutOps for ModuleLayout {
         kcap = 0;
         rc = mm->cache->key(urow->path, ih, dep, mm->opts.line_force,
                               mm->opts.diag_json, mm->opts.runtime_checks,
-                              mm->program.imports.nsroot, g_mslices.layout->keep_digest(), &key, &kcap);
+                              mm->program.imports.nsroot, msl->layout->keep_digest(), &key, &kcap);
         if (rc != 0) {
             free(ih);
             free(key);
@@ -2591,11 +2634,12 @@ impl ModuleUnitsOps for ModuleUnits {
     }
     int lu_register(const char *path, int *pu, int *p_is_hdr, int *p_is_map)
     {
+        struct ModuleSlices *msl = ModuleBuild::slices();
         struct Module *mm = self->m;
         (void)mm;
         int u, k, is_hdr, is_map;
 
-        if (g_mslices.units->ensure_unit_capacity( mm->program.unit_table.nunits + 1) != 0) return -1;
+        if (msl->units->ensure_unit_capacity( mm->program.unit_table.nunits + 1) != 0) return -1;
         u = mm->program.unit_table.nunits;
         mm->program.unit_table.nunits++;
         {
@@ -2618,7 +2662,7 @@ impl ModuleUnitsOps for ModuleUnits {
             /* S1a-0 C2p-11: the base is a file-name component, but a deep path
                still reaches this row; give the extractor the formal bound. */
             char *basebuf = program::BuildApiNs::prog_alloc(1024);
-            if (g_mslices.scan->base_name( path, basebuf, 1024, &is_hdr, &is_map) != 0)
+            if (msl->scan->base_name( path, basebuf, 1024, &is_hdr, &is_map) != 0)
                 return -1;
             row->base = program::BuildApiNs::prog_intern(basebuf);
             if (!row->base) return mm->fail("out of memory");
@@ -2646,7 +2690,7 @@ impl ModuleUnitsOps for ModuleUnits {
             }
         }
         BndUnit::set_unit_mode(is_map, is_hdr,
-                                     (!is_map && g_mslices.paths->c_boundary_for( path)) ? 1 : 0,
+                                     (!is_map && msl->paths->c_boundary_for( path)) ? 1 : 0,
                                      row->base);
         /* A shim belongs to a mapping/header unit (batch 39, PH-65 R5): `<base>.shim.h` is
            an include root for the consumer, `<base>.shim.c` joins the program.
@@ -2664,7 +2708,7 @@ impl ModuleUnitsOps for ModuleUnits {
             struct stat st;
             /* The diagnostic names the file the user has to add, so it holds a
                path; `sem_error` prints the message directly (no 160-byte cap). */
-            if (g_mslices.scan->path_dir( path, &dir) != 0) return -1;
+            if (msl->scan->path_dir( path, &dir) != 0) return -1;
             h = program::prog_fmt("%s/%s.shim.h", dir, row->base);
             c = program::prog_fmt("%s/%s.shim.c", dir, row->base);
             if (stat(h, &st) == 0) {
@@ -2720,9 +2764,10 @@ impl ModuleUnitsOps for ModuleUnits {
     }
     void lu_shadow_warn(int u)
     {
+        struct ModuleSlices *msl = ModuleBuild::slices();
         struct Module *mm = self->m;
         (void)mm;
-        if (mm->program.unit_table.units->at(u)->is_map && !g_mslices.scan->is_builtin_unit( u)) {
+        if (mm->program.unit_table.units->at(u)->is_map && !msl->scan->is_builtin_unit( u)) {
             int mi, bi, mj, bj, moved = 0;
             for (mi = 0; mi < BndTables::map_count(); mi++) {
                 struct MapTable *pm;
@@ -2831,13 +2876,14 @@ impl ModuleUnitsOps for ModuleUnits {
     }
     int builtin_live_for(int u)
     {
+        struct ModuleSlices *msl = ModuleBuild::slices();
         struct Module *m = self->m;
         (void)m;
         int slot, i, rc;
         (void)m;
 
-        if (!g_mslices.scan->is_builtin_unit( u)) return 1;
-        slot = g_mslices.units->builtin_slot( u);
+        if (!msl->scan->is_builtin_unit( u)) return 1;
+        slot = msl->units->builtin_slot( u);
         if (slot < 0) return 1;
         /* D-036 D3.4: the layer's mapping unit has no import edge, so the
            semantic graph cannot see it; its liveness is exactly "a consumer
@@ -2860,10 +2906,11 @@ impl ModuleUnitsOps for ModuleUnits {
     }
     int write_unit_header(int u)
     {
+        struct ModuleSlices *msl = ModuleBuild::slices();
         struct Module *m = self->m;
         (void)m;
         {
-            int bs = g_mslices.units->builtin_slot( u);
+            int bs = msl->units->builtin_slot( u);
             if (bs >= 0 && m->program.computed_live && !BuiltinLayerNs::builtin_layer_live(&m->builtins, bs)) return 0;
         }
         const char *why;
@@ -2876,10 +2923,11 @@ impl ModuleUnitsOps for ModuleUnits {
     }
     int emit_unit(int u)
     {
+        struct ModuleSlices *msl = ModuleBuild::slices();
         struct Module *m = self->m;
         (void)m;
         {
-            int bs = g_mslices.units->builtin_slot( u);
+            int bs = msl->units->builtin_slot( u);
             if (bs >= 0 && m->program.computed_live && !BuiltinLayerNs::builtin_layer_live(&m->builtins, bs)) return 0;
         }
         const char *why;
@@ -2888,7 +2936,7 @@ impl ModuleUnitsOps for ModuleUnits {
         m->path = m->program.unit_table.units->at(u)->path;
         CheckBoundaryNs::check_boundary_set_path(m->path);
         BndCfg::set_path(m->path);
-        EmitBoundaryCfg::bind_io_mask(g_mslices.units->io_header_mask( u));
+        EmitBoundaryCfg::bind_io_mask(msl->units->io_header_mask( u));
         if (EmitBoundaryRun::unit(u) != 0) {
             why = EmitBoundaryRun::last_error();
             if (why[0]) return m->fail_emit(why);
@@ -2932,6 +2980,7 @@ impl ModuleUnitsOps for ModuleUnits {
 impl ModuleCcOps for ModuleCc {
     int cc_options(struct CcOptions *o, int emit_only)
     {
+        struct ModuleSlices *msl = ModuleBuild::slices();
         struct Module *mm = self->m;
         (void)mm;
         int u, i, ncap;
@@ -2946,7 +2995,7 @@ impl ModuleCcOps for ModuleCc {
         o->nshims = 0;
         if (!o->incdirs || !o->srcs || !o->shims) {
             fprintf(stderr, "ctc: out of memory\n");
-            g_mslices.cc->cc_options_free( o);
+            msl->cc->cc_options_free( o);
             return 1;
         }
         if (emit_only) {
@@ -2972,16 +3021,16 @@ impl ModuleCcOps for ModuleCc {
             int bs;
             char *mdir;
             if (!mm->program.unit_table.units->at(u)->is_map) continue;
-            bs = g_mslices.units->builtin_slot( u);
+            bs = msl->units->builtin_slot( u);
             if (bs >= 0) {
                 /* D-036 D3.2: the layer's mapping root enters the line only
                    when a consumer resolved one of its bindings. */
                 if (!mm->program.unit_table.units->at(u)->builtin_map_used) continue;
-                if (g_mslices.scan->path_dir( mm->program.unit_table.units->at(u)->path, &mdir) != 0) return 1;
+                if (msl->scan->path_dir( mm->program.unit_table.units->at(u)->path, &mdir) != 0) return 1;
             } else {
                 /* D-036 D4.6: a fully shadowed mapping unit keeps its root
                    only when a qualified call used it (D4.4). */
-                if (g_mslices.paths->ct_unit_shadow_skip( u)) continue;
+                if (msl->paths->ct_unit_shadow_skip( u)) continue;
                 if (!mm->program.unit_table.units->at(u)->has_shim) continue;
                 mdir = mm->program.unit_table.units->at(u)->shim_dir;
             }
@@ -3007,7 +3056,7 @@ impl ModuleCcOps for ModuleCc {
                 int bs;
                 char *src;
                 if (mm->program.unit_table.units->at(u)->is_map) continue;
-                bs = g_mslices.units->builtin_slot( u);
+                bs = msl->units->builtin_slot( u);
                 if (mm->opts.emit_c && bs >= 0) continue;
                 if (bs >= 0 && !BuiltinLayerNs::builtin_layer_live(&mm->builtins, bs)) continue;
                 src = program::prog_fmt("%s/%s.c", mm->program.outdir,
@@ -3049,6 +3098,7 @@ impl ModuleCcOps for ModuleCc {
     }
     int br_cstd(struct CcOptions *o)
     {
+        struct ModuleSlices *msl = ModuleBuild::slices();
         struct Module *mm = self->m;
         (void)mm;
         int i, u, mask, any;
@@ -3073,7 +3123,7 @@ impl ModuleCcOps for ModuleCc {
                 || !mm->program.unit_table.units->at(u)->shim_h) continue;
             /* A fully shadowed mapping publishes no shim, so its source never
                reaches the product. */
-            if (g_mslices.paths->ct_unit_shadow_skip( u)) continue;
+            if (msl->paths->ct_unit_shadow_skip( u)) continue;
             CstdScanNs::ct_cstd_scan_file(mm->program.unit_table.units->at(u)->shim_h, &m);
             if (m) { mask = m; where = mm->program.unit_table.units->at(u)->shim_h; any = 1; }
         }
@@ -3084,7 +3134,7 @@ impl ModuleCcOps for ModuleCc {
             char *hp;
             if (!mm->program.unit_table.units->at(u)->is_hdr) continue;
             /* A dead built-in layer has no header in the product. */
-            bs = g_mslices.units->builtin_slot( u);
+            bs = msl->units->builtin_slot( u);
             if (bs >= 0 && !BuiltinLayerNs::builtin_layer_live(&mm->builtins, bs)) continue;
             hb = strcmp(mm->program.unit_table.units->at(u)->base, "String") == 0
                  ? "String_" : mm->program.unit_table.units->at(u)->base;
@@ -3121,6 +3171,7 @@ impl ModuleCcOps for ModuleCc {
 impl ModuleOptionsOps for ModuleOptions {
     int br_options(struct BuildRun *r, int argc, char **argv)
     {
+        struct ModuleSlices *msl = ModuleBuild::slices();
         struct Module *mm = self->m;
         (void)mm;
         /* S1a-0 C1: the per-run rows are heap blocks. `inputs` is bounded by
@@ -3161,7 +3212,7 @@ impl ModuleOptionsOps for ModuleOptions {
         if (mm->opts.cflags != 0) mm->opts.cflags[0] = 0;
         if (mm->opts.ldflags != 0) mm->opts.ldflags[0] = 0;
         for (r->i = 1; r->i < argc; r->i++) {
-            int st = g_mslices.options->br_opt_one( r, argc, argv);
+            int st = msl->options->br_opt_one( r, argc, argv);
             if (st < 0) return 1;
             if (st == 0) continue;
             if (r->ninput >= CAP_LIMIT) {
@@ -3182,7 +3233,7 @@ impl ModuleOptionsOps for ModuleOptions {
                 for (k = 0; k < BuiltinLayerNs::builtin_layer_count(&mm->builtins); k++)
                     if (BuiltinLayerNs::builtin_layer_unit(&mm->builtins, k) == r->i) bu = 1;
                 if (bu) continue;
-                mask |= g_mslices.units->io_header_mask( r->i);
+                mask |= msl->units->io_header_mask( r->i);
             }
             if (mask & 1) printf("stdio.h\n");
             if (mask & 2) printf("wchar.h\n");
@@ -3190,7 +3241,7 @@ impl ModuleOptionsOps for ModuleOptions {
         }
         /* PH-65 R1 observability: print the resolved policy and stop. */
         if (mm->opts.show_c_boundary) {
-            printf("%s\n", g_mslices.paths->c_boundary_for( r->inputs[0]) ? "strict" : "allow");
+            printf("%s\n", msl->paths->c_boundary_for( r->inputs[0]) ? "strict" : "allow");
             { r->rc = 0; return 1; }
         }
         if (mm->opts.lib_mode && mm->opts.emit_c) {
@@ -3226,7 +3277,7 @@ impl ModuleOptionsOps for ModuleOptions {
             { r->rc = 1; return 1; }
         }
         if (!mm->program.imports.nsroot) {
-            if (g_mslices.scan->path_dir( r->inputs[0], &r->root) != 0) {
+            if (msl->scan->path_dir( r->inputs[0], &r->root) != 0) {
                 { r->rc = BndCfg::report(); return 1; }
             }
             mm->program.imports.nsroot = r->root;
@@ -3237,7 +3288,7 @@ impl ModuleOptionsOps for ModuleOptions {
         {
             char *nmsg;
             char *nfile;
-            if (g_mslices.units->ct_pkg_ns_clash( &nmsg, &nfile)) {
+            if (msl->units->ct_pkg_ns_clash( &nmsg, &nfile)) {
                 semantics::DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(1, 1), nmsg, nfile);
                 fprintf(stderr, "ctc: %d error(s) generated\n", semantics::DiagApiNs::diagapi_nsem());
                 { r->rc = 1; return 1; }
@@ -3337,6 +3388,7 @@ impl ModuleOptionsOps for ModuleOptions {
     }
     int br_opt_arg(struct BuildRun *r, int argc, char **argv)
     {
+        struct ModuleSlices *msl = ModuleBuild::slices();
         struct Module *mm = self->m;
         (void)mm;
         if (strncmp(argv[r->i], "--c-boundary=", 13) == 0) {
@@ -3498,7 +3550,7 @@ impl ModuleOptionsOps for ModuleOptions {
                 { r->rc = 1; return -1; }
             }
             r->i++;
-            if (g_mslices.units->ensure_incdir_capacity( mm->program.imports.ninc + 1) != 0) {
+            if (msl->units->ensure_incdir_capacity( mm->program.imports.ninc + 1) != 0) {
                 fprintf(stderr, "ctc: out of memory\n");
                 { r->rc = 1; return -1; }
             }
@@ -3520,11 +3572,12 @@ impl ModuleOptionsOps for ModuleOptions {
     }
     int br_opt_one(struct BuildRun *r, int argc, char **argv)
     {
+        struct ModuleSlices *msl = ModuleBuild::slices();
         struct Module *mm = self->m;
         (void)mm;
-        int st = g_mslices.options->br_opt_switch( r, argv);
+        int st = msl->options->br_opt_switch( r, argv);
         if (st <= 0) return st;
-        st = g_mslices.options->br_opt_arg( r, argc, argv);
+        st = msl->options->br_opt_arg( r, argc, argv);
         if (st <= 0) return st;
         if (argv[r->i][0] == '-' && argv[r->i][1]) {
             fprintf(stderr, "ctc: unknown option '%s'\n", argv[r->i]);
@@ -3611,6 +3664,7 @@ impl ModuleBuildOps for ModuleBuild {
        (same order, same bytes, same lines). */
     int br_fwd_trim_pair(int u)
     {
+        struct ModuleSlices *msl = ModuleBuild::slices();
         struct Module *mm = self->m;
         struct Unit *un = mm->program.unit_table.units->at(u);
         struct Amal_buf src_c, out_c, src_h, out_h, names;
@@ -3641,12 +3695,12 @@ impl ModuleBuildOps for ModuleBuild {
         if (strncmp(un->base, "String", 6) == 0 && un->base[6] == 0) hb = "String_";
         else hb = un->base;
 
-        if (g_mslices.options->br_file_ok(program::prog_fmt("%s/%s.c", mm->program.outdir, un->base))) {
+        if (msl->options->br_file_ok(program::prog_fmt("%s/%s.c", mm->program.outdir, un->base))) {
             if (src_c.load(program::prog_fmt("%s/%s.c", mm->program.outdir, un->base)) != 0) rc = -1;
             if (rc == 0) {
                 self->br_fwd_block(&src_c, &cst, &cen);
                 if (un->is_hdr
-                    && g_mslices.options->br_file_ok(program::prog_fmt("%s/%s.h", mm->program.outdir, hb))) {
+                    && msl->options->br_file_ok(program::prog_fmt("%s/%s.h", mm->program.outdir, hb))) {
                     if (src_h.load(program::prog_fmt("%s/%s.h", mm->program.outdir, hb)) != 0) rc = -1;
                     else {
                         has_h = 1;
@@ -3838,12 +3892,13 @@ impl ModuleBuildOps for ModuleBuild {
        of `ct_runtime.c/.h`, which is outside A's scope and must stay unchanged. */
     int br_fwd_trim(int user_only)
     {
+        struct ModuleSlices *msl = ModuleBuild::slices();
         struct Module *mm = self->m;
         int u;
 
         for (u = 0; u < mm->program.unit_table.nunits; u++) {
             if (mm->program.unit_table.units->at(u)->is_map) continue;
-            if (user_only && g_mslices.units->builtin_slot(u) >= 0) continue;
+            if (user_only && msl->units->builtin_slot(u) >= 0) continue;
             if (self->br_fwd_trim_pair(u) != 0) return 1;
         }
         return 0;
@@ -3851,12 +3906,13 @@ impl ModuleBuildOps for ModuleBuild {
 
     int br_lib(struct BuildRun *r)
     {
+        struct ModuleSlices *msl = ModuleBuild::slices();
         struct Module *mm = self->m;
         (void)mm;
             if (mm->opts.lib_mode) {
                 const char *od = mm->opts.outdir_opt ? mm->opts.outdir_opt : ".ctbuild";
                 char *hp;
-                g_mslices.units->emit_bind();
+                msl->units->emit_bind();
                 /* S8 emitter contract: `--lib` writes the ABI header and the
                    units before the normal build plan is bound, so build the
                    shell rows here. Liveness is not computed yet on this path,
@@ -3875,9 +3931,9 @@ impl ModuleBuildOps for ModuleBuild {
                                                    mm->program.unit_table.units->at(r->u)->is_hdr) != 0)
                         { r->rc = 1; return 1; }
                 }
-                if (g_mslices.scan->lib_scan( r->root_u) != 0) { r->rc = 1; return 1; }
+                if (msl->scan->lib_scan( r->root_u) != 0) { r->rc = 1; return 1; }
                 /* the export set is filled by the scan: refresh the bound ABI */
-                g_mslices.units->emit_bind();
+                msl->units->emit_bind();
                 if (EmitBoundaryPlan::plan_abi() != 0) { r->rc = 1; return 1; }
                 mm->program.outdir = program::BuildApiNs::prog_dup(od);
                 if (ModuleBoundaryNs::ct_ensure_dir(mm->program.outdir) != 0) {
@@ -3913,20 +3969,20 @@ impl ModuleBuildOps for ModuleBuild {
                 for (r->u = 0; r->u < mm->program.unit_table.nunits; r->u++) {
                     if (mm->program.unit_table.units->at(r->u)->is_map) continue;
                     if (EmitBoundaryPlan::unit_dead_builtin(r->u)) continue;
-                    if (g_mslices.units->emit_unit( r->u) != 0) { r->rc = 1; return 1; }
-                    if (mm->program.unit_table.units->at(r->u)->is_hdr && g_mslices.units->write_unit_header( r->u) != 0) { r->rc = 1; return 1; }
+                    if (msl->units->emit_unit( r->u) != 0) { r->rc = 1; return 1; }
+                    if (mm->program.unit_table.units->at(r->u)->is_hdr && msl->units->write_unit_header( r->u) != 0) { r->rc = 1; return 1; }
                 }
                 /* SH-192 / D-112 A: `--lib` publishes the same user-unit
                    products, so it gets the same pre-declaration trim before
                    the objects are compiled; built-in headers keep their block
                    (their generic instances name user element tags, LANG-51). */
-                if (g_mslices.build->br_fwd_trim( 1) != 0) { r->rc = 1; return 1; }
+                if (msl->build->br_fwd_trim( 1) != 0) { r->rc = 1; return 1; }
                 /* v1-PH-2 S9: `--lib` publishes headers, so it publishes the
                    shims those headers include: copy every `<base>.shim.h` next
                    to the object files (the normal build does the same after
                    its emit loop). */
                 for (r->u = 0; r->u < mm->program.unit_table.nunits; r->u++)
-                    if (g_mslices.finish->br_copy_shim( r->u, 0) != 0)
+                    if (msl->finish->br_copy_shim( r->u, 0) != 0)
                         { r->rc = 1; return 1; }
                 for (r->u = 0; r->u < mm->program.unit_table.nunits; r->u++) {
                     char *src, *obj;
@@ -3967,7 +4023,7 @@ impl ModuleBuildOps for ModuleBuild {
                             if (!mm->program.unit_table.units->at(kk)->has_shim) continue;
                             /* D-036 D4.6: a fully shadowed mapping unit adds
                                no root unless a qualified call used it. */
-                            if (g_mslices.paths->ct_unit_shadow_skip( kk)) continue;
+                            if (msl->paths->ct_unit_shadow_skip( kk)) continue;
                             if (ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, "-I") != 0
                                 || ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap,
                                                 mm->program.unit_table.units->at(kk)->shim_dir) != 0) {
@@ -4029,7 +4085,7 @@ impl ModuleBuildOps for ModuleBuild {
                         int kk;
                         for (kk = 0; kk < mm->program.unit_table.nunits; kk++) {
                             if (!mm->program.unit_table.units->at(kk)->has_shim) continue;
-                            if (g_mslices.paths->ct_unit_shadow_skip( kk)) continue;
+                            if (msl->paths->ct_unit_shadow_skip( kk)) continue;
                             if (ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap, "-I") != 0
                                 || ModuleBoundaryNs::ct_cmd_token(&cmd, &cmdcap,
                                                 mm->program.unit_table.units->at(kk)->shim_dir) != 0) {
@@ -4086,7 +4142,7 @@ impl ModuleBuildOps for ModuleBuild {
                         program::BuildTextNs::prog_text_free(&cmd, &cmdcap);
                         { r->rc = 1; return 1; }
                     }
-                    if (g_mslices.finish->br_ar_objects( &cmd, &cmdcap) != 0) {
+                    if (msl->finish->br_ar_objects( &cmd, &cmdcap) != 0) {
                         program::BuildTextNs::prog_text_free(&cmd, &cmdcap);
                         { r->rc = 1; return 1; }
                     }
@@ -4114,7 +4170,7 @@ impl ModuleBuildOps for ModuleBuild {
                             program::BuildTextNs::prog_text_free(&cmd, &cmdcap);
                             { r->rc = 1; return 1; }
                         }
-                        if (g_mslices.finish->br_ar_objects( &cmd, &cmdcap) != 0) {
+                        if (msl->finish->br_ar_objects( &cmd, &cmdcap) != 0) {
                             program::BuildTextNs::prog_text_free(&cmd, &cmdcap);
                             { r->rc = 1; return 1; }
                         }
@@ -4157,6 +4213,7 @@ impl ModuleBuildOps for ModuleBuild {
     }
     int br_amalgam(struct BuildRun *r)
     {
+        struct ModuleSlices *msl = ModuleBuild::slices();
         struct Module *mm = self->m;
         (void)mm;
         char **rtc, **rth, **usrc, **uhdr, **drop;
@@ -4191,7 +4248,7 @@ impl ModuleBuildOps for ModuleBuild {
             char *cpath, *hpath;
 
             if (mm->program.unit_table.units->at(u)->is_map) continue;
-            bs = g_mslices.units->builtin_slot( u);
+            bs = msl->units->builtin_slot( u);
             base = mm->program.unit_table.units->at(u)->base;
             hb = strcmp(base, "String") == 0 ? "String_" : base;
             cpath = program::prog_fmt("%s/%s.c", mm->program.outdir, base);
@@ -4200,14 +4257,14 @@ impl ModuleBuildOps for ModuleBuild {
             if (bs >= 0) {
                 live = BuiltinLayerNs::builtin_layer_live(&mm->builtins, bs);
                 if (!live) continue;
-                if (g_mslices.options->br_file_ok( cpath)) rtc[nrtc++] = cpath;
-                if (g_mslices.options->br_file_ok( hpath)) rth[nrth++] = hpath;
+                if (msl->options->br_file_ok( cpath)) rtc[nrtc++] = cpath;
+                if (msl->options->br_file_ok( hpath)) rth[nrth++] = hpath;
             } else {
-                if (g_mslices.options->br_file_ok( cpath)) {
+                if (msl->options->br_file_ok( cpath)) {
                     udirty[nusrc] = r->dirty[u];
                     usrc[nusrc++] = cpath;
                 }
-                if (mm->program.unit_table.units->at(u)->is_hdr && g_mslices.options->br_file_ok( hpath))
+                if (mm->program.unit_table.units->at(u)->is_hdr && msl->options->br_file_ok( hpath))
                     uhdr[nuhdr++] = hpath;
             }
         }
@@ -4256,7 +4313,7 @@ impl ModuleBuildOps for ModuleBuild {
                     const char *base, *hb;
                     char *cpath, *hpath;
                     if (mm->program.unit_table.units->at(u)->is_map) continue;
-                    if (g_mslices.units->builtin_slot( u) < 0) continue;
+                    if (msl->units->builtin_slot( u) < 0) continue;
                     base = mm->program.unit_table.units->at(u)->base;
                     hb = strcmp(base, "String") == 0 ? "String_" : base;
                     cpath = program::prog_fmt("%s/%s.c", mm->program.outdir, base);
@@ -4309,7 +4366,7 @@ impl ModuleBuildOps for ModuleBuild {
                marker strip have run). Trim the user pairs now; the built-in
                layer is what `ct_runtime.c/.h` was merged from, so it stays
                untouched (`user_only`). `--emit-c=single` never enters here. */
-            if (rc == 0) rc = g_mslices.build->br_fwd_trim( 1);
+            if (rc == 0) rc = msl->build->br_fwd_trim( 1);
             /* LANG-53 E3: the multi product keeps the per-unit user `.c`, now
                trimmed and marker-free. Re-stamp each dirty unit's key with the
                final bytes so the next build hits and leaves the file alone. */
@@ -4319,13 +4376,13 @@ impl ModuleBuildOps for ModuleBuild {
                 char *key;
 
                 if (mm->program.unit_table.units->at(u)->is_map) continue;
-                if (g_mslices.units->builtin_slot( u) >= 0) continue;
+                if (msl->units->builtin_slot( u) >= 0) continue;
                 if (!r->dirty[u]) continue;
                 base = mm->program.unit_table.units->at(u)->base;
                 cpath = program::prog_fmt("%s/%s.c", mm->program.outdir, base);
-                if (!g_mslices.options->br_file_ok( cpath)) continue;
+                if (!msl->options->br_file_ok( cpath)) continue;
                 key = (char *)0;
-                if (g_mslices.layout->cache_key_of( u, &key) == 0)
+                if (msl->layout->cache_key_of( u, &key) == 0)
                     mm->cache->store(cpath, key);
                 free(key);
             }
@@ -4347,6 +4404,7 @@ impl ModuleBuildOps for ModuleBuild {
 impl ModuleLoadOps for ModuleLoad {
     int br_prepare(struct BuildRun *r)
     {
+        struct ModuleSlices *msl = ModuleBuild::slices();
         struct Module *mm = self->m;
         (void)mm;
         mm->program.unit_table.nunits = 0;
@@ -4376,7 +4434,7 @@ impl ModuleLoadOps for ModuleLoad {
         if (mm->opts.types_level > 0) BndCfg::set_types_mode(1);
         /* PH-82: one package per run, so the build's first input decides the
            leak policy for every unit in it (D-012's "本包"). */
-        semantics::DiagApiNs::diagapi_set_leaks_error(g_mslices.paths->leaks_for( r->ninput > 0 ? r->inputs[0] : ""));
+        semantics::DiagApiNs::diagapi_set_leaks_error(msl->paths->leaks_for( r->ninput > 0 ? r->inputs[0] : ""));
         mm->opts.diag_emitted = 0;
         BndCfg::clear_error();
         /* LANG-10 7b: a parse failure follows `--diagnostics=json`; build keeps
@@ -4399,6 +4457,7 @@ impl ModuleLoadOps for ModuleLoad {
     }
     int br_load_builtin(struct BuildRun *r)
     {
+        struct ModuleSlices *msl = ModuleBuild::slices();
         struct Module *mm = self->m;
         (void)mm;
         /* Phase 29 E29-5: the built-in layer is loaded as a unit of every
@@ -4435,11 +4494,11 @@ impl ModuleLoadOps for ModuleLoad {
                    `ct compile` already returns before its splice loop. */
                 if (mm->opts.freestanding) break;
                 if (BuiltinLayerNs::builtin_layer_is_box(bi)
-                    && !g_mslices.scan->inputs_want_Box( r->inputs, r->ninput))
+                    && !msl->scan->inputs_want_Box( r->inputs, r->ninput))
                     continue;
                 base = BuiltinLayerNs::builtin_layer_file(bi);
                 {
-                    int br = g_mslices.scan->find_builtin( r->inputs[0], base, &bpath);
+                    int br = msl->scan->find_builtin( r->inputs[0], base, &bpath);
                     if (br == -2) { r->rc = BndCfg::report(); return 1; }
                     if (br != 0) continue;
                 }
@@ -4494,6 +4553,7 @@ impl ModuleLoadOps for ModuleLoad {
     }
     int br_load_inputs(struct BuildRun *r)
     {
+        struct ModuleSlices *msl = ModuleBuild::slices();
         struct Module *mm = self->m;
         (void)mm;
         /* P36 S4a2: the built-in layer's functions do not count against the
@@ -4512,16 +4572,16 @@ impl ModuleLoadOps for ModuleLoad {
             /* LANG-51 / D-037: with every unit in the table, decide the one
                owner header of each complete-layout instance before any plan
                row or product is built. */
-            if (g_mslices.layout->assign_layout_owners() != 0)
+            if (msl->layout->assign_layout_owners() != 0)
                 { r->rc = BndCfg::report(); return 1; }
             /* PH-48 L48-2: reject an exported Drop whose body cannot be reached
                through the type's header before any product is written. */
-            if (g_mslices.layout->check_drop_visibility() != 0)
+            if (msl->layout->check_drop_visibility() != 0)
                 { r->rc = BndCfg::report(); return 1; }
             /* PH-82: the direct-cycle warning is a whole-build property (the
                field graph spans units), so it runs once after every unit is
                in the symbol table and before the cache/emit walk. */
-            if (g_mslices.paths->cycle_check() != 0)
+            if (msl->paths->cycle_check() != 0)
                 { r->rc = BndCfg::report(); return 1; }
             /* `leaks = error` fails the run here, before any `.c`/`.h`/archive
                is written, and covers `--lib` too (that branch returns before
@@ -4574,13 +4634,14 @@ impl ModuleLoadOps for ModuleLoad {
     }
     int br_emit(struct BuildRun *r)
     {
+        struct ModuleSlices *msl = ModuleBuild::slices();
         struct Module *mm = self->m;
         (void)mm;
         /* PH-64 T2: decide, once per build, which built-in units the program
            can reach. A dead unit is neither emitted nor linked, and the
            products stop including its header. */
         if (mm->setup_builtin_live() != 0) { r->rc = 1; return 1; }
-        g_mslices.units->emit_bind();
+        msl->units->emit_bind();
         /* S8 emitter contract: the liveness decision is TGraph's; the emitter
            receives it as LModule plan metadata, never as a module table. */
         LowerBoundaryPlanNs::lower_boundary_plan_set_live(BuiltinLayerNs::builtin_layer_lives(&mm->builtins),
@@ -4613,7 +4674,7 @@ impl ModuleLoadOps for ModuleLoad {
                                            mm->program.unit_table.units->at(r->u)->is_hdr) != 0)
                 { r->rc = BndCfg::report(); return 1; }
         }
-        if (g_mslices.paths->ct_shim_ambiguity( mm->program.unit_table.units->at(0), mm->program.unit_table.nunits)) { r->rc = 1; return 1; }
+        if (msl->paths->ct_shim_ambiguity( mm->program.unit_table.units->at(0), mm->program.unit_table.nunits)) { r->rc = 1; return 1; }
         for (r->o = 0; r->o < r->cn; r->o++) {
             char *outc;
             char *key;
@@ -4648,7 +4709,7 @@ impl ModuleLoadOps for ModuleLoad {
                     EmitBoundaryCfg::set_lir_body_hook();
                 }
             }
-            if (g_mslices.units->emit_unit( r->u) != 0) {
+            if (msl->units->emit_unit( r->u) != 0) {
                 /* the `.c` was already opened, so a failure leaves half a file;
                    a failed unit must not leave an artefact behind */
                 outc = program::prog_fmt("%s/%s.c", mm->program.outdir,
@@ -4657,7 +4718,7 @@ impl ModuleLoadOps for ModuleLoad {
                 { r->rc = BndCfg::report(); return 1; }
             }
             LowerBoundaryNs::lower_boundary_report_printed();
-            if (mm->program.unit_table.units->at(r->u)->is_hdr && g_mslices.units->write_unit_header( r->u) != 0) {
+            if (mm->program.unit_table.units->at(r->u)->is_hdr && msl->units->write_unit_header( r->u) != 0) {
                 /* symmetric with the `.c` above: a half-written `.h` looks like
                    a real artefact, so drop it too */
                 outc = program::prog_fmt("%s/%s.h", mm->program.outdir,
@@ -4672,8 +4733,8 @@ impl ModuleLoadOps for ModuleLoad {
                final, trimmed bytes and its digest matches the key file. */
             outc = program::prog_fmt("%s/%s.c", mm->program.outdir,
                                             mm->program.unit_table.units->at(r->u)->base);
-            if (!mm->opts.emit_c && g_mslices.units->builtin_slot( r->u) < 0
-                && g_mslices.options->br_file_ok( outc)
+            if (!mm->opts.emit_c && msl->units->builtin_slot( r->u) < 0
+                && msl->options->br_file_ok( outc)
                 && (ct_amalgam_trim_user(outc) != 0
                     || ct_amalgam_strip_tags(outc) != 0)) {
                 fprintf(stderr, "ctc: cannot prune the user unit '%s'\n",
@@ -4684,15 +4745,15 @@ impl ModuleLoadOps for ModuleLoad {
                before its key is stamped. The user `.c` is final after the trim
                above; the built-in layer keeps its full block (LANG-51). A cache
                hit skips this block and reuses the already-filtered product. */
-            if (!mm->opts.emit_c && g_mslices.units->builtin_slot( r->u) < 0
-                && g_mslices.build->br_fwd_trim_pair( r->u) != 0) {
+            if (!mm->opts.emit_c && msl->units->builtin_slot( r->u) < 0
+                && msl->build->br_fwd_trim_pair( r->u) != 0) {
                 { r->rc = 1; return 1; }
             }
             /* stamped only after a successful emit: a failed unit must never be
                reused, and a stale key must never vouch for new sources. The
                stamp records the final (trimmed) bytes above. */
             key = (char *)0;
-            if (g_mslices.layout->cache_key_of( r->u, &key) == 0)
+            if (msl->layout->cache_key_of( r->u, &key) == 0)
                 mm->cache->store(outc, key);
             free(key);
         }
@@ -4702,14 +4763,14 @@ impl ModuleLoadOps for ModuleLoad {
            will compile; user units are roots only. `--emit-c` keeps SH-133's
            amalgam-level prune (a different product shape) and `--lib` builds
            its archive in `br_lib` without ever reaching this function. */
-        if (!mm->opts.emit_c && g_mslices.finish->br_trim_builtin() != 0) {
+        if (!mm->opts.emit_c && msl->finish->br_trim_builtin() != 0) {
             { r->rc = 1; return 1; }
         }
         /* SH-192 / D-112 A: the default build's user products are final now
            (the per-unit trim and the built-in prune have run); trim their
            pre-declarations before the compile/link line names them. `--emit-c`
            runs the same user-only pass in `br_amalgam` after its trims. */
-        if (!mm->opts.emit_c && g_mslices.build->br_fwd_trim( 1) != 0) {
+        if (!mm->opts.emit_c && msl->build->br_fwd_trim( 1) != 0) {
             { r->rc = 1; return 1; }
         }
         /* v1-PH-2 S9: a compiled shim is part of what a build publishes. Copy
@@ -4732,7 +4793,7 @@ impl ModuleLoadOps for ModuleLoad {
                     bmap_active = 1;
             }
         for (r->u = 0; r->u < mm->program.unit_table.nunits; r->u++)
-            if (g_mslices.finish->br_copy_shim( r->u, bmap_active) != 0)
+            if (msl->finish->br_copy_shim( r->u, bmap_active) != 0)
                 { r->rc = 1; return 1; }
         }
         {
@@ -4770,10 +4831,11 @@ impl ModuleLoadOps for ModuleLoad {
     }
     int br_cache(struct BuildRun *r)
     {
+        struct ModuleSlices *msl = ModuleBuild::slices();
         struct Module *mm = self->m;
         (void)mm;
         for (r->u = 0; r->u < mm->program.unit_table.nunits; r->u++) {
-            if (g_mslices.layout->check_ns_dir( r->u) != 0) {
+            if (msl->layout->check_ns_dir( r->u) != 0) {
                 { r->rc = BndCfg::report(); return 1; }
             }
         }
@@ -4832,7 +4894,7 @@ impl ModuleLoadOps for ModuleLoad {
             /* A map unit writes nothing, but its digest is folded by every
                consumer, so the key is computed and it is never a cache hit. */
             if (mm->program.unit_table.units->at(r->u)->is_map) {
-                if (g_mslices.layout->cache_key_of( r->u, &key) != 0)
+                if (msl->layout->cache_key_of( r->u, &key) != 0)
                     { r->rc = BndCfg::report(); return 1; }
                 r->dirty[r->u] = 0;
                 free(key);
@@ -4841,7 +4903,7 @@ impl ModuleLoadOps for ModuleLoad {
             outc = program::prog_fmt("%s/%s.c", mm->program.outdir,
                                             mm->program.unit_table.units->at(r->u)->base);
             key = (char *)0;
-            if (!mm->program.have_map && g_mslices.layout->cache_key_of( r->u, &key) == 0
+            if (!mm->program.have_map && msl->layout->cache_key_of( r->u, &key) == 0
                 && mm->cache->hit(outc, key, mm->program.unit_table.units->at(r->u)->is_hdr))
                 r->dirty[r->u] = 0;
             free(key);
@@ -4855,7 +4917,7 @@ impl ModuleLoadOps for ModuleLoad {
                consumers, not only on its own source. Its key cannot see that
                set, so it is re-emitted every run: a new `Vec<char *>` in an
                unrelated unit must not meet a cached header. */
-            if (g_mslices.scan->is_builtin_unit( r->u)) r->dirty[r->u] = 1;
+            if (msl->scan->is_builtin_unit( r->u)) r->dirty[r->u] = 1;
         }
         /* D-036 D3.4: the layer's mapping unit is one row for the whole build.
            Its "used" flag is the union of its consumers, so liveness, the
@@ -4881,6 +4943,7 @@ impl ModuleLoadOps for ModuleLoad {
 impl ModuleFinishOps for ModuleFinish {
     int br_trim_builtin()
     {
+        struct ModuleSlices *msl = ModuleBuild::slices();
         struct Module *mm = self->m;
         (void)mm;
         char **files;
@@ -4909,22 +4972,22 @@ impl ModuleFinishOps for ModuleFinish {
             hb = strcmp(base, "String") == 0 ? "String_" : base;
             cpath = program::prog_fmt("%s/%s.c", mm->program.outdir, base);
             hpath = program::prog_fmt("%s/%s.h", mm->program.outdir, hb);
-            bs = g_mslices.units->builtin_slot( u);
+            bs = msl->units->builtin_slot( u);
             if (bs >= 0) {
                 /* a dead layer unit has no product to trim */
                 if (!BuiltinLayerNs::builtin_layer_live(&mm->builtins, bs)) continue;
-                if (g_mslices.options->br_file_ok( cpath)) {
+                if (msl->options->br_file_ok( cpath)) {
                     groups[nfiles] = u;
                     files[nfiles++] = cpath;
                 }
-                if (mm->program.unit_table.units->at(u)->is_hdr && g_mslices.options->br_file_ok( hpath)) {
+                if (mm->program.unit_table.units->at(u)->is_hdr && msl->options->br_file_ok( hpath)) {
                     groups[nfiles] = u;
                     files[nfiles++] = hpath;
                 }
             } else {
                 /* User units are roots only: they are read, never rewritten. */
-                if (g_mslices.options->br_file_ok( cpath)) roots[nroots++] = cpath;
-                if (mm->program.unit_table.units->at(u)->is_hdr && g_mslices.options->br_file_ok( hpath))
+                if (msl->options->br_file_ok( cpath)) roots[nroots++] = cpath;
+                if (mm->program.unit_table.units->at(u)->is_hdr && msl->options->br_file_ok( hpath))
                     roots[nroots++] = hpath;
             }
         }
@@ -4940,6 +5003,7 @@ impl ModuleFinishOps for ModuleFinish {
     }
     int br_copy_shim(int u, int keep_dead_builtin)
     {
+        struct ModuleSlices *msl = ModuleBuild::slices();
         struct Module *mm = self->m;
         (void)mm;
         FILE *sf;
@@ -4951,14 +5015,14 @@ impl ModuleFinishOps for ModuleFinish {
         if (!mm->program.unit_table.units->at(u)->has_shim || !mm->program.unit_table.units->at(u)->shim_h) return 0;
         /* D-036 D4.6: a fully shadowed mapping unit publishes no shim unless a
            qualified call used it. */
-        if (g_mslices.paths->ct_unit_shadow_skip( u)) return 0;
+        if (msl->paths->ct_unit_shadow_skip( u)) return 0;
         /* A dead built-in unit has no `.c`/`.h` in the product, so its shim is
            not part of the product either -- unless a built-in mapping's
            prologue names it. */
-        if (g_mslices.scan->is_builtin_unit( u) && !keep_dead_builtin) {
-            int bs = g_mslices.units->builtin_slot( u);
+        if (msl->scan->is_builtin_unit( u) && !keep_dead_builtin) {
+            int bs = msl->units->builtin_slot( u);
             int live = mm->program.computed_live ? BuiltinLayerNs::builtin_layer_live(&mm->builtins, bs)
-                                           : g_mslices.units->builtin_live_for( u);
+                                           : msl->units->builtin_live_for( u);
             if (!live) return 0;
         }
         sf = fopen(mm->program.unit_table.units->at(u)->shim_h, "rb");
@@ -4983,11 +5047,12 @@ impl ModuleFinishOps for ModuleFinish {
     }
     int br_ar_objects(char **cmd, int *cap)
     {
+        struct ModuleSlices *msl = ModuleBuild::slices();
         struct Module *mm = self->m;
         (void)mm;
         int u;
 
-        g_mslices.units->emit_bind();
+        msl->units->emit_bind();
         for (u = 0; u < mm->program.unit_table.nunits; u++) {
             char *obj;
             if (mm->program.unit_table.units->at(u)->is_map) continue;
@@ -5011,6 +5076,7 @@ impl ModuleFinishOps for ModuleFinish {
     }
     int br_finish(struct BuildRun *r)
     {
+        struct ModuleSlices *msl = ModuleBuild::slices();
         struct Module *mm = self->m;
         (void)mm;
         if (!mm->opts.diag_emitted && semantics::DiagApiNs::diagapi_emit(mm->opts.diag_json, 1) != 0) return 1;
@@ -5020,7 +5086,7 @@ impl ModuleFinishOps for ModuleFinish {
             if (EmitBoundaryCfg::no_write()) return 0;
             /* SH-130: fold the per-unit products into the requested shape
                before the cc line names them. */
-            if (g_mslices.build->br_amalgam( r) != 0) { r->rc = 1; return 1; }
+            if (msl->build->br_amalgam( r) != 0) { r->rc = 1; return 1; }
             /* SH-126 B3: the printed line and the executed link line share one
                composition (CcCommand). The emit-only shape carries no flags and
                no shim sources, and writes a.out; the token order and quoting
@@ -5028,13 +5094,13 @@ impl ModuleFinishOps for ModuleFinish {
             {
                 struct CcOptions o;
                 int rc;
-                if (g_mslices.cc->cc_options( &o, 1) != 0) return 1;
-                if (g_mslices.cc->br_cstd( &o) != 0) {
-                    g_mslices.cc->cc_options_free( &o);
+                if (msl->cc->cc_options( &o, 1) != 0) return 1;
+                if (msl->cc->br_cstd( &o) != 0) {
+                    msl->cc->cc_options_free( &o);
                     return 1;
                 }
                 rc = CcCommand::cc_compose(&o, &r->cmd, &r->cmdcap);
-                g_mslices.cc->cc_options_free( &o);
+                msl->cc->cc_options_free( &o);
                 if (rc == 2) {
                     program::BuildTextNs::prog_text_free(&r->cmd, &r->cmdcap);
                     return 2;
@@ -5057,14 +5123,14 @@ impl ModuleFinishOps for ModuleFinish {
         {
             struct CcOptions o;
             int rc;
-            if (g_mslices.cc->cc_options( &o, 0) != 0) return 1;
-            if (g_mslices.cc->br_cstd( &o) != 0) {
-                g_mslices.cc->cc_options_free( &o);
+            if (msl->cc->cc_options( &o, 0) != 0) return 1;
+            if (msl->cc->br_cstd( &o) != 0) {
+                msl->cc->cc_options_free( &o);
                 return 1;
             }
             r->ccpath = o.cc;
             rc = CcCommand::cc_compose(&o, &r->cmd, &r->cmdcap);
-            g_mslices.cc->cc_options_free( &o);
+            msl->cc->cc_options_free( &o);
             if (rc == 2) {
                 program::BuildTextNs::prog_text_free(&r->cmd, &r->cmdcap);
                 return 2;

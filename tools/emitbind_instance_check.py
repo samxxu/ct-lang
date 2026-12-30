@@ -192,7 +192,7 @@ def check(root):
     if binds is None:
         errors.append("%s: `EmitBind::bind_flags` is gone" % TARGET)
     else:
-        if not re.search(r"g_emit\.modes\.slice_used\s*=\s*slice_used\s*;",
+        if not re.search(r"(?:g_emit\.modes|eg->modes)\.slice_used\s*=\s*slice_used\s*;",
                          binds):
             errors.append("%s: `bind_flags` does not write "
                           "`g_emit.modes.slice_used = slice_used;`" % TARGET)

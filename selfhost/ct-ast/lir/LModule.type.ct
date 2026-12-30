@@ -427,7 +427,6 @@ struct ct_lshellrow {
    is process-scoped and deliberately survives `lmod_reset` (which clears the
    per-unit lowering tables). */
 
-static struct LModule g_lir;
 
 pub struct LmodBase {
 }
@@ -444,11 +443,12 @@ pub struct LmodFunc {
 impl LModule {
     pub static struct LModule *get(void)
 {
-    return &g_lir;
+    static struct LModule lmodule_session;
+    return &lmodule_session;
 }
     pub static struct LModulePlan *plan(void)
 {
-    return &g_lir.plan;
+    return &LModule::get()->plan;
 }
     pub void reset(void)
 {
@@ -876,19 +876,21 @@ impl LModule {
 /* ------------------------------------------------------------------------- */
     pub static void lmod_map_plan_reset(void)
 {
-    g_lir.plan.nmrows = 0;
+    struct LModule *l = LModule::get();
+    l->plan.nmrows = 0;
 }
 
     pub static int lmod_map_plan_add(int kind, int unit, int parent, int line, int a,
                           int b, const char *t1, const char *t2,
                           const char *t3, const char *t4, const char *t5)
 {
+    struct LModule *l = LModule::get();
     struct LMapRow *r;
 
-    if (LmodBase::lir_reserve(&g_lir.plan.mrows, &g_lir.plan.mrowcap, g_lir.plan.nmrows + 1,
+    if (LmodBase::lir_reserve(&l->plan.mrows, &l->plan.mrowcap, l->plan.nmrows + 1,
                     (int)sizeof(struct LMapRow)) != 0)
         return -1;
-    r = ((struct LMapRow *)g_lir.plan.mrows) + g_lir.plan.nmrows;
+    r = ((struct LMapRow *)l->plan.mrows) + l->plan.nmrows;
     r->kind = kind;
     r->unit = unit;
     r->parent = parent;
@@ -900,34 +902,38 @@ impl LModule {
     r->t3 = (t3 && t3[0]) ? source::InternNs::intern(t3) : "";
     r->t4 = (t4 && t4[0]) ? source::InternNs::intern(t4) : "";
     r->t5 = (t5 && t5[0]) ? source::InternNs::intern(t5) : "";
-    g_lir.plan.nmrows++;
+    l->plan.nmrows++;
     return 0;
 }
     pub static int lmod_map_plan_count(void)
 {
-    return g_lir.plan.nmrows;
+    struct LModule *l = LModule::get();
+    return l->plan.nmrows;
 }
     pub static struct LMapRow *lmod_map_plan_row(int i)
 {
-    if (i < 0 || i >= g_lir.plan.nmrows) return (struct LMapRow *)0;
-    return ((struct LMapRow *)g_lir.plan.mrows) + i;
+    struct LModule *l = LModule::get();
+    if (i < 0 || i >= l->plan.nmrows) return (struct LMapRow *)0;
+    return ((struct LMapRow *)l->plan.mrows) + i;
 }
 /* ------------------------------------------------------------------------- */
     pub static void lmod_spell_reset(void)
 {
-    g_lir.plan.nsprows = 0;
+    struct LModule *l = LModule::get();
+    l->plan.nsprows = 0;
 }
     pub static int lmod_spell_add(int kind, int unit, int node, int parent, int a, int b,
                        const char *t1, const char *t2, const char *t3)
 {
+    struct LModule *l = LModule::get();
     struct LSpellRow *r;
     int i;
 
-    if (LmodBase::lir_reserve(&g_lir.plan.sprows, &g_lir.plan.spcap, g_lir.plan.nsprows + 1,
+    if (LmodBase::lir_reserve(&l->plan.sprows, &l->plan.spcap, l->plan.nsprows + 1,
                     (int)sizeof(struct LSpellRow)) != 0)
         return -1;
-    i = g_lir.plan.nsprows;
-    r = ((struct LSpellRow *)g_lir.plan.sprows) + i;
+    i = l->plan.nsprows;
+    r = ((struct LSpellRow *)l->plan.sprows) + i;
     r->kind = kind;
     r->unit = unit;
     r->node = node;
@@ -939,17 +945,19 @@ impl LModule {
     r->t1 = (t1 && t1[0]) ? source::InternNs::intern(t1) : "";
     r->t2 = (t2 && t2[0]) ? source::InternNs::intern(t2) : "";
     r->t3 = (t3 && t3[0]) ? source::InternNs::intern(t3) : "";
-    g_lir.plan.nsprows++;
+    l->plan.nsprows++;
     return i;
 }
     pub static int lmod_spell_count(void)
 {
-    return g_lir.plan.nsprows;
+    struct LModule *l = LModule::get();
+    return l->plan.nsprows;
 }
     pub static struct LSpellRow *lmod_spell_row(int i)
 {
-    if (i < 0 || i >= g_lir.plan.nsprows) return (struct LSpellRow *)0;
-    return ((struct LSpellRow *)g_lir.plan.sprows) + i;
+    struct LModule *l = LModule::get();
+    if (i < 0 || i >= l->plan.nsprows) return (struct LSpellRow *)0;
+    return ((struct LSpellRow *)l->plan.sprows) + i;
 }
     pub static struct ct_lshellrow *lmod_row(struct LModulePlan *l, int i)
 {

@@ -12,11 +12,15 @@
 
 #include "ct_runtime.h"
 
+struct source_CtDirCName;
 struct source_Intern;
 struct source_InternNs;
-struct source_CtDirCName;
 struct Result_int_int;
 struct Result_char_p_int;
+struct source_CtDirCName {
+    const char * type;
+    const char * cname;
+};
 struct source_Intern {
     int unused;
     int ct_dir_ncname;
@@ -24,6 +28,7 @@ struct source_Intern {
     int * ilen;
     int icap;
     int icount;
+    struct source_CtDirCName ct_dir_cnames[512];
 };
 struct source_InternNs {
     char _ct_pad;

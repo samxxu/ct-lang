@@ -1108,3 +1108,39 @@ trait impl，vptr 初始化器随实例进入 function-local static（既有 `em
       source-audit baseline；`p88_metrics.md`；backlog；D-117 捆绑片段；前 39 片探针 pin 同步为 54。
     - **残余**：本分支剩余 54 条 (b) 单例存储；`g_slices`/`g_own_host` 与其余 9 条 slice 单例留给后续片；
       `g_pkg` 与 `g_pat` 仍保留在后续片范围外。
+
+
+## 2026-12-30 阶段 II 收尾（DG09-TOZERO）：剩余 53 条 (b) 迁完，b=1（仅 g_pkg 待另立 D）
+
+- **范围**：剩余 54 条 (b) 中 53 条可迁项全部迁为 function-local `static`（按文件/宿主域分为多个
+  D-119 捆绑，新 checker `tools/dg09_tozero_state_check.py` + `test/ast/p209_tozero_state.sh`）；
+  `g_pkg` 按本卡「须另立触及 ABI 的 D，本卡不动」保留。
+- **数字**：`--class a` 0；`--class b` **54 → 1**（baseline 130）；`ns_stateful_types` **15 → 5**
+  （baseline 26）；`--register` rows=1 scan=1 diff=0；基线文件未动。
+- **迁移点**：`build/Module.h.ct`（g_mslices/g_module）、`cli/Driver.h.ct`（g_driver）、
+  `diag/Diag.h.ct`（g_diag）、`emit/EmitWriters.h.ct`（g_slices/g_own_host + 9 slice stores）、
+  `emit/Emitter.h.ct`（g_emit）、`emit/Init.type.ct`（g_init）、`grammar/Expr.h.ct`（g_chain/g_expr）、
+  `grammar/MapBuild.h.ct`（g_mapbuild）、`grammar/ParseSupport.h.ct`（g_sem）、
+  `grammar/ParseUnit.h.ct`（g_pe_arena/lex/stream/parse/sup/sym + g_ct_cnames）、
+  `grammar/Parser.h.ct`（g_parse/g_parse_decl）、`grammar/Stmt.h.ct`（g_stmt）、
+  `grammar/StmtMatch.type.ct`（g_pat）、`grammar/TypeChk.type.ct`（g_chk）、
+  `lir/CleanupPlanner.type.ct`（g_lw_cleanup_ops）、`lir/LModule.type.ct`（g_lir）、
+  `lir/LirExpect.type.ct`（g_lver2_view）、`lir/Lower.h.ct`（g_lwhost1_state/g_lwhost2_view/g_lw_proto）、
+  `lir/LowerExpr.type.ct`（g_lw_step）、`lir/LowerStmt.type.ct`（g_lw_stmt_step）、
+  `lir/LowerTypes.type.ct`（g_lw_types_step）、`semantics/CheckEntry.type.ct`（g_ce_ty/g_ce_mem）、
+  `semantics/ParseEntry.h.ct`（g_sem）、`semantics/TraitSlot.type.ct`（g_trait_slot_sym）、
+  `source/Intern.h.ct`（g_ct_dir_cnames）、`symbols/Symbols.type.ct`（g_msig_template/
+  g_structdef_template/g_structtmpl_template/g_symbols_template）、`tir/TBuilder.type.ct`（g_tb）、
+  `tir/Verifier.type.ct`（g_verifier）。
+- **证据**：checker selftest 逐点负例（53 条 + g_pkg 负例）；`p209_tozero_state.sh` 本地跑绿；
+  seed 重新生成（144,911 行）+ `check-seed` 两轮逐字节；本地门禁逐项绿：`g0/g1/g6/g7/g8/g9`、
+  `test/docs/check-docs.py`、`oo-gates 4/4`、libc/charstr/adt-signals ratchet、`source_audit_gate`
+  （full 0 over baseline + diff vs origin/main 0 over）、`check-warnings 774/0`、`check-semantics`、
+  `check-goldens-ast 33/33`、`test/run 4/0`、`test/pkg 170/0`、`ci23`、`s701_oo_negative`、
+  `source_audit_gate.sh 4/0`、`test/ir`（`CT_IR_SELFHOST=0`）15 checks、`security 13 PASS`、
+  `p209_tozero`/`p88_emit`/`test25`/`p209_emitbind_instance`/`p209_denydep_instance` 全绿；
+  `check-all` 全链路跑通后的 4 个旧探针形态修复（p88_emit/test25/emitbind/denydep）均已单独复跑绿，
+  长日志见 `.temp/`。
+- **待裁决（g_pkg）**：`pkg/PkgText.h.ct:101` 的 `pub struct Pkg g_pkg;` 是跨单元非 static 全局，
+  触碰 ABI；按 D-117 及本卡范围须另立 D 才能迁移。因此 `--class b` 停在 **1** 而非 0；
+  请 REQ/USER 裁定：另立 ABI D 迁 `g_pkg`，或接受阶段 II 以 b=1（唯一登记 g_pkg）收口。

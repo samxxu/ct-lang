@@ -28,16 +28,22 @@ namespace semantics;
 /* D-054 W10: the host the slot-name lookups read. Bound once from the
    composition root; the slot helpers are parse-session helpers, not a
    process-level registry. */
-static struct Symbols *g_trait_slot_sym;
 
 pub struct TraitSlot {
     int unused;
+    struct Symbols *sym;
 }
 
 impl TraitSlot {
+pub static struct TraitSlot *get(void)
+{
+    static struct TraitSlot trait_slot_session;
+    return &trait_slot_session;
+}
+
 pub static void ct_trait_slot_set_sym(struct Symbols *sym)
 {
-    g_trait_slot_sym = sym;
+    TraitSlot::get()->sym = sym;
 }
 }
 
@@ -150,38 +156,32 @@ fail:
 }
 }
 
-/* D-034 (I2) / A2: 1 when the trait declares `name` more than once. */
-impl TraitSlot {
-static int trait_slot_dup(int ti, int mi)
-{
-    struct Symbols *sym = g_trait_slot_sym;
-    const char *name;
-    int j;
-
-    if (!sym || ti < 0 || ti >= sym->adt()->ntraits) return 0;
-    if (mi < 0 || mi >= sym->adt()->traits[ti].nm) return 0;
-    name = sym->adt()->traits[ti].m[mi].name;
-    if (!name) return 0;
-    for (j = 0; j < sym->adt()->traits[ti].nm; j++) {
-        if (j == mi) continue;
-        if (sym->adt()->traits[ti].m[j].name && strcmp(sym->adt()->traits[ti].m[j].name, name) == 0)
-            return 1;
-    }
-    return 0;
-}
-}
-
 /* The `$<enc(parameters)>` tail of a duplicate-named slot, "" otherwise. */
 impl TraitSlot {
 pub static const char *ct_trait_slot_suffix(int ti, int mi)
 {
-    struct Symbols *sym = g_trait_slot_sym;
+    struct Symbols *sym = TraitSlot::get()->sym;
     struct MethodSig *m;
     char *buf = 0;
-    int cap = 0, k;
+    int cap = 0, k, j, dup;
+    const char *name;
     const char *out;
 
-    if (!TraitSlot::trait_slot_dup(ti, mi)) return "";
+    dup = 0;
+    if (sym && ti >= 0 && ti < sym->adt()->ntraits && mi >= 0 && mi < sym->adt()->traits[ti].nm) {
+        name = sym->adt()->traits[ti].m[mi].name;
+        if (name) {
+            for (j = 0; j < sym->adt()->traits[ti].nm; j++) {
+                if (j == mi) continue;
+                if (sym->adt()->traits[ti].m[j].name
+                    && strcmp(sym->adt()->traits[ti].m[j].name, name) == 0) {
+                    dup = 1;
+                    break;
+                }
+            }
+        }
+    }
+    if (!dup) return "";
     m = &sym->adt()->traits[ti].m[mi];
     if (source::TextNs::init(&buf, &cap, 32) != 0) return (const char *)0;
     for (k = 0; k < m->nparams; k++) {
@@ -202,7 +202,7 @@ fail:
 impl TraitSlot {
 pub static const char *ct_trait_slot_text(int ti, int mi)
 {
-    struct Symbols *sym = g_trait_slot_sym;
+    struct Symbols *sym = TraitSlot::get()->sym;
     const char *suf;
 
     if (!sym || ti < 0 || ti >= sym->adt()->ntraits) return "";
@@ -221,7 +221,7 @@ pub static const char *ct_trait_slot_text(int ti, int mi)
 impl TraitSlot {
 pub static const char *ct_trait_impl_slot_text(int ti, struct Arena *ar, int mnode)
 {
-    struct Symbols *sym = g_trait_slot_sym;
+    struct Symbols *sym = TraitSlot::get()->sym;
     const char *name;
     int first = -1, pick = -1, cand, k, np = 0, pk;
     const char *txt[64];

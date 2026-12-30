@@ -339,7 +339,6 @@ static void sem_clear_error(void *env)
 }
 
 /* -- the tables ---------------------------------------------------------- */
-static struct PsSem g_sem;
 
 impl PeEntry {
     pub static void bind(void *mem, void *ty)
@@ -349,6 +348,7 @@ impl PeEntry {
     static struct PsMemProbe probe_session;
     static struct PsTyHooks ty_session;
     static struct PsTyExtra extra_session;
+    static struct PsSem sem_session;
     own_session.env = mem;
     own_session.own_reserve = sem_own_reserve;
     own_session.mark_owned = sem_mark_owned;
@@ -406,11 +406,11 @@ impl PeEntry {
     extra_session.overload_key_text = sem_overload_key_text;
     extra_session.trait_slot_suffix = sem_trait_slot_suffix;
 
-    g_sem.own = &own_session;
-    g_sem.leak = &leak_session;
-    g_sem.probe = &probe_session;
-    g_sem.ty = &ty_session;
-    g_sem.extra = &extra_session;
-    PsSem::bind(&g_sem);
+    sem_session.own = &own_session;
+    sem_session.leak = &leak_session;
+    sem_session.probe = &probe_session;
+    sem_session.ty = &ty_session;
+    sem_session.extra = &extra_session;
+    PsSem::bind(&sem_session);
 }
 }

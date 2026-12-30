@@ -34,11 +34,11 @@ struct grammar_ChkHost {
     int (*brace_init)(void *, const char *, const char *, struct source_Pos);
 };
 struct grammar_TypeChkNs {
-    char _ct_pad;
+    struct grammar_ChkHost * chk;
 };
+struct grammar_TypeChkNs * ct_grammar_TypeChkNs_get(void);
 void ct_grammar_TypeChkNs_chk_bind(struct grammar_ChkHost * host);
 void ct_grammar_TypeChkNs_chk_pos_set(struct grammar_ChkPos * p, struct source_Pos srcpos, int arg);
-void ct_grammar_TypeChkNs_chk_set_arg(struct grammar_ChkPos * p, int arg);
 int ct_grammar_TypeChkNs_chk_pos_line(struct grammar_ChkPos * p);
 int ct_grammar_TypeChkNs_chk_pos_col(struct grammar_ChkPos * p);
 int ct_grammar_TypeChkNs_chk_pos_arg(struct grammar_ChkPos * p);

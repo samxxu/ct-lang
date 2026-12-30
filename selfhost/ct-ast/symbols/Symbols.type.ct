@@ -989,11 +989,8 @@ impl FieldRowOps for StructTmpl {
 }
 
 /* D-054 W11 B6: zeroed row templates.  A trait-using struct gets a vptr, and
-   the emitter initialises a scalar static global with it; row builders copy
-   the template instead of `memset`, so a heap row is dispatchable. */
-static struct MethodSig g_msig_template;
-static struct StructDef g_structdef_template;
-static struct StructTmpl g_structtmpl_template;
+   the emitter initialises a scalar static with it; row builders copy the
+   template instead of `memset`, so a heap row is dispatchable. */
 
 pub struct StructInst {
     const char *name;           /* the encoded C tag, `Stack_int` */
@@ -1479,7 +1476,6 @@ struct Symbols {
 
 
 
-static struct Symbols g_symbols_template;
 
 impl Symbols {
     /* REF-3c O7.6 (D-045/D-064): the ten public methods are the nine table
@@ -1494,10 +1490,11 @@ impl Symbols {
     static struct InstReg inst_reg_template_session;
     static struct ImplReg impl_reg_template_session;
     static struct AdtReg adt_reg_template_session;
+    static struct Symbols symbols_template_session;
     struct Symbols *p = (struct Symbols *)calloc(1, sizeof(*p));
 
     if (!p) return 0;
-    *p = g_symbols_template;
+    *p = symbols_template_session;
     p->scope.owner = p;
     p->ctx.owner = p;
     p->types.owner = p;
@@ -2375,6 +2372,7 @@ impl TraitOps for AliasTable {
        `traits` block moving underneath does not matter. */
     int ensure_trait_capacity(int ti, int need)
     {
+        static struct MethodSig msig_template_session;
         int before, ri;
         if (ti < 0 || ti >= self->owner->adt.ntraits) return self->owner->cnames.fail("trait table out of range");
         if (need <= 0) return 0;
@@ -2383,7 +2381,7 @@ impl TraitOps for AliasTable {
                                  (int)sizeof(struct MethodSig), MAX_METHODS) != 0)
             return self->owner->cnames.fail("out of memory");
         for (ri = before; ri < self->owner->adt.traits[ti].mcap; ri++)
-            self->owner->adt.traits[ti].m[ri] = g_msig_template;
+            self->owner->adt.traits[ti].m[ri] = msig_template_session;
         return 0;
     }
     /* SH-123 S1c2: a trait method's parameter rows are one `Vec` behind the
@@ -2931,6 +2929,7 @@ impl StructOps for AdtTable {
        that can add one (audited: all readers re-index through `self`). */
     int ensure_struct_capacity(int need)
     {
+        static struct StructDef structdef_template_session;
         struct StructDef z;
         if (need <= 0) return 0;
         if (need > CAP_LIMIT + CAP_LIMIT) return self->owner->cnames.fail("out of memory");
@@ -2939,7 +2938,7 @@ impl StructOps for AdtTable {
             if (!self->owner->adt.stab) return self->owner->cnames.fail("out of memory");
         }
         while (self->owner->adt.stab->nrows < need) {
-            z = g_structdef_template;
+            z = structdef_template_session;
             if (!self->owner->adt.stab || SymRows::rows_ensure((void **)&self->owner->adt.stab->rows, &self->owner->adt.stab->cap, self->owner->adt.stab->nrows + 1, (int)sizeof(*self->owner->adt.stab->rows), 8) != 0) return self->owner->cnames.fail("out of memory");
             self->owner->adt.stab->rows[self->owner->adt.stab->nrows++] = z;
         }
@@ -3735,13 +3734,14 @@ impl SymRows {
 impl TmplOps for TmplReg {
     int grow(int need)
     {
+        static struct StructTmpl structtmpl_template_session;
         int before, i;
         if (need <= self->cap) return 0;
         before = self->cap;
         if (SymRows::rows_ensure((void **)&self->rows, &self->cap, need,
                                  (int)sizeof(struct StructTmpl), MAX_STRUCT_TPLS) != 0)
             return -1;
-        for (i = before; i < self->cap; i++) self->rows[i] = g_structtmpl_template;
+        for (i = before; i < self->cap; i++) self->rows[i] = structtmpl_template_session;
         return 0;
     }
 
@@ -3751,12 +3751,13 @@ impl TmplOps for TmplReg {
             int ri;
             self->rows = calloc(MAX_STRUCT_TPLS, sizeof(*self->rows));
             if (self->rows) {
+                static struct StructTmpl structtmpl_template_session;
                 self->cap = MAX_STRUCT_TPLS;
                 /* D-054 W11 B6: rows are dispatched as `FieldRowOps`, so the
                    initial block must carry the vptr, not only `TmplReg::grow`'s
                    new slots. */
                 for (ri = 0; ri < MAX_STRUCT_TPLS; ri++)
-                    self->rows[ri] = g_structtmpl_template;
+                    self->rows[ri] = structtmpl_template_session;
             }
         }
         if (!self->rows) {

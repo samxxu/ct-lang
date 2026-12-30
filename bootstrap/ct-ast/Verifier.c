@@ -79,18 +79,17 @@ int ct_tir_Verifier_check_value_class(struct tir_Verifier *, struct tir_TModule 
 int ct_tir_Verifier_check_targets(struct tir_Verifier *, struct tir_TModule * m, struct tir_Tmark * mark);
 int ct_tir_Verifier_check_instances(struct tir_Verifier *, struct tir_TModule * m, struct tir_Tmark * mark);
 int ct_tir_Verifier_run(struct tir_TModule * m, int unit, struct tir_Tmark * mark);
-static struct tir_Verifier tir_g_verifier;
-/* selfhost/ct-ast/tir/Verifier.type.ct:106 */
+/* selfhost/ct-ast/tir/Verifier.type.ct:105 */
 void ct_tir_Verifier_set_quiet(int quiet) {
-    tir_g_verifier.quiet = (quiet ? 1 : 0);
+    ct_tir_TModule_get()->verifier_quiet = (quiet ? 1 : 0);
 }
 
-/* selfhost/ct-ast/tir/Verifier.type.ct:110 */
+/* selfhost/ct-ast/tir/Verifier.type.ct:109 */
 int ct_tir_Verifier_error_count(void) {
-    return tir_g_verifier.errors;
+    return ct_tir_TModule_get()->verifier_errors;
 }
 
-/* selfhost/ct-ast/tir/Verifier.type.ct:114 */
+/* selfhost/ct-ast/tir/Verifier.type.ct:113 */
 void ct_tir_Verifier_fail(struct tir_Verifier *self, struct tir_TModule * m, int file, struct source_Pos srcpos, const char * code, const char * msg) {
     struct tir_Verifier *_self = self;
     const char * path;
@@ -104,7 +103,7 @@ void ct_tir_Verifier_fail(struct tir_Verifier *self, struct tir_TModule * m, int
     _self->errors++;
 }
 
-/* selfhost/ct-ast/tir/Verifier.type.ct:125 */
+/* selfhost/ct-ast/tir/Verifier.type.ct:124 */
 int ct_tir_Verifier_decl_kind(struct tir_Verifier *self, struct tir_TModule * m, int decl) {
     struct tir_Verifier *_self = self;
     (void)_self;
@@ -114,7 +113,7 @@ int ct_tir_Verifier_decl_kind(struct tir_Verifier *self, struct tir_TModule * m,
     return ct_tir_TModule_pools_view(m)->decls[(decl - 1)].kind;
 }
 
-/* selfhost/ct-ast/tir/Verifier.type.ct:130 */
+/* selfhost/ct-ast/tir/Verifier.type.ct:129 */
 int ct_tir_Verifier_check_types(struct tir_Verifier *self, struct tir_TModule * m, struct tir_Tmark * mark) {
     struct tir_Verifier *_self = self;
     int i;
@@ -140,7 +139,7 @@ int ct_tir_Verifier_check_types(struct tir_Verifier *self, struct tir_TModule * 
     return 0;
 }
 
-/* selfhost/ct-ast/tir/Verifier.type.ct:162 */
+/* selfhost/ct-ast/tir/Verifier.type.ct:161 */
 int ct_tir_Verifier_check_value_class(struct tir_Verifier *self, struct tir_TModule * m, struct tir_Tmark * mark) {
     struct tir_Verifier *_self = self;
     int i;
@@ -166,7 +165,7 @@ int ct_tir_Verifier_check_value_class(struct tir_Verifier *self, struct tir_TMod
     return 0;
 }
 
-/* selfhost/ct-ast/tir/Verifier.type.ct:182 */
+/* selfhost/ct-ast/tir/Verifier.type.ct:181 */
 int ct_tir_Verifier_check_targets(struct tir_Verifier *self, struct tir_TModule * m, struct tir_Tmark * mark) {
     struct tir_Verifier *_self = self;
     int i;
@@ -219,7 +218,7 @@ int ct_tir_Verifier_check_targets(struct tir_Verifier *self, struct tir_TModule 
     return 0;
 }
 
-/* selfhost/ct-ast/tir/Verifier.type.ct:227 */
+/* selfhost/ct-ast/tir/Verifier.type.ct:226 */
 int ct_tir_Verifier_check_instances(struct tir_Verifier *self, struct tir_TModule * m, struct tir_Tmark * mark) {
     struct tir_Verifier *_self = self;
     int i;
@@ -246,10 +245,12 @@ int ct_tir_Verifier_check_instances(struct tir_Verifier *self, struct tir_TModul
     return 0;
 }
 
-/* selfhost/ct-ast/tir/Verifier.type.ct:257 */
+/* selfhost/ct-ast/tir/Verifier.type.ct:256 */
 int ct_tir_Verifier_run(struct tir_TModule * m, int unit, struct tir_Tmark * mark) {
-    struct tir_Verifier * v = (&tir_g_verifier);
+    struct tir_Verifier v_local;
+    struct tir_Verifier * v = (&v_local);
     v->errors = 0;
+    v->quiet = m->verifier_quiet;
     (void)(unit);
     if (((!m) || (!mark)))     {
         return (-1);
@@ -262,6 +263,7 @@ int ct_tir_Verifier_run(struct tir_TModule * m, int unit, struct tir_Tmark * mar
     ct_tir_Verifier_check_value_class(v, m, mark);
     ct_tir_Verifier_check_targets(v, m, mark);
     ct_tir_Verifier_check_instances(v, m, mark);
+    m->verifier_errors = v->errors;
     if (v->errors > 0)     {
         if ((!v->quiet))         {
             fprintf(stderr, "tir: verifier: %d TIR invariant failure(s) in this unit\n", v->errors);

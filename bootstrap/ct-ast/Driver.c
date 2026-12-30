@@ -92,6 +92,7 @@ struct cli_Driver {
     const struct cli_DriverOps_vtbl *__cli_driverops_vptr;
 };
 static __attribute__((unused)) int ct_drv_lir_body(const char *, void *, int, int, int *, int);
+static __attribute__((unused)) struct cli_Driver * ct_driver_session(void);
 void ct_cli_ct_driver_bind(void *, void *, void *, void *, void *, void *, const char *);
 int ct_cli_ct_driver_run(int, char * *);
 static const char * cli_g_layer_files[] = {
@@ -104,7 +105,6 @@ static const char * cli_g_layer_files[] = {
     "utf16/U16String.h.ct",
     "Box.h.ct"
 };
-static struct cli_Driver cli_g_driver = { .__cli_driverops_vptr = &ct_cli_Driver_cli_DriverOps_vtable };
 /* selfhost/ct-ast/cli/Driver.h.ct:203 */
 static int ct_cli_Driver_cli_DriverOps_fail(void *self, const char * msg) {
     struct cli_Driver *_self = self;
@@ -540,21 +540,21 @@ static int ct_cli_Driver_cli_DriverOps_build(void *self, int argc, char * * argv
             }
         }
         hargv[hi] = 0;
-        int _ct_retval959 = _self->m->__build_moduleops_vptr->build_main(_self->m, hi, hargv);
-        if (notes.h != 0) (void)ct_Vec_char_p_release(&notes);
-        if (roots.h != 0) (void)ct_Vec_char_p_release(&roots);
-        return _ct_retval959;
-    }
-    if ((locked && allow_dev))     {
-        fprintf(stderr, "ctc: --allow-dev-override cannot be combined with --locked\n");
-        int _ct_retval960 = 1;
+        int _ct_retval960 = _self->m->__build_moduleops_vptr->build_main(_self->m, hi, hargv);
         if (notes.h != 0) (void)ct_Vec_char_p_release(&notes);
         if (roots.h != 0) (void)ct_Vec_char_p_release(&roots);
         return _ct_retval960;
     }
-    if (ct_pkg_PkgCommandNs_ct_pkg_lock_roots(_self->version, locked, allow_dev, (&roots), (&nroots), (&notes), (&nnotes)) != 0)     {
+    if ((locked && allow_dev))     {
+        fprintf(stderr, "ctc: --allow-dev-override cannot be combined with --locked\n");
         int _ct_retval961 = 1;
+        if (notes.h != 0) (void)ct_Vec_char_p_release(&notes);
+        if (roots.h != 0) (void)ct_Vec_char_p_release(&roots);
         return _ct_retval961;
+    }
+    if (ct_pkg_PkgCommandNs_ct_pkg_lock_roots(_self->version, locked, allow_dev, (&roots), (&nroots), (&notes), (&nnotes)) != 0)     {
+        int _ct_retval962 = 1;
+        return _ct_retval962;
     }
     for (ai = 0; ai < nnotes; ai++)     {
         fprintf(stderr, "ctc: note: %s\n", ct_Vec_char_p_get(&notes, ai));
@@ -577,8 +577,8 @@ static int ct_cli_Driver_cli_DriverOps_build(void *self, int argc, char * * argv
             if (strcmp(argv[ai], "--check-level") == 0)             {
                 if ((ai + 1) >= argc)                 {
                     fprintf(stderr, "ctc: --check-level needs an argument\n");
-                    int _ct_retval962 = 1;
-                    return _ct_retval962;
+                    int _ct_retval963 = 1;
+                    return _ct_retval963;
                 }
                 ai++;
                 v = argv[ai];
@@ -599,8 +599,8 @@ static int ct_cli_Driver_cli_DriverOps_build(void *self, int argc, char * * argv
                     }
                     else                     {
                         fprintf(stderr, "ctc: --check-level takes off, warn or error, not '%s'\n", v);
-                        int _ct_retval963 = 1;
-                        return _ct_retval963;
+                        int _ct_retval964 = 1;
+                        return _ct_retval964;
                     }
                 }
             }
@@ -609,22 +609,22 @@ static int ct_cli_Driver_cli_DriverOps_build(void *self, int argc, char * * argv
         }
         if (bi >= 250)         {
             fprintf(stderr, "ctc: too many build arguments\n");
-            int _ct_retval964 = 1;
-            return _ct_retval964;
+            int _ct_retval965 = 1;
+            return _ct_retval965;
         }
         bargv[bi++] = argv[ai];
     }
     for (ai = 0; ai < nroots; ai++)     {
         if (bi >= 250)         {
             fprintf(stderr, "ctc: too many build arguments\n");
-            int _ct_retval965 = 1;
-            return _ct_retval965;
+            int _ct_retval966 = 1;
+            return _ct_retval966;
         }
         bargv[bi++] = "-I";
         bargv[bi++] = ct_Vec_char_p_get(&roots, ai);
     }
-    int _ct_retval966 = _self->m->__build_moduleops_vptr->build_main(_self->m, bi, bargv);
-    return _ct_retval966;
+    int _ct_retval967 = _self->m->__build_moduleops_vptr->build_main(_self->m, bi, bargv);
+    return _ct_retval967;
 }
 
 /* selfhost/ct-ast/cli/Driver.h.ct:710 */
@@ -1089,8 +1089,8 @@ static int ct_cli_Driver_cli_DriverOps_compile_unit(void *self, struct cli_Comma
     ct_diag_DiagCfg_reset_all();
     ct_diag_DiagCfg_leaks_error(_self->m->__build_moduleops_vptr->leaks_for(_self->m, in));
     ct_ast_Arena_truncate(_self->arena, 0);
-    struct ast_CallTemps * _ct_tmp967 = ct_grammar_ct_parser_calltemps();
-    ct_ast_CallTemps_reset(_ct_tmp967);
+    struct ast_CallTemps * _ct_tmp968 = ct_grammar_ct_parser_calltemps();
+    ct_ast_CallTemps_reset(_ct_tmp968);
     struct symbols_CNameTable * w11_cnames_420 = ct_symbols_Symbols_cnames(_self->sym);
     w11_cnames_420->__symbols_cnameops_vptr->cname_reset(w11_cnames_420);
     ct_symbols_Symbols_scope(_self->sym)->cur_unit = 0;
@@ -1129,8 +1129,8 @@ static int ct_cli_Driver_cli_DriverOps_compile_unit(void *self, struct cli_Comma
     }
     {
         int btn;
-        struct symbols_AdtTable * _ct_tmp968 = ct_symbols_Symbols_adt(_self->sym);
-        _ct_tmp968->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp968->regs->tmpl, (&btn));
+        struct symbols_AdtTable * _ct_tmp969 = ct_symbols_Symbols_adt(_self->sym);
+        _ct_tmp969->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp969->regs->tmpl, (&btn));
         ct_symbols_Symbols_adt(_self->sym)->builtin_tmpl_hi = btn;
     }
     ct_symbols_Symbols_fns(_self->sym)->nfunc_base = ct_symbols_Symbols_fns(_self->sym)->nfunc;
@@ -1347,8 +1347,8 @@ static int ct_cli_Driver_cli_DriverOps_emit(void *self, struct cli_Command * cmd
         if ((mask & 2))         {
             fputs("#include <wchar.h>\n", _self->out);
         }
-        struct symbols_AdtTable * _ct_tmp969 = ct_symbols_Symbols_adt(_self->sym);
-        _ct_tmp969->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp969->regs->adt, (&adn));
+        struct symbols_AdtTable * _ct_tmp970 = ct_symbols_Symbols_adt(_self->sym);
+        _ct_tmp970->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp970->regs->adt, (&adn));
         if (adn > 0)         {
             fputs("#include <stddef.h>\n", _self->out);
         }
@@ -1410,19 +1410,26 @@ static const struct cli_DriverOps_vtbl ct_cli_Driver_cli_DriverOps_vtable __attr
 static __attribute__((unused)) int ct_drv_lir_body(const char * name, void * out, int ind, int ntmp, int * new_ntmp, int stmts) {
     return ct_emit_LirPrinter_try_body(name, out, ind, ntmp, new_ntmp, stmts);
 }
-/* selfhost/ct-ast/cli/Driver.h.ct:1599 */
+/* selfhost/ct-ast/cli/Driver.h.ct:1592 */
+static __attribute__((unused)) struct cli_Driver * ct_driver_session(void) {
+    static struct cli_Driver d = { .__cli_driverops_vptr = &ct_cli_Driver_cli_DriverOps_vtable };
+    return (&d);
+}
+/* selfhost/ct-ast/cli/Driver.h.ct:1604 */
 void ct_cli_ct_driver_bind(void * arena, void * lex, void * sym, void * mem, void * m, void * p, const char * version) {
-    cli_g_driver.arena = (struct ast_Arena *)(arena);
-    cli_g_driver.lex = (struct lex_Lexer *)(lex);
-    cli_g_driver.stream = ct_lex_TokenStream_new((struct lex_Lexer *)(lex));
-    cli_g_driver.sym = (struct symbols_Symbols *)(sym);
-    cli_g_driver.mem = (struct semantics_Memory *)(mem);
-    cli_g_driver.m = (struct build_Module *)(m);
-    cli_g_driver.p = (struct grammar_Parser *)(p);
-    cli_g_driver.version = version;
+    struct cli_Driver * d = ct_driver_session();
+    d->arena = (struct ast_Arena *)(arena);
+    d->lex = (struct lex_Lexer *)(lex);
+    d->stream = ct_lex_TokenStream_new((struct lex_Lexer *)(lex));
+    d->sym = (struct symbols_Symbols *)(sym);
+    d->mem = (struct semantics_Memory *)(mem);
+    d->m = (struct build_Module *)(m);
+    d->p = (struct grammar_Parser *)(p);
+    d->version = version;
     ct_lir_LwEntryNs2_ct_lower_entry_set_calltemps(ct_grammar_ct_parser_calltemps());
 }
-/* selfhost/ct-ast/cli/Driver.h.ct:1617 */
+/* selfhost/ct-ast/cli/Driver.h.ct:1623 */
 int ct_cli_ct_driver_run(int argc, char * * argv) {
-    return cli_g_driver.__cli_driverops_vptr->run(&cli_g_driver, argc, argv);
+    struct cli_Driver * _ct_tmp971 = ct_driver_session();
+    return _ct_tmp971->__cli_driverops_vptr->run(_ct_tmp971, argc, argv);
 }

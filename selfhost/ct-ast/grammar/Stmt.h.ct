@@ -4343,12 +4343,16 @@ impl StmtDeclNodeOps for Stmt {
     }
 }
 
-/* The instance lives after the impls: its vptr initialisers need the vtable
-   forward declarations the emitter places with each impl. */
-static struct Stmt g_stmt;
-
 /* Only primitives cross the unit boundary (a generated header carries no
    #include, so the collaborators arrive as `void *` and are cast here). */
+impl Stmt {
+    pub static struct Stmt * get()
+{
+    static struct Stmt stmt_session;
+    return &stmt_session;
+}
+}
+
 pub void ct_stmt_bind(void *arena, void *lex, void *sym, void *sup, void *ex);
 /* ct-free: ffi -- cross-unit C binder; generated headers carry no #include so the void-pointer entry stays C-shaped */
 void ct_stmt_bind(void *arena, void *lex, void *sym, void *sup, void *ex)
@@ -4358,62 +4362,56 @@ void ct_stmt_bind(void *arena, void *lex, void *sym, void *sup, void *ex)
     static struct StmtBrace brace_session;
     static struct StmtAssign assign_session;
     static struct StmtSpecial special_session;
-    g_stmt.wire.arena = (struct Arena *)arena;
-    g_stmt.wire.lex = (struct Lexer *)lex;
-    g_stmt.wire.stream = lex::TokenStream::new((struct Lexer *)lex);
-    g_stmt.wire.sym = (struct Symbols *)sym;
-    g_stmt.wire.sup = (struct ParseSupport *)sup;
-    g_stmt.wire.ex = (struct Expr *)ex;
+    struct Stmt *st = Stmt::get();
+    st->wire.arena = (struct Arena *)arena;
+    st->wire.lex = (struct Lexer *)lex;
+    st->wire.stream = lex::TokenStream::new((struct Lexer *)lex);
+    st->wire.sym = (struct Symbols *)sym;
+    st->wire.sup = (struct ParseSupport *)sup;
+    st->wire.ex = (struct Expr *)ex;
     /* R3-3: the six field hosts are file-scope statics of their own units.
        Bind each one's back-pointer once, before any family field is touched. */
-    g_stmt.slices.agg = &agg_session;
-    agg_session.e = &g_stmt;
+    st->slices.agg = &agg_session;
+    agg_session.e = st;
     agg_session.own = &own_session;
     agg_session.brace = &brace_session;
     agg_session.assign = &assign_session;
     agg_session.special = &special_session;
-    g_stmt.slices.own = &own_session;
-    own_session.e = &g_stmt;
+    st->slices.own = &own_session;
+    own_session.e = st;
     own_session.agg = &agg_session;
     own_session.brace = &brace_session;
     own_session.assign = &assign_session;
     own_session.special = &special_session;
-    g_stmt.slices.brace = &brace_session;
-    brace_session.e = &g_stmt;
+    st->slices.brace = &brace_session;
+    brace_session.e = st;
     brace_session.agg = &agg_session;
     brace_session.own = &own_session;
     brace_session.assign = &assign_session;
     brace_session.special = &special_session;
-    g_stmt.slices.assign = &assign_session;
-    assign_session.e = &g_stmt;
+    st->slices.assign = &assign_session;
+    assign_session.e = st;
     assign_session.agg = &agg_session;
     assign_session.own = &own_session;
     assign_session.brace = &brace_session;
     assign_session.special = &special_session;
-    g_stmt.slices.special = &special_session;
-    special_session.e = &g_stmt;
+    st->slices.special = &special_session;
+    special_session.e = st;
     special_session.agg = &agg_session;
     special_session.own = &own_session;
     special_session.brace = &brace_session;
     special_session.assign = &assign_session;
-    g_stmt.slices.uninit = StmtUninitNs::host();
-    g_stmt.slices.uninit->e = &g_stmt;
-    g_stmt.slices.control = StmtControlNs::host();
-    g_stmt.slices.control->e = &g_stmt;
-    g_stmt.slices.switch_ = StmtSwitchNs::host();
-    g_stmt.slices.switch_->e = &g_stmt;
-    g_stmt.slices.loop = StmtLoopNs::host();
-    g_stmt.slices.loop->e = &g_stmt;
-    g_stmt.slices.match = StmtMatchNs::host();
-    g_stmt.slices.match->e = &g_stmt;
-    g_stmt.slices.defer = StmtDeferNs::host();
-    g_stmt.slices.defer->e = &g_stmt;
+    st->slices.uninit = StmtUninitNs::host();
+    st->slices.uninit->e = st;
+    st->slices.control = StmtControlNs::host();
+    st->slices.control->e = st;
+    st->slices.switch_ = StmtSwitchNs::host();
+    st->slices.switch_->e = st;
+    st->slices.loop = StmtLoopNs::host();
+    st->slices.loop->e = st;
+    st->slices.match = StmtMatchNs::host();
+    st->slices.match->e = st;
+    st->slices.defer = StmtDeferNs::host();
+    st->slices.defer->e = st;
 }
 
-/* REF-3b: `Stmt` singleton accessor (kept after `g_stmt`). */
-impl Stmt {
-    pub static struct Stmt * get()
-{
-    return &g_stmt;
-}
-}
