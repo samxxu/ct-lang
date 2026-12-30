@@ -15,6 +15,7 @@
 | `check-dg09-scope.py` | **DG-09 文件作用域可变状态（D-117，`check-ast` 调用）**：单位=定义；(a) 值形态报数 + 棘轮、(b) 单例存储与 `ns_stateful_types` 只降不增、(b) 登记表逐条对账 | `python3 tools/check-dg09-scope.py --class a\|b\|ns-stateful`、`--register`、`--report`、`--selftest` |
 | `p85_inventory.py` | 语料清单 / sha256 pin（改动 `examples/**` 后重生成） | `python3 tools/p85_inventory.py …` |
 | `limits_sync.py` | 容量上限镜像一致性 | `python3 tools/limits_sync.py --check` |
+| `ct_fmt.py` | **LANG-69 fmt MVP 层**：行尾/EOF 保守规范化（`--write` / `--check`）；规则见 [ct-fmt-mvp-rules](../docs/planning/ct-fmt-mvp-rules.md) | `python3 tools/ct_fmt.py FILE...` |
 | `sh94_split_check.py` | SH-94 拆分的函数体多重集检查 | `python3 tools/sh94_split_check.py …` |
 
 ## migrate_lint.py（P-1.3）
@@ -60,3 +61,19 @@ python3 tools/check-dg09-scope.py --write-baseline  # 首跑快照（D-117 快�
 - `check-ast` 里 (a) 是**报告 + 棘轮**（当前 13 条未清零，硬 0 会天天红），(b)/types/register/自测是硬门禁。
 
 改口径时先改 `--selftest` 的夹具，再 `--write-baseline` 并由新 D 追认。
+
+
+## ct_fmt.py（LANG-69 fmt MVP 层）
+
+```sh
+python3 tools/ct_fmt.py FILE...          # 格式化结果输出到 stdout
+python3 tools/ct_fmt.py --write FILE...  # 原地规范化（未变化不写）
+python3 tools/ct_fmt.py --check FILE...  # 不写；需要格式化时退出 1
+```
+
+- 只做字节级保守规范化：CRLF/CR→LF、去行尾空格/制表符、EOF 去空行并保留恰好一个 LF；
+  不改缩进、注释、字面量与 token 文本；幂等。
+- 退出码：`0` 成功；`1` `--check` 发现待格式化；`2` 用法或 I/O 错误（先读全部输入再写，
+  I/O 错误不产生部分改写）。
+- 冻结规则（MVP 层 + 缩进/断行/括号布局口径）：[docs/planning/ct-fmt-mvp-rules.md](../docs/planning/ct-fmt-mvp-rules.md)；
+  夹具 `test/ast/lang69_fmt.sh`。

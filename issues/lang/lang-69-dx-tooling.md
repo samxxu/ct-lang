@@ -53,7 +53,7 @@
 - **可用性时间表（2026-12-25 D-76，USER 问"什么时候可以使用 ct fmt"；D-77 加速）**：
   ①**现在即可用**——MVP 层（行尾/EOF 规范化）`python3 tools/ct_fmt.py --write/--check`，
   selfhost 131 文件已全量通过 check；②**01-22～01-28** MVP 规则定形（缩进/断行/括号
-  口径冻结成文）；③**01-28～02-03** 首次全量锁形（MVP 层全量固化 + 棘轮挂上）；
+  口径冻结成文；✅ 2026-12-31 FMT-MVP 提前完成，见下节）；③**01-28～02-03** 首次全量锁形（MVP 层全量固化 + 棘轮挂上）；
   ④**02-04～02-08** **`ct fmt` 子命令（Ct 语法感知版）交付**（D-77 提前，原 03-16～27）——
   "作为编译器原生子命令"的可用时点，先于 LANG-74 迁移；⑤03-19～03-30 终锁窗复核
   新语法面覆盖 + 最终锁形。
@@ -65,3 +65,25 @@
 - 使用 `tools/ct_fmt.py` 对 `selfhost` 全部 `.ct` 源做第一次锁形：64 个文件、仅行尾/EOF 规范化（无缩进/注释/token 改动）。
 - 重生成 seed，`check-seed` 两轮逐字节；刷新 `lang73-census.tsv` 行数；将 p88 历史指标中的当前 `Emitter.h.ct` 行数 re-pin 为 1846。
 - `selfhost/check-all.sh` 16 硬门禁全绿（日志 `.temp/m2/check-all-fmtlockb.log`）。
+
+### FMT-MVP 规则定形（2026-12-31，提前于原窗 01-22～28）
+
+- **交付**：
+  - [ct-fmt-mvp-rules.md](../../docs/planning/ct-fmt-mvp-rules.md)——冻结 Ct formatter 规则：
+    §2 MVP 层 M1～M8（行尾/EOF/内容原样/命令形态/退出码与原子性/幂等）；
+    §3 布局层缩进 I1～I5、断行 L1～L6、括号 B1～B5（供 Ct 版 `ct fmt` 实施）；
+    §3.4 非目标（不折行/不重排/不增删花括号）。
+  - `tools/ct_fmt.py`：M6 加固——先读全部输入再写，I/O 错误退出 2、stderr 干净报错
+    （无 traceback）、`--write` 不产生部分改写；MVP 规范化逻辑不变。
+  - `test/ast/lang69_fmt.sh`：扩到 19 项（EOF/空白/CR-only/保留缩进注释字面量/
+    `--check` 不写/原子写/缺失输入退出码/规则文档要件）。
+- **红→绿证**（`.temp/FMT-MVP/red.out` / `green.out`）：
+  - `baseline: d67255acb`
+  - red：`bash test/ast/lang69_fmt.sh` → `rc=1`，`lang69_fmt: 10 passed, 9 failed`
+    （`--write validates all inputs before writing: rc=1 Traceback...`、规则文档缺失）；
+  - green：`rc=0`，`lang69_fmt: 19 passed, 0 failed`。
+- **事实注记**：当前树 `selfhost/**/*.ct` 131 文件中 2 个（`grammar/Stmt.h.ct`、
+  `grammar/MapBuild.h.ct`）在 5f93fe3b4 之后出现行尾空白漂移；属源码线，FMT-MVP
+  不改写，留待 `LOCK-SHAPE1` 锁形统一归一化。
+- **范围边界**：本任务只动 `tools/`、`docs/planning/`、`test/ast/` 与卡面/台账，
+  不碰 `selfhost/**`；缩进/断行/括号布局由 02-04～08 `FMT-CT` 实施，不改变现有源码布局。

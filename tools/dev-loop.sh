@@ -17,6 +17,8 @@ QUEUE="$REPO/docs/planning/dev-queue.tsv"
 PROMPT="$REPO/tools/dev-prompt.md"
 LOG="$REPO/.temp/dev-loop.log"
 HALT="$REPO/.temp/dev-loop-HALTED"
+PIDFILE="$REPO/.temp/dev-loop.pi.pid"
+LOCK="$REPO/.temp/dev-loop.lock"
 MAX_FAILS="${DEV_LOOP_MAX_FAILS:-3}"
 PI_BIN="${PI_BIN:-$HOME/.local/bin/pi}"   # pi 不在 launchd 登录 PATH，用全路径
 SLEEP_IDLE=600     # 队列空（等计划线补录）
@@ -27,10 +29,15 @@ mkdir -p "$REPO/.temp"
 log() { echo "$(date '+%F %T') $*" >> "$LOG"; }
 
 is_pi_busy() {
-    # [p]/[.] 技巧：模式不匹配含字面模式文本的进程（防 grep/调试命令自引用误报）
-    pgrep -x pi >/dev/null 2>&1 \
-      || pgrep -f "[p]i-coding-agent/dist" >/dev/null 2>&1 \
-      || pgrep -f "[.]local/bin/pi( |$)" >/dev/null 2>&1
+    # 只认 "dev-loop 自己派出的 pi"（dispatch 时把它的 pid 写进 PIDFILE）。
+    # 用户交互式 pi 会话不算 busy：手工会话的排他由 dev-queue 的 deps/done 列把关
+    # （INFLIGHT 行 done=0 时后继不派发）；用一个全局 pgrep 判 pi 会让常驻交互会话
+    # 永远挡住循环（2026-12-30 修，D-130）。另一 dev-loop 实例的互斥由 LOCK 文件做。
+    if [ -f "$PIDFILE" ]; then
+        p=$(cat "$PIDFILE" 2>/dev/null || true)
+        if [ -n "$p" ] && kill -0 "$p" 2>/dev/null; then return 0; fi
+    fi
+    return 1
 }
 
 next_task() {
@@ -48,6 +55,17 @@ next_task() {
 row_done() {
     awk -F'\t' -v t="$1" '$1 == t && $6 == "1" { found = 1 } END { exit !found }' "$QUEUE"
 }
+
+# 单实例：锁文件里的 pid 存活且不是自己 → 已有实例在跑，退出（不扫 cmdline，避免误报）
+if [ -f "$LOCK" ]; then
+    lp=$(cat "$LOCK" 2>/dev/null || true)
+    if [ -n "$lp" ] && [ "$lp" != "$$" ] && kill -0 "$lp" 2>/dev/null; then
+        log "另一个 dev-loop 实例在跑（pid $lp）→ 退出"
+        exit 0
+    fi
+fi
+echo $$ > "$LOCK"
+trap 'rm -f "$LOCK"' EXIT
 
 log "dev-loop start (pid $$, max_fails=$MAX_FAILS)"
 fail_count=0
@@ -81,8 +99,11 @@ while true; do
        -n "dev-loop:$t" \
        "@$REPO/.temp/dev-loop-task.prompt" \
        "请按任务书执行本次队列任务（任务 ID 见任务书首行）并完成收尾动作。" \
-       >> "$LOG" 2>&1
+       >> "$LOG" 2>&1 &
+    echo $! > "$PIDFILE"
+    wait $!
     rc=$?
+    rm -f "$PIDFILE"
     if row_done "$t"; then
         log "任务 $t 完成 ✓ (pi rc=$rc)"
         fail_count=0; cur_task=""
