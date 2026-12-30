@@ -213,6 +213,19 @@ if [ "$st" -ne 0 ]; then
     fail=1
 fi
 
+# LANG-69 (LOCK-SHAPE1): the fmt MVP lock over every tracked .ct source. The
+# 2026-12-20 lock drifted within days because no chain ran ct_fmt.py --check;
+# this block is that missing lock. Same block shape as 13d/13h so the hard-gate
+# count (11 run_gate lines) stays unchanged.
+banner "13k) fmt lock (LANG-69)"
+bash tools/check.sh fmt-lock
+st=$?
+nrun=$((nrun + 1))
+if [ "$st" -ne 0 ]; then
+    printf 'FAIL: %s (exit %d)\n' "13k) fmt lock (LANG-69)" "$st"
+    fail=1
+fi
+
 # TEST-34: the thread-contract negative must be caught by ThreadSanitizer, not
 # merely documented. `test/thread/05_contract_shared_handle.ct` is the forbidden
 # pattern (one non-atomic counter shared by two workers) and the runner used to
@@ -249,10 +262,10 @@ fi
 # copy and requiring the detector to red. They are the anti-SH-193 device -- and
 # until now they were themselves unwired: `s701_oo_negative_wiring.sh` ran
 # nowhere, locally or in CI, so the proof that 13c is reachable was itself
-# unproven. One block runs all six; a missing file is a failure, not a skip.
-banner "13f) wiring negatives (E8-5 / SH-194 / SH-227 / SH-230 / SH-219 / TEST-34)"
+# unproven. One block runs all seven; a missing file is a failure, not a skip.
+banner "13f) wiring negatives (E8-5 / SH-194 / SH-227 / SH-230 / SH-219 / TEST-34 / LANG-69)"
 st=0
-for w in s701_oo_negative_wiring sh194_libc_ratchet_wiring sh227_charstr_ratchet_wiring sh230_adt_wiring sh219_trait_names_wiring test34_tsan_wiring; do
+for w in s701_oo_negative_wiring sh194_libc_ratchet_wiring sh227_charstr_ratchet_wiring sh230_adt_wiring sh219_trait_names_wiring test34_tsan_wiring lang69_fmt_wiring; do
     if [ -f "test/gates/$w.sh" ]; then
         # No argument: each fixture resolves the tree from its own location
         # ($1 means the repo root for s701 but the check-all.sh *path* for the

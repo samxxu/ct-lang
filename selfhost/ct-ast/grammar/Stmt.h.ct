@@ -4414,4 +4414,3 @@ void ct_stmt_bind(void *arena, void *lex, void *sym, void *sup, void *ex)
     st->slices.defer = StmtDeferNs::host();
     st->slices.defer->e = st;
 }
-

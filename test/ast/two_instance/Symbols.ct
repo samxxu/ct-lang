@@ -13,13 +13,13 @@ int main(void)
     if (a == b) return 1;
     if (a->adt()->regs == b->adt()->regs) return 1;
     struct TypeTable *w11_types_64 = a->types();
-    
+
     if (w11_types_64->add_type("TwoInstanceOnly", 1) != 0) return 1;
     struct TypeTable *w11_types_65 = a->types();
-    
+
     ta = w11_types_65->find_type("TwoInstanceOnly");
     struct TypeTable *w11_types_66 = b->types();
-    
+
     tb = w11_types_66->find_type("TwoInstanceOnly");
     if (ta < 0 || tb >= 0) return 1;
     return 0;

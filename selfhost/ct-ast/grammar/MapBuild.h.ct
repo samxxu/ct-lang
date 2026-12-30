@@ -1187,4 +1187,3 @@ void ct_mapbuild_bind(void *lex, void *sup, void *sym, void *maps, int *nmaps, i
     mb->mapcap = mapcap;
     mb->unit_is_map = unit_is_map;
 }
-

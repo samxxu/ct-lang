@@ -4,7 +4,7 @@
 
 | 工具 | 用途 | 入口 |
 | --- | --- | --- |
-| `check.sh` | 治理门禁 G0–G9 与 `lint` 子命令的统一入口 | `bash tools/check.sh g0` … `g9`、`bash tools/check.sh lint` |
+| `check.sh` | 治理门禁 G0–G9 与 `lint`/`fmt-lock` 子命令的统一入口 | `bash tools/check.sh g0` … `g9`、`bash tools/check.sh lint`、`bash tools/check.sh fmt-lock` |
 | `ci-preflight.sh` | CI-20 前置检查：Python >= 3.7 与治理门禁脚本齐全，缺一即失败（不 skip） | `bash tools/ci-preflight.sh` |
 | `ci-gates.sh` | CI-20：逐条跑 `g1/g2/g4/g5/g6/g7/g9`（外加 `oo` 子节）并打印每道退出码，任一红即失败 | `bash tools/ci-gates.sh [g1 … oo]` |
 | `oo-gates.sh` | **S7-01 OO 子节（D-099 裁定一）**：逐条跑 naming/view/ddr/type-cap 四道阶段性棘轮，缺失即红不 skip；check-all 硬链 | `bash tools/oo-gates.sh [naming view ddr type-cap]` |
@@ -16,6 +16,7 @@
 | `p85_inventory.py` | 语料清单 / sha256 pin（改动 `examples/**` 后重生成） | `python3 tools/p85_inventory.py …` |
 | `limits_sync.py` | 容量上限镜像一致性 | `python3 tools/limits_sync.py --check` |
 | `ct_fmt.py` | **LANG-69 fmt MVP 层**：行尾/EOF 保守规范化（`--write` / `--check`）；规则见 [ct-fmt-mvp-rules](../docs/planning/ct-fmt-mvp-rules.md) | `python3 tools/ct_fmt.py FILE...` |
+| `gates/fmt_lock_check.py` | **LANG-69 LOCK-SHAPE1 fmt 锁**：全树 tracked `.ct` 逐一对照 MVP 形状；selftest 带正/负夹具 | `python3 tools/gates/fmt_lock_check.py [--selftest] <root>` |
 | `sh94_split_check.py` | SH-94 拆分的函数体多重集检查 | `python3 tools/sh94_split_check.py …` |
 
 ## migrate_lint.py（P-1.3）
@@ -77,3 +78,5 @@ python3 tools/ct_fmt.py --check FILE...  # 不写；需要格式化时退出 1
   I/O 错误不产生部分改写）。
 - 冻结规则（MVP 层 + 缩进/断行/括号布局口径）：[docs/planning/ct-fmt-mvp-rules.md](../docs/planning/ct-fmt-mvp-rules.md)；
   夹具 `test/ast/lang69_fmt.sh`。
+- 全树锁：`bash tools/check.sh fmt-lock`（selftest + MVP 夹具 + `fmt_lock_check.py`）；
+  `selfhost/check-all.sh` 13k 硬链，接线负例 `test/gates/lang69_fmt_wiring.sh`。

@@ -87,3 +87,27 @@
   不改写，留待 `LOCK-SHAPE1` 锁形统一归一化。
 - **范围边界**：本任务只动 `tools/`、`docs/planning/`、`test/ast/` 与卡面/台账，
   不碰 `selfhost/**`；缩进/断行/括号布局由 02-04～08 `FMT-CT` 实施，不改变现有源码布局。
+
+### 首次全量锁形 · LOCK-SHAPE1（2026-12-31，FMT-MVP 规则冻结后）
+
+- **全量固化**：对仓库全部 tracked `.ct`（1956 个）跑 `python3 tools/ct_fmt.py --write`，
+  锁定 13 个漂移文件（仅 M1～M3 字节规范化：行尾空白/CR/EOF；不改缩进、注释、字面量、token）：
+  `selfhost/ct-ast/grammar/{MapBuild,Stmt}.h.ct`、3 个 `examples/**`、7 个 `test/**`、
+  `docs/design/oo-pilot-artifacts/ExprCallCheck.h.ct`；`--check` 零漂移。
+- **棘轮挂上**：新增 `tools/gates/fmt_lock_check.py`（正/负 selftest）与
+  `tools/check.sh fmt-lock`（selftest + `lang69_fmt.sh` + 全树 `--check`）；接入
+  `selfhost/check-all.sh` 13k（不增加 `run_gate` 计数）与 13f 接线负例
+  `test/gates/lang69_fmt_wiring.sh`（删接线即红）。
+- **棘轮基线重 pin**：`tools/gates/lang73-census.tsv` 2 行（`MapBuild.h.ct` 1191→1190、
+  `Stmt.h.ct` 4418→4417）；`Emitter.h.ct` 未变，p88 指标不需改。
+- **seed**：`bootstrap/ct-ast` 重签后 `check-seed.sh` 两轮逐字节（round 1 + round 2 fixpoint）。
+- **红→绿证**（`.temp/LOCK-SHAPE1/red.out` / `green.out`）：
+  - `baseline: 692d086dd`
+  - red：`python3 tools/ct_fmt.py --check $(git ls-files '*.ct')` → `rc=1`，
+    `13/1956 .ct files need formatting`；
+  - green：`rc=0`，`fmt-lock: OK (1956 .ct files canonical)`；
+  - `bash test/ast/lang69_fmt.sh` → `19 passed, 0 failed`；
+  - `bash tools/check.sh fmt-lock` → OK；`bash test/gates/lang69_fmt_wiring.sh` → OK。
+- **门禁**：`tools/check.sh g1`（含 lang73 census）绿；`selfhost/check-all.sh` 全绿；
+  seed 两轮逐字节（`.temp/LOCK-SHAPE1/seed.log`）。
+- **范围**：仅格式化漂移、夹具/门禁与台账；不改任何编译器语义，无版本号移动。

@@ -84,8 +84,9 @@ Ct 语法感知版 formatter 使用。后续若要改口径，必须新立决定
 
 - **现在**：MVP 层可用（`tools/ct_fmt.py --write/--check`）；`test/ast/lang69_fmt.sh`
   固定 M1～M7 与本文要件。
-- **首次全量锁形**（`LOCK-SHAPE1`，原 01-28～02-03）：源码线独占，MVP 层全量固化 +
-  seed 两轮逐字节；本任务不改源码线。
+- **首次全量锁形**（`LOCK-SHAPE1`，原 01-28～02-03）：✅ 2026-12-31 已完成——MVP 层
+  全量固化 + seed 两轮逐字节 + `lang73-census.tsv` 重 pin；棘轮挂 `tools/check.sh
+  fmt-lock` / `check-all` 13k / 接线负例 `test/gates/lang69_fmt_wiring.sh`。
 - **Ct 版 `ct fmt`**（`FMT-CT`，02-04～08）：复用 selfhost lexer/parser 实施 §3；
   随后 LANG-74 迁移用 `ct fmt` 自归一化。
 - **终锁窗**（03-19～03-30）：复核 methods / unsafe 新语法面覆盖并最终锁形。

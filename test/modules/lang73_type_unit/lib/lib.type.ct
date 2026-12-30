@@ -48,4 +48,3 @@ pub type Coord = int;
 pub int g_counter = 5;
 
 pub int scale(int v);
-

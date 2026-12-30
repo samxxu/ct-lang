@@ -10,7 +10,7 @@ DG09-INFLIGHT	issues/selfhost/sh209-dg09-stage2.md	捆绑片at..ax（PI 手工�
 DG09-TOZERO	issues/selfhost/sh209-dg09-stage2.md	捆绑片至 b=0（余约 10 片×5 条）	2026-12-30~31	DG09-INFLIGHT	1
 DG09-CLOSE	issues/selfhost/sh209-dg09-stage2.md	阶段II收口（REV裁g_pkg例外b=1；整卡verified归REV线待办不占队）	2026-12-31	DG09-TOZERO	1
 FMT-MVP	issues/lang/lang-69-dx-tooling.md	fmt MVP 定形（原窗 01-22~28，USER 裁定提前：DG-09 收口后即启）	2026-12-31起	DG09-CLOSE	1
-LOCK-SHAPE1	docs/planning/master-schedule.md §5.2	首次锁形（fmt 固化 + seed 两轮逐字节）	原 01-28~02-03	FMT-MVP	0
+LOCK-SHAPE1	docs/planning/master-schedule.md §5.2	首次锁形（fmt 固化 + seed 两轮逐字节）	原 01-28~02-03	FMT-MVP	1
 FMT-CT	issues/lang/lang-69-dx-tooling.md	ct fmt Ct 版子命令（原窗 02-04~08）	02-04前后	LOCK-SHAPE1	0
 LANG-75	issues/lang/lang-75*.md	按卡面窗口执行	原 02-09~11	FMT-CT	0
 LANG-74	issues/lang/lang-74*.md	按卡面窗口执行	原 02-12~14	LANG-75	0

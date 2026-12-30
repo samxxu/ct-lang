@@ -193,6 +193,17 @@ trait_names() {
     python3 "$root/tools/gates/trait_name_check.py" "$root"
 }
 
+# LANG-69 LOCK-SHAPE1: the fmt MVP lock (tools/ct_fmt.py --check over every
+# tracked .ct source). The selftest carries the negative fixtures; the MVP
+# fixture keeps the M1..M8 rules pinned.
+fmt_lock() {
+    python3 "$root/tools/gates/fmt_lock_check.py" --selftest >/dev/null || {
+        fail "fmt-lock selftest"; return 1; }
+    bash "$root/test/ast/lang69_fmt.sh" >/dev/null || {
+        fail "lang69_fmt.sh MVP fixture"; return 1; }
+    python3 "$root/tools/gates/fmt_lock_check.py" "$root"
+}
+
 battle_selftest() { bash "$root/test/battle/run.sh"; }
 
 case "${1:-}" in
@@ -209,7 +220,8 @@ case "${1:-}" in
   charstr-ratchet) charstr_ratchet ;;
   adt-signals) adt_signals ;;
   trait-names) trait_names ;;
+  fmt-lock) fmt_lock ;;
   lint) python3 "$root/tools/migrate_lint.py" --selftest && python3 "$root/tools/migrate_lint.py" ;;
   battle-selftest) battle_selftest ;;
-  *) echo "usage: tools/check.sh g0 | g1 | g2 | g4 | g5 | g6 [--ratchet|--write-baseline] | g7 | g8 | g9 | libc-ratchet | charstr-ratchet | adt-signals | trait-names | lint | battle-selftest" >&2; exit 2 ;;
+  *) echo "usage: tools/check.sh g0 | g1 | g2 | g4 | g5 | g6 [--ratchet|--write-baseline] | g7 | g8 | g9 | libc-ratchet | charstr-ratchet | adt-signals | trait-names | fmt-lock | lint | battle-selftest" >&2; exit 2 ;;
 esac
