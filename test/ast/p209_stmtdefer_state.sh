@@ -116,7 +116,7 @@ fi
 case $ct in /*) ;; *) ct=$(pwd)/$ct ;; esac
 
 # --- the compiler's own audit facts for the unit -----------------------------
-if python3 tools/ct_audit_all.py --ct "$ct" --no-cache >"$work/facts.json" 2>"$work/facts.err"; then
+if python3 tools/ct_audit_all.py --ct "$ct" >"$work/facts.json" 2>"$work/facts.err"; then
     python3 - "$work/facts.json" >"$work/facts.out" 2>&1 <<'PY_END'
 import json
 import sys
