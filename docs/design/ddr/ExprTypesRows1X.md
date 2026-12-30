@@ -21,3 +21,15 @@
 结构后果：字段保持：struct Expr *e; int assign_ok; int dollar_ok; int range_ctx; int static_init; int try_ban; int ntry_cleanup; int try_cleanup_node[512]; int try_cleanup_head[512]；7 实例 + 6 static + get。
 测试策略：check-ast 0 failed；type_cap ExprTypesHost 14；该单元夹具。
 C 名映射：ExprTypesHost -> ExprTypesHost。
+
+## SH-209 DG-09 阶段 II 捆绑片（D-119）：`ExprTypesHost` 的 `g_expr_types` / `ChkHost` 的 `g_chk_host` → `ExprTypesHost::get()` 内 function-local `static`
+
+`grammar/ExprTypes.h.ct` 的两条 (b) 文件作用域值定义 `static struct ExprTypesHost g_expr_types;`（原 L254）与
+`static struct ChkHost g_chk_host;`（L257）已删除，改为既有 `ExprTypesHost::get()` 内 function-local
+`static`（`expr_types_host_session` / `chk_host_session`）；`chk_host_session.ctx = &expr_types_host_session;`、
+7 条 ChkHost 回调字段接线、`TypeChkNs::chk_bind(&chk_host_session);` 与 `return &expr_types_host_session;`
+保持。`ExprTypesHost` 带 trait impl（`ExprTypes`/`ExprTry`），trait vptr 随实例进入 function-local static
+（既有 `emit_vptr_stmts` 路径）；`ChkHost` 是纯回调表。该单元无自有类型、迁移后文件作用域无任何数据定义。
+`--class b` 61 → 59，`--register` rows=59 scan=59 diff=0，`ns_stateful_types` 15；source-audit baseline
+`ExprTypes.h.ct` H3 2 → 0；seed 两段自举重签；`tools/exprtypes_state_check.py` +
+`test/ast/p209_exprtypes_state.sh` 覆 2 迁移点。

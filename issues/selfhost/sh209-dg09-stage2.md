@@ -1085,3 +1085,15 @@ trait impl，vptr 初始化器随实例进入 function-local static（既有 `em
     - **残余**：本分支剩余 61 条 (b) 单例存储；`g_symbols_template` 留给另卡（LIR seam 嵌套 vptr）；
       `g_msig_template`/`g_structdef_template`/`g_structtmpl_template` 留给后续片；`g_pkg` 与 `g_pat` 仍在
       后续片范围外。
+  - **2026-12-30 · 捆绑片（D-119）：`grammar/ExprTypes.h.ct` 的 2 条 host 单例 → `ExprTypesHost::get()` 内 function-local `static`**
+    - 分支 `issue/sh209-dg09-aw`（worktree `.temp/wt-sh209-dg09-aw`，基线 `0547e7ac8`）。
+    - **清单**：`g_expr_types`（L254）→ `expr_types_host_session`、`g_chk_host`（L257）→ `chk_host_session`；
+      9 条接线保持。
+    - **验收**：`--class a` = **0**；`--class b` **61 → 59**；`ns_stateful_types` = **15**；
+      `--register` **rows=59 scan=59 diff=0**；source-audit baseline H3 **2 → 0**。
+    - **seed/门禁**：seed 两段自举重签（`ExprTypes.c` 与 manifest），`check-seed` 两轮逐字节；
+      `p88_metrics` 9/9。
+    - **台账**：`oo-global-owners.tsv` 删 2 行；`oo-type-spec.tsv` 的 2 行；DDR
+      `ExprTypesRows1X.md`/`TypeChkRows1.md`；source-audit baseline；`p88_metrics.md`；backlog；D-117
+      捆绑片段；前 38 片探针 pin 同步为 59。
+    - **残余**：本分支剩余 59 条 (b) 单例存储；`g_pkg` 与 `g_pat` 仍保留在后续片范围外。

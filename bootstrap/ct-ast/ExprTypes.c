@@ -135,9 +135,6 @@ int ct_grammar_ExprTypesHost_ck_callptr_args(struct grammar_ExprTypesHost *, con
 int ct_grammar_ExprTypesHost_ck_brace_init(struct grammar_ExprTypesHost *, const char * type, const char * raw, struct source_Pos srcpos);
 int ct_grammar_ExprTypesHost_ck_type(struct grammar_ExprTypesHost *, int n, char * out, int cap, int * is_zero);
 int ct_grammar_ExprTypesHost_ck_mcall_args(struct grammar_ExprTypesHost *, const char * ibase, const char * fname, int args);
-static __attribute__((unused)) struct grammar_ExprTypesHost grammar_g_expr_types = { .__grammar_exprtypes_vptr = &ct_grammar_ExprTypesHost_grammar_ExprTypes_vtable,
-        .__grammar_exprtry_vptr = &ct_grammar_ExprTypesHost_grammar_ExprTry_vtable };
-static struct grammar_ChkHost grammar_g_chk_host;
 /* selfhost/ct-ast/grammar/ExprTypes.h.ct:810 */
 static __attribute__((unused)) int ct_grammar_ExprTypesHost_grammar_ExprTypes_slice_view_from_array(void *self, int n) {
     struct grammar_ExprTypesHost *_self = self;
@@ -555,17 +552,20 @@ const char * ct_grammar_Expr_chk_type_static_text(struct grammar_Expr *self, int
     return t;
 }
 
-/* selfhost/ct-ast/grammar/ExprTypes.h.ct:281 */
+/* selfhost/ct-ast/grammar/ExprTypes.h.ct:279 */
 struct grammar_ExprTypesHost * ct_grammar_ExprTypesHost_get(void) {
-    grammar_g_chk_host.ctx = (&grammar_g_expr_types);
-    grammar_g_chk_host.type = ct_chk_h_type;
-    grammar_g_chk_host.type_text = ct_chk_h_type_text;
-    grammar_g_chk_host.assignable = ct_chk_h_assignable;
-    grammar_g_chk_host.mcall_args = ct_chk_h_mcall_args;
-    grammar_g_chk_host.callptr_args = ct_chk_h_callptr_args;
-    grammar_g_chk_host.brace_init = ct_chk_h_brace_init;
-    ct_grammar_TypeChkNs_chk_bind((&grammar_g_chk_host));
-    return (&grammar_g_expr_types);
+    static struct grammar_ExprTypesHost expr_types_host_session = { .__grammar_exprtypes_vptr = &ct_grammar_ExprTypesHost_grammar_ExprTypes_vtable,
+        .__grammar_exprtry_vptr = &ct_grammar_ExprTypesHost_grammar_ExprTry_vtable };
+    static struct grammar_ChkHost chk_host_session;
+    chk_host_session.ctx = (&expr_types_host_session);
+    chk_host_session.type = ct_chk_h_type;
+    chk_host_session.type_text = ct_chk_h_type_text;
+    chk_host_session.assignable = ct_chk_h_assignable;
+    chk_host_session.mcall_args = ct_chk_h_mcall_args;
+    chk_host_session.callptr_args = ct_chk_h_callptr_args;
+    chk_host_session.brace_init = ct_chk_h_brace_init;
+    ct_grammar_TypeChkNs_chk_bind((&chk_host_session));
+    return (&expr_types_host_session);
 }
 
 /* selfhost/ct-ast/grammar/ExprTypes.h.ct:298 */

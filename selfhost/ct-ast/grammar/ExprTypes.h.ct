@@ -251,10 +251,8 @@ pub const char *chk_type_static_text( int n){
 /* R3-1: the one host instance. File scope so the emitter writes the
    trait vptr initialisers into the static initialiser once the family's
    methods move onto this record. */
-static struct ExprTypesHost g_expr_types;
 /* The judgement dispatch table the semantics entries call; bound by
    `expr_types_host`. */
-static struct ChkHost g_chk_host;
 
 static int chk_h_type(void *ctx, int n, char *out, int cap, int *is_zero);
 static const char *chk_h_type_text(void *ctx, int n, int *is_zero);
@@ -280,15 +278,17 @@ static int chk_h_brace_init(void *ctx, const char *type, const char *raw,
 impl ExprTypesHost {
     pub static struct ExprTypesHost *get()
     {
-        g_chk_host.ctx = &g_expr_types;
-        g_chk_host.type = chk_h_type;
-        g_chk_host.type_text = chk_h_type_text;
-        g_chk_host.assignable = chk_h_assignable;
-        g_chk_host.mcall_args = chk_h_mcall_args;
-        g_chk_host.callptr_args = chk_h_callptr_args;
-        g_chk_host.brace_init = chk_h_brace_init;
-        TypeChkNs::chk_bind(&g_chk_host);
-        return &g_expr_types;
+        static struct ExprTypesHost expr_types_host_session;
+        static struct ChkHost chk_host_session;
+        chk_host_session.ctx = &expr_types_host_session;
+        chk_host_session.type = chk_h_type;
+        chk_host_session.type_text = chk_h_type_text;
+        chk_host_session.assignable = chk_h_assignable;
+        chk_host_session.mcall_args = chk_h_mcall_args;
+        chk_host_session.callptr_args = chk_h_callptr_args;
+        chk_host_session.brace_init = chk_h_brace_init;
+        TypeChkNs::chk_bind(&chk_host_session);
+        return &expr_types_host_session;
     }
     /* SH-213: the recursive body stays a file-level static core and the
        method delegates. A `self->` self-recursion inside the body is not

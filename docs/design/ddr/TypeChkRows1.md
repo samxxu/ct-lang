@@ -61,3 +61,9 @@ C 名映射：ChkHost -> ChkHost。
 结构后果：字段保持：int line; int col; int arg。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：ChkPos -> ChkPos。
+
+## SH-209 DG-09 阶段 II 捆绑片（D-119）：`ChkHost` 的 `g_chk_host` → `ExprTypesHost::get()` 内 function-local `static`
+
+`grammar/ExprTypes.h.ct` 的 `static struct ChkHost g_chk_host;` 已删除，改为 `ExprTypesHost::get()` 内
+`static struct ChkHost chk_host_session;`，7 条回调字段接线与 `TypeChkNs::chk_bind(&chk_host_session)` 保持。
+`--class b` 61 → 59（2 条捆绑片），`--register` diff=0；`exprtypes_state_check.py` 覆迁移点。

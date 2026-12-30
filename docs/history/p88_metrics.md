@@ -2043,3 +2043,13 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
   `--class a` 0、`--class b` **65 → 61**、`ns_stateful_types` 15、`--register` rows=61 scan=61 diff=0；
   source-audit baseline 该文件 H3 **8 → 4**；`p88_metrics` 9/9。新增 `tools/symbolstemplates_state_check.py` +
   `test/ast/p209_symbolstemplates_state.sh` 接 `check-ast`。前 37 片探针的绝对 `b/rows/scan` pin 同步为 61。
+
+- **SH-209 DG-09 阶段 II 捆绑片（D-119）：`ExprTypes.h.ct` 的 2 条 host 单例 → `ExprTypesHost::get()` 内 function-local `static`**
+  （2026-12-30）：`grammar/ExprTypes.h.ct` 的 `g_expr_types`（原 L254）/`g_chk_host`（L257）删除，改为
+  `ExprTypesHost::get()` 内 2 条 function-local static（`expr_types_host_session`/`chk_host_session`），7 条
+  ChkHost 回调接线、`TypeChkNs::chk_bind(&chk_host_session);` 与 `return &expr_types_host_session;` 保持。
+  未新增类型/字段/方法/get()、无 `char *`/goto、无 D-116 形态；`ExprTypesHost` 带 trait impl 走既有
+  `emit_vptr_stmts`；`ChkHost` 纯回调表。`--class a` 0、`--class b` **61 → 59**、`ns_stateful_types` 15、
+  `--register` rows=59 scan=59 diff=0；source-audit baseline 该文件 H3 **2 → 0**。新增
+  `tools/exprtypes_state_check.py` + `test/ast/p209_exprtypes_state.sh` 接 `check-ast`。前 38 片探针的绝对
+  `b/rows/scan` pin 同步为 59。

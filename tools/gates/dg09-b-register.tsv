@@ -30,8 +30,6 @@ selfhost/ct-ast/emit/Emitter.h.ct	1478	g_emit	3e6d11b8b
 selfhost/ct-ast/emit/Init.type.ct	429	g_init	3e6d11b8b
 selfhost/ct-ast/grammar/Expr.h.ct	346	g_chain	3e6d11b8b
 selfhost/ct-ast/grammar/Expr.h.ct	476	g_expr	3e6d11b8b
-selfhost/ct-ast/grammar/ExprTypes.h.ct	254	g_expr_types	3e6d11b8b
-selfhost/ct-ast/grammar/ExprTypes.h.ct	257	g_chk_host	3e6d11b8b
 selfhost/ct-ast/grammar/MapBuild.h.ct	1167	g_mapbuild	3e6d11b8b
 selfhost/ct-ast/grammar/ParseSupport.h.ct	232	g_sem	3e6d11b8b
 selfhost/ct-ast/grammar/ParseUnit.h.ct	77	g_pe_arena	3e6d11b8b

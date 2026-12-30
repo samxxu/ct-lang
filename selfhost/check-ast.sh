@@ -3021,6 +3021,16 @@ if sh test/ast/p209_symbolstemplates_state.sh "$work/ct-ast" >"$work/p209symbols
 else
     bad "SH-209 DG-09 stage II Symbols template singletons are function-scope" "$(sed -n '1,16p' "$work/p209symbolstemplates.out")"
 fi
+# SH-209 DG-09 stage II bundle (D-119): the two `ExprTypes.h.ct` host
+# singletons (g_expr_types/g_chk_host) are now function-local statics in
+# `ExprTypesHost::get()`; the unit has no file-scope data definition left.
+# `--class b` drops 61 -> 59, the register stays at diff 0 and
+# `ns_stateful_types` stays 15.
+if sh test/ast/p209_exprtypes_state.sh "$work/ct-ast" >"$work/p209exprtypes.out" 2>&1; then
+    ok "SH-209 DG-09 stage II ExprTypes host singletons are function-scope (no g_expr_types/g_chk_host file-scope values)"
+else
+    bad "SH-209 DG-09 stage II ExprTypes host singletons are function-scope" "$(sed -n '1,16p' "$work/p209exprtypes.out")"
+fi
 
 # SH-209 DG-11: the nine Module helper hosts keep a typed
 # `struct Module *m` back-pointer, with no cast at the bind or at each read.

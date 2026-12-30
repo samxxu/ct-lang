@@ -8,7 +8,6 @@ g_ce_mem	selfhost/ct-ast/semantics/CheckEntry.type.ct	65	1	CheckOpts	type-spec s
 g_ce_ty	selfhost/ct-ast/semantics/CheckEntry.type.ct	64	1	CheckOpts	type-spec session
 g_chain	selfhost/ct-ast/grammar/Expr.h.ct	357	1	ExprChain	type-spec session
 g_chk	selfhost/ct-ast/grammar/TypeChk.type.ct	72	1	TypeChk	type-spec row
-g_chk_host	selfhost/ct-ast/grammar/ExprTypes.h.ct	257	1	ExprTypesHost	type-spec host
 g_closure	selfhost/ct-ast/emit/EmitWriters.h.ct	537	1	Emitter	type-spec host
 g_control	selfhost/ct-ast/emit/EmitWriters.h.ct	533	1	Emitter	type-spec host
 g_ct_cnames	selfhost/ct-ast/grammar/ParseUnit.h.ct	93	1	PuCfg	manual (S5.5 REV R3)
@@ -19,7 +18,6 @@ g_driver	selfhost/ct-ast/cli/Driver.h.ct	1540	1	Driver	type-spec session
 g_emit	selfhost/ct-ast/emit/Emitter.h.ct	1468	1	Emitter	type-spec host
 g_expr	selfhost/ct-ast/grammar/Expr.h.ct	487	2	Emitter	type-spec host
 g_expr_inst_override	selfhost/ct-ast/grammar/ExprTypeParse.type.ct	132	1	Expr	type-spec host
-g_expr_types	selfhost/ct-ast/grammar/ExprTypes.h.ct	254	1	ExprTypesHost	type-spec host
 g_exprkind	selfhost/ct-ast/emit/EmitWriters.h.ct	527	1	Emitter	type-spec host
 g_func	selfhost/ct-ast/emit/EmitWriters.h.ct	532	1	Emitter	type-spec host
 g_hexd	selfhost/ct-ast/pkg/PkgStore.type.ct	55	1	PkgShaNs	type-spec type_with_static
