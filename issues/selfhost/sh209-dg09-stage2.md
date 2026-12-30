@@ -1144,3 +1144,13 @@ trait impl，vptr 初始化器随实例进入 function-local static（既有 `em
 - **待裁决（g_pkg）**：`pkg/PkgText.h.ct:101` 的 `pub struct Pkg g_pkg;` 是跨单元非 static 全局，
   触碰 ABI；按 D-117 及本卡范围须另立 D 才能迁移。因此 `--class b` 停在 **1** 而非 0；
   请 REQ/USER 裁定：另立 ABI D 迁 `g_pkg`，或接受阶段 II 以 b=1（唯一登记 g_pkg）收口。
+
+## 2026-12-30 DG09-CLOSE 派发 · 待裁决阻塞（未自裁）
+
+- dev-queue 派发 `DG09-CLOSE`（台账收尾 + SH-209 整卡 verified）。本任务**不推进、不置 done**：
+  - **裁决未下**：上段 `g_pkg` 待裁决（另立 ABI D 迁 `g_pkg` vs 接受阶段 II 以 b=1 收口）
+    仍无 REQ/USER 结论；收口台账（b=1 是否合法终态）直接依赖该裁定，DEV 不自裁。
+  - **状态词分权**：`verified` 按规约 §5.4 归 REV（独立复现 + 逐条对照），DEV 不得写 `status: verified`；
+    且 SH-209 整卡含 DG-11 余量，整卡复核仍需 REV 出账。
+- 本轮无源码/台账/队列变更；`docs/planning/dev-queue.tsv` 该行 done 保持 `0`。
+  请 REQ/USER 给出裁定与 REV 复核安排后再重派。
