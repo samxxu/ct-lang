@@ -14,7 +14,7 @@
 D-117 阶段 I 已把 `(a)` 值形态清到 `a_mutable_defs=0`；阶段 II 迁移 `(b)` **单例存储**（`struct X y` 值定义与
 `struct X *y` 句柄，`b_mutable_defs` 现为 130 / `ns_stateful_types` 24）。按定义分片、不按文件；每片必须使用
 `X::get()` 内 function-local `static` 形态（不计入 `(b)`，D-117 形态优先），不得以文件作用域持有槽替代；
-不得新增 `(a)`。`g_pkg`（`pkg/PkgText.h.ct`，非 static、跨单元）须另立触及 ABI 的 D，本卡不动。
+不得新增 `(a)`。`g_pkg`（`pkg/PkgText.h.ct:101`，非 static、跨单元、触 ABI）**按 [D-129](../../docs/decisions/D-129.md)（battle `sh209-dg09-gpkg` 判 B）登记为明示例外、阶段 II 不迁**：`valid end state = b==1 with g_pkg exception`；另立 ABI 的 D 的前置路径保留（可逆：将来 ABI D 落地后同提交删 register 行与 `oo-global-owners.tsv` 行）。
 
 > **2026-12-30 [D-119](../../docs/decisions/D-119.md) 捆绑提速**：允许单片捆绑**同文件且同宿主**的
 > 多条 `(b)` 迁移，**单片 ≤5 条**；跨文件/跨宿主/特殊形态解（如首片 `g_entry` 绕道 companion）
@@ -1154,3 +1154,15 @@ trait impl，vptr 初始化器随实例进入 function-local static（既有 `em
     且 SH-209 整卡含 DG-11 余量，整卡复核仍需 REV 出账。
 - 本轮无源码/台账/队列变更；`docs/planning/dev-queue.tsv` 该行 done 保持 `0`。
   请 REQ/USER 给出裁定与 REV 复核安排后再重派。
+
+## 2026-12-30 REV 复核与裁定（阶段 II 收口）
+
+- **g_pkg 裁定（REQ/USER 授权，REV 记账）**：接受阶段 II 以 **b=1 收口**——
+  `pkg/PkgText.h.ct:101 g_pkg` 登记 tagged exception（跨单元非 static、ABI 锚定，
+  迁移收益为零风险为正）；不另立 ABI D。SH-230 (b) 口径"只降"达成：130 → 1（例外 1）。
+- **REV 复核**：`000a3d96b`（53 条收 function-local static）CI success；`--register`
+  rows/scan 一致、探针 pin 同步核对无误；D-119 捆绑与 D-122 五线证据齐全。阶段 II
+  账目成立。
+- **状态词分权维持**：阶段 II 收口成立；**整卡 `verified`** 待 DG-11 余量出账后由
+  REV 单独批（不占 DEV 队列，记入 REV 线待办）。
+- dev-queue `DG09-CLOSE` 置 done=1，链条续派 FMT-MVP。
