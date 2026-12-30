@@ -246,11 +246,6 @@ int ct_emit_EmitWritersNs_em_cast_operand_primary(int n);
 int ct_emit_EmitWritersNs_em_cast_write(struct emit_Emitter * ct_host, int n, int tight);
 int ct_emit_EmitWritersNs_em_postfix_base(struct emit_Emitter * ct_host, int a);
 static struct emit_EmitSlices emit_g_slices;
-static __attribute__((unused)) struct emit_EmitInline emit_g_inl = { .__emit_emitinlineops_vptr = &ct_emit_EmitInline_emit_EmitInlineOps_vtable };
-static __attribute__((unused)) struct emit_EmitExprKind emit_g_exprkind = { .__emit_emitexprkindops_vptr = &ct_emit_EmitExprKind_emit_EmitExprKindOps_vtable };
-static __attribute__((unused)) struct emit_EmitCall emit_g_call = { .__emit_emitcallops_vptr = &ct_emit_EmitCall_emit_EmitCallOps_vtable };
-static __attribute__((unused)) struct emit_EmitCallTail emit_g_calltail = { .__emit_emitcalltailops_vptr = &ct_emit_EmitCallTail_emit_EmitCallTailOps_vtable };
-static __attribute__((unused)) struct emit_EmitTry emit_g_try = { .__emit_emittryops_vptr = &ct_emit_EmitTry_emit_EmitTryOps_vtable };
 static __attribute__((unused)) struct emit_EmitStmtDecl emit_g_stmtdecl = { .__emit_emitstmtdeclops_vptr = &ct_emit_EmitStmtDecl_emit_EmitStmtDeclOps_vtable };
 static __attribute__((unused)) struct emit_EmitFunc emit_g_func = { .__emit_emitfuncops_vptr = &ct_emit_EmitFunc_emit_EmitFuncOps_vtable };
 static __attribute__((unused)) struct emit_EmitControl emit_g_control = { .__emit_emitcontrolops_vptr = &ct_emit_EmitControl_emit_EmitControlOps_vtable };
@@ -9653,7 +9648,7 @@ const struct emit_EmitBufOps_vtbl ct_emit_EmitBuf_emit_EmitBufOps_vtable = {
     .eb_str = ct_emit_EmitBuf_emit_EmitBufOps_eb_str
 };
 
-/* selfhost/ct-ast/emit/EmitWriters.h.ct:539 */
+/* selfhost/ct-ast/emit/EmitWriters.h.ct:534 */
 void ct_emit_Emitter_writers_init(struct emit_Emitter *self) {
     struct emit_Emitter *_self = self;
     static struct emit_EmitHoist hoist_session = { .__emit_emithoistops_vptr = &ct_emit_EmitHoist_emit_EmitHoistOps_vtable };
@@ -9661,6 +9656,11 @@ void ct_emit_Emitter_writers_init(struct emit_Emitter *self) {
     static struct emit_EmitInit init_session = { .__emit_emitinitops_vptr = &ct_emit_EmitInit_emit_EmitInitOps_vtable };
     static struct emit_EmitExpr expr_session = { .__emit_emitexprops_vptr = &ct_emit_EmitExpr_emit_EmitExprOps_vtable };
     static struct emit_EmitArgTemp argtemp_session = { .__emit_emitargtempops_vptr = &ct_emit_EmitArgTemp_emit_EmitArgTempOps_vtable };
+    static struct emit_EmitInline inl_session = { .__emit_emitinlineops_vptr = &ct_emit_EmitInline_emit_EmitInlineOps_vtable };
+    static struct emit_EmitExprKind exprkind_session = { .__emit_emitexprkindops_vptr = &ct_emit_EmitExprKind_emit_EmitExprKindOps_vtable };
+    static struct emit_EmitCall call_session = { .__emit_emitcallops_vptr = &ct_emit_EmitCall_emit_EmitCallOps_vtable };
+    static struct emit_EmitCallTail calltail_session = { .__emit_emitcalltailops_vptr = &ct_emit_EmitCallTail_emit_EmitCallTailOps_vtable };
+    static struct emit_EmitTry try_session = { .__emit_emittryops_vptr = &ct_emit_EmitTry_emit_EmitTryOps_vtable };
     hoist_session.e = (struct emit_Emitter *)(_self);
     emit_g_slices.hoist = (&hoist_session);
     cond_session.e = (struct emit_Emitter *)(_self);
@@ -9671,16 +9671,16 @@ void ct_emit_Emitter_writers_init(struct emit_Emitter *self) {
     emit_g_slices.expr = (&expr_session);
     argtemp_session.e = (struct emit_Emitter *)(_self);
     emit_g_slices.argtemp = (&argtemp_session);
-    emit_g_inl.e = (struct emit_Emitter *)(_self);
-    emit_g_slices.inl = (&emit_g_inl);
-    emit_g_exprkind.e = (struct emit_Emitter *)(_self);
-    emit_g_slices.exprkind = (&emit_g_exprkind);
-    emit_g_call.e = (struct emit_Emitter *)(_self);
-    emit_g_slices.call = (&emit_g_call);
-    emit_g_calltail.e = (struct emit_Emitter *)(_self);
-    emit_g_slices.calltail = (&emit_g_calltail);
-    emit_g_try.e = (struct emit_Emitter *)(_self);
-    emit_g_slices.try = (&emit_g_try);
+    inl_session.e = (struct emit_Emitter *)(_self);
+    emit_g_slices.inl = (&inl_session);
+    exprkind_session.e = (struct emit_Emitter *)(_self);
+    emit_g_slices.exprkind = (&exprkind_session);
+    call_session.e = (struct emit_Emitter *)(_self);
+    emit_g_slices.call = (&call_session);
+    calltail_session.e = (struct emit_Emitter *)(_self);
+    emit_g_slices.calltail = (&calltail_session);
+    try_session.e = (struct emit_Emitter *)(_self);
+    emit_g_slices.try = (&try_session);
     emit_g_stmtdecl.e = (struct emit_Emitter *)(_self);
     emit_g_slices.stmtdecl = (&emit_g_stmtdecl);
     emit_g_func.e = (struct emit_Emitter *)(_self);

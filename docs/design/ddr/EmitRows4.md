@@ -184,3 +184,10 @@ manifest 变化），`check-seed` 两轮逐字节；`check-ast` 全绿、g1/g6/g
 source-audit 0 over baseline、`p88_metrics` 9/9（发射 C 131272 不变）；新增
 `tools/emitslices_state_check.py`（38 例自测）+ `test/ast/p209_emitslices_state.sh` 接 `check-ast`；
 `tools/emit_backptr_check.py` 同步 5 个持有槽名。前 33 片探针的绝对 `b/rows/scan` pin 同步为 84。
+
+## SH-209 DG-09 阶段 II 捆绑片（D-119）：`EmitInline` 的 `g_inl` → `writers_init()` 内 function-local `static`
+
+`emit/EmitWriters.h.ct` 的 `static struct EmitInline g_inl;`（原 L518）已删除，改为 `writers_init()` 内
+`static struct EmitInline inl_session;`，`inl_session.e = (struct Emitter *)self;` 与 `g_slices.inl =
+&inl_session;` 保持。`EmitInlineOps`(12/12) 不变。`--class b` 59 → 54（本片 5 条捆绑），`--register` diff=0；
+`tools/emitslices2_state_check.py` 覆迁移点。

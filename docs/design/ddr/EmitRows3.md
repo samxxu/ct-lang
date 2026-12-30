@@ -174,3 +174,10 @@ get()/类型/字段/方法。`--class b` 89 → 84（本片 5 条捆绑），`--
 `ns_stateful_types` 15；seed 两段自举重签（144,500 行不变），`check-seed` 两轮；`check-ast` 全绿；
 `tools/emitslices_state_check.py` + `test/ast/p209_emitslices_state.sh` 覆这两个迁移点；
 `tools/emit_backptr_check.py` 的持有槽名同步为 `cond_session`/`expr_session`。
+
+## SH-209 DG-09 阶段 II 捆绑片（D-119）：`EmitExprKind`/`EmitCall`/`EmitCallTail` 的 `g_exprkind`/`g_call`/`g_calltail` → `writers_init()` 内 function-local `static`
+
+`emit/EmitWriters.h.ct` 的 3 条 (b) slice 单例（`g_exprkind` 原 L519、`g_call` L520、`g_calltail` L521）已删除，
+改为 `writers_init()` 内 `exprkind_session`/`call_session`/`calltail_session`，3 条 `.e` 与 3 条 `g_slices.*` 接线
+保持。`EmitExprKindOps`(26/26) / `EmitCallOps`(6/6) / `EmitCallTailOps`(4/4) 不变。`--class b` 59 → 54
+（5 条捆绑片），`--register` diff=0；`emitslices2_state_check.py` 覆 3 迁移点。

@@ -47,16 +47,16 @@ UNIT_TYPES = ["EmitArgTemp", "EmitBuf", "EmitCall", "EmitCallTail",
               "EmitInline", "EmitMatch", "EmitNode", "EmitRecipe",
               "EmitSlices", "EmitStmtDecl", "EmitStmtMisc", "EmitSupport",
               "EmitTry", "EmitWriters", "EmitWritersNs", "OwnHost"]
-RETIRED = ["g_hoist", "g_cond", "g_init", "g_expr", "g_argtemp"]
-KEPT = ["g_slices", "g_inl", "g_exprkind", "g_call", "g_calltail", "g_try",
-        "g_stmtdecl", "g_func", "g_control", "g_misc", "g_match", "g_recipe",
-        "g_closure", "g_node", "g_support", "g_own_host"]
+RETIRED = ["g_hoist", "g_cond", "g_init", "g_expr", "g_argtemp",
+           "g_inl", "g_exprkind", "g_call", "g_calltail", "g_try"]
+KEPT = ["g_slices", "g_stmtdecl", "g_func", "g_control", "g_misc",
+        "g_match", "g_recipe", "g_closure", "g_node", "g_support",
+        "g_own_host"]
 SLICE_SLOTS = ["hoist", "cond", "init", "expr", "argtemp", "inl",
                "exprkind", "call", "calltail", "try", "stmtdecl", "func",
                "control", "misc", "match", "recipe", "closure", "node",
                "support"]
-RETAINED_SLICES = ["g_inl", "g_exprkind", "g_call", "g_calltail", "g_try",
-                   "g_stmtdecl", "g_func", "g_control", "g_misc", "g_match",
+RETAINED_SLICES = ["g_stmtdecl", "g_func", "g_control", "g_misc", "g_match",
                    "g_recipe", "g_closure", "g_node", "g_support"]
 
 HOSTS = {
@@ -95,9 +95,45 @@ HOSTS = {
         "use": "EmitArgTempOps",
         "traits": {"EmitArgTempOps": (7, 7)},
     },
+    "EmitInline": {
+        "local": "inl_session",
+        "slot": "inl",
+        "fields": ["struct Emitter *e"],
+        "use": "EmitInlineOps",
+        "traits": {"EmitInlineOps": (12, 12)},
+    },
+    "EmitExprKind": {
+        "local": "exprkind_session",
+        "slot": "exprkind",
+        "fields": ["struct Emitter *e"],
+        "use": "EmitExprKindOps",
+        "traits": {"EmitExprKindOps": (26, 26)},
+    },
+    "EmitCall": {
+        "local": "call_session",
+        "slot": "call",
+        "fields": ["struct Emitter *e"],
+        "use": "EmitCallOps",
+        "traits": {"EmitCallOps": (6, 6)},
+    },
+    "EmitCallTail": {
+        "local": "calltail_session",
+        "slot": "calltail",
+        "fields": ["struct Emitter *e"],
+        "use": "EmitCallTailOps",
+        "traits": {"EmitCallTailOps": (4, 4)},
+    },
+    "EmitTry": {
+        "local": "try_session",
+        "slot": "try",
+        "fields": ["struct Emitter *e"],
+        "use": "EmitTryOps",
+        "traits": {"EmitTryOps": (2, 2)},
+    },
 }
 HOST_NAMES = ["EmitHoist", "EmitCond", "EmitInit", "EmitExpr",
-              "EmitArgTemp"]
+              "EmitArgTemp", "EmitInline", "EmitExprKind", "EmitCall",
+              "EmitCallTail", "EmitTry"]
 # The shared composition record stays file-scope; these are its exact fields.
 EMIT_SLICES_FIELDS = ["struct EmitHoist *hoist", "struct EmitCond *cond",
                       "struct EmitInit *init", "struct EmitExpr *expr",
@@ -452,10 +488,10 @@ def selftest():
          pos.replace("g_slices.hoist = &hoist_session;",
                      "g_slices.hoist = &cond_session;", 1), False)
     case("retained_wire_changed",
-         pos.replace("g_slices.inl = &g_inl;",
-                     "g_slices.inl = &g_inl_x;", 1), False)
+         pos.replace("g_slices.stmtdecl = &g_stmtdecl;",
+                     "g_slices.stmtdecl = &g_stmtdecl_x;", 1), False)
     case("retained_def_removed",
-         pos.replace("static struct EmitInline g_inl;\n", "", 1), False)
+         pos.replace("static struct EmitStmtDecl g_stmtdecl;\n", "", 1), False)
     case("wrong_bypass_target",
          pos.replace("expr_session.bypass_node = -1;",
                      "hoist_session.bypass_node = -1;", 1), False)

@@ -3031,6 +3031,15 @@ if sh test/ast/p209_exprtypes_state.sh "$work/ct-ast" >"$work/p209exprtypes.out"
 else
     bad "SH-209 DG-09 stage II ExprTypes host singletons are function-scope" "$(sed -n '1,16p' "$work/p209exprtypes.out")"
 fi
+# SH-209 DG-09 stage II bundle (D-119): the next five `Emitter` slice stores
+# of `emit/EmitWriters.h.ct` (g_inl/g_exprkind/g_call/g_calltail/g_try) are now
+# function-local statics in writers_init(); g_slices and the remaining nine
+# stores stay file-scope.  `--class b` drops 59 -> 54.
+if sh test/ast/p209_emitslices2_state.sh "$work/ct-ast" >"$work/p209emitslices2.out" 2>&1; then
+    ok "SH-209 DG-09 stage II EmitWriters slice singletons (2nd bundle) are function-scope (no g_inl/g_exprkind/g_call/g_calltail/g_try file-scope values)"
+else
+    bad "SH-209 DG-09 stage II EmitWriters slice singletons (2nd bundle) are function-scope" "$(sed -n '1,16p' "$work/p209emitslices2.out")"
+fi
 
 # SH-209 DG-11: the nine Module helper hosts keep a typed
 # `struct Module *m` back-pointer, with no cast at the bind or at each read.

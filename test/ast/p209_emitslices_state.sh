@@ -116,7 +116,7 @@ fi
 if python3 tools/check-dg09-scope.py --class b >"$work/dg09b.out" 2>&1; then
     first=$(head -1 "$work/dg09b.out")
     case $first in
-        *b_mutable_defs=59*baseline=130*ns_stateful_types=15*\ baseline=26*) ok "dg09 (b) ratchet: $first" ;;
+        *b_mutable_defs=54*baseline=130*ns_stateful_types=15*\ baseline=26*) ok "dg09 (b) ratchet: $first" ;;
         *) bad "dg09 (b) numbers" "$first" ;;
     esac
 else
@@ -128,15 +128,15 @@ if awk -F '\t' '$1=="b_mutable_defs"{print $2}' tools/gates/dg09-scope-baseline.
 else
     bad "dg09 baseline" "the frozen b/types baseline moved"
 fi
-if [ "$(awk -F '\t' '$1=="selfhost/ct-ast/emit/EmitWriters.h.ct"{print $3}' tools/gates/dg09-b-register.tsv | sort | tr '\n' ' ')" = "g_call g_calltail g_closure g_control g_exprkind g_func g_inl g_match g_misc g_node g_own_host g_recipe g_slices g_stmtdecl g_support g_try " ]; then
-    ok "dg09 (b) register shape: EmitWriters.h.ct keeps g_slices plus the 15 retained stores"
+if [ "$(awk -F '\t' '$1=="selfhost/ct-ast/emit/EmitWriters.h.ct"{print $3}' tools/gates/dg09-b-register.tsv | sort | tr '\n' ' ')" = "g_closure g_control g_func g_match g_misc g_node g_own_host g_recipe g_slices g_stmtdecl g_support " ]; then
+    ok "dg09 (b) register shape: EmitWriters.h.ct keeps g_slices plus the 10 retained stores"
 else
-    bad "dg09 (b) register shape" "EmitWriters.h.ct register rows are not the 16 retained names"
+    bad "dg09 (b) register shape" "EmitWriters.h.ct register rows are not the 11 retained names"
 fi
 if python3 tools/check-dg09-scope.py --register >"$work/dg09r.out" 2>&1; then
     first=$(head -1 "$work/dg09r.out")
     case $first in
-        *rows=59*scan=59*diff=0*) ok "dg09 (b) register: $first" ;;
+        *rows=54*scan=54*diff=0*) ok "dg09 (b) register: $first" ;;
         *) bad "dg09 (b) register numbers" "$first" ;;
     esac
 else
@@ -163,8 +163,7 @@ d = json.load(open(sys.argv[1]))
 units = {u["path"]: u for u in d["units"]}
 u = units["selfhost/ct-ast/emit/EmitWriters.h.ct"]
 gnames = sorted(g["name"] for g in u["globals"])
-want = sorted(["g_slices", "g_inl", "g_exprkind", "g_call", "g_calltail",
-               "g_try", "g_stmtdecl", "g_func", "g_control", "g_misc",
+want = sorted(["g_slices", "g_stmtdecl", "g_func", "g_control", "g_misc",
                "g_match", "g_recipe", "g_closure", "g_node", "g_support",
                "g_own_host", "g_body_hook"])
 assert gnames == want, "file-scope globals changed: %s" % gnames
@@ -176,7 +175,8 @@ fns = {f["name"]: f for f in raw}
 assert fns["writers_init"]["kind"] == "method", "writers_init kind changed"
 locs = [x for x in fns["writers_init"].get("locals", []) if x.get("static")]
 want_loc = ["hoist_session", "cond_session", "init_session", "expr_session",
-            "argtemp_session"]
+            "argtemp_session", "inl_session", "exprkind_session",
+            "call_session", "calltail_session", "try_session"]
 assert sorted(x["name"] for x in locs) == sorted(want_loc), \
     "writers_init function-local statics changed: %s" % locs
 statics = sorted(f["name"] for f in raw if f["kind"] == "static")

@@ -101,3 +101,10 @@ C 名映射：EmitTry -> EmitTry。
 结构后果：0 字段（空结构体/占位）。
 测试策略：goldens/emit 33/33；emitter 夹具；check-ast 0 failed。
 C 名映射：EmitWritersNs -> EmitWritersNs。
+
+## SH-209 DG-09 阶段 II 捆绑片（D-119）：`EmitTry` 的 `g_try` → `writers_init()` 内 function-local `static`
+
+`emit/EmitWriters.h.ct` 的 `static struct EmitTry g_try;`（原 L522）已删除，改为 `writers_init()` 内
+`static struct EmitTry try_session;`，`try_session.e = (struct Emitter *)self;` 与 `g_slices.try =
+&try_session;` 保持。`EmitTryOps`(2/2) 不变。`--class b` 59 → 54（5 条捆绑片），`--register` diff=0；
+`emitslices2_state_check.py` 覆迁移点。

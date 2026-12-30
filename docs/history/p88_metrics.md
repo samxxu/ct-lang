@@ -2053,3 +2053,14 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
   `--register` rows=59 scan=59 diff=0；source-audit baseline 该文件 H3 **2 → 0**。新增
   `tools/exprtypes_state_check.py` + `test/ast/p209_exprtypes_state.sh` 接 `check-ast`。前 38 片探针的绝对
   `b/rows/scan` pin 同步为 59。
+
+- **SH-209 DG-09 阶段 II 捆绑片（D-119）：`EmitWriters.h.ct` 第二批 5 条 slice 单例 → `writers_init()` 内 function-local `static`**
+  （2026-12-30）：`g_inl`(518)/`g_exprkind`(519)/`g_call`(520)/`g_calltail`(521)/`g_try`(522) 删除，改为
+  `writers_init()` 内 5 条 function-local static（`inl_session`/`exprkind_session`/`call_session`/
+  `calltail_session`/`try_session`），10 条接线改为局部变量；`g_slices` 与其余 9 条 slice 单例保留文件
+  作用域。5 宿主均带 trait impl（12/26/6/4/2），trait vptr 走既有 `emit_vptr_stmts`。发射 C **131272 不变**；
+  seed 两段自举重签行数不变，`check-seed` 两轮逐字节。`--class a` 0、`--class b` **59 → 54**、
+  `ns_stateful_types` 15、`--register` rows=54 scan=54 diff=0；source-audit baseline `EmitWriters.h.ct` H3
+  **17 → 12**。新增 `tools/emitslices2_state_check.py` + `test/ast/p209_emitslices2_state.sh` 接 `check-ast`，
+  并扩 `tools/emitslices_state_check.py` / `test/ast/p209_emitslices_state.sh` 覆盖 10 宿主。前 39 片探针 pin
+  同步为 54。

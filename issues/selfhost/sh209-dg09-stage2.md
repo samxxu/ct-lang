@@ -1097,3 +1097,14 @@ trait impl，vptr 初始化器随实例进入 function-local static（既有 `em
       `ExprTypesRows1X.md`/`TypeChkRows1.md`；source-audit baseline；`p88_metrics.md`；backlog；D-117
       捆绑片段；前 38 片探针 pin 同步为 59。
     - **残余**：本分支剩余 59 条 (b) 单例存储；`g_pkg` 与 `g_pat` 仍保留在后续片范围外。
+  - **2026-12-30 · 捆绑片（D-119）：`emit/EmitWriters.h.ct` 第二批 5 条 slice 单例 → `writers_init()` 内 function-local `static`**
+    - 分支 `issue/sh209-dg09-ax`（worktree `.temp/wt-sh209-dg09-ax`，基线 `0c4fe7eb3`）。
+    - **清单**：`g_inl`（518）→ `inl_session`、`g_exprkind`（519）→ `exprkind_session`、`g_call`（520）→
+      `call_session`、`g_calltail`（521）→ `calltail_session`、`g_try`（522）→ `try_session`。
+    - **验收**：`--class a` = **0**；`--class b` **59 → 54**；`ns_stateful_types` = **15**；
+      `--register` **rows=54 scan=54 diff=0**；source-audit H3 **17 → 12**。
+    - **seed/门禁**：seed 两段自举重签（行数不变），`check-seed` 两轮逐字节；`p88_metrics` 9/9（131272）。
+    - **台账**：`oo-global-owners.tsv` 删 5 行；`oo-type-spec.tsv` 的 5 行；DDR `EmitRows3/4/5.md`；
+      source-audit baseline；`p88_metrics.md`；backlog；D-117 捆绑片段；前 39 片探针 pin 同步为 54。
+    - **残余**：本分支剩余 54 条 (b) 单例存储；`g_slices`/`g_own_host` 与其余 9 条 slice 单例留给后续片；
+      `g_pkg` 与 `g_pat` 仍保留在后续片范围外。
