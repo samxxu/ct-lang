@@ -14,4 +14,5 @@ LOCK-SHAPE1	docs/planning/master-schedule.md §5.2	首次锁形（fmt 固化 + s
 FMT-CT	issues/lang/lang-69-dx-tooling.md	ct fmt Ct 版子命令（原窗 02-04~08）	02-04前后	LOCK-SHAPE1	1
 LANG-75	issues/lang/lang-75*.md	按卡面窗口执行	原 02-09~11	FMT-CT	1
 LANG-74	issues/lang/lang-74*.md	按卡面窗口执行	原 02-12~14	LANG-75	0
-LANG-76	issues/lang/lang-76*.md	按卡面窗口执行	原 02-17~19	LANG-74	0
+CI-HEAD-FIX	issues/lang/lang-75*.md	紧急：HEAD fac55df9 三平台真红清账（hard gates×2+AST suite，语料重钉链引发）	2026-12-31	LANG-74	0
+LANG-76	issues/lang/lang-76*.md	按卡面窗口执行	原 02-17~19	CI-HEAD-FIX	0
