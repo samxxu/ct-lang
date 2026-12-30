@@ -41,9 +41,9 @@ rm -rf "$p/out"
 mkdir -p "$p/out"
 if emit "$p" out main.ct >"$tmp/infer.log" 2>&1; then
     ok "S3: a CharStr local with an initializer is accepted"
-    if grep -q "char \* cs = \"some char\"" "$p/out/main.c" \
+    if grep -q "const char \* cs = \"some char\"" "$p/out/main.c" \
        && ! grep -Eq "struct CharStr|CharStr_iface|CharStr_vtbl|CharStr \*" "$p/out/main.c"; then
-        ok "S3: the emitted C is the host type (char *), no struct / iface / vtable"
+        ok "S3: the emitted C is the host type (const char *), no struct / iface / vtable"
     else
         bad "S3 emitted shape" "$(grep -n "cs" "$p/out/main.c" | head -2 | tr '\n' ' ')"
     fi
@@ -52,7 +52,7 @@ else
 fi
 if run "$p" "$tmp/infer.bin" main.ct >"$tmp/infer2.log" 2>&1 \
    && [ "$("$tmp/infer.bin")" = "9 0" ]; then
-    ok "S3: the inferred local runs and its methods map to the char * host"
+    ok "S3: the inferred local runs and its methods map to the const char * host"
 else
     bad "S3 run" "$(head -3 "$tmp/infer2.log" | tr '\n' ' ')"
 fi
@@ -167,7 +167,7 @@ import core::CharStr;
 int main(void)
 {
     CharStr cs = "abc";
-    char *p = cs;
+    const char *p = cs;
     printf("%d\n", cs.len());
     return p[0] == 'a' ? 0 : 1;
 }
