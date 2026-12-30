@@ -147,6 +147,9 @@ def instance_ip(iid):
         return None, "missing"
     s = insts[0].get("Status", "?")
     ip = (insts[0].get("PublicIpAddress", {}).get("IpAddress") or [None])[0]
+    if not ip:
+        ip = (insts[0].get("VpcAttributes", {}).get("PrivateIpAddress", {})
+              .get("IpAddress") or [None])[0]
     return ip, s
 
 
@@ -189,7 +192,7 @@ def cmd_create(args):
         "InstanceChargeType": "PostPaid",
         "SpotStrategy": "SpotAsPriceGo",
         "SpotDuration": 1,
-        "InternetMaxBandwidthOut": 5,
+        "InternetMaxBandwidthOut": 0 if args.no_public_ip else 5,
         "InternetChargeType": "PayByTraffic",
         "Amount": 1,
         "UniqueSuffix": "false",
@@ -282,6 +285,7 @@ def main():
     args.timeout = 600
     args.interval = 10
     args.force = False
+    args.no_public_ip = False
     args.cmd = []
     it = iter(rest)
     for a in it:
@@ -306,6 +310,8 @@ def main():
             args.interval = int(next(it))
         elif a == "--force":
             args.force = True
+        elif a == "--no-public-ip":
+            args.no_public_ip = True
         elif cmd == "exec" and not args.cmd:
             args.cmd = [a] + list(it)
             break
