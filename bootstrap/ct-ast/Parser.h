@@ -59,6 +59,7 @@ struct symbols_FnRegistry;
 struct symbols_CNameTable;
 struct lex_TokView;
 struct lex_Lexer;
+struct program_MapTable;
 struct Vec_program__MapTable;
 struct lex_TokenStream;
 struct ast_Arena;

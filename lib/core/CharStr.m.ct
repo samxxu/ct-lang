@@ -1,11 +1,20 @@
 /*
- * CharStr.m.ct - the method spellings for `char *` in core (core::CharStr).
+ * CharStr.m.ct - the method spellings for C-shaped byte strings in core
+ * (core::CharStr for `const char *`, core::MutableCharStr for `char *`).
  *
  * Every binding is a zero-cost static mapping: `s.len()` expands at the call
  * site into `ct_str_len(s)`, with no wrapper, no interface value and no
  * vtable. The functions it calls are defined `static inline` in `Str.shim.h`,
  * the one C base this family shares with `Str` / `String` (D-036 D5); this
  * unit adds spelling only, never semantics.
+ *
+ * LANG-75 splits the surface by mutability: `CharStr` is the read-only host
+ * (`const char *`, the normal spelling for literals, interned text and C
+ * interop reads), while `MutableCharStr` owns the three in-place writers
+ * (`copy_from` / `move_from` / `fill`) on `char *`, each marked `mut` so a
+ * const or literal receiver is refused by the receiver-mutability rule
+ * (SH-60 / D-60-1). The method names stay disjoint, so an unqualified call is
+ * never ambiguous; a qualified `Trait::method` spelling still selects one.
  *
  * The trait is `CharStr` -- "a char string", the C-shaped byte string. It is
  * deliberately neither `String` (which reads like an owned value type) nor
@@ -43,14 +52,8 @@ pub trait CharStr {
     int compare_locale(const char *other);
     int transform_locale(char *out, int cap);
     int compare_ignore_case(const char *other);
-    /* SH-166: capped writes. `-1` when `n > cap` or `cap <= 0`, matching the
-       other capped writer in this trait (`transform_locale`, `split_into`);
-       never truncates silently. */
-    int copy_from(const char *src, int n, int cap);
-    int move_from(const char *src, int n, int cap);
-    int fill(int c, int n, int cap);
     int compare_with(const char *other, int n);
-    char *find_byte(int c, int n);
+    const char *find_byte(int c, int n);
     int compare_prefix(const char *other, int n);
     int split_into(const char *sep, char *out, int cap, int slot_size);
     int to_int();
@@ -70,7 +73,17 @@ pub trait CharStr {
     Str to_str();
 }
 
-map trait CharStr for type char * {
+/* LANG-75: the three in-place writers keep their `char *` host; `mut` marks
+   the receiver as written (SH-60 / D-60-1). */
+pub trait MutableCharStr {
+    /* SH-166: capped writes. `-1` when `n > cap` or `cap <= 0`, never
+       truncates silently. */
+    int copy_from(const char *src, int n, int cap) mut;
+    int move_from(const char *src, int n, int cap) mut;
+    int fill(int c, int n, int cap) mut;
+}
+
+map trait CharStr for type const char * {
     length(s) -> ct_str_len(s);
     len(s) -> ct_str_len(s);
     find(s, needle) -> ct_str_find(s, needle);
@@ -90,9 +103,6 @@ map trait CharStr for type char * {
     compare_locale(s, other) -> ct_str_compare_locale(s, other);
     transform_locale(s, out, cap) -> ct_str_transform_locale(s, out, cap);
     compare_ignore_case(s, other) -> ct_str_compare_ignore_case(s, other);
-    copy_from(dst, src, n, cap) -> ct_str_copy_from(dst, src, n, cap);
-    move_from(dst, src, n, cap) -> ct_str_move_from(dst, src, n, cap);
-    fill(dst, c, n, cap) -> ct_str_fill(dst, c, n, cap);
     compare_with(a, b, n) -> ct_str_compare_with(a, b, n);
     find_byte(s, c, n) -> ct_str_find_byte(s, c, n);
     compare_prefix(a, b, n) -> ct_str_compare_prefix(a, b, n);
@@ -118,4 +128,10 @@ map trait CharStr for type char * {
     to_string(s) -> ct_String_from_char_str(s);
     /* SH-225: compatibility alias for as_str(); the spec documents the exception. */
     to_str(s) -> ct_Str_from_char_str(s);
+}
+
+map trait MutableCharStr for type char * {
+    copy_from(dst, src, n, cap) -> ct_str_copy_from(dst, src, n, cap);
+    move_from(dst, src, n, cap) -> ct_str_move_from(dst, src, n, cap);
+    fill(dst, c, n, cap) -> ct_str_fill(dst, c, n, cap);
 }

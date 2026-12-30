@@ -4331,6 +4331,7 @@ impl ParseFieldOps for ParseBody {
     {
         struct Parser *h_p = self->p;
         int m, w, head, tail, count, ar, ao;
+        int tc_field = 0;
         const char *typebuf;
         const char *base;
         const char *firsttype;
@@ -4341,11 +4342,58 @@ impl ParseFieldOps for ParseBody {
         if (self->parser_record_body_ahead()) return self->parser_parse_anon_member();
         {
             int fpub = 0;
+            const char *tc;
             if (h_p->wire.stream.peek() == T_ID && h_p->wire.stream.tok_is("pub")) {
                 fpub = 1;
                 h_p->wire.sup->ps_lex_next();
             }
-            if (h_p->wire.ex->slices.type_parse->parse_type_text(&typebuf) != 0) return -1;
+            /* LANG-75: a single-host static mapping trait is materialised to
+               its host spelling in a field position. A multi-host type class
+               has no unambiguous host and is a fixed hard error here; the
+               parameter / return / container positions keep the existing
+               "a static trait has no interface value" rule. */
+            tc = h_p->wire.st->stmt_type_class_probe();
+            if (tc && tc[0]) {
+                struct MapTable *rows = 0;
+                const char *host = "";
+                int mp, multi = 0;
+                if (h_p->wire.ex->tables.maps && *h_p->wire.ex->tables.nmaps) {
+                    rows = h_p->wire.ex->tables.maps->at(0);
+                    for (mp = 0; mp < *h_p->wire.ex->tables.nmaps; mp++) {
+                        struct MapTable *row = &rows[mp];
+                        if (!row->is_static || !row->type_host || !row->host_type) continue;
+                        if (strcmp(row->trait, tc) != 0) continue;
+                        if (!host[0]) host = row->host_type;
+                        else if (strcmp(host, row->host_type) != 0) multi = 1;
+                    }
+                }
+                if (!host[0])
+                    return h_p->wire.sup->ps_fail( source::ct_internf(
+                        "the type class '%s' has no host type; no static map binds it", tc));
+                if (multi)
+                    return h_p->wire.sup->ps_fail( source::ct_internf(
+                        "the type class '%s' has more than one host type and cannot be a field; declare a concrete type instead", tc));
+                h_p->wire.sup->ps_lex_next();
+                while (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is("::")) {
+                    h_p->wire.sup->ps_lex_next();
+                    if (h_p->wire.stream.peek() != T_ID)
+                        return h_p->wire.sup->ps_fail( "expected a name after '::'");
+                    h_p->wire.sup->ps_lex_next();
+                }
+                if (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is("*"))
+                    return h_p->wire.sup->ps_fail( "a type class constrains a value; it cannot be a pointer");
+                typebuf = host;
+                tc_field = 1;
+                ExprCoreNs::expr_type_spelling(h_p->wire.ex->slices.type_parse)->fnptr_state = 0;
+                ExprCoreNs::expr_type_spelling(h_p->wire.ex->slices.type_parse)->fnptr_name = "";
+                ExprCoreNs::expr_type_spelling(h_p->wire.ex->slices.type_parse)->fnptr_dims = "";
+                ExprCoreNs::expr_type_spelling(h_p->wire.ex->slices.type_parse)->last_bare_tag = "";
+                ExprCoreNs::expr_type_spelling(h_p->wire.ex->slices.type_parse)->saw_trait = 0;
+                ExprCoreNs::expr_type_spelling(h_p->wire.ex->slices.type_parse)->saw_atomic = 0;
+                ExprCoreNs::expr_type_spelling(h_p->wire.ex->slices.type_parse)->decl_prefix = "";
+            } else {
+                if (h_p->wire.ex->slices.type_parse->parse_type_text(&typebuf) != 0) return -1;
+            }
             h_p->state.field_pub = fpub;
             /* P-7.2 (P-4.1): a struct field would outlive the view it stores,
                so `T[]` is a hard error here rather than a silent C struct. */
@@ -4371,10 +4419,14 @@ impl ParseFieldOps for ParseBody {
            their own, so the base type is kept once (`int *a, b;` makes `b` an
            `int`, the same rule a local declaration follows) */
         firsttype = typebuf;
-        bl = strlen(typebuf);
-        while (bl > 0 && (typebuf[bl - 1] == '*' || typebuf[bl - 1] == ' ')) bl--;
-        base = source::InternNs::intern_len(typebuf, (int)bl);
-        if (!base) return h_p->wire.sup->ps_fail( "out of memory");
+        if (tc_field) {
+            base = typebuf;
+        } else {
+            bl = strlen(typebuf);
+            while (bl > 0 && (typebuf[bl - 1] == '*' || typebuf[bl - 1] == ' ')) bl--;
+            base = source::InternNs::intern_len(typebuf, (int)bl);
+            if (!base) return h_p->wire.sup->ps_fail( "out of memory");
+        }
         head = -1;
         tail = -1;
         count = 0;

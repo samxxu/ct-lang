@@ -4288,9 +4288,9 @@ wrapper、vtable 或分配；`.h` / `.abi.h` 发射同一个抽象声明符。�
 > **状态：v1.3（LANG-52），2026-12-19 修正。** LANG-30 建立出口；LANG-35 把三种
 > 字符串类型统一为变参出口；LANG-52 拆成数据通道 `print` / `println` 与格式通道
 > `printf`。2026-12-19 USER 决定：**删除 `Str.printf` / `String.printf` 成员**，
-> 格式化统一走模板（§4.82）或 `CharStr`（`char *`）的 C `printf` 互操作。
+> 格式化统一走模板（§4.82）或 `CharStr`（`const char *`）的 C `printf` 互操作。
 
-**签名。** `Str` / `String` 提供数据通道；`CharStr`（`char *`）提供数据通道与 C
+**签名。** `Str` / `String` 提供数据通道；`CharStr`（`const char *`）提供数据通道与 C
 `printf` 映射：
 
 ```ct
@@ -4302,7 +4302,7 @@ impl String {
     pub void print();          /* 经 as_str() 借用自身 */
     pub void println();
 }
-trait CharStr {                /* map trait CharStr for type char * */
+trait CharStr {                /* map trait CharStr for type const char * */
     void print();
     void println();
     void print_to(void *out);
@@ -4324,7 +4324,7 @@ trait CharStr {                /* map trait CharStr for type char * */
   `fprintf("%s\n", ...)`，因此首个 `\0` 截断（C 字符串本身没有长度）。
 - 数据通道不做格式解释，没有 32 KB 阈值；不可信文本可以安全地走这两个出口。
 
-**格式语义（仅 `CharStr` / `char *`）。**
+**格式语义（仅 `CharStr` / `const char *` / `char *`）。**
 
 - `CharStr.printf(...)` 直接映射 C `printf`：receiver 是 C 格式串，`%s` / `%d` /
   `%ld` / `%%` 等按 C 解释，尾参原样透传；实参个数与类型不检查，错误在运行期暴露，
@@ -4362,16 +4362,26 @@ trait CharStr {                /* map trait CharStr for type char * */
 | --- | --- | --- | --- | --- |
 | `Str` | 借用视图（接口/传递） | `slice` / `as_` 视图 | `to_string`（新 `String`） | `to_char_str(buf, cap)` |
 | `String` | 拥有/存储句柄 | `as_str()` | `to_string()`（深拷贝；`copy()` 共享） | `to_char_str(buf, cap)` |
-| `CharStr`（`char *` 的 map trait） | C 互操作出口 | `as_str()` | `to_string()` | `printf`（自身即 C 串） |
+| `CharStr`（`const char *` 的 map trait） | C 互操作出口（只读） | `as_str()` | `to_string()` | `printf`（自身即 C 串） |
+| `MutableCharStr`（`char *` 的 map trait） | 缓冲区原地写入 | — | — | `copy_from` / `move_from` / `fill`（均标 `mut`） |
 
-`Str` 是借用视图（接口/传递）、`String` 是拥有/存储句柄、`CharStr`（`char *` 的 map trait）是 C 互操作出口。命名约定：`as_` 产出借用视图（零拷贝），`to_` 产出新的拥有副本（one copy）；`to_char_str(buf, cap)` 是栈缓冲 C 出口（容量不足 -1）。旧拼写例外：`CharStr.to_str()`（SH-150）保留为 `as_str()` 的兼容别名（同样返回借用视图）；新代码用 `as_str()`，该旧拼写计划在后续 MINOR 删除。Ct 代码优先把 `Str` 用作形参；拥有方向（`Str`→`String`/`CharStr`）必须显式——隐式分配会架空 SH-150 的借用视图契约（D-59）。参数位的借用方向（`String`/`CharStr`→`Str`）由类型层自动插入视图转换；返回值、赋值和存储位不隐式转换。
+`Str` 是借用视图（接口/传递）、`String` 是拥有/存储句柄、`CharStr`（`const char *` 的 map trait，只读）是 C 互操作出口。命名约定：`as_` 产出借用视图（零拷贝），`to_` 产出新的拥有副本（one copy）；`to_char_str(buf, cap)` 是栈缓冲 C 出口（容量不足 -1）。旧拼写例外：`CharStr.to_str()`（SH-150）保留为 `as_str()` 的兼容别名（同样返回借用视图）；新代码用 `as_str()`，该旧拼写计划在后续 MINOR 删除。Ct 代码优先把 `Str` 用作形参；拥有方向（`Str`→`String`/`CharStr`）必须显式——隐式分配会架空 SH-150 的借用视图契约（D-59）。参数位的借用方向（`String`/`CharStr`→`Str`）由类型层自动插入视图转换；返回值、赋值和存储位不隐式转换。
+
+**`CharStr` / `MutableCharStr` 分工（LANG-75）。** `CharStr` 宿主为 `const char *`，收纳全部
+只读方法（字面量、intern 文本、比较与 C 互操作读）；三个原地写方法 `copy_from` /
+`move_from` / `fill` 归 `MutableCharStr`，宿主为 `char *`，并标 `mut`（SH-60 / D-60-1）：
+const 变量接收者在 `ct build` 是警告、在 `ct check` 是硬错，字面量接收者在 `ct check` 是硬错。
+宿主 key 仍剥 `const`/`volatile`，可变性隔离靠方法分家与 `mut` 标注而不是类型 key；
+两 trait 方法名不相交，未限定调用无歧义，需要时用 `Trait::method` 消歧。生成的 C 仍只出现
+宿主指针，ABI 零改动。
 
 **`char *` 禁用口径（SH-227，D-66）。** Ct 源码面（`selfhost/ct-ast` 与 `lib/core` 的
 `.ct`）不写裸 `char *` 拼写：签名、字段、局部变量按 `Str`（借用视图、接口传递）→
 `CharStr`（C 互操作出口）→ `String`（拥有存储）优先；C API 调用点直接传 `CharStr`
 （与 `char *` 同一表示、降层零成本，C ABI 义务只落在生成物）。全库唯一合法的 `char *`
-拼写是 `lib/core/CharStr.m.ct` 的 `map trait CharStr for type char *` 绑定声明；
-存量由 `tools/check.sh charstr-ratchet` 棘轮只降不升地约束。
+拼写是 `lib/core/CharStr.m.ct` 的两条绑定声明 `map trait CharStr for type const char *`
+与 `map trait MutableCharStr for type char *`；存量由 `tools/check.sh charstr-ratchet`
+棘轮只降不升地约束。
 
 **与模板字面量的关系（LANG-37）。** 模板只有一个入口：字面量接收者的 `.format()`
 （§4.82），它返回 owning `String`；要写流时用数据通道或 `print_to` / `println_to`。
@@ -4560,7 +4570,8 @@ trait 继承 / 关联类型 / `Indexable` 这类专用 trait 名、编译器合�
 > （§4.51.1）。
 
 内置层（§4.51.1）除八个 `.h.ct` 单元外，还可以带**一个** `.m.ct` 宿主映射单元。本窗口里它是
-`core::CharStr`：给 `char *` 提供一套零成本方法。它的加载与可见性按**层根的 provenance**
+`core::CharStr`：给 `const char *` 提供只读零成本方法（同单元 `core::MutableCharStr` 给 `char *`
+提供 `copy_from` / `move_from` / `fill` 三个 `mut` 原地写方法）。它的加载与可见性按**层根的 provenance**
 （`find_builtin` 实际解析出的目录），不按 import 可达性。
 
 **加载。** `ct build` 与 `ct check`（走 build 路径时）按固定九槽加载：前八槽是
@@ -4588,7 +4599,7 @@ trait 继承 / 关联类型 / `Indexable` 这类专用 trait 名、编译器合�
 trait 的 map，是迁移期逃生口；core 不注册 `std::str::CharStr` 别名。两个非内置包之间的同名冲突
 仍是既有歧义。
 
-**`CharStr` 方法集。** `length()` 保留；新增 `len()`（core 规范拼写，与 `Str` / `Vec` / `Map`
+**`CharStr` / `MutableCharStr` 方法集。** `length()` 保留；新增 `len()`（core 规范拼写，与 `Str` / `Vec` / `Map`
 一致）。两者都按 NUL 终止返回字节数（`NULL` → 0）。既有方法签名与语义不变
 （零分配、缓冲不足 -1、缺失 -1、布尔 0/1）。LANG-52 起：
 `print()` / `println()` 是**数据通道**，分别映射 `fputs(s, stdout)` /
@@ -4633,10 +4644,11 @@ trait 的 map，是迁移期逃生口；core 不注册 `std::str::CharStr` 别�
 | D036-5 | 内置层成员 include 了同目录缺失的 `<base>.shim.h` |
 | D036-6 | freestanding 下 `char *` 方法没有候选 |
 
-v1.6.0 起 `CharStr` 还可按 **静态 type class** 在局部声明处物化（`CharStr cs = "...";`
-→ `char *cs`），见 §4.84。它仍不是运行时类型。
+v1.6.0 起 `CharStr` 还可按 **静态 type class** 在局部声明处物化；LANG-75 起宿主为
+`const char *`（`CharStr cs = "...";` → `const char *cs`），并在字段声明处物化（见 §4.84）。
+它仍不是运行时类型。
 
-**不做。** `CharStr` 宿主类型（仍是 `char *`）、隐式 `char * ↔ Str` 转换、`Map<char *>` 键语义、
+**不做。** `CharStr` 宿主之外的隐式 `char * ↔ Str` 转换、`Map<char *>` 键语义、
 宽字符、vtable / ABI（静态映射零 vtable）。方法变参与模板字面量见 §4.82 / §4.83。
 
 ## 4.82 模板字面量：唯一入口 `.format()`（LANG-32 / LANG-37 / D-035，仅 ct-ast）
@@ -4850,37 +4862,57 @@ int main(void)
 ## 4.84 静态 type class：`CharStr` 的局部推断（LANG-60 / D-058 / v1.6.0）
 
 静态 mapping trait（`map trait T for type H`）是**约束（type class）**，不是运行时类型。
-首版只在**局部声明 + 初始化式**处物化（[D-058](decisions/D-058.md) / [D-059](decisions/D-059.md)）：
+物化位置有两处：**局部声明 + 初始化式**（宿主从初始化式静态类型匹配，单宿主作回退；
+[D-058](decisions/D-058.md) / [D-059](decisions/D-059.md)）与**字段声明**（LANG-75：单宿主由
+声明直接取宿主，无需初始化式；多宿主字段为固定硬错）：
 
 ```ct
 import core::CharStr;
 
+struct Node {
+    CharStr text;               /* 单宿主 type class：发射 const char *text; */
+};
+
 int main(void)
 {
-    CharStr cs = "some char";   /* 推断宿主 char * */
-    printf("%d\n", cs.len());     /* map trait CharStr for type char * */
-    return 0;
+    CharStr cs = "some char";   /* 推断宿主 const char * */
+    printf("%d\n", cs.len());     /* map trait CharStr for type const char * */
+    struct Node n;
+    n.text = "hi";
+    return n.text.len();
 }
 ```
 
-生成 C 是 `char * cs = "some char";` 与 `ct_str_len((cs))`：不生成 struct / iface / vtable /
-装箱，C ABI 只看到宿主类型。宿主从初始化式的静态类型匹配该 trait 的 type-host 行；只有一个
-宿主时作回退。别名同样可用（§4.42.1）：`import core::CharStr as cs; cs s = "x";`。
+生成 C 是 `const char * cs = "some char";`、`const char * text;` 与 `ct_str_len((cs))`：
+不生成 struct / iface / vtable / 装箱，C ABI 只看到宿主类型。宿主从初始化式的静态类型匹配
+该 trait 的 type-host 行；只有一个宿主时作回退。别名同样可用（§4.42.1）：
+`import core::CharStr as cs; cs s = "x";`。
+
+**可写拆分（LANG-75）。** `CharStr` 宿主为 `const char *`，收纳全部只读方法；三个原地写方法
+`copy_from` / `move_from` / `fill` 归 `MutableCharStr`，宿主为 `char *`，方法签名带 `mut`
+后缀（§4.46 SH-60 机制）：const 变量接收者调用可变方法在 `ct build` 是警告、在 `ct check`
+是硬错，字面量接收者在 `ct check` 是硬错。同宿主多 map trait 的机制已支持，方法名不相交，
+未限定调用无歧义，需要时用 `Trait::method` 消歧。
+
+**字段位形态。** `struct Node { CharStr text; }` 合法，发射 `const char *text;`（同一降层，
+发射器零新增）。一个 type class 有多个宿主（多条 `map trait T for type ...` 行）时，
+字段声明无法唯一确定宿主，必须给固定硬错，不得静默默认第一个宿主。
 
 固定诊断：
 
 | 写法 | 诊断 |
 | --- | --- |
 | `CharStr cs;` | `the type class 'CharStr' needs an initializer to infer its host type; declare a concrete type instead` |
-| `CharStr *p;` | `a type class constrains a value; it cannot be a pointer` |
+| `CharStr *p;`（局部或字段） | `a type class constrains a value; it cannot be a pointer` |
 | `CharStr cs = 1;` | 初始化式与宿主不兼容（`initializer:` 类） |
-| `CharStr f(CharStr s)` / 返回值 / 字段 | `a static trait has no interface value`（首版不物化，泛型化另立卡） |
-| `Vec<CharStr>` | 同上（容器元素不物化；异构容器不支持） |
+| `CharStr f(CharStr s)` / 返回值 | `a static trait has no interface value`（参数 / 返回值不物化，另立卡） |
+| 多宿主 type class 作字段 | `the type class '<T>' has more than one host type and cannot be a field; declare a concrete type instead` |
+| `Vec<CharStr>` | `a static trait has no interface value`（容器元素不物化；异构容器不支持） |
 | trait 无 type-host 行 | `the type class '<T>' has no host type; no static map binds it` |
 | 多宿主且初始化式不匹配 | `cannot infer the host type of type class '<T>' from this initializer` |
 
 **不做。** 动态接口值、fat pointer、异构 `Vec<CharStr>`、未初始化推断、隐式泛型参数、
-参数 / 返回值 / 字段的泛型物化（另立卡）。
+参数 / 返回值的泛型物化（另立卡）。
 
 ## 附录 A：历史编译器代际（已退役，仅追溯）
 

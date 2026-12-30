@@ -98,7 +98,7 @@ int main(void)
 | [两档写法](docs/tutorial.md#核心范式字符串起手--工厂藏构建--对象方法链) | 轻量路径把方法挂在基础类型上；完整路径是字符串 → 工厂 → trait 对象 → 方法链 |
 | [trait、泛型与容器](docs/tutorial.md#1-第一个程序一个-trait一个-struct一次实现) | `trait` / `impl` / `use`、默认方法、接口值；泛型函数与 `T: Trait` 约束、泛型 struct / trait、单态化；`Vec` / `Map` / `Option` / `Result` |
 | [内存与参数](docs/tutorial.md#8-内存dropdeleteown泄漏告警) | `Drop` / `delete`、`own`、`defer` / `errdefer`、`borrow` + `Handback`、泄漏告警；`ref` / `out` 与 `T[]` 切片 |
-| [字符串](docs/tutorial.md#11-最小样例接口值与-string) | `String` 拥有（引用计数，字面量 immortal）、`Str` 借用视图（零拷贝）；`core::CharStr` 是 `char *` 的宿主映射（以 `\0` 结尾、零 import）。`Str` / `String` 以 `{ptr,len}` 为契约、按 `len` 保留内嵌 `\0`；`print()` / `println()` 是数据通道（`Str` / `String` 保留 NUL，`char *` 在首个 `\0` 截断），`printf(...)` 是显式格式通道 |
+| [字符串](docs/tutorial.md#11-最小样例接口值与-string) | `String` 拥有（引用计数，字面量 immortal）、`Str` 借用视图（零拷贝）；`core::CharStr` 是 `const char *` 的只读宿主映射、`core::MutableCharStr` 是 `char *` 的三方法原地写映射（以 `\0` 结尾、零 import）。`Str` / `String` 以 `{ptr,len}` 为契约、按 `len` 保留内嵌 `\0`；`print()` / `println()` 是数据通道（`Str` / `String` 保留 NUL，`char *` 在首个 `\0` 截断），`printf(...)` 是显式格式通道 |
 | [ADT 与单对象句柄](docs/tutorial.md#18-最小-adt-与-matchphase-84v0840-起可用) | `enum` 成员带负载即和类型，穷尽 `match` 与 S4–S6 模式；`Box<T>` + `new T { … }`、`b.f` 自动解引用 |
 | [模块、映射与透传](docs/tutorial.md#7-模块化namespaceimportpub多文件) | `namespace` / `import` / `pub` / 多文件 `ct build`；`map trait … for instance`、`.m.ct`、shim、`#ct-raw` |
 | [库、原子与错误出口](docs/tutorial.md#1015-原子并发atomic-t-与-ct_atomic_phase-41) | C ABI 静态库（`--lib`）、`atomic T` + `ct_atomic_*`、方法级 `pub`、`return err:` / `expr?` |
@@ -131,10 +131,10 @@ v1.2 的新增特性都能在 [examples/README](examples/README.md) 找到完整
 `print` / `println` [48_string_steps](examples/48_string_steps)。
 
 **字符串写法（最佳实践，SH-225 / SH-227）。** `Str` 是借用视图（接口/传递首选）、`String`
-是拥有存储、`CharStr` 是 C 互操作出口；命名 `as_` 借视图、`to_` 新拷贝，C 出口用
+是拥有存储、`CharStr` 是 C 互操作出口（`const char *` 只读宿主，写方法在 `MutableCharStr`）；命名 `as_` 借视图、`to_` 新拷贝，C 出口用
 `to_char_str(buf, cap)`。参数位 `String`/`CharStr` → `Str` 自动插视图转换，拥有方向必须显式。
 Ct 源码面不写裸 `char *`：C API 调用点直接传 `CharStr`（同一表示），唯一合法落点是
-`lib/core/CharStr.m.ct` 的 `map trait CharStr for type char *` 绑定声明；详见
+`lib/core/CharStr.m.ct` 的两条绑定声明 `map trait CharStr for type const char *` 与 `map trait MutableCharStr for type char *`；详见
 [语言规范 §4.78](docs/language-spec.md#478-字符串出口print--println-数据通道charstrprintf-c-互操作)。
 
 ## 4. 样例展示
@@ -306,7 +306,7 @@ C 边界默认 `strict`：`.ct` / `.h.ct` 禁直接 `#include`、`#ct-raw`、`ex
 | 位置 | 普通 Ct（默认） | C 边界（必须指针） |
 | --- | --- | --- |
 | 字符串 | `String` 拥有 / `Str` 借用；`len` 保留内嵌 `\0`，打印在首个 `\0` 截断 | `char *` + `.to_char_str(buf, cap)`（栈缓冲） |
-| 字面量 / `char *`（宿主映射） | `"Hi".println()`、`s.len()`（`core::CharStr`，零 import；以 `\0` 结尾） | `printf` + `strlen`（C 边界，到首个 `\0`） |
+| 字面量 / `const char *` / `char *`（宿主映射） | `"Hi".println()`、`s.len()`（`core::CharStr`，零 import；以 `\0` 结尾）；原地写走 `core::MutableCharStr`（`fill` / `copy_from` / `move_from`，`mut`） | `printf` + `strlen`（C 边界，到首个 `\0`） |
 | 堆单对象 | `Box<T>` + `new T { … }` + `.release()` | `malloc` / `free`，`own T *` |
 | 结构体字段 | `b.f`（`Box` 自动解引用） | `p->f`（C 结构体指针） |
 | 多返回值 | `ref` / `out` / `Result<T,E>` | 出参 `T *`（C ABI） |

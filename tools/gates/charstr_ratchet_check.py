@@ -3,17 +3,18 @@
 
 USER 2026-12-22 (D-66): the Ct source face keeps no `char *` spelling --
 signatures, fields and locals use `Str` first, `CharStr` next, `String` for
-owned storage; C API call sites pass `CharStr` directly. The one legal `char *`
-spelling is the binding declaration `map trait CharStr for type char *` in
-`lib/core/CharStr.m.ct`.
+owned storage; C API call sites pass `CharStr` directly. LANG-75 splits the
+core string mapping into two legal binding declarations in
+`lib/core/CharStr.m.ct`: `map trait CharStr for type const char *` (read-only)
+and `map trait MutableCharStr for type char *` (the three `mut` writers).
 
 Removing the ~6,800 sites is migration work (SH-195 D domains + the spelling
 pass); this gate only stops the number from going UP while that work happens.
 
 Mode 3 counting (D-095 / SH-208): comments and string/char literals are
 stripped first, then `\\bchar\\s*\\*` is counted in `selfhost/ct-ast/**/*.ct`
-and `lib/core/**/*.ct`. `lib/core/CharStr.m.ct` is the whitelist unit (the map
-declaration itself) and is reported but not ratcheted.
+and `lib/core/**/*.ct`. `lib/core/CharStr.m.ct` is the whitelist unit (the two map
+declarations themselves) and is reported but not ratcheted.
 
 Usage:
   charstr_ratchet_check.py <repo-root>                  ratchet check against the pin
@@ -85,7 +86,8 @@ def write_baseline(root, rows):
     lines = [
         "# SH-227 char * spelling ratchet (Mode 3: comments + literals stripped).",
         "# One row per .ct unit under selfhost/ct-ast and lib/core, except the",
-        "# whitelist unit " + WHITELIST + " (the one `map trait CharStr for type char *` binding).",
+        "# whitelist unit " + WHITELIST + " (the two LANG-75 binding declarations:",
+        "# `map trait CharStr for type const char *` and `map trait MutableCharStr for type char *`).",
         "# path<TAB>count",
         "# Only shrinks: a unit above its pin, or a new unit carrying char *, is refused.",
         "# Regenerate: python3 tools/gates/charstr_ratchet_check.py <root> --write-baseline",
@@ -170,7 +172,9 @@ def selftest():
             f.write("int main(void)\n{\n    return 0;\n}\n")
         whitelist = os.path.join(work, "lib", "core", "CharStr.m.ct")
         with open(whitelist, "w", encoding="utf-8") as f:
-            f.write("/* the binding declaration */\nmap trait CharStr for type char * {\n    int len();\n}\n")
+            f.write("/* the two binding declarations */\n"
+                    "map trait CharStr for type const char * {\n    int len();\n}\n"
+                    "map trait MutableCharStr for type char * {\n    int fill(int c, int n, int cap) mut;\n}\n")
         unit = os.path.join(demo, "Demo.h.ct")
 
         def write_unit(body):

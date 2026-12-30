@@ -1,6 +1,7 @@
 # SH-227 char * spelling ratchet (Mode 3: comments + literals stripped).
 # One row per .ct unit under selfhost/ct-ast and lib/core, except the
-# whitelist unit lib/core/CharStr.m.ct (the one `map trait CharStr for type char *` binding).
+# whitelist unit lib/core/CharStr.m.ct (the two LANG-75 binding declarations:
+# `map trait CharStr for type const char *` and `map trait MutableCharStr for type char *`).
 # path<TAB>count
 # Only shrinks: a unit above its pin, or a new unit carrying char *, is refused.
 # Regenerate: python3 tools/gates/charstr_ratchet_check.py <root> --write-baseline
@@ -27,6 +28,7 @@ selfhost/ct-ast/build/Module.h.ct	346
 selfhost/ct-ast/build/ModuleBoundary.type.ct	69
 selfhost/ct-ast/build/UnitGraph.type.ct	2
 selfhost/ct-ast/cli/Driver.h.ct	81
+selfhost/ct-ast/cli/Fmt.type.ct	0
 selfhost/ct-ast/cli/SourceScan.type.ct	29
 selfhost/ct-ast/diag/Diag.h.ct	116
 selfhost/ct-ast/diag/DiagRegistry.type.ct	6
@@ -35,17 +37,17 @@ selfhost/ct-ast/emit/EmitHeader.type.ct	74
 selfhost/ct-ast/emit/EmitInvariant.type.ct	3
 selfhost/ct-ast/emit/EmitWriters.h.ct	298
 selfhost/ct-ast/emit/Emitter.h.ct	23
-selfhost/ct-ast/emit/EmitterCore.type.ct	40
+selfhost/ct-ast/emit/EmitterCore.type.ct	39
 selfhost/ct-ast/emit/EmitterMapText.type.ct	10
 selfhost/ct-ast/emit/EmitterQuery.type.ct	16
 selfhost/ct-ast/emit/EmitterText.type.ct	20
 selfhost/ct-ast/emit/EmitterTry.type.ct	16
-selfhost/ct-ast/emit/EntryWriter.h.ct	89
+selfhost/ct-ast/emit/EntryWriter.h.ct	86
 selfhost/ct-ast/emit/Init.type.ct	50
 selfhost/ct-ast/emit/LirPrint.type.ct	90
 selfhost/ct-ast/emit/ShellWriter.type.ct	164
 selfhost/ct-ast/grammar/CallSite.type.ct	0
-selfhost/ct-ast/grammar/Expr.h.ct	345
+selfhost/ct-ast/grammar/Expr.h.ct	342
 selfhost/ct-ast/grammar/ExprAdtCtor.h.ct	27
 selfhost/ct-ast/grammar/ExprBinding.type.ct	56
 selfhost/ct-ast/grammar/ExprCallCheck.type.ct	23
@@ -76,7 +78,7 @@ selfhost/ct-ast/grammar/StmtControl.type.ct	1
 selfhost/ct-ast/grammar/StmtCore.type.ct	29
 selfhost/ct-ast/grammar/StmtDefer.type.ct	5
 selfhost/ct-ast/grammar/StmtLoop.type.ct	29
-selfhost/ct-ast/grammar/StmtMatch.type.ct	129
+selfhost/ct-ast/grammar/StmtMatch.type.ct	108
 selfhost/ct-ast/grammar/StmtRangeScan.type.ct	7
 selfhost/ct-ast/grammar/StmtRangeText.type.ct	20
 selfhost/ct-ast/grammar/StmtScope.type.ct	0
@@ -84,8 +86,8 @@ selfhost/ct-ast/grammar/StmtSwitch.type.ct	4
 selfhost/ct-ast/grammar/StmtUninit.type.ct	4
 selfhost/ct-ast/grammar/TypeChk.type.ct	21
 selfhost/ct-ast/grammar/TypeSpelling.type.ct	7
-selfhost/ct-ast/lex/Lexer.type.ct	17
-selfhost/ct-ast/lex/TokenStream.type.ct	17
+selfhost/ct-ast/lex/Lexer.type.ct	14
+selfhost/ct-ast/lex/TokenStream.type.ct	14
 selfhost/ct-ast/lir/CleanupPlanner.type.ct	4
 selfhost/ct-ast/lir/LModule.type.ct	30
 selfhost/ct-ast/lir/LModuleTypes.type.ct	39
@@ -98,15 +100,15 @@ selfhost/ct-ast/lir/LowerStmt.type.ct	21
 selfhost/ct-ast/lir/LowerTypes.type.ct	97
 selfhost/ct-ast/lir/LwCleanupWalk.type.ct	2
 selfhost/ct-ast/main.ct	7
-selfhost/ct-ast/pkg/Pkg.h.ct	105
+selfhost/ct-ast/pkg/Pkg.h.ct	104
 selfhost/ct-ast/pkg/PkgGit.type.ct	31
 selfhost/ct-ast/pkg/PkgIndex.type.ct	18
 selfhost/ct-ast/pkg/PkgInstall.type.ct	258
-selfhost/ct-ast/pkg/PkgLock.type.ct	42
-selfhost/ct-ast/pkg/PkgMeta.type.ct	99
+selfhost/ct-ast/pkg/PkgLock.type.ct	38
+selfhost/ct-ast/pkg/PkgMeta.type.ct	98
 selfhost/ct-ast/pkg/PkgMigrateOps.type.ct	7
 selfhost/ct-ast/pkg/PkgStore.type.ct	95
-selfhost/ct-ast/pkg/PkgText.h.ct	58
+selfhost/ct-ast/pkg/PkgText.h.ct	57
 selfhost/ct-ast/program/AbiPlan.type.ct	23
 selfhost/ct-ast/program/BuildApi.h.ct	38
 selfhost/ct-ast/program/BuildCtx.type.ct	0
@@ -136,10 +138,10 @@ selfhost/ct-ast/source/Span.type.ct	0
 selfhost/ct-ast/symbols/Field.type.ct	3
 selfhost/ct-ast/symbols/FieldRow.trait.ct	0
 selfhost/ct-ast/symbols/Limits.type.ct	0
-selfhost/ct-ast/symbols/Symbols.type.ct	460
-selfhost/ct-ast/symbols/SymbolsTypeText.type.ct	102
+selfhost/ct-ast/symbols/Symbols.type.ct	457
+selfhost/ct-ast/symbols/SymbolsTypeText.type.ct	97
 selfhost/ct-ast/tir/TBuilder.type.ct	123
-selfhost/ct-ast/tir/TGraph.h.ct	13
+selfhost/ct-ast/tir/TGraph.h.ct	12
 selfhost/ct-ast/tir/TModule.type.ct	56
 selfhost/ct-ast/tir/TModuleTypes.type.ct	29
 selfhost/ct-ast/tir/Verifier.type.ct	3

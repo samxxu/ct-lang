@@ -101,7 +101,7 @@ static int ct_str_copy_from(char *dst, const char *src, int n, int cap) __attrib
 static int ct_str_move_from(char *dst, const char *src, int n, int cap) __attribute__((unused));
 static int ct_str_fill(char *dst, int c, int n, int cap) __attribute__((unused));
 static int ct_str_compare_with(const char *a, const char *b, int n) __attribute__((unused));
-static char *ct_str_find_byte(const char *s, int c, int n) __attribute__((unused));
+static const char *ct_str_find_byte(const char *s, int c, int n) __attribute__((unused));
 static int ct_str_compare_prefix(const char *a, const char *b, int n) __attribute__((unused));
 static int ct_str_split_into(const char *s, const char *sep,
                                      char *out, int cap, int slot_size) __attribute__((unused));
@@ -412,10 +412,10 @@ static inline int ct_str_compare_with(const char *a, const char *b, int n)
 
 /* The `memchr` shape behind `s.find_byte(c, n)`: pointer to the byte or NULL.
    No NUL is implied -- `n` is the whole search window. */
-static inline char *ct_str_find_byte(const char *s, int c, int n)
+static inline const char *ct_str_find_byte(const char *s, int c, int n)
 {
     if (!s || n <= 0) return 0;
-    return (char *)memchr(s, c, (size_t)n);
+    return (const char *)memchr(s, c, (size_t)n);
 }
 
 /* The `strncmp` shape behind `a.compare_prefix(b, n)`: three-state, stops at a

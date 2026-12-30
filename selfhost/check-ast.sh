@@ -1490,6 +1490,14 @@ else
     bad "SH-225 C8 conversion" "$(cat "$work/sh225c8.out" "$work/sh225c8.err" | tail -n 12)"
 fi
 
+# LANG-75: CharStr const host + MutableCharStr split + type-class field
+# materialisation + find_byte const return.
+if bash test/ast/lang75_charstr.sh "$work/ct-ast" >"$work/lang75.out" 2>"$work/lang75.err"; then
+    ok "lang75 charstr ($(tail -1 "$work/lang75.out"))"
+else
+    bad "lang75 charstr" "$(cat "$work/lang75.out" "$work/lang75.err" | head -8)"
+fi
+
 # SH-226: the standard-stream handles are callable under the strict C boundary
 # (language-spec §4.82), and an undeclared C function is still refused.
 if bash test/ast/sh226_stdout_handles.sh "$work/ct-ast" >"$work/sh226.out" 2>"$work/sh226.err"; then
