@@ -88,3 +88,45 @@ USER 2026-12-22～23 设计讨论裁定：**CharStr 做字段没有问题**—�
 [SH-225](../selfhost/sh225-string-conversion-symmetry.md)（D-59② 三类型分工）·
 [LANG-74](lang-74-methods-impl-split.md)（map trait 与 methods 正交，本卡不触碰 methods 语法面）·
 [LANG-71](lang-71-unsafe-boundary.md)（C 边界逃生口）
+
+## 处置（DEV，2026-12-31）
+
+实施提交 `0461d8e01`（红提交 `246105ee3 test(ast): LANG-75 红`，父提交 `fac55df90`）。
+
+- **A1（字段位物化）**：`Parser.h.ct` 的 `parser_parse_field_def` 在字段类型读取前探测单宿主
+  静态 mapping trait，直接取其宿主 spelling；`struct Node { CharStr text; }` 发射
+  `const char * text;`（发射器零新增，C ABI 不变）。
+- **A2（局部 host）**：`CharStr` 宿主改 `const char *`；`p160_charstr.sh` 发射断言更新为
+  `const char * cs`，ABI 断言改 `const char *p = cs`。
+- **A3（拆分 + mut）**：`lib/core/CharStr.m.ct` 同单元承载两 trait：`CharStr`（`const char *`，
+  37 只读绑定）与 `MutableCharStr`（`char *`，`copy_from`/`move_from`/`fill` 三绑定 +
+  `mut` 后缀）；总绑定行仍 40（lang33 S2 不破）。const 变量接收者 `ct build` 警告 /
+  `ct check` 硬错，字面量接收者 `ct check` 硬错（沿用 SH-60 机制）。
+- **A4（多宿主字段）**：同一静态 trait 存在多个不同 host_type 时，字段声明固定硬错
+  `the type class '<T>' has more than one host type and cannot be a field; declare a concrete type instead`
+  （fixture `test/ast/lang75_charstr.sh` A4）。
+- **A5（find_byte const）**：`CharStr.find_byte` 与 `Str.shim.h` 的 `ct_str_find_byte`
+  返回 `const char *`；全库丢 const 调用点为 0。
+- **A6（文档）**：`docs/language-spec.md` §4.78 补 `CharStr`/`MutableCharStr` 分工表与说明，
+  §4.81/§4.84 更新宿主与字段位物化/多宿主字段诊断（§4.84 标题锚点不变）；`README.md` 中文同步。
+- **A7（棘轮）**：`tools/gates/charstr_ratchet_check.py` 白名单口径同步两条绑定声明并扩
+  selftest；基线重 pin（140 单元，char *=6837，白名单 `CharStr.m.ct`=25；写基线经 only-down
+  校验，无抬高）。seed 重签 129 `.c` + 131 `.h`，`docs/history/p88_metrics.md`
+  `emitted_after` 133077→133140，`lang73-census` `Parser.h.ct` 行数 7170→7222。
+
+**红→绿证**（`.temp/l75/red.out` / `.temp/l75/green1.out`）：
+
+- `baseline: fac55df90`（red commit `246105ee3`）
+- red：`bash test/ast/lang75_charstr.sh .temp/l75/ct-ast` → `rc=1`，`2 passed, 7 failed`
+  （A1/A4 字段硬错、A3 拆分未落、A5 find_byte 非 const）；`p160_charstr.sh` → `rc=1`，
+  `13 passed, 1 failed`（发射仍为 `char * cs`）。
+- green：`bash test/ast/lang75_charstr.sh .temp/l75/new` → `rc=0`，`11 passed, 0 failed`；
+  `bash test/ast/p160_charstr.sh .temp/l75/new` → `rc=0`，`14 passed, 0 failed`。
+- 关联夹具回归：`lang33_charstr` / `p160_alias` / `sh225_c56` / `sh225_c8` /
+  `sh224_format_parts` 全绿。
+
+**门禁**：`g0/g1/g2/g4/g5/g6/g7/g8/g9`、`fmt-lock`、`charstr-ratchet`、`oo-gates`、
+`sh227/lang69 wiring` 全绿；seed 两轮逐字节（`bash selfhost/check-seed.sh`，见
+`.temp/l75/check-seed.log`）。
+
+**边界**：只开字段位；参数位/返回值位/`Vec<CharStr>` 仍按原固定诊断不物化；不动版本号。

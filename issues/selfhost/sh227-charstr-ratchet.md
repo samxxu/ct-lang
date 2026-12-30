@@ -130,3 +130,13 @@ check-docs: OK (...)
 A1/A4/A5 门禁与文档交付，A2/A3 由棘轮基线只降不升追踪，待 SH-195 各域收口后由 REV 复核。
 （该轮同时已订正：基线计数口径 139/6862/24 vs 140/6886；`--write-baseline` 的 onboarding 语义；
 check-all 13f 注释与 banner 文案补 SH-227。）
+
+
+### 白名单口径同步（LANG-75，2026-12-31）
+
+- 核心字符串映射拆为两条绑定声明（同一白名单单元 `lib/core/CharStr.m.ct`）：
+  `map trait CharStr for type const char *`（只读宿主）与
+  `map trait MutableCharStr for type char *`（`copy_from` / `move_from` / `fill`，`mut`）。
+- `tools/gates/charstr_ratchet_check.py` 白名单注释、基线与 selftest 同步两条声明；
+  基线重 pin：140 个非白名单单元、char *=6837（白名单单元 25 处，合计 141 单元 / 6837，
+  只降不升校验无抬高）；`tools/check.sh charstr-ratchet` + wiring 负例全绿。
