@@ -188,6 +188,32 @@ fi
 rc=$?
 if [ "$rc" -eq 2 ]; then ok "conflicting modes are rejected"; else bad "conflicting modes are rejected" "rc=$rc"; fi
 
+# B3/L2: a multi-line brace initializer whose elements are brace initializers
+# keeps one element per line (checker FMT-CT round 1 regression).
+cat > "$tmp/nest.ct" <<'EOF'
+struct Row { int a; int b; };
+static const struct Row rows[] = {
+    { 1, 2 },
+    { 3, 4 }
+};
+EOF
+cat > "$tmp/nest.want" <<'EOF'
+struct Row {
+    int a;
+    int b;
+};
+static const struct Row rows[] = {
+    { 1, 2 },
+    { 3, 4 }
+};
+EOF
+if "$ct" fmt "$tmp/nest.ct" > "$tmp/nest.got" 2>/dev/null && cmp -s "$tmp/nest.got" "$tmp/nest.want"; then
+    ok "nested multi-line brace initializer keeps one element per line"
+else
+    bad "nested multi-line brace initializer keeps one element per line"
+    diff -u "$tmp/nest.want" "$tmp/nest.got" | head -20 >&2
+fi
+
 # Semantics invariant: formatting changes no token, so the emitted C for the
 # same path is byte-identical before and after --write.
 cat > "$tmp/sem.ct" <<'EOF'
