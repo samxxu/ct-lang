@@ -730,13 +730,25 @@ impl FmtEmit {
         int allman;
         int bkind;
         int forced;
+        int gap_lines;
 
         init = FmtEmit::brace_is_init(st_, idx);
         allman = FmtEmit::brace_is_allman(st_, init);
         forced = st_->force_nl;
+        gap_lines = 0;
+        if (st_->prev_kind >= 0) {
+            gap_lines = st_->iln.get(idx) - st_->prev_eline;
+            if (gap_lines < 0) gap_lines = 0;
+        }
         if (st_->force_nl) {
             FmtText::ensure_nl(st_);
             st_->force_nl = 0;
+        }
+        /* B3/L2: a multi-line brace initializer keeps each element on its own
+           line, including an element that is itself a brace initializer. */
+        if (init && gap_lines >= 1) {
+            FmtText::ensure_nl(st_);
+            forced = 1;
         }
         if (allman) {
             if (st_->atline == 0) FmtText::ensure_nl(st_);

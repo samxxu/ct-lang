@@ -123,21 +123,25 @@
   - `selfhost/ct-ast/main.ct`：`ct fmt [--write|--check] FILE...` 子命令分派；
     `--write` 未变化不写、`--check` 退出 1、用法/IO 错误退出 2；先读全部输入再写
     （无部分改写）。
-  - `test/ast/lang69_fmt_ct.sh`（13 项：布局/幂等/MVP/注释字面量预处理保留/
-    `--check`/`--write`/原子性/缺失输入/冲突模式/语义不变）接线 `selfhost/check-ast.sh`
+  - `test/ast/lang69_fmt_ct.sh`（14 项：布局/幂等/MVP/注释字面量预处理保留/
+    `--check`/`--write`/原子性/缺失输入/冲突模式/多行嵌套初始化器/语义不变）接线 `selfhost/check-ast.sh`
     gate 8；接线负例扩 `test/gates/lang69_fmt_wiring.sh`（删接线即红）；
     `selfhost/types.tsv` 加 `cli Fmt*` 行、`cli/module.toml` owns/types 同步。
 - **红→绿证**（`.temp/FMT-CT/red.out` / `green.out`）：
   - `baseline: 230437878`（红提交 `553dd6485 test(ast): FMT-CT 红`）
   - red：`bash test/ast/lang69_fmt_ct.sh /tmp/ct-seed` → `rc=1`，
     `lang69_fmt_ct: 3 passed, 10 failed`（`ct fmt` 子命令尚不存在）
-  - green：`bash test/ast/lang69_fmt_ct.sh /tmp/seedbin` → `rc=0`，
-    `lang69_fmt_ct: 13 passed, 0 failed`
+  - green：`bash test/ast/lang69_fmt_ct.sh /tmp/seedbin2` → `rc=0`，
+    `lang69_fmt_ct: 14 passed, 0 failed`
+  - 复核轮 2（Checker 打回 B3/L2 嵌套多行初始化器）：
+    `baseline: 79917fec4`（红提交 `6d5c9dc52 test(ast): FMT-CT 多行嵌套初始化器红`）→
+    red2 `.temp/FMT-CT/red2.out` `rc=1, 13 passed, 1 failed`；
+    fix 后 green `.temp/FMT-CT/green.out` `rc=0, 14 passed, 0 failed`
   - 全仓 1956 tracked `.ct` 逐文件幂等检查 0 fail；selfhost 132 文件 token 流
     逐序列相同；格式化后的 selfhost 全量 `--emit-c` 编译通过。
-- **seed**：`bash selfhost/gen-seed.sh` 重签（129 `.c` + 131 `.h`，146446 行）；
+- **seed**：`bash selfhost/gen-seed.sh` 重签（129 `.c` + 131 `.h`，146458 行）；
   `bash selfhost/check-seed.sh` 两轮逐字节（`.temp/FMT-CT/check-seed.log`）；
-  `docs/history/p88_metrics.md` `emitted_after` 131622→133065（新增 fmt 单元）。
+  `docs/history/p88_metrics.md` `emitted_after` 131622→133077（新增 fmt 单元）。
 - **门禁**：`tools/check.sh g0/g1/g4/g6/g7/g8/g9`、`fmt-lock`、`libc-ratchet`、
   `charstr-ratchet`、`adt-signals`、`trait-names`、`oo-gates` 全绿；
   `selfhost/check-seed.sh` 绿（见上）。
