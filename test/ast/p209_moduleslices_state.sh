@@ -64,22 +64,21 @@ if python3 tools/moduleslices_state_check.py --check >"$work/check.out" 2>&1; th
 else
     bad "Module slice shape" "$(sed -n '1,12p' "$work/check.out")"
 fi
-for old in g_paths g_scan g_layout g_modunits g_cc; do
+for old in g_paths g_scan g_layout g_modunits g_cc g_options g_build g_load g_finish; do
     if grep -q "static struct Module[A-Za-z]* $old;" selfhost/ct-ast/build/Module.h.ct; then
         bad "retired definition" "the file-scope $old definition is still in the unit"
     fi
 done
-if [ "$(grep -c 'static struct Module[A-Za-z]* [a-z]*_session;' selfhost/ct-ast/build/Module.h.ct)" -eq 5 ]; then
-    ok "slices_init() holds its five function-local static sessions"
+if [ "$(grep -c 'static struct Module[A-Za-z]* [a-z]*_session;' selfhost/ct-ast/build/Module.h.ct)" -eq 9 ]; then
+    ok "slices_init() holds its nine function-local static sessions"
 else
-    bad "local sessions" "expected exactly 5 function-local static sessions in Module.h.ct"
+    bad "local sessions" "expected exactly 9 function-local static sessions in Module.h.ct"
 fi
 if grep -q 'static struct ModuleSlices g_mslices;' selfhost/ct-ast/build/Module.h.ct \
-    && grep -q 'static struct ModuleOptions g_options;' selfhost/ct-ast/build/Module.h.ct \
     && grep -q 'static struct Module g_module;' selfhost/ct-ast/build/Module.h.ct; then
-    ok "g_mslices/g_options/g_module stay file-scope for later slices"
+    ok "g_mslices and g_module stay file-scope for later slices"
 else
-    bad "kept file-scope data" "g_mslices, g_options or g_module left the file scope"
+    bad "kept file-scope data" "g_mslices or g_module left the file scope"
 fi
 
 # --- the DG-09 gate itself ---------------------------------------------------
@@ -94,7 +93,7 @@ fi
 if python3 tools/check-dg09-scope.py --class b >"$work/dg09b.out" 2>&1; then
     first=$(head -n 1 "$work/dg09b.out")
     case $first in
-        *b_mutable_defs=69*baseline=130*ns_stateful_types=15*\ baseline=26*) ok "dg09 (b) ratchet: $first" ;;
+        *b_mutable_defs=65*baseline=130*ns_stateful_types=15*\ baseline=26*) ok "dg09 (b) ratchet: $first" ;;
         *) bad "dg09 (b) numbers" "$first" ;;
     esac
 else
@@ -106,15 +105,15 @@ if awk -F '\t' '$1=="b_mutable_defs"{print $2}' tools/gates/dg09-scope-baseline.
 else
     bad "dg09 baseline" "the frozen b/types baseline moved"
 fi
-if [ "$(awk -F '\t' '$1=="selfhost/ct-ast/build/Module.h.ct"{print $3}' tools/gates/dg09-b-register.tsv | sort | tr '\n' ' ')" = "g_build g_finish g_load g_module g_mslices g_options " ]; then
-    ok "dg09 (b) register shape: Module.h.ct keeps only the six rows"
+if [ "$(awk -F '\t' '$1=="selfhost/ct-ast/build/Module.h.ct"{print $3}' tools/gates/dg09-b-register.tsv | sort | tr '\n' ' ')" = "g_module g_mslices " ]; then
+    ok "dg09 (b) register shape: Module.h.ct keeps only the two rows"
 else
-    bad "dg09 (b) register shape" "Module.h.ct register rows are not exactly the six kept rows"
+    bad "dg09 (b) register shape" "Module.h.ct register rows are not exactly the two kept rows"
 fi
 if python3 tools/check-dg09-scope.py --register >"$work/dg09r.out" 2>&1; then
     first=$(head -n 1 "$work/dg09r.out")
     case $first in
-        *rows=69*scan=69*diff=0*) ok "dg09 (b) register: $first" ;;
+        *rows=65*scan=65*diff=0*) ok "dg09 (b) register: $first" ;;
         *) bad "dg09 (b) register numbers" "$first" ;;
     esac
 else
@@ -141,8 +140,7 @@ d = json.load(open(sys.argv[1]))
 units = {u["path"]: u for u in d["units"]}
 u = units["selfhost/ct-ast/build/Module.h.ct"]
 gnames = sorted(g["name"] for g in u["globals"])
-want_g = ["g_build", "g_finish", "g_load", "g_module", "g_mslices",
-          "g_options"]
+want_g = ["g_module", "g_mslices"]
 assert gnames == want_g, "file-scope globals changed: %s" % gnames
 types = sorted(t["name"] for t in u["types"])
 assert len(types) == 22, "unit type surface changed: %d" % len(types)
@@ -154,11 +152,12 @@ assert fns["slices_init"]["target"] == "struct build_Module", \
     "slices_init target changed: %s" % fns["slices_init"]["target"]
 locs = [x for x in fns["slices_init"].get("locals", []) if x.get("static")]
 want = ["paths_session", "scan_session", "layout_session",
-        "modunits_session", "cc_session"]
+        "modunits_session", "cc_session", "options_session", "build_session",
+        "load_session", "finish_session"]
 assert sorted(x["name"] for x in locs) == sorted(want), \
     "slices_init function-local statics changed: %s" % locs
-print("audit facts: Module.h.ct has exactly the six globals, 22 audit types, "
-      "101 functions and slices_init holds the five static local sessions")
+print("audit facts: Module.h.ct has exactly the two globals, 22 audit types, "
+      "101 functions and slices_init holds the nine static local sessions")
 PY_END
     if [ $? -eq 0 ]; then
         ok "$(cat "$work/facts.out")"

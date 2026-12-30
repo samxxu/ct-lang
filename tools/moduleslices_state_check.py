@@ -45,8 +45,9 @@ TARGET = os.path.join("selfhost", "ct-ast", "build", "Module.h.ct")
 UNIT_TYPES = ["BuildRun", "Module", "ModuleBuild", "ModuleCc",
               "ModuleFinish", "ModuleLayout", "ModuleLoad", "ModuleOptions",
               "ModulePaths", "ModuleScan", "ModuleSlices", "ModuleUnits"]
-RETIRED = ["g_paths", "g_scan", "g_layout", "g_modunits", "g_cc"]
-KEPT = ["g_mslices", "g_options", "g_build", "g_load", "g_finish", "g_module"]
+RETIRED = ["g_paths", "g_scan", "g_layout", "g_modunits", "g_cc",
+           "g_options", "g_build", "g_load", "g_finish"]
+KEPT = ["g_mslices", "g_module"]
 SLICE_SLOTS = ["paths", "scan", "layout", "units", "cc", "options", "build",
                "load", "finish"]
 MODULE_SLICES_FIELDS = [
@@ -97,11 +98,40 @@ HOSTS = {
         "use": "ModuleCcOps",
         "traits": {"ModuleCcOps": (3, 3)},
     },
+    "ModuleOptions": {
+        "local": "options_session",
+        "slot": "options",
+        "fields": ["struct Module *m"],
+        "use": "ModuleOptionsOps",
+        "traits": {"ModuleOptionsOps": (5, 5)},
+    },
+    "ModuleBuild": {
+        "local": "build_session",
+        "slot": "build",
+        "fields": ["struct Module *m"],
+        "use": "ModuleBuildOps",
+        "traits": {"ModuleBuildOps": (6, 6)},
+    },
+    "ModuleLoad": {
+        "local": "load_session",
+        "slot": "load",
+        "fields": ["struct Module *m"],
+        "use": "ModuleLoadOps",
+        "traits": {"ModuleLoadOps": (5, 5)},
+    },
+    "ModuleFinish": {
+        "local": "finish_session",
+        "slot": "finish",
+        "fields": ["struct Module *m"],
+        "use": "ModuleFinishOps",
+        "traits": {"ModuleFinishOps": (4, 4)},
+    },
 }
 HOST_NAMES = ["ModulePaths", "ModuleScan", "ModuleLayout", "ModuleUnits",
-              "ModuleCc"]
-RETAINED = ["g_options", "g_build", "g_load", "g_finish"]
-RETAINED_SLOTS = ["options", "build", "load", "finish"]
+              "ModuleCc", "ModuleOptions", "ModuleBuild", "ModuleLoad",
+              "ModuleFinish"]
+RETAINED = []
+RETAINED_SLOTS = []
 
 G_MSLICES_TOTAL_REFS = 178
 
@@ -197,8 +227,7 @@ def check_source(src, real=False):
     got = sorted(r["name"] for r in rows)
     if got != sorted(KEPT):
         fails.append("the unit file-scope data definitions are %s, expected "
-                     "exactly %s (g_mslices, g_module and the 4 retained "
-                     "slices)" % (got, sorted(KEPT)))
+                     "exactly %s (g_mslices and g_module)" % (got, sorted(KEPT)))
     for name in RETIRED:
         if re.search(r"\b" + name + r"\b", code):
             fails.append("the retired %s name is still in the code" % name)

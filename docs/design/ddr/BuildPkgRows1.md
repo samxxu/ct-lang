@@ -191,3 +191,11 @@ D-119 捆绑迁移为 `Module::slices_init()` 内 function-local `static`（`pat
 `layout_session`/`modunits_session`/`cc_session`），`g_mslices.<slot>` 指向局部会话；`g_mslices`（178 处引用）、
 `g_options`/`g_build`/`g_load`/`g_finish`、`g_module` 保持文件作用域留给后续片。`--class b` 74 → 69，
 `--register` rows=69 diff=0，`ns_stateful_types` 15；`Module` 行 [9]/[12] 同步。
+
+## SH-209 DG-09 阶段 II 捆绑片（D-119 尾片）：`Module::slices_init()` 余下 4 条 slice 单例 → function-local `static`
+
+`build/Module.h.ct` 的剩余 4 条 (b) slice 单例（`g_options`/`g_build`/`g_load`/`g_finish`）已删除并迁移为
+`Module::slices_init()` 内 function-local `static`（`options_session`/`build_session`/`load_session`/
+`finish_session`）。至此 9 条 slice 单例全部为 function-local static；`g_mslices`（不变）与 `g_module`
+（`Module::get()` 单例）是仅剩的两条文件作用域数据。`--class b` 69 → 65，`--register` rows=65 diff=0，
+`ns_stateful_types` 15；`Module` 行 [9]/[12] 同步。

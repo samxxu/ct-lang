@@ -173,3 +173,13 @@ scan_session;` / `static struct ModuleUnits modunits_session;`，`g_mslices.path
 `ModuleScanOps`(11) / `ModuleUnitsOps`(12) 实例方法集 unchanged，无 get()/类型/字段/方法新增。`--class b`
 74 → 69（本片 5 条捆绑），`--register` diff=0，`ns_stateful_types` 15；seed 两段自举重签（144,500 行不变）；
 `tools/moduleslices_state_check.py` + `test/ast/p209_moduleslices_state.sh` 覆 3 迁移点。
+
+## SH-209 DG-09 阶段 II 捆绑片（D-119）：`ModuleLoad` 的 `g_load` / `ModuleOptions` 的 `g_options` → `slices_init()` 内 function-local `static`
+
+`build/Module.h.ct` 的 `static struct ModuleLoad g_load;` 与 `static struct ModuleOptions g_options;` 已删除，
+改为既有 `Module::slices_init()` 内 `static struct ModuleLoad load_session;` / `static struct ModuleOptions
+options_session;`，`g_mslices.load = &load_session;` 与 `g_mslices.options = &options_session;` 及两条 `.m =
+(struct Module *)self` back-pointer 接线保持。`ModuleLoadOps`(5) / `ModuleOptionsOps`(5) 实例方法集与 `struct
+Module *m` 字段 unchanged，无 get()/类型/字段/方法新增。`--class b` 69 → 65（本片 4 条捆绑），`--register`
+diff=0，`ns_stateful_types` 15；seed 两段自举重签（144,500 行不变）；`tools/moduleslices2_state_check.py` +
+`test/ast/p209_moduleslices2_state.sh` 覆 2 迁移点。

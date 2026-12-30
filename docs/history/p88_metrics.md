@@ -2016,3 +2016,17 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
   `--register` rows=69 scan=69 diff=0；source-audit baseline 该文件 H3 **11 → 6**；`p88_metrics` 9/9。
   新增 `tools/moduleslices_state_check.py` + `test/ast/p209_moduleslices_state.sh` 接 `check-ast`，并同步
   `tools/module_backptr_check.py` 的 5 个 BINDINGS 名。前 35 片探针的绝对 `b/rows/scan` pin 同步为 69。
+
+- **SH-209 DG-09 阶段 II 捆绑片（D-119 尾片）：`Module.h.ct` 余下 4 条 slice 单例 → `slices_init()` 内 function-local `static`**
+  （2026-12-30）：`build/Module.h.ct` 的 `g_options`/`g_build`/`g_load`/`g_finish` 删除，改为既有
+  `Module::slices_init()` 内 4 条 function-local static（`options_session`/`build_session`/`load_session`/
+  `finish_session`），8 条接线改为局部变量；至此 9 条 slice 单例全部为 function-local static，仅剩
+  `g_mslices` 与 `g_module` 两条文件作用域数据。未新增类型/字段/方法/get()、无 `char *`/goto、无 D-116 形态；
+  4 宿主均带 trait impl（5/6/5/4 实例方法），trait vptr 随实例进入 function-local static（既有
+  `emit_vptr_stmts` 路径）。发射 C **131272 不变**；seed 两段自举重签仍为 **144,500 行**（仅 `Module.c` 与
+  manifest 变化），`check-seed` 两轮逐字节。`--class a` 0、`--class b` **69 → 65**（4 条捆绑；baseline 130
+  不动，ratchet ok）、`ns_stateful_types` 15、`--register` rows=65 scan=65 diff=0；source-audit baseline
+  该文件 H3 **6 → 2**；`p88_metrics` 9/9。新增 `tools/moduleslices2_state_check.py` +
+  `test/ast/p209_moduleslices2_state.sh` 接 `check-ast`，同步 `tools/module_backptr_check.py` 的余下 4 个
+  BINDINGS 名并扩 `tools/moduleslices_state_check.py` / `test/ast/p209_moduleslices_state.sh` 覆盖 9 宿主。
+  前 36 片探针的绝对 `b/rows/scan` pin 同步为 65。

@@ -1050,3 +1050,21 @@ trait impl，vptr 初始化器随实例进入 function-local static（既有 `em
       探针 pin 同步为 69，`ns_stateful_types` pin 保持 15。
     - **残余**：本分支剩余 69 条 (b) 单例存储；`g_mslices`/`g_options`/`g_build`/`g_load`/`g_finish`/
       `g_module` 留给后续片；`g_pkg` 与 `g_pat` 仍保留在后续片范围外。
+  - **2026-12-30 · 捆绑片（D-119 尾片）：`build/Module.h.ct` 余下 4 条 slice 单例 → `Module::slices_init()` 内 function-local `static`**
+    - 分支 `issue/sh209-dg09-au`（worktree `.temp/wt-sh209-dg09-au`，基线 `25b106604`，不 push/不 merge）。
+    - **清单**：`g_options`（L342）→ `options_session`、`g_build`（L343）→ `build_session`、`g_load`
+      （L344）→ `load_session`、`g_finish`（L345）→ `finish_session`；8 条接线改为局部变量。
+    - **至此**：9 条 slice 单例全部为 function-local static；仅剩 `g_mslices` 与 `g_module` 两条文件作用域。
+    - **红→绿**：新增 `tools/moduleslices2_state_check.py` + `test/ast/p209_moduleslices2_state.sh` 接
+      `check-ast`；同步 `tools/module_backptr_check.py` 余下 4 个 BINDINGS 名，并扩
+      `tools/moduleslices_state_check.py` + `test/ast/p209_moduleslices_state.sh` 覆盖 9 宿主。
+    - **验收**：`--class a` = **0**；`--class b` **69 → 65**；`ns_stateful_types` = **15**；
+      `--register` **rows=65 scan=65 diff=0**。
+    - **seed/门禁**：seed 两段自举重签（144,500 行不变，仅 `Module.c` 与 manifest），`check-seed` 两轮逐字节；
+      `check-ast` 全绿；`source_audit_gate.py --ct` 0 over baseline（`Module.h.ct` H3 6 → 2）；`p88_metrics`
+      9/9（发射 C 131272 不变）。
+    - **台账**：`oo-global-owners.tsv` 删 4 行；`oo-type-spec.tsv` 的 4 个 host 行与 `Module` 行；DDR
+      `BuildPkgRows1/4/5.md`；source-audit baseline；`p88_metrics.md`；backlog；D-117 捆绑片段；前 36 片
+      探针 pin 同步为 65。
+    - **残余**：本分支剩余 65 条 (b) 单例存储；`g_mslices`/`g_module` 不在本片射程；`g_pkg` 与 `g_pat`
+      仍保留在后续片范围外。

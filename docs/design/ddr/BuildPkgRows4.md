@@ -171,3 +171,13 @@ ModuleLayout layout_session;` / `static struct ModuleCc cc_session;`，`g_mslice
 两宿主字段（`m`、`m`）与 `ModuleLayoutOps`(8) / `ModuleCcOps`(3) 实例方法集 unchanged，无 get()/类型/字段/
 方法新增。`--class b` 74 → 69（本片 5 条捆绑），`--register` diff=0，`ns_stateful_types` 15；seed 两段自举
 重签（144,500 行不变）；`tools/moduleslices_state_check.py` + `test/ast/p209_moduleslices_state.sh` 覆 2 迁移点。
+
+## SH-209 DG-09 阶段 II 捆绑片（D-119）：`ModuleBuild` 的 `g_build` / `ModuleFinish` 的 `g_finish` → `slices_init()` 内 function-local `static`
+
+`build/Module.h.ct` 的 `static struct ModuleBuild g_build;` 与 `static struct ModuleFinish g_finish;` 已删除，
+改为既有 `Module::slices_init()` 内 `static struct ModuleBuild build_session;` / `static struct ModuleFinish
+finish_session;`，`g_mslices.build = &build_session;` 与 `g_mslices.finish = &finish_session;` 及两条 `.m =
+(struct Module *)self` back-pointer 接线保持。`ModuleBuildOps`(6) / `ModuleFinishOps`(4) 实例方法集与 `struct
+Module *m` 字段 unchanged，无 get()/类型/字段/方法新增。`--class b` 69 → 65（本片 4 条捆绑），`--register`
+diff=0，`ns_stateful_types` 15；seed 两段自举重签（144,500 行不变）；`tools/moduleslices2_state_check.py` +
+`test/ast/p209_moduleslices2_state.sh` 覆 2 迁移点。

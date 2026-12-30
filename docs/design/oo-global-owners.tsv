@@ -3,7 +3,6 @@ buf	selfhost/ct-ast/grammar/ParseUnit.h.ct	155	1	Sh-Ns	wide-set (SH-208 DG-05)
 cwd_state	selfhost/ct-ast/source/Sh.h.ct	343	1	Sh-Ns	wide-set (SH-208 DG-05)
 g_adt_reg_template	selfhost/ct-ast/symbols/Symbols.h.ct	1496	1	Symbols	type-spec host
 g_body_hook	selfhost/ct-ast/emit/EmitWriters.h.ct	968	1	EmitWriterNs	wide-set (SH-208 DG-05, fn-pointer)
-g_build	selfhost/ct-ast/build/Module.h.ct	347	1	Module	type-spec host
 g_call	selfhost/ct-ast/emit/EmitWriters.h.ct	528	1	Emitter	type-spec host
 g_calltail	selfhost/ct-ast/emit/EmitWriters.h.ct	529	1	Emitter	type-spec host
 g_ce_mem	selfhost/ct-ast/semantics/CheckEntry.type.ct	65	1	CheckOpts	type-spec session
@@ -23,14 +22,12 @@ g_expr	selfhost/ct-ast/grammar/Expr.h.ct	487	2	Emitter	type-spec host
 g_expr_inst_override	selfhost/ct-ast/grammar/ExprTypeParse.type.ct	132	1	Expr	type-spec host
 g_expr_types	selfhost/ct-ast/grammar/ExprTypes.h.ct	254	1	ExprTypesHost	type-spec host
 g_exprkind	selfhost/ct-ast/emit/EmitWriters.h.ct	527	1	Emitter	type-spec host
-g_finish	selfhost/ct-ast/build/Module.h.ct	349	1	Module	type-spec host
 g_func	selfhost/ct-ast/emit/EmitWriters.h.ct	532	1	Emitter	type-spec host
 g_hexd	selfhost/ct-ast/pkg/PkgStore.type.ct	55	1	PkgShaNs	type-spec type_with_static
 g_impl_reg_template	selfhost/ct-ast/symbols/Symbols.h.ct	1495	1	Symbols	type-spec host
 g_inl	selfhost/ct-ast/emit/EmitWriters.h.ct	526	1	Emitter	type-spec host
 g_inst_reg_template	selfhost/ct-ast/symbols/Symbols.h.ct	1494	1	Symbols	type-spec host
 g_lir	selfhost/ct-ast/lir/LModule.type.ct	343	1	LModule	type-spec host
-g_load	selfhost/ct-ast/build/Module.h.ct	348	1	Module	type-spec host
 g_lver2_view	selfhost/ct-ast/lir/LirExpect.type.ct	44	1	LverNs2	manual (S5.5 REV R3)
 g_lw_cleanup_ops	selfhost/ct-ast/lir/CleanupPlanner.type.ct	74	1	LwcleanupopsNs	wide-set (SH-208 DG-05)
 g_lw_proto	selfhost/ct-ast/lir/Lower.h.ct	339	1	LowerSession	type-spec session
@@ -47,7 +44,6 @@ g_module	selfhost/ct-ast/build/Module.h.ct	1279	1	Module	type-spec host
 g_msig_template	selfhost/ct-ast/symbols/Symbols.h.ct	1007	1	AliasTable	type-spec row
 g_mslices	selfhost/ct-ast/build/Module.h.ct	340	1	Module	type-spec host
 g_node	selfhost/ct-ast/emit/EmitWriters.h.ct	538	1	Emitter	type-spec host
-g_options	selfhost/ct-ast/build/Module.h.ct	346	1	Module	type-spec host
 g_own_host	selfhost/ct-ast/emit/EmitWriters.h.ct	542	1	Emitter	type-spec host
 g_parse	selfhost/ct-ast/grammar/Parser.h.ct	488	1	Parser	type-spec host
 g_parse_decl	selfhost/ct-ast/grammar/Parser.h.ct	7180	1	ParseDecl	type-spec host

@@ -47,10 +47,10 @@ BINDINGS = {
     "ModuleLayout": "layout_session",
     "ModuleUnits": "modunits_session",
     "ModuleCc": "cc_session",
-    "ModuleOptions": "g_options",
-    "ModuleBuild": "g_build",
-    "ModuleLoad": "g_load",
-    "ModuleFinish": "g_finish",
+    "ModuleOptions": "options_session",
+    "ModuleBuild": "build_session",
+    "ModuleLoad": "load_session",
+    "ModuleFinish": "finish_session",
 }
 
 READ_CAST_RE = re.compile(

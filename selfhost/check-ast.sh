@@ -2999,6 +2999,17 @@ if sh test/ast/p209_moduleslices_state.sh "$work/ct-ast" >"$work/p209moduleslice
 else
     bad "SH-209 DG-09 stage II Module slice singletons are function-scope" "$(sed -n '1,16p' "$work/p209moduleslices.out")"
 fi
+# SH-209 DG-09 stage II bundle (D-119 tail): the remaining four `Module` slice
+# singletons of `build/Module.h.ct` (g_options/g_build/g_load/g_finish) are now
+# function-local statics in the existing `slices_init()` binder; together with
+# dg09at all nine slice hosts are function-local and only g_mslices/g_module
+# stay file-scope.  `--class b` drops 69 -> 65, the register stays at diff 0
+# and `ns_stateful_types` stays 15.
+if sh test/ast/p209_moduleslices2_state.sh "$work/ct-ast" >"$work/p209moduleslices2.out" 2>&1; then
+    ok "SH-209 DG-09 stage II remaining Module slice singletons are function-scope (no g_options/g_build/g_load/g_finish file-scope values; g_mslices/g_module stay file-scope)"
+else
+    bad "SH-209 DG-09 stage II remaining Module slice singletons are function-scope" "$(sed -n '1,16p' "$work/p209moduleslices2.out")"
+fi
 
 # SH-209 DG-11: the nine Module helper hosts keep a typed
 # `struct Module *m` back-pointer, with no cast at the bind or at each read.

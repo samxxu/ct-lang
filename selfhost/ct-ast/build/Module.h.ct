@@ -339,10 +339,6 @@ pub struct ModuleFinish {
 } use ModuleFinishOps;
 
 static struct ModuleSlices g_mslices;
-static struct ModuleOptions g_options;
-static struct ModuleBuild g_build;
-static struct ModuleLoad g_load;
-static struct ModuleFinish g_finish;
 
 /* ct-free: entry -- thin facade into the owning object; no policy */
 
@@ -1077,6 +1073,10 @@ impl ModuleOps for Module {
 
     void slices_init()
 {
+    static struct ModuleOptions options_session;
+    static struct ModuleBuild build_session;
+    static struct ModuleLoad load_session;
+    static struct ModuleFinish finish_session;
     static struct ModulePaths paths_session;
     static struct ModuleScan scan_session;
     static struct ModuleLayout layout_session;
@@ -1092,14 +1092,14 @@ impl ModuleOps for Module {
     g_mslices.units = &modunits_session;
     cc_session.m = (struct Module *)self;
     g_mslices.cc = &cc_session;
-    g_options.m = (struct Module *)self;
-    g_mslices.options = &g_options;
-    g_build.m = (struct Module *)self;
-    g_mslices.build = &g_build;
-    g_load.m = (struct Module *)self;
-    g_mslices.load = &g_load;
-    g_finish.m = (struct Module *)self;
-    g_mslices.finish = &g_finish;
+    options_session.m = (struct Module *)self;
+    g_mslices.options = &options_session;
+    build_session.m = (struct Module *)self;
+    g_mslices.build = &build_session;
+    load_session.m = (struct Module *)self;
+    g_mslices.load = &load_session;
+    finish_session.m = (struct Module *)self;
+    g_mslices.finish = &finish_session;
 }
     int c_boundary_for(const char *path)
 {
