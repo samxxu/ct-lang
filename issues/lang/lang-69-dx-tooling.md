@@ -111,3 +111,35 @@
 - **门禁**：`tools/check.sh g1`（含 lang73 census）绿；`selfhost/check-all.sh` 全绿；
   seed 两轮逐字节（`.temp/LOCK-SHAPE1/seed.log`）。
 - **范围**：仅格式化漂移、夹具/门禁与台账；不改任何编译器语义，无版本号移动。
+
+### Ct 版 `ct fmt` 子命令 · FMT-CT（2026-12-31，D-76/D-77）
+
+- **交付**：
+  - `selfhost/ct-ast/cli/Fmt.type.ct`：Ct 语法感知 formatter，复用 `lex::Lexer`
+    （单一语法事实源；注释与预处理行（含 `\` 续行）从 token 间隙原样还原）；
+    实施规则文档 §2 MVP 层 + §3 布局层（缩进 I1～I5、断行 L1～L6、括号 B1～B4）；
+    无 libc 字符串/分配直调、无 `char *` 拼写；工作状态拆为 `FmtWork` 数据行 +
+    `FmtText/FmtLex/FmtEmit/FmtFlow` 四个 ≤12 方法助手（D-067 B1-6 type-cap）。
+  - `selfhost/ct-ast/main.ct`：`ct fmt [--write|--check] FILE...` 子命令分派；
+    `--write` 未变化不写、`--check` 退出 1、用法/IO 错误退出 2；先读全部输入再写
+    （无部分改写）。
+  - `test/ast/lang69_fmt_ct.sh`（13 项：布局/幂等/MVP/注释字面量预处理保留/
+    `--check`/`--write`/原子性/缺失输入/冲突模式/语义不变）接线 `selfhost/check-ast.sh`
+    gate 8；接线负例扩 `test/gates/lang69_fmt_wiring.sh`（删接线即红）；
+    `selfhost/types.tsv` 加 `cli Fmt*` 行、`cli/module.toml` owns/types 同步。
+- **红→绿证**（`.temp/FMT-CT/red.out` / `green.out`）：
+  - `baseline: 230437878`（红提交 `553dd6485 test(ast): FMT-CT 红`）
+  - red：`bash test/ast/lang69_fmt_ct.sh /tmp/ct-seed` → `rc=1`，
+    `lang69_fmt_ct: 3 passed, 10 failed`（`ct fmt` 子命令尚不存在）
+  - green：`bash test/ast/lang69_fmt_ct.sh /tmp/seedbin` → `rc=0`，
+    `lang69_fmt_ct: 13 passed, 0 failed`
+  - 全仓 1956 tracked `.ct` 逐文件幂等检查 0 fail；selfhost 132 文件 token 流
+    逐序列相同；格式化后的 selfhost 全量 `--emit-c` 编译通过。
+- **seed**：`bash selfhost/gen-seed.sh` 重签（129 `.c` + 131 `.h`，146446 行）；
+  `bash selfhost/check-seed.sh` 两轮逐字节（`.temp/FMT-CT/check-seed.log`）；
+  `docs/history/p88_metrics.md` `emitted_after` 131622→133065（新增 fmt 单元）。
+- **门禁**：`tools/check.sh g0/g1/g4/g6/g7/g8/g9`、`fmt-lock`、`libc-ratchet`、
+  `charstr-ratchet`、`adt-signals`、`trait-names`、`oo-gates` 全绿；
+  `selfhost/check-seed.sh` 绿（见上）。
+- **范围**：不改变任何编译器语义（token 序列不变）；本任务不重排现有源码树，
+  `ct fmt` 作为 LANG-74 迁移自归一化入口，终锁窗（03-19～03-30）再全量锁纯 methods 形态。

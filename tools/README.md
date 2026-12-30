@@ -80,3 +80,6 @@ python3 tools/ct_fmt.py --check FILE...  # 不写；需要格式化时退出 1
   夹具 `test/ast/lang69_fmt.sh`。
 - 全树锁：`bash tools/check.sh fmt-lock`（selftest + MVP 夹具 + `fmt_lock_check.py`）；
   `selfhost/check-all.sh` 13k 硬链，接线负例 `test/gates/lang69_fmt_wiring.sh`。
+- **Ct 版 `ct fmt`（FMT-CT，D-77）**：`selfhost/ct-ast/cli/Fmt.type.ct`，复用
+  `lex::Lexer` 实施 MVP 层 + 布局层；入口 `ct fmt [--write|--check] FILE...`，
+  退出码 0/1/2 与 MVP 相同；夹具 `test/ast/lang69_fmt_ct.sh` 由 `check-ast` 硬链。

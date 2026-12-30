@@ -30,6 +30,7 @@ import ast::Arena;
 import build::Cache;
 import diag::Diag;
 import cli::Driver;
+import cli::Fmt;
 import pkg::Pkg;
 import source::Sh;
 
@@ -215,6 +216,64 @@ int main(int argc, char **argv)
         return pkg::ct_pkg_migrate(argc - 2, argv + 2, m->opts.prog, CTC_VERSION);
     if (argc > 1 && MainNs::main_eq(argv[1], "pkg"))
         return pkg::ct_pkg_install(argc - 2, argv + 2, m->opts.prog, CTC_VERSION);
+    /* LANG-69 FMT-CT: `ct fmt` is a Ct subcommand; the formatter lives in
+       cli::Fmt and reuses lex::Lexer.  The argument paths are copied into a
+       NUL-terminated pool so the formatter needs no C string spelling. */
+    if (argc > 1 && MainNs::main_eq(argv[1], "fmt")) {
+        int fi;
+        int mode;
+        int nfiles;
+        struct Fmt *fm;
+
+        fm = cli::Fmt::get();
+        mode = 0;
+        nfiles = 0;
+        for (fi = 2; fi < argc; fi++) {
+            if (MainNs::main_eq(argv[fi], "--write")) {
+                if (mode != 0) {
+                    fprintf(stderr, "usage: %s fmt [--write|--check] FILE...\n", m->opts.prog);
+                    return 2;
+                }
+                mode = 1;
+                continue;
+            }
+            if (MainNs::main_eq(argv[fi], "--check")) {
+                if (mode != 0) {
+                    fprintf(stderr, "usage: %s fmt [--write|--check] FILE...\n", m->opts.prog);
+                    return 2;
+                }
+                mode = 2;
+                continue;
+            }
+            if (MainNs::main_eq(argv[fi], "-h") || MainNs::main_eq(argv[fi], "--help")) {
+                printf("usage: %s fmt [--write|--check] FILE...\n", m->opts.prog);
+                printf("  Ct syntax-aware formatter (docs/planning/ct-fmt-mvp-rules.md)\n");
+                return 0;
+            }
+            if (argv[fi][0] == '-') {
+                fprintf(stderr, "%s: unknown fmt option '%s'\n", m->opts.prog, argv[fi]);
+                return 2;
+            }
+            {
+                Vec<char> fp;
+                int k;
+
+                k = 0;
+                while (argv[fi][k] != 0) {
+                    fp.push((char)argv[fi][k]);
+                    k++;
+                }
+                fm->add_path(&fp);
+                if (fp.len() > 0) fp.release();
+            }
+            nfiles++;
+        }
+        if (nfiles == 0) {
+            fprintf(stderr, "usage: %s fmt [--write|--check] FILE...\n", m->opts.prog);
+            return 2;
+        }
+        return fm->execute(mode);
+    }
     {
         int rc = cli::ct_driver_run(argc, argv);
         /* S1a-0 C2g: the run's --cflags/--ldflags accumulators.

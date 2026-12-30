@@ -561,6 +561,12 @@ struct pkg_PkgCommandNs;
 struct Vec_pkg__IndexRow;
 struct cli_Command;
 struct cli_Driver;
+struct cli_FmtWork;
+struct cli_FmtText;
+struct cli_FmtLex;
+struct cli_FmtEmit;
+struct cli_FmtFlow;
+struct cli_Fmt;
 struct MainNs;
 
 static void Vec_char_p__elem_retain(char * *e);

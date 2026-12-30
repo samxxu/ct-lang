@@ -541,6 +541,12 @@ pkg	PkgStoreNs	host
 pkg	PkgMetaIndexNs	host
 pkg	PkgMetaNs	host
 cli	Command	row
+cli	Fmt	host
+cli	FmtEmit	host
+cli	FmtFlow	host
+cli	FmtLex	host
+cli	FmtText	host
+cli	FmtWork	row
 cli	Driver	session
 cli	SourceScan	row
 cli	SourceScanNs	host

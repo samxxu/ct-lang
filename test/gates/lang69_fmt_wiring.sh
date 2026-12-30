@@ -81,6 +81,26 @@ else
     bad "tools/check.sh fmt-lock is missing selftest, fixture or tree check"
 fi
 
+# 7) FMT-CT: the Ct `ct fmt` fixture rides check-ast, and deleting the line
+#    from a copy must turn the detector red.
+checkast=selfhost/check-ast.sh
+if grep -qF 'test/ast/lang69_fmt_ct.sh' "$checkast"; then
+    ok "check-ast.sh invokes the ct fmt Ct fixture"
+else
+    bad "check-ast.sh does not invoke test/ast/lang69_fmt_ct.sh"
+fi
+grep -vF 'test/ast/lang69_fmt_ct.sh' "$checkast" >"$tmp/check-ast.sh"
+if grep -qF 'test/ast/lang69_fmt_ct.sh' "$tmp/check-ast.sh"; then
+    bad "detector stayed green on a copy with the FMT-CT wiring removed (fail-open)"
+else
+    ok "deleting the FMT-CT wiring from a copy turns the detector red"
+fi
+if grep -F 'test/ast/lang69_fmt_ct.sh' "$checkast" | grep -q '|| true'; then
+    bad "the FMT-CT fixture call is masked with '|| true' (fail-open)"
+else
+    ok "the FMT-CT fixture call is not masked with '|| true'"
+fi
+
 if [ "$fail" -eq 0 ]; then echo "lang69_fmt_wiring: OK"; exit 0; fi
 echo "lang69_fmt_wiring: $fail failure(s)" >&2
 exit 1

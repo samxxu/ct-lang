@@ -1211,6 +1211,16 @@ for pr in emit helpers fixpoint metrics docs; do
     fi
 done
 
+# LANG-69 FMT-CT (D-76/D-77): the Ct `ct fmt` subcommand.  It reuses the
+# compiler lexer; the fixture pins layout rules, idempotence, --check/--write,
+# input validation, comment/literal/preprocessor preservation and the emitted-C
+# byte identity before/after formatting.
+if bash test/ast/lang69_fmt_ct.sh "$work/ct-ast" >"$work/lang69fmtct.out" 2>"$work/lang69fmtct.err"; then
+    ok "lang69 fmt ct ($(tail -1 "$work/lang69fmtct.out"))"
+else
+    bad "lang69 fmt ct" "$(tail -8 "$work/lang69fmtct.out" "$work/lang69fmtct.err" | head -8)"
+fi
+
 # v1-PH-6 S1/S2: `import ... as` onto a whole-path unit (a `.m.ct` static trait
 # whose unit file name is also the trait name) and the alias-call expansion. The
 # probe pins both import layouts, the ambiguity rule and the fixed diagnostics.

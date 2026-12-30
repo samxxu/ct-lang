@@ -16,6 +16,7 @@
 #include "Cache.h"
 #include "Diag.h"
 #include "Driver.h"
+#include "Fmt.h"
 #include "Pkg.h"
 #include "Sh.h"
 #include "ct_runtime.h"
@@ -25,19 +26,21 @@
 struct source_Scratch;
 struct symbols_Symbols;
 struct lex_Lexer;
+struct Vec_char;
 struct ast_Arena;
 struct semantics_TypeCheck;
 struct grammar_Parser;
 struct semantics_Memory;
 struct build_Cache;
 struct build_Module;
+struct cli_Fmt;
 struct MainNs;
 
 struct MainNs {
     char _ct_pad;
 };
 int main(int, char * *);
-/* selfhost/ct-ast/main.ct:47 */
+/* selfhost/ct-ast/main.ct:48 */
 static __attribute__((unused)) int ct_MainNs_main_eq(const char * a, const char * b) {
     if (((a == 0) || (b == 0)))     {
         return 0;
@@ -49,7 +52,7 @@ static __attribute__((unused)) int ct_MainNs_main_eq(const char * a, const char 
     return ((*a) == (*b));
 }
 
-/* selfhost/ct-ast/main.ct:60 */
+/* selfhost/ct-ast/main.ct:61 */
 static __attribute__((unused)) const char * ct_MainNs_main_last_slash(const char * s) {
     const char * r = 0;
     while ((*s) != 0)     {
@@ -61,7 +64,7 @@ static __attribute__((unused)) const char * ct_MainNs_main_last_slash(const char
     return r;
 }
 
-/* selfhost/ct-ast/main.ct:78 */
+/* selfhost/ct-ast/main.ct:79 */
 int main(int argc, char * * argv) {
     const char * base;
     struct ast_Arena * arena;
@@ -176,6 +179,61 @@ int main(int argc, char * * argv) {
     if (((argc > 1) && ct_MainNs_main_eq(argv[1], "pkg")))     {
         return ct_pkg_ct_pkg_install((argc - 2), (argv + 2), m->opts.prog, CTC_VERSION);
     }
+    if (((argc > 1) && ct_MainNs_main_eq(argv[1], "fmt")))     {
+        int fi;
+        int mode;
+        int nfiles;
+        struct cli_Fmt * fm;
+        fm = ct_cli_Fmt_get();
+        mode = 0;
+        nfiles = 0;
+        for (fi = 2; fi < argc; fi++)         {
+            if (ct_MainNs_main_eq(argv[fi], "--write"))             {
+                if (mode != 0)                 {
+                    fprintf(stderr, "usage: %s fmt [--write|--check] FILE...\n", m->opts.prog);
+                    return 2;
+                }
+                mode = 1;
+                continue;
+            }
+            if (ct_MainNs_main_eq(argv[fi], "--check"))             {
+                if (mode != 0)                 {
+                    fprintf(stderr, "usage: %s fmt [--write|--check] FILE...\n", m->opts.prog);
+                    return 2;
+                }
+                mode = 2;
+                continue;
+            }
+            if ((ct_MainNs_main_eq(argv[fi], "-h") || ct_MainNs_main_eq(argv[fi], "--help")))             {
+                printf("usage: %s fmt [--write|--check] FILE...\n", m->opts.prog);
+                printf("  Ct syntax-aware formatter (docs/planning/ct-fmt-mvp-rules.md)\n");
+                return 0;
+            }
+            if (argv[fi][0] == '-')             {
+                fprintf(stderr, "%s: unknown fmt option '%s'\n", m->opts.prog, argv[fi]);
+                return 2;
+            }
+            {
+                struct Vec_char fp = { 0 };
+                int k;
+                k = 0;
+                while (argv[fi][k] != 0)                 {
+                    ct_Vec_char_push(&fp, (char)(argv[fi][k]));
+                    k++;
+                }
+                ct_cli_Fmt_add_path(fm, (&fp));
+                if (ct_Vec_char_len(&fp) > 0)                 {
+                    ct_Vec_char_release(&fp);
+                }
+            }
+            nfiles++;
+        }
+        if (nfiles == 0)         {
+            fprintf(stderr, "usage: %s fmt [--write|--check] FILE...\n", m->opts.prog);
+            return 2;
+        }
+        return ct_cli_Fmt_execute(fm, mode);
+    }
     {
         int rc = ct_cli_ct_driver_run(argc, argv);
         ct_build_ct_module_free_flags();
@@ -183,8 +241,8 @@ int main(int argc, char * * argv) {
             fprintf(stderr, "ctc: the run failed without a diagnostic (this is a compiler bug; ""rerun with a smaller input to narrow it down)\n");
         }
         ct_diag_DiagCfg_reset_all();
-        struct source_Scratch * _ct_tmp972 = ct_source_Scratch_get();
-        ct_source_Scratch_scratch_free_all(_ct_tmp972);
+        struct source_Scratch * _ct_tmp975 = ct_source_Scratch_get();
+        ct_source_Scratch_scratch_free_all(_ct_tmp975);
         return rc;
     }
 }

@@ -5,7 +5,7 @@
 | 状态 | **冻结**（2026-12-31，FMT-MVP） |
 | 卡 | [LANG-69 DX 工具链](../../issues/lang/lang-69-dx-tooling.md) |
 | 依据 | [D-34](task-dispatch-2026-12-13.md) / [D-35](task-dispatch-2026-12-13.md) / [D-76](task-dispatch-2026-12-13.md) / [D-77](task-dispatch-2026-12-13.md) |
-| 实现 | MVP 层 `tools/ct_fmt.py`；布局层由 02-04～08 的 Ct 版 `ct fmt` 落地 |
+| 实现 | MVP 层 `tools/ct_fmt.py`；Ct 版 `ct fmt`（MVP + 布局层）`selfhost/ct-ast/cli/Fmt.type.ct`（2026-12-31 已交付） |
 | 夹具 | `test/ast/lang69_fmt.sh` |
 
 本文是 Ct formatter 的规则唯一事实源。MVP 层（字节级、零语法认知）已经在
@@ -21,7 +21,7 @@ Ct 语法感知版 formatter 使用。后续若要改口径，必须新立决定
 3. **两层分工**：
    - **MVP 层**：与 Ct 语法无关的字节规范化，现由 `tools/ct_fmt.py` 提供；
    - **布局层**：需要 Ct lexer/parser 的缩进、断行、括号口径，由 Ct 版 `ct fmt`
-     实现（`FMT-CT`，02-04～08）；
+     实现（原窗 02-04～08）；
    - Python MVP 层**不实现**布局层，也不重排/重缩进现有源布局。
 4. **边界**：字符串 / 字符字面量、注释内的内容原样保留；formatter 不改写
    预处理行（`#include`、`#define`、`#ct-raw` 等）的文本。
@@ -87,6 +87,8 @@ Ct 语法感知版 formatter 使用。后续若要改口径，必须新立决定
 - **首次全量锁形**（`LOCK-SHAPE1`，原 01-28～02-03）：✅ 2026-12-31 已完成——MVP 层
   全量固化 + seed 两轮逐字节 + `lang73-census.tsv` 重 pin；棘轮挂 `tools/check.sh
   fmt-lock` / `check-all` 13k / 接线负例 `test/gates/lang69_fmt_wiring.sh`。
-- **Ct 版 `ct fmt`**（`FMT-CT`，02-04～08）：复用 selfhost lexer/parser 实施 §3；
-  随后 LANG-74 迁移用 `ct fmt` 自归一化。
+- **Ct 版 `ct fmt`**（原窗 02-04～08，D-77）：✅ 2026-12-31 已完成——复用
+  `lex::Lexer` 实施 §2 + §3，入口 `ct fmt [--write|--check] FILE...`；夹具
+  `test/ast/lang69_fmt_ct.sh`（布局/幂等/模式/语义不变）接 `check-ast`；
+  seed 两轮逐字节。随后 LANG-74 迁移用 `ct fmt` 自归一化。
 - **终锁窗**（03-19～03-30）：复核 methods / unsafe 新语法面覆盖并最终锁形。
