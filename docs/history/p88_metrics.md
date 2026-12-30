@@ -2030,3 +2030,16 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
   `test/ast/p209_moduleslices2_state.sh` 接 `check-ast`，同步 `tools/module_backptr_check.py` 的余下 4 个
   BINDINGS 名并扩 `tools/moduleslices_state_check.py` / `test/ast/p209_moduleslices_state.sh` 覆盖 9 宿主。
   前 36 片探针的绝对 `b/rows/scan` pin 同步为 65。
+
+- **SH-209 DG-09 阶段 II 捆绑片（D-119）：`Symbols.type.ct` 的 4 条 registry template 单例 → `Symbols::new()` 内 function-local `static`**
+  （2026-12-30）：`symbols/Symbols.type.ct` 的 `g_tmpl_reg_template`/`g_inst_reg_template`/
+  `g_impl_reg_template`/`g_adt_reg_template`（原 L1480–1483）删除，改为 `Symbols::new()` 内 4 条
+  function-local static（`tmpl_reg_template_session`/`inst_reg_template_session`/
+  `impl_reg_template_session`/`adt_reg_template_session`），4 条 `p->registries.<slot> = <session>;` 拷贝
+  语义不变。`g_symbols_template` 保留文件作用域（函数局部化会让 LIR seam `--ir=on` 多发 4 条嵌套 vptr
+  初始化器、`test/ir/run.sh` 红），另有 3 条跨方法引用也保留。未新增类型/字段/方法/get()、无 `char *`/
+  goto、无 D-116 形态；4 宿带 trait impl，trait vptr 随实例进入 function-local static。发射 C **131272
+  不变**；seed 两段自举重签仍为 **144,500 行**（仅 `Symbols.c` 与 manifest 变化），`check-seed` 两轮逐字节。
+  `--class a` 0、`--class b` **65 → 61**、`ns_stateful_types` 15、`--register` rows=61 scan=61 diff=0；
+  source-audit baseline 该文件 H3 **8 → 4**；`p88_metrics` 9/9。新增 `tools/symbolstemplates_state_check.py` +
+  `test/ast/p209_symbolstemplates_state.sh` 接 `check-ast`。前 37 片探针的绝对 `b/rows/scan` pin 同步为 61。

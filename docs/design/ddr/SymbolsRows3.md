@@ -161,3 +161,11 @@ C 名映射：ImportAliasTable -> ImportAliasTable。
 结构后果：字段保持：struct Symbols *owner; struct StructInst *rows; int nrows; int cap。
 测试策略：符号表夹具与 goldens；id 越界/悬空负例；check-ast 0 failed。
 C 名映射：InstReg -> InstReg。
+
+## SH-209 DG-09 阶段 II 捆绑片（D-119）：`InstReg` 的 `g_inst_reg_template` / `ImplReg` 的 `g_impl_reg_template` → `Symbols::new()` 内 function-local `static`
+
+`symbols/Symbols.type.ct` 的 `static struct InstReg g_inst_reg_template;` 与 `static struct ImplReg
+g_impl_reg_template;` 已删除，改为 `Symbols::new()` 内 `static struct InstReg inst_reg_template_session;` 与
+`static struct ImplReg impl_reg_template_session;`，`p->registries.inst = inst_reg_template_session;` 与
+`p->registries.impl = impl_reg_template_session;` 保持。`InstOps`(5) / `ImplOps`(7) 实例方法集与 4 字段布局
+unchanged。`--class b` 65 → 61（本片 4 条捆绑），`--register` diff=0；`symbolstemplates_state_check.py` 覆 2 迁移点。

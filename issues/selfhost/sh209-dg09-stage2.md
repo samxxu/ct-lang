@@ -1068,3 +1068,20 @@ trait impl，vptr 初始化器随实例进入 function-local static（既有 `em
       探针 pin 同步为 65。
     - **残余**：本分支剩余 65 条 (b) 单例存储；`g_mslices`/`g_module` 不在本片射程；`g_pkg` 与 `g_pat`
       仍保留在后续片范围外。
+  - **2026-12-30 · 捆绑片（D-119）：`symbols/Symbols.type.ct` 的 4 条 registry template 单例 → `Symbols::new()` 内 function-local `static`**
+    - 分支 `issue/sh209-dg09-av`（worktree `.temp/wt-sh209-dg09-av`，基线 `ac3b1ea07`，不 push/不 merge）。
+    - **清单**：`g_tmpl_reg_template`（L1480）→ `tmpl_reg_template_session`、`g_inst_reg_template`（L1481）→
+      `inst_reg_template_session`、`g_impl_reg_template`（L1482）→ `impl_reg_template_session`、
+      `g_adt_reg_template`（L1483）→ `adt_reg_template_session`；4 条 registries 拷贝不变。
+    - **保留**：`g_symbols_template`（外层模板）——函数局部化后 LIR seam `--ir=on` 会在局部静态初始化器
+      多发 4 条嵌套 vptr 字段、与 AST 产物不一致（`test/ir/run.sh` S1b-S1 红），留文件作用域另卡处理；
+      `g_msig_template`/`g_structdef_template`/`g_structtmpl_template` 也留在文件作用域。
+    - **验收**：`--class a` = **0**；`--class b` **65 → 61**；`ns_stateful_types` = **15**；
+      `--register` **rows=61 scan=61 diff=0**；source-audit baseline H3 **8 → 4**。
+    - **seed/门禁**：seed 两段自举重签（144,500 行不变，仅 `Symbols.c` 与 manifest），`check-seed` 两轮逐字节；
+      `p88_metrics` 9/9（发射 C 131272 不变）；`test/ir/run.sh` 17 checks 全绿。
+    - **台账**：`oo-global-owners.tsv` 删 4 行；`oo-type-spec.tsv` 的 4 行；DDR `SymbolsRows1/3/5.md`；
+      source-audit baseline；`p88_metrics.md`；backlog；D-117 捆绑片段；前 37 片探针 pin 同步为 61。
+    - **残余**：本分支剩余 61 条 (b) 单例存储；`g_symbols_template` 留给另卡（LIR seam 嵌套 vptr）；
+      `g_msig_template`/`g_structdef_template`/`g_structtmpl_template` 留给后续片；`g_pkg` 与 `g_pat` 仍在
+      后续片范围外。

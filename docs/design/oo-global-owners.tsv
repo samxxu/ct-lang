@@ -1,7 +1,6 @@
 global	file	line	occurrences	owner	basis
 buf	selfhost/ct-ast/grammar/ParseUnit.h.ct	155	1	Sh-Ns	wide-set (SH-208 DG-05)
 cwd_state	selfhost/ct-ast/source/Sh.h.ct	343	1	Sh-Ns	wide-set (SH-208 DG-05)
-g_adt_reg_template	selfhost/ct-ast/symbols/Symbols.h.ct	1496	1	Symbols	type-spec host
 g_body_hook	selfhost/ct-ast/emit/EmitWriters.h.ct	968	1	EmitWriterNs	wide-set (SH-208 DG-05, fn-pointer)
 g_call	selfhost/ct-ast/emit/EmitWriters.h.ct	528	1	Emitter	type-spec host
 g_calltail	selfhost/ct-ast/emit/EmitWriters.h.ct	529	1	Emitter	type-spec host
@@ -24,9 +23,7 @@ g_expr_types	selfhost/ct-ast/grammar/ExprTypes.h.ct	254	1	ExprTypesHost	type-spe
 g_exprkind	selfhost/ct-ast/emit/EmitWriters.h.ct	527	1	Emitter	type-spec host
 g_func	selfhost/ct-ast/emit/EmitWriters.h.ct	532	1	Emitter	type-spec host
 g_hexd	selfhost/ct-ast/pkg/PkgStore.type.ct	55	1	PkgShaNs	type-spec type_with_static
-g_impl_reg_template	selfhost/ct-ast/symbols/Symbols.h.ct	1495	1	Symbols	type-spec host
 g_inl	selfhost/ct-ast/emit/EmitWriters.h.ct	526	1	Emitter	type-spec host
-g_inst_reg_template	selfhost/ct-ast/symbols/Symbols.h.ct	1494	1	Symbols	type-spec host
 g_lir	selfhost/ct-ast/lir/LModule.type.ct	343	1	LModule	type-spec host
 g_lver2_view	selfhost/ct-ast/lir/LirExpect.type.ct	44	1	LverNs2	manual (S5.5 REV R3)
 g_lw_cleanup_ops	selfhost/ct-ast/lir/CleanupPlanner.type.ct	74	1	LwcleanupopsNs	wide-set (SH-208 DG-05)
@@ -63,9 +60,7 @@ g_stmtdecl	selfhost/ct-ast/emit/EmitWriters.h.ct	531	1	Emitter	type-spec host
 g_strpool	selfhost/ct-ast/ast/StrPool.h.ct	32	1	StrPool	type-spec singleton-instance (SH-209 DG-09)
 g_structdef_template	selfhost/ct-ast/symbols/Symbols.h.ct	1008	1	AdtTable	type-spec row
 g_structtmpl_template	selfhost/ct-ast/symbols/Symbols.h.ct	1009	1	TmplReg	type-spec session
-g_symbols_template	selfhost/ct-ast/symbols/Symbols.h.ct	1492	1	Symbols	type-spec host
 g_tb	selfhost/ct-ast/tir/TBuilder.type.ct	3033	1	TBuilder	type-spec host
-g_tmpl_reg_template	selfhost/ct-ast/symbols/Symbols.h.ct	1493	1	Symbols	type-spec host
 g_trait_slot_sym	selfhost/ct-ast/semantics/TraitSlot.type.ct	31	1	TraitSlot	type-spec row
 g_try	selfhost/ct-ast/emit/EmitWriters.h.ct	530	1	Emitter	type-spec host
 g_unit_path	selfhost/ct-ast/grammar/ParseSupport.h.ct	237	1	ParseSupport	type-spec host
@@ -76,3 +71,4 @@ mem2_nargs	selfhost/ct-ast/grammar/Mem2Writes.type.ct	69	1	Mem2WritesNs	wide-set
 mem2_ncalls	selfhost/ct-ast/grammar/Mem2Writes.type.ct	72	1	Mem2WritesNs	wide-set (SH-208 DG-05)
 sassert_n	selfhost/ct-ast/emit/EmitWriters.h.ct	7353	1	Emitter	wide-set (SH-208 DG-05)
 static_init		1	1	Sh-Ns	wide-set (SH-208 DG-05)
+g_symbols_template	selfhost/ct-ast/symbols/Symbols.h.ct	1492	1	Symbols	type-spec host

@@ -133,7 +133,7 @@ selfhost/ct-ast/source/Intern.h.ct	H4	2
 selfhost/ct-ast/source/Sh.h.ct	H2	1
 selfhost/ct-ast/source/SourceFile.type.ct	H4	1
 selfhost/ct-ast/symbols/Limits.type.ct	H2	1
-selfhost/ct-ast/symbols/Symbols.type.ct	H3	8
+selfhost/ct-ast/symbols/Symbols.type.ct	H3	4
 selfhost/ct-ast/symbols/Symbols.type.ct	H4	3
 selfhost/ct-ast/symbols/Symbols.type.ct	H5	9
 selfhost/ct-ast/symbols/SymbolsTypeText.type.ct	H2	1

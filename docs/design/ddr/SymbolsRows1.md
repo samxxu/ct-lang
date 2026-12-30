@@ -161,3 +161,10 @@ C 名映射：AliasRow -> AliasRow。
 结构后果：字段保持：struct Symbols *owner; struct TypeAlias *taliases; int ntalias; int taliascap; const char *tachain[32]; int ntachain; struct TypeAlias *gtaliases; int ngtalias; int gtaliascap; int alias_decl。
 测试策略：符号表夹具与 goldens；id 越界/悬空负例；check-ast 0 failed。
 C 名映射：AliasTable -> AliasTable。
+
+## SH-209 DG-09 阶段 II 捆绑片（D-119）：`AdtReg` 的 `g_adt_reg_template` → `Symbols::new()` 内 function-local `static`
+
+`symbols/Symbols.type.ct` 的 `static struct AdtReg g_adt_reg_template;` 已删除，改为 `Symbols::new()` 内
+`static struct AdtReg adt_reg_template_session;`，`p->registries.adt = adt_reg_template_session;` 保持。
+`AdtOps`(13) 实例方法集与 4 字段布局 unchanged。`--class b` 65 → 61（本片 4 条捆绑），`--register` diff=0；
+`symbolstemplates_state_check.py` 覆迁移点。

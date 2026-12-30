@@ -1476,13 +1476,10 @@ struct Symbols {
 };
 /* REF-3b: the three shared row readers live on the table they read. */
 /* Globals referenced by the methods above. */
+
+
+
 static struct Symbols g_symbols_template;
-static struct TmplReg g_tmpl_reg_template;
-static struct InstReg g_inst_reg_template;
-static struct ImplReg g_impl_reg_template;
-static struct AdtReg g_adt_reg_template;
-
-
 
 impl Symbols {
     /* REF-3c O7.6 (D-045/D-064): the ten public methods are the nine table
@@ -1493,6 +1490,10 @@ impl Symbols {
        pointer-valued temporary receiver. */
     pub static struct Symbols *new()
 {
+    static struct TmplReg tmpl_reg_template_session;
+    static struct InstReg inst_reg_template_session;
+    static struct ImplReg impl_reg_template_session;
+    static struct AdtReg adt_reg_template_session;
     struct Symbols *p = (struct Symbols *)calloc(1, sizeof(*p));
 
     if (!p) return 0;
@@ -1508,10 +1509,10 @@ impl Symbols {
     p->adt.owner = p;
     p->fns.owner = p;
     p->cnames.owner = p;
-    p->registries.tmpl = g_tmpl_reg_template;
-    p->registries.inst = g_inst_reg_template;
-    p->registries.impl = g_impl_reg_template;
-    p->registries.adt = g_adt_reg_template;
+    p->registries.tmpl = tmpl_reg_template_session;
+    p->registries.inst = inst_reg_template_session;
+    p->registries.impl = impl_reg_template_session;
+    p->registries.adt = adt_reg_template_session;
     p->registries.tmpl.owner = p;
     p->registries.inst.owner = p;
     p->registries.impl.owner = p;

@@ -64,10 +64,6 @@ selfhost/ct-ast/source/Intern.h.ct	81	g_ct_dir_cnames	3e6d11b8b
 selfhost/ct-ast/symbols/Symbols.type.ct	994	g_msig_template	3e6d11b8b
 selfhost/ct-ast/symbols/Symbols.type.ct	995	g_structdef_template	3e6d11b8b
 selfhost/ct-ast/symbols/Symbols.type.ct	996	g_structtmpl_template	3e6d11b8b
-selfhost/ct-ast/symbols/Symbols.type.ct	1479	g_symbols_template	3e6d11b8b
-selfhost/ct-ast/symbols/Symbols.type.ct	1480	g_tmpl_reg_template	3e6d11b8b
-selfhost/ct-ast/symbols/Symbols.type.ct	1481	g_inst_reg_template	3e6d11b8b
-selfhost/ct-ast/symbols/Symbols.type.ct	1482	g_impl_reg_template	3e6d11b8b
-selfhost/ct-ast/symbols/Symbols.type.ct	1483	g_adt_reg_template	3e6d11b8b
+selfhost/ct-ast/symbols/Symbols.type.ct	1482	g_symbols_template	3e6d11b8b
 selfhost/ct-ast/tir/TBuilder.type.ct	3034	g_tb	3e6d11b8b
 selfhost/ct-ast/tir/Verifier.type.ct	100	g_verifier	3e6d11b8b

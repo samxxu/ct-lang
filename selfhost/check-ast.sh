@@ -3010,6 +3010,17 @@ if sh test/ast/p209_moduleslices2_state.sh "$work/ct-ast" >"$work/p209moduleslic
 else
     bad "SH-209 DG-09 stage II remaining Module slice singletons are function-scope" "$(sed -n '1,16p' "$work/p209moduleslices2.out")"
 fi
+# SH-209 DG-09 stage II bundle (D-119): five `Symbols` template singletons of
+# `symbols/Symbols.type.ct` (g_symbols_template/g_tmpl_reg_template/
+# g_inst_reg_template/g_impl_reg_template/g_adt_reg_template) are now
+# function-local statics in `Symbols::new()`; the three remaining (b)
+# definitions stay file-scope.  `--class b` drops 65 -> 60, the register stays
+# at diff 0 and `ns_stateful_types` stays 15.
+if sh test/ast/p209_symbolstemplates_state.sh "$work/ct-ast" >"$work/p209symbolstemplates.out" 2>&1; then
+    ok "SH-209 DG-09 stage II Symbols template singletons are function-scope (no g_symbols_template/g_tmpl_reg_template/g_inst_reg_template/g_impl_reg_template/g_adt_reg_template file-scope values)"
+else
+    bad "SH-209 DG-09 stage II Symbols template singletons are function-scope" "$(sed -n '1,16p' "$work/p209symbolstemplates.out")"
+fi
 
 # SH-209 DG-11: the nine Module helper hosts keep a typed
 # `struct Module *m` back-pointer, with no cast at the bind or at each read.

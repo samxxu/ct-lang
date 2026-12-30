@@ -175,3 +175,17 @@ C 名映射：TmplReg -> TmplReg。
 结构后果：字段保持：const char *name; struct MethodSig *m; int nm; int mcap; int is_pub; int is_static; int line; const char *path; const char *ns; int ntparams; char **tparam; char **bound; int tcap; int bcap; int tmpl; int nargs; char **carg; int cacap; int owner。
 测试策略：符号表夹具与 goldens；id 越界/悬空负例；check-ast 0 failed。
 C 名映射：Trait -> Trait。
+## SH-209 DG-09 阶段 II 捆绑片（D-119）：`TmplReg`/`InstReg`/`ImplReg`/`AdtReg` 的 4 条 template 单例 → `Symbols::new()` 内 function-local `static`
+
+`symbols/Symbols.type.ct` 的 4 条 (b) 文件作用域 template 定义（`g_tmpl_reg_template`、`g_inst_reg_template`、
+`g_impl_reg_template`、`g_adt_reg_template`）已删除，改为既有 `Symbols::new()` 内 function-local `static`
+（`tmpl_reg_template_session`/`inst_reg_template_session`/`impl_reg_template_session`/
+`adt_reg_template_session`），4 条 `p->registries.<slot> = <session>;` 拷贝语义不变。`g_symbols_template`
+（`struct Symbols` 外层模板，含嵌套 registries vptr）**保留文件作用域**：其函数局部化会让 LIR seam
+（`--ir=on`）对嵌套 vptr 字段多发 4 行初始化器、与 AST 产物不一致（`test/ir/run.sh` S1b-S1 会红），留待
+后续片/另卡处理；`g_msig_template`/`g_structdef_template`/`g_structtmpl_template` 也保留文件作用域。
+4 个 registry 类型带 trait impl（`TmplOps` 4/4、`InstOps` 5/5、`ImplOps` 7/7、`AdtOps` 13/13），trait vptr
+随实例进入 function-local static（既有 `emit_vptr_stmts` 路径）。`--class b` 65 → 61，`--register`
+rows=61 scan=61 diff=0，`ns_stateful_types` 15；source-audit baseline `Symbols.type.ct` H3 8 → 4；seed 两段
+自举重签（144,500 行不变）；`tools/symbolstemplates_state_check.py` + `test/ast/p209_symbolstemplates_state.sh`
+覆 4 个迁移点。
