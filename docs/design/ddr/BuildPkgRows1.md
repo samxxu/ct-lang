@@ -183,3 +183,11 @@ C 名映射：PkgRec -> PkgRec。
   `--class a` 0、`--class b` **107 → 106**、`--register` rows=106 scan=106 diff=0、
   `ns_stateful_types` 15 不变；seed 两段自举重签并 `check-seed` 两轮逐字节；行为夹具
   `p86_tokens` / `p86_capi` / `p86_docs` / `lang8_float_dot`。
+
+## SH-209 DG-09 阶段 II 捆绑片（D-119）：`Module::slices_init()` 的 5 条 slice 单例 → function-local `static`
+
+`build/Module.h.ct` 的 5 条 (b) slice 单例（`g_paths`/`g_scan`/`g_layout`/`g_modunits`/`g_cc`）已删除并按
+D-119 捆绑迁移为 `Module::slices_init()` 内 function-local `static`（`paths_session`/`scan_session`/
+`layout_session`/`modunits_session`/`cc_session`），`g_mslices.<slot>` 指向局部会话；`g_mslices`（178 处引用）、
+`g_options`/`g_build`/`g_load`/`g_finish`、`g_module` 保持文件作用域留给后续片。`--class b` 74 → 69，
+`--register` rows=69 diff=0，`ns_stateful_types` 15；`Module` 行 [9]/[12] 同步。

@@ -1022,3 +1022,31 @@ trait impl，vptr 初始化器随实例进入 function-local static（既有 `em
       backlog；D-117 捆绑片段；前 34 片探针 pin 同步为 74，`ns_stateful_types` pin 保持 15。
     - **残余**：本分支剩余 74 条 (b) 单例存储；`g_sem` 留给后续片；`g_pkg` 与 `g_pat` 仍保留在后续片
       范围外。
+  - **2026-12-30 · 捆绑片（D-119）：`build/Module.h.ct` 的 5 条 slice 单例 → `Module::slices_init()` 内 function-local `static`**
+    - 分支 `issue/sh209-dg09-at`（worktree `.temp/wt-sh209-dg09-at`，基线 `b4828df71`，不 push/不 merge）。
+    - **清单**：`g_paths`（L342）→ `paths_session`、`g_scan`（L343）→ `scan_session`、`g_layout`（L344）→
+      `layout_session`、`g_modunits`（L345）→ `modunits_session`、`g_cc`（L346）→ `cc_session`，全部为既有
+      `Module::slices_init()` 内 function-local static；10 条接线（5 条 `.m = (struct Module *)self;` +
+      5 条 `g_mslices.<slot> = &<session>;`）改为局部变量。
+    - **g_mslices 不迁**：`static struct ModuleSlices g_mslices;` 有 178 处引用（绝大多数在 `slices_init()`
+      之外），保留文件作用域、留给后续片；其余 4 条 slice 单例（`g_options`/`g_build`/`g_load`/`g_finish`）
+      与 `g_module` 也留给后续片。
+    - **形态**：删除 5 条文件作用域值定义；未新增类型/字段/方法/get()，无 `char *`/goto，无 D-116 形态，
+      未改 `--emit-c` 产物集/ABI；5 宿主均带 trait impl，trait vptr 随实例进入 function-local static
+      （既有 `emit_vptr_stmts` 路径）；`g_pkg`/`g_pat` 未动。
+    - **红→绿**：新增 `tools/moduleslices_state_check.py`（自测 + `--check`）+
+      `test/ast/p209_moduleslices_state.sh` 接 `check-ast`；同步 `tools/module_backptr_check.py` 的 5 个
+      BINDINGS 名；改前源码 + 新 checker 5 个旧定义 + 5 个旧名 + 5 条 local statics 缺失 + 10 条接线缺失，
+      改后 checker/探针 rc=0。
+    - **验收**：`--class a` = **0**；`--class b` **74 → 69**（baseline 130 不动，ratchet ok）；
+      `ns_stateful_types` = **15**（不变）；`--register` **rows=69 scan=69 diff=0**；`dg09-scope-baseline.tsv`
+      未动。
+    - **seed/门禁**：seed 两段自举重签（仍 128 `.c` + 130 `.h` / 144,500 行，仅 `Module.c` 与 manifest
+      变化），`check-seed` 两轮逐字节；`check-ast` 全绿；g1/g6/g7、libc/charstr、`oo-gates` 4/4、
+      `source_audit_gate.py --ct` 0 over baseline（`Module.h.ct` H3 11 → 6）、`p88_metrics` 9/9
+      （发射 C 131272 不变）；build/semantics 行为夹具全绿。
+    - **台账**：`oo-global-owners.tsv` 删 4 行；`oo-type-spec.tsv` 的 5 个 host 行与 `Module` 行；DDR
+      `BuildPkgRows1/4/5.md`；source-audit baseline；`p88_metrics.md`；backlog；D-117 捆绑片段；前 35 片
+      探针 pin 同步为 69，`ns_stateful_types` pin 保持 15。
+    - **残余**：本分支剩余 69 条 (b) 单例存储；`g_mslices`/`g_options`/`g_build`/`g_load`/`g_finish`/
+      `g_module` 留给后续片；`g_pkg` 与 `g_pat` 仍保留在后续片范围外。

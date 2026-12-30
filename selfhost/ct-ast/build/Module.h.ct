@@ -339,11 +339,6 @@ pub struct ModuleFinish {
 } use ModuleFinishOps;
 
 static struct ModuleSlices g_mslices;
-static struct ModulePaths g_paths;
-static struct ModuleScan g_scan;
-static struct ModuleLayout g_layout;
-static struct ModuleUnits g_modunits;
-static struct ModuleCc g_cc;
 static struct ModuleOptions g_options;
 static struct ModuleBuild g_build;
 static struct ModuleLoad g_load;
@@ -1082,16 +1077,21 @@ impl ModuleOps for Module {
 
     void slices_init()
 {
-    g_paths.m = (struct Module *)self;
-    g_mslices.paths = &g_paths;
-    g_scan.m = (struct Module *)self;
-    g_mslices.scan = &g_scan;
-    g_layout.m = (struct Module *)self;
-    g_mslices.layout = &g_layout;
-    g_modunits.m = (struct Module *)self;
-    g_mslices.units = &g_modunits;
-    g_cc.m = (struct Module *)self;
-    g_mslices.cc = &g_cc;
+    static struct ModulePaths paths_session;
+    static struct ModuleScan scan_session;
+    static struct ModuleLayout layout_session;
+    static struct ModuleUnits modunits_session;
+    static struct ModuleCc cc_session;
+    paths_session.m = (struct Module *)self;
+    g_mslices.paths = &paths_session;
+    scan_session.m = (struct Module *)self;
+    g_mslices.scan = &scan_session;
+    layout_session.m = (struct Module *)self;
+    g_mslices.layout = &layout_session;
+    modunits_session.m = (struct Module *)self;
+    g_mslices.units = &modunits_session;
+    cc_session.m = (struct Module *)self;
+    g_mslices.cc = &cc_session;
     g_options.m = (struct Module *)self;
     g_mslices.options = &g_options;
     g_build.m = (struct Module *)self;

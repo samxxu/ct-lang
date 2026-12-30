@@ -9,7 +9,7 @@ selfhost/ct-ast/build/CcCommand.type.ct	H2	1
 selfhost/ct-ast/build/CheckBoundary.type.ct	H2	1
 selfhost/ct-ast/build/EmitBoundary.type.ct	H2	1
 selfhost/ct-ast/build/LowerBoundary.type.ct	H2	1
-selfhost/ct-ast/build/Module.h.ct	H3	11
+selfhost/ct-ast/build/Module.h.ct	H3	6
 selfhost/ct-ast/build/Module.h.ct	H4	4
 selfhost/ct-ast/build/Module.h.ct	H5	2
 selfhost/ct-ast/build/ModuleBoundary.type.ct	H2	1

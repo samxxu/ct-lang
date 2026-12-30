@@ -161,3 +161,15 @@ C 名映射：ModuleUnits -> ModuleUnits。
 结构后果：0 字段（空结构体/占位）。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
 C 名映射：PkgShaNs -> PkgShaNs。
+
+## SH-209 DG-09 阶段 II 捆绑片（D-119）：`ModulePaths`/`ModuleScan`/`ModuleUnits` 的 `g_paths`/`g_scan`/`g_modunits` → `slices_init()` 内 function-local `static`
+
+`build/Module.h.ct` 的 3 条 (b) 文件作用域值定义 `static struct ModulePaths g_paths;`（原 L342）、
+`static struct ModuleScan g_scan;`（L343）、`static struct ModuleUnits g_modunits;`（L345）已删除，改为
+既有 `Module::slices_init()` 内 `static struct ModulePaths paths_session;` / `static struct ModuleScan
+scan_session;` / `static struct ModuleUnits modunits_session;`，`g_mslices.paths = &paths_session;` 等
+3 条指针接线与 `paths_session.m = (struct Module *)self;` 等 3 条 back-pointer 接线保持。三宿主字段
+（`m`/`cwd`/`core`/`builtin`、`m`/`env_warned`/`path_warned`、`m`/`units`）与 `ModulePathOps`(19) /
+`ModuleScanOps`(11) / `ModuleUnitsOps`(12) 实例方法集 unchanged，无 get()/类型/字段/方法新增。`--class b`
+74 → 69（本片 5 条捆绑），`--register` diff=0，`ns_stateful_types` 15；seed 两段自举重签（144,500 行不变）；
+`tools/moduleslices_state_check.py` + `test/ast/p209_moduleslices_state.sh` 覆 3 迁移点。

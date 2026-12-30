@@ -6,7 +6,6 @@ g_body_hook	selfhost/ct-ast/emit/EmitWriters.h.ct	968	1	EmitWriterNs	wide-set (S
 g_build	selfhost/ct-ast/build/Module.h.ct	347	1	Module	type-spec host
 g_call	selfhost/ct-ast/emit/EmitWriters.h.ct	528	1	Emitter	type-spec host
 g_calltail	selfhost/ct-ast/emit/EmitWriters.h.ct	529	1	Emitter	type-spec host
-g_cc	selfhost/ct-ast/build/Module.h.ct	345	1	Module	type-spec host
 g_ce_mem	selfhost/ct-ast/semantics/CheckEntry.type.ct	65	1	CheckOpts	type-spec session
 g_ce_ty	selfhost/ct-ast/semantics/CheckEntry.type.ct	64	1	CheckOpts	type-spec session
 g_chain	selfhost/ct-ast/grammar/Expr.h.ct	357	1	ExprChain	type-spec session
@@ -30,7 +29,6 @@ g_hexd	selfhost/ct-ast/pkg/PkgStore.type.ct	55	1	PkgShaNs	type-spec type_with_st
 g_impl_reg_template	selfhost/ct-ast/symbols/Symbols.h.ct	1495	1	Symbols	type-spec host
 g_inl	selfhost/ct-ast/emit/EmitWriters.h.ct	526	1	Emitter	type-spec host
 g_inst_reg_template	selfhost/ct-ast/symbols/Symbols.h.ct	1494	1	Symbols	type-spec host
-g_layout	selfhost/ct-ast/build/Module.h.ct	343	1	Module	type-spec host
 g_lir	selfhost/ct-ast/lir/LModule.type.ct	343	1	LModule	type-spec host
 g_load	selfhost/ct-ast/build/Module.h.ct	348	1	Module	type-spec host
 g_lver2_view	selfhost/ct-ast/lir/LirExpect.type.ct	44	1	LverNs2	manual (S5.5 REV R3)
@@ -46,7 +44,6 @@ g_maps	selfhost/ct-ast/grammar/Parser.h.ct	7187	1	Parser	manual (S5.5 REV R3)
 g_match	selfhost/ct-ast/emit/EmitWriters.h.ct	535	1	Emitter	type-spec host
 g_misc	selfhost/ct-ast/emit/EmitWriters.h.ct	534	1	Emitter	type-spec host
 g_module	selfhost/ct-ast/build/Module.h.ct	1279	1	Module	type-spec host
-g_modunits	selfhost/ct-ast/build/Module.h.ct	344	1	Module	type-spec host
 g_msig_template	selfhost/ct-ast/symbols/Symbols.h.ct	1007	1	AliasTable	type-spec row
 g_mslices	selfhost/ct-ast/build/Module.h.ct	340	1	Module	type-spec host
 g_node	selfhost/ct-ast/emit/EmitWriters.h.ct	538	1	Emitter	type-spec host
@@ -55,7 +52,6 @@ g_own_host	selfhost/ct-ast/emit/EmitWriters.h.ct	542	1	Emitter	type-spec host
 g_parse	selfhost/ct-ast/grammar/Parser.h.ct	488	1	Parser	type-spec host
 g_parse_decl	selfhost/ct-ast/grammar/Parser.h.ct	7180	1	ParseDecl	type-spec host
 g_pat	selfhost/ct-ast/grammar/StmtMatch.type.ct	163	1	Stmt	type-spec host
-g_paths	selfhost/ct-ast/build/Module.h.ct	341	1	Module	type-spec host
 g_pe_arena	selfhost/ct-ast/grammar/ParseUnit.h.ct	77	1	BndUnit	type-spec type_with_static
 g_pe_lex	selfhost/ct-ast/grammar/ParseUnit.h.ct	78	1	PuCfg	manual (S5.5 REV R3)
 g_pe_parse	selfhost/ct-ast/grammar/ParseUnit.h.ct	80	1	BndImports	type-spec type_with_static

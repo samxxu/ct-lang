@@ -2002,3 +2002,17 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
   `--register` rows=74 scan=74 diff=0；source-audit baseline 该文件 H3 **6 → 1**；`p88_metrics` 9/9。
   新增 `tools/peentry_state_check.py` + `test/ast/p209_peentry_state.sh` 接 `check-ast`。前 34 片探针的
   绝对 `b/rows/scan` pin 同步为 74。
+
+- **SH-209 DG-09 阶段 II 捆绑片（D-119）：`Module.h.ct` 的 5 条 slice 单例 → `slices_init()` 内 function-local `static`**
+  （2026-12-30）：`build/Module.h.ct` 的 `g_paths`/`g_scan`/`g_layout`/`g_modunits`/`g_cc`（原 L342–346）
+  删除，改为既有 `Module::slices_init()` 内 5 条 function-local static（`paths_session`/`scan_session`/
+  `layout_session`/`modunits_session`/`cc_session`），10 条接线（5 条 `.m = (struct Module *)self;` +
+  5 条 `g_mslices.<slot> = &<session>;`）改为局部变量；`g_mslices` 保留文件作用域（178 处引用），
+  `g_options`/`g_build`/`g_load`/`g_finish`/`g_module` 留给后续片。未新增类型/字段/方法/get()、无
+  `char *`/goto、无 D-116 形态；5 宿主均带 trait impl（19/11/8/12/3 实例方法），trait vptr 随实例进入
+  function-local static（既有 `emit_vptr_stmts` 路径）。发射 C **131272 不变**（`Module.c` 行数不变）；
+  seed 两段自举重签仍为 **144,500 行**（仅 `Module.c` 与 manifest 变化），`check-seed` 两轮逐字节。
+  `--class a` 0、`--class b` **74 → 69**（5 条捆绑；baseline 130 不动，ratchet ok）、`ns_stateful_types` 15、
+  `--register` rows=69 scan=69 diff=0；source-audit baseline 该文件 H3 **11 → 6**；`p88_metrics` 9/9。
+  新增 `tools/moduleslices_state_check.py` + `test/ast/p209_moduleslices_state.sh` 接 `check-ast`，并同步
+  `tools/module_backptr_check.py` 的 5 个 BINDINGS 名。前 35 片探针的绝对 `b/rows/scan` pin 同步为 69。

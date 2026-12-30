@@ -161,3 +161,13 @@ C 名映射：ModuleFinish -> ModuleFinish。
 结构后果：字段保持：void * m。
 测试策略：check-ast 0 failed；pkg/diag/lex 夹具；goldens 33/33。
 C 名映射：ModuleLayout -> ModuleLayout。
+
+## SH-209 DG-09 阶段 II 捆绑片（D-119）：`ModuleLayout` 的 `g_layout` / `ModuleCc` 的 `g_cc` → `slices_init()` 内 function-local `static`
+
+`build/Module.h.ct` 的 2 条 (b) 文件作用域值定义 `static struct ModuleLayout g_layout;`（原 L344）、
+`static struct ModuleCc g_cc;`（L346）已删除，改为既有 `Module::slices_init()` 内 `static struct
+ModuleLayout layout_session;` / `static struct ModuleCc cc_session;`，`g_mslices.layout = &layout_session;`
+与 `g_mslices.cc = &cc_session;` 两条指针接线及两条 `.m = (struct Module *)self` back-pointer 接线保持。
+两宿主字段（`m`、`m`）与 `ModuleLayoutOps`(8) / `ModuleCcOps`(3) 实例方法集 unchanged，无 get()/类型/字段/
+方法新增。`--class b` 74 → 69（本片 5 条捆绑），`--register` diff=0，`ns_stateful_types` 15；seed 两段自举
+重签（144,500 行不变）；`tools/moduleslices_state_check.py` + `test/ast/p209_moduleslices_state.sh` 覆 2 迁移点。

@@ -42,11 +42,11 @@ BACKPTR_STRUCTS = (
 )
 
 BINDINGS = {
-    "ModulePaths": "g_paths",
-    "ModuleScan": "g_scan",
-    "ModuleLayout": "g_layout",
-    "ModuleUnits": "g_modunits",
-    "ModuleCc": "g_cc",
+    "ModulePaths": "paths_session",
+    "ModuleScan": "scan_session",
+    "ModuleLayout": "layout_session",
+    "ModuleUnits": "modunits_session",
+    "ModuleCc": "cc_session",
     "ModuleOptions": "g_options",
     "ModuleBuild": "g_build",
     "ModuleLoad": "g_load",

@@ -7,15 +7,10 @@
 #
 # file	line	name	snapshot
 selfhost/ct-ast/build/Module.h.ct	341	g_mslices	3e6d11b8b
-selfhost/ct-ast/build/Module.h.ct	342	g_paths	3e6d11b8b
-selfhost/ct-ast/build/Module.h.ct	343	g_scan	3e6d11b8b
-selfhost/ct-ast/build/Module.h.ct	344	g_layout	3e6d11b8b
-selfhost/ct-ast/build/Module.h.ct	345	g_modunits	3e6d11b8b
-selfhost/ct-ast/build/Module.h.ct	346	g_cc	3e6d11b8b
-selfhost/ct-ast/build/Module.h.ct	347	g_options	3e6d11b8b
-selfhost/ct-ast/build/Module.h.ct	348	g_build	3e6d11b8b
-selfhost/ct-ast/build/Module.h.ct	349	g_load	3e6d11b8b
-selfhost/ct-ast/build/Module.h.ct	350	g_finish	3e6d11b8b
+selfhost/ct-ast/build/Module.h.ct	342	g_options	3e6d11b8b
+selfhost/ct-ast/build/Module.h.ct	343	g_build	3e6d11b8b
+selfhost/ct-ast/build/Module.h.ct	344	g_load	3e6d11b8b
+selfhost/ct-ast/build/Module.h.ct	345	g_finish	3e6d11b8b
 selfhost/ct-ast/build/Module.h.ct	1314	g_module	3e6d11b8b
 selfhost/ct-ast/cli/Driver.h.ct	1591	g_driver	3e6d11b8b
 selfhost/ct-ast/diag/Diag.h.ct	1005	g_diag	3e6d11b8b
