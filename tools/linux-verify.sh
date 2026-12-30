@@ -29,8 +29,8 @@ set -u
 root="$(cd -- "$(dirname -- "$0")/.." && pwd)"
 cd "$root" || exit 1
 
-gcc_image="gcc:12"
-ubuntu_image="ubuntu:24.04"
+gcc_image="${GCC_IMAGE:-ct/gcc12-slim:12}"      # D-125 §2：debian:12-slim+gcc-12，与 gcc:12 逐位等价（774 ok 实测）
+ubuntu_image="${UBUNTU_IMAGE:-debian:12-slim}"  # D-127 Debian-first：/bin/sh 同为 dash，方言等价；本地 Ubuntu 镜像退役
 quick=0
 while [ $# -gt 0 ]; do
     case "$1" in
