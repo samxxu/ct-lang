@@ -57,12 +57,7 @@ selfhost/ct-ast/grammar/ParseUnit.h.ct	82	g_pe_sym	3e6d11b8b
 selfhost/ct-ast/grammar/ParseUnit.h.ct	111	g_ct_cnames	3e6d11b8b (line shifts with the D-117 (a) slice)
 selfhost/ct-ast/grammar/Parser.h.ct	497	g_parse	3e6d11b8b
 selfhost/ct-ast/grammar/Parser.h.ct	7031	g_parse_decl	3e6d11b8b
-selfhost/ct-ast/grammar/Stmt.h.ct	250	g_agg	3e6d11b8b
-selfhost/ct-ast/grammar/Stmt.h.ct	251	g_own	3e6d11b8b
-selfhost/ct-ast/grammar/Stmt.h.ct	252	g_brace	3e6d11b8b
-selfhost/ct-ast/grammar/Stmt.h.ct	253	g_assign	3e6d11b8b
-selfhost/ct-ast/grammar/Stmt.h.ct	254	g_special	3e6d11b8b
-selfhost/ct-ast/grammar/Stmt.h.ct	4355	g_stmt	3e6d11b8b
+selfhost/ct-ast/grammar/Stmt.h.ct	4348	g_stmt	3e6d11b8b
 selfhost/ct-ast/grammar/StmtMatch.type.ct	163	g_pat	3e6d11b8b
 selfhost/ct-ast/grammar/TypeChk.type.ct	72	g_chk	3e6d11b8b
 selfhost/ct-ast/lir/CleanupPlanner.type.ct	74	g_lw_cleanup_ops	3e6d11b8b

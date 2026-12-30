@@ -1961,4 +1961,16 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
   （仅 `Parser.c` 与 manifest 变化，两轮逐字节一致）。`--class a` 仍 0，`--class b` **99 → 94**
   （5 条捆绑；与并行 Expr 捆绑片合并后 89；baseline 130 不动，ratchet ok），`ns_stateful_types` 仍 15，
   `--register` rows=89 scan=89 diff=0（合并后 89）；`source-audit-baseline.tsv` 该文件 H3 **8 → 2**（only-down，
-  H4 4 / H5 45 保留）；`p88_metrics` 9/9。
+  H4 4 / H5 45 保留）；`p88_metrics` 9/9。- **SH-209 DG-09 阶段 II 捆绑片（D-119；`Stmt.h.ct` 的 `g_agg`/`g_own`/`g_brace`/`g_assign`/`g_special` 收进 `ct_stmt_bind()` 内 function-local `static`）后的 live 校准**：
+  `grammar/Stmt.h.ct` 的 5 条 (b) 文件作用域值定义（原 L250–254，同文件同宿主 `Stmt`）
+  删除，改为既有 `ct_stmt_bind(...)` 内 5 条 function-local static（`agg_session`/`own_session`/
+  `brace_session`/`assign_session`/`special_session`），该函数内 30 条 slice 接线改为局部变量
+  地址；`g_stmt`（新 L4348）保留文件作用域、接线不变。未新增类型/字段/方法/get()、无
+  `char *`/goto、无 D-116 形态；5 个类型均带 trait impl，生成 C 的 vptr 初始化器随实例进入
+  function-local static（与 `EmitBoundary.c` 的 `entry`、`StmtMatch.c` 的 `match_host` 及
+  第十二至三十片同走 `emit_vptr_stmts`）。发射 C **131272 → 131272（不变）**：5 条文件级
+  全局块删除与 5 条带 vptr 初始化器的 function-local static 新增正好抵消，`Stmt.c` 行数不变；
+  seed 两段自举重签仍为 **144,500 行**（仅 `Stmt.c` 与 manifest 变化，两轮逐字节一致）。
+  `--class a` 仍 0，`--class b` **89 → 84**（baseline 130 不动，ratchet ok；与并行 EmitWriters
+  捆绑片合并后由 lead 统一为 79），`ns_stateful_types` 仍 15，`--register` rows=84 scan=84
+  diff=0；`source-audit-baseline.tsv` 该文件 H3 **6 → 1**（only-down，余下 H3 为 `g_stmt`）。

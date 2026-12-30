@@ -101,3 +101,16 @@ C 名映射：StmtOwn -> StmtOwn。
 结构后果：字段保持：struct Stmt * e; struct StmtAgg * agg; struct StmtOwn * own; struct StmtBrace * brace; struct StmtAssign * assign。
 测试策略：check-ast 0 failed；该单元夹具；goldens 33/33。
 C 名映射：StmtSpecial -> StmtSpecial。
+
+## DG-09 阶段 II 捆绑迁移（D-119，2026-12-30）
+
+同文件同宿主 `Stmt` 的五条 (b) 文件作用域值定义一并迁移（单片 ≤5）：`g_agg`、`g_own`、
+`g_brace`、`g_assign`、`g_special`（原 `grammar/Stmt.h.ct:250..254`）。五个宿主的持有槽改为
+既有 `ct_stmt_bind()` 内 function-local `static` 对象 `agg_session` / `own_session` /
+`brace_session` / `assign_session` / `special_session`，函数内这五个名字及 slice 接线上的
+全部 `&g_*` 引用改为局部变量地址；`g_stmt`（`Stmt.h.ct:4348`）保持文件作用域、留给后续片，
+其 `g_stmt.slices.*` 接线未动。五个宿主的字段布局（各 5 字段）与 trait impl 实例方法
+（3；15；4；7+1；10+3）全部保持，未新增 get()/类型/字段/方法/`char *`/goto；vptr 初始化器走
+既有 `emit_vptr_stmts` 路径进入 function-local static。`--class b` 89 → 84，`--register`
+diff=0，`ns_stateful_types` 仍 15，`--class a` 仍 0；`source-audit-baseline.tsv` 的
+`Stmt.h.ct` H3 6 → 1（only-down，余下 H3 为 `g_stmt`）。

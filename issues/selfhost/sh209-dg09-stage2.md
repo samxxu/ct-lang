@@ -931,4 +931,34 @@ impl，vptr 初始化器随实例进入 function-local static（既有 `emit_vpt
   `p88_metrics.md`；backlog；D-117 捆绑片段；前 31 片探针的绝对 `b/rows` pin 同步为 94，
   `ns_stateful_types` pin 保持 15（形状断言不变）。
 - **残余**：本分支剩余 94 条 (b) 单例存储（合并后 89）；`g_parse`/`g_parse_decl` 留给后续片；
-  `g_pkg` 与 `g_pat` 仍保留在后续片范围外。
+  `g_pkg` 与 `g_pat` 仍保留在后续片范围外。## 2026-12-30 阶段 II 捆绑片（D-119）：`Stmt` 的 5 条 slice 单例收进 `ct_stmt_bind()` 的 function-local `static`
+
+`selfhost/ct-ast/grammar/Stmt.h.ct` 中同一文件、同一宿主（`Stmt`）的 5 条 (b) slice 单例按 D-119
+捆绑为一片：`g_agg`（`StmtAgg`，原 L250）、`g_own`（`StmtOwn`，L251）、`g_brace`（`StmtBrace`，L252）、
+`g_assign`（`StmtAssign`，L253）、`g_special`（`StmtSpecial`，L254）五条文件作用域定义删除，改为既有
+`ct_stmt_bind(...)` 内 5 条 function-local `static struct StmtXxx xxx_session;`，该函数内 30 条
+slice 接线改为对应局部变量地址；`g_stmt` 保留给后续片、接线不变。未新增类型/字段/方法/get()、
+无 `char *`/goto、无 D-116 形态、未改 `--emit-c` 产物集/ABI；`g_pkg`/`g_pat` 未动。5 个类型均带
+trait impl，vptr 初始化器随实例进入 function-local static（既有 `emit_vptr_stmts` 路径），seed
+两段自举重签与 `check-seed` 两轮逐字节验证。
+
+- **红→绿**：新增 `tools/stmtslices_state_check.py`（39 例自测；5 个迁移点逐条含文件作用域定义复现 /
+  local static 缺失 / 指针持有槽 / slice 接线改回四个负例）+ `test/ast/p209_stmtslices_state.sh`
+  接 `check-ast`；改前源码 + 新 checker 37 条违规（5 个旧定义、5 个旧名、5 个 local static 缺失与
+  30 条接线缺失），改后 checker/探针 rc=0。
+- **验收**：`--class a` = **0**；`--class b` **89 → 84**（5 条，baseline 130 不动，ratchet ok；
+  EmitWriters 捆绑片合并后由 lead 统一为 79）；`ns_stateful_types` = **15**（不变）；`--register`
+  **rows=84 scan=84 diff=0**（删除 `Stmt.h.ct:250..254` 五条行，保留的 `g_stmt` 行号校正为 4348）；
+  `dg09-scope-baseline.tsv` 未动。
+- **seed/门禁**：seed 两段自举重签（仍 144,500 行、128 `.c` + 130 `.h`，仅 `Stmt.c` 与 manifest
+  变化），`check-seed` 两轮逐字节；`check-ast` 全绿；g1/g6/g7、libc/charstr ratchet、`oo-gates` 4/4、
+  `source_audit_gate.py --ct` 0 over baseline（`Stmt.h.ct` H3 **6 → 1**，H4 1 / H5 3 保留）、
+  `p88_metrics` 9/9（发射 C 131272 不变）；statement 行为夹具（`p38_probe`、`p84_syntax`、
+  `p86_tokens`、`p69_calls`、`p70_switch`、`p84_match`、`p122_types_default`、`p86_docs`、
+  `p86_adt_generic`、`p70_cfg`）全绿。
+- **台账**：`oo-global-owners.tsv` 删 5 行；`oo-type-spec.tsv` 的 5 个 host 行改记 function-local
+  持有槽；DDR `StmtCoreRows1X.md`；source-audit baseline H3 6 → 1；`p88_metrics.md`；backlog；
+  D-117 捆绑片段；前 33 片探针的绝对 `b/rows/scan` pin 同步为 84，`ns_stateful_types` pin 保持 15
+  （形状断言不变）。
+- **残余**：本分支剩余 84 条 (b) 单例存储（与并行 EmitWriters 捆绑片合并后 79）；同文件 `g_stmt`
+  留给后续片；`g_pkg` 与 `g_pat` 仍保留在后续片范围外。

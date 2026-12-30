@@ -247,13 +247,6 @@ pub struct StmtSpecial {
     struct StmtBrace *brace;
     struct StmtAssign *assign;
 } use StmtSpecialOps, StmtSpecialAttrOps;
-static struct StmtAgg g_agg;
-static struct StmtOwn g_own;
-static struct StmtBrace g_brace;
-static struct StmtAssign g_assign;
-static struct StmtSpecial g_special;
-
-
 /* LANG-45 S1 (b): the structured channel's source lookahead. The classifier
    itself (`ParseSupport::raw_method_call`) is shared with the global /
    compound / `new` entry points, which still fail closed with E-TYPE-002.
@@ -4360,6 +4353,11 @@ pub void ct_stmt_bind(void *arena, void *lex, void *sym, void *sup, void *ex);
 /* ct-free: ffi -- cross-unit C binder; generated headers carry no #include so the void-pointer entry stays C-shaped */
 void ct_stmt_bind(void *arena, void *lex, void *sym, void *sup, void *ex)
 {
+    static struct StmtAgg agg_session;
+    static struct StmtOwn own_session;
+    static struct StmtBrace brace_session;
+    static struct StmtAssign assign_session;
+    static struct StmtSpecial special_session;
     g_stmt.wire.arena = (struct Arena *)arena;
     g_stmt.wire.lex = (struct Lexer *)lex;
     g_stmt.wire.stream = lex::TokenStream::new((struct Lexer *)lex);
@@ -4368,36 +4366,36 @@ void ct_stmt_bind(void *arena, void *lex, void *sym, void *sup, void *ex)
     g_stmt.wire.ex = (struct Expr *)ex;
     /* R3-3: the six field hosts are file-scope statics of their own units.
        Bind each one's back-pointer once, before any family field is touched. */
-    g_stmt.slices.agg = &g_agg;
-    g_agg.e = &g_stmt;
-    g_agg.own = &g_own;
-    g_agg.brace = &g_brace;
-    g_agg.assign = &g_assign;
-    g_agg.special = &g_special;
-    g_stmt.slices.own = &g_own;
-    g_own.e = &g_stmt;
-    g_own.agg = &g_agg;
-    g_own.brace = &g_brace;
-    g_own.assign = &g_assign;
-    g_own.special = &g_special;
-    g_stmt.slices.brace = &g_brace;
-    g_brace.e = &g_stmt;
-    g_brace.agg = &g_agg;
-    g_brace.own = &g_own;
-    g_brace.assign = &g_assign;
-    g_brace.special = &g_special;
-    g_stmt.slices.assign = &g_assign;
-    g_assign.e = &g_stmt;
-    g_assign.agg = &g_agg;
-    g_assign.own = &g_own;
-    g_assign.brace = &g_brace;
-    g_assign.special = &g_special;
-    g_stmt.slices.special = &g_special;
-    g_special.e = &g_stmt;
-    g_special.agg = &g_agg;
-    g_special.own = &g_own;
-    g_special.brace = &g_brace;
-    g_special.assign = &g_assign;
+    g_stmt.slices.agg = &agg_session;
+    agg_session.e = &g_stmt;
+    agg_session.own = &own_session;
+    agg_session.brace = &brace_session;
+    agg_session.assign = &assign_session;
+    agg_session.special = &special_session;
+    g_stmt.slices.own = &own_session;
+    own_session.e = &g_stmt;
+    own_session.agg = &agg_session;
+    own_session.brace = &brace_session;
+    own_session.assign = &assign_session;
+    own_session.special = &special_session;
+    g_stmt.slices.brace = &brace_session;
+    brace_session.e = &g_stmt;
+    brace_session.agg = &agg_session;
+    brace_session.own = &own_session;
+    brace_session.assign = &assign_session;
+    brace_session.special = &special_session;
+    g_stmt.slices.assign = &assign_session;
+    assign_session.e = &g_stmt;
+    assign_session.agg = &agg_session;
+    assign_session.own = &own_session;
+    assign_session.brace = &brace_session;
+    assign_session.special = &special_session;
+    g_stmt.slices.special = &special_session;
+    special_session.e = &g_stmt;
+    special_session.agg = &agg_session;
+    special_session.own = &own_session;
+    special_session.brace = &brace_session;
+    special_session.assign = &assign_session;
     g_stmt.slices.uninit = StmtUninitNs::host();
     g_stmt.slices.uninit->e = &g_stmt;
     g_stmt.slices.control = StmtControlNs::host();
