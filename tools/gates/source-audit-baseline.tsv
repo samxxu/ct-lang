@@ -25,7 +25,7 @@ selfhost/ct-ast/emit/DeclWriter.type.ct	H4	1
 selfhost/ct-ast/emit/EmitHeader.type.ct	H2	1
 selfhost/ct-ast/emit/EmitInvariant.type.ct	H2	1
 selfhost/ct-ast/emit/EmitWriters.h.ct	H2	1
-selfhost/ct-ast/emit/EmitWriters.h.ct	H3	22
+selfhost/ct-ast/emit/EmitWriters.h.ct	H3	17
 selfhost/ct-ast/emit/EmitWriters.h.ct	H4	5
 selfhost/ct-ast/emit/EmitWriters.h.ct	H5	7
 selfhost/ct-ast/emit/Emitter.h.ct	H3	1

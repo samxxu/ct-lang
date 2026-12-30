@@ -515,11 +515,6 @@ pub struct EmitSupport {
 } use EmitSupportOps;
 
 static struct EmitSlices g_slices;
-static struct EmitHoist g_hoist;
-static struct EmitCond g_cond;
-static struct EmitInit g_init;
-static struct EmitExpr g_expr;
-static struct EmitArgTemp g_argtemp;
 static struct EmitInline g_inl;
 static struct EmitExprKind g_exprkind;
 static struct EmitCall g_call;
@@ -542,16 +537,21 @@ static struct OwnHost g_own_host;
 
 impl Emitter {
 pub void writers_init(){
-    g_hoist.e = (struct Emitter *)self;
-    g_slices.hoist = &g_hoist;
-    g_cond.e = (struct Emitter *)self;
-    g_slices.cond = &g_cond;
-    g_init.e = (struct Emitter *)self;
-    g_slices.init = &g_init;
-    g_expr.e = (struct Emitter *)self;
-    g_slices.expr = &g_expr;
-    g_argtemp.e = (struct Emitter *)self;
-    g_slices.argtemp = &g_argtemp;
+    static struct EmitHoist hoist_session;
+    static struct EmitCond cond_session;
+    static struct EmitInit init_session;
+    static struct EmitExpr expr_session;
+    static struct EmitArgTemp argtemp_session;
+    hoist_session.e = (struct Emitter *)self;
+    g_slices.hoist = &hoist_session;
+    cond_session.e = (struct Emitter *)self;
+    g_slices.cond = &cond_session;
+    init_session.e = (struct Emitter *)self;
+    g_slices.init = &init_session;
+    expr_session.e = (struct Emitter *)self;
+    g_slices.expr = &expr_session;
+    argtemp_session.e = (struct Emitter *)self;
+    g_slices.argtemp = &argtemp_session;
     g_inl.e = (struct Emitter *)self;
     g_slices.inl = &g_inl;
     g_exprkind.e = (struct Emitter *)self;
@@ -580,7 +580,7 @@ pub void writers_init(){
     g_slices.node = &g_node;
     g_support.e = (struct Emitter *)self;
     g_slices.support = &g_support;
-    g_expr.bypass_node = -1;
+    expr_session.bypass_node = -1;
 }
 
 pub void own_host_init(){

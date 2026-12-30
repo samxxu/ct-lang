@@ -161,3 +161,14 @@ C 名映射：WriterContext -> WriterContext。
 结构后果：字段保持：void *e。
 测试策略：goldens/emit 33/33；emitter 夹具；check-ast 0 failed。
 C 名映射：EmitArgTemp -> EmitArgTemp。
+
+## SH-209 DG-09 阶段 II 捆绑片（D-119）：`EmitArgTemp` 的 `g_argtemp` → `writers_init()` 内 function-local `static`
+
+`EmitArgTemp` 的 (b) 文件作用域值定义 `static struct EmitArgTemp g_argtemp;` 已删除，唯一实例由既有
+`writers_init()` 内 `static struct EmitArgTemp argtemp_session;` 持有，`writers_init()` 设置
+`argtemp_session.e = (struct Emitter *)self` 与 `g_slices.argtemp = &argtemp_session`；字段 `struct
+Emitter *e` 与 `EmitArgTempOps` 的 7 个实例方法保持，未新增 get()/类型/字段/方法。`--class b` 89 → 84
+（本片 5 条捆绑），`--register` rows=84 scan=84 diff=0，`ns_stateful_types` 15；seed 两段自举重签
+（144,500 行不变），`check-seed` 两轮；`check-ast` 全绿；`tools/emitslices_state_check.py` +
+`test/ast/p209_emitslices_state.sh` 覆该迁移点；`tools/emit_backptr_check.py` 的持有槽名同步为
+`argtemp_session`。

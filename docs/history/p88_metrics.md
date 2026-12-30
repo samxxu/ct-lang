@@ -1974,3 +1974,19 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
   `--class a` 仍 0，`--class b` **89 → 84**（baseline 130 不动，ratchet ok；与并行 EmitWriters
   捆绑片合并后由 lead 统一为 79），`ns_stateful_types` 仍 15，`--register` rows=84 scan=84
   diff=0；`source-audit-baseline.tsv` 该文件 H3 **6 → 1**（only-down，余下 H3 为 `g_stmt`）。
+  H4 4 / H5 45 保留）；`p88_metrics` 9/9。
+- **SH-209 DG-09 阶段 II 捆绑片（D-119）：`EmitWriters.h.ct` 的 5 条 `Emitter` slice 单例 → `writers_init()` 内 function-local `static`**
+  （2026-12-30）：`emit/EmitWriters.h.ct` 的 `g_hoist`/`g_cond`/`g_init`/`g_expr`/`g_argtemp`（原 L518–522）
+  删除，改为既有 `writers_init()` 内 5 条 function-local static（`hoist_session`/`cond_session`/
+  `init_session`/`expr_session`/`argtemp_session`），函数内 10 条 `e`/`g_slices` 接线与
+  `expr_session.bypass_node = -1` 改为局部变量。`static struct EmitSlices g_slices;` **保留文件作用域**
+  （全文 896 处引用，876 处在 `writers_init()` 之外，无既有访问器、Emitter 无 `slices` 字段），本片不迁；
+  其余 14 条 slice 单例与 `g_own_host`/`g_body_hook` 不动。未新增类型/字段/方法/get()、无 `char *`/goto、
+  无 D-116 形态；5 个宿主均带 trait impl，trait vptr 初始化器随实例进入 function-local static
+  （既有 `emit_vptr_stmts` 路径）。发射 C **131272 不变**（`EmitWriters.c` 17 行增 / 17 行删，
+  行数不变）；seed 两段自举重签仍为 **144,500 行**（仅 `EmitWriters.c` 与 manifest 变化），
+  `check-seed` 两轮逐字节。`--class a` 0、`--class b` **89 → 84**（5 条捆绑；baseline 130 不动，ratchet ok）、
+  `ns_stateful_types` 15、`--register` rows=79 scan=79 diff=0（合并后 79）；source-audit baseline 该文件 H3 **22 → 17**；
+  `p88_metrics` 9/9。新增 `tools/emitslices_state_check.py`（38 例自测）+ `test/ast/p209_emitslices_state.sh`
+  接 `check-ast`；`tools/emit_backptr_check.py` 的 5 个持有槽名同步为 `*_session`。前 33 片探针的绝对
+  `b/rows/scan` pin 同步为 84。

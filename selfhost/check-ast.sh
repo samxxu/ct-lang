@@ -2960,6 +2960,19 @@ if sh test/ast/p209_stmtslices_state.sh "$work/ct-ast" >"$work/p209stmtslices.ou
 else
     bad "SH-209 DG-09 stage II Stmt slice singletons are function-scope" "$(sed -n '1,16p' "$work/p209stmtslices.out")"
 fi
+# SH-209 DG-09 stage II bundle (D-119): five `Emitter`-hosted slice singletons
+# of `emit/EmitWriters.h.ct` (g_hoist/g_cond/g_init/g_expr/g_argtemp) are now
+# function-local statics in the existing `writers_init()` binder.  The shared
+# `g_slices` composition record stays file-scope (896 references, 876 outside
+# writers_init; no reusable accessor), as do the other 14 slice stores.
+# `--class b` drops 89 -> 84, the register stays at diff 0 and
+# `ns_stateful_types` stays 15; the five hosts' trait vptrs move through
+# emit_vptr_stmts, gated by the two-round seed re-sign and check-seed.
+if sh test/ast/p209_emitslices_state.sh "$work/ct-ast" >"$work/p209emitslices.out" 2>&1; then
+    ok "SH-209 DG-09 stage II EmitWriters slice singletons are function-scope (no g_hoist/g_cond/g_init/g_expr/g_argtemp file-scope values; g_slices stays file-scope)"
+else
+    bad "SH-209 DG-09 stage II EmitWriters slice singletons are function-scope" "$(sed -n '1,16p' "$work/p209emitslices.out")"
+fi
 
 # SH-209 DG-11: the nine Module helper hosts keep a typed
 # `struct Module *m` back-pointer, with no cast at the bind or at each read.

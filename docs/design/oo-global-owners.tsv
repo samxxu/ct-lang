@@ -2,7 +2,6 @@ global	file	line	occurrences	owner	basis
 buf	selfhost/ct-ast/grammar/ParseUnit.h.ct	155	1	Sh-Ns	wide-set (SH-208 DG-05)
 cwd_state	selfhost/ct-ast/source/Sh.h.ct	343	1	Sh-Ns	wide-set (SH-208 DG-05)
 g_adt_reg_template	selfhost/ct-ast/symbols/Symbols.h.ct	1496	1	Symbols	type-spec host
-g_argtemp	selfhost/ct-ast/emit/EmitWriters.h.ct	525	1	Emitter	type-spec host
 g_body_hook	selfhost/ct-ast/emit/EmitWriters.h.ct	968	1	EmitWriterNs	wide-set (SH-208 DG-05, fn-pointer)
 g_build	selfhost/ct-ast/build/Module.h.ct	347	1	Module	type-spec host
 g_call	selfhost/ct-ast/emit/EmitWriters.h.ct	528	1	Emitter	type-spec host
@@ -14,7 +13,6 @@ g_chain	selfhost/ct-ast/grammar/Expr.h.ct	357	1	ExprChain	type-spec session
 g_chk	selfhost/ct-ast/grammar/TypeChk.type.ct	72	1	TypeChk	type-spec row
 g_chk_host	selfhost/ct-ast/grammar/ExprTypes.h.ct	257	1	ExprTypesHost	type-spec host
 g_closure	selfhost/ct-ast/emit/EmitWriters.h.ct	537	1	Emitter	type-spec host
-g_cond	selfhost/ct-ast/emit/EmitWriters.h.ct	522	1	Emitter	type-spec host
 g_control	selfhost/ct-ast/emit/EmitWriters.h.ct	533	1	Emitter	type-spec host
 g_ct_cnames	selfhost/ct-ast/grammar/ParseUnit.h.ct	93	1	PuCfg	manual (S5.5 REV R3)
 g_ct_dir_cnames	selfhost/ct-ast/source/Intern.h.ct	62	1	InternNs	manual (S5.5 REV R3)
@@ -30,9 +28,7 @@ g_extra	selfhost/ct-ast/semantics/ParseEntry.h.ct	346	1	PeEntry	type-spec type_w
 g_finish	selfhost/ct-ast/build/Module.h.ct	349	1	Module	type-spec host
 g_func	selfhost/ct-ast/emit/EmitWriters.h.ct	532	1	Emitter	type-spec host
 g_hexd	selfhost/ct-ast/pkg/PkgStore.type.ct	55	1	PkgShaNs	type-spec type_with_static
-g_hoist	selfhost/ct-ast/emit/EmitWriters.h.ct	521	1	Emitter	type-spec host
 g_impl_reg_template	selfhost/ct-ast/symbols/Symbols.h.ct	1495	1	Symbols	type-spec host
-g_init	selfhost/ct-ast/emit/EmitWriters.h.ct	523	2	Emitter	type-spec host
 g_inl	selfhost/ct-ast/emit/EmitWriters.h.ct	526	1	Emitter	type-spec host
 g_inst_reg_template	selfhost/ct-ast/symbols/Symbols.h.ct	1494	1	Symbols	type-spec host
 g_layout	selfhost/ct-ast/build/Module.h.ct	343	1	Module	type-spec host

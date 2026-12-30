@@ -12,7 +12,9 @@ the `(void *)` spelling.
 The check is intentionally narrow:
   * each of the nineteen `pub struct Emit*` hosts has an `e` field of type
     `struct Emitter *`;
-  * every `g_*.e` bind is exactly `(struct Emitter *)self`;
+  * every host's `.e` bind is exactly `(struct Emitter *)self` (the holder
+    is `g_*` for the file-scope stores, and `*_session` for the five
+    `writers_init()` function-local statics migrated by SH-209 DG-09);
   * no `(struct Emitter *)self->e` read cast remains in the unit.
 
 It does not look at the C-side `(struct Emitter *)ctx` callbacks or the
@@ -56,11 +58,13 @@ BACKPTR_STRUCTS = (
 )
 
 BINDINGS = {
-    "EmitHoist": "g_hoist",
-    "EmitCond": "g_cond",
-    "EmitInit": "g_init",
-    "EmitExpr": "g_expr",
-    "EmitArgTemp": "g_argtemp",
+    # SH-209 DG-09 stage II (D-119 bundle): these five holders are now
+    # function-local statics in writers_init(), not file-scope g_* stores.
+    "EmitHoist": "hoist_session",
+    "EmitCond": "cond_session",
+    "EmitInit": "init_session",
+    "EmitExpr": "expr_session",
+    "EmitArgTemp": "argtemp_session",
     "EmitInline": "g_inl",
     "EmitExprKind": "g_exprkind",
     "EmitCall": "g_call",

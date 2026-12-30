@@ -962,3 +962,39 @@ trait impl，vptr 初始化器随实例进入 function-local static（既有 `em
   （形状断言不变）。
 - **残余**：本分支剩余 84 条 (b) 单例存储（与并行 EmitWriters 捆绑片合并后 79）；同文件 `g_stmt`
   留给后续片；`g_pkg` 与 `g_pat` 仍保留在后续片范围外。
+  `g_pkg` 与 `g_pat` 仍保留在后续片范围外。
+- **2026-12-30 · 捆绑片（D-119）：`emit/EmitWriters.h.ct` 的 5 条 `Emitter` slice 单例 → `writers_init()` 内 function-local `static`**
+  - 分支 `issue/sh209-dg09-aq`（worktree `.temp/wt-sh209-dg09-aq`，基线 `07583e58b`，不 push/不 merge）。
+  - **清单**：`g_hoist`（L518）→ `hoist_session`、`g_cond`（L519）→ `cond_session`、`g_init`（L520）→
+    `init_session`、`g_expr`（L521）→ `expr_session`、`g_argtemp`（L522）→ `argtemp_session`，全部为既有
+    `writers_init()` 内 function-local static；函数内 10 条 `e`/`g_slices` 接线与
+    `expr_session.bypass_node = -1` 改为局部变量。
+  - **g_slices 不迁**：原清单的 `static struct EmitSlices g_slices;` 经核实有 **896 处引用**，其中 **876 处
+    在 `writers_init()` 之外**（几乎全部 writer 方法直接读 `g_slices.<slot>`），无既有访问器、
+    `Emitter` 无 `slices` 字段（12 字段封顶），无法用 function-local static 形态迁移；按 lead 裁定保留
+    文件作用域、**留待另卡设计**；第 5 条改为同文件同宿主且引用面仅限 `writers_init()` 的 `g_argtemp`。
+    其余 14 条 slice 单例（`g_inl`…`g_support`）、`g_own_host`、`g_body_hook` 不动。
+  - **形态**：删除 5 条文件作用域值定义；未新增类型/字段/方法/get()，无 `char *`/goto，无 D-116 形态，
+    未改 `--emit-c` 产物集/ABI；`g_pkg`/`g_pat` 未动。5 宿主均带 trait impl（`EmitHoistOps` 18/19、
+    `EmitCondOps` 7/8、`EmitInitOps` 5/5、`EmitExprOps` 11/11、`EmitArgTempOps` 7/7），trait vptr
+    初始化器随实例进入 function-local static（既有 `emit_vptr_stmts` 路径）。
+  - **红→绿**：新增 `tools/emitslices_state_check.py`（38 例自测；5 个迁移点各含文件级定义复现 / local
+    static 缺失 / 句柄存储负例，`g_slices` 本地化/删除/局部新增负例，另有类型/字段/`use`/trait/接线负例）+
+    `test/ast/p209_emitslices_state.sh` 接 `check-ast`；同步 `tools/emit_backptr_check.py` 的 5 个持有槽名。
+    改前（`07583e58b` 源码 + 新 checker）**18 条违规**（文件级数据定义集合、5 个旧名、local statics 缺失、
+    11 条接线缺失），`--class b` 89、register rows=89 scan=89 diff=0；改后 checker/探针 rc=0。
+  - **验收**：`--class a` = **0**；`--class b` **89 → 84**（baseline 130 不动，ratchet ok）；
+    `ns_stateful_types` = **15**（不变）；`--register` **rows=79 scan=79 diff=0**（合并后；单独片 84）；`dg09-scope-baseline.tsv`
+    未动。
+  - **seed/门禁**：seed 两段自举重签（仍 128 `.c` + 130 `.h` / 144,500 行，仅 `EmitWriters.c` 与 manifest
+    变化），`check-seed` 两轮逐字节；`check-ast` 全绿；g1/g6/g7、libc/charstr、`oo-gates` 4/4、
+    `source_audit_gate.py --ct` 0 over baseline（`EmitWriters.h.ct` H3 22 → 17）、`p88_metrics` 9/9
+    （发射 C 131272 不变）、emit 行为夹具（`p88_emit`、`p209_emit_backptr`、`p209_emitbind_instance`、
+    `p209_emitboundary_instance`、`d2_emit_realloc`）全绿。
+  - **台账**：`oo-global-owners.tsv` 删 4 行（`g_argtemp`/`g_cond`/`g_hoist`/`g_init`；`g_expr` 无
+    EmitWriters 行）；`oo-type-spec.tsv` 5 个 host 行与 `EmitWriters`/`Emitter`/`EmitSlices` 行；DDR
+    `EmitRows2.md`/`EmitRows3.md`/`EmitRows4.md`；source-audit baseline；`p88_metrics.md`；backlog；D-117
+    捆绑段；前 33 片探针的绝对 `b/rows/scan` pin 同步为 84，`ns_stateful_types` pin 保持 15（形状断言不变）。
+  - **残余**：本分支剩余 84 条 (b) 单例存储；`g_slices` 引用面大（896 处 / 876 处在 `writers_init()` 之外）
+    留待另卡设计；`g_inl`…`g_support`、`g_own_host`、`g_body_hook` 留给后续片；`g_pkg` 与 `g_pat` 仍保留在
+    后续片范围外。
