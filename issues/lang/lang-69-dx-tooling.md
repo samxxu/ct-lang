@@ -137,7 +137,7 @@
     `baseline: 79917fec4`（红提交 `6d5c9dc52 test(ast): FMT-CT 多行嵌套初始化器红`）→
     red2 `.temp/FMT-CT/red2.out` `rc=1, 13 passed, 1 failed`；
     fix 后 green `.temp/FMT-CT/green.out` `rc=0, 14 passed, 0 failed`
-  - 全仓 1956 tracked `.ct` 逐文件幂等检查 0 fail；selfhost 132 文件 token 流
+  - 全仓 1957 tracked `.ct` 逐文件幂等检查 0 fail；selfhost 132 文件 token 流
     逐序列相同；格式化后的 selfhost 全量 `--emit-c` 编译通过。
 - **seed**：`bash selfhost/gen-seed.sh` 重签（129 `.c` + 131 `.h`，146458 行）；
   `bash selfhost/check-seed.sh` 两轮逐字节（`.temp/FMT-CT/check-seed.log`）；
