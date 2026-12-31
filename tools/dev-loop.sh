@@ -87,7 +87,9 @@ while true; do
         continue
     fi
     if [ "$t" != "$cur_task" ]; then fail_count=0; cur_task="$t"; fi
-    log "派发任务: $t (fail_count=$fail_count)"
+    think=$(awk -F'\t' -v t="$t" '$1==t{print $7}' "$QUEUE")
+    think="${DEV_LOOP_THINK:-${think:-low}}"   # 队列第7列指定推理档位，默认 low
+    log "派发任务: $t (fail_count=$fail_count, thinking=$think)"
     {
         echo "=== dev-loop 派发任务 ID: $t ==="
         cat "$PROMPT"
@@ -95,7 +97,8 @@ while true; do
         echo "本次任务行: $(grep -F "$t" "$QUEUE" | head -1)"
         echo "完成后把 $QUEUE 中该行 done 列改为 1 并随台账一起 commit+push，然后退出。"
     } > "$REPO/.temp/dev-loop-task.prompt"
-    "$PI_BIN" -p --no-session --thinking high --append-system-prompt "file:$PROMPT" \
+    "$PI_BIN" -p --no-session --append-system-prompt "file:$PROMPT" \
+       --thinking "$think" \
        -n "dev-loop:$t" \
        "@$REPO/.temp/dev-loop-task.prompt" \
        "请按任务书执行本次队列任务（任务 ID 见任务书首行）并完成收尾动作。" \
