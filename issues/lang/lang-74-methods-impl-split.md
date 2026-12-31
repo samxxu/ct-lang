@@ -134,10 +134,11 @@ ubuntu-gcc / macos-clang / ubuntu-clang-smoke，日志 `.temp/cihead/fail-94bf-*
 1. **IR 双缝 vptr 初始化不等价**（`S1b-S1 TIR shadow`）：`DG09-TOZERO` 把 `g_symbols_template`
    迁成 `Symbols::new()` 内 `symbols_template_session` 后，AST 发射器 `InitOps.emit_field_vptrs`
    只递归一层嵌套（`struct Registries` 无自有 vptr → `.registries.tmpl/inst/impl/adt` 四行漏发），
-   而 LIR 侧 `lw_vptr_items` 递归到底。修 `emit/Init.type.ct`：`emit_field_vptrs` 增加 `lvl`
-   参数与会话缓冲 `char pfx[2048]` 路径，递归嵌套值字段并返回 `started`；`DeclWriter.type.ct` /
-   `EmitWriters.h.ct` 四处调用点传 `lvl=0`、判 `<0`。默认 LIR 路径输出不变；seed 因源码变更重签
-   129 `.c` + 131 `.h`（146603→146634 行）。
+   而 LIR 侧 `lw_vptr_items` 递归到底。修 `emit/Init.type.ct`：`emit_field_vptrs` 增加路径参数
+   `const char *pfx`，用 `source::ct_scratch_fmt("%s.%s", pfx, name)` 在 run-scoped 池里拼路径并
+   递归嵌套值字段，返回 `started`；`DeclWriter.type.ct` / `EmitWriters.h.ct` 四处调用点传 `""`、
+   判 `<0`。不新增会话固定缓冲（避免 `SH-126 S11` dogfood `fixed_buf`/`array_field` 棘轮
+   20/22 上升）。默认 LIR 路径输出不变；seed 因源码变更重签 129 `.c` + 131 `.h`（146603→146612 行）。
 2. **p86 诊断清单重钉**（`p86/errors` 6 differ）：`impl_bound_dup` + `nested_pattern_{arr,depth,fnptr,ptr,wild}`
    的夹具源码随迁移 `impl`→`methods`，诊断列号 +3（如 `9:9`→`9:12`）；`test/probes/p86_error_diags.tsv`
    六行 sha 重钉（同一 exit=1）。`selfhost/check-ast.sh` 的 `p33_diag` 七处列号 pin 同步 +3（含 `impl_pattern_deep157`）。
@@ -150,8 +151,12 @@ ubuntu-gcc / macos-clang / ubuntu-clang-smoke，日志 `.temp/cihead/fail-94bf-*
    的 live pin 54/15/54/54 → 1/5/1/1（`DG09-TOZERO` 后实测值）。
 5. **SH-192 树规模 pin**：`cli/Fmt.type.ct` 并入使编译单元 128+130 → 129+131；`p192_fwddecl.sh`
    同步树计数与成对头文件计数（127→128）。
-6. **度量重钉**：`docs/history/p88_metrics.md` `emitted_after` 133220→133250（seed 行
-   146603→146634）。
+6. **度量重钉**：`docs/history/p88_metrics.md` `emitted_after` 133220→133229（seed 行
+   146603→146612）。
+7. **dogfood 棘轮回归**（CI run `52922938060` 三平台 `SH-126 S11 dogfood metrics`：
+   `emit: C-style fixed_buf rose 20 -> 21` / `array_field rose 22 -> 23`）：首版用
+   `char pfx[2048]` 会话字段触发；改为 `source::ct_scratch_fmt` run-scoped 路径后
+   `python3 tools/dogfood_metrics.py --check` → `OK`（16 domains）。
 
 **红证**（`.temp/cihead/`；`baseline: 40dca8469`，夹具/探针类红证在改夹具前用 baseline 源码构建的 `seed2-ct-ast` 采集）：
 
@@ -173,10 +178,10 @@ ubuntu-gcc / macos-clang / ubuntu-clang-smoke，日志 `.temp/cihead/fail-94bf-*
   逐字节 `diff -r` = 0；`bash test/ir/run.sh .temp/cihead/seed2-ct-ast` → `rc=0`（复核人实跑）。
 - `bash test/ast/p209_emitboundary_instance.sh .temp/cihead/seed2-ct-ast` → `rc=0`（`ebnd2.log`）；
   `bash test/ast/p209_emit_backptr.sh` → `rc=0`（`eb2.log`）。
-- `bash test/ast/p192_fwddecl.sh .temp/cihead/seed2-ct-ast` → `rc=0`（`p192c.log`：129+131、128/128、4064/146634=2.77%）。
+- `bash test/ast/p192_fwddecl.sh .temp/cihead/seed2-ct-ast` → `rc=0`（`p192c.log`：129+131、128/128、4064/146612=2.77%）。
 - `bash test/ast/p72_subscript.sh` / `p42_pub.sh` / `p86_errors.sh` / `lang26_conv.sh` /
   `lang32_v.sh` / `p81_box.sh` 逐项 `rc=0`；`bash selfhost/check-goldens-ast.sh` → 33/33（`goldens.log`）。
-- `bash selfhost/check-seed.sh` → 两轮逐字节通过（`checkseed2.log`）。
+- `bash selfhost/check-seed.sh` → 两轮逐字节通过（`checkseed2.log`；重签后 `.temp/cihead2/checkseed.log` 同）。
 - `bash selfhost/check-warnings.sh` → `777 ok, 0 failed`；`source_audit_gate` rc=0（H over baseline 0，W 3694）。
 - 门禁：`g0/g1/g2/g4/g5/g6/g8/g9`、`fmt-lock`、`libc-ratchet`、`charstr-ratchet`、`trait-names`、
   `adt-signals`、`oo-gates`（4/4）全绿。

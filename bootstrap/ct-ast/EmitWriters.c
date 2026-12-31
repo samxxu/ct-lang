@@ -1865,7 +1865,7 @@ static __attribute__((unused)) int ct_emit_EmitInit_emit_EmitInitOps_emit_raw_in
                 return (-1);
             }
         }
-        if (((si >= 0) && (ct_host->gen.init->__emit_initops_vptr->emit_field_vptrs(ct_host->gen.init, si, ct_host->gen.init->__emit_initops_vptr->type_has_vptr(ct_host->gen.init, type), 0, 0) < 0)))         {
+        if (((si >= 0) && (ct_host->gen.init->__emit_initops_vptr->emit_field_vptrs(ct_host->gen.init, si, ct_host->gen.init->__emit_initops_vptr->type_has_vptr(ct_host->gen.init, type), 0, "") < 0)))         {
             return (-1);
         }
         fputs(" }", ct_host->env.out);
@@ -1891,7 +1891,7 @@ static __attribute__((unused)) int ct_emit_EmitInit_emit_EmitInitOps_emit_raw_in
                 return (-1);
             }
         }
-        if (((si >= 0) && (ct_host->gen.init->__emit_initops_vptr->emit_field_vptrs(ct_host->gen.init, si, (ct_host->gen.init->__emit_initops_vptr->type_has_vptr(ct_host->gen.init, type) ? 1 : 2), t, 0) < 0)))         {
+        if (((si >= 0) && (ct_host->gen.init->__emit_initops_vptr->emit_field_vptrs(ct_host->gen.init, si, (ct_host->gen.init->__emit_initops_vptr->type_has_vptr(ct_host->gen.init, type) ? 1 : 2), t, "") < 0)))         {
             return (-1);
         }
         if ((rewrote && (!ct_host->gen.init->__emit_initops_vptr->type_has_vptr(ct_host->gen.init, type))))         {
@@ -3923,7 +3923,7 @@ static __attribute__((unused)) int ct_emit_EmitInline_emit_EmitInlineOps_em_inli
                         return (-1);
                     }
                     struct symbols_AdtTable * w11_adt_444 = ct_symbols_Symbols_adt(ct_host->env.sym);
-                    if (ct_host->gen.init->__emit_initops_vptr->emit_field_vptrs(ct_host->gen.init, w11_adt_444->__symbols_structops_vptr->find_struct(w11_adt_444, ((strncmp((*ct_ast_Arena_node(ct_host->env.arena, n)).text, "struct ", 7) == 0) ? ((*ct_ast_Arena_node(ct_host->env.arena, n)).text + 7) : (*ct_ast_Arena_node(ct_host->env.arena, n)).text)), ct_host->gen.init->__emit_initops_vptr->type_has_vptr(ct_host->gen.init, (*ct_ast_Arena_node(ct_host->env.arena, n)).text), 0, 0) < 0)                     {
+                    if (ct_host->gen.init->__emit_initops_vptr->emit_field_vptrs(ct_host->gen.init, w11_adt_444->__symbols_structops_vptr->find_struct(w11_adt_444, ((strncmp((*ct_ast_Arena_node(ct_host->env.arena, n)).text, "struct ", 7) == 0) ? ((*ct_ast_Arena_node(ct_host->env.arena, n)).text + 7) : (*ct_ast_Arena_node(ct_host->env.arena, n)).text)), ct_host->gen.init->__emit_initops_vptr->type_has_vptr(ct_host->gen.init, (*ct_ast_Arena_node(ct_host->env.arena, n)).text), 0, "") < 0)                     {
                         return (-1);
                     }
                     fputs(" }", ct_host->env.out);

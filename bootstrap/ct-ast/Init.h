@@ -24,7 +24,7 @@ struct emit_InitOps_vtbl {
     int (*type_needs_init)(void *, const char *);
     int (*emit_vptr_items)(void *, const char *, const char *);
     int (*emit_vptr_stmts)(void *, const char *, const char *, int);
-    int (*emit_field_vptrs)(void *, int, int, const char *, int);
+    int (*emit_field_vptrs)(void *, int, int, const char *, const char *);
     int (*emit_array_field_vptrs)(void *, int, const char *, int);
     int (*type_needs_nested_init)(void *, const char *);
     int (*emit_elem_vptrs)(void *, const char *, const char *);
@@ -43,7 +43,6 @@ struct emit_InitNs {
 struct emit_Init {
     struct symbols_Symbols * sym;
     void * * out;
-    char pfx[2048];
     const struct emit_InitOps_vtbl *__emit_initops_vptr;
 };
 void ct_emit_InitNs_indent(FILE * f, int n);
