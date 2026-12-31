@@ -35,7 +35,10 @@ macOS 专属仅两处：HALT 时 `osascript` 通知（L119）与注释里的 `la
   ——SH-191/SH-229 系问题推送前拦截）、python3、bash；无 podman 依赖；
 - A4：切换红线执行：Mac 侧 `touch .temp/dev-loop-HALTED` 停旧 loop → systemd
   启动新 loop，全程单实例；切换后首个任务按 D-131 Debian 期四线口径完整跑通
-  （done 判据、D-119 分片、门禁 summary 纪律）。
+  （done 判据、D-119 分片、门禁 summary 纪律）；
+- A5：**事件驱动收尾**（D-131 批注）：loop 改单趟模式（取尽队列即退出），systemd
+  `PathChanged=` 监听 `docs/planning/dev-queue.tsv` 自动再启——空转态物理消失；
+  Mac 期不实施（保持 sleep 60 + `.temp/dev-loop-IDLE` 信号，2026-12-31 已落）。
 
 ## 备注
 

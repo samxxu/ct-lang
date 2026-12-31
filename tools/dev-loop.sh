@@ -19,9 +19,10 @@ LOG="$REPO/.temp/dev-loop.log"
 HALT="$REPO/.temp/dev-loop-HALTED"
 PIDFILE="$REPO/.temp/dev-loop.pi.pid"
 LOCK="$REPO/.temp/dev-loop.lock"
+IDLE="$REPO/.temp/dev-loop-IDLE"   # 队列空待命信号（对齐 HALT 只读语义，状态翻转时通知一次）
 MAX_FAILS="${DEV_LOOP_MAX_FAILS:-3}"
 PI_BIN="${PI_BIN:-$HOME/.local/bin/pi}"   # pi 不在 launchd 登录 PATH，用全路径
-SLEEP_IDLE=600     # 队列空（等计划线补录）
+SLEEP_IDLE=60      # 队列空（等计划线补录；D-131 600→60，补录响应 ≤1min）
 SLEEP_BUSY=120     # pi 在跑
 SLEEP_FAIL=90      # 任务未完成
 
@@ -82,9 +83,17 @@ while true; do
     fi
     t=$(next_task)
     if [ -z "$t" ]; then
-        log "队列空 → 等计划线补录"
+        if [ ! -f "$IDLE" ]; then
+            touch "$IDLE"
+            log "队列空 → 进入待命（.temp/dev-loop-IDLE 在位，等计划线补录；D-128 队列不空窗）"
+            osascript -e 'display notification "dev-loop 队列已空，等待计划线补录（详见 dev-queue.tsv）" with title "ct-lang dev-loop"' >/dev/null 2>&1
+        fi
         sleep "$SLEEP_IDLE"
         continue
+    fi
+    if [ -f "$IDLE" ]; then
+        rm -f "$IDLE"
+        log "队列补录 → 恢复派发"
     fi
     if [ "$t" != "$cur_task" ]; then fail_count=0; cur_task="$t"; fi
     think=$(awk -F'\t' -v t="$t" '$1==t{print $7}' "$QUEUE")
