@@ -135,3 +135,11 @@ SH-218/219 两张卡）；复核期间未改源码或其他卡。
 - D4b 语义债已明确由 [LANG-80](../../issues/lang/lang-80-d4b-payload-adt-match.md)
   承接；五信号 pin 保持 `63/32/2156/0/0`，本卡不重钉。
 
+## 基线复测（2026-12-31，计划线 REV 核对）
+
+源码面剧变（LANG-74 methods 全库迁移 `94bf84394`、DG-09 阶段 II 收口 `b:130→1`（[D-129](../../docs/decisions/D-129.md)）、首次锁形 LOCK-SHAPE1）之后实测：五信号**零漂移**，pin `63/32/2156/0/0` 不变、无需重钉。
+
+- 实测：`tools/gates/dogfood_adt_check.py . --report` 五行 live=pin，判定 OK；
+- 交叉核验：独立 `grep -rE 'match \(\([A-Z][A-Za-z]*\)\{' selfhost --include='*.ct'` = 63，与 `synthetic_match_cast` 一致；扫描对象为当前树（selfhost 最新提交 = CI-HEAD-FIX `a93a40c0b`）；
+- 解读：methods 迁移仅重命名 `impl X {` → `methods X {`，DG-09 只清文件级可变定义，均不触碰合成 cast / ≥3 分支 elseif 链 / 宏副本三类形态；预计首个移动信号的是 LANG-79 Wave 0 / LANG-80（payload ADT + E2 switch 发射）落地批，届时按上方备注以实施时实测重钉并记录差额。
+
