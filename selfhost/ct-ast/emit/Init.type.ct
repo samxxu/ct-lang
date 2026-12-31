@@ -30,7 +30,7 @@ pub trait InitOps {
     int type_needs_init(const char *type);
     int emit_vptr_items(const char *prefix, const char *type);
     int emit_vptr_stmts(const char *recv, const char *type, int ind);
-    int emit_field_vptrs(int si, int started, const char *raw);
+    int emit_field_vptrs(int si, int started, const char *raw, int lvl);
     int emit_array_field_vptrs(int si, const char *recv, int ind);
     int type_needs_nested_init(const char *type);
     int emit_elem_vptrs(const char *raw, const char *type);
@@ -40,6 +40,7 @@ pub trait InitOps {
 pub struct Init {
     struct Symbols *sym;
     void **out;                 /* points at the emitter's current FILE * */
+    char pfx[2048];             /* running `.field.field` path in emit_field_vptrs */
 } use InitOps;
 
 methods InitNs {
@@ -217,16 +218,17 @@ impl InitOps for Init {
        top would only re-write the same value and make clang warn
        (-Winitializer-overrides). A brace initialiser for the field is the
        exception: it starts the sub-object from scratch, so the vptr is needed. */
-    int emit_field_vptrs(int si, int started, const char *raw)
+    int emit_field_vptrs(int si, int started, const char *raw, int lvl)
     {
         FILE *f = (FILE *)(*self->out);
-        int fi, i, j, n, depth, skip;
-        (void)self;
+        int fi, i, j, n, depth, skip, plen, flen;
+        if (lvl == 0) self->pfx[0] = 0;
         struct AdtTable *w11_adt_656 = self->sym->adt();
         for (fi = 0; fi < w11_adt_656->struct_at(si)->nfields; fi++) {
             const char *ft;
             const char *prefix;
             struct AdtTable *w11_adt_657 = self->sym->adt();
+            int nsi;
             ft = w11_adt_657->struct_field_at(si, fi)->type;
             if (strchr(ft, '*') != 0) continue;
                       /* a borrowed pointer, not a value */
@@ -274,14 +276,33 @@ impl InitOps for Init {
             }
             if (skip) continue;
             struct AdtTable *w11_adt_660 = self->sym->adt();
-            /* `.field` is generated text (`1 + 159` exceeds the old row). */
-            prefix = source::ct_scratch_fmt(".%s", w11_adt_660->struct_field_at(si, fi)->name);
-            if (started == 2) fputs(", ", f);
-            else if (started) fputs(",\n        ", f);
-            if (self->emit_vptr_items(prefix, ft) != 0) return -1;
-            started = 1;
+            /* `.field` path is generated text (`1 + 159` exceeds the old row);
+               keep it in the session buffer and recurse into nested value
+               fields so `Registries.tmpl` carries its own vptr like the LIR
+               writer's `lw_vptr_items`. */
+            plen = 0;
+            while (self->pfx[plen]) plen++;
+            flen = 0;
+            while (w11_adt_660->struct_field_at(si, fi)->name[flen]) flen++;
+            if (plen + 1 + flen + 1 > (int)sizeof(self->pfx)) return -1;
+            self->pfx[plen] = '.';
+            for (i = 0; i <= flen; i++)
+                self->pfx[plen + 1 + i] = w11_adt_660->struct_field_at(si, fi)->name[i];
+            prefix = self->pfx;
+            nsi = w11_adt_660->find_struct(InitNs::type_key(ft, 0));
+            if (nsi >= 0 && w11_adt_660->struct_at(nsi)->nuse > 0) {
+                if (started == 2) fputs(", ", f);
+                else if (started) fputs(",\n        ", f);
+                if (self->emit_vptr_items(prefix, ft) != 0) return -1;
+                started = 1;
+            }
+            if (nsi >= 0) {
+                started = self->emit_field_vptrs(nsi, started, 0, lvl + 1);
+                if (started < 0) return -1;
+            }
+            self->pfx[plen] = 0;
         }
-        return 0;
+        return started;
     }
 
     /* vptr writes for struct-typed array fields. A designated initialiser cannot

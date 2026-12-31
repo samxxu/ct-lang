@@ -132,7 +132,7 @@ fi
 
 # LANG-24 Stage A: the built-in unit declares the PascalCase template.
 if grep -q '^pub struct Box<T>' lib/core/Box.h.ct \
-   && grep -q '^impl<T> Box<T>' lib/core/Box.h.ct; then
+   && grep -q '^methods<T> Box<T>' lib/core/Box.h.ct; then
     ok "lib/core/Box.h.ct declares pub struct Box<T> and impl<T> Box<T>"
 else
     bad "lib/core/Box.h.ct Box<T> declaration" "$(grep -n 'struct Box\|impl<T> Box' lib/core/Box.h.ct)"

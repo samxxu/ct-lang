@@ -554,7 +554,7 @@ impl DeclTypeOps for DeclWriter {
             struct AdtTable *w11_adt_560 = self->ctx->host->env.sym->adt();
             if (self->ctx->host->gen.init->emit_field_vptrs(w11_adt_560->find_struct(strncmp((*self->ctx->host->env.arena->node(n)).text, "struct ", 7) == 0
                         ? (*self->ctx->host->env.arena->node(n)).text + 7 : (*self->ctx->host->env.arena->node(n)).text),
-                    self->ctx->host->gen.init->type_has_vptr((*self->ctx->host->env.arena->node(n)).text), 0) != 0) return -1;
+                    self->ctx->host->gen.init->type_has_vptr((*self->ctx->host->env.arena->node(n)).text), 0, 0) < 0) return -1;
             fputs(" }", self->ctx->host->env.out);
         }
         if (with_semi) fputs(";\n", self->ctx->host->env.out);

@@ -78,7 +78,7 @@ fi
 if python3 tools/check-dg09-scope.py --class b >"$work/dg09b.out" 2>&1; then
     first=$(head -1 "$work/dg09b.out")
     case $first in
-        *b_mutable_defs=54*baseline=130*ns_stateful_types=15*\ baseline=26*) ok "dg09 (b) ratchet: $first" ;;
+        *b_mutable_defs=1*baseline=130*ns_stateful_types=5*\ baseline=26*) ok "dg09 (b) ratchet: $first" ;;
         *) bad "dg09 (b) numbers" "$first" ;;
     esac
 else
@@ -100,7 +100,7 @@ fi
 if python3 tools/check-dg09-scope.py --register >"$work/dg09r.out" 2>&1; then
     first=$(head -1 "$work/dg09r.out")
     case $first in
-        *rows=54*scan=54*diff=0*) ok "dg09 (b) register: $first" ;;
+        *rows=1*scan=1*diff=0*) ok "dg09 (b) register: $first" ;;
         *) bad "dg09 (b) register numbers" "$first" ;;
     esac
 else

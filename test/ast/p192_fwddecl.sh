@@ -10,7 +10,7 @@
 # The probe emits the compiler C with the compiler under test and checks:
 #   * the pre-declaration share is below 10% of the generated tree;
 #   * no user unit keeps a pre-declaration its .c/.h pair never references;
-#   * .c / .h stay self-contained: 128/128 .c and 130/130 .h compile alone;
+#   * .c / .h stay self-contained: 129/129 .c and 131/131 .h compile alone;
 #   * the product set (still only .c/.h, no ct_fwd.h) and the out-of-scope
 #     runtime header/source and ABI header are unchanged;
 #   * a focal fixture keeps a `union` declaration with its kind, keeps a tag
@@ -42,10 +42,10 @@ fi
 
 nc=$(find "$work/gen" -maxdepth 1 -type f -name '*.c' | wc -l | tr -d ' ')
 nh=$(find "$work/gen" -maxdepth 1 -type f -name '*.h' | wc -l | tr -d ' ')
-if [ "$nc" = 128 ] && [ "$nh" = 130 ]; then
-    ok "the compiler tree is still 128 .c + 130 .h"
+if [ "$nc" = 129 ] && [ "$nh" = 131 ]; then
+    ok "the compiler tree is still 129 .c + 131 .h"
 else
-    bad "the compiler tree is $nc .c + $nh .h (want 128 + 130)"
+    bad "the compiler tree is $nc .c + $nh .h (want 129 + 131)"
 fi
 if [ ! -e "$work/gen/ct_fwd.h" ]; then
     ok "no shared ct_fwd.h product"
@@ -123,7 +123,7 @@ else
         "$(head -n 3 "$work/unref.out" | tr '\n' ' ')"
 fi
 
-# ---- 3) self-containment: 128/128 .c and 130/130 .h compile alone --------
+# ---- 3) self-containment: 129/129 .c and 131/131 .h compile alone --------
 # Mirror seed-ct.sh's `-D_DEFAULT_SOURCE`: Linux glibc hides O_NOFOLLOW and
 # other POSIX names under plain `-std=c99`, while the real seed build has it.
 cfail=0
@@ -134,7 +134,7 @@ for f in "$work/gen"/*.c; do
     fi
 done
 if [ "$cfail" = 0 ]; then
-    ok "128/128 generated .c files are self-contained"
+    ok "129/129 generated .c files are self-contained"
 else
     bad "$cfail generated .c file(s) do not compile alone"
 fi
@@ -147,7 +147,7 @@ for f in "$work/gen"/*.h; do
     fi
 done
 if [ "$hfail" = 0 ]; then
-    ok "130/130 generated .h files compile alone"
+    ok "131/131 generated .h files compile alone"
 else
     bad "$hfail generated .h file(s) do not compile alone"
 fi
@@ -164,10 +164,10 @@ for f in "$work/gen"/*.c; do
         if grep -qF "#include \"$h.h\"" "$f"; then own=$((own + 1)); fi
     fi
 done
-if [ "$withh" = 127 ] && [ "$own" = 127 ]; then
-    ok "127/127 paired .c files still include their own header"
+if [ "$withh" = 128 ] && [ "$own" = 128 ]; then
+    ok "128/128 paired .c files still include their own header"
 else
-    bad "paired .c files including their own header are $own/$withh (want 127/127)"
+    bad "paired .c files including their own header are $own/$withh (want 128/128)"
 fi
 
 # ---- 4) out-of-scope products stay byte-identical -------------------------

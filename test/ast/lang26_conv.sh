@@ -32,7 +32,7 @@ cd "$root" || exit 1
 cat >"$work/bare.ct" <<'CT'
 struct Node { int v; }
 struct Num  { int v; }
-impl Node {
+methods Node {
     Num as() {
         Num n = { self->v + 1 };
         return n;
@@ -63,7 +63,7 @@ cat >"$work/strict.ct" <<'CT'
 struct Node { int v; }
 struct Num  { int v; }
 struct Other { int v; }
-impl Node {
+methods Node {
     Option<Num> to() {
         Option<Num> o = Option<Num>::none();
         return o;
@@ -169,14 +169,14 @@ cat >"$work/outconv.ct" <<'CT'
 struct Node { int v; }
 struct Num  { int v; }
 
-impl Node {
+methods Node {
     Num as() {
         Num n = { self->v + 1 };
         return n;
     }
 }
 
-impl Num {
+methods Num {
     Node as() {
         Node n = { self->v + 2 };
         return n;
@@ -222,8 +222,8 @@ cat >"$work/outfail.ct" <<'CT'
 struct Node { int v; }
 struct Num  { int v; }
 
-impl Node { Num as() { Num n = { self->v + 1 }; return n; } }
-impl Num  { Node as() { Node n = { self->v + 2 }; return n; } }
+methods Node { Num as() { Num n = { self->v + 1 }; return n; } }
+methods Num  { Node as() { Node n = { self->v + 2 }; return n; } }
 
 int fail_false(out Num n) { Num t = { 8 }; n = t; return 0; }
 Result<int, int> fail_err(out Num n) {
@@ -260,7 +260,7 @@ fi
 cat >"$work/outunwritten.ct" <<'CT'
 struct Node { int v; }
 struct Num  { int v; }
-impl Node { Num as() { Num n = { self->v + 1 }; return n; } }
+methods Node { Num as() { Num n = { self->v + 1 }; return n; } }
 int take(out Num n) { return 0; }
 int main(void) { Node node = { 5 }; return take(node); }
 CT
@@ -276,7 +276,7 @@ fi
 cat >"$work/outirreversible.ct" <<'CT'
 struct Node { int v; }
 struct Num  { int v; }
-impl Node { Num as() { Num n = { self->v + 1 }; return n; } }
+methods Node { Num as() { Num n = { self->v + 1 }; return n; } }
 int take(out Num n) { Num t = { 9 }; n = t; return 1; }
 int main(void) { Node node = { 5 }; return take(node); }
 CT
@@ -359,7 +359,7 @@ fi
 cat >"$work/offdecl.ct" <<'CT'
 struct Node { int v; }
 struct Num  { int v; }
-impl Node { Num as() { Num n = { self->v + 1 }; return n; } }
+methods Node { Num as() { Num n = { self->v + 1 }; return n; } }
 int main(void) { Node node = { 5 }; Num a = node; return a.v; }
 CT
 if CT_BINDING_CONVERSION=0 "$CT" check --types "$work/offdecl.ct" >"$work/offdecl.log" 2>&1; then
@@ -379,7 +379,7 @@ fi
 cat >"$work/offexplicit.ct" <<'CT'
 struct Node { int v; }
 struct Num  { int v; }
-impl Node { Num as() { Num n = { self->v + 1 }; return n; } }
+methods Node { Num as() { Num n = { self->v + 1 }; return n; } }
 int main(void) { Node node = { 5 }; Num a = node.as<Num>(); return a.v; }
 CT
 if CT_BINDING_CONVERSION=0 "$CT" check "$work/offexplicit.ct" >"$work/offexplicit.log" 2>&1; then
@@ -397,7 +397,7 @@ fi
 cat >"$work/decode.ct" <<'CT'
 struct Node { int v; }
 struct Num  { int v; }
-impl Node {
+methods Node {
     Num as() { Num n = { self->v + 1 }; return n; }
     Num decode() { Num n = { self->v + 99 }; return n; }
 }
@@ -417,7 +417,7 @@ fi
 cat >"$work/decodeonly.ct" <<'CT'
 struct Node { int v; }
 struct Num  { int v; }
-impl Node { Num decode() { Num n = { self->v + 99 }; return n; } }
+methods Node { Num decode() { Num n = { self->v + 99 }; return n; } }
 Num make(Node n) { return n; }
 int main(void) { Node node = { 5 }; Num a = make(node); return a.v; }
 CT
@@ -437,12 +437,12 @@ struct Num { int v; }
 trait Taker { int take(out Num n); }
 struct Node { int v; } use Taker;
 
-impl Node {
+methods Node {
     Num as() { Num n = { self->v + 1 }; return n; }
     int own(out Num n) { Num t = { 9 }; n = t; return 2; }
 }
 
-impl Num {
+methods Num {
     Node as() { Node n = { self->v + 2 }; return n; }
 }
 

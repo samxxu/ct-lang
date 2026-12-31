@@ -9878,7 +9878,7 @@ p33_diag() {
     fi
 }
 p33_diag bound_unsatisfied 11:9 "instance argument 'int' does not satisfy the bound 'Show'"
-p33_diag impl_bound_dup 9:9 "impl type parameter 'T' cannot repeat the bound 'Show'"
+p33_diag impl_bound_dup 9:12 "impl type parameter 'T' cannot repeat the bound 'Show'"
 p33_diag multi_bound 8:17 "a struct type parameter cannot carry more than one bound"
 for p33neg in bound_unsatisfied impl_bound_dup multi_bound; do
     "$work/ct-ast" "test/ast/errors/$p33neg.ct" -o "$work/p33md.c" \
@@ -9903,16 +9903,16 @@ done
 # here the negative texts are frozen, `ct check`/`build` must agree on each
 # (E33-20), and the generated C must carry no pseudo instance (E33-10a) while
 # keeping the measured nested encoding (E33-10b).
-p33_diag nested_pattern_depth 3:32 "impl pattern nesting exceeds 4 levels"
+p33_diag nested_pattern_depth 3:35 "impl pattern nesting exceeds 4 levels"
 # SH-168: 157 nested `<` bring `n` to 158 before the first `>`, so the old
 # `>` branch passed `cap - n` as a huge size_t and wrote past the 160-byte
 # heap row (ASan: heap-buffer-overflow at parse_pat_arg). The length guard
 # must win over the (also true) L33-4 depth flag.
-p33_diag impl_pattern_deep157 4:329 "an impl pattern is too long"
-p33_diag nested_pattern_wild 5:13 "unsupported impl pattern '_'"
-p33_diag nested_pattern_arr 5:13 "unsupported impl pattern 'T[2]'"
-p33_diag nested_pattern_ptr 5:13 "unsupported impl pattern 'T*'"
-p33_diag nested_pattern_fnptr 5:13 "unsupported impl pattern 'int(*)(int)'"
+p33_diag impl_pattern_deep157 4:332 "an impl pattern is too long"
+p33_diag nested_pattern_wild 5:16 "unsupported impl pattern '_'"
+p33_diag nested_pattern_arr 5:16 "unsupported impl pattern 'T[2]'"
+p33_diag nested_pattern_ptr 5:16 "unsupported impl pattern 'T*'"
+p33_diag nested_pattern_fnptr 5:16 "unsupported impl pattern 'int(*)(int)'"
 p33_diag nested_pattern_mismatch 16:1 "no method 'pick' for type 'struct Pair_char_p_Box__int'"
 p33_diag nested_pattern_repeat_mismatch 17:1 "no method 'same' for type 'struct Pair_int_Box__long'"
 

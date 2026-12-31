@@ -667,7 +667,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclTypeOps_em_decl_g
                         return (-1);
                     }
                     struct symbols_AdtTable * w11_adt_560 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-                    if (_self->ctx->host->gen.init->__emit_initops_vptr->emit_field_vptrs(_self->ctx->host->gen.init, w11_adt_560->__symbols_structops_vptr->find_struct(w11_adt_560, ((strncmp((*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).text, "struct ", 7) == 0) ? ((*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).text + 7) : (*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).text)), _self->ctx->host->gen.init->__emit_initops_vptr->type_has_vptr(_self->ctx->host->gen.init, (*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).text), 0) != 0)                     {
+                    if (_self->ctx->host->gen.init->__emit_initops_vptr->emit_field_vptrs(_self->ctx->host->gen.init, w11_adt_560->__symbols_structops_vptr->find_struct(w11_adt_560, ((strncmp((*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).text, "struct ", 7) == 0) ? ((*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).text + 7) : (*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).text)), _self->ctx->host->gen.init->__emit_initops_vptr->type_has_vptr(_self->ctx->host->gen.init, (*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).text), 0, 0) < 0)                     {
                         return (-1);
                     }
                     fputs(" }", _self->ctx->host->env.out);

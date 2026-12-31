@@ -75,7 +75,7 @@ cat >"$work/inh0.ct" <<'CT'
 
 struct S { int base; }
 
-impl S {
+methods S {
     int show(...) {
         va_list ap;
         int n;
@@ -101,7 +101,7 @@ cat >"$work/inh1.ct" <<'CT'
 
 struct S { int base; }
 
-impl S {
+methods S {
     int sum(int n, ...) {
         va_list ap;
         int i, total;
@@ -256,7 +256,7 @@ else
 fi
 cat >"$work/neg_static.ct" <<'CT'
 struct S { int v; }
-impl S {
+methods S {
     static int g(...) { return 0; }
 }
 int main(void) { struct S s; s.v = 0; return S::g(1); }
@@ -308,7 +308,7 @@ fi
 # ---------------------------------------------------------------------------
 cat >"$work/arity.ct" <<'CT'
 struct S { int v; }
-impl S {
+methods S {
     int fixed(int a) { return a + self->v; }
     int any(int a, ...) { return a + self->v; }
 }
@@ -336,7 +336,7 @@ fi
 # ---------------------------------------------------------------------------
 cat >"$work/neg_cl.ct" <<'CT'
 struct S { int v; }
-impl S {
+methods S {
     int m(int a, ...) { return a + self->v; }
 }
 int main(void) {
@@ -362,7 +362,7 @@ cat >"$work/warn.ct" <<'CT'
 
 struct S { int v; }
 
-impl S {
+methods S {
     int m(int a, ...) {
         va_list ap;
         int b;
@@ -454,7 +454,7 @@ cat >"$work/gen_inh.ct" <<'CT'
 
 struct Box<T> { T value; }
 
-impl<T> Box<T> {
+methods<T> Box<T> {
     int show(...) {
         va_list ap;
         int n;

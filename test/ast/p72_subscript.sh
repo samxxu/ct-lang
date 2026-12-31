@@ -18,19 +18,19 @@ fail=0
 cat > "$work/bad.ct" <<'CT'
 #include <stdio.h>
 struct J { int n; }
-impl J { char *get(char *k) { (void)k; return "empty"; } }
+methods J { char *get(char *k) { (void)k; return "empty"; } }
 int main(void) { struct J j = { 1 }; printf("[%s]\n", j[0]); return 0; }
 CT
 cat > "$work/ok.ct" <<'CT'
 #include <stdio.h>
 struct J { int n; }
-impl J { char *get(char *k) { (void)k; return "ok"; } }
+methods J { char *get(char *k) { (void)k; return "ok"; } }
 int main(void) { struct J j = { 1 }; printf("[%s]\n", j["k"]); return 0; }
 CT
 cat > "$work/int.ct" <<'CT'
 #include <stdio.h>
 struct J { int n; }
-impl J { char *get(int k) { (void)k; return "int"; } }
+methods J { char *get(int k) { (void)k; return "int"; } }
 int main(void) { struct J j = { 1 }; printf("[%s]\n", j[0]); return 0; }
 CT
 

@@ -8,7 +8,7 @@ cat > "$work/pos.h.ct" <<'CT'
 pub struct Counter {
     int n;
 }
-impl Counter {
+methods Counter {
     pub int get() { return self.n; }
     pub static Counter make() { Counter c = {0}; return c; }
     static pub int twice() { return 2; }
@@ -16,18 +16,18 @@ impl Counter {
 CT
 cat > "$work/neg_scope.ct" <<'CT'
 pub struct S { int n; }
-impl S { pub int get() { return self.n; } }
+methods S { pub int get() { return self.n; } }
 CT
 cat > "$work/pos_private.h.ct" <<'CT'
 struct S { int n; }
-impl S {
+methods S {
     pub static S *get() { static struct S s; s.n = 1; return &s; }
     pub int get_n() { return self.n; }
 }
 CT
 cat > "$work/neg_private.h.ct" <<'CT'
 struct S { int n; }
-impl S { pub static S make() { S s = {0}; return s; } }
+methods S { pub static S make() { S s = {0}; return s; } }
 CT
 cat > "$work/neg_trait.h.ct" <<'CT'
 pub trait T { int get(); }
@@ -36,7 +36,7 @@ impl T for S { pub int get() { return self.n; } }
 CT
 cat > "$work/neg_block.h.ct" <<'CT'
 pub struct S { int n; }
-pub impl S { int get() { return self.n; } }
+pub methods S { int get() { return self.n; } }
 CT
 pass=0
 fail=0
@@ -57,6 +57,6 @@ checkerr() {
 checkerr neg_scope.ct "a pub method needs a pub struct in a .h.ct unit"
 checkerr neg_private.h.ct "a pub method on a non-pub struct may only use a pointer"
 checkerr neg_trait.h.ct "a trait impl method cannot be pub"
-checkerr neg_block.h.ct "a pub impl block is not supported; mark methods"
+checkerr neg_block.h.ct "a pub methods block is not supported; mark methods pub individually"
 echo "p42/pub-syntax: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

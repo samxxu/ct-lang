@@ -116,3 +116,70 @@ C 降层事实是：**vtable 只随 trait 实现存在**（每 trait 一张表�
 - `baseline: 0ece55ddf`（red commit `test(ast): LANG-74 红`）
 - red：`bash test/ast/lang74_methods.sh .temp/lang74/ct-ast-old` → `rc=1`，`2 passed, 5 failed`
 - green：`bash test/ast/lang74_methods.sh .temp/lang74/ct-ast-final` → `rc=0`，`11 passed, 0 failed`
+
+## CI 清账（CI-HEAD-FIX，2026-12-31）
+
+队列行 `CI-HEAD-FIX`：清 `HEAD` 三平台真红（`LANG-74 methods` 迁移回归）。
+CI 红证（`baseline: 40dca8469`，同代码 `94bf84394`；run `52886200430` 三平台 failure：
+ubuntu-gcc / macos-clang / ubuntu-clang-smoke，日志 `.temp/cihead/fail-94bf-*.log`）：
+
+- `FAIL  LANG-26 binding-site conversion: ...` / `FAIL  p86/errors: p86errors: 22 passed, 1 failed` /
+  `FAIL  lang32/v: ...` / `FAIL  PH-81-S1 Box<T>/new: ...` / `FAIL  p209/emitboundary ...` /
+  `FAIL  p209/emit_backptr ...` / `FAIL  PH-72-R2 subscript ...` / `FAIL  S1b-S1 TIR shadow ...` /
+  `FAIL  p42/pub-syntax ...` / `FAIL  p33: impl_bound_dup ...` / `FAIL  SH-192 forward declaration trim ...`
+  → `AST compiler (Phase 9.1–9.7 + 10.x–12.x + batches 13–39) (exit 1)`，`check-all: FAIL`。
+
+**根因与修复**：
+
+1. **IR 双缝 vptr 初始化不等价**（`S1b-S1 TIR shadow`）：`DG09-TOZERO` 把 `g_symbols_template`
+   迁成 `Symbols::new()` 内 `symbols_template_session` 后，AST 发射器 `InitOps.emit_field_vptrs`
+   只递归一层嵌套（`struct Registries` 无自有 vptr → `.registries.tmpl/inst/impl/adt` 四行漏发），
+   而 LIR 侧 `lw_vptr_items` 递归到底。修 `emit/Init.type.ct`：`emit_field_vptrs` 增加 `lvl`
+   参数与会话缓冲 `char pfx[2048]` 路径，递归嵌套值字段并返回 `started`；`DeclWriter.type.ct` /
+   `EmitWriters.h.ct` 四处调用点传 `lvl=0`、判 `<0`。默认 LIR 路径输出不变；seed 因源码变更重签
+   129 `.c` + 131 `.h`（146603→146634 行）。
+2. **p86 诊断清单重钉**（`p86/errors` 6 differ）：`impl_bound_dup` + `nested_pattern_{arr,depth,fnptr,ptr,wild}`
+   的夹具源码随迁移 `impl`→`methods`，诊断列号 +3（如 `9:9`→`9:12`）；`test/probes/p86_error_diags.tsv`
+   六行 sha 重钉（同一 exit=1）。`selfhost/check-ast.sh` 的 `p33_diag` 七处列号 pin 同步 +3（含 `impl_pattern_deep157`）。
+3. **夹具仍用弃用 `impl X { }` 泄漏 deprecation 警告**：`lang26_conv.sh` / `lang32_v.sh` /
+   `p42_pub.sh` / `p72_subscript.sh` 内嵌夹具的固有 `impl` → `methods`；`p81_box.sh` 的
+   `lib/core/Box.h.ct` 形状断言 `^impl<T> Box<T>` → `^methods<T> Box<T>`；`p42_pub.sh`
+   的 `pub impl` 负例改 `pub methods` 并同步诊断文案 `a pub methods block is not supported; mark methods pub individually`。
+4. **p209 探针账**：`tools/emit_backptr_check.py` BINDINGS 9 个 `g_*` → `*_session`（19 宿主全
+   function-local static）；`p209_emitboundary_instance.sh` 与全部 40 个 `p209_*_state.sh`
+   的 live pin 54/15/54/54 → 1/5/1/1（`DG09-TOZERO` 后实测值）。
+5. **SH-192 树规模 pin**：`cli/Fmt.type.ct` 并入使编译单元 128+130 → 129+131；`p192_fwddecl.sh`
+   同步树计数与成对头文件计数（127→128）。
+6. **度量重钉**：`docs/history/p88_metrics.md` `emitted_after` 133220→133250（seed 行
+   146603→146634）。
+
+**红证**（`.temp/cihead/`；`baseline: 40dca8469`，夹具/探针类红证在改夹具前用 baseline 源码构建的 `seed2-ct-ast` 采集）：
+
+- `bash test/ast/p72_subscript.sh .temp/cihead/seed2-ct-ast` → `rc=1`：
+  `FAIL p72/subscript: ok rejected / ...:3:1: warning: 'impl J { }' is deprecated; write 'methods J { }'`（`p72.log`）。
+- `bash test/ast/p42_pub.sh .temp/cihead/seed2-ct-ast` → `rc=1`：
+  `FAIL pub-syntax: ... pos.h.ct:4:1: warning: 'impl Counter { }' is deprecated ...`（`p42.log`）。
+- `bash test/ast/p86_errors.sh .temp/cihead/seed2-ct-ast` → `rc=1`：
+  `FAIL p86errors: checked 342 diagnostics, 6 differ ...`（`p86.log`）。
+- `bash test/ast/lang26_conv.sh .temp/cihead/seed2-ct-ast` → `rc=1`：`switch: off also disabled ... 'impl Node { }' is deprecated`（`l26.log`）。
+- `bash test/ast/lang32_v.sh .temp/cihead/seed2-ct-ast` → `rc=1`：`FAIL lang32v: ct check: exit 1`（`l32v.log`）。
+- `sh test/ast/p81_box.sh .temp/cihead/seed2-ct-ast` → `rc=1`：`FAIL p81/box: lib/core/Box.h.ct Box<T> declaration`（`p81.log`）。
+- 其余五项（TIR shadow / p209 / p192 / p33）红证见 CI 日志 `fail-94bf-ubuntu.log` 行 996–1023、
+  1202–1216、2520–2535、2702。
+
+**本地绿证**（`.temp/cihead/`，用 `seed2-ct-ast`）：
+
+- `CT_LIR=0 ... build --emit-c ... -o .temp/cihead/ast2` → `rc=0`，与 `bootstrap/ct-ast`
+  逐字节 `diff -r` = 0；`bash test/ir/run.sh .temp/cihead/seed2-ct-ast` → `rc=0`（复核人实跑）。
+- `bash test/ast/p209_emitboundary_instance.sh .temp/cihead/seed2-ct-ast` → `rc=0`（`ebnd2.log`）；
+  `bash test/ast/p209_emit_backptr.sh` → `rc=0`（`eb2.log`）。
+- `bash test/ast/p192_fwddecl.sh .temp/cihead/seed2-ct-ast` → `rc=0`（`p192c.log`：129+131、128/128、4064/146634=2.77%）。
+- `bash test/ast/p72_subscript.sh` / `p42_pub.sh` / `p86_errors.sh` / `lang26_conv.sh` /
+  `lang32_v.sh` / `p81_box.sh` 逐项 `rc=0`；`bash selfhost/check-goldens-ast.sh` → 33/33（`goldens.log`）。
+- `bash selfhost/check-seed.sh` → 两轮逐字节通过（`checkseed2.log`）。
+- `bash selfhost/check-warnings.sh` → `777 ok, 0 failed`；`source_audit_gate` rc=0（H over baseline 0，W 3694）。
+- 门禁：`g0/g1/g2/g4/g5/g6/g8/g9`、`fmt-lock`、`libc-ratchet`、`charstr-ratchet`、`trait-names`、
+  `adt-signals`、`oo-gates`（4/4）全绿。
+
+**边界**：不动版本号；不动默认 LIR 发射路径输出；CI 三平台绿 run 锚点与队列 `done=1`
+在 `HEAD` ci 三平台 success 后回填（dev-prompt 硬判据）。

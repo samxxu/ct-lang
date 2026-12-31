@@ -58,8 +58,9 @@ BACKPTR_STRUCTS = (
 )
 
 BINDINGS = {
-    # SH-209 DG-09 stage II (D-119 bundle): these five holders are now
-    # function-local statics in writers_init(), not file-scope g_* stores.
+    # SH-209 DG-09 stage II (D-119 bundle, DG09-TOZERO tail): all nineteen
+    # holders are function-local statics in writers_init(), not file-scope
+    # g_* stores; the five names below were the first bundle.
     "EmitHoist": "hoist_session",
     "EmitCond": "cond_session",
     "EmitInit": "init_session",
@@ -70,15 +71,15 @@ BINDINGS = {
     "EmitCall": "call_session",
     "EmitCallTail": "calltail_session",
     "EmitTry": "try_session",
-    "EmitStmtDecl": "g_stmtdecl",
-    "EmitFunc": "g_func",
-    "EmitControl": "g_control",
-    "EmitStmtMisc": "g_misc",
-    "EmitMatch": "g_match",
-    "EmitRecipe": "g_recipe",
-    "EmitClosureHost": "g_closure",
-    "EmitNode": "g_node",
-    "EmitSupport": "g_support",
+    "EmitStmtDecl": "stmtdecl_session",
+    "EmitFunc": "func_session",
+    "EmitControl": "control_session",
+    "EmitStmtMisc": "misc_session",
+    "EmitMatch": "match_session",
+    "EmitRecipe": "recipe_session",
+    "EmitClosureHost": "closure_session",
+    "EmitNode": "node_session",
+    "EmitSupport": "support_session",
 }
 
 READ_CAST_RE = re.compile(
