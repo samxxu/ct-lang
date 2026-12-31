@@ -65,6 +65,10 @@ namespace symbols;
 pub struct SymRows {
 }
 
+struct FnParamSet;
+struct FieldSet;
+struct StructImpl;
+
 methods SymRows {
     pub static unsigned type_index_hash(const char *s)
     {

@@ -246,4 +246,3 @@ pub int str_compare(Str a, Str b)
 {
     return ct_str_compare_n(a.ptr, a.len, b.ptr, b.len);
 }
-

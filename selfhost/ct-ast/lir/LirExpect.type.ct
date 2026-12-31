@@ -41,6 +41,8 @@ pub struct LverNs2 {
     struct LverNs1 *owner;
 }
 
+struct LirExpect;
+
 methods LverNs1 {
     pub static struct LverNs1 *get()
     {
@@ -797,18 +799,3 @@ pub struct LirExpect {
     int kind;
     int origin;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

@@ -2883,4 +2883,3 @@ impl LirStmtArmOps for LirStmtArm {
     return -1;
     }
 }
-
