@@ -5522,7 +5522,7 @@ impl ParseRecordDeclOps for Parser {
     int parse_record_def(int is_union)
     {
         int s, struct_line, struct_col, allow_cycle, brace_line, brace_col, kind, ar, ao;
-        int nt, templ;
+        int nt, templ, early_ti;
         const char *name = "";
         const char *qname = "";
         /* S1a-0 C3 / SH-195 D2: the parameter rows are a core Vec. */
@@ -5532,6 +5532,7 @@ impl ParseRecordDeclOps for Parser {
 
         nt = 0;
         templ = 0;
+        early_ti = -1;
         struct_line = self->wire.stream.line();
         struct_col = self->wire.stream.tokstart() - self->wire.stream.lstart() + 1;
         allow_cycle = self->record_line_allows_cycle(struct_line);
@@ -5656,7 +5657,16 @@ impl ParseRecordDeclOps for Parser {
            registered under `cur_record`; an untagged body leaves it empty */
         self->state.cur_record = qname;
         /* Phase 29: inside a template body `T`/`U` are types, the same way a
-           generic function's parameter is handled (D26-4). */
+           generic function's parameter is handled (D26-4). The template row
+           must exist before the body is read, so a self-referential field
+           (`Node<T> *next`) resolves as an instance instead of an opaque name.
+           The post-body ct_tmpl_add call returns this same row. */
+        if (templ && qname[0]) {
+            early_ti = self->wire.sym->adt()->regs->tmpl.ct_tmpl_add(name, qname, nt,
+                          tparam.at(0), bound.at(0), self->state.decl_pub,
+                          self->scratch.cur_unit, PsUtilNs::path(), struct_line);
+            if (early_ti < 0) return self->wire.sup->ps_fail( "out of memory");
+        }
         if (templ) {
             self->wire.ex->slices.instantiate->in_generic_tparam = tparam.at(0);
             self->wire.ex->slices.instantiate->in_generic_ntparam = nt;
@@ -5698,10 +5708,14 @@ impl ParseRecordDeclOps for Parser {
             struct StructTmpl *tps;
             struct AdtTable *w11_adt_215 = self->wire.sym->adt();
             di = w11_adt_215->find_struct(qname);
-            ti4 = self->wire.sym->adt()->regs->tmpl.ct_tmpl_add(name, qname, nt, tparam.at(0), bound.at(0),
-                              self->state.decl_pub, self->scratch.cur_unit, PsUtilNs::path(),
-                              struct_line);
-            if (ti4 < 0) return self->wire.sup->ps_fail( "out of memory");
+            if (early_ti >= 0) {
+                ti4 = early_ti;
+            } else {
+                ti4 = self->wire.sym->adt()->regs->tmpl.ct_tmpl_add(name, qname, nt, tparam.at(0), bound.at(0),
+                                  self->state.decl_pub, self->scratch.cur_unit, PsUtilNs::path(),
+                                  struct_line);
+                if (ti4 < 0) return self->wire.sup->ps_fail( "out of memory");
+            }
             tps = self->wire.sym->adt()->regs->tmpl.ct_tmpls(&tn4);
             if (di >= 0 && tps) {
             struct AliasTable *w11_aliases_216 = self->wire.sym->aliases()->table;

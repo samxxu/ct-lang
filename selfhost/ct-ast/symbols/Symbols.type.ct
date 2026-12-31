@@ -3988,6 +3988,21 @@ impl InstOps for InstReg {
         if (TypeInstNs::rows_fill(&args, need) != 0) return -1;
         if (TypeInstNs::inst_split(in, &name, &nargs, &args, &tail) != 0) return -1;
         if (nargs <= 0) return -1;
+        /* A field substituted from a template may keep a nested source
+           spelling (`Vec<Tree<int>>`) while its row was created from the C
+           argument (`struct Tree_int`). Resolve the nested argument first so
+           the encoded lookup sees one spelling. */
+        for (k = 0; k < nargs; k++) {
+            const char *ra = args.get(k);
+            if (ra && strchr(ra, '<')) {
+                char *nrbuf = source::Scratch::get()->scratch_alloc(CAP_LIMIT);
+                if (!nrbuf) return -1;
+                if (self->ct_inst_resolve(ra, nrbuf, CAP_LIMIT) == 0) {
+                    const char *rc = TypeTextNs::type_canon_text(nrbuf);
+                    if (rc && TypeInstNs::row_set(&args, k, rc) != 0) return -1;
+                }
+            }
+        }
         enc = TypeInstNs::inst_encode_text(name, nargs, args.at(0));
         if (!enc) return -1;
         found = self->ct_inst_find(enc);

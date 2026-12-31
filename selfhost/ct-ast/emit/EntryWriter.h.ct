@@ -983,11 +983,27 @@ impl EntryLayerOps for EntryWriter {
     int ct_elem_plain_owner(const char *ctype)
     {
         const char *base;
-        int si;
+        int si, inst, ti2, tn, n;
+        struct StructInst *ins;
+        struct StructTmpl *tps;
 
         if (strncmp(ctype, "struct ", 7) != 0) return -1;
         base = ctype + 7;
-        if (self->sym->adt()->regs->inst.ct_inst_find(base) >= 0) return -1;
+        inst = self->sym->adt()->regs->inst.ct_inst_find(base);
+        if (inst >= 0) {
+            /* An instance of a plain `.ct` template has no header to publish
+               its layout, so its naming unit is the only visible owner. */
+            ins = self->sym->adt()->regs->inst.ct_insts(&n);
+            tps = self->sym->adt()->regs->tmpl.ct_tmpls(&tn);
+            if (ins && tps && inst < n) {
+                ti2 = ins[inst].tmpl_row;
+                if (ti2 >= 0 && ti2 < tn && tps[ti2].owner >= 0
+                    && tps[ti2].owner < self->program->unit_table.nunits
+                    && !self->program->unit_table.units->at(tps[ti2].owner)->is_hdr)
+                    return ins[inst].owner;
+            }
+            return -1;
+        }
         struct AdtTable *w11_adt_601 = self->sym->adt();
         si = w11_adt_601->find_struct(base);
         if (si < 0) return -1;

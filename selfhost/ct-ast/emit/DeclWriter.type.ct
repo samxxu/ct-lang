@@ -1871,11 +1871,27 @@ impl DeclInstOps for DeclWriter {
     int elem_plain_owner(const char *ctype)
     {
         const char *base;
-        int si;
+        int si, inst, ti2, tn, n;
+        struct StructInst *ins;
+        struct StructTmpl *tps;
 
         if (strncmp(ctype, "struct ", 7) != 0) return -1;
         base = ctype + 7;
-        if (self->ctx->host->env.sym->adt()->regs->inst.ct_inst_find(base) >= 0) return -1;
+        inst = self->ctx->host->env.sym->adt()->regs->inst.ct_inst_find(base);
+        if (inst >= 0) {
+            /* An instance of a plain `.ct` template has no header to publish
+               its layout, so its naming unit is the only visible owner. */
+            ins = self->ctx->host->env.sym->adt()->regs->inst.ct_insts(&n);
+            tps = self->ctx->host->env.sym->adt()->regs->tmpl.ct_tmpls(&tn);
+            if (ins && tps && inst < n) {
+                ti2 = ins[inst].tmpl_row;
+                if (ti2 >= 0 && ti2 < tn && tps[ti2].owner >= 0
+                    && tps[ti2].owner < *self->ctx->host->view.nunits
+                    && !self->ctx->host->view.units[tps[ti2].owner].is_hdr)
+                    return ins[inst].owner;
+            }
+            return -1;
+        }
         struct AdtTable *w11_adt_558 = self->ctx->host->env.sym->adt();
         si = w11_adt_558->find_struct(base);
         if (si < 0) return -1;
@@ -1950,6 +1966,23 @@ impl DeclInstOps for DeclWriter {
         ti = w11_adt_568->find_struct(insts[ii].name);
         if (ti < 0) return 0;
         insts[ii].emitted = 1;
+        /* Emit a by-value field's instance layout first; a recursive generic
+           tree (`Tree<int>` holds `Vec<Tree<int>>`) would otherwise print the
+           outer struct over an incomplete inner instance. */
+        {
+            int dj;
+            struct StructInst *deps;
+            struct AdtTable *w11_adt_569 = self->ctx->host->env.sym->adt();
+            for (dj = 0; dj < w11_adt_569->struct_at(ti)->nfields; dj++) {
+                int dep = EmitQueryNs::inst_index(self->ctx->host->env.sym,
+                    w11_adt_569->struct_field_at(ti, dj)->type);
+                if (dep < 0 || dep == ii) continue;
+                deps = self->ctx->host->env.sym->adt()->regs->inst.ct_insts(&n);
+                if (!deps || dep >= n) continue;
+                if (!deps[dep].emitted && self->shell_owned_here(dep))
+                    if (self->shell_preemit(dep, 0) != 0) return -1;
+            }
+        }
         fprintf(self->ctx->host->env.out, "struct %s {\n", w11_adt_568->struct_at(ti)->name);
         struct AdtTable *w11_adt_570 = self->ctx->host->env.sym->adt();
         for (j = 0; j < w11_adt_570->struct_at(ti)->nfields; j++) {

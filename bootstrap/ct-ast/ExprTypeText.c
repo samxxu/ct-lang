@@ -410,8 +410,8 @@ int ct_grammar_ExprTypeTextSubstNs_inst_impl_score(struct symbols_Symbols * sym,
     int tp;
     struct symbols_StructImpl * im;
     int nimpls;
-    struct symbols_AdtTable * _ct_tmp70 = ct_symbols_Symbols_adt(sym);
-    im = _ct_tmp70->regs->impl.__symbols_implops_vptr->ct_impls(&_ct_tmp70->regs->impl, (&nimpls));
+    struct symbols_AdtTable * _ct_tmp73 = ct_symbols_Symbols_adt(sym);
+    im = _ct_tmp73->regs->impl.__symbols_implops_vptr->ct_impls(&_ct_tmp73->regs->impl, (&nimpls));
     if ((((!im) || (ii < 0)) || (ii >= nimpls)))     {
         return 0;
     }

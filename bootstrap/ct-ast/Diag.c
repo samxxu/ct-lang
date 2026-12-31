@@ -856,8 +856,8 @@ static __attribute__((unused)) void ct_diag_Diag_emit_json(struct diag_Diag *sel
         if (((((_self->strict == 1) || ((wk == 1) && (_self->strict == 2))) || ((wk == 17) && _self->deny_deprecated)) || (_self->leaks_error && ((((wk == 0) || (wk == 2)) || (wk == 10)) || (wk == 16)))))         {
             fputs("\"severity\":\"error\",", jf);
         }
-        int _ct_match62 __attribute__((unused)) = (wk);
-        if (1 && (_ct_match62 == 1))         {
+        int _ct_match65 __attribute__((unused)) = (wk);
+        if (1 && (_ct_match65 == 1))         {
             fputs("\"type\":\"signature_mismatch\",\"file\":\"", jf);
             ct_diag_Diag_put_json(_self, jf, w->file);
             fprintf(jf, "\",\"line\":%d,", w->line);
@@ -874,7 +874,7 @@ static __attribute__((unused)) void ct_diag_Diag_emit_json(struct diag_Diag *sel
             ct_diag_Diag_put_json(_self, jf, w->msg);
             fputs("\"}", jf);
         }
-        else if (1 && (_ct_match62 == 2))         {
+        else if (1 && (_ct_match65 == 2))         {
             fputs("\"type\":\"potential_leak\",\"file\":\"", jf);
             ct_diag_Diag_put_json(_self, jf, w->file);
             fprintf(jf, "\",\"line\":%d,\"variable\":\"", w->line);
@@ -883,14 +883,14 @@ static __attribute__((unused)) void ct_diag_Diag_emit_json(struct diag_Diag *sel
             ct_diag_Diag_put_json(_self, jf, w->tname);
             fprintf(jf, "*\",\"message\":\"may leak on a return path\",""\"path_line\":%d}", w->path_line);
         }
-        else if (1 && (_ct_match62 == 3))         {
+        else if (1 && (_ct_match65 == 3))         {
             fputs("\"type\":\"borrow_escape\",\"file\":\"", jf);
             ct_diag_Diag_put_json(_self, jf, w->file);
             fprintf(jf, "\",\"line\":%d,\"variable\":\"", w->line);
             ct_diag_Diag_put_json(_self, jf, w->var);
             fputs("\",\"message\":\"a borrowed pointer escapes through 'return'\"}", jf);
         }
-        else if (1 && (_ct_match62 == 4))         {
+        else if (1 && (_ct_match65 == 4))         {
             fputs("\"type\":\"arity_mismatch\",\"file\":\"", jf);
             ct_diag_Diag_put_json(_self, jf, w->file);
             fprintf(jf, "\",\"line\":%d,", w->line);
@@ -903,7 +903,7 @@ static __attribute__((unused)) void ct_diag_Diag_emit_json(struct diag_Diag *sel
             ct_diag_Diag_put_json(_self, jf, w->msg);
             fputs("\"}", jf);
         }
-        else if (1 && (_ct_match62 == 5))         {
+        else if (1 && (_ct_match65 == 5))         {
             fputs("\"type\":\"type_mismatch\",\"file\":\"", jf);
             ct_diag_Diag_put_json(_self, jf, w->file);
             fprintf(jf, "\",\"line\":%d,", w->line);
@@ -916,7 +916,7 @@ static __attribute__((unused)) void ct_diag_Diag_emit_json(struct diag_Diag *sel
             ct_diag_Diag_put_json(_self, jf, w->msg);
             fputs("\"}", jf);
         }
-        else if (1 && (_ct_match62 == 6))         {
+        else if (1 && (_ct_match65 == 6))         {
             fputs("\"type\":\"ambiguous_method\",\"file\":\"", jf);
             ct_diag_Diag_put_json(_self, jf, w->file);
             fprintf(jf, "\",\"line\":%d,", w->line);
@@ -929,7 +929,7 @@ static __attribute__((unused)) void ct_diag_Diag_emit_json(struct diag_Diag *sel
             ct_diag_Diag_put_json(_self, jf, w->msg);
             fputs("\"}", jf);
         }
-        else if (1 && (_ct_match62 == 7))         {
+        else if (1 && (_ct_match65 == 7))         {
             fputs("\"type\":\"loop_shadow\",\"file\":\"", jf);
             ct_diag_Diag_put_json(_self, jf, w->file);
             fprintf(jf, "\",\"line\":%d,", w->line);
@@ -940,7 +940,7 @@ static __attribute__((unused)) void ct_diag_Diag_emit_json(struct diag_Diag *sel
             ct_diag_Diag_put_json(_self, jf, w->msg);
             fputs("\"}", jf);
         }
-        else if (1 && (_ct_match62 == 8))         {
+        else if (1 && (_ct_match65 == 8))         {
             fputs("\"type\":\"std_shadow\",\"file\":\"", jf);
             ct_diag_Diag_put_json(_self, jf, w->file);
             fprintf(jf, "\",\"line\":%d,", w->line);
@@ -951,7 +951,7 @@ static __attribute__((unused)) void ct_diag_Diag_emit_json(struct diag_Diag *sel
             ct_diag_Diag_put_json(_self, jf, w->msg);
             fputs("\"}", jf);
         }
-        else if (1 && (_ct_match62 == 9))         {
+        else if (1 && (_ct_match65 == 9))         {
             fputs("\"type\":\"slice_escape\",\"file\":\"", jf);
             ct_diag_Diag_put_json(_self, jf, w->file);
             fprintf(jf, "\",\"line\":%d,", w->line);
@@ -962,7 +962,7 @@ static __attribute__((unused)) void ct_diag_Diag_emit_json(struct diag_Diag *sel
             ct_diag_Diag_put_json(_self, jf, w->msg);
             fputs("\"}", jf);
         }
-        else if (1 && (_ct_match62 == 14))         {
+        else if (1 && (_ct_match65 == 14))         {
             fputs("\"type\":\"iface_escape\",\"file\":\"", jf);
             ct_diag_Diag_put_json(_self, jf, w->file);
             fprintf(jf, "\",\"line\":%d,", w->line);
@@ -973,7 +973,7 @@ static __attribute__((unused)) void ct_diag_Diag_emit_json(struct diag_Diag *sel
             ct_diag_Diag_put_json(_self, jf, w->msg);
             fputs("\"}", jf);
         }
-        else if (1 && (_ct_match62 == 15))         {
+        else if (1 && (_ct_match65 == 15))         {
             fputs("\"type\":\"reserved_name\",\"file\":\"", jf);
             ct_diag_Diag_put_json(_self, jf, w->file);
             fprintf(jf, "\",\"line\":%d,", w->line);
@@ -984,7 +984,7 @@ static __attribute__((unused)) void ct_diag_Diag_emit_json(struct diag_Diag *sel
             ct_diag_Diag_put_json(_self, jf, w->msg);
             fputs("\"}", jf);
         }
-        else if (1 && (_ct_match62 == 11))         {
+        else if (1 && (_ct_match65 == 11))         {
             fputs("\"type\":\"str_escape\",\"file\":\"", jf);
             ct_diag_Diag_put_json(_self, jf, w->file);
             fprintf(jf, "\",\"line\":%d,", w->line);
@@ -995,7 +995,7 @@ static __attribute__((unused)) void ct_diag_Diag_emit_json(struct diag_Diag *sel
             ct_diag_Diag_put_json(_self, jf, w->msg);
             fputs("\"}", jf);
         }
-        else if (1 && (_ct_match62 == 12))         {
+        else if (1 && (_ct_match65 == 12))         {
             fputs("\"type\":\"deprecated_alias\",\"file\":\"", jf);
             ct_diag_Diag_put_json(_self, jf, w->file);
             fprintf(jf, "\",\"line\":%d,", w->line);
@@ -1006,7 +1006,7 @@ static __attribute__((unused)) void ct_diag_Diag_emit_json(struct diag_Diag *sel
             ct_diag_Diag_put_json(_self, jf, w->msg);
             fputs("\"}", jf);
         }
-        else if (1 && (_ct_match62 == 13))         {
+        else if (1 && (_ct_match65 == 13))         {
             fputs("\"type\":\"receiver_mutability\",\"file\":\"", jf);
             ct_diag_Diag_put_json(_self, jf, w->file);
             fprintf(jf, "\",\"line\":%d,", w->line);
@@ -1019,7 +1019,7 @@ static __attribute__((unused)) void ct_diag_Diag_emit_json(struct diag_Diag *sel
             ct_diag_Diag_put_json(_self, jf, w->msg);
             fputs("\"}", jf);
         }
-        else if (1 && (_ct_match62 == 10))         {
+        else if (1 && (_ct_match65 == 10))         {
             fputs("\"type\":\"potential_cycle\",\"file\":\"", jf);
             ct_diag_Diag_put_json(_self, jf, w->file);
             fprintf(jf, "\",\"line\":%d,", w->line);
@@ -1030,7 +1030,7 @@ static __attribute__((unused)) void ct_diag_Diag_emit_json(struct diag_Diag *sel
             ct_diag_Diag_put_json(_self, jf, w->msg);
             fputs("\"}", jf);
         }
-        else if (1 && (_ct_match62 == 16))         {
+        else if (1 && (_ct_match65 == 16))         {
             fputs("\"type\":\"cycle_analysis_limit\",\"file\":\"", jf);
             ct_diag_Diag_put_json(_self, jf, w->file);
             fprintf(jf, "\",\"line\":%d,", w->line);
@@ -1041,7 +1041,7 @@ static __attribute__((unused)) void ct_diag_Diag_emit_json(struct diag_Diag *sel
             ct_diag_Diag_put_json(_self, jf, w->msg);
             fputs("\"}", jf);
         }
-        else if (1 && (_ct_match62 == 18))         {
+        else if (1 && (_ct_match65 == 18))         {
             fputs("\"type\":\"method_shadow\",\"file\":\"", jf);
             ct_diag_Diag_put_json(_self, jf, w->file);
             fprintf(jf, "\",\"line\":%d,", w->line);
@@ -1052,7 +1052,7 @@ static __attribute__((unused)) void ct_diag_Diag_emit_json(struct diag_Diag *sel
             ct_diag_Diag_put_json(_self, jf, w->msg);
             fputs("\"}", jf);
         }
-        else if (1 && (_ct_match62 == 17))         {
+        else if (1 && (_ct_match65 == 17))         {
             fputs("\"type\":\"deprecated\",\"file\":\"", jf);
             ct_diag_Diag_put_json(_self, jf, w->file);
             fprintf(jf, "\",\"line\":%d,", w->line);
@@ -1125,20 +1125,20 @@ static __attribute__((unused)) int ct_diag_Diag_emit(struct diag_Diag *self, int
                 csuf = ct_source_ct_internf(" [%s]", wcode);
             }
             ct_diag_loc(tf, w, _self->strict);
-            int _ct_match63 __attribute__((unused)) = (wk);
-            if (1 && (_ct_match63 == 1))             {
+            int _ct_match66 __attribute__((unused)) = (wk);
+            if (1 && (_ct_match66 == 1))             {
                 fprintf(tf, " %s: signature mismatch: '%s' in impl of '%s' for '%s': %s%s\n", sigsev, w->var, w->tname, w->stype, w->msg, csuf);
             }
-            else if (1 && (_ct_match63 == 2))             {
+            else if (1 && (_ct_match66 == 2))             {
                 fprintf(tf, " %s: potential leak: '%s' (%s*) may leak on a return path (line %d)%s\n", leaksev, w->var, w->tname, w->path_line, csuf);
             }
-            else if (1 && (_ct_match63 == 3))             {
+            else if (1 && (_ct_match66 == 3))             {
                 fprintf(tf, " %s: a borrowed pointer escapes through 'return'%s\n", sev, csuf);
             }
-            else if (1 && (_ct_match63 == 4))             {
+            else if (1 && (_ct_match66 == 4))             {
                 fprintf(tf, " %s: arity mismatch: '%s' %s%s\n", sev, w->var, w->msg, csuf);
             }
-            else if (1 && (_ct_match63 == 5))             {
+            else if (1 && (_ct_match66 == 5))             {
                 if (w->var[0])                 {
                     fprintf(tf, " %s: type mismatch: '%s' %s%s\n", sev, w->var, w->msg, csuf);
                 }
@@ -1146,43 +1146,43 @@ static __attribute__((unused)) int ct_diag_Diag_emit(struct diag_Diag *self, int
                     fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
                 }
             }
-            else if (1 && (_ct_match63 == 6))             {
+            else if (1 && (_ct_match66 == 6))             {
                 fprintf(tf, " %s: ambiguous method: '%s' %s%s\n", sev, w->var, w->msg, csuf);
             }
-            else if (1 && (_ct_match63 == 7))             {
+            else if (1 && (_ct_match66 == 7))             {
                 fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
             }
-            else if (1 && (_ct_match63 == 8))             {
+            else if (1 && (_ct_match66 == 8))             {
                 fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
             }
-            else if (1 && (_ct_match63 == 9))             {
+            else if (1 && (_ct_match66 == 9))             {
                 fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
             }
-            else if (1 && (_ct_match63 == 11))             {
+            else if (1 && (_ct_match66 == 11))             {
                 fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
             }
-            else if (1 && (_ct_match63 == 12))             {
+            else if (1 && (_ct_match66 == 12))             {
                 fprintf(tf, " warning: %s%s\n", w->msg, csuf);
             }
-            else if (1 && (_ct_match63 == 13))             {
+            else if (1 && (_ct_match66 == 13))             {
                 fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
             }
-            else if (1 && (_ct_match63 == 14))             {
+            else if (1 && (_ct_match66 == 14))             {
                 fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
             }
-            else if (1 && (_ct_match63 == 15))             {
+            else if (1 && (_ct_match66 == 15))             {
                 fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
             }
-            else if (1 && (_ct_match63 == 10))             {
+            else if (1 && (_ct_match66 == 10))             {
                 fprintf(tf, " %s: %s%s\n", leaksev, w->msg, csuf);
             }
-            else if (1 && (_ct_match63 == 16))             {
+            else if (1 && (_ct_match66 == 16))             {
                 fprintf(tf, " %s: %s%s\n", leaksev, w->msg, csuf);
             }
-            else if (1 && (_ct_match63 == 18))             {
+            else if (1 && (_ct_match66 == 18))             {
                 fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
             }
-            else if (1 && (_ct_match63 == 17))             {
+            else if (1 && (_ct_match66 == 17))             {
                 fprintf(tf, " error: deprecated: %s%s\n", w->msg, csuf);
             }
             else             {

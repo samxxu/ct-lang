@@ -584,26 +584,26 @@ static __attribute__((unused)) int ct_lir_LmodBase_lir_add_int(int * * arr, int 
 
 /* selfhost/ct-ast/lir/LModule.type.ct:523 */
 static __attribute__((unused)) const char * ct_lir_LmodBase_lir_tmp_prefix(int kind) {
-    int _ct_match272 __attribute__((unused)) = (kind);
-    if (1 && (_ct_match272 == 2))     {
+    int _ct_match277 __attribute__((unused)) = (kind);
+    if (1 && (_ct_match277 == 2))     {
         return "_ct_recv";
     }
-    else if (1 && (_ct_match272 == 3))     {
+    else if (1 && (_ct_match277 == 3))     {
         return "_ct_opt";
     }
-    else if (1 && (((_ct_match272 == 4)) || ((_ct_match272 == 5))))     {
+    else if (1 && (((_ct_match277 == 4)) || ((_ct_match277 == 5))))     {
         return "_ct_retval";
     }
-    else if (1 && (_ct_match272 == 6))     {
+    else if (1 && (_ct_match277 == 6))     {
         return "_ct_new";
     }
-    else if (1 && (_ct_match272 == 7))     {
+    else if (1 && (_ct_match277 == 7))     {
         return "_ct_q";
     }
-    else if (1 && (_ct_match272 == 8))     {
+    else if (1 && (_ct_match277 == 8))     {
         return "_ct_match";
     }
-    else if (1 && (_ct_match272 == 9))     {
+    else if (1 && (_ct_match277 == 9))     {
         return "_ct_sold";
     }
     else     {

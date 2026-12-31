@@ -129,16 +129,48 @@ namespace grammar;
 
 methods Expr {
 pub int expr_generic_param( const char *name){
-    int i;
+    const char *p, *start, *q, *e;
+    int wl, i, k, is_tag;
+
     if (!self->slices.instantiate->in_generic_tparam || !name || !name[0]) return 0;
-    for (i = 0; i < self->slices.instantiate->in_generic_ntparam; i++)
-        if (self->slices.instantiate->in_generic_tparam[i] && self->slices.instantiate->in_generic_tparam[i][0]
-            && strcmp(name, self->slices.instantiate->in_generic_tparam[i]) == 0)
-            return 1;
+    /* A type spelling may be a nested application that still mentions a
+       parameter (`Vec<Tree<T>>`); match whole identifier words so an
+       embedded `T` keeps the whole spelling symbolic, while a tag spelling
+       (`struct T`) stays a concrete tag. */
+    p = name;
+    while (*p) {
+        if ((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z')
+            || (*p >= '0' && *p <= '9') || *p == '_') {
+            start = p;
+            while ((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z')
+                   || (*p >= '0' && *p <= '9') || *p == '_') p++;
+            wl = (int)(p - start);
+            is_tag = 0;
+            q = start;
+            while (q > name && (q[-1] == ' ' || q[-1] == '\t')) q--;
+            e = q;
+            while (e > name && ((e[-1] >= 'a' && e[-1] <= 'z')
+                   || (e[-1] >= 'A' && e[-1] <= 'Z'))) e--;
+            if (((int)(q - e) == 6 && strncmp(e, "struct", 6) == 0)
+                || ((int)(q - e) == 5 && strncmp(e, "union", 5) == 0)
+                || ((int)(q - e) == 4 && strncmp(e, "enum", 4) == 0))
+                is_tag = 1;
+            if (!is_tag) {
+                for (i = 0; i < self->slices.instantiate->in_generic_ntparam; i++) {
+                    const char *gpn = self->slices.instantiate->in_generic_tparam[i];
+                    if (!gpn || !gpn[0]) continue;
+                    k = 0;
+                    while (gpn[k] && k < wl && gpn[k] == start[k]) k++;
+                    if (k == wl && gpn[k] == 0) return 1;
+                }
+            }
+        } else {
+            p++;
+        }
+    }
     return 0;
 }
 }
-
 
 
 
@@ -571,6 +603,18 @@ impl ExprInstantiateCallOps for ExprInstantiateHost {
                                sub2, tp[ti2].tparam.get(pi2), cargs[pi2]);
                     if (!sub2) return self->e->wire.sup->ps_fail( "out of memory");
                 }
+                if (self->e->slices.instantiate->inst_register_nested(sub2, depth + 1) != 0) return -1;
+                /* A field whose substituted spelling keeps a nested source
+                   application (`Vec<Tree<int>>`) is stored under its C tag so
+                   method lookup and field emission see one concrete type. */
+                if (strchr(sub2, '<')) {
+                    char *fbuf = source::Scratch::get()->scratch_alloc(TEXT_LIMIT);
+                    if (fbuf
+                        && self->e->wire.sym->adt()->regs->inst.ct_inst_resolve(sub2, fbuf, TEXT_LIMIT) == 0) {
+                        const char *fpool = source::InternNs::intern(fbuf);
+                        if (fpool) sub2 = fpool;
+                    }
+                }
                 struct AdtTable *w11_adt_122 = self->e->wire.sym->adt();
                 w11_adt_122->struct_field_at(si2, fi2)->name =
                     tp[ti2].field_at(fi2)->name;
@@ -581,7 +625,6 @@ impl ExprInstantiateCallOps for ExprInstantiateHost {
                     tp[ti2].field_at(fi2)->is_bitfield;
                 w11_adt_122->struct_field_at(si2, fi2)->is_pub =
                     tp[ti2].field_at(fi2)->is_pub;
-                if (self->e->slices.instantiate->inst_register_nested(sub2, depth + 1) != 0) return -1;
             }
             w11_adt_121->struct_at(si2)->nfields = tp[ti2].nfields;
             for (fi2 = 0; fi2 < tp[ti2].nuse; fi2++)
@@ -664,13 +707,25 @@ impl ExprInstantiateCallOps for ExprInstantiateHost {
            resolves it once the outer instance binds. */
         bad = 0;
         for (k = 0; k < nargs; k++)
-            if (self->e->expr_generic_param( args.get(k))) bad = 1;
+            if (self->e->expr_generic_param(args.get(k))) bad = 1;
         if (bad) return 0;
         for (k = 0; k < nargs; k++)
             if (self->e->slices.instantiate->inst_register_nested(args.get(k), depth + 1) != 0) return -1;
         for (k = 0; k < nargs; k++) {
-            const char *canon = symbols::TypeTextNs::type_canon_text(args.get(k));
+            const char *raw = args.get(k);
+            const char *canon = (const char *)0;
+            /* A nested instance argument resolves to its C tag (`struct
+               Tree_int`) so the outer instance's methods substitute a concrete
+               type, matching what the parser records for an explicit spelling. */
+            if (raw && strchr(raw, '<')) {
+                char *rbuf = source::Scratch::get()->scratch_alloc(TEXT_LIMIT);
+                if (rbuf
+                    && self->e->wire.sym->adt()->regs->inst.ct_inst_resolve(raw, rbuf, TEXT_LIMIT) == 0)
+                    canon = symbols::TypeTextNs::type_canon_text(rbuf);
+            }
+            if (!canon) canon = symbols::TypeTextNs::type_canon_text(raw);
             if (!canon
+                || symbols::TypeInstNs::row_set(&args, k, canon) != 0
                 || symbols::TypeInstNs::row_set(&cargs, k, canon) != 0)
                 return 0;
         }
