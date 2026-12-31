@@ -14,6 +14,6 @@ LOCK-SHAPE1	docs/planning/master-schedule.md §5.2	首次锁形（fmt 固化 + s
 FMT-CT	issues/lang/lang-69-dx-tooling.md	ct fmt Ct 版子命令（原窗 02-04~08）	02-04前后	LOCK-SHAPE1	1	low
 LANG-75	issues/lang/lang-75*.md	按卡面窗口执行	原 02-09~11	FMT-CT	1	low
 LANG-74	issues/lang/lang-74*.md	按卡面窗口执行	原 02-12~14	LANG-75	1	low
-CI-HEAD-FIX	issues/lang/lang-74*.md	打回重开：LANG-74 methods迁移回归（p86impl诊断/p209探针账/p72subscript/ir树diff/pub-syntax deprecated泄漏），HEAD 94bf8439 三平台红，done前必须HEAD ci全绿+run锚点	2026-12-31	LANG-74	0	high
+CI-HEAD-FIX	issues/lang/lang-74*.md	打回重开：LANG-74 methods迁移回归（p86impl诊断/p209探针账/p72subscript/ir树diff/pub-syntax deprecated泄漏），HEAD 94bf8439 三平台红，done前必须HEAD ci全绿+run锚点	2026-12-31	LANG-74	1	high
 LANG-75-BODY	issues/lang/lang-75-charstr-mutable-split.md	LANG-75 主体：CharStr const宿主+MutableCharStr拆分+字段位物化（队列里原LANG-75行只完成了语料前置）	01-02	CI-HEAD-FIX	0	high
 LANG-76	issues/lang/lang-76*.md	按卡面窗口执行	原 02-17~19	CI-HEAD-FIX	0	high

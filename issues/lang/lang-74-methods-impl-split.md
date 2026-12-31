@@ -191,5 +191,8 @@ ubuntu-gcc / macos-clang / ubuntu-clang-smoke，日志 `.temp/cihead/fail-94bf-*
 - 门禁：`g0/g1/g2/g4/g5/g6/g8/g9`、`fmt-lock`、`libc-ratchet`、`charstr-ratchet`、`trait-names`、
   `adt-signals`、`oo-gates`（4/4）全绿。
 
-**边界**：不动版本号；不动默认 LIR 发射路径输出；CI 三平台绿 run 锚点与队列 `done=1`
-在 `HEAD` ci 三平台 success 后回填（dev-prompt 硬判据）。
+**边界**：不动版本号；不动默认 LIR 发射路径输出。
+
+**CI 三平台绿 run 锚点**：run [`52965159267`](https://github.com/samxxu/ct-lang/actions/runs/52965159267)
+（code commit `135da92fb`）：`ubuntu-gcc` success / `ubuntu-clang-smoke` success / `macos-clang` success。
+队列 `CI-HEAD-FIX` 置 `done=1` 随本行所在 docs/queue 提交推送（dev-prompt 硬判据）。
