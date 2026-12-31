@@ -87,22 +87,7 @@ pub static void sha256_init(struct Sha256 *s)
     s->nbuf = 0;
     s->total = 0;
 }
-}
-struct PkgShaNs;
-struct PkgShaNsRec;
-methods PkgShaNsRec {
-/* SH-192: the 32-bit rotate for SHA-256.  A private static inline helper
-   instead of the old function-like macro: the argument is evaluated once and
-   n is masked to 0..31 so n == 0 cannot shift by the full width.  It rides the
-   SHA companion object (the same one as the recursive body) so PkgShaNs stays
-   at its 12-method cap. */
-    static inline unsigned int ror32(unsigned int x, unsigned int n)
-{
-    n &= 31u;
-    return n == 0u ? x : (x >> n) | (x << (32u - n));
-}
-}
-methods PkgShaNs {
+
 pub static void sha256_block(struct Sha256 *s, const unsigned char *p)
 {
     unsigned int w[64];
@@ -151,9 +136,7 @@ pub static void sha256_block(struct Sha256 *s, const unsigned char *p)
     s->h[6] = s->h[6] + g;
     s->h[7] = s->h[7] + h;
 }
-}
-struct PkgShaNs;
-methods PkgShaNs {
+
 pub static void sha256_update(struct Sha256 *s, const unsigned char *p, size_t n)
 {
     size_t i;
@@ -167,9 +150,7 @@ pub static void sha256_update(struct Sha256 *s, const unsigned char *p, size_t n
         }
     }
 }
-}
-struct PkgShaNs;
-methods PkgShaNs {
+
 pub static void sha256_final(struct Sha256 *s)
 {
     unsigned char pad[64];
@@ -186,9 +167,7 @@ pub static void sha256_final(struct Sha256 *s)
         pad[i] = (unsigned char)((bits >> (56 - 8 * (int)i)) & 255);
     PkgShaNs::sha256_update(s, pad, 8);
 }
-}
-struct PkgShaNs;
-methods PkgShaNs {
+
 pub static void sha256_hex(const struct Sha256 *s, char *out)
 {
     int i, j;
@@ -200,10 +179,7 @@ pub static void sha256_hex(const struct Sha256 *s, char *out)
     }
     out[64] = 0;
 }
-}
 
-struct PkgShaNs;
-methods PkgShaNs {
 /* SH-175 v2 framing: a record is
  *
  *   <path-len>:<path><type><mode-len>:<mode>[<bytes-len>:<bytes>]
@@ -332,9 +308,7 @@ pub static int sha256_file(struct Sha256 *s, const char *rel, const char *path,
     if (total != size) { fclose(f); return -1; }
     return fclose(f) == 0 ? 0 : -1;
 }
-}
-struct PkgShaNs;
-methods PkgShaNs {
+
 pub static char *sha_join(const char *a, const char *b)
 {
     size_t la, lb;
@@ -350,9 +324,7 @@ pub static char *sha_join(const char *a, const char *b)
     memcpy(out + la + 1, b, lb + 1);
     return out;
 }
-}
-struct PkgShaNs;
-methods PkgShaNs {
+
 pub static char *sha_copy(const char *s)
 {
     size_t l;
@@ -365,9 +337,7 @@ pub static char *sha_copy(const char *s)
     memcpy(out, s, l + 1);
     return out;
 }
-}
-struct PkgShaNs;
-methods PkgShaNs {
+
 pub static int sha_paths_add(struct ShaPaths *sp, const char *rel)
 {
     char *copy;
@@ -382,9 +352,7 @@ pub static int sha_paths_add(struct ShaPaths *sp, const char *rel)
     sp->n++;
     return 0;
 }
-}
-struct PkgShaNs;
-methods PkgShaNs {
+
 pub static void sha_paths_free(struct ShaPaths *sp)
 {
     int i;
@@ -393,9 +361,7 @@ pub static void sha_paths_free(struct ShaPaths *sp)
     if (sp->row.len() > 0) sp->row.release();
     sp->n = 0;
 }
-}
-struct PkgShaNs;
-methods PkgShaNs {
+
 /* SH-175: the sorted walk list must be a set of non-empty relative paths before
    its records reach the digest. The walk cannot produce a duplicate in normal
    use, but the digest itself must not depend on that assumption: an empty path
@@ -429,6 +395,32 @@ pub static int sha_paths_check(struct ShaPaths *sp)
     }
     return 0;
 }
+
+    pub static int sha_collect(const char *dir, const char *rel, struct ShaPaths *sp)
+    {
+        struct PkgShaNsRec *ns = PkgShaNsRec::get();
+        return ns->sha_collect_rec(dir, rel, sp);
+    }
+}
+struct PkgShaNs;
+struct PkgShaNsRec;
+methods PkgShaNsRec {
+/* SH-192: the 32-bit rotate for SHA-256.  A private static inline helper
+   instead of the old function-like macro: the argument is evaluated once and
+   n is masked to 0..31 so n == 0 cannot shift by the full width.  It rides the
+   SHA companion object (the same one as the recursive body) so PkgShaNs stays
+   at its 12-method cap. */
+    static inline unsigned int ror32(unsigned int x, unsigned int n)
+{
+    n &= 31u;
+    return n == 0u ? x : (x >> n) | (x << (32u - n));
+}
+
+    pub static struct PkgShaNsRec *get()
+    {
+        static struct PkgShaNsRec pkg_sha_ns_rec_session;
+        return &pkg_sha_ns_rec_session;
+    }
 }
 struct PkgShaNs;
 
@@ -446,21 +438,7 @@ pub trait ct_PkgShaNsRecOps {
 pub struct PkgShaNsRec {
 } use ct_PkgShaNsRecOps;
 
-methods PkgShaNsRec {
-    pub static struct PkgShaNsRec *get()
-    {
-        static struct PkgShaNsRec pkg_sha_ns_rec_session;
-        return &pkg_sha_ns_rec_session;
-    }
-}
 
-methods PkgShaNs {
-    pub static int sha_collect(const char *dir, const char *rel, struct ShaPaths *sp)
-    {
-        struct PkgShaNsRec *ns = PkgShaNsRec::get();
-        return ns->sha_collect_rec(dir, rel, sp);
-    }
-}
 impl ct_PkgShaNsRecOps for PkgShaNsRec {
 int sha_collect_rec(const char *dir, const char *rel, struct ShaPaths *sp)
 {
@@ -556,9 +534,7 @@ pub static void sha_sort(struct ShaPaths *sp)
         sp->row.set(j + 1, tmp);
     }
 }
-}
-struct PkgStoreNs;
-methods PkgStoreNs {
+
     pub static int pkgo_copy_file(struct Pkg *self_, const char *src, const char *dst)
     {
         FILE *in, *out;
@@ -590,100 +566,13 @@ methods PkgStoreNs {
         if (fclose(out) != 0) return -1;
         return 0;
     }
-}
-struct PkgStoreNs;
 
-/* REF-3c O7.9: `pkgo_copy_tree` is self-recursive; this trait declaration is
-   its forward prototype (B8).  It sits after the unit's type
-   declarations so a `struct X *` parameter is visible.  The static
-   wrapper on `PkgStoreNs` keeps the public call shape; the recursive body
-   lives on its own 0-field object so the main companion stays <=12
-   methods. */
-struct PkgStoreNsRec;
-pub trait ct_PkgStoreNsRecOps {
-    int pkgo_copy_tree_rec(struct Pkg *self_, const char *src, const char *dst);
-}
-
-pub struct PkgStoreNsRec {
-} use ct_PkgStoreNsRecOps;
-
-methods PkgStoreNsRec {
-    pub static struct PkgStoreNsRec *get()
-    {
-        static struct PkgStoreNsRec pkg_store_ns_rec_session;
-        return &pkg_store_ns_rec_session;
-    }
-
-    /* The one cleanup site for pkgo_copy_tree_rec's per-entry path pair: the
-       two sha_join results are released together while preserving the loop's
-       result code. One helper keeps the s/t free pair out of every break path
-       without adding a goto (source-audit H5). */
-    pub static int pkgo_copy_tree_done(char *s, char *t, int rc)
-    {
-        free(s);
-        free(t);
-        return rc;
-    }
-}
-
-methods PkgStoreNs {
     pub static int pkgo_copy_tree(struct Pkg *self_, const char *src, const char *dst)
     {
         struct PkgStoreNsRec *ns = PkgStoreNsRec::get();
         return ns->pkgo_copy_tree_rec(self_, src, dst);
     }
-}
-impl ct_PkgStoreNsRecOps for PkgStoreNsRec {
-    int pkgo_copy_tree_rec(struct Pkg *self_, const char *src, const char *dst)
-    {
-        DIR *d;
-        struct dirent *e;
-        struct stat st;
-        struct stat ds;
-        char *s, *t;
-        int rc;
-        (void)self_;
 
-        rc = 0;
-        /* SEC-19b: store directories are owner-only (0700). */
-        if (mkdir(dst, 0700) != 0) {
-            if (stat(dst, &ds) != 0 || !S_ISDIR(ds.st_mode)) return -1;
-        }
-        d = opendir(src);
-        if (!d) return -1;
-        for (;;) {
-            e = readdir(d);
-            if (e == NULL) break;
-            if (strcmp(e->d_name, ".") == 0 || strcmp(e->d_name, "..") == 0) continue;
-            if (strcmp(e->d_name, ".git") == 0 || strcmp(e->d_name, "vendor") == 0) continue;
-            if (strcmp(e->d_name, ".ctcache") == 0) continue;
-            /* S1a-0 C2i: source and destination paths grow with the tree, not
-               with a 512-byte stack row. */
-            s = PkgShaNs::sha_join(src, e->d_name);
-            t = PkgShaNs::sha_join(dst, e->d_name);
-            if (!s || !t) { rc = PkgStoreNsRec::pkgo_copy_tree_done(s, t, -1); break; }
-            /* F12 / SEC-10: `stat` follows a link, which is how a package
-               shipped `.ssh/id_rsa` into the store. `lstat` sees the link
-               itself, and a package tree is refused rather than followed. */
-            if (lstat(s, &st) != 0) { rc = PkgStoreNsRec::pkgo_copy_tree_done(s, t, -1); break; }
-            if (S_ISLNK(st.st_mode)) {
-                fprintf(stderr, "ctc: package file '%s' is a symbolic link; package trees may not carry links\n", s);
-                rc = PkgStoreNsRec::pkgo_copy_tree_done(s, t, -1);
-                break;
-            }
-            if (S_ISDIR(st.st_mode)) {
-                if (PkgStoreNs::pkgo_copy_tree(self_, s, t) != 0) { rc = PkgStoreNsRec::pkgo_copy_tree_done(s, t, -1); break; }
-            } else if (S_ISREG(st.st_mode)) {
-                if (PkgStoreNs::pkgo_copy_file(self_, s, t) != 0) { rc = PkgStoreNsRec::pkgo_copy_tree_done(s, t, -1); break; }
-            }
-            rc = PkgStoreNsRec::pkgo_copy_tree_done(s, t, rc);
-        }
-        closedir(d);
-        return rc;
-    }
-}
-struct PkgStoreNs;
-methods PkgStoreNs {
     pub static int pkgo_dir_digest_mode(struct Pkg *self_, const char *dir,
                                         char *out, size_t cap, int v1)
     {
@@ -732,16 +621,12 @@ methods PkgStoreNs {
         if (w < 0 || (size_t)w >= cap) return -1;
         return 0;
     }
-}
-struct PkgStoreNs;
-methods PkgStoreNs {
+
     pub static int pkgo_dir_digest(struct Pkg *self_, const char *dir, char *out, size_t cap)
     {
         return PkgStoreNs::pkgo_dir_digest_mode(self_, dir, out, cap, 0);
     }
-}
-struct PkgStoreNs;
-methods PkgStoreNs {
+
     pub static int pkgo_ensure_dir(struct Pkg *self_, const char *path)
     {
         struct stat st;
@@ -750,9 +635,7 @@ methods PkgStoreNs {
         if (stat(path, &st) == 0 && S_ISDIR(st.st_mode)) return 0;
         return -1;
     }
-}
-struct PkgStoreNs;
-methods PkgStoreNs {
+
 pub static char *pkg_store_root(void)
 {
     const char *ct, *home;
@@ -766,9 +649,7 @@ pub static char *pkg_store_root(void)
     }
     return pkg_pathf(&g_pkg, "%s/.ct", home);
 }
-}
-struct PkgStoreNs;
-methods PkgStoreNs {
+
 pub static char *pkg_store_dir(const char *publisher, const char *name, const char *ver)
 {
     char *root;
@@ -782,9 +663,7 @@ pub static char *pkg_store_dir(const char *publisher, const char *name, const ch
     if (!root) return (char *)0;
     return pkg_pathf(&g_pkg, "%s/pkg/%s/%s/%s", root, publisher, name, ver);
 }
-}
-struct PkgStoreNs;
-methods PkgStoreNs {
+
 pub static char *pkg_store_pkgdir(const char *full, const char *ver)
 {
     char *root;
@@ -798,9 +677,7 @@ pub static char *pkg_store_pkgdir(const char *full, const char *ver)
     if (!root) return (char *)0;
     return pkg_pathf(&g_pkg, "%s/pkg/%s/%s", root, full, ver);
 }
-}
-struct PkgStoreNs;
-methods PkgStoreNs {
+
 pub static int pkg_mkdirs(const char *path)
 {
     char *tmp;
@@ -820,9 +697,7 @@ pub static int pkg_mkdirs(const char *path)
     }
     return 0;
 }
-}
-struct PkgStoreNs;
-methods PkgStoreNs {
+
 pub static int pkg_identity_check(const char *src, const char *publisher,
                               const char *name, const char *nsroot)
 {
@@ -837,9 +712,7 @@ pub static int pkg_identity_check(const char *src, const char *publisher,
     }
     return 0;
 }
-}
-struct PkgStoreNs;
-methods PkgStoreNs {
+
 pub static char *pkg_store_commit(const char *src, const char *publisher, const char *name,
                               const char *ver, const char *nsroot, const char *dig)
 {
@@ -893,3 +766,88 @@ pub static char *pkg_store_commit(const char *src, const char *publisher, const 
     return store;
 }
 }
+struct PkgStoreNs;
+
+/* REF-3c O7.9: `pkgo_copy_tree` is self-recursive; this trait declaration is
+   its forward prototype (B8).  It sits after the unit's type
+   declarations so a `struct X *` parameter is visible.  The static
+   wrapper on `PkgStoreNs` keeps the public call shape; the recursive body
+   lives on its own 0-field object so the main companion stays <=12
+   methods. */
+struct PkgStoreNsRec;
+pub trait ct_PkgStoreNsRecOps {
+    int pkgo_copy_tree_rec(struct Pkg *self_, const char *src, const char *dst);
+}
+
+pub struct PkgStoreNsRec {
+} use ct_PkgStoreNsRecOps;
+
+methods PkgStoreNsRec {
+    pub static struct PkgStoreNsRec *get()
+    {
+        static struct PkgStoreNsRec pkg_store_ns_rec_session;
+        return &pkg_store_ns_rec_session;
+    }
+
+    /* The one cleanup site for pkgo_copy_tree_rec's per-entry path pair: the
+       two sha_join results are released together while preserving the loop's
+       result code. One helper keeps the s/t free pair out of every break path
+       without adding a goto (source-audit H5). */
+    pub static int pkgo_copy_tree_done(char *s, char *t, int rc)
+    {
+        free(s);
+        free(t);
+        return rc;
+    }
+}
+
+impl ct_PkgStoreNsRecOps for PkgStoreNsRec {
+    int pkgo_copy_tree_rec(struct Pkg *self_, const char *src, const char *dst)
+    {
+        DIR *d;
+        struct dirent *e;
+        struct stat st;
+        struct stat ds;
+        char *s, *t;
+        int rc;
+        (void)self_;
+
+        rc = 0;
+        /* SEC-19b: store directories are owner-only (0700). */
+        if (mkdir(dst, 0700) != 0) {
+            if (stat(dst, &ds) != 0 || !S_ISDIR(ds.st_mode)) return -1;
+        }
+        d = opendir(src);
+        if (!d) return -1;
+        for (;;) {
+            e = readdir(d);
+            if (e == NULL) break;
+            if (strcmp(e->d_name, ".") == 0 || strcmp(e->d_name, "..") == 0) continue;
+            if (strcmp(e->d_name, ".git") == 0 || strcmp(e->d_name, "vendor") == 0) continue;
+            if (strcmp(e->d_name, ".ctcache") == 0) continue;
+            /* S1a-0 C2i: source and destination paths grow with the tree, not
+               with a 512-byte stack row. */
+            s = PkgShaNs::sha_join(src, e->d_name);
+            t = PkgShaNs::sha_join(dst, e->d_name);
+            if (!s || !t) { rc = PkgStoreNsRec::pkgo_copy_tree_done(s, t, -1); break; }
+            /* F12 / SEC-10: `stat` follows a link, which is how a package
+               shipped `.ssh/id_rsa` into the store. `lstat` sees the link
+               itself, and a package tree is refused rather than followed. */
+            if (lstat(s, &st) != 0) { rc = PkgStoreNsRec::pkgo_copy_tree_done(s, t, -1); break; }
+            if (S_ISLNK(st.st_mode)) {
+                fprintf(stderr, "ctc: package file '%s' is a symbolic link; package trees may not carry links\n", s);
+                rc = PkgStoreNsRec::pkgo_copy_tree_done(s, t, -1);
+                break;
+            }
+            if (S_ISDIR(st.st_mode)) {
+                if (PkgStoreNs::pkgo_copy_tree(self_, s, t) != 0) { rc = PkgStoreNsRec::pkgo_copy_tree_done(s, t, -1); break; }
+            } else if (S_ISREG(st.st_mode)) {
+                if (PkgStoreNs::pkgo_copy_file(self_, s, t) != 0) { rc = PkgStoreNsRec::pkgo_copy_tree_done(s, t, -1); break; }
+            }
+            rc = PkgStoreNsRec::pkgo_copy_tree_done(s, t, rc);
+        }
+        closedir(d);
+        return rc;
+    }
+}
+struct PkgStoreNs;
