@@ -241,5 +241,33 @@ else
     fi
 fi
 
+# LANG-80-MERGE: one block per type can place a method call before the
+# callee's block; method bodies resolve against the unit's whole method table
+# and build mode declares private methods before its bodies.
+p="$tmp/forward_block"
+mkdir -p "$p"
+cat >"$p/main.ct" <<'CT'
+struct FA { int x; }
+struct FB { int y; }
+methods FA {
+    static int f() { return FB::g() + 1; }
+}
+methods FB {
+    static int g() { return 7; }
+}
+int main(void) {
+    printf("%d\n", FA::f());
+    return 0;
+}
+CT
+mkdir -p "$p/out"
+if ( cd "$p" && "$CT" build --emit-c main.ct -o out ) >"$p/log" 2>&1 \
+   && "$CC" -std=c99 -Wall -Wextra "$p/out/main.c" -o "$p/main" >"$p/cc.log" 2>&1 \
+   && [ "$("$p/main")" = "8" ]; then
+    ok "A8: merged single-block methods resolve a method declared later"
+else
+    bad "A8: forward method across blocks" "$(head -3 "$p/log" "$p/cc.log" 2>/dev/null | tr '\n' ' ')"
+fi
+
 echo "lang74_methods: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

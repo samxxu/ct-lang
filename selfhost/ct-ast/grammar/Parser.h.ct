@@ -61,6 +61,9 @@ import grammar::TypeChk;
 #define TEXT_LIMIT 65536
 #define MAX_TRAITS 64
 #define NO_NODE (-2)
+/* LANG-80: deferred inherent-method bodies waiting for the unit's full
+   declaration set (methods on a type must resolve regardless of block order). */
+#define L80_DEFER_MAX 512
 /* only the node kinds this pass builds or reads; the numbers are the shared
    contract with the expression/statement sub-objects and the emitter */
 /* Phase 78 S2a: the statement kinds the `out` definite-assignment walk reads.
@@ -458,6 +461,40 @@ pub struct ParserScratch {
        created, so a second block is rejected at any position (not only when
        adjacent).  Cross-unit duplicates are out of this scan's scope. */
     int methods_base;
+    /* LANG-80: a unit's inherent method bodies are parsed after its top-level
+       declarations so a merged `methods X` block can call any method or type
+       declared anywhere in the unit.  The record keeps the signature scope
+       facts and the lexer snapshot at the body's opening brace. */
+    int  l80_ndef;
+    int  l80_mnode[512];
+    int  l80_params[512];
+    int  l80_line[512];
+    int  l80_is_static[512];
+    int  l80_nparams[512];
+    const char *l80_ret[512];
+    const char *l80_cur[512];
+    const char *l80_stype[512];
+    int  l80_pis_slice[8192];
+    int  l80_pconst[8192];
+    const char *l80_pelem[8192];
+    int  l80_pos[512];
+    int  l80_bol[512];
+    int  l80_lexline[512];
+    int  l80_tokstart[512];
+    int  l80_lstart[512];
+    int  l80_tok[512];
+    long l80_toknum[512];
+    int  l80_tokline[512];
+    int  l80_tokfloat[512];
+    int  l80_toktrunc[512];
+    int  l80_tokovf[512];
+    const char *l80_tptr[512];
+    int  l80_tlen[512];
+    const char *l80_sptr[512];
+    int  l80_slen[512];
+    int  l80_last_slice[16];
+    int  l80_last_const[16];
+    const char *l80_last_elem[16];
 }
 
 /* REF-3 O5: the five sub-objects the parser delegates its helper families to. */
@@ -4859,6 +4896,7 @@ impl ParseOps for Parser {
         prog = self->wire.sup->ps_new_node( N_PROG);
         if (prog < 0) return -1;
         self->scratch.methods_base = self->wire.arena->nnode();
+        self->scratch.l80_ndef = 0;
         base = diag::DiagStats::nsem();
         self->state.seen_decl = 0;
         self->wire.ex->modes.cur_unit = self->scratch.cur_unit;
@@ -4948,6 +4986,144 @@ impl ParseOps for Parser {
             }
             if (self->decl->append_node(prog, n) != 0) return -1;
             self->state.seen_decl = 1;
+        }
+        /* LANG-80: replay the unit's inherent method bodies now that every
+           top-level method signature is registered.  The lexer is restored to
+           each saved body brace and then put back at the end cursor. */
+        if (diag::DiagStats::nsem() == base) {
+            int l80_di, l80_end_pos, l80_end_bol, l80_end_line, l80_end_ts, l80_end_ls;
+            int l80_end_tok, l80_end_tline, l80_end_tf, l80_end_tt, l80_end_to;
+            long l80_end_tn;
+            const char *l80_end_tp, *l80_end_sp;
+            int l80_end_tl, l80_end_sl;
+            l80_end_pos = self->wire.stream.pos();
+            l80_end_bol = self->wire.stream.bol();
+            l80_end_line = self->wire.stream.cur_line();
+            l80_end_ts = self->wire.stream.tokstart();
+            l80_end_ls = self->wire.stream.lstart();
+            l80_end_tok = self->wire.stream.peek();
+            l80_end_tn = self->wire.stream.toknum();
+            l80_end_tline = self->wire.stream.line();
+            l80_end_tf = self->wire.stream.tokfloat();
+            l80_end_tt = self->wire.stream.trunc();
+            l80_end_to = self->wire.stream.tokovf();
+            l80_end_tp = self->wire.stream.text_ptr();
+            l80_end_tl = self->wire.stream.text_len();
+            l80_end_sp = self->wire.stream.suffix_ptr();
+            l80_end_sl = self->wire.stream.suffix_len();
+            for (l80_di = 0; l80_di < self->scratch.l80_ndef; l80_di++) {
+                int l80_m, l80_p, l80_vi, l80_pi, l80_body;
+                const char *l80_pn;
+                struct ParseCtx *l80_ctx;
+                struct Scope *l80_sc;
+                l80_m = self->scratch.l80_mnode[l80_di];
+                self->wire.stream.set_pos(self->scratch.l80_pos[l80_di]);
+                self->wire.stream.set_bol(self->scratch.l80_bol[l80_di]);
+                self->wire.stream.set_line(self->scratch.l80_lexline[l80_di]);
+                self->wire.stream.set_tokstart(self->scratch.l80_tokstart[l80_di]);
+                self->wire.stream.set_lstart(self->scratch.l80_lstart[l80_di]);
+                self->wire.stream.set_tok(self->scratch.l80_tok[l80_di]);
+                self->wire.stream.set_toknum(self->scratch.l80_toknum[l80_di]);
+                self->wire.stream.set_tokline(self->scratch.l80_tokline[l80_di]);
+                self->wire.stream.set_tokfloat(self->scratch.l80_tokfloat[l80_di]);
+                self->wire.stream.set_toktrunc(self->scratch.l80_toktrunc[l80_di]);
+                self->wire.stream.set_tokovf(self->scratch.l80_tokovf[l80_di]);
+                self->wire.stream.set_tokstr_ptr(self->scratch.l80_tptr[l80_di]);
+                self->wire.stream.set_tokstr_len(self->scratch.l80_tlen[l80_di]);
+                self->wire.stream.set_toksuffix_ptr(self->scratch.l80_sptr[l80_di]);
+                self->wire.stream.set_toksuffix_len(self->scratch.l80_slen[l80_di]);
+                if (self->wire.sup->ps_push_scope() != 0) return -1;
+                l80_sc = self->wire.sym->scope();
+                l80_ctx = self->wire.sym->ctx();
+                if (!self->scratch.l80_is_static[l80_di]) {
+                    if (self->wire.sup->ps_declare_var("self", self->scratch.l80_stype[l80_di]) != 0) {
+                        self->wire.sup->ps_pop_scope();
+                        return -1;
+                    }
+                }
+                l80_pi = 0;
+                for (l80_p = self->scratch.l80_params[l80_di]; l80_p > 0;
+                     l80_p = (*self->wire.arena->node(l80_p)).next) {
+                    l80_pn = (*self->wire.arena->node(l80_p)).text2;
+                    if (self->wire.sup->ps_declare_var(l80_pn,
+                            (*self->wire.arena->node(l80_p)).text) != 0) {
+                        self->wire.sup->ps_pop_scope();
+                        return -1;
+                    }
+                    l80_vi = l80_ctx->find_var(l80_pn);
+                    if (l80_vi >= 0) {
+                        l80_sc->var_at(l80_vi)->is_fnparam = 1;
+                        l80_sc->var_at(l80_vi)->ref_param = (*self->wire.arena->node(l80_p)).aux == 2;
+                        l80_sc->var_at(l80_vi)->out_param = (*self->wire.arena->node(l80_p)).aux == 3;
+                        l80_sc->var_at(l80_vi)->initialized = (*self->wire.arena->node(l80_p)).aux == 3 ? 0 : 1;
+                        if ((*self->wire.arena->node(l80_p)).aux == 1) {
+                            l80_sc->var_at(l80_vi)->borrowed = 1;
+                            l80_sc->var_at(l80_vi)->is_param = 1;
+                            l80_sc->var_at(l80_vi)->own_line = self->scratch.l80_line[l80_di];
+                        }
+                        if ((*self->wire.arena->node(l80_p)).text3[0]) {
+                            l80_sc->var_at(l80_vi)->is_array = 1;
+                            l80_sc->var_at(l80_vi)->dims = source::InternNs::intern(
+                                (*self->wire.arena->node(l80_p)).text3);
+                            if (!l80_sc->var_at(l80_vi)->dims) {
+                                self->wire.sup->ps_pop_scope();
+                                return self->wire.sup->ps_fail("out of memory");
+                            }
+                        }
+                        if (l80_pi < 16
+                            && self->scratch.l80_pis_slice[l80_di * 16 + l80_pi]) {
+                            l80_sc->var_at(l80_vi)->is_slice = 1;
+                            l80_sc->var_at(l80_vi)->slice_elem =
+                                self->scratch.l80_pelem[l80_di * 16 + l80_pi];
+                            l80_sc->var_at(l80_vi)->slice_const =
+                                self->scratch.l80_pconst[l80_di * 16 + l80_pi];
+                        }
+                    }
+                    l80_pi++;
+                }
+                l80_ctx->ret_type = self->scratch.l80_ret[l80_di];
+                self->scratch.cur_func = self->scratch.l80_cur[l80_di];
+                PsLeakNs::set_leak_active(1);
+                PsLeakNs::set_leak_frame(l80_sc->nscope + 1);
+                PsLeakNs::set_leak_impl(1);
+                self->wire.st->slices.control->func_begin();
+                l80_body = self->wire.st->parse_block();
+                PsLeakNs::set_leak_active(0);
+                PsLeakNs::set_leak_frame(-1);
+                PsLeakNs::set_leak_impl(0);
+                self->scratch.cur_func = "";
+                l80_ctx->ret_type = "";
+                if (l80_body < 0) {
+                    self->wire.sup->ps_pop_scope();
+                    return -1;
+                }
+                if (self->slices.body->parser_out_check_body(l80_body,
+                        self->scratch.l80_params[l80_di], self->scratch.l80_line[l80_di]) != 0) {
+                    self->wire.sup->ps_pop_scope();
+                    return -1;
+                }
+                if (self->wire.st->slices.control->func_end() != 0) {
+                    self->wire.sup->ps_pop_scope();
+                    return -1;
+                }
+                if (self->wire.sup->ps_pop_scope() != 0) return -1;
+                (*self->wire.arena->node(l80_m)).b = l80_body;
+            }
+            self->wire.stream.set_pos(l80_end_pos);
+            self->wire.stream.set_bol(l80_end_bol);
+            self->wire.stream.set_line(l80_end_line);
+            self->wire.stream.set_tokstart(l80_end_ts);
+            self->wire.stream.set_lstart(l80_end_ls);
+            self->wire.stream.set_tok(l80_end_tok);
+            self->wire.stream.set_toknum(l80_end_tn);
+            self->wire.stream.set_tokline(l80_end_tline);
+            self->wire.stream.set_tokfloat(l80_end_tf);
+            self->wire.stream.set_toktrunc(l80_end_tt);
+            self->wire.stream.set_tokovf(l80_end_to);
+            self->wire.stream.set_tokstr_ptr(l80_end_tp);
+            self->wire.stream.set_tokstr_len(l80_end_tl);
+            self->wire.stream.set_toksuffix_ptr(l80_end_sp);
+            self->wire.stream.set_toksuffix_len(l80_end_sl);
         }
         /* SH-158: the unit is fully read, so a forward Ct call now resolves
            and a prototype without a definition is visibly bare C. Run these
@@ -5235,6 +5411,14 @@ impl ParseParamsOps for Parser {
 
         self->scratch.nparams = 0;
         self->scratch.variadic = 0;
+        {
+            int l80_k;
+            for (l80_k = 0; l80_k < 16; l80_k++) {
+                self->scratch.l80_last_slice[l80_k] = 0;
+                self->scratch.l80_last_const[l80_k] = 0;
+                self->scratch.l80_last_elem[l80_k] = "";
+            }
+        }
         first = 0;
         tail = 0;
         if (self->wire.sup->ps_expect( "(") != 0) return -1;
@@ -5371,6 +5555,12 @@ impl ParseParamsOps for Parser {
                         if (!w11_scope_347->var_at(vi)->slice_elem)
                             return self->wire.sup->ps_fail( "out of memory");
                         w11_scope_347->var_at(vi)->slice_const = slice_const;
+                    }
+                    if (self->scratch.nparams < 16) {
+                        self->scratch.l80_last_slice[self->scratch.nparams] = is_slice;
+                        self->scratch.l80_last_const[self->scratch.nparams] = slice_const;
+                        self->scratch.l80_last_elem[self->scratch.nparams] =
+                            is_slice ? source::InternNs::intern(slice_elem) : "";
                     }
                 }
             }
@@ -6606,23 +6796,59 @@ impl ParseImplDeclOps for Parser {
                 return diag::DiagBanner::sem_error(source::PosNs::new(mline, 1),
                     "an ABI marker is not allowed on this method", PsUtilNs::path());
             }
-            self->wire.sym->ctx()->ret_type = ret;
             struct AdtTable *w11_adt_265 = self->wire.sym->adt();
             self->scratch.cur_func = source::ct_internf("%s_%s_%s",
                      w11_adt_265->struct_at(si)->name, rtrait, mname);
             if (!self->scratch.cur_func) return self->wire.sup->ps_fail( "out of memory");
-            /* the method body tracks leaks too; a method symbol is not in the
-               function table, so nothing feeds `ret_owned` back to callers */
-            PsLeakNs::set_leak_active(1);
-            PsLeakNs::set_leak_frame(self->wire.sym->scope()->nscope + 1);
-            PsLeakNs::set_leak_impl(1);
-            self->wire.st->slices.control->func_begin();
             mnode = self->slices.imp->pim_method_node(  /* SH-182 P1 */ti, tm_i, si, mline, ret, mname, params, -1, meth_variadic);
             if (mnode < 0) return -1;
             if (has_abi) (*self->wire.arena->node(mnode)).sflags |= 2;
             if (tail < 0) (*self->wire.arena->node(node)).a = mnode;
             else (*self->wire.arena->node(tail)).next = mnode;
             tail = mnode;
+            if (self->scratch.nparams <= 16
+                && self->scratch.l80_ndef < L80_DEFER_MAX) {
+                int l80_di, l80_pi;
+                l80_di = self->scratch.l80_ndef;
+                self->scratch.l80_mnode[l80_di] = mnode;
+                self->scratch.l80_params[l80_di] = params;
+                self->scratch.l80_line[l80_di] = mline;
+                self->scratch.l80_is_static[l80_di] = 0;
+                self->scratch.l80_nparams[l80_di] = self->scratch.nparams;
+                self->scratch.l80_ret[l80_di] = ret;
+                self->scratch.l80_cur[l80_di] = self->scratch.cur_func;
+                self->scratch.l80_stype[l80_di] = stype;
+                for (l80_pi = 0; l80_pi < 16; l80_pi++) {
+                    self->scratch.l80_pis_slice[l80_di * 16 + l80_pi] = self->scratch.l80_last_slice[l80_pi];
+                    self->scratch.l80_pconst[l80_di * 16 + l80_pi] = self->scratch.l80_last_const[l80_pi];
+                    self->scratch.l80_pelem[l80_di * 16 + l80_pi] = self->scratch.l80_last_elem[l80_pi];
+                }
+                self->scratch.l80_pos[l80_di] = self->wire.stream.pos();
+                self->scratch.l80_bol[l80_di] = self->wire.stream.bol();
+                self->scratch.l80_lexline[l80_di] = self->wire.stream.cur_line();
+                self->scratch.l80_tokstart[l80_di] = self->wire.stream.tokstart();
+                self->scratch.l80_lstart[l80_di] = self->wire.stream.lstart();
+                self->scratch.l80_tok[l80_di] = self->wire.stream.peek();
+                self->scratch.l80_toknum[l80_di] = self->wire.stream.toknum();
+                self->scratch.l80_tokline[l80_di] = self->wire.stream.line();
+                self->scratch.l80_tokfloat[l80_di] = self->wire.stream.tokfloat();
+                self->scratch.l80_toktrunc[l80_di] = self->wire.stream.trunc();
+                self->scratch.l80_tokovf[l80_di] = self->wire.stream.tokovf();
+                self->scratch.l80_tptr[l80_di] = self->wire.stream.text_ptr();
+                self->scratch.l80_tlen[l80_di] = self->wire.stream.text_len();
+                self->scratch.l80_sptr[l80_di] = self->wire.stream.suffix_ptr();
+                self->scratch.l80_slen[l80_di] = self->wire.stream.suffix_len();
+                self->scratch.l80_ndef = l80_di + 1;
+                self->scratch.cur_func = "";
+                if (self->wire.sup->ps_pop_scope() != 0) return -1;
+                if (self->wire.sup->ps_skip_body() != 0) return -1;
+                continue;
+            }
+            self->wire.sym->ctx()->ret_type = ret;
+            PsLeakNs::set_leak_active(1);
+            PsLeakNs::set_leak_frame(self->wire.sym->scope()->nscope + 1);
+            PsLeakNs::set_leak_impl(1);
+            self->wire.st->slices.control->func_begin();
             body = self->wire.st->parse_block();
             PsLeakNs::set_leak_active(0);
             PsLeakNs::set_leak_frame(-1);
@@ -6870,13 +7096,11 @@ impl ParseImplDeclOps for Parser {
                 }
                 free(pa);
             }
-            self->wire.sym->ctx()->ret_type = ret;
-            self->scratch.cur_func = source::ct_internf("%s_%s", rname, mname);
-            if (!self->scratch.cur_func) return self->wire.sup->ps_fail( "out of memory");
-            PsLeakNs::set_leak_active(1);
-            PsLeakNs::set_leak_frame(self->wire.sym->scope()->nscope + 1);
-            PsLeakNs::set_leak_impl(1);
-            self->wire.st->slices.control->func_begin();
+            {
+                const char *l80_cur = source::ct_internf("%s_%s", rname, mname);
+                if (!l80_cur) return self->wire.sup->ps_fail( "out of memory");
+                self->scratch.cur_func = l80_cur;
+            }
             mnode = self->wire.sup->ps_new_node( N_METHOD);  /* SH-182 P1: pre-register before body */
             if (mnode < 0) return -1;
             /* SH-130 O1: keep the method declaration line for the trace
@@ -6899,6 +7123,49 @@ impl ParseImplDeclOps for Parser {
             if (tail < 0) (*self->wire.arena->node(node)).a = mnode;
             else (*self->wire.arena->node(tail)).next = mnode;
             tail = mnode;
+            if (self->scratch.nparams <= 16
+                && self->scratch.l80_ndef < L80_DEFER_MAX) {
+                int l80_di, l80_pi;
+                l80_di = self->scratch.l80_ndef;
+                self->scratch.l80_mnode[l80_di] = mnode;
+                self->scratch.l80_params[l80_di] = params;
+                self->scratch.l80_line[l80_di] = mline;
+                self->scratch.l80_is_static[l80_di] = is_static;
+                self->scratch.l80_nparams[l80_di] = self->scratch.nparams;
+                self->scratch.l80_ret[l80_di] = ret;
+                self->scratch.l80_cur[l80_di] = self->scratch.cur_func;
+                self->scratch.l80_stype[l80_di] = stype;
+                for (l80_pi = 0; l80_pi < 16; l80_pi++) {
+                    self->scratch.l80_pis_slice[l80_di * 16 + l80_pi] = self->scratch.l80_last_slice[l80_pi];
+                    self->scratch.l80_pconst[l80_di * 16 + l80_pi] = self->scratch.l80_last_const[l80_pi];
+                    self->scratch.l80_pelem[l80_di * 16 + l80_pi] = self->scratch.l80_last_elem[l80_pi];
+                }
+                self->scratch.l80_pos[l80_di] = self->wire.stream.pos();
+                self->scratch.l80_bol[l80_di] = self->wire.stream.bol();
+                self->scratch.l80_lexline[l80_di] = self->wire.stream.cur_line();
+                self->scratch.l80_tokstart[l80_di] = self->wire.stream.tokstart();
+                self->scratch.l80_lstart[l80_di] = self->wire.stream.lstart();
+                self->scratch.l80_tok[l80_di] = self->wire.stream.peek();
+                self->scratch.l80_toknum[l80_di] = self->wire.stream.toknum();
+                self->scratch.l80_tokline[l80_di] = self->wire.stream.line();
+                self->scratch.l80_tokfloat[l80_di] = self->wire.stream.tokfloat();
+                self->scratch.l80_toktrunc[l80_di] = self->wire.stream.trunc();
+                self->scratch.l80_tokovf[l80_di] = self->wire.stream.tokovf();
+                self->scratch.l80_tptr[l80_di] = self->wire.stream.text_ptr();
+                self->scratch.l80_tlen[l80_di] = self->wire.stream.text_len();
+                self->scratch.l80_sptr[l80_di] = self->wire.stream.suffix_ptr();
+                self->scratch.l80_slen[l80_di] = self->wire.stream.suffix_len();
+                self->scratch.l80_ndef = l80_di + 1;
+                self->scratch.cur_func = "";
+                if (self->wire.sup->ps_pop_scope() != 0) return -1;
+                if (self->wire.sup->ps_skip_body() != 0) return -1;
+                continue;
+            }
+            self->wire.sym->ctx()->ret_type = ret;
+            PsLeakNs::set_leak_active(1);
+            PsLeakNs::set_leak_frame(self->wire.sym->scope()->nscope + 1);
+            PsLeakNs::set_leak_impl(1);
+            self->wire.st->slices.control->func_begin();
             body = self->wire.st->parse_block();
             PsLeakNs::set_leak_active(0);
             PsLeakNs::set_leak_frame(-1);

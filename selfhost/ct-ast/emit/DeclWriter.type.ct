@@ -1516,8 +1516,117 @@ impl DeclImplOps for DeclWriter {
         {
             int n, dm;
             int nr = self->ctx->plan->row_count(), r;
-            (void)self;
+            (void)prog;
 
+            /* LANG-80: after merging a type's methods into one block a method
+               body may call a static sibling method defined later in the same
+               unit.  Build mode emits one C file per unit, so declare every
+               private impl method before the bodies.  Compile mode keeps the
+               old order byte-for-byte. */
+            if (self->ctx->plan->shell_u() >= 0) {
+                struct AdtTable *l80_adt = self->ctx->host->env.sym->adt();
+                for (r = 0; r < nr; r++) {
+                    int si, aux, m, k, ti;
+                    const char *tname, *sname, *mret, *mslot;
+                    if (self->ctx->plan->row_kind(r) != LPS_IMPLDEF) continue;
+                    if (self->ctx->plan->row_unit(r) != self->ctx->plan->shell_u()) continue;
+                    aux = self->ctx->plan->row_aux(r);
+                    if (aux != 1 && aux != 2) continue;
+                    n = self->ctx->plan->row_node(r);
+                    si = (*self->ctx->host->env.arena->node(n)).aux;
+                    if (aux == 1) {
+                        tname = (*self->ctx->host->env.arena->node(n)).text2;
+                        if (strcmp(tname, "Drop") == 0 || strcmp(tname, "Handback") == 0) continue;
+                        ti = -1;
+                        for (k = 0; k < l80_adt->ntraits; k++)
+                            if (strcmp(l80_adt->traits[k].name, tname) == 0) ti = k;
+                        sname = (*self->ctx->host->env.arena->node(n)).text;
+                        for (m = (*self->ctx->host->env.arena->node(n)).a; m >= 0;
+                             m = (*self->ctx->host->env.arena->node(m)).next) {
+                            mret = (*self->ctx->host->env.arena->node(m)).text3[0]
+                                ? (*self->ctx->host->env.arena->node(m)).text3
+                                : (*self->ctx->host->env.arena->node(m)).text;
+                            mslot = ti >= 0
+                                ? semantics::TraitSlot::ct_trait_impl_slot_text(ti, self->ctx->host->env.arena, m)
+                                : (*self->ctx->host->env.arena->node(m)).text2;
+                            if (!mslot) return self->dfail("out of memory");
+                            fprintf(self->ctx->host->env.out, "static %s %s(void *self",
+                                    mret, EmitName::export_join3(sname, tname, mslot));
+                            k = (*self->ctx->host->env.arena->node(m)).a;
+                            while (k > 0) {
+                                fputs(", ", self->ctx->host->env.out);
+                                if ((*self->ctx->host->env.arena->node(k)).aux == 2
+                                    || (*self->ctx->host->env.arena->node(k)).aux == 3) {
+                                    const char *pbuf = source::ct_scratch_fmt("%s *", (*self->ctx->host->env.arena->node(k)).text);
+                                    if (self->ctx->host->emit_type_name_dims(pbuf,
+                                            (*self->ctx->host->env.arena->node(k)).text2,
+                                            (*self->ctx->host->env.arena->node(k)).text3) != 0) return -1;
+                                } else if (self->ctx->host->emit_type_name_dims(
+                                        (*self->ctx->host->env.arena->node(k)).text,
+                                        (*self->ctx->host->env.arena->node(k)).text2,
+                                        (*self->ctx->host->env.arena->node(k)).text3) != 0) return -1;
+                                k = (*self->ctx->host->env.arena->node(k)).next;
+                            }
+                            if (((*self->ctx->host->env.arena->node(m)).sflags & 1) != 0)
+                                fputs(", ...", self->ctx->host->env.out);
+                            fputs(");\n", self->ctx->host->env.out);
+                        }
+                    } else if (aux == 2 && si != -1) {
+                        const char *tag;
+                        if (si <= -2) {
+                            struct Adt *adts;
+                            int nadts;
+                            int tadt = -2 - si;
+                            adts = l80_adt->regs->adt.ct_adts(&nadts);
+                            if (!adts || tadt >= nadts) return self->dfail_from(n, "the ADT row is missing");
+                            tag = adts[tadt].full;
+                        } else {
+                            tag = l80_adt->struct_at(si)->name;
+                        }
+                        for (m = (*self->ctx->host->env.arena->node(n)).a; m >= 0;
+                             m = (*self->ctx->host->env.arena->node(m)).next) {
+                            int is_static, is_pub;
+                            const char *suf;
+                            if ((*self->ctx->host->env.arena->node(m)).d == 1) continue;
+                            mret = (*self->ctx->host->env.arena->node(m)).text[0]
+                                ? (*self->ctx->host->env.arena->node(m)).text : "void";
+                            is_static = (*self->ctx->host->env.arena->node(m)).c;
+                            is_pub = (*self->ctx->host->env.arena->node(m)).d;
+                            (void)is_pub;
+                            suf = self->ctx->host->emit_overload_suffix(n, m);
+                            if (!suf) return self->dfail("out of memory");
+                            fprintf(self->ctx->host->env.out, "static %s %s(",
+                                    mret, EmitName::export_join(tag,
+                                        (*self->ctx->host->env.arena->node(m)).text2, suf));
+                            if (!is_static) {
+                                const char *rt = source::ct_dir_cname_for(tag);
+                                fprintf(self->ctx->host->env.out, "struct %s *self", rt ? rt : tag);
+                            } else if ((*self->ctx->host->env.arena->node(m)).a <= 0) {
+                                fputs("void", self->ctx->host->env.out);
+                            }
+                            k = (*self->ctx->host->env.arena->node(m)).a;
+                            while (k > 0) {
+                                if (!is_static || k != (*self->ctx->host->env.arena->node(m)).a)
+                                    fputs(", ", self->ctx->host->env.out);
+                                if ((*self->ctx->host->env.arena->node(k)).aux == 2
+                                    || (*self->ctx->host->env.arena->node(k)).aux == 3) {
+                                    const char *pbuf = source::ct_scratch_fmt("%s *", (*self->ctx->host->env.arena->node(k)).text);
+                                    if (self->ctx->host->emit_type_name_dims(pbuf,
+                                            (*self->ctx->host->env.arena->node(k)).text2,
+                                            (*self->ctx->host->env.arena->node(k)).text3) != 0) return -1;
+                                } else if (self->ctx->host->emit_type_name_dims(
+                                        (*self->ctx->host->env.arena->node(k)).text,
+                                        (*self->ctx->host->env.arena->node(k)).text2,
+                                        (*self->ctx->host->env.arena->node(k)).text3) != 0) return -1;
+                                k = (*self->ctx->host->env.arena->node(k)).next;
+                            }
+                            if (((*self->ctx->host->env.arena->node(m)).sflags & 1) != 0)
+                                fputs(", ...", self->ctx->host->env.out);
+                            fputs(");\n", self->ctx->host->env.out);
+                        }
+                    }
+                }
+            }
             if (self->emit_impls_trait_rows() != 0) return -1;
             if (self->emit_impls_inherent_rows() != 0) return -1;
             /* D-3: a struct that only `use`s an all-default trait needs no `impl`.
