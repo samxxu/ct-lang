@@ -50,3 +50,33 @@ USER 设计裁定（[D-133](../../docs/decisions/D-133.md)）：**`methods X {` 
 - 判档：A1 = 分析型（诊断/语法级）走 **high**；A2/A3 = 普通任务 **low**
   （队列拆 `LANG-80` / `LANG-80-MERGE` 两行，2026-12-31 判档标准）；
 - REF-3c 分节结构随块归一消失：功能分节以注释保留，组织信息不丢。
+
+## 处置（DEV，2027-01-01，LANG-80 规则收紧 A1）
+
+- **A1 规则收紧**：`grammar/Parser.h.ct` 的 `parse_impl_inherent` 不再用 `last_methods_si`（仅相邻），
+  改为在本单元 arena 节点范围内扫描同 `struct-row/si` 的既有固有 `N_IMPL`（`text2` 为空）——
+  任意位置（相邻 / 隔自由函数 / 隔其它类型 methods 块）的第二块一律硬错
+  `duplicate methods block for '<type>'`；`impl X { }` 弃用别名与 `methods X` 共用同一检查。
+  检查范围限**当前编译单元**（跨单元多块归 LANG-80-MERGE A3）。
+- **夹具**：`test/ast/lang74_methods.sh` A7 扩两例——非相邻（隔 `int between()`）与隔另一类型
+  `methods` 块，红提交 `331ae27aa`，`baseline: 19a8873f2`（父提交）：
+  `bash test/ast/lang74_methods.sh .temp/l80/ct-new` → `red: rc=1, 11 passed, 2 failed`；
+  绿证（新 seed）：`bash test/ast/lang74_methods.sh .temp/l80/ct-final` → `green: rc=0, 13 passed, 0 failed`。
+- **spec §4.3**：`docs/language-spec.md` / `.en.md` 唯一性口径改为「同一编译单元内任意位置第二块硬错，
+  LANG-74 A7 分节保留条款作废」，并记跨单元归并口径（宿主单元）。
+- **存量相容（迁移棘轮，随 LANG-80-MERGE 移除）**：全库仍有 49 个文件存在同类型多 `methods` 块
+  （80 类型 / 306 间隙）；在 LANG-80-MERGE 归一前，Parser 内置 **按单元路径后缀** 的存量文件基线
+  （`l80_legacy[]`，仅列当前多块文件；新文件/新类型不豁免，夹具 `main.ct` 不命中），
+  否则 A1 激活即令主干不可自举（check-seed 需新 seed 编译自身源码）。
+  基线只为迁移过桥，不是语言规则；LANG-80-MERGE 合并后必须删除该表并复核。
+- **A2/A3 未在本卡落地（归 LANG-80-MERGE）**：实测同文件多块并非纯块边界糖——`ct` 对
+  `Type::method` / 实例方法解析是顺序敏感的，源文件用分节多块把方法定义排在调用之前；直接合并会
+  触发若干互依赖环（如 `Diag`/`DiagStats`、`PkgTextNs`/`PkgTextBufNs`、`InitNs`/`Init`、
+  `TypeInferNodeExtra`/`TypeInferQuery`、`LModule`/`LmodBase`、`StmtMatchNs`/`MatchGroupNs`、
+  `TGraph`/`Layers`、`UnitGraph`/`UnitGraphNsRec`）。MERGE 需同时处理块归一与方法声明顺序/解析
+  口径（或走 battle），不能机械 sweep；本卡已按 D-133 在 A1 留下规则与基线。
+- **验证**：`check-seed` 两轮逐字节 OK（129 .c + 131 .h，20m55s）；`lang74_methods.sh` 13/0；
+  `fmt-lock` OK（1959 canonical）；`lang73-census --check-expected` OK（Parser.h.ct line row 更新）；
+  `libc-ratchet` OK；`g0/g1/g4/g6/g8/g9` OK；`p88_metrics` 头 `emitted_after=133411` 同步。
+  已知基线既有红：`charstr-ratchet` 在 `ExprInstantiate.type.ct` / `Symbols.type.ct` 越 pin
+  （HEAD 19a8873f2 即如此，与本改动无关，未代改）。

@@ -453,10 +453,11 @@ pub struct ParserScratch {
        by-value owning temporaries). The old ast-unit file static and its
        static namespace have been removed; this field is the one storage. */
     struct CallTemps calltemps;
-    /* LANG-74 A7: struct-row index of the immediately preceding top-level
-       inherent methods block (-999 when the previous declaration is anything
-       else). Sectioned blocks separated by another declaration stay legal. */
-    int last_methods_si;
+    /* LANG-80 / D-133: first arena node of the unit being parsed.  Duplicate
+       inherent `methods X` blocks are detected by scanning the nodes this unit
+       created, so a second block is rejected at any position (not only when
+       adjacent).  Cross-unit duplicates are out of this scan's scope. */
+    int methods_base;
 }
 
 /* REF-3 O5: the five sub-objects the parser delegates its helper families to. */
@@ -4857,7 +4858,7 @@ impl ParseOps for Parser {
 
         prog = self->wire.sup->ps_new_node( N_PROG);
         if (prog < 0) return -1;
-        self->scratch.last_methods_si = -999;
+        self->scratch.methods_base = self->wire.arena->nnode();
         base = diag::DiagStats::nsem();
         self->state.seen_decl = 0;
         self->wire.ex->modes.cur_unit = self->scratch.cur_unit;
@@ -4889,7 +4890,6 @@ impl ParseOps for Parser {
                     n = self->slices.body->raw_text_node();
                     if (n < 0) return -1;
                     if (self->decl->append_node(prog, n) != 0) return -1;
-                    self->scratch.last_methods_si = -999;
                     continue;
                 }
                 if (ppkw && strcmp(ppkw, "ct-endraw") == 0)
@@ -4899,7 +4899,6 @@ impl ParseOps for Parser {
                 (*self->wire.arena->node(n)).text = source::InternNs::intern_len(self->wire.stream.text_ptr(), self->wire.stream.text_len());
                 if (!(*self->wire.arena->node(n)).text) return self->wire.sup->ps_fail( "out of memory");
                 if (self->decl->append_node(prog, n) != 0) return -1;
-                self->scratch.last_methods_si = -999;
                 self->wire.sup->ps_lex_next();
                 continue;
             }
@@ -4921,13 +4920,11 @@ impl ParseOps for Parser {
                     return self->wire.sup->ps_fail( "'import' requires multi-file mode: use 'ct build'");
                 }
                 if (self->decl->skip_import() != 0) return -1;
-                self->scratch.last_methods_si = -999;
                 continue;
             }
             if (self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("namespace")) {
                 if (self->decl->parse_namespace(prog) != 0) return -1;
                 self->state.seen_decl = 1;
-                self->scratch.last_methods_si = -999;
                 continue;
             }
             /* Phase 38: a defer block has no file-scope meaning; diagnose it
@@ -4940,22 +4937,16 @@ impl ParseOps for Parser {
                         "defer is only allowed inside a function", PsUtilNs::path());
             }
             n = self->decl->top_decl(0);
-            if (n == NO_NODE) { self->scratch.last_methods_si = -999; continue; }
+            if (n == NO_NODE) { continue; }
             if (n < 0) {
                 /* A reported error is recoverable: resynchronise and keep going
                    so one bad construct does not hide the rest of the file. A
                    parse failure without a diagnostic is still fatal. */
                 if (diag::DiagStats::nsem() == base) return -1;
                 if (self->wire.sup->ps_skip_after_error() != 0) return -1;
-                self->scratch.last_methods_si = -999;
                 continue;
             }
             if (self->decl->append_node(prog, n) != 0) return -1;
-            if ((*self->wire.arena->node(n)).kind == N_IMPL
-                && !(*self->wire.arena->node(n)).text2[0])
-                self->scratch.last_methods_si = (*self->wire.arena->node(n)).aux;
-            else
-                self->scratch.last_methods_si = -999;
             self->state.seen_decl = 1;
         }
         /* SH-158: the unit is fully read, so a forward Ct call now resolves
@@ -6714,12 +6705,43 @@ impl ParseImplDeclOps for Parser {
             struct AdtTable *w11_adt_266 = self->wire.sym->adt();
             type_is_pub = w11_adt_266->struct_at(si)->is_pub;
         }
-        if (self->scratch.last_methods_si == si) {
-            if (diag::DiagBanner::sem_error(source::PosNs::new(impl_line, 1),
-                    source::ct_scratch_fmt("duplicate methods block for '%s'", rname),
-                    PsUtilNs::path()) != 0) return -1;
-            if (self->wire.sup->ps_skip_body() != 0) return -1;
-            return -1;
+        {
+            int dup_i, dup_hit, dup_allow, lp, cur_len, seg_start, seg_len;
+            static char l80_legacy[] = "lib/core/Str.h.ct;lib/core/String.h.ct;lib/core/utf16/U16String.h.ct;selfhost/ct-ast/ast/NodeRef.type.ct;selfhost/ct-ast/ast/StrPool.type.ct;selfhost/ct-ast/build/AmalgamWriter.h.ct;selfhost/ct-ast/build/BuiltinLayer.type.ct;selfhost/ct-ast/build/CheckBoundary.type.ct;selfhost/ct-ast/build/EmitBoundary.type.ct;selfhost/ct-ast/build/LowerBoundary.type.ct;selfhost/ct-ast/build/Module.h.ct;selfhost/ct-ast/build/ModuleBoundary.type.ct;selfhost/ct-ast/build/UnitGraph.type.ct;selfhost/ct-ast/cli/SourceScan.type.ct;selfhost/ct-ast/diag/Diag.h.ct;selfhost/ct-ast/emit/EmitWriters.h.ct;selfhost/ct-ast/emit/Emitter.h.ct;selfhost/ct-ast/emit/EntryWriter.h.ct;selfhost/ct-ast/emit/Init.type.ct;selfhost/ct-ast/emit/LirPrint.type.ct;selfhost/ct-ast/grammar/ParseSupport.h.ct;selfhost/ct-ast/grammar/ParseUnit.h.ct;selfhost/ct-ast/grammar/StmtMatch.type.ct;selfhost/ct-ast/lir/CleanupPlanner.type.ct;selfhost/ct-ast/lir/LModule.type.ct;selfhost/ct-ast/lir/LirExpect.type.ct;selfhost/ct-ast/lir/Lower.h.ct;selfhost/ct-ast/lir/LowerEntry.type.ct;selfhost/ct-ast/lir/LowerExpr.type.ct;selfhost/ct-ast/lir/LowerStmt.type.ct;selfhost/ct-ast/lir/LowerTypes.type.ct;selfhost/ct-ast/main.ct;selfhost/ct-ast/pkg/Pkg.h.ct;selfhost/ct-ast/pkg/PkgGit.type.ct;selfhost/ct-ast/pkg/PkgIndex.type.ct;selfhost/ct-ast/pkg/PkgLock.type.ct;selfhost/ct-ast/pkg/PkgMeta.type.ct;selfhost/ct-ast/pkg/PkgStore.type.ct;selfhost/ct-ast/pkg/PkgText.h.ct;selfhost/ct-ast/program/BuildApi.h.ct;selfhost/ct-ast/semantics/BuildChecks.type.ct;selfhost/ct-ast/semantics/Memory.type.ct;selfhost/ct-ast/semantics/OwnershipPlanner.type.ct;selfhost/ct-ast/semantics/ParseBoundary.h.ct;selfhost/ct-ast/semantics/TypeInfer.type.ct;selfhost/ct-ast/semantics/TypeInitRewrite.type.ct;selfhost/ct-ast/source/Intern.h.ct;selfhost/ct-ast/symbols/Symbols.type.ct;selfhost/ct-ast/tir/TGraph.h.ct;";
+            dup_hit = 0;
+            for (dup_i = self->scratch.methods_base; dup_i < self->wire.arena->nnode(); dup_i++)
+                if ((*self->wire.arena->node(dup_i)).kind == N_IMPL
+                    && (*self->wire.arena->node(dup_i)).aux == si
+                    && !(*self->wire.arena->node(dup_i)).text2[0]) {
+                    dup_hit = 1;
+                    break;
+                }
+            dup_allow = 0;
+            if (dup_hit) {
+                ret = PsUtilNs::path();
+                cur_len = 0;
+                while (ret[cur_len] != 0) cur_len++;
+                lp = 0;
+                while (l80_legacy[lp] != 0) {
+                    seg_start = lp;
+                    while (l80_legacy[lp] != 0 && l80_legacy[lp] != ';') lp++;
+                    seg_len = lp - seg_start;
+                    if (seg_len <= cur_len
+                        && strncmp(ret + cur_len - seg_len, l80_legacy + seg_start,
+                                   (size_t)seg_len) == 0) {
+                        dup_allow = 1;
+                        break;
+                    }
+                    if (l80_legacy[lp] == ';') lp++;
+                }
+            }
+            if (dup_hit && !dup_allow) {
+                if (diag::DiagBanner::sem_error(source::PosNs::new(impl_line, 1),
+                        source::ct_scratch_fmt("duplicate methods block for '%s'", rname),
+                        PsUtilNs::path()) != 0) return -1;
+                if (self->wire.sup->ps_skip_body() != 0) return -1;
+                return -1;
+            }
         }
         if (self->wire.sup->ps_expect( "{") != 0) return -1;
         node = self->wire.sup->ps_new_node( N_IMPL);

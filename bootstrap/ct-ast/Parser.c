@@ -89,6 +89,7 @@
 struct Str;
 struct String;
 struct U16Str;
+struct U16String;
 struct source_Scratch;
 struct Vec_char_p;
 struct symbols_Field;
@@ -163,7 +164,7 @@ static __attribute__((unused)) int ct_parser_st_hook(int, int);
 void ct_grammar_ct_parse_bind(void *, void *, void *, void *, void *);
 int ct_grammar_ct_parse_io_call_line(int);
 struct grammar_Parser * ct_grammar_Parser_get(void);
-/* selfhost/ct-ast/grammar/Parser.h.ct:596 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:597 */
 static int ct_grammar_ParseDecl_grammar_ParseTopOps_top_decl_map_guard(void *self) {
     struct grammar_ParseDecl *_self = self;
     int dline;
@@ -205,7 +206,7 @@ const struct grammar_ParseTopOps_vtbl ct_grammar_ParseDecl_grammar_ParseTopOps_v
     .top_decl_map_guard = ct_grammar_ParseDecl_grammar_ParseTopOps_top_decl_map_guard
 };
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:648 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:649 */
 static int ct_grammar_ParseDecl_grammar_ParseTopOwnOps_top_decl_own_guard(void *self) {
     struct grammar_ParseDecl *_self = self;
     const char * save_text_ptr;
@@ -264,7 +265,7 @@ const struct grammar_ParseTopOwnOps_vtbl ct_grammar_ParseDecl_grammar_ParseTopOw
     .top_decl_own_guard = ct_grammar_ParseDecl_grammar_ParseTopOwnOps_top_decl_own_guard
 };
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:707 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:708 */
 static int ct_grammar_ParseDecl_grammar_ParseDeclAheadOps_struct_def_ahead(void *self) {
     struct grammar_ParseDecl *_self = self;
     int pos;
@@ -328,7 +329,7 @@ static int ct_grammar_ParseDecl_grammar_ParseDeclAheadOps_struct_def_ahead(void 
     return is_def;
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:766 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:767 */
 static int ct_grammar_ParseDecl_grammar_ParseDeclAheadOps_type_alias_ahead(void *self) {
     struct grammar_ParseDecl *_self = self;
     int pos;
@@ -374,7 +375,7 @@ static int ct_grammar_ParseDecl_grammar_ParseDeclAheadOps_type_alias_ahead(void 
     return is_alias;
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:804 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:805 */
 static int ct_grammar_ParseDecl_grammar_ParseDeclAheadOps_parse_type_alias(void *self, int is_pub) {
     struct grammar_ParseDecl *_self = self;
     int line;
@@ -448,7 +449,7 @@ static int ct_grammar_ParseDecl_grammar_ParseDeclAheadOps_parse_type_alias(void 
     return NO_NODE;
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:874 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:875 */
 static int ct_grammar_ParseDecl_grammar_ParseDeclAheadOps_append_node(void *self, int prog, int n) {
     struct grammar_ParseDecl *_self = self;
     int t;
@@ -466,7 +467,7 @@ static int ct_grammar_ParseDecl_grammar_ParseDeclAheadOps_append_node(void *self
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:908 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:909 */
 static int ct_grammar_ParseDecl_grammar_ParseDeclAheadOps_ensure_rels(void *self, int need) {
     struct grammar_ParseDecl *_self = self;
     int cap;
@@ -525,7 +526,7 @@ const struct grammar_ParseDeclAheadOps_vtbl ct_grammar_ParseDecl_grammar_ParseDe
     .ensure_rels = ct_grammar_ParseDecl_grammar_ParseDeclAheadOps_ensure_rels
 };
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:951 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:952 */
 static int ct_grammar_ParseDecl_grammar_ParseDeclOps_skip_import(void *self) {
     struct grammar_ParseDecl *_self = self;
     struct Vec_lex__TokView seg = { 0 };
@@ -767,7 +768,7 @@ static int ct_grammar_ParseDecl_grammar_ParseDeclOps_skip_import(void *self) {
         return _ct_retval367;
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:1133 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:1134 */
 static int ct_grammar_ParseDecl_grammar_ParseDeclOps_top_decl(void *self, int is_pub) {
     struct grammar_ParseDecl *_self = self;
     int n;
@@ -1029,7 +1030,7 @@ static int ct_grammar_ParseDecl_grammar_ParseDeclOps_top_decl(void *self, int is
     return n;
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:1356 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:1357 */
 static int ct_grammar_ParseDecl_grammar_ParseDeclOps_parse_namespace(void *self, int prog) {
     struct grammar_ParseDecl *_self = self;
     char * path = 0;
@@ -1119,7 +1120,7 @@ const struct grammar_ParseDeclOps_vtbl ct_grammar_ParseDecl_grammar_ParseDeclOps
     .parse_namespace = ct_grammar_ParseDecl_grammar_ParseDeclOps_parse_namespace
 };
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:1436 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:1437 */
 static int ct_grammar_ParseDecl_grammar_ParseDeclDropOps_drop_release_walk(void *self, int n, char * seen, int * nseen) {
     struct grammar_ParseDecl *_self = self;
     int k;
@@ -1168,7 +1169,7 @@ static int ct_grammar_ParseDecl_grammar_ParseDeclDropOps_drop_release_walk(void 
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:1476 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:1477 */
 static int ct_grammar_ParseDecl_grammar_ParseDeclDropOps_drop_release_scan(void *self, int body) {
     struct grammar_ParseDecl *_self = self;
     char seen[32 * MAX_TEXT];
@@ -1181,7 +1182,7 @@ const struct grammar_ParseDeclDropOps_vtbl ct_grammar_ParseDecl_grammar_ParseDec
     .drop_release_scan = ct_grammar_ParseDecl_grammar_ParseDeclDropOps_drop_release_scan
 };
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:1655 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:1656 */
 static const char * ct_grammar_ParseTrait_grammar_ParseTraitOps_trait_sig_text(void *self, int ti, int mi) {
     struct grammar_ParseTrait *_self = self;
     struct grammar_Parser * h_p = _self->p;
@@ -1219,7 +1220,7 @@ static const char * ct_grammar_ParseTrait_grammar_ParseTraitOps_trait_sig_text(v
         return (const char *)(0);
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:1681 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:1682 */
 static int ct_grammar_ParseTrait_grammar_ParseTraitOps_trait_method_params_match(void *self, int ti, int mi, int params, int nimpl) {
     struct grammar_ParseTrait *_self = self;
     struct grammar_Parser * h_p = _self->p;
@@ -1262,7 +1263,7 @@ static int ct_grammar_ParseTrait_grammar_ParseTraitOps_trait_method_params_match
     return 1;
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:1711 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:1712 */
 static int ct_grammar_ParseTrait_grammar_ParseTraitOps_trait_method_dup(void *self, int ti, int mi, struct source_Pos srcpos) {
     struct grammar_ParseTrait *_self = self;
     struct grammar_Parser * h_p = _self->p;
@@ -1317,7 +1318,7 @@ static int ct_grammar_ParseTrait_grammar_ParseTraitOps_trait_method_dup(void *se
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:1746 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:1747 */
 static int ct_grammar_ParseTrait_grammar_ParseTraitOps_trait_index_marker(void *self, int ti, int mi, int nline, int ncol) {
     struct grammar_ParseTrait *_self = self;
     struct grammar_Parser * h_p = _self->p;
@@ -1386,7 +1387,7 @@ static int ct_grammar_ParseTrait_grammar_ParseTraitOps_trait_index_marker(void *
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:1802 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:1803 */
 static int ct_grammar_ParseTrait_grammar_ParseTraitOps_parse_trait_body(void *self, int ti, int mi, const char * ret) {
     struct grammar_ParseTrait *_self = self;
     struct grammar_Parser * h_p = _self->p;
@@ -1476,7 +1477,7 @@ static int ct_grammar_ParseTrait_grammar_ParseTraitOps_parse_trait_body(void *se
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:1889 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:1890 */
 static int ct_grammar_ParseTrait_grammar_ParseTraitOps_ptr_method(void *self, int ti, int ntp) {
     struct grammar_ParseTrait *_self = self;
     struct grammar_Parser * h_p = _self->p;
@@ -1743,7 +1744,7 @@ const struct grammar_ParseTraitOps_vtbl ct_grammar_ParseTrait_grammar_ParseTrait
     .ptr_method = ct_grammar_ParseTrait_grammar_ParseTraitOps_ptr_method
 };
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:2138 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:2139 */
 static int ct_grammar_ParseGeneric_grammar_ParseGenericOps_impl_declares(void *self, int si, const char * trait) {
     struct grammar_ParseGeneric *_self = self;
     struct grammar_Parser * h_p = _self->p;
@@ -1756,7 +1757,7 @@ static int ct_grammar_ParseGeneric_grammar_ParseGenericOps_impl_declares(void *s
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:2150 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:2151 */
 static int ct_grammar_ParseGeneric_grammar_ParseGenericOps_check_generic_bounds(void *self) {
     struct grammar_ParseGeneric *_self = self;
     struct grammar_Parser * h_p = _self->p;
@@ -1824,7 +1825,7 @@ static int ct_grammar_ParseGeneric_grammar_ParseGenericOps_check_generic_bounds(
     return ((ct_diag_DiagStats_nsem() > base) ? (-1) : 0);
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:2203 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:2204 */
 static int ct_grammar_ParseGeneric_grammar_ParseGenericOps_check_struct_bounds(void *self) {
     struct grammar_ParseGeneric *_self = self;
     struct grammar_Parser * h_p = _self->p;
@@ -1902,7 +1903,7 @@ static int ct_grammar_ParseGeneric_grammar_ParseGenericOps_check_struct_bounds(v
     return ((ct_diag_DiagStats_nsem() > base) ? (-1) : 0);
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:2264 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:2265 */
 static int ct_grammar_ParseGeneric_grammar_ParseGenericOps_check_trait_bounds(void *self) {
     struct grammar_ParseGeneric *_self = self;
     struct grammar_Parser * h_p = _self->p;
@@ -1961,7 +1962,7 @@ static int ct_grammar_ParseGeneric_grammar_ParseGenericOps_check_trait_bounds(vo
     return ((ct_diag_DiagStats_nsem() > base) ? (-1) : 0);
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:2312 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:2313 */
 static int ct_grammar_ParseGeneric_grammar_ParseGenericOps_tmpl_raw_scan(void *self, int n) {
     struct grammar_ParseGeneric *_self = self;
     struct grammar_Parser * h_p = _self->p;
@@ -2222,7 +2223,7 @@ static int ct_grammar_ParseGeneric_grammar_ParseGenericOps_tmpl_raw_scan(void *s
     return errs;
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:2511 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:2512 */
 static int ct_grammar_ParseGeneric_grammar_ParseGenericOps_check_tmpl_value_positions(void *self) {
     struct grammar_ParseGeneric *_self = self;
     struct grammar_Parser * h_p = _self->p;
@@ -2246,7 +2247,7 @@ static int ct_grammar_ParseGeneric_grammar_ParseGenericOps_check_tmpl_value_posi
     return ((errs > 0) ? (-1) : 0);
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:2533 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:2534 */
 static int ct_grammar_ParseGeneric_grammar_ParseGenericOps_parse_trait_inst_args(void *self, char * tname, int cap) {
     struct grammar_ParseGeneric *_self = self;
     struct grammar_Parser * h_p = _self->p;
@@ -2308,7 +2309,7 @@ static int ct_grammar_ParseGeneric_grammar_ParseGenericOps_parse_trait_inst_args
     return _ct_retval379;
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:2579 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:2580 */
 static int ct_grammar_ParseGeneric_grammar_ParseGenericOps_enum_adt_ahead(void *self) {
     struct grammar_ParseGeneric *_self = self;
     struct grammar_Parser * h_p = _self->p;
@@ -2456,7 +2457,7 @@ const struct grammar_ParseGenericOps_vtbl ct_grammar_ParseGeneric_grammar_ParseG
     .enum_adt_ahead = ct_grammar_ParseGeneric_grammar_ParseGenericOps_enum_adt_ahead
 };
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:2663 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:2664 */
 static int ct_grammar_ParseEnum_grammar_ParseEnumOps_ped_early_tmpl(void *self, const char * name, const char * qname, int nt, char * * tparam, char * * bound, int is_pub, int tline, int ltline, int ltcol, int * early_out) {
     struct grammar_ParseEnum *_self = self;
     struct grammar_Parser * h_p = _self->p;
@@ -2492,7 +2493,7 @@ static int ct_grammar_ParseEnum_grammar_ParseEnumOps_ped_early_tmpl(void *self, 
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:2701 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:2702 */
 static int ct_grammar_ParseEnum_grammar_ParseEnumOps_ped_tparams(void *self, struct Vec_char_p * tparam_out, struct Vec_char_p * bound_out, int * nt_out, int * templ_out, int * ltline_out, int * ltcol_out) {
     struct grammar_ParseEnum *_self = self;
     struct grammar_Parser * h_p = _self->p;
@@ -2556,7 +2557,7 @@ static int ct_grammar_ParseEnum_grammar_ParseEnumOps_ped_tparams(void *self, str
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:2761 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:2762 */
 static int ct_grammar_ParseEnum_grammar_ParseEnumOps_ped_payload(void *self, int tn, int * has_payload) {
     struct grammar_ParseEnum *_self = self;
     struct grammar_Parser * h_p = _self->p;
@@ -2619,7 +2620,7 @@ static int ct_grammar_ParseEnum_grammar_ParseEnumOps_ped_payload(void *self, int
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:2807 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:2808 */
 static int ct_grammar_ParseEnum_grammar_ParseEnumOps_ped_adt_variants(void *self, int adt, const char * name, int mem_first) {
     struct grammar_ParseEnum *_self = self;
     struct grammar_Parser * h_p = _self->p;
@@ -2656,7 +2657,7 @@ static int ct_grammar_ParseEnum_grammar_ParseEnumOps_ped_adt_variants(void *self
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:2858 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:2859 */
 static int ct_grammar_ParseEnum_grammar_ParseEnumOps_ped_adt_template(void *self, int adt, const char * name, const char * qname, int is_pub, int tline, int tcol, int nt, char * * tparam, char * * bound, int early_ti) {
     struct grammar_ParseEnum *_self = self;
     struct grammar_Parser * h_p = _self->p;
@@ -2705,7 +2706,7 @@ static int ct_grammar_ParseEnum_grammar_ParseEnumOps_ped_adt_template(void *self
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:2907 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:2908 */
 static int ct_grammar_ParseEnum_grammar_ParseEnumOps_ped_enum_consts(void *self, int s, const char * name, int mem_first, const char * nsbuf) {
     struct grammar_ParseEnum *_self = self;
     struct grammar_Parser * h_p = _self->p;
@@ -2771,7 +2772,7 @@ const struct grammar_ParseEnumOps_vtbl ct_grammar_ParseEnum_grammar_ParseEnumOps
     .ped_enum_consts = ct_grammar_ParseEnum_grammar_ParseEnumOps_ped_enum_consts
 };
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:2949 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:2950 */
 static int ct_grammar_ParseImpl_grammar_ParseImplOps_pim_sig_check(void *self, int ti, int params, int meth_variadic, const char * ret, const char * mname, const char * rtrait, const char * rstruct, int mline, int mcol, int * tm_out) {
     struct grammar_ParseImpl *_self = self;
     struct grammar_Parser * h_p = _self->p;
@@ -2865,7 +2866,7 @@ static int ct_grammar_ParseImpl_grammar_ParseImplOps_pim_sig_check(void *self, i
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:3052 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:3053 */
 static int ct_grammar_ParseImpl_grammar_ParseImplOps_pim_abi_marker_ahead(void *self) {
     struct grammar_ParseImpl *_self = self;
     struct grammar_Parser * h_p = _self->p;
@@ -2914,7 +2915,7 @@ static int ct_grammar_ParseImpl_grammar_ParseImplOps_pim_abi_marker_ahead(void *
     return (nid >= 2);
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:3087 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:3088 */
 static int ct_grammar_ParseImpl_grammar_ParseImplOps_pim_method_node(void *self, int ti, int tm_i, int si, int mline, const char * ret, const char * mname, int params, int body, int meth_variadic) {
     struct grammar_ParseImpl *_self = self;
     struct grammar_Parser * h_p = _self->p;
@@ -2949,7 +2950,7 @@ static int ct_grammar_ParseImpl_grammar_ParseImplOps_pim_method_node(void *self,
     return mnode;
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:3126 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:3127 */
 static int ct_grammar_ParseImpl_grammar_ParseImplOps_pim_missing_check(void *self, int node, int ti, const char * sname, int brace_line, int brace_col) {
     struct grammar_ParseImpl *_self = self;
     struct grammar_Parser * h_p = _self->p;
@@ -2977,7 +2978,7 @@ static int ct_grammar_ParseImpl_grammar_ParseImplOps_pim_missing_check(void *sel
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:3152 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:3153 */
 static int ct_grammar_ParseImpl_grammar_ParseImplOps_pim_drop_scan(void *self, int node, const char * rtrait) {
     struct grammar_ParseImpl *_self = self;
     struct grammar_Parser * h_p = _self->p;
@@ -2997,7 +2998,7 @@ static int ct_grammar_ParseImpl_grammar_ParseImplOps_pim_drop_scan(void *self, i
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:3167 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:3168 */
 static int ct_grammar_ParseImpl_grammar_ParseImplOps_pim_inherent(void *self, const char * tname, int impl_line, int * node_out) {
     struct grammar_ParseImpl *_self = self;
     struct grammar_Parser * h_p = _self->p;
@@ -3034,7 +3035,7 @@ static int ct_grammar_ParseImpl_grammar_ParseImplOps_pim_inherent(void *self, co
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:3199 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:3200 */
 static int ct_grammar_ParseImpl_grammar_ParseImplOps_pim_dup_check(void *self, const char * rtrait, const char * tname, const char * sname, int si, int impl_line) {
     struct grammar_ParseImpl *_self = self;
     struct grammar_Parser * h_p = _self->p;
@@ -3057,7 +3058,7 @@ static int ct_grammar_ParseImpl_grammar_ParseImplOps_pim_dup_check(void *self, c
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:3217 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:3218 */
 static int ct_grammar_ParseImpl_grammar_ParseImplOps_ptr_tparams(void *self, struct Vec_char_p * tparam, struct Vec_char_p * tbound, int * ntp) {
     struct grammar_ParseImpl *_self = self;
     struct grammar_Parser * h_p = _self->p;
@@ -3107,7 +3108,7 @@ static int ct_grammar_ParseImpl_grammar_ParseImplOps_ptr_tparams(void *self, str
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:3267 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:3268 */
 static int ct_grammar_ParseImpl_grammar_ParseImplOps_pfun_tparams(void *self, char * * tparam_out, const char * * bound_out, int * is_generic_out, const char * * ret_out) {
     struct grammar_ParseImpl *_self = self;
     struct grammar_Parser * h_p = _self->p;
@@ -3208,7 +3209,7 @@ static int ct_grammar_ParseImpl_grammar_ParseImplOps_pfun_tparams(void *self, ch
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:3370 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:3371 */
 static int ct_grammar_ParseImpl_grammar_ParseImplOps_pfun_proto(void *self, int is_generic, const char * name, const char * ret, int is_static, int is_extern, int is_pub, int params, int func_line, int attr) {
     struct grammar_ParseImpl *_self = self;
     struct grammar_Parser * h_p = _self->p;
@@ -3252,7 +3253,7 @@ const struct grammar_ParseImplOps_vtbl ct_grammar_ParseImpl_grammar_ParseImplOps
     .pfun_proto = ct_grammar_ParseImpl_grammar_ParseImplOps_pfun_proto
 };
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:3401 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:3402 */
 static int ct_grammar_ParseImpl_grammar_ParseFuncOps_pfun_global_var(void *self, const char * ret, const char * name, int ret_slice, int is_extern, int is_static, int is_pub, int func_line, int func_col, int lead) {
     struct grammar_ParseImpl *_self = self;
     struct grammar_Parser * h_p = _self->p;
@@ -3431,7 +3432,7 @@ static int ct_grammar_ParseImpl_grammar_ParseFuncOps_pfun_global_var(void *self,
     return g;
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:3576 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:3577 */
 static int ct_grammar_ParseImpl_grammar_ParseFuncOps_pii_type_args(void *self, struct Vec_char_p * pat, int * nargs, char * * tn, int nt) {
     struct grammar_ParseImpl *_self = self;
     struct grammar_Parser * h_p = _self->p;
@@ -3499,7 +3500,7 @@ static int ct_grammar_ParseImpl_grammar_ParseFuncOps_pii_type_args(void *self, s
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:3642 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:3643 */
 static int ct_grammar_ParseImpl_grammar_ParseFuncOps_pii_use_clause(void *self, const char * * use, int * ti, char * * tn, int nt, int line) {
     struct grammar_ParseImpl *_self = self;
     struct grammar_Parser * h_p = _self->p;
@@ -3590,7 +3591,7 @@ static int ct_grammar_ParseImpl_grammar_ParseFuncOps_pii_use_clause(void *self, 
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:3717 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:3718 */
 static int ct_grammar_ParseImpl_grammar_ParseFuncOps_pii_tparams(void *self, int have_name, int * nt_p, struct Vec_char_p * tn_p, const char * * tmpl_p, const char * * use_p) {
     struct grammar_ParseImpl *_self = self;
     struct grammar_Parser * h_p = _self->p;
@@ -3675,7 +3676,7 @@ static int ct_grammar_ParseImpl_grammar_ParseFuncOps_pii_tparams(void *self, int
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:3799 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:3800 */
 static int ct_grammar_ParseImpl_grammar_ParseFuncOps_pii_self_type(void *self, const char * tmpl, int nargs, char * * pat, char * * tn, const char * * htype_p) {
     struct grammar_ParseImpl *_self = self;
     struct grammar_Parser * h_p = _self->p;
@@ -3732,7 +3733,7 @@ static int ct_grammar_ParseImpl_grammar_ParseFuncOps_pii_self_type(void *self, c
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:3851 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:3852 */
 static int ct_grammar_ParseImpl_grammar_ParseFuncOps_pii_new_impl(void *self, const char * tmpl, const char * use, int nt, char * * tn, int nargs, char * * pat, int line, int * node_out) {
     struct grammar_ParseImpl *_self = self;
     struct grammar_Parser * h_p = _self->p;
@@ -3797,7 +3798,7 @@ const struct grammar_ParseFuncOps_vtbl ct_grammar_ParseImpl_grammar_ParseFuncOps
     .pii_new_impl = ct_grammar_ParseImpl_grammar_ParseFuncOps_pii_new_impl
 };
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:3901 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:3902 */
 static int ct_grammar_ParseBody_grammar_ParseBodyOps_borrow_struct_of(void *self, const char * type, int is_array) {
     struct grammar_ParseBody *_self = self;
     struct grammar_Parser * h_p = _self->p;
@@ -3824,7 +3825,7 @@ static int ct_grammar_ParseBody_grammar_ParseBodyOps_borrow_struct_of(void *self
     return w11_adt_176->__symbols_structops_vptr->find_struct(w11_adt_176, t);
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:3917 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:3918 */
 static int ct_grammar_ParseBody_grammar_ParseBodyOps_check_borrow_param(void *self, int pnode, struct source_Pos srcpos) {
     struct grammar_ParseBody *_self = self;
     struct grammar_Parser * h_p = _self->p;
@@ -3845,7 +3846,7 @@ static int ct_grammar_ParseBody_grammar_ParseBodyOps_check_borrow_param(void *se
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:3937 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:3938 */
 static int ct_grammar_ParseBody_grammar_ParseBodyOps_raw_text_node(void *self) {
     struct grammar_ParseBody *_self = self;
     struct grammar_Parser * h_p = _self->p;
@@ -3926,7 +3927,7 @@ static int ct_grammar_ParseBody_grammar_ParseBodyOps_raw_text_node(void *self) {
     return n;
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:3987 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:3988 */
 static int ct_grammar_ParseBody_grammar_ParseBodyOps_parser_record_use_clause(void *self, int is_union, const char * name, const char * qname, int brace_line, int brace_col) {
     struct grammar_ParseBody *_self = self;
     struct grammar_Parser * h_p = _self->p;
@@ -3959,7 +3960,7 @@ static int ct_grammar_ParseBody_grammar_ParseBodyOps_parser_record_use_clause(vo
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:4020 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:4021 */
 static int ct_grammar_ParseBody_grammar_ParseBodyOps_parser_out_index(void *self, const char * nm) {
     struct grammar_ParseBody *_self = self;
     struct grammar_Parser * h_p = _self->p;
@@ -3972,7 +3973,7 @@ static int ct_grammar_ParseBody_grammar_ParseBodyOps_parser_out_index(void *self
     return (-1);
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:4028 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:4029 */
 static int ct_grammar_ParseBody_grammar_ParseBodyOps_parser_out_report(void *self, int mask, int line) {
     struct grammar_ParseBody *_self = self;
     struct grammar_Parser * h_p = _self->p;
@@ -3987,7 +3988,7 @@ static int ct_grammar_ParseBody_grammar_ParseBodyOps_parser_out_report(void *sel
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:4042 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:4043 */
 static int ct_grammar_ParseBody_grammar_ParseBodyOps_parser_out_scan(void *self, int n, int * mask) {
     struct grammar_ParseBody *_self = self;
     struct grammar_Parser * h_p = _self->p;
@@ -4143,7 +4144,7 @@ static int ct_grammar_ParseBody_grammar_ParseBodyOps_parser_out_scan(void *self,
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:4162 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:4163 */
 static int ct_grammar_ParseBody_grammar_ParseBodyOps_parser_out_scan_chain(void *self, int n, int * mask) {
     struct grammar_ParseBody *_self = self;
     struct grammar_Parser * h_p = _self->p;
@@ -4157,7 +4158,7 @@ static int ct_grammar_ParseBody_grammar_ParseBodyOps_parser_out_scan_chain(void 
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:4172 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:4173 */
 static int ct_grammar_ParseBody_grammar_ParseBodyOps_parser_out_check_body(void *self, int body, int params, int line) {
     struct grammar_ParseBody *_self = self;
     struct grammar_Parser * h_p = _self->p;
@@ -4186,7 +4187,7 @@ static int ct_grammar_ParseBody_grammar_ParseBodyOps_parser_out_check_body(void 
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:4189 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:4190 */
 static int ct_grammar_ParseBody_grammar_ParseBodyOps_parser_record_body_ahead(void *self) {
     struct grammar_ParseBody *_self = self;
     struct grammar_Parser * h_p = _self->p;
@@ -4233,7 +4234,7 @@ static int ct_grammar_ParseBody_grammar_ParseBodyOps_parser_record_body_ahead(vo
     return r;
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:4221 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:4222 */
 static int ct_grammar_ParseBody_grammar_ParseBodyOps_parser_register_field(void *self, int m) {
     struct grammar_ParseBody *_self = self;
     struct grammar_Parser * h_p = _self->p;
@@ -4333,7 +4334,7 @@ static int ct_grammar_ParseBody_grammar_ParseBodyOps_parser_register_field(void 
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:4305 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:4306 */
 static int ct_grammar_ParseBody_grammar_ParseBodyOps_parser_ensure_pend_fields(void *self, int need) {
     struct grammar_ParseBody *_self = self;
     struct grammar_Parser * h_p = _self->p;
@@ -4351,7 +4352,7 @@ static int ct_grammar_ParseBody_grammar_ParseBodyOps_parser_ensure_pend_fields(v
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:4318 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:4319 */
 static int ct_grammar_ParseBody_grammar_ParseBodyOps_parser_parse_anon_member(void *self) {
     struct grammar_ParseBody *_self = self;
     struct grammar_Parser * h_p = _self->p;
@@ -4398,7 +4399,7 @@ const struct grammar_ParseBodyOps_vtbl ct_grammar_ParseBody_grammar_ParseBodyOps
     .parser_parse_anon_member = ct_grammar_ParseBody_grammar_ParseBodyOps_parser_parse_anon_member
 };
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:4340 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:4341 */
 static int ct_grammar_ParseBody_grammar_ParseFieldOps_parser_parse_field_def(void *self) {
     struct grammar_ParseBody *_self = self;
     struct grammar_Parser * h_p = _self->p;
@@ -4644,7 +4645,7 @@ static int ct_grammar_ParseBody_grammar_ParseFieldOps_parser_parse_field_def(voi
     return w;
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:4532 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:4533 */
 static int ct_grammar_ParseBody_grammar_ParseFieldOps_parser_parse_use_list(void *self, int sindex) {
     struct grammar_ParseBody *_self = self;
     struct grammar_Parser * h_p = _self->p;
@@ -4719,7 +4720,7 @@ const struct grammar_ParseFieldOps_vtbl ct_grammar_ParseBody_grammar_ParseFieldO
     .parser_parse_use_list = ct_grammar_ParseBody_grammar_ParseFieldOps_parser_parse_use_list
 };
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:4606 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:4607 */
 static int ct_grammar_Parser_grammar_ParseOps_parse_pat_arg(void *self, char * out, int cap, int base, int * l4line, int * l4col, int * deep, int * bad) {
     struct grammar_Parser *_self = self;
     int n = 0;
@@ -4844,7 +4845,7 @@ static int ct_grammar_Parser_grammar_ParseOps_parse_pat_arg(void *self, char * o
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:4714 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:4715 */
 static int ct_grammar_Parser_grammar_ParseOps_pp_line_check(void *self) {
     struct grammar_Parser *_self = self;
     const char * t = ct_lex_TokenStream_text_ptr(&_self->wire.stream);
@@ -4929,7 +4930,7 @@ static int ct_grammar_Parser_grammar_ParseOps_pp_line_check(void *self) {
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:4805 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:4806 */
 static int ct_grammar_Parser_grammar_ParseOps_strict_call_check(void *self) {
     struct grammar_Parser *_self = self;
     struct symbols_FnRegistry * fns = ct_symbols_Symbols_fns(_self->wire.sym);
@@ -4953,7 +4954,7 @@ static int ct_grammar_Parser_grammar_ParseOps_strict_call_check(void *self) {
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:4832 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:4833 */
 static int ct_grammar_Parser_grammar_ParseOps_strict_proto_check(void *self) {
     struct grammar_Parser *_self = self;
     struct symbols_FnRegistry * fns = ct_symbols_Symbols_fns(_self->wire.sym);
@@ -4974,7 +4975,7 @@ static int ct_grammar_Parser_grammar_ParseOps_strict_proto_check(void *self) {
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:4852 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:4853 */
 static int ct_grammar_Parser_grammar_ParseOps_parse_program(void *self) {
     struct grammar_Parser *_self = self;
     int prog;
@@ -4986,7 +4987,7 @@ static int ct_grammar_Parser_grammar_ParseOps_parse_program(void *self) {
     if (prog < 0)     {
         return (-1);
     }
-    _self->scratch.last_methods_si = (-999);
+    _self->scratch.methods_base = ct_ast_Arena_nnode(_self->wire.arena);
     base = ct_diag_DiagStats_nsem();
     _self->state.seen_decl = 0;
     _self->wire.ex->modes.cur_unit = _self->scratch.cur_unit;
@@ -5017,7 +5018,6 @@ static int ct_grammar_Parser_grammar_ParseOps_parse_program(void *self) {
                 if (_self->decl->__grammar_parsedeclaheadops_vptr->append_node(_self->decl, prog, n) != 0)                 {
                     return (-1);
                 }
-                _self->scratch.last_methods_si = (-999);
                 continue;
             }
             if ((ppkw && (strcmp(ppkw, "ct-endraw") == 0)))             {
@@ -5034,7 +5034,6 @@ static int ct_grammar_Parser_grammar_ParseOps_parse_program(void *self) {
             if (_self->decl->__grammar_parsedeclaheadops_vptr->append_node(_self->decl, prog, n) != 0)             {
                 return (-1);
             }
-            _self->scratch.last_methods_si = (-999);
             ct_grammar_ParseSupport_ps_lex_next(_self->wire.sup);
             continue;
         }
@@ -5051,7 +5050,6 @@ static int ct_grammar_Parser_grammar_ParseOps_parse_program(void *self) {
             if (_self->decl->__grammar_parsedeclops_vptr->skip_import(_self->decl) != 0)             {
                 return (-1);
             }
-            _self->scratch.last_methods_si = (-999);
             continue;
         }
         if (((ct_lex_TokenStream_peek(&_self->wire.stream) == T_ID) && ct_lex_TokenStream_tok_is(&_self->wire.stream, "namespace")))         {
@@ -5059,7 +5057,6 @@ static int ct_grammar_Parser_grammar_ParseOps_parse_program(void *self) {
                 return (-1);
             }
             _self->state.seen_decl = 1;
-            _self->scratch.last_methods_si = (-999);
             continue;
         }
         if (((ct_lex_TokenStream_peek(&_self->wire.stream) == T_ID) && ct_lex_TokenStream_tok_is(&_self->wire.stream, "defer")))         {
@@ -5073,7 +5070,6 @@ static int ct_grammar_Parser_grammar_ParseOps_parse_program(void *self) {
         }
         n = _self->decl->__grammar_parsedeclops_vptr->top_decl(_self->decl, 0);
         if (n == NO_NODE)         {
-            _self->scratch.last_methods_si = (-999);
             continue;
         }
         if (n < 0)         {
@@ -5083,17 +5079,10 @@ static int ct_grammar_Parser_grammar_ParseOps_parse_program(void *self) {
             if (ct_grammar_ParseSupport_ps_skip_after_error(_self->wire.sup) != 0)             {
                 return (-1);
             }
-            _self->scratch.last_methods_si = (-999);
             continue;
         }
         if (_self->decl->__grammar_parsedeclaheadops_vptr->append_node(_self->decl, prog, n) != 0)         {
             return (-1);
-        }
-        if ((((*ct_ast_Arena_node(_self->wire.arena, n)).kind == N_IMPL) && (!(*ct_ast_Arena_node(_self->wire.arena, n)).text2[0])))         {
-            _self->scratch.last_methods_si = (*ct_ast_Arena_node(_self->wire.arena, n)).aux;
-        }
-        else         {
-            _self->scratch.last_methods_si = (-999);
         }
         _self->state.seen_decl = 1;
     }
@@ -5123,7 +5112,7 @@ static int ct_grammar_Parser_grammar_ParseOps_parse_program(void *self) {
     return prog;
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:4979 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:4970 */
 static int ct_grammar_Parser_grammar_ParseOps_parse_func(void *self, int is_static, int is_pub, int is_extern) {
     struct grammar_Parser *_self = self;
     int f;
@@ -5375,7 +5364,7 @@ const struct grammar_ParseOps_vtbl ct_grammar_Parser_grammar_ParseOps_vtable = {
     .parse_func = ct_grammar_Parser_grammar_ParseOps_parse_func
 };
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:5234 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:5225 */
 static int ct_grammar_Parser_grammar_ParseParamsOps_parse_params(void *self) {
     struct grammar_Parser *_self = self;
     int first;
@@ -5590,7 +5579,7 @@ static int ct_grammar_Parser_grammar_ParseParamsOps_parse_params(void *self) {
     return first;
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:5445 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:5436 */
 static int ct_grammar_Parser_grammar_ParseParamsOps_parse_record_body(void *self, int node, int reg) {
     struct grammar_Parser *_self = self;
     int m;
@@ -5622,7 +5611,7 @@ static int ct_grammar_Parser_grammar_ParseParamsOps_parse_record_body(void *self
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:5484 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:5475 */
 static int ct_grammar_Parser_grammar_ParseParamsOps_record_line_allows_cycle(void *self, int line) {
     struct grammar_Parser *_self = self;
     const char * src = ct_lex_TokenStream_src(&_self->wire.stream);
@@ -5662,7 +5651,7 @@ const struct grammar_ParseParamsOps_vtbl ct_grammar_Parser_grammar_ParseParamsOp
     .record_line_allows_cycle = ct_grammar_Parser_grammar_ParseParamsOps_record_line_allows_cycle
 };
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:5522 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:5513 */
 static int ct_grammar_Parser_grammar_ParseRecordDeclOps_parse_record_def(void *self, int is_union) {
     struct grammar_Parser *_self = self;
     int s;
@@ -5942,7 +5931,7 @@ static int ct_grammar_Parser_grammar_ParseRecordDeclOps_parse_record_def(void *s
     return _ct_retval436;
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:5770 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:5761 */
 static int ct_grammar_Parser_grammar_ParseRecordDeclOps_parse_enum_def(void *self, int is_pub, int tag_required) {
     struct grammar_Parser *_self = self;
     int s;
@@ -6257,7 +6246,7 @@ const struct grammar_ParseRecordDeclOps_vtbl ct_grammar_Parser_grammar_ParseReco
     .parse_enum_def = ct_grammar_Parser_grammar_ParseRecordDeclOps_parse_enum_def
 };
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:5981 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:5972 */
 static int ct_grammar_Parser_grammar_ParseTypedefOps_parse_typedef(void *self, int is_pub) {
     struct grammar_Parser *_self = self;
     int t;
@@ -6528,7 +6517,7 @@ static int ct_grammar_Parser_grammar_ParseTypedefOps_parse_typedef(void *self, i
     return t;
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:6198 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:6189 */
 static int ct_grammar_Parser_grammar_ParseTypedefOps_parse_trait(void *self, int is_pub) {
     struct grammar_Parser *_self = self;
     int ti;
@@ -6741,7 +6730,7 @@ const struct grammar_ParseTypedefOps_vtbl ct_grammar_Parser_grammar_ParseTypedef
     .parse_trait = ct_grammar_Parser_grammar_ParseTypedefOps_parse_trait
 };
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:6371 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:6362 */
 static int ct_grammar_Parser_grammar_ParseImplDeclOps_parse_impl(void *self, int is_pub, int is_methods) {
     struct grammar_Parser *_self = self;
     int ti;
@@ -7056,7 +7045,7 @@ static int ct_grammar_Parser_grammar_ParseImplDeclOps_parse_impl(void *self, int
     return node;
 }
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:6678 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:6669 */
 static int ct_grammar_Parser_grammar_ParseImplDeclOps_parse_impl_inherent(void *self, const char * rname, int si, int impl_line) {
     struct grammar_Parser *_self = self;
     int node;
@@ -7106,14 +7095,54 @@ static int ct_grammar_Parser_grammar_ParseImplDeclOps_parse_impl_inherent(void *
         struct symbols_AdtTable * w11_adt_266 = ct_symbols_Symbols_adt(_self->wire.sym);
         type_is_pub = w11_adt_266->__symbols_structops_vptr->struct_at(w11_adt_266, si)->is_pub;
     }
-    if (_self->scratch.last_methods_si == si)     {
-        if (ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(impl_line, 1), ct_source_ct_scratch_fmt("duplicate methods block for '%s'", rname), ct_grammar_PsUtilNs_path()) != 0)         {
+    {
+        int dup_i;
+        int dup_hit;
+        int dup_allow;
+        int lp;
+        int cur_len;
+        int seg_start;
+        int seg_len;
+        static char l80_legacy[] = "lib/core/Str.h.ct;lib/core/String.h.ct;lib/core/utf16/U16String.h.ct;selfhost/ct-ast/ast/NodeRef.type.ct;selfhost/ct-ast/ast/StrPool.type.ct;selfhost/ct-ast/build/AmalgamWriter.h.ct;selfhost/ct-ast/build/BuiltinLayer.type.ct;selfhost/ct-ast/build/CheckBoundary.type.ct;selfhost/ct-ast/build/EmitBoundary.type.ct;selfhost/ct-ast/build/LowerBoundary.type.ct;selfhost/ct-ast/build/Module.h.ct;selfhost/ct-ast/build/ModuleBoundary.type.ct;selfhost/ct-ast/build/UnitGraph.type.ct;selfhost/ct-ast/cli/SourceScan.type.ct;selfhost/ct-ast/diag/Diag.h.ct;selfhost/ct-ast/emit/EmitWriters.h.ct;selfhost/ct-ast/emit/Emitter.h.ct;selfhost/ct-ast/emit/EntryWriter.h.ct;selfhost/ct-ast/emit/Init.type.ct;selfhost/ct-ast/emit/LirPrint.type.ct;selfhost/ct-ast/grammar/ParseSupport.h.ct;selfhost/ct-ast/grammar/ParseUnit.h.ct;selfhost/ct-ast/grammar/StmtMatch.type.ct;selfhost/ct-ast/lir/CleanupPlanner.type.ct;selfhost/ct-ast/lir/LModule.type.ct;selfhost/ct-ast/lir/LirExpect.type.ct;selfhost/ct-ast/lir/Lower.h.ct;selfhost/ct-ast/lir/LowerEntry.type.ct;selfhost/ct-ast/lir/LowerExpr.type.ct;selfhost/ct-ast/lir/LowerStmt.type.ct;selfhost/ct-ast/lir/LowerTypes.type.ct;selfhost/ct-ast/main.ct;selfhost/ct-ast/pkg/Pkg.h.ct;selfhost/ct-ast/pkg/PkgGit.type.ct;selfhost/ct-ast/pkg/PkgIndex.type.ct;selfhost/ct-ast/pkg/PkgLock.type.ct;selfhost/ct-ast/pkg/PkgMeta.type.ct;selfhost/ct-ast/pkg/PkgStore.type.ct;selfhost/ct-ast/pkg/PkgText.h.ct;selfhost/ct-ast/program/BuildApi.h.ct;selfhost/ct-ast/semantics/BuildChecks.type.ct;selfhost/ct-ast/semantics/Memory.type.ct;selfhost/ct-ast/semantics/OwnershipPlanner.type.ct;selfhost/ct-ast/semantics/ParseBoundary.h.ct;selfhost/ct-ast/semantics/TypeInfer.type.ct;selfhost/ct-ast/semantics/TypeInitRewrite.type.ct;selfhost/ct-ast/source/Intern.h.ct;selfhost/ct-ast/symbols/Symbols.type.ct;selfhost/ct-ast/tir/TGraph.h.ct;";
+        dup_hit = 0;
+        for (dup_i = _self->scratch.methods_base; dup_i < ct_ast_Arena_nnode(_self->wire.arena); dup_i++)         {
+            if (((((*ct_ast_Arena_node(_self->wire.arena, dup_i)).kind == N_IMPL) && ((*ct_ast_Arena_node(_self->wire.arena, dup_i)).aux == si)) && (!(*ct_ast_Arena_node(_self->wire.arena, dup_i)).text2[0])))             {
+                dup_hit = 1;
+                break;
+            }
+        }
+        dup_allow = 0;
+        if (dup_hit)         {
+            ret = ct_grammar_PsUtilNs_path();
+            cur_len = 0;
+            while (ret[cur_len] != 0)             {
+                cur_len++;
+            }
+            lp = 0;
+            while (l80_legacy[lp] != 0)             {
+                seg_start = lp;
+                while (((l80_legacy[lp] != 0) && (l80_legacy[lp] != ';')))                 {
+                    lp++;
+                }
+                seg_len = (lp - seg_start);
+                if (((seg_len <= cur_len) && (strncmp(((ret + cur_len) - seg_len), (l80_legacy + seg_start), (size_t)(seg_len)) == 0)))                 {
+                    dup_allow = 1;
+                    break;
+                }
+                if (l80_legacy[lp] == ';')                 {
+                    lp++;
+                }
+            }
+        }
+        if ((dup_hit && (!dup_allow)))         {
+            if (ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(impl_line, 1), ct_source_ct_scratch_fmt("duplicate methods block for '%s'", rname), ct_grammar_PsUtilNs_path()) != 0)             {
+                return (-1);
+            }
+            if (ct_grammar_ParseSupport_ps_skip_body(_self->wire.sup) != 0)             {
+                return (-1);
+            }
             return (-1);
         }
-        if (ct_grammar_ParseSupport_ps_skip_body(_self->wire.sup) != 0)         {
-            return (-1);
-        }
-        return (-1);
     }
     if (ct_grammar_ParseSupport_ps_expect(_self->wire.sup, "{") != 0)     {
         return (-1);
@@ -7308,7 +7337,7 @@ const struct grammar_ParseImplDeclOps_vtbl ct_grammar_Parser_grammar_ParseImplDe
     .parse_impl_inherent = ct_grammar_Parser_grammar_ParseImplDeclOps_parse_impl_inherent
 };
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:6915 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:6937 */
 static int ct_grammar_Parser_grammar_ParseImplInstOps_parse_impl_inst(void *self, const char * tmpl_in, int have_name, int is_methods) {
     struct grammar_Parser *_self = self;
     const char * tmpl;
@@ -7612,7 +7641,7 @@ const struct grammar_ParseImplInstOps_vtbl ct_grammar_Parser_grammar_ParseImplIn
     .parse_impl_inst = ct_grammar_Parser_grammar_ParseImplInstOps_parse_impl_inst
 };
 
-/* selfhost/ct-ast/grammar/Parser.h.ct:509 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:510 */
 struct grammar_Parser * ct_grammar_Parser_get(void) {
     static struct grammar_Parser parser_session = { .__grammar_parseops_vptr = &ct_grammar_Parser_grammar_ParseOps_vtable,
         .__grammar_parseparamsops_vptr = &ct_grammar_Parser_grammar_ParseParamsOps_vtable,
@@ -7628,16 +7657,16 @@ static __attribute__((unused)) int ct_ps_unit_is_trait_ct(const char * path) {
     size_t ul = strlen(path);
     return ((ul > 9) && (strcmp(((path + ul) - 9), ".trait.ct") == 0));
 }
-/* selfhost/ct-ast/grammar/Parser.h.ct:516 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:517 */
 struct ast_CallTemps * ct_grammar_ct_parser_calltemps(void) {
     struct grammar_Parser * pp = ct_grammar_Parser_get();
     return (&pp->scratch.calltemps);
 }
-/* selfhost/ct-ast/grammar/Parser.h.ct:4594 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:4595 */
 static __attribute__((unused)) int ct_pat_arg_room(int n, int cap, int need) {
     return (((n >= 0) && (n < cap)) && (need < (cap - n)));
 }
-/* selfhost/ct-ast/grammar/Parser.h.ct:7172 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:7194 */
 static __attribute__((unused)) int ct_parser_st_hook(int op, int arg) {
     struct grammar_Parser * pp = ct_grammar_Parser_get();
     if (op == 1)     {
@@ -7651,7 +7680,7 @@ static __attribute__((unused)) int ct_parser_st_hook(int op, int arg) {
     }
     return pp->wire.st->__grammar_stmtops_vptr->parse_block(pp->wire.st);
 }
-/* selfhost/ct-ast/grammar/Parser.h.ct:7186 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:7208 */
 void ct_grammar_ct_parse_bind(void * arena, void * lex, void * sym, void * build_mode, void * check_mode) {
     static struct grammar_ParseTrait tr_session = { .__grammar_parsetraitops_vptr = &ct_grammar_ParseTrait_grammar_ParseTraitOps_vtable };
     static struct grammar_ParseGeneric gen_session = { .__grammar_parsegenericops_vptr = &ct_grammar_ParseGeneric_grammar_ParseGenericOps_vtable };
@@ -7722,7 +7751,7 @@ void ct_grammar_ct_parse_bind(void * arena, void * lex, void * sym, void * build
     pp->wire.ex->slices.closure->st_hook = ct_parser_st_hook;
     pp->wire.sup->flags.slice_used = (&pp->state.slice_used);
 }
-/* selfhost/ct-ast/grammar/Parser.h.ct:7285 */
+/* selfhost/ct-ast/grammar/Parser.h.ct:7307 */
 int ct_grammar_ct_parse_io_call_line(int i) {
     struct grammar_Parser * pp = ct_grammar_Parser_get();
     if (((i < 0) || (i >= ct_grammar_ExprCoreNs_expr_call_site(pp->wire.ex->slices.call_check)->nio)))     {

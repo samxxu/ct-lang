@@ -440,10 +440,14 @@ Ct 把类型的三种职责分开写，**源码形态 = 生成物形态 = 成本
 
 **解析规则**：
 
-- `methods X { }` 是固有方法（自有方法集）的鼓励形态，服务 struct 与 enum ADT 类型；只声明一次。
+- `methods X { }` 是固有方法（自有方法集）的鼓励形态，服务 struct 与 enum ADT 类型；一个类型恰一块。
   模板形式为 `methods<T> Name<Args> { … }`；`methods` 不得带 `use` / `for`（它是自有方法，不是 trait 实现）。
-- **唯一性（硬错）**：一个 type 至多一个 `methods X { }` 块（重复报 `duplicate methods block`）；
-  一个 `(type, trait)` 对至多一个 `impl T for X { }` 块（重复报 `duplicate impl of trait`）。
+- **唯一性（硬错，D-133）**：同一编译单元内一个 type 至多一个 `methods X { }` 块；
+  **任意位置**的第二块（相邻或跨声明分段）一律硬错 `duplicate methods block`
+  （LANG-74 A7 的「跨声明分段保持可解析」条款已作废）。`impl X { }` 弃用别名与 `methods X { }`
+  共用同一唯一性约束。一个 `(type, trait)` 对至多一个 `impl T for X { }` 块
+  （重复报 `duplicate impl of trait`）。跨编译单元的存量多块归并到 `struct` 声明所在的宿主单元
+  （类型方法表只有一个定义处）。
 - **`impl X { }` 是 1.x 弃用别名**：仍接受且语义同 `methods X { }`，但发 deprecation 警告
   `'impl X { }' is deprecated; write 'methods X { }'`（`--deny-deprecated` 下升为 error）；
   2.0 硬切删除该形态（`impl` 只剩「实现 trait」一个含义）。

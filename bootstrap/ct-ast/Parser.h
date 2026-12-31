@@ -36,6 +36,7 @@
 struct Str;
 struct String;
 struct U16Str;
+struct U16String;
 struct source_Scratch;
 struct Vec_char_p;
 struct symbols_Field;
@@ -401,7 +402,7 @@ struct grammar_ParserScratch {
     struct Vec_symbols__Field pend_fields;
     int npend;
     struct ast_CallTemps calltemps;
-    int last_methods_si;
+    int methods_base;
 };
 struct grammar_ParseSlices {
     struct grammar_ParseTrait * tr;

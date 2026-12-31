@@ -466,10 +466,14 @@ take an implicit `self`, but implement a slot declared by trait `T`.
 **Parsing rules**:
 
 - `methods X { }` is the encouraged spelling for the own method set (inherent methods) on struct and enum ADT
-  types; it is declared once. The template form is `methods<T> Name<Args> { … }`; `methods` cannot carry
-  `use` / `for` (it is not a trait implementation).
-- **Uniqueness (hard error)**: at most one `methods X { }` block per type (`duplicate methods block`), and at
-  most one `impl T for X { }` block per `(type, trait)` pair (`duplicate impl of trait`).
+  types; a type has exactly one block. The template form is `methods<T> Name<Args> { … }`; `methods` cannot
+  carry `use` / `for` (it is not a trait implementation).
+- **Uniqueness (hard error, D-133)**: within one compilation unit a type has at most one `methods X { }` block;
+  a second block at **any position** (adjacent or separated by other declarations) is a hard error
+  `duplicate methods block` (the LANG-74 A7 "sectioned blocks stay legal" clause is revoked). The deprecated
+  `impl X { }` alias shares the same uniqueness constraint. At most one `impl T for X { }` block per
+  `(type, trait)` pair (`duplicate impl of trait`). Legacy multi-block definitions across units are merged into
+  the host unit that declares the `struct` (one definition site per type method table).
 - **`impl X { }` is a 1.x deprecated alias**: still accepted with the same semantics as `methods X { }`, but it
   emits the deprecation warning `'impl X { }' is deprecated; write 'methods X { }'` (an error under
   `--deny-deprecated`); 2.0 removes it (then `impl` only means trait implementation).
