@@ -508,6 +508,14 @@ methods OwnClass {
     }
     return 0;
 }
+
+    pub static int sb_snap_find(struct FldSnap *s, int owner, const char *path)
+{
+    int i;
+    for (i = 0; i < s->n; i++)
+        if (s->owner[i] == owner && strcmp(s->path[i], path) == 0) return i;
+    return -1;
+}
 }
 
 /* kind mirrors (a #define does not cross a unit). */
@@ -669,6 +677,24 @@ methods OwnFind {
     for (i = OwnRows::sb_local_len() - 1; i >= 0; i--)
         if (strcmp(OwnRows::sb_local_at(i)->name, name) == 0) return i;
     return -1;
+}
+
+    pub static int sb_find(struct OwnHost *h, const char *name)
+{
+    (void)h;
+    int i;
+    for (i = OwnRows::sb_live_len() - 1; i >= 0; i--)
+        if (strcmp(OwnRows::sb_live_at(i)->name, name) == 0) return i;
+    return -1;
+}
+
+    pub static int sb_is_place(struct OwnHost *h, int n)
+{
+    int k;
+    if (n < 0) return 0;
+    k = (*h->arena->node(n)).kind;
+    return k == N_VAR || k == N_MEMBER || k == N_ARROW || k == N_INDEX
+           || k == N_DEREF || k == N_SLICE_INDEX;
 }
 }
 
@@ -1012,16 +1038,6 @@ methods OwnText {
 
 
 
-methods OwnFind {
-    pub static int sb_find(struct OwnHost *h, const char *name)
-{
-    (void)h;
-    int i;
-    for (i = OwnRows::sb_live_len() - 1; i >= 0; i--)
-        if (strcmp(OwnRows::sb_live_at(i)->name, name) == 0) return i;
-    return -1;
-}
-}
 
 methods OwnRet {
     pub static int sb_ret_move(struct OwnHost *h, int e)
@@ -1150,32 +1166,7 @@ methods OwnBlock {
     else if (OwnRows::own_state()->switch_pending) { bk = 2; OwnRows::own_state()->switch_pending = 0; }
     OwnBlock::sb_block_push_kind(h, save_sb, save_l, bk);
 }
-}
 
-
-methods OwnRet {
-    pub static void sb_field_merge(struct OwnHost *h, int keep_depth, int keep_ln)
-{
-    int i, j = 0;
-    (void)h;
-    for (i = 0; i < OwnRows::sb_field_len(); i++) {
-        if (OwnRows::sb_field_at(i)->owner >= keep_ln && OwnRows::sb_field_at(i)->owner >= 0) continue;
-        if (OwnRows::sb_field_at(i)->depth > keep_depth) {
-            OwnRows::sb_field_at(i)->depth = keep_depth;
-            OwnRows::sb_field_at(i)->maybe = 1;
-        }
-        /* the pool owns the text: compacting only moves the pointer */
-        OwnRows::sb_field_at(j)->path = OwnRows::sb_field_at(i)->path;
-        OwnRows::sb_field_at(j)->owner = OwnRows::sb_field_at(i)->owner;
-        OwnRows::sb_field_at(j)->depth = OwnRows::sb_field_at(i)->depth;
-        OwnRows::sb_field_at(j)->maybe = OwnRows::sb_field_at(i)->maybe;
-        j++;
-    }
-    OwnRowsPush::sb_field_truncate(j);
-}
-}
-
-methods OwnBlock {
     pub static void sb_block_leave(struct OwnHost *h, int save_sb, int save_l,
                         int holdblk)
 {
@@ -1232,7 +1223,42 @@ methods OwnBlock {
     (void)h;
     OwnRows::own_state()->branch_hold = v;
 }
+
+    pub static const char * sb_ltype_row(struct OwnHost *h, int i)
+{
+    (void)h;
+    return OwnRows::sb_local_at(i)->type;
 }
+
+    pub static int sb_container_glue_body(struct OwnHost *h)
+{
+    return (*h->cbody) != 0;
+}
+}
+
+
+methods OwnRet {
+    pub static void sb_field_merge(struct OwnHost *h, int keep_depth, int keep_ln)
+{
+    int i, j = 0;
+    (void)h;
+    for (i = 0; i < OwnRows::sb_field_len(); i++) {
+        if (OwnRows::sb_field_at(i)->owner >= keep_ln && OwnRows::sb_field_at(i)->owner >= 0) continue;
+        if (OwnRows::sb_field_at(i)->depth > keep_depth) {
+            OwnRows::sb_field_at(i)->depth = keep_depth;
+            OwnRows::sb_field_at(i)->maybe = 1;
+        }
+        /* the pool owns the text: compacting only moves the pointer */
+        OwnRows::sb_field_at(j)->path = OwnRows::sb_field_at(i)->path;
+        OwnRows::sb_field_at(j)->owner = OwnRows::sb_field_at(i)->owner;
+        OwnRows::sb_field_at(j)->depth = OwnRows::sb_field_at(i)->depth;
+        OwnRows::sb_field_at(j)->maybe = OwnRows::sb_field_at(i)->maybe;
+        j++;
+    }
+    OwnRowsPush::sb_field_truncate(j);
+}
+}
+
 
 
 
@@ -1281,13 +1307,6 @@ methods OwnSession {
 
 
 
-methods OwnBlock {
-    pub static const char * sb_ltype_row(struct OwnHost *h, int i)
-{
-    (void)h;
-    return OwnRows::sb_local_at(i)->type;
-}
-}
 
 methods OwnType {
     pub static void sb_autodrop_clear_name(struct OwnHost *h, const char *name)
@@ -1413,16 +1432,6 @@ methods OwnRet {
 }
 
 
-methods OwnFind {
-    pub static int sb_is_place(struct OwnHost *h, int n)
-{
-    int k;
-    if (n < 0) return 0;
-    k = (*h->arena->node(n)).kind;
-    return k == N_VAR || k == N_MEMBER || k == N_ARROW || k == N_INDEX
-           || k == N_DEREF || k == N_SLICE_INDEX;
-}
-}
 
 methods OwnText {
     pub static const char * sb_norm_own_type_text(struct OwnHost *h, const char *t)
@@ -1840,12 +1849,6 @@ methods OwnHost {
 
 
 
-methods OwnBlock {
-    pub static int sb_container_glue_body(struct OwnHost *h)
-{
-    return (*h->cbody) != 0;
-}
-}
 
 methods OwnText {
     pub static int sb_owning_struct_type(struct OwnHost *h, const char *type)
@@ -2079,15 +2082,6 @@ methods OwnHost {
 }
 
 
-methods OwnClass {
-    pub static int sb_snap_find(struct FldSnap *s, int owner, const char *path)
-{
-    int i;
-    for (i = 0; i < s->n; i++)
-        if (s->owner[i] == owner && strcmp(s->path[i], path) == 0) return i;
-    return -1;
-}
-}
 
 methods OwnRet {
     pub static void sb_field_if_merge(struct OwnHost *h, struct FldSnap *pre, struct FldSnap *thn, struct FldSnap *els)

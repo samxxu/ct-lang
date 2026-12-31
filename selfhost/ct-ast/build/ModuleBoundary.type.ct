@@ -91,14 +91,12 @@ pub static int c_manifest_boundary(const char *dir)
     fclose(f);
     return r;
 }
-}
 
 /* Append one `--cflags` / `--ldflags` value, growing the accumulator on
    demand (S1a-0 C2g). `init` is the old fixed cap; the first append allocates
    it, later appends double to TEXT_LIMIT. flags are pass-through, never
    re-quoted. */
-struct ModuleBoundaryNs;
-methods ModuleBoundaryNs {
+
 pub static int ct_append_flags(char **buf, int *cap, int init, const char *val)
 {
     if (!val || !val[0]) return 0;
@@ -106,13 +104,11 @@ pub static int ct_append_flags(char **buf, int *cap, int init, const char *val)
     if ((*buf)[0] != 0 && program::BuildTextNs::prog_text_cat(buf, cap, " ") != 0) return -1;
     return program::BuildTextNs::prog_text_cat(buf, cap, val);
 }
-}
 
 /* A verbatim fragment: user flags are pass-through, never re-quoted. S1a-0
    C2f: the cc line is `char **` + capacity text owned by the caller, so a
    fragment past the old 8192 bytes grows the buffer instead of failing. */
-struct ModuleBoundaryNs;
-methods ModuleBoundaryNs {
+
 pub static int ct_cmd_raw(char **cmd, int *cap, const char *frag)
 {
     if (!frag || !frag[0]) return 0;
@@ -121,19 +117,16 @@ pub static int ct_cmd_raw(char **cmd, int *cap, const char *frag)
         return -1;
     return program::BuildTextNs::prog_text_cat(cmd, cap, frag);
 }
-}
 
 /* One shell-quoted token on the growing cc line. The quoted form is appended
    in place; no stack copy is sized by MAX_PATH any more. */
-struct ModuleBoundaryNs;
-methods ModuleBoundaryNs {
+
 pub static int ct_cmd_token(char **cmd, int *cap, const char *tok)
 {
     if (*cmd != 0 && (*cmd)[0] != 0
         && program::BuildTextNs::prog_text_cat(cmd, cap, " ") != 0)
         return -1;
     return program::BuildTextNs::prog_text_quote(cmd, cap, tok);
-}
 }
 
 /* F03 / SEC-02: a `--cflags` / `--ldflags` value is untrusted text (it may come
@@ -142,8 +135,7 @@ pub static int ct_cmd_token(char **cmd, int *cap, const char *tok)
    that still carries a metacharacter is refused with a pinned diagnostic
    instead of being quoted around: `'-O1; touch /tmp/x'` would hand cc a
    nonsense option while looking like a legitimate flag. */
-struct ModuleBoundaryNs;
-methods ModuleBoundaryNs {
+
 pub static int ct_cmd_flags(char **cmd, int *cap, const char *flags)
 {
     const char *p;
@@ -172,12 +164,10 @@ pub static int ct_cmd_flags(char **cmd, int *cap, const char *flags)
     }
     return 0;
 }
-}
 
 /* The intermediate directory in the default form: created on demand, so a
    fresh checkout needs no `mkdir` before the first `ct build`. */
-struct ModuleBoundaryNs;
-methods ModuleBoundaryNs {
+
 pub static int ct_ensure_dir(const char *path)
 {
     struct stat st;
@@ -185,14 +175,12 @@ pub static int ct_ensure_dir(const char *path)
     if (stat(path, &st) == 0) return S_ISDIR(st.st_mode) ? 0 : -1;
     return mkdir(path, 0755) == 0 ? 0 : -1;
 }
-}
 
 /* Normalize a path so two spellings of one directory compare equal: `-I x` vs
    `-I ./x`, `a/../b`, or a symlinked root. `realpath` needs the path to exist,
    which import roots and resolved units do; when it fails we keep the spelling
    we were given rather than inventing one. */
-struct ModuleBoundaryNs;
-methods ModuleBoundaryNs {
+
 pub static int ct_norm_path(const char *in, char **out)
 {
     char *rp;
@@ -208,15 +196,13 @@ pub static int ct_norm_path(const char *in, char **out)
     }
     return 0;
 }
-}
 
 /* One manifest key of the package rooted at `root`. `tool/pkg` owns the real
    parser, but that layer sits above the frontend and the module resolver must
    not depend on it (a build never reads a vendor manifest); only `namespace`
    and `name` matter here. Returns 1 when the key carries a value, 0 for a
    missing manifest, a missing key, or an empty value. */
-struct ModuleBoundaryNs;
-methods ModuleBoundaryNs {
+
 pub static int ct_pkg_key(const char *root, const char *key, const char **out)
 {
     char *path;
@@ -275,14 +261,12 @@ pub static int ct_pkg_key(const char *root, const char *key, const char **out)
     }
     return found;
 }
-}
 
 /* The relative paths one root offers for `rel`. A package that declares
    `namespace = app` owns the first import segment, so `app::model::Item` names
    `model/Item` under that root; the doubled layout the old convention forced
    stays as the compatibility fallback. Returns the candidate count. */
-struct ModuleBoundaryNs;
-methods ModuleBoundaryNs {
+
 pub static int ct_rel_cands(const char *root, const char *rel, char **first, char **fallback)
 {
     const char *ns;
@@ -298,7 +282,6 @@ pub static int ct_rel_cands(const char *root, const char *rel, char **first, cha
     *fallback = program::BuildApiNs::prog_dup(rel);
     return 2;
 }
-}
 
 /* Resolve `rel` under one root: 1 found, 0 absent, -1 ambiguous or too long
    (`err` carries the message). The four importable suffixes (`.h.ct`,
@@ -306,8 +289,7 @@ pub static int ct_rel_cands(const char *root, const char *rel, char **first, cha
    before; the namespace candidates are tried in order, but a hit in the flat
    and the doubled layout at once is also an ambiguity (M6) -- picking the
    first silently would hide a second definition. */
-struct ModuleBoundaryNs;
-methods ModuleBoundaryNs {
+
 pub static int ct_root_find(const char *root, const char *rel, char **out,
                  int *is_hdr, int *is_map, char **err)
 {
@@ -377,12 +359,10 @@ pub static int ct_root_find(const char *root, const char *rel, char **out,
     }
     return 0;
 }
-}
 
 /* Does `s` carry `w` as a whole identifier? `struct Str` yes, `struct
    Struct` no. */
-struct ModuleBoundaryNs;
-methods ModuleBoundaryNs {
+
 pub static int has_word(const char *s, const char *w)
 {
     size_t wn = strlen(w);
@@ -402,6 +382,14 @@ pub static int has_word(const char *s, const char *w)
         p = q;
     }
     return 0;
+}
+
+pub static int word_is(const char *s, const char *w)
+{
+    size_t n = strlen(w);
+    if (strncmp(s, w, n) != 0) return 0;
+    if (s[n] != 0) return 0;
+    return 1;
 }
 }
 
@@ -651,15 +639,6 @@ pub static int shim_keyword_macro(FILE *f)
 /* A whole-identifier match: `Str` counts, `Struct` / `String` / `Strlen` do
    not (battle hw-2 J-2). */
 struct ModuleBoundaryNs;
-methods ModuleBoundaryNs {
-pub static int word_is(const char *s, const char *w)
-{
-    size_t n = strlen(w);
-    if (strncmp(s, w, n) != 0) return 0;
-    if (s[n] != 0) return 0;
-    return 1;
-}
-}
 
 /* PKG-26 A1: which C11 constructs a C file uses. The scanner is deliberately
    textual but not naive: `//` and block comments, string literals and
