@@ -202,6 +202,28 @@ methods Str {
         if (n > self->len - start) n = self->len - start;
         return ct_str_view(self->ptr + start, n);
     }
+
+    pub Str char_at(int i) {
+        return self->get(i);
+    }
+
+    pub Str byte_slice(int start, int n) {
+        if (start < 0) start = 0;
+        if (start > self->len) start = self->len;
+        if (n < 0) n = 0;
+        if (n > self->len - start) n = self->len - start;
+        return ct_str_view(self->ptr + start, n);
+    }
+
+    pub int byte_index_of_from(Str needle, int from) {
+        if (from < 0) from = 0;
+        return ct_str_find_n(self->ptr, self->len,
+                             needle.ptr, needle.len, from);
+    }
+
+    pub int byte_index_of(Str needle) {
+        return self->byte_index_of_from(needle, 0);
+    }
 }
 
 /* ---- P-7.4-4: `str_slice` borrows, `to_string` owns --------------------- */
@@ -225,26 +247,3 @@ pub int str_compare(Str a, Str b)
     return ct_str_compare_n(a.ptr, a.len, b.ptr, b.len);
 }
 
-methods Str {
-    pub Str char_at(int i) {
-        return self->get(i);
-    }
-
-    pub Str byte_slice(int start, int n) {
-        if (start < 0) start = 0;
-        if (start > self->len) start = self->len;
-        if (n < 0) n = 0;
-        if (n > self->len - start) n = self->len - start;
-        return ct_str_view(self->ptr + start, n);
-    }
-
-    pub int byte_index_of_from(Str needle, int from) {
-        if (from < 0) from = 0;
-        return ct_str_find_n(self->ptr, self->len,
-                             needle.ptr, needle.len, from);
-    }
-
-    pub int byte_index_of(Str needle) {
-        return self->byte_index_of_from(needle, 0);
-    }
-}

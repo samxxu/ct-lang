@@ -392,6 +392,204 @@ methods LowerSession {
     *out = sid;
     return 0;
 }
+
+    pub int lw_match_arm_block(int arm_tsid, int match_temp, int is_expr, int parent, int ext, int set_matched)
+{
+    struct LwStmtStep *lwstmt = LwStmtStep::lwstmt_step(self);
+    struct LwCleanupOps *cl = CleanupPlanner::lw_cleanup_ops(self);
+    struct Tstmt *arm, *body;
+    int body_tsid, blk, i;
+    const char *enc;
+
+    if (arm_tsid <= 0 || arm_tsid > self->cursor.m->pools_view()->nstmts) return 0;
+    arm = &self->cursor.m->pools_view()->stmts[arm_tsid - 1];
+    body_tsid = is_expr ? (arm->nkids >= 2 ? arm->kids[1] : 0)
+                        : (arm->nkids >= 1 ? arm->kids[0] : 0);
+    if (body_tsid <= 0 || body_tsid > self->cursor.m->pools_view()->nstmts) {
+        if (getenv("CT_LIR_DEBUG")) {
+            int q;
+            fprintf(stderr, "lir: arm body id=%d nkids=%d enc=%s", body_tsid,
+                    arm->nkids, arm->text ? arm->text : "");
+            for (q = 0; q < arm->nkids; q++) {
+                int kid = arm->kids[q];
+                fprintf(stderr, " kid%d=%d", q, kid);
+                if (kid > 0 && kid <= self->cursor.m->pools_view()->nexprs)
+                    fprintf(stderr, "(xkind=%d)", self->cursor.m->pools_view()->exprs[kid - 1].kind);
+                if (kid > 0 && kid <= self->cursor.m->pools_view()->nstmts)
+                    fprintf(stderr, "(skind=%d)", self->cursor.m->pools_view()->stmts[kid - 1].kind);
+            }
+            fprintf(stderr, "\n");
+        }
+        return 0;
+    }
+    body = &self->cursor.m->pools_view()->stmts[body_tsid - 1];
+    if (body->kind != TS_BLOCK) {
+        if (getenv("CT_LIR_DEBUG")) fprintf(stderr, "lir: arm body kind=%d\n", body->kind);
+        return 0;
+    }
+    blk = LmodBody::lmod_new_block(self->cursor.l, LB_BLOCK, body->scope, parent);
+    if (blk <= 0) { self->flags.hard = 1; return 0; }
+    self->cursor.l->blocks[blk - 1].span.file = body->span.file;
+    self->cursor.l->blocks[blk - 1].span.line = body->span.line;
+    self->cursor.l->blocks[blk - 1].span.col = body->span.col;
+    /* bindings: `field|name|type;` each */
+    enc = arm->text ? arm->text : "";
+    while (*enc) {
+        char fl[512], nm[512], ty[512];
+        int a = 0, b = 0, c = 0;
+        while (*enc && *enc != '|') { if (a < (int)sizeof(fl) - 1) fl[a++] = *enc; enc++; }
+        fl[a] = 0;
+        if (*enc == '|') enc++;
+        while (*enc && *enc != '|') { if (b < (int)sizeof(nm) - 1) nm[b++] = *enc; enc++; }
+        nm[b] = 0;
+        if (*enc == '|') enc++;
+        while (*enc && *enc != ';') { if (c < (int)sizeof(ty) - 1) ty[c++] = *enc; enc++; }
+        ty[c] = 0;
+        if (*enc == ';') enc++;
+        {
+            int bs, ok2;
+            if (LwTypesNs1::lw_spelling_container(ty)) {
+                /* a container payload binding keeps its own reference and is
+                   released by the container glue; that shape stays on AST */
+                self->lw_abort( "Lbindcontainer");
+                return 0;
+            }
+            bs = self->lw_match_bind_stmt( ty, nm, fl, match_temp, arm->text2);
+            ok2 = self->lw_own_kind( ty);
+            if (bs <= 0) {
+                if (getenv("CT_LIR_DEBUG")) fprintf(stderr, "lir: arm bind fail\n");
+                return 0;
+            }
+            if (ok2 && self->lw_sb_add( nm, blk, ok2,
+                                 self->lw_own_prefix( ty, ok2), 1) != 0) {
+                self->flags.hard = 1;
+                return 0;
+            }
+            if (LmodBody::lmod_block_add_stmt(self->cursor.l, blk, bs) != 0) { self->flags.hard = 1; return 0; }
+        }
+    }
+    {
+    struct LwStep *lwstep = LwStep::lw_step(self);
+        int inner = blk;
+        if (ext) {
+            /* S5 guard shape: the arm's bindings stay in the arm block; the
+               guard and the source body move into a nested block the wrapper
+               prints (`if (guard) { _ct_matchedK = 1; { body } }`). */
+            inner = LmodBody::lmod_new_block(self->cursor.l, LB_BLOCK, body->scope, blk);
+            if (inner <= 0) { self->flags.hard = 1; return 0; }
+            self->cursor.l->blocks[inner - 1].span.file = body->span.file;
+            self->cursor.l->blocks[inner - 1].span.line = body->span.line;
+            self->cursor.l->blocks[inner - 1].span.col = body->span.col;
+        }
+        for (i = 0; i < body->nkids; i++) {
+            int sid = 0;
+            if (is_expr && body->kids[i] > 0
+                && self->lw_is_match_yield( body->kids[i])) {
+                struct Texpr *yt = &self->cursor.m->pools_view()->exprs[
+                    self->cursor.m->pools_view()->stmts[body->kids[i] - 1].kids[0] - 1];
+                int re;
+                if (yt->kind != TK_ASSIGN || yt->nkids < 2) {
+                    if (getenv("CT_LIR_DEBUG"))
+                        fprintf(stderr, "lir: yield kind=%d kids=%d\n",
+                                yt->kind, yt->nkids);
+                    return 0;
+                }
+                re = lwstep->lw_expr( yt->kids[1]);
+                if (re <= 0) return 0;
+                sid = LmodBody::lmod_new_stmt(self->cursor.l, LS_MATCHYIELD, 0, source::PosNs::new(0, 0));
+                if (sid <= 0) { self->flags.hard = 1; return 0; }
+                self->cursor.l->stmts[sid - 1].expr = re;
+                self->cursor.l->stmts[sid - 1].target = match_temp;
+            } else if (lwstmt->lw_one_stmt( body->kids[i], inner, &sid) != 0) {
+                return 0;
+            }
+            if (sid > 0 && LmodBody::lmod_block_add_stmt(self->cursor.l, inner, sid) != 0) {
+                self->flags.hard = 1;
+                return 0;
+            }
+        }
+        if (cl->lw_tail_cleanups( inner, body->scope, 0) != 0) return 0;
+        if (ext && cl->lw_sb_tail( inner) != 0) return 0;
+        if (ext) {
+            int wid = LmodBody::lmod_new_stmt(self->cursor.l, LS_MATCHWRAP, arm->span.file,
+                                    source::PosNs::new(arm->span.line, arm->span.col));
+            if (wid <= 0) { self->flags.hard = 1; return 0; }
+            if (arm->guard > 0) {
+                int ge = lwstep->lw_expr( arm->guard);
+                if (ge <= 0) return 0;
+                self->cursor.l->stmts[wid - 1].expr = ge;
+            }
+            self->cursor.l->stmts[wid - 1].body_blk = inner;
+            self->cursor.l->stmts[wid - 1].target = match_temp;
+            self->cursor.l->stmts[wid - 1].aux = set_matched;
+            if (LmodBody::lmod_block_add_stmt(self->cursor.l, blk, wid) != 0) {
+                self->flags.hard = 1;
+                return 0;
+            }
+        }
+    }
+    if (cl->lw_tail_cleanups( blk, body->scope, 0) != 0) return 0;
+    if (cl->lw_sb_tail( blk) != 0) return 0;
+    return blk;
+}
+
+/* SH-127 S3 / FR-01: the `TS_MATCH` slice of `lw_one_stmt` (same body, one
+   statement kind; the dispatcher reads `s->kind` once). */
+    pub int lw_stmt_match(struct Tstmt *s, int tsid, int block, int *out)
+{
+    struct LwStep *lwstep = LwStep::lw_step(self);
+    int sid;
+    int e;
+    (void)tsid;
+    struct Tadt *a;
+    int temp, j, nonadt, ext;
+    struct CondText cacc;
+    nonadt = s->aux & 4;
+    a = nonadt ? (struct Tadt *)0 : self->lw_adt_row( s->text);
+    if (!nonadt && !a) { self->lw_abort( "L7830"); return 0; }
+    /* v1-PH-2 S5: a guard turns the match into the flag-arm shape;
+       an or-pattern alone keeps the if/else chain. */
+    ext = 0;
+    for (j = 1; j < s->nkids; j++)
+        if (self->cursor.m->pools_view()->stmts[s->kids[j] - 1].guard >= 0) ext = 1;
+    temp = LmodFunc::lmod_new_temp(self->cursor.l, LTK_MATCH, 0, block);
+    if (temp <= 0) { self->flags.hard = 1; return 0; }
+    sid = LmodBody::lmod_new_stmt(self->cursor.l, LS_MATCH, s->span.file, source::PosNs::new(s->span.line, s->span.col));
+    if (sid <= 0) { self->flags.hard = 1; return 0; }
+    e = lwstep->lw_expr( s->kids[0]);
+    if (e <= 0) return 0;
+    self->cursor.l->stmts[sid - 1].expr = e;
+    self->cursor.l->stmts[sid - 1].name = nonadt
+        ? (s->text2 ? s->text2 : "") : a->full;
+    self->cursor.l->stmts[sid - 1].origin = temp;
+    self->cursor.l->stmts[sid - 1].aux = s->aux | (ext ? 8 : 0);
+    LwExprNs::lw_conds_init(&cacc);
+    for (j = 1; j < s->nkids; j++) {
+        struct Tstmt *arm = &self->cursor.m->pools_view()->stmts[s->kids[j] - 1];
+        int blk;
+        if (LwExprNs::lw_conds_append(&cacc, arm->text2) != 0) {
+            LwExprNs::lw_conds_free(&cacc);
+            self->flags.hard = 1;
+            return 0;
+        }
+        blk = self->lw_match_arm_block( s->kids[j], temp, 0, block,
+                                 ext, (s->nkids - 1 > 1) ? 1 : 0);
+        if (blk <= 0) {
+            LwExprNs::lw_conds_free(&cacc);
+            self->lw_abort( "L7831");
+            return 0;
+        }
+        if (LmodBody::lmod_stmt_add_kid(self->cursor.l, sid, (int)arm->num) != 0
+            || LmodBody::lmod_stmt_add_kid(self->cursor.l, sid, blk) != 0) {
+            LwExprNs::lw_conds_free(&cacc);
+            self->flags.hard = 1;
+            return 0;
+        }
+    }
+    self->cursor.l->stmts[sid - 1].spelling = LwExprNs::lw_conds_take(&cacc);
+    *out = sid;
+    return 0;
+}
 }
 
 
@@ -1576,202 +1774,3 @@ impl LwStmtRec for LwStmtStep {
 }
 }
 
-methods LowerSession {
-    pub int lw_match_arm_block(int arm_tsid, int match_temp, int is_expr, int parent, int ext, int set_matched)
-{
-    struct LwStmtStep *lwstmt = LwStmtStep::lwstmt_step(self);
-    struct LwCleanupOps *cl = CleanupPlanner::lw_cleanup_ops(self);
-    struct Tstmt *arm, *body;
-    int body_tsid, blk, i;
-    const char *enc;
-
-    if (arm_tsid <= 0 || arm_tsid > self->cursor.m->pools_view()->nstmts) return 0;
-    arm = &self->cursor.m->pools_view()->stmts[arm_tsid - 1];
-    body_tsid = is_expr ? (arm->nkids >= 2 ? arm->kids[1] : 0)
-                        : (arm->nkids >= 1 ? arm->kids[0] : 0);
-    if (body_tsid <= 0 || body_tsid > self->cursor.m->pools_view()->nstmts) {
-        if (getenv("CT_LIR_DEBUG")) {
-            int q;
-            fprintf(stderr, "lir: arm body id=%d nkids=%d enc=%s", body_tsid,
-                    arm->nkids, arm->text ? arm->text : "");
-            for (q = 0; q < arm->nkids; q++) {
-                int kid = arm->kids[q];
-                fprintf(stderr, " kid%d=%d", q, kid);
-                if (kid > 0 && kid <= self->cursor.m->pools_view()->nexprs)
-                    fprintf(stderr, "(xkind=%d)", self->cursor.m->pools_view()->exprs[kid - 1].kind);
-                if (kid > 0 && kid <= self->cursor.m->pools_view()->nstmts)
-                    fprintf(stderr, "(skind=%d)", self->cursor.m->pools_view()->stmts[kid - 1].kind);
-            }
-            fprintf(stderr, "\n");
-        }
-        return 0;
-    }
-    body = &self->cursor.m->pools_view()->stmts[body_tsid - 1];
-    if (body->kind != TS_BLOCK) {
-        if (getenv("CT_LIR_DEBUG")) fprintf(stderr, "lir: arm body kind=%d\n", body->kind);
-        return 0;
-    }
-    blk = LmodBody::lmod_new_block(self->cursor.l, LB_BLOCK, body->scope, parent);
-    if (blk <= 0) { self->flags.hard = 1; return 0; }
-    self->cursor.l->blocks[blk - 1].span.file = body->span.file;
-    self->cursor.l->blocks[blk - 1].span.line = body->span.line;
-    self->cursor.l->blocks[blk - 1].span.col = body->span.col;
-    /* bindings: `field|name|type;` each */
-    enc = arm->text ? arm->text : "";
-    while (*enc) {
-        char fl[512], nm[512], ty[512];
-        int a = 0, b = 0, c = 0;
-        while (*enc && *enc != '|') { if (a < (int)sizeof(fl) - 1) fl[a++] = *enc; enc++; }
-        fl[a] = 0;
-        if (*enc == '|') enc++;
-        while (*enc && *enc != '|') { if (b < (int)sizeof(nm) - 1) nm[b++] = *enc; enc++; }
-        nm[b] = 0;
-        if (*enc == '|') enc++;
-        while (*enc && *enc != ';') { if (c < (int)sizeof(ty) - 1) ty[c++] = *enc; enc++; }
-        ty[c] = 0;
-        if (*enc == ';') enc++;
-        {
-            int bs, ok2;
-            if (LwTypesNs1::lw_spelling_container(ty)) {
-                /* a container payload binding keeps its own reference and is
-                   released by the container glue; that shape stays on AST */
-                self->lw_abort( "Lbindcontainer");
-                return 0;
-            }
-            bs = self->lw_match_bind_stmt( ty, nm, fl, match_temp, arm->text2);
-            ok2 = self->lw_own_kind( ty);
-            if (bs <= 0) {
-                if (getenv("CT_LIR_DEBUG")) fprintf(stderr, "lir: arm bind fail\n");
-                return 0;
-            }
-            if (ok2 && self->lw_sb_add( nm, blk, ok2,
-                                 self->lw_own_prefix( ty, ok2), 1) != 0) {
-                self->flags.hard = 1;
-                return 0;
-            }
-            if (LmodBody::lmod_block_add_stmt(self->cursor.l, blk, bs) != 0) { self->flags.hard = 1; return 0; }
-        }
-    }
-    {
-    struct LwStep *lwstep = LwStep::lw_step(self);
-        int inner = blk;
-        if (ext) {
-            /* S5 guard shape: the arm's bindings stay in the arm block; the
-               guard and the source body move into a nested block the wrapper
-               prints (`if (guard) { _ct_matchedK = 1; { body } }`). */
-            inner = LmodBody::lmod_new_block(self->cursor.l, LB_BLOCK, body->scope, blk);
-            if (inner <= 0) { self->flags.hard = 1; return 0; }
-            self->cursor.l->blocks[inner - 1].span.file = body->span.file;
-            self->cursor.l->blocks[inner - 1].span.line = body->span.line;
-            self->cursor.l->blocks[inner - 1].span.col = body->span.col;
-        }
-        for (i = 0; i < body->nkids; i++) {
-            int sid = 0;
-            if (is_expr && body->kids[i] > 0
-                && self->lw_is_match_yield( body->kids[i])) {
-                struct Texpr *yt = &self->cursor.m->pools_view()->exprs[
-                    self->cursor.m->pools_view()->stmts[body->kids[i] - 1].kids[0] - 1];
-                int re;
-                if (yt->kind != TK_ASSIGN || yt->nkids < 2) {
-                    if (getenv("CT_LIR_DEBUG"))
-                        fprintf(stderr, "lir: yield kind=%d kids=%d\n",
-                                yt->kind, yt->nkids);
-                    return 0;
-                }
-                re = lwstep->lw_expr( yt->kids[1]);
-                if (re <= 0) return 0;
-                sid = LmodBody::lmod_new_stmt(self->cursor.l, LS_MATCHYIELD, 0, source::PosNs::new(0, 0));
-                if (sid <= 0) { self->flags.hard = 1; return 0; }
-                self->cursor.l->stmts[sid - 1].expr = re;
-                self->cursor.l->stmts[sid - 1].target = match_temp;
-            } else if (lwstmt->lw_one_stmt( body->kids[i], inner, &sid) != 0) {
-                return 0;
-            }
-            if (sid > 0 && LmodBody::lmod_block_add_stmt(self->cursor.l, inner, sid) != 0) {
-                self->flags.hard = 1;
-                return 0;
-            }
-        }
-        if (cl->lw_tail_cleanups( inner, body->scope, 0) != 0) return 0;
-        if (ext && cl->lw_sb_tail( inner) != 0) return 0;
-        if (ext) {
-            int wid = LmodBody::lmod_new_stmt(self->cursor.l, LS_MATCHWRAP, arm->span.file,
-                                    source::PosNs::new(arm->span.line, arm->span.col));
-            if (wid <= 0) { self->flags.hard = 1; return 0; }
-            if (arm->guard > 0) {
-                int ge = lwstep->lw_expr( arm->guard);
-                if (ge <= 0) return 0;
-                self->cursor.l->stmts[wid - 1].expr = ge;
-            }
-            self->cursor.l->stmts[wid - 1].body_blk = inner;
-            self->cursor.l->stmts[wid - 1].target = match_temp;
-            self->cursor.l->stmts[wid - 1].aux = set_matched;
-            if (LmodBody::lmod_block_add_stmt(self->cursor.l, blk, wid) != 0) {
-                self->flags.hard = 1;
-                return 0;
-            }
-        }
-    }
-    if (cl->lw_tail_cleanups( blk, body->scope, 0) != 0) return 0;
-    if (cl->lw_sb_tail( blk) != 0) return 0;
-    return blk;
-}
-
-/* SH-127 S3 / FR-01: the `TS_MATCH` slice of `lw_one_stmt` (same body, one
-   statement kind; the dispatcher reads `s->kind` once). */
-    pub int lw_stmt_match(struct Tstmt *s, int tsid, int block, int *out)
-{
-    struct LwStep *lwstep = LwStep::lw_step(self);
-    int sid;
-    int e;
-    (void)tsid;
-    struct Tadt *a;
-    int temp, j, nonadt, ext;
-    struct CondText cacc;
-    nonadt = s->aux & 4;
-    a = nonadt ? (struct Tadt *)0 : self->lw_adt_row( s->text);
-    if (!nonadt && !a) { self->lw_abort( "L7830"); return 0; }
-    /* v1-PH-2 S5: a guard turns the match into the flag-arm shape;
-       an or-pattern alone keeps the if/else chain. */
-    ext = 0;
-    for (j = 1; j < s->nkids; j++)
-        if (self->cursor.m->pools_view()->stmts[s->kids[j] - 1].guard >= 0) ext = 1;
-    temp = LmodFunc::lmod_new_temp(self->cursor.l, LTK_MATCH, 0, block);
-    if (temp <= 0) { self->flags.hard = 1; return 0; }
-    sid = LmodBody::lmod_new_stmt(self->cursor.l, LS_MATCH, s->span.file, source::PosNs::new(s->span.line, s->span.col));
-    if (sid <= 0) { self->flags.hard = 1; return 0; }
-    e = lwstep->lw_expr( s->kids[0]);
-    if (e <= 0) return 0;
-    self->cursor.l->stmts[sid - 1].expr = e;
-    self->cursor.l->stmts[sid - 1].name = nonadt
-        ? (s->text2 ? s->text2 : "") : a->full;
-    self->cursor.l->stmts[sid - 1].origin = temp;
-    self->cursor.l->stmts[sid - 1].aux = s->aux | (ext ? 8 : 0);
-    LwExprNs::lw_conds_init(&cacc);
-    for (j = 1; j < s->nkids; j++) {
-        struct Tstmt *arm = &self->cursor.m->pools_view()->stmts[s->kids[j] - 1];
-        int blk;
-        if (LwExprNs::lw_conds_append(&cacc, arm->text2) != 0) {
-            LwExprNs::lw_conds_free(&cacc);
-            self->flags.hard = 1;
-            return 0;
-        }
-        blk = self->lw_match_arm_block( s->kids[j], temp, 0, block,
-                                 ext, (s->nkids - 1 > 1) ? 1 : 0);
-        if (blk <= 0) {
-            LwExprNs::lw_conds_free(&cacc);
-            self->lw_abort( "L7831");
-            return 0;
-        }
-        if (LmodBody::lmod_stmt_add_kid(self->cursor.l, sid, (int)arm->num) != 0
-            || LmodBody::lmod_stmt_add_kid(self->cursor.l, sid, blk) != 0) {
-            LwExprNs::lw_conds_free(&cacc);
-            self->flags.hard = 1;
-            return 0;
-        }
-    }
-    self->cursor.l->stmts[sid - 1].spelling = LwExprNs::lw_conds_take(&cacc);
-    *out = sid;
-    return 0;
-}
-}

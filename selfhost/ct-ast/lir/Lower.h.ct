@@ -778,12 +778,7 @@ methods LowerSession {
     }
     return 0;
 }
-}
 
-
-
-
-methods LowerSession {
     pub int lw_lower_func(int decl)
 {
     struct LwStmtStep *lwstmt = LwStmtStep::lwstmt_step(self);
@@ -985,11 +980,7 @@ methods LowerSession {
                    || self->cursor.l->stat_funcs_ok == self->cursor.l->stat_funcs);
     return 0;
 }
-}
 
-
-
-methods LowerSession {
 /* A multi-segment `into` chain is not lowered yet, and lowering it far enough
    to discover that leaves the hoist rows half-built (the AST writer shares no
    rows with LIR, but the aborted lowering is wasted work and the chain shapes

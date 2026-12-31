@@ -124,6 +124,13 @@ methods Str {
         r.ptr[r.len] = 0;
         return r;
     }
+
+    /* Deep copy into a new owning String (moved here from Str.h.ct when the
+       unit split: `Str` itself must not depend on `String`). */
+    pub String to_string() {
+        return ct_str_alloc(self->ptr, self->len);
+    }
+
 }
 
 methods String {
@@ -296,6 +303,42 @@ methods String {
     pub void drop() {
         self->release();
     }
+
+    /* The read-only single-codepoint view (`s[i]` is the same call through the
+       custom subscript protocol). */
+    pub Str char_at(int i) {
+        return self->get(i);
+    }
+
+    /* An O(1) byte-range view; bounds are clamped, no allocation. */
+    pub Str byte_slice(int start, int n) {
+        if (start < 0) start = 0;
+        if (start > self->len) start = self->len;
+        if (n < 0) n = 0;
+        if (n > self->len - start) n = self->len - start;
+        return ct_str_view(self->ptr + start, n);
+    }
+
+    /* A byte-level search (UTF-8 continuation bytes are fine); -1 when
+       absent and `from` clamped. */
+    pub int byte_index_of_from(Str needle, int from) {
+        int i, j;
+        if (needle.len < 0 || needle.ptr == 0) return -1;
+        if (from < 0) from = 0;
+        if (needle.len == 0) return from <= self->len ? from : -1;
+        i = from;
+        while (i + needle.len <= self->len) {
+            j = 0;
+            while (j < needle.len && self->ptr[i + j] == needle.ptr[j]) j++;
+            if (j == needle.len) return i;
+            i++;
+        }
+        return -1;
+    }
+
+    pub int byte_index_of(Str needle) {
+        return self->byte_index_of_from(needle, 0);
+    }
 }
 
 /* The owning handle's Drop is the same refcount release. CT only runs this for
@@ -317,14 +360,6 @@ impl Drop for String {
     }
 }
 
-methods Str {
-    /* Deep copy into a new owning String (moved here from Str.h.ct when the
-       unit split: `Str` itself must not depend on `String`). */
-    pub String to_string() {
-        return ct_str_alloc(self->ptr, self->len);
-    }
-
-}
 
 /* ---- P-7.4-4: the `Map` key block for owning `String` keys -------------- */
 
@@ -613,43 +648,6 @@ methods<V> Map<String, V> {
 
 /* ---- P-7.4-5: UTF-8 codepoint / byte-level API ------------------------- */
 
-methods String {
-    /* The read-only single-codepoint view (`s[i]` is the same call through the
-       custom subscript protocol). */
-    pub Str char_at(int i) {
-        return self->get(i);
-    }
-
-    /* An O(1) byte-range view; bounds are clamped, no allocation. */
-    pub Str byte_slice(int start, int n) {
-        if (start < 0) start = 0;
-        if (start > self->len) start = self->len;
-        if (n < 0) n = 0;
-        if (n > self->len - start) n = self->len - start;
-        return ct_str_view(self->ptr + start, n);
-    }
-
-    /* A byte-level search (UTF-8 continuation bytes are fine); -1 when
-       absent and `from` clamped. */
-    pub int byte_index_of_from(Str needle, int from) {
-        int i, j;
-        if (needle.len < 0 || needle.ptr == 0) return -1;
-        if (from < 0) from = 0;
-        if (needle.len == 0) return from <= self->len ? from : -1;
-        i = from;
-        while (i + needle.len <= self->len) {
-            j = 0;
-            while (j < needle.len && self->ptr[i + j] == needle.ptr[j]) j++;
-            if (j == needle.len) return i;
-            i++;
-        }
-        return -1;
-    }
-
-    pub int byte_index_of(Str needle) {
-        return self->byte_index_of_from(needle, 0);
-    }
-}
 
 /* SH-224: join a `{ptr, len}` parts array (terminated by `len == -1`) into one
    owning `String`. Sizing walks the array, the allocation happens once, and one

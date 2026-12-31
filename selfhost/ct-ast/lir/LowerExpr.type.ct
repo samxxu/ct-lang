@@ -194,90 +194,7 @@ methods LowerSession {
     if (e <= 0) { self->flags.hard = 1; return 0; }
     return e;
 }
-}
 
-
-
-methods LwExprNs {
-    pub static int lw_conds_append(struct CondText *c, const char *s)
-{
-    int n, need, ncap;
-    char *grown;
-
-    n = (int)strlen(s ? s : "");
-    need = c->len + n + 2;
-    if (need > c->cap) {
-        ncap = c->cap > 0 ? c->cap : 128;
-        while (ncap < need) ncap *= 2;
-        /* ct-d2: C -- D3/Str LIR expression byte buffer */
-        grown = (char *)realloc(c->buf, (size_t)ncap);
-        if (!grown) return -1;
-        c->buf = grown;
-        c->cap = ncap;
-    }
-    if (n > 0) memcpy(c->buf + c->len, s, (size_t)n);
-    c->len += n;
-    c->buf[c->len++] = '\n';
-    c->buf[c->len] = 0;
-    return 0;
-}
-
-    pub static void lw_conds_free(struct CondText *c)
-{
-    if (c->buf) free(c->buf);
-    c->buf = (char *)0;
-    c->len = 0;
-    c->cap = 0;
-}
-
-    pub static void lw_conds_init(struct CondText *c)
-{
-    c->buf = (char *)0;
-    c->len = 0;
-    c->cap = 0;
-}
-
-/* The interned text keeps its own copy, so the block is released here; an
-   empty accumulator is the empty string the callers used to pass. */
-    pub static const char * lw_conds_take(struct CondText *c)
-{
-    const char *text = source::InternNs::intern(c->buf ? c->buf : "");
-
-    LwExprNs::lw_conds_free(c);
-    return text;
-}
-
-/* SH-131: the LIR side of the `ct_` export spelling. A monomorphised instance
-   (`id__ct1`, `id__ct1_2`) is a static copy and keeps its generated name. */
-    pub static const char * lw_export_c_name(const char *name)
-{
-    const char *m;
-
-    if (!name || !name[0]) return name;
-    if (strcmp(name, "main") == 0) return name;
-    if (strncmp(name, "ct_", 3) == 0 || strncmp(name, "_ct_", 4) == 0
-        || strncmp(name, "__ct_", 5) == 0) return name;
-    m = strstr(name, "__ct");
-    while (m) {
-        const char *p = m + 4;
-        if (*p >= '0' && *p <= '9') {
-            while (*p >= '0' && *p <= '9') p++;
-            if (*p == '_') {
-                p++;
-                while (*p >= '0' && *p <= '9') p++;
-            }
-            if (!*p) return name;
-        }
-        m = strstr(m + 4, "__ct");
-    }
-    return source::ct_internf("ct_%s", name);
-}
-}
-
-
-
-
-methods LowerSession {
     pub int lw_eb_closure(struct Texpr *t)
 {
     return self->lw_closure_arg( t, 0);
@@ -394,17 +311,7 @@ methods LowerSession {
         self->lw_own_set_borrow( oi);
     return 0;
 }
-}
 
-
-
-
-
-
-
-
-
-methods LowerSession {
     pub int lw_eb_name(struct Texpr *t)
 {
     int e;
@@ -586,6 +493,88 @@ methods LowerSession {
     return e;
 }
 }
+
+
+
+methods LwExprNs {
+    pub static int lw_conds_append(struct CondText *c, const char *s)
+{
+    int n, need, ncap;
+    char *grown;
+
+    n = (int)strlen(s ? s : "");
+    need = c->len + n + 2;
+    if (need > c->cap) {
+        ncap = c->cap > 0 ? c->cap : 128;
+        while (ncap < need) ncap *= 2;
+        /* ct-d2: C -- D3/Str LIR expression byte buffer */
+        grown = (char *)realloc(c->buf, (size_t)ncap);
+        if (!grown) return -1;
+        c->buf = grown;
+        c->cap = ncap;
+    }
+    if (n > 0) memcpy(c->buf + c->len, s, (size_t)n);
+    c->len += n;
+    c->buf[c->len++] = '\n';
+    c->buf[c->len] = 0;
+    return 0;
+}
+
+    pub static void lw_conds_free(struct CondText *c)
+{
+    if (c->buf) free(c->buf);
+    c->buf = (char *)0;
+    c->len = 0;
+    c->cap = 0;
+}
+
+    pub static void lw_conds_init(struct CondText *c)
+{
+    c->buf = (char *)0;
+    c->len = 0;
+    c->cap = 0;
+}
+
+/* The interned text keeps its own copy, so the block is released here; an
+   empty accumulator is the empty string the callers used to pass. */
+    pub static const char * lw_conds_take(struct CondText *c)
+{
+    const char *text = source::InternNs::intern(c->buf ? c->buf : "");
+
+    LwExprNs::lw_conds_free(c);
+    return text;
+}
+
+/* SH-131: the LIR side of the `ct_` export spelling. A monomorphised instance
+   (`id__ct1`, `id__ct1_2`) is a static copy and keeps its generated name. */
+    pub static const char * lw_export_c_name(const char *name)
+{
+    const char *m;
+
+    if (!name || !name[0]) return name;
+    if (strcmp(name, "main") == 0) return name;
+    if (strncmp(name, "ct_", 3) == 0 || strncmp(name, "_ct_", 4) == 0
+        || strncmp(name, "__ct_", 5) == 0) return name;
+    m = strstr(name, "__ct");
+    while (m) {
+        const char *p = m + 4;
+        if (*p >= '0' && *p <= '9') {
+            while (*p >= '0' && *p <= '9') p++;
+            if (*p == '_') {
+                p++;
+                while (*p >= '0' && *p <= '9') p++;
+            }
+            if (!*p) return name;
+        }
+        m = strstr(m + 4, "__ct");
+    }
+    return source::ct_internf("ct_%s", name);
+}
+}
+
+
+
+
 
 
 

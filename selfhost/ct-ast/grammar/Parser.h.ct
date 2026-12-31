@@ -6932,8 +6932,7 @@ impl ParseImplDeclOps for Parser {
             type_is_pub = w11_adt_266->struct_at(si)->is_pub;
         }
         {
-            int dup_i, dup_hit, dup_allow, lp, cur_len, seg_start, seg_len;
-            static char l80_legacy[] = "lib/core/Str.h.ct;lib/core/String.h.ct;lib/core/utf16/U16String.h.ct;selfhost/ct-ast/ast/NodeRef.type.ct;selfhost/ct-ast/ast/StrPool.type.ct;selfhost/ct-ast/build/AmalgamWriter.h.ct;selfhost/ct-ast/build/BuiltinLayer.type.ct;selfhost/ct-ast/build/CheckBoundary.type.ct;selfhost/ct-ast/build/EmitBoundary.type.ct;selfhost/ct-ast/build/LowerBoundary.type.ct;selfhost/ct-ast/build/Module.h.ct;selfhost/ct-ast/build/ModuleBoundary.type.ct;selfhost/ct-ast/build/UnitGraph.type.ct;selfhost/ct-ast/cli/SourceScan.type.ct;selfhost/ct-ast/diag/Diag.h.ct;selfhost/ct-ast/emit/EmitWriters.h.ct;selfhost/ct-ast/emit/Emitter.h.ct;selfhost/ct-ast/emit/EntryWriter.h.ct;selfhost/ct-ast/emit/Init.type.ct;selfhost/ct-ast/emit/LirPrint.type.ct;selfhost/ct-ast/grammar/ParseSupport.h.ct;selfhost/ct-ast/grammar/ParseUnit.h.ct;selfhost/ct-ast/grammar/StmtMatch.type.ct;selfhost/ct-ast/lir/CleanupPlanner.type.ct;selfhost/ct-ast/lir/LModule.type.ct;selfhost/ct-ast/lir/LirExpect.type.ct;selfhost/ct-ast/lir/Lower.h.ct;selfhost/ct-ast/lir/LowerEntry.type.ct;selfhost/ct-ast/lir/LowerExpr.type.ct;selfhost/ct-ast/lir/LowerStmt.type.ct;selfhost/ct-ast/lir/LowerTypes.type.ct;selfhost/ct-ast/main.ct;selfhost/ct-ast/pkg/Pkg.h.ct;selfhost/ct-ast/pkg/PkgGit.type.ct;selfhost/ct-ast/pkg/PkgIndex.type.ct;selfhost/ct-ast/pkg/PkgLock.type.ct;selfhost/ct-ast/pkg/PkgMeta.type.ct;selfhost/ct-ast/pkg/PkgStore.type.ct;selfhost/ct-ast/pkg/PkgText.h.ct;selfhost/ct-ast/program/BuildApi.h.ct;selfhost/ct-ast/semantics/BuildChecks.type.ct;selfhost/ct-ast/semantics/Memory.type.ct;selfhost/ct-ast/semantics/OwnershipPlanner.type.ct;selfhost/ct-ast/semantics/ParseBoundary.h.ct;selfhost/ct-ast/semantics/TypeInfer.type.ct;selfhost/ct-ast/semantics/TypeInitRewrite.type.ct;selfhost/ct-ast/source/Intern.h.ct;selfhost/ct-ast/symbols/Symbols.type.ct;selfhost/ct-ast/tir/TGraph.h.ct;";
+            int dup_i, dup_hit;
             dup_hit = 0;
             for (dup_i = self->scratch.methods_base; dup_i < self->wire.arena->nnode(); dup_i++)
                 if ((*self->wire.arena->node(dup_i)).kind == N_IMPL
@@ -6942,26 +6941,7 @@ impl ParseImplDeclOps for Parser {
                     dup_hit = 1;
                     break;
                 }
-            dup_allow = 0;
             if (dup_hit) {
-                ret = PsUtilNs::path();
-                cur_len = 0;
-                while (ret[cur_len] != 0) cur_len++;
-                lp = 0;
-                while (l80_legacy[lp] != 0) {
-                    seg_start = lp;
-                    while (l80_legacy[lp] != 0 && l80_legacy[lp] != ';') lp++;
-                    seg_len = lp - seg_start;
-                    if (seg_len <= cur_len
-                        && strncmp(ret + cur_len - seg_len, l80_legacy + seg_start,
-                                   (size_t)seg_len) == 0) {
-                        dup_allow = 1;
-                        break;
-                    }
-                    if (l80_legacy[lp] == ';') lp++;
-                }
-            }
-            if (dup_hit && !dup_allow) {
                 if (diag::DiagBanner::sem_error(source::PosNs::new(impl_line, 1),
                         source::ct_scratch_fmt("duplicate methods block for '%s'", rname),
                         PsUtilNs::path()) != 0) return -1;
