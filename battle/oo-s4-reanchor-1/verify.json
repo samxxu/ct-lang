@@ -1,0 +1,27 @@
+{
+  "schema": "battle-verify/1",
+  "battle": "oo-s4-reanchor-1",
+  "environment": {"os": "macOS arm64", "date": "2026-12-31", "scope": "document/schedule inspection (no runtime; scheduling battle)"},
+  "evidence": [
+    {"id": "E-01", "command": "grep -n 'M3 / LANG-77' docs/planning/master-schedule.md", "output": "112: 02-20～03-16 M3/LANG-77", "exit": 0, "reproduced": true},
+    {"id": "E-02", "command": "grep -n '02-23 起' docs/planning/master-schedule.md", "output": "139: 02-23 起 OO S4–S7 恢复（与 M3 窗重叠）", "exit": 0, "reproduced": true},
+    {"id": "E-03", "command": "grep -n '07-06～07-24' docs/planning/master-schedule.md", "output": "140: LANG-62 实施 provisional 07-06~24（S7 收口 ~06-26 后）", "exit": 0, "reproduced": true},
+    {"id": "E-04", "command": "sed -n '6,9p' docs/planning/oo-refactor-schedule.md", "output": "S1 进行中（S1-05/06 open；S1 收口后 S2 才能开始）", "exit": 0, "reproduced": true},
+    {"id": "E-05", "command": "grep -n '源码线独占' docs/planning/master-schedule.md", "output": "124: 锁形为源码线独占动作（D-35）", "exit": 0, "reproduced": true},
+    {"id": "E-06", "command": "grep -n 'sweep' docs/reviews/2026-12-31-d123-trial-report.md", "output": "13/35/40: LANG-74 单 sweep 三平台红；根因 = sweep 跳步", "exit": 0, "reproduced": true}
+  ],
+  "anchors": [
+    {"file": "docs/planning/master-schedule.md", "line": 112},
+    {"file": "docs/planning/master-schedule.md", "line": 139},
+    {"file": "docs/planning/master-schedule.md", "line": 140},
+    {"file": "docs/planning/oo-refactor-schedule.md", "line": 6},
+    {"file": "docs/reviews/2026-12-31-d123-trial-report.md", "line": 13}
+  ],
+  "checks": [
+    {"id": "J-1", "result": "A", "note": "M3 与 S4–S7 同面（方法解析/类型系统/grammar/emit）；B 制造双大改并行", "evidence": ["E-01", "E-02", "E-06"]},
+    {"id": "J-2", "result": "A", "note": "解耦由 D-132 正式化（反对席 E1 正确指出现状是未裁定假设）+ row 140 superseded", "evidence": ["E-03"]},
+    {"id": "J-3", "result": "A", "note": "C 会把 M3 挤到 06 月后（D-104 旗舰延后）；A 保序", "evidence": ["E-01"]},
+    {"id": "J-4", "result": "A", "note": "反对席 E5 错峰变体被 E-05 否决（fmt 锁形源码线独占，S4 不能与之并行）；与 M4 并行同面冲突复现", "evidence": ["E-05", "E-06"]},
+    {"id": "J-5", "result": "A", "note": "OO 内容零变更；已批日期修改授权 = USER 2026-12-31 B-5 委托（反对席 E2 的授权异议被触发本身满足）", "evidence": ["E-02"]}
+  ]
+}

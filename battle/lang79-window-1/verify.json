@@ -1,0 +1,27 @@
+{
+  "schema": "battle-verify/1",
+  "battle": "lang79-window-1",
+  "environment": {"os": "macOS arm64", "date": "2026-12-31", "scope": "document/schedule inspection (no runtime; scheduling battle)"},
+  "evidence": [
+    {"id": "E-01", "command": "grep -n 'M3 `Lstmt.body`|旗舰' docs/decisions/D-104.md", "output": "41:M2 `Lblock.term` -> M3 `Lstmt.body`(旗舰: 248 B -> 136 B, 侧池化 96 B)", "exit": 0, "reproduced": true},
+    {"id": "E-02", "command": "grep -n 'M3 / LANG-77' docs/planning/master-schedule.md", "output": "112:| 02-20～03-16 | M3 / LANG-77：显式 unsafe 边界实施…", "exit": 0, "reproduced": true},
+    {"id": "E-03", "command": "tail -1 docs/planning/dev-queue.tsv", "output": "LANG-76\tissues/lang/lang-76*.md\t...\t0\thigh (队尾即 LANG-76 → 无 Wave 0 插窗则队列耗尽)", "exit": 0, "reproduced": true},
+    {"id": "E-04", "command": "grep -n '≥3%' issues/lang/lang-79-adt-match-ergonomics-wave0.md", "output": "65: ≥3% 更快且 C 可读才采纳，否则记 not adopted", "exit": 0, "reproduced": true},
+    {"id": "E-05", "command": "grep -n '穿越原排期约 6 周' docs/planning/master-schedule.md", "output": "96: D-64 重锚：DEV 实际速度穿越原排期约 6 周", "exit": 0, "reproduced": true},
+    {"id": "E-06", "command": "grep -n '现编译器已支持' docs/decisions/D-104.md", "output": "40: (match 指针消费现编译器已支持 → M3 无硬机制前置)", "exit": 0, "reproduced": true}
+  ],
+  "anchors": [
+    {"file": "docs/decisions/D-104.md", "line": 41},
+    {"file": "docs/decisions/D-104.md", "line": 40},
+    {"file": "docs/planning/master-schedule.md", "line": 112},
+    {"file": "issues/lang/lang-79-adt-match-ergonomics-wave0.md", "line": 65},
+    {"file": "docs/reviews/2026-12-31-d123-trial-report.md", "line": 35}
+  ],
+  "checks": [
+    {"id": "J-1", "result": "A", "note": "M3 窗新写 match 可一次以终态形态写入（D-104 阶梯旗舰在 M3）", "evidence": ["E-01", "E-02"]},
+    {"id": "J-2", "result": "A", "note": "重钉次数 A=B（反对席正确）；A 的净差 = 免 M3 新代码二次迁移", "evidence": ["E-01", "E-06"]},
+    {"id": "J-3", "result": "A", "note": "A6 基线在 M3 大改前更干净（双方无争议）", "evidence": ["E-04"]},
+    {"id": "J-4", "result": "A", "note": "插窗直接消解队尾空窗（B 需另找小卡补位）", "evidence": ["E-03"]},
+    {"id": "J-5", "result": "A", "note": "顺延 2–3 周被 D-64 超前 6 周吸收；失效条件（超 3 周）入 D-132 复核条款", "evidence": ["E-05"]}
+  ]
+}

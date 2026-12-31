@@ -1,0 +1,12 @@
+# battle/lang79-window-1 归档（closed）
+
+| 项 | 值 |
+| --- | --- |
+| 状态 | `closed`（判决与 ADR 已落盘；不再开轮） |
+| 争点 | 见 question.md |
+| 轮次 | 1 |
+| 判决 | 见 verdict.md |
+| ADR | [docs/decisions/D-132.md](../../docs/decisions/D-132.md) |
+| 用户裁定 | USER B-5 委托（2026-12-31）；EDITOR 采 A：Wave 0 插 M3 前 |
+| 关联 Issue | 见 question.md |
+| 归档人 | EDITOR（2026-12-31） |

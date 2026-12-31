@@ -6,7 +6,7 @@ area: lang
 severity: P1
 opened: 2026-12-25
 confirmed-by: USER（2026-12-25 "按你的推荐来落库吧"——采纳外部 proposal 四项裁定）
-window: 02-03 锁形复核时定窗（候选：LANG-76 后 / M3 后）
+window: 02-25～03-10（D-132 定窗：插 M3 前，battle lang79-window-1 采 A）
 ---
 
 # LANG-79 · ADT/match 工效 Wave 0（E1+E2+E3）
