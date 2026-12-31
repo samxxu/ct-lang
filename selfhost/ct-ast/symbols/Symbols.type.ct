@@ -101,6 +101,37 @@ methods SymRows {
         *cap = next;
         return 0;
     }
+
+    pub static void free_char_rows(char **rows, int cap)
+    {
+        int i;
+
+        if (!rows) return;
+        for (i = 0; i < cap; i++) free(rows[i]);
+        free(rows);
+    }
+
+    pub static void free_pset(struct FnParamSet *ps)
+    {
+        if (!ps) return;
+        free(ps->rows);
+        free(ps);
+    }
+
+    pub static void free_fieldset(struct FieldSet *fs)
+    {
+        if (!fs) return;
+        free(fs->rows);
+        free(fs);
+    }
+
+    pub static int impl_tparam(struct StructImpl *t, const char *pat)
+    {
+        int i;
+        for (i = 0; i < t->ntparams; i++)
+            if (t->tparam[i] && strcmp(pat, t->tparam[i]) == 0) return i;
+        return -1;
+    }
 }
 
 
@@ -3691,38 +3722,6 @@ impl TypeAliasOps for AliasExport {
 
 
 
-methods SymRows {
-    pub static void free_char_rows(char **rows, int cap)
-    {
-        int i;
-
-        if (!rows) return;
-        for (i = 0; i < cap; i++) free(rows[i]);
-        free(rows);
-    }
-
-    pub static void free_pset(struct FnParamSet *ps)
-    {
-        if (!ps) return;
-        free(ps->rows);
-        free(ps);
-    }
-
-    pub static void free_fieldset(struct FieldSet *fs)
-    {
-        if (!fs) return;
-        free(fs->rows);
-        free(fs);
-    }
-
-    pub static int impl_tparam(struct StructImpl *t, const char *pat)
-    {
-        int i;
-        for (i = 0; i < t->ntparams; i++)
-            if (t->tparam[i] && strcmp(pat, t->tparam[i]) == 0) return i;
-        return -1;
-    }
-}
 
 
 /* S1a-0 C3: `vals`/`set` are indexed by type-parameter position, so the walk

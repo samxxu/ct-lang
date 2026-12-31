@@ -47,10 +47,7 @@ pub static int file_has_import(const char *path)
     fclose(f);
     return 0;
 }
-}
 
-struct SourceScanNs;
-methods SourceScanNs {
 pub static int src_has_word(const char *s, const char *w)
 {
     size_t wn = strlen(w);
@@ -71,10 +68,7 @@ pub static int src_has_word(const char *s, const char *w)
     }
     return 0;
 }
-}
 
-struct SourceScanNs;
-methods SourceScanNs {
 pub static int src_has_prefix(const char *s, const char *pre)
 {
     size_t pn = strlen(pre);
@@ -95,26 +89,17 @@ pub static int src_has_prefix(const char *s, const char *pre)
     }
     return 0;
 }
-}
 
-struct SourceScanNs;
-methods SourceScanNs {
 pub static int src_id0(int c)
 {
     return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_';
 }
-}
 
-struct SourceScanNs;
-methods SourceScanNs {
 pub static int src_idc(int c)
 {
     return SourceScanNs::src_id0(c) || (c >= '0' && c <= '9');
 }
-}
 
-struct SourceScanNs;
-methods SourceScanNs {
 pub static const char *src_skip_ws_com(const char *p)
 {
     for (;;) {
@@ -129,10 +114,7 @@ pub static const char *src_skip_ws_com(const char *p)
         return p;
     }
 }
-}
 
-struct SourceScanNs;
-methods SourceScanNs {
 pub static int src_recv_after(const char *p)
 {
     const char *w;
@@ -150,10 +132,7 @@ pub static int src_recv_after(const char *p)
     if (wn == 6 && strncmp(w, "format", 6) == 0) return 3;
     return 1;
 }
-}
 
-struct SourceScanNs;
-methods SourceScanNs {
 pub static int src_has_str_recv(const char *s)
 {
     const char *p = s;
@@ -256,10 +235,7 @@ pub static int src_has_str_recv(const char *s)
     }
     return hit;
 }
-}
 
-struct SourceScanNs;
-methods SourceScanNs {
 pub static int src_has_new_expr(const char *s)
 {
     const char *p = s;
@@ -306,10 +282,7 @@ pub static int src_has_new_expr(const char *s)
     }
     return 0;
 }
-}
 
-struct SourceScanNs;
-methods SourceScanNs {
 pub static int src_has_Box_type(const char *s)
 {
     const char *p = s;
@@ -347,10 +320,7 @@ pub static int src_has_Box_type(const char *s)
     }
     return 0;
 }
-}
 
-struct SourceScanNs;
-methods SourceScanNs {
 pub static int src_declares_Box(const char *s)
 {
     const char *p = s;
@@ -399,10 +369,7 @@ pub static int src_declares_Box(const char *s)
     }
     return 0;
 }
-}
 
-struct SourceScanNs;
-methods SourceScanNs {
 pub static int layer_wanted(const char *src, int bi)
 {
     if (src == 0) return 1;

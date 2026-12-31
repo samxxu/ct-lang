@@ -47,19 +47,13 @@ methods StrPool {
         }
         return pool;
     }
-}
 
-struct StrPool;
-methods StrPool {
     /* The literal's start offset; the caller appends bytes and ends with a NUL. */
     pub int begin(void)
     {
         return self->len;
     }
-}
 
-struct StrPool;
-methods StrPool {
     pub int put(int c)
     {
         if (!self->pool) {
@@ -72,20 +66,14 @@ methods StrPool {
         self->len++;
         return 0;
     }
-}
 
-struct StrPool;
-methods StrPool {
     pub void end(void)
     {
         if (!self->pool) return;
         self->pool[self->len] = 0;
         self->len++;
     }
-}
 
-struct StrPool;
-methods StrPool {
     pub const char *at(int off)
     {
         if (!self->pool) return "";

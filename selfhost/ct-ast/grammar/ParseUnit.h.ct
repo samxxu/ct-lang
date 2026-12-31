@@ -93,6 +93,132 @@ methods PuCfg {
         static struct PuCfg c;
         return &c;
     }
+
+    pub static void set_sym(void *symp)
+{
+    struct PuCfg *pucfg = PuCfg::get();
+    pucfg->pe_sym = (struct Symbols *)symp;
+    pucfg->pe_inited = 0;
+}
+
+    pub static void init(void)
+{
+    struct PuCfg *pucfg = PuCfg::get();
+    if (pucfg->pe_inited) return;
+    pucfg->pe_arena = ast::Arena::get();
+    pucfg->pe_lex = lex::Lexer::get();
+    pucfg->pe_stream = lex::TokenStream::new(pucfg->pe_lex);
+    pucfg->pe_parse = Parser::get();
+    pucfg->pe_sup = ParseSupport::get();
+    pucfg->pe_inited = 1;
+}
+
+    pub static void set_path(const char *path)
+{
+    struct PuCfg *pucfg = PuCfg::get();
+    PuCfg::init();
+    PsUtilNs::set_path(path);
+    pucfg->pe_sym->scope()->path = path;
+}
+
+    pub static int set_source(const char *src, int len)
+{
+    struct PuCfg *pucfg = PuCfg::get();
+    PuCfg::init();
+    if (ct_cname_scan(src, len) != 0) return -1;
+    pucfg->pe_stream.set_src(pucfg->cname_src ? pucfg->cname_src : src);
+    pucfg->pe_stream.set_srclen(len);
+    return 0;
+}
+
+    pub static const char *cname_for(const char *type)
+{
+    struct PuCfg *pucfg = PuCfg::get();
+    int i;
+    if (!type) return (const char *)0;
+    for (i = 0; i < pucfg->cname_rows; i++)
+        if (strcmp(pucfg->ct_cnames[i].type, type) == 0) return pucfg->ct_cnames[i].cname;
+    return (const char *)0;
+}
+
+    pub static int cname_count(void)
+{
+    struct PuCfg *pucfg = PuCfg::get();
+    return pucfg->cname_rows;
+}
+
+    pub static const char * source(void)
+{
+    struct PuCfg *pucfg = PuCfg::get();
+    PuCfg::init();
+    return pucfg->pe_stream.src();
+}
+
+    pub static int source_len(void)
+{
+    struct PuCfg *pucfg = PuCfg::get();
+    PuCfg::init();
+    return pucfg->pe_stream.srclen();
+}
+
+    pub static void reset_run(void)
+{
+    struct PuCfg *pucfg = PuCfg::get();
+    PuCfg::init();
+    source::ct_dir_cname_reset();
+    struct CNameTable *w11_cnames_184 = pucfg->pe_sym->cnames();
+    w11_cnames_184->cname_reset();
+    pucfg->pe_sym->scope()->cur_unit = 0;
+    pucfg->pe_sym->scope()->cur_unit_is_hdr = pucfg->pe_parse->state.unit_is_hdr;
+    pucfg->pe_sym->scope()->ns_src = "";
+    pucfg->pe_sym->fns()->nfunc = 0;
+    pucfg->pe_sym->scope()->nvar = 0;
+    pucfg->pe_sym->scope()->nscope = 0;
+    pucfg->pe_sym->types()->ntype = 0;
+    struct TypeTable *w11_types_17 = pucfg->pe_sym->types();
+    w11_types_17->tindex_drop();
+    struct AdtTable *w11_adt_62 = pucfg->pe_sym->adt();
+    w11_adt_62->sindex_drop();
+    pucfg->pe_sym->adt()->ntraits = 0;
+    pucfg->pe_sym->adt()->nstructs = 0;
+    pucfg->pe_sym->adt()->nstruct_inst = 0;
+    pucfg->pe_sym->bares()->ntb = 0;
+    pucfg->pe_parse->tables.nrels = 0;
+    pucfg->pe_parse->state.scan_only = 0;
+    pucfg->pe_parse->scratch.nparams = 0;
+    pucfg->pe_sym->ctx()->self_mode = 0;
+    pucfg->pe_sym->ctx()->ret_type = "";
+    pucfg->pe_sym->scope()->ns = "";
+    pucfg->pe_sym->scope()->ns_src = "";
+    pucfg->pe_sym->imports()->nalias = 0;
+    pucfg->pe_sym->aliases()->table->ntalias = 0;
+    pucfg->pe_sym->aliases()->table->ntachain = 0;
+    pucfg->pe_sym->aliases()->table->alias_decl = 0;
+    pucfg->pe_parse->tables.ns_decl = "";
+    pucfg->pe_stream.set_line(1);
+    pucfg->pe_stream.set_tokline(1);
+    pucfg->pe_stream.set_lstart(0);
+    pucfg->pe_stream.set_tokstart(0);
+    pucfg->pe_parse->tables.ncalls = 0;
+}
+
+    pub static void set_types_mode(int v)
+{
+    struct PuCfg *pucfg = PuCfg::get();
+    PuCfg::init();
+    pucfg->pe_parse->state.types_mode = v;
+}
+
+    pub static void set_unit_mode(int is_map, int is_hdr, int c_strict, const char *base)
+{
+    struct PuCfg *pucfg = PuCfg::get();
+    PuCfg::init();
+    pucfg->pe_parse->scratch.unit_is_map = is_map;
+    pucfg->pe_parse->scratch.unit_trait_decls = 0;
+    pucfg->pe_parse->state.unit_is_hdr = is_hdr;
+    pucfg->pe_parse->state.c_strict = c_strict ? 1 : 0;
+    pucfg->pe_parse->state.c_base = base;
+}
 }
 
 /* S5.5-01: `#c-name <ident>` pre-scan. The directive line is blanked in a
@@ -252,133 +378,6 @@ pub struct PuFail {
 pub struct PuTables {
 }
 
-methods PuCfg {
-    pub static void set_sym(void *symp)
-{
-    struct PuCfg *pucfg = PuCfg::get();
-    pucfg->pe_sym = (struct Symbols *)symp;
-    pucfg->pe_inited = 0;
-}
-
-    pub static void init(void)
-{
-    struct PuCfg *pucfg = PuCfg::get();
-    if (pucfg->pe_inited) return;
-    pucfg->pe_arena = ast::Arena::get();
-    pucfg->pe_lex = lex::Lexer::get();
-    pucfg->pe_stream = lex::TokenStream::new(pucfg->pe_lex);
-    pucfg->pe_parse = Parser::get();
-    pucfg->pe_sup = ParseSupport::get();
-    pucfg->pe_inited = 1;
-}
-
-    pub static void set_path(const char *path)
-{
-    struct PuCfg *pucfg = PuCfg::get();
-    PuCfg::init();
-    PsUtilNs::set_path(path);
-    pucfg->pe_sym->scope()->path = path;
-}
-
-    pub static int set_source(const char *src, int len)
-{
-    struct PuCfg *pucfg = PuCfg::get();
-    PuCfg::init();
-    if (ct_cname_scan(src, len) != 0) return -1;
-    pucfg->pe_stream.set_src(pucfg->cname_src ? pucfg->cname_src : src);
-    pucfg->pe_stream.set_srclen(len);
-    return 0;
-}
-
-    pub static const char *cname_for(const char *type)
-{
-    struct PuCfg *pucfg = PuCfg::get();
-    int i;
-    if (!type) return (const char *)0;
-    for (i = 0; i < pucfg->cname_rows; i++)
-        if (strcmp(pucfg->ct_cnames[i].type, type) == 0) return pucfg->ct_cnames[i].cname;
-    return (const char *)0;
-}
-
-    pub static int cname_count(void)
-{
-    struct PuCfg *pucfg = PuCfg::get();
-    return pucfg->cname_rows;
-}
-
-    pub static const char * source(void)
-{
-    struct PuCfg *pucfg = PuCfg::get();
-    PuCfg::init();
-    return pucfg->pe_stream.src();
-}
-
-    pub static int source_len(void)
-{
-    struct PuCfg *pucfg = PuCfg::get();
-    PuCfg::init();
-    return pucfg->pe_stream.srclen();
-}
-
-    pub static void reset_run(void)
-{
-    struct PuCfg *pucfg = PuCfg::get();
-    PuCfg::init();
-    source::ct_dir_cname_reset();
-    struct CNameTable *w11_cnames_184 = pucfg->pe_sym->cnames();
-    w11_cnames_184->cname_reset();
-    pucfg->pe_sym->scope()->cur_unit = 0;
-    pucfg->pe_sym->scope()->cur_unit_is_hdr = pucfg->pe_parse->state.unit_is_hdr;
-    pucfg->pe_sym->scope()->ns_src = "";
-    pucfg->pe_sym->fns()->nfunc = 0;
-    pucfg->pe_sym->scope()->nvar = 0;
-    pucfg->pe_sym->scope()->nscope = 0;
-    pucfg->pe_sym->types()->ntype = 0;
-    struct TypeTable *w11_types_17 = pucfg->pe_sym->types();
-    w11_types_17->tindex_drop();
-    struct AdtTable *w11_adt_62 = pucfg->pe_sym->adt();
-    w11_adt_62->sindex_drop();
-    pucfg->pe_sym->adt()->ntraits = 0;
-    pucfg->pe_sym->adt()->nstructs = 0;
-    pucfg->pe_sym->adt()->nstruct_inst = 0;
-    pucfg->pe_sym->bares()->ntb = 0;
-    pucfg->pe_parse->tables.nrels = 0;
-    pucfg->pe_parse->state.scan_only = 0;
-    pucfg->pe_parse->scratch.nparams = 0;
-    pucfg->pe_sym->ctx()->self_mode = 0;
-    pucfg->pe_sym->ctx()->ret_type = "";
-    pucfg->pe_sym->scope()->ns = "";
-    pucfg->pe_sym->scope()->ns_src = "";
-    pucfg->pe_sym->imports()->nalias = 0;
-    pucfg->pe_sym->aliases()->table->ntalias = 0;
-    pucfg->pe_sym->aliases()->table->ntachain = 0;
-    pucfg->pe_sym->aliases()->table->alias_decl = 0;
-    pucfg->pe_parse->tables.ns_decl = "";
-    pucfg->pe_stream.set_line(1);
-    pucfg->pe_stream.set_tokline(1);
-    pucfg->pe_stream.set_lstart(0);
-    pucfg->pe_stream.set_tokstart(0);
-    pucfg->pe_parse->tables.ncalls = 0;
-}
-
-    pub static void set_types_mode(int v)
-{
-    struct PuCfg *pucfg = PuCfg::get();
-    PuCfg::init();
-    pucfg->pe_parse->state.types_mode = v;
-}
-
-    pub static void set_unit_mode(int is_map, int is_hdr, int c_strict, const char *base)
-{
-    struct PuCfg *pucfg = PuCfg::get();
-    PuCfg::init();
-    pucfg->pe_parse->scratch.unit_is_map = is_map;
-    pucfg->pe_parse->scratch.unit_trait_decls = 0;
-    pucfg->pe_parse->state.unit_is_hdr = is_hdr;
-    pucfg->pe_parse->state.c_strict = c_strict ? 1 : 0;
-    pucfg->pe_parse->state.c_base = base;
-}
-}
 
 
 
