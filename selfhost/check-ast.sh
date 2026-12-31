@@ -1498,6 +1498,14 @@ else
     bad "lang75 charstr" "$(cat "$work/lang75.out" "$work/lang75.err" | head -8)"
 fi
 
+# LANG-76: generic type applications in type positions (`Node<T> *`,
+# `Vec<Tree<T>>`) and recursive generic structs.
+if bash test/ast/lang76_generic_type_application.sh "$work/ct-ast" >"$work/lang76.out" 2>"$work/lang76.err"; then
+    ok "lang76 generic type applications ($(tail -1 "$work/lang76.out"))"
+else
+    bad "lang76 generic type applications" "$(cat "$work/lang76.out" "$work/lang76.err" | head -8)"
+fi
+
 # LANG-74: `methods`/`impl` syntax split -- dual form, deprecation warning,
 # own-method priority/hint, and the duplicate-block hard errors.
 if bash test/ast/lang74_methods.sh "$work/ct-ast" >"$work/lang74.out" 2>"$work/lang74.err"; then
