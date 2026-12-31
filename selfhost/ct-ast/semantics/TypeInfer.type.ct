@@ -185,84 +185,7 @@ methods TypeInferIface {
         *sout = base;
         return 1;
     }
-}
 
-/* Inference entry points and the per-node-kind helpers they dispatch to. */
-
-
-
-
-
-methods TypeInferNode {
-    pub static int tc_expr_adtctor(struct TypeCheck *h, int n, char *out, int cap)
-{
-            if (source::TextNs::copy_into(out, cap, source::ct_scratch_fmt("struct %s", (*h->arena->node(n)).text)) >= cap)
-                return -1;
-            return 0;
-}
-
-    pub static int tc_expr_box(struct TypeCheck *h, int n, char *out, int cap)
-{
-            if (source::TextNs::copy_into(out, cap, source::ct_scratch_fmt("struct %s_iface%s", (*h->arena->node(n)).text,
-                         ((*h->arena->node(n)).aux & 2) ? " *" : "")) >= cap) return -1;
-            return 0;
-}
-
-    pub static int tc_expr_call(struct TypeCheck *h, int n, char *out, int cap)
-{
-    int i;
-    struct FnRegistry *w11_fns_118 = h->sym->fns();
-            i = w11_fns_118->find_func((*h->arena->node(n)).text2);
-            if (i < 0) return -1;
-            if (source::TextNs::copy_into(out, cap, w11_fns_118->fn_at(i)->ret) >= cap) return -1;
-            return 0;
-}
-
-    pub static int tc_expr_cast(struct TypeCheck *h, int n, char *out, int cap)
-{
-            /* a compound literal has the type it names, and `va_arg` yields the
-               type it asks for, so the rest of the inference is unchanged */
-            if (source::TextNs::copy_into(out, cap, (*h->arena->node(n)).text) >= cap) return -1;
-            return 0;
-}
-
-    pub static int tc_expr_fnum(struct TypeCheck *h, int n, char *out, int cap)
-{
-            size_t ln = strlen((*h->arena->node(n)).text);
-            const char *t = "double";
-            if (ln > 0 && ((*h->arena->node(n)).text[ln - 1] == 'f'
-                           || (*h->arena->node(n)).text[ln - 1] == 'F')) t = "float";
-            else if (ln > 0 && ((*h->arena->node(n)).text[ln - 1] == 'l'
-                                || (*h->arena->node(n)).text[ln - 1] == 'L')) t = "long double";
-            if (source::TextNs::copy_into(out, cap, t) >= cap) return -1;
-            return 0;
-}
-}
-
-
-
-
-
-methods TypeInferNodeExtra {
-    pub static int tc_expr_into(struct TypeCheck *h, int n, char *out, int cap)
-{
-            if ((*h->arena->node(n)).text[0] == 0) return -1;
-            if (source::TextNs::copy_into(out, cap, (*h->arena->node(n)).text) >= cap)
-                return -1;
-            return 0;
-}
-
-    pub static int tc_expr_match(struct TypeCheck *h, int n, char *out, int cap)
-{
-    if (((*h->arena->node(n)).sflags & 8) == 0) return -1;
-    if (!(*h->arena->node(n)).text2[0]) return -1;
-    if (source::TextNs::copy_into(out, cap, (*h->arena->node(n)).text2) >= cap) return -1;
-    return 0;
-}
-}
-
-
-methods TypeInferIface {
     pub static const char * tc_inst_method_ret_text(struct TypeCheck *h, const char *ibase, const char *fname)
 {
         const char *base;
@@ -328,7 +251,57 @@ methods TypeInferIface {
     }
 }
 
+/* Inference entry points and the per-node-kind helpers they dispatch to. */
+
+
+
+
+
 methods TypeInferNode {
+    pub static int tc_expr_adtctor(struct TypeCheck *h, int n, char *out, int cap)
+{
+            if (source::TextNs::copy_into(out, cap, source::ct_scratch_fmt("struct %s", (*h->arena->node(n)).text)) >= cap)
+                return -1;
+            return 0;
+}
+
+    pub static int tc_expr_box(struct TypeCheck *h, int n, char *out, int cap)
+{
+            if (source::TextNs::copy_into(out, cap, source::ct_scratch_fmt("struct %s_iface%s", (*h->arena->node(n)).text,
+                         ((*h->arena->node(n)).aux & 2) ? " *" : "")) >= cap) return -1;
+            return 0;
+}
+
+    pub static int tc_expr_call(struct TypeCheck *h, int n, char *out, int cap)
+{
+    int i;
+    struct FnRegistry *w11_fns_118 = h->sym->fns();
+            i = w11_fns_118->find_func((*h->arena->node(n)).text2);
+            if (i < 0) return -1;
+            if (source::TextNs::copy_into(out, cap, w11_fns_118->fn_at(i)->ret) >= cap) return -1;
+            return 0;
+}
+
+    pub static int tc_expr_cast(struct TypeCheck *h, int n, char *out, int cap)
+{
+            /* a compound literal has the type it names, and `va_arg` yields the
+               type it asks for, so the rest of the inference is unchanged */
+            if (source::TextNs::copy_into(out, cap, (*h->arena->node(n)).text) >= cap) return -1;
+            return 0;
+}
+
+    pub static int tc_expr_fnum(struct TypeCheck *h, int n, char *out, int cap)
+{
+            size_t ln = strlen((*h->arena->node(n)).text);
+            const char *t = "double";
+            if (ln > 0 && ((*h->arena->node(n)).text[ln - 1] == 'f'
+                           || (*h->arena->node(n)).text[ln - 1] == 'F')) t = "float";
+            else if (ln > 0 && ((*h->arena->node(n)).text[ln - 1] == 'l'
+                                || (*h->arena->node(n)).text[ln - 1] == 'L')) t = "long double";
+            if (source::TextNs::copy_into(out, cap, t) >= cap) return -1;
+            return 0;
+}
+
     pub static int tc_expr_mcall(struct TypeCheck *h, int n, char *out, int cap)
 {
             /* A static mapping call: the return type comes from the trait's
@@ -495,23 +468,7 @@ methods TypeInferNode {
             }
             return 0;
 }
-}
 
-
-
-
-
-
-methods TypeInferNodeExtra {
-    pub static int tc_format_value(struct TypeCheck *h, int n)
-{
-    if (n < 0 || (*h->arena->node(n)).kind != N_BLOCK) return 0;
-    if (!(*h->arena->node(n)).text4) return 0;
-    return strcmp((*h->arena->node(n)).text4, "_ct_template_format") == 0;
-}
-}
-
-methods TypeInferNode {
     pub static int tc_template_carrier(struct TypeCheck *h, int n)
 {
     if (n < 0 || (*h->arena->node(n)).kind != N_BLOCK) return 0;
@@ -519,6 +476,66 @@ methods TypeInferNode {
     return strcmp((*h->arena->node(n)).text4, "_ct_template_print") == 0;
 }
 }
+
+
+
+
+
+methods TypeInferNodeExtra {
+    pub static int tc_expr_into(struct TypeCheck *h, int n, char *out, int cap)
+{
+            if ((*h->arena->node(n)).text[0] == 0) return -1;
+            if (source::TextNs::copy_into(out, cap, (*h->arena->node(n)).text) >= cap)
+                return -1;
+            return 0;
+}
+
+    pub static int tc_expr_match(struct TypeCheck *h, int n, char *out, int cap)
+{
+    if (((*h->arena->node(n)).sflags & 8) == 0) return -1;
+    if (!(*h->arena->node(n)).text2[0]) return -1;
+    if (source::TextNs::copy_into(out, cap, (*h->arena->node(n)).text2) >= cap) return -1;
+    return 0;
+}
+
+    pub static int tc_format_value(struct TypeCheck *h, int n)
+{
+    if (n < 0 || (*h->arena->node(n)).kind != N_BLOCK) return 0;
+    if (!(*h->arena->node(n)).text4) return 0;
+    return strcmp((*h->arena->node(n)).text4, "_ct_template_format") == 0;
+}
+
+    pub static int tc_expr_ctype_text(struct TypeCheck *h, int n, const char **out)
+{
+        char *buf;
+        const char *pooled;
+        int rc;
+        if (!out) return TypeCheck::tc_fail(h, "internal: expr_ctype_text without an output");
+        *out = "";
+        buf = (char *)malloc(TEXT_LIMIT);
+        if (!buf) return TypeCheck::tc_fail(h, "out of memory");
+        rc = TypeInferQuery::tc_expr_ctype(h, n, buf, TEXT_LIMIT);
+        if (rc != 0) {
+            free(buf);
+            return rc;
+        }
+        pooled = source::InternNs::intern(buf);
+        free(buf);
+        if (!pooled) return TypeCheck::tc_fail(h, "out of memory");
+        *out = pooled;
+        return 0;
+    }
+}
+
+
+
+
+
+
+
+
+
+
 
 impl TypeInferRec for TypeInferHost {
     int tc_expr_type(int n, char *out, int cap)
@@ -912,28 +929,6 @@ methods TypeInferQuery {
 
 }
 
-methods TypeInferNodeExtra {
-    pub static int tc_expr_ctype_text(struct TypeCheck *h, int n, const char **out)
-{
-        char *buf;
-        const char *pooled;
-        int rc;
-        if (!out) return TypeCheck::tc_fail(h, "internal: expr_ctype_text without an output");
-        *out = "";
-        buf = (char *)malloc(TEXT_LIMIT);
-        if (!buf) return TypeCheck::tc_fail(h, "out of memory");
-        rc = TypeInferQuery::tc_expr_ctype(h, n, buf, TEXT_LIMIT);
-        if (rc != 0) {
-            free(buf);
-            return rc;
-        }
-        pooled = source::InternNs::intern(buf);
-        free(buf);
-        if (!pooled) return TypeCheck::tc_fail(h, "out of memory");
-        *out = pooled;
-        return 0;
-    }
-}
 
 methods TypeInferBox {
     pub static int tc_mb_addr_ok(struct TypeCheck *h, int n)

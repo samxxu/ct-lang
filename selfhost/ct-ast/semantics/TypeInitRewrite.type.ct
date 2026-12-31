@@ -60,49 +60,7 @@ methods TypeInitRewriteNs {
         struct TypeInitRewriteNs *ns = TypeInitRewriteNs::get();
         return ns->tc_needs_init_rec(self_, type);
     }
-}
 
-/* A unit file is named after its main type. */
-pub struct TypeInitRewrite {
-    int unused;
-}
-
-/* The rewrite entry points; `init_text_reserve` is their private grower. */
-
-
-
-
-impl ct_TypeInitRewriteOps for TypeInitRewriteNs {
-int tc_needs_init_rec(struct TypeCheck *self_, const char *type)
-    {
-        const char *base;
-        const char *tb;
-        size_t tl;
-        int si, fi;
-        (void)self_;
-
-        base = type;
-        if (strncmp(base, "struct ", 7) == 0) base += 7;
-        while (*base == ' ') base++;
-        tl = strlen(base);
-        while (tl > 0 && base[tl - 1] == ' ') tl--;
-        tb = source::InternNs::intern_len(base, (int)tl);
-        if (!tb) return 0;
-        if (strchr(tb, '*') != 0) return 0;
-        struct AdtTable *w11_adt_344 = self_->sym->adt();
-        si = w11_adt_344->find_struct(tb);
-        if (si < 0) return 0;
-        if (w11_adt_344->struct_at(si)->nuse > 0) return 1;
-        for (fi = 0; fi < w11_adt_344->struct_at(si)->nfields; fi++) {
-        struct AdtTable *w11_adt_347 = self_->sym->adt();
-            const char *ft = w11_adt_347->struct_field_at(si, fi)->type;
-            if (strchr(ft, '*') != 0) continue;
-            if (self->tc_needs_init_rec(self_, ft)) return 1;
-        }
-        return 0;
-    }
-}
-methods TypeInitRewriteNs {
 pub static int tc_type_has_array_init(struct TypeCheck *self_, const char *type)
     {
         const char *base;
@@ -529,6 +487,47 @@ pub static int tc_rewrite_init_text(struct TypeCheck *self_, const char *stype, 
         free(named);
         *out = buf;
         *ocap = cap;
+        return 0;
+    }
+}
+
+/* A unit file is named after its main type. */
+pub struct TypeInitRewrite {
+    int unused;
+}
+
+/* The rewrite entry points; `init_text_reserve` is their private grower. */
+
+
+
+
+impl ct_TypeInitRewriteOps for TypeInitRewriteNs {
+int tc_needs_init_rec(struct TypeCheck *self_, const char *type)
+    {
+        const char *base;
+        const char *tb;
+        size_t tl;
+        int si, fi;
+        (void)self_;
+
+        base = type;
+        if (strncmp(base, "struct ", 7) == 0) base += 7;
+        while (*base == ' ') base++;
+        tl = strlen(base);
+        while (tl > 0 && base[tl - 1] == ' ') tl--;
+        tb = source::InternNs::intern_len(base, (int)tl);
+        if (!tb) return 0;
+        if (strchr(tb, '*') != 0) return 0;
+        struct AdtTable *w11_adt_344 = self_->sym->adt();
+        si = w11_adt_344->find_struct(tb);
+        if (si < 0) return 0;
+        if (w11_adt_344->struct_at(si)->nuse > 0) return 1;
+        for (fi = 0; fi < w11_adt_344->struct_at(si)->nfields; fi++) {
+        struct AdtTable *w11_adt_347 = self_->sym->adt();
+            const char *ft = w11_adt_347->struct_field_at(si, fi)->type;
+            if (strchr(ft, '*') != 0) continue;
+            if (self->tc_needs_init_rec(self_, ft)) return 1;
+        }
         return 0;
     }
 }
