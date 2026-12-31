@@ -146,6 +146,17 @@ methods DiagStats {
         return p;
     }
 
+    pub static int nsem(void)
+    {
+        struct Diag *dgs = DiagStats::get();
+        return dgs->sem_count();
+    }
+
+    pub static int nwarn(void)
+    {
+        struct Diag *dgs = DiagStats::get();
+        return dgs->warn_count();
+    }
 }
 
 /* The location prefix, printed straight from the record: a `char loc[]` copy
@@ -1018,6 +1029,20 @@ methods Diag {
         self->sig_errs = 0;
         self->leaks_error = 0;
     }
+
+    pub static struct Diag *new(void)
+    {
+        struct Diag *d = (struct Diag *)calloc(1, sizeof(*d));
+        return d;
+    }
+
+    pub void release(void)
+    {
+        if (!self) return;
+        self->reset();
+        if (self->warns.len() > 0) self->warns.release();
+        free(self);
+    }
 }
 
 
@@ -1247,19 +1272,6 @@ methods DiagCfg {
     }
 }
 
-methods DiagStats {
-    pub static int nsem(void)
-    {
-        struct Diag *dgs = DiagStats::get();
-        return dgs->sem_count();
-    }
-
-    pub static int nwarn(void)
-    {
-        struct Diag *dgs = DiagStats::get();
-        return dgs->warn_count();
-    }
-}
 
 /* R4-3: the explicit-session surface. A session handle is opaque outside this
    unit; the `ct_*` wrappers stay the default-session compatibility path. */
@@ -1273,18 +1285,3 @@ methods DiagStats {
    `Diag` methods: `Diag::new` is the static factory, `release` frees one
    session, and the readers/recorders are the same methods the default
    `g_diag` session uses. A session handle stays opaque outside this unit. */
-methods Diag {
-    pub static struct Diag *new(void)
-    {
-        struct Diag *d = (struct Diag *)calloc(1, sizeof(*d));
-        return d;
-    }
-
-    pub void release(void)
-    {
-        if (!self) return;
-        self->reset();
-        if (self->warns.len() > 0) self->warns.release();
-        free(self);
-    }
-}

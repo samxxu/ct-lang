@@ -1540,29 +1540,7 @@ methods EmitBind {
     eg->abi.abi_exports = abi_exports;
     eg->abi.abi_n = abi_n;
 }
-}
 
-
-
-
-
-/* S1a-0 C1: the module layer's unit table grows; a realloc moves it, so the
-   emitter (which holds it as a pointer) is re-pointed after every move. */
-/* v1-PH-4 S2: write the project-level `.abi.c` from the ABI plan rows. The
-   build boundary calls this once per `--lib` run, after the ABI plan rows are
-   filled; 0 = written, 1 = not needed, -1 = hard failure. */
-
-methods EmitRun {
-    pub static int abi_source(const char *path)
-    {
-    struct Emitter *eg = EmitBind::get();
-    return eg->write_abi_source( path);
-}
-}
-
-
-
-methods EmitBind {
     pub static void bind_units(void *units)
     {
     struct Emitter *eg = EmitBind::get();
@@ -1590,7 +1568,34 @@ methods EmitBind {
     eg->parse.pend_fields = (struct Field *)pend_fields;
     eg->parse.npend = npend;
 }
+
+    pub static void bind_io_mask(int mask)
+    {
+    struct Emitter *eg = EmitBind::get();
+    eg->modes.io_mask = mask;
 }
+}
+
+
+
+
+
+/* S1a-0 C1: the module layer's unit table grows; a realloc moves it, so the
+   emitter (which holds it as a pointer) is re-pointed after every move. */
+/* v1-PH-4 S2: write the project-level `.abi.c` from the ABI plan rows. The
+   build boundary calls this once per `--lib` run, after the ABI plan rows are
+   filled; 0 = written, 1 = not needed, -1 = hard failure. */
+
+methods EmitRun {
+    pub static int abi_source(const char *path)
+    {
+    struct Emitter *eg = EmitBind::get();
+    return eg->write_abi_source( path);
+}
+}
+
+
+
 
 
 /* PH-64: the bare-metal flags live in their own bind, so the long table
@@ -1829,13 +1834,6 @@ methods EmitRun {
 
 
 
-methods EmitBind {
-    pub static void bind_io_mask(int mask)
-    {
-    struct Emitter *eg = EmitBind::get();
-    eg->modes.io_mask = mask;
-}
-}
 
 
 
