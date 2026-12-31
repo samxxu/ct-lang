@@ -6,8 +6,9 @@
 # A2: a methods call is a direct C call: no `__vptr` / `_vtbl` symbols.
 # A3: an own `methods` method wins over a same-named trait method of a `use`d
 #     trait, with a non-error shadow hint.
-# A7: duplicate `methods X` blocks and duplicate `impl T for X` blocks are hard
-#     errors.
+# A7: duplicate `methods X` blocks (adjacent or non-adjacent -- LANG-80/D-133:
+#     one method table definition per type in a unit) and duplicate
+#     `impl T for X` blocks are hard errors.
 #
 # Usage: bash test/ast/lang74_methods.sh <ct-ast>
 set -u
@@ -177,6 +178,47 @@ else
         ok "A7: duplicate methods X { } is a hard error"
     else
         bad "A7: duplicate methods diagnostic" "$(head -2 "$p/log" | tr '\n' ' ')"
+    fi
+fi
+
+# LANG-80 / D-133: a second `methods X` block is a hard error at any position,
+# not only when it is adjacent to the first block.
+p="$tmp/dup_methods_far"
+mkdir -p "$p"
+cat >"$p/main.ct" <<'CT'
+struct E { int x; }
+methods E { int f() { return 1; } }
+int between(void) { return 7; }
+methods E { int g() { return 2; } }
+int main(void) { return between() - 7; }
+CT
+if ( cd "$p" && "$CT" main.ct -o main.c ) >"$p/log" 2>&1; then
+    bad "A7: non-adjacent duplicate methods block must fail"
+else
+    if grep -q "duplicate methods block" "$p/log"; then
+        ok "A7: non-adjacent duplicate methods X { } is a hard error"
+    else
+        bad "A7: non-adjacent duplicate methods diagnostic" "$(head -2 "$p/log" | tr '\n' ' ')"
+    fi
+fi
+
+p="$tmp/dup_methods_other"
+mkdir -p "$p"
+cat >"$p/main.ct" <<'CT'
+struct F { int x; }
+struct G { int y; }
+methods F { int f() { return 1; } }
+methods G { int g() { return 2; } }
+methods F { int h() { return 3; } }
+int main(void) { return 0; }
+CT
+if ( cd "$p" && "$CT" main.ct -o main.c ) >"$p/log" 2>&1; then
+    bad "A7: duplicate methods block after another type's block must fail"
+else
+    if grep -q "duplicate methods block" "$p/log"; then
+        ok "A7: duplicate methods block separated by another type is a hard error"
+    else
+        bad "A7: duplicate across another type diagnostic" "$(head -2 "$p/log" | tr '\n' ' ')"
     fi
 fi
 
