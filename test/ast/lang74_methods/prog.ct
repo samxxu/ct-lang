@@ -1,0 +1,17 @@
+struct Counter {
+    int n;
+}
+
+methods Counter {
+    int get() { return self.n; }
+    void inc() { self.n = self.n + 1; }
+    static Counter make(int v) { Counter c; c.n = v; return c; }
+}
+
+int main(void)
+{
+    Counter c = Counter::make(5);
+    c.inc();
+    printf("%d\n", c.get());
+    return 0;
+}
