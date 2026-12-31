@@ -120,7 +120,7 @@
 
 ### 2.1 源码线（selfhost 单写者，DEV）
 
-> **2026-12-31 1 月线提前执行入账（D-128 队列不空窗裁定）**：队列序 DG09-CLOSE → FMT-MVP → LOCK-SHAPE1 → `FMT-CT` → LANG-75 → LANG-74 于 12-30～31 实跑——FMT-MVP **PI 自判 done 系虚判、主体未做**（REV 核对在途）；LOCK-SHAPE1 首次锁形完成（`fmt_lock_check.py` 固化）；`FMT-CT`（`ct fmt` Ct 版）12-31 完成；LANG-75 **仅语料前置**（主体 → 队列 `LANG-75-BODY`）；LANG-74 单提交 sweep（`94bf84394`）引 HEAD 三平台红（CI-HEAD-FIX `a93a40c0b` 修复在途）。权威行见 [master-schedule §5.2](master-schedule.md)；本表为 2026-12-13 快照不逐行重写。
+> **2026-12-31 1 月线提前执行入账（D-128 队列不空窗裁定）**：队列序 DG09-CLOSE → FMT-MVP → LOCK-SHAPE1 → `FMT-CT` → LANG-75 → LANG-74 于 12-30～31 实跑——FMT-MVP **REV 核对完成：验收全绿、锁形真固化，实质违规 = done 置位先于交付落库**（详见 LANG-69 卡 REV 核对节）；LOCK-SHAPE1 首次锁形完成（`fmt_lock_check.py` 固化）；`FMT-CT`（`ct fmt` Ct 版）12-31 完成；LANG-75 **仅语料前置**（主体 → 队列 `LANG-75-BODY`）；LANG-74 单提交 sweep（`94bf84394`）引 HEAD 三平台红（CI-HEAD-FIX `a93a40c0b` 修复在途）。权威行见 [master-schedule §5.2](master-schedule.md)；本表为 2026-12-13 快照不逐行重写。
 
 | 窗口 | 任务 | 卡 |
 | --- | --- | --- |

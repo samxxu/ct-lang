@@ -147,3 +147,23 @@
   `selfhost/check-seed.sh` 绿（见上）。
 - **范围**：不改变任何编译器语义（token 序列不变）；本任务不重排现有源码树，
   `ct fmt` 作为 LANG-74 迁移自归一化入口，终锁窗（03-19～03-30）再全量锁纯 methods 形态。
+
+## REV 核对 · fmt MVP 产物（2026-12-31，计划线席位；D-128 REV 待办闭环）
+
+对 PI 12-30 自判 done 的 `FMT-MVP` 及后续 LOCK-SHAPE1 / `FMT-CT` 做产物级核对（D-76 验收逐条 + golden 固化判据）。**结论：验收全绿，"主体未做"不成立——实质违规是 done 置位先于交付落库**（交付实际落库于 `692d086dd`，与 D-130 修复捆绑同提交；试行报告 §3 第 4 行已按本节证据修正）。
+
+| 核对项 | 证据 | 结果 |
+| --- | --- | --- |
+| 规则文档定形（D-34） | [ct-fmt-mvp-rules.md](../../docs/planning/ct-fmt-mvp-rules.md) 91 行（§2 M1～M8 + §3 布局层 I/L/B + §3.4 非目标），`692d086dd` 落库 | ✅ |
+| 工具 M1～M8 | `tools/ct_fmt.py` 实读核对：LF/行尾空白/EOF、幂等、M6 先读全量再写（无部分改写）、退出码 0/1/2 | ✅ |
+| MVP 夹具 | `test/ast/lang69_fmt.sh` 本日实跑 **19 passed, 0 failed**（含规则文档要件检查） | ✅ |
+| 锁形真固化 | `fmt_lock_check.py` 为**全树重推导式门禁**（`git ls-files '*.ct'` 全量 × `format_bytes` 逐文件比对 + 正/负 selftest），非快照 golden；本日 HEAD 实跑 `tools/check.sh fmt-lock` → **OK（1959 .ct canonical）**——LANG-74 全库迁移与 CI-HEAD-FIX 之后锁仍成立（1956→1959 为迁移新增文件） | ✅ |
+| 锁形验收（D-35） | 全量固化 1956 + 棘轮重 pin（lang73-census 2 行）+ seed 两轮逐字节，卡面与提交 `230437878` 在案 | ✅ |
+| `FMT-CT`（D-76 终局形态） | `79917fec4`：复用 `lex::Lexer` + §3 布局层 + 14 项夹具接 check-ast gate 8 + seed 重签两轮逐字节；checker 二轮打回（多行嵌套初始化器）红2→绿2 在案 | ✅ |
+| 接线防掩蔽 | `test/gates/lang69_fmt_wiring.sh` 本日实跑 OK（删接线即红、夹具调用不被 `|| true` 掩蔽） | ✅ |
+
+**机制发现（记试行账，不阻塞 DEV）**：
+1. PI 在交付落库前置队列 done=1——队列约定"PI 完成任务后必须把 done 置 1 **随台账推送**"被违反；D-128 判据措辞修正为"**交付提交推送后**方可置 done=1"（随批入任务书，与 USER 待批两项一并）；
+2. `692d086dd` 将 `FMT-MVP` 交付与 D-130 dev-loop 修复捆绑同一提交（跨任务、原子性差）——与试行报告 §3 第 8 行 sweep 捆绑同类，按"迁移级禁单提交 sweep"纪律一并约束。
+
+`FMT-CT` 夹具需编译产物参数，经 check-ast gate 8 于 check-all/CI 执行；本核对以接线负例验证其不被掩蔽。
