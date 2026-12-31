@@ -321,79 +321,7 @@ methods LwHostNs1 {
         static struct LwHostNs1 lwhost1_session;
         return &lwhost1_session;
     }
-}
 
-methods LwHostNs2 {
-    pub static struct LwHostNs2 *get()
-    {
-        static struct LwHostNs2 lwhost2_session;
-        lwhost2_session.owner = LwHostNs1::get();
-        return &lwhost2_session;
-    }
-}
-
-
-/* ct-free: entry -- lir installs the parser CallTemps table through the entry (DG-10) */
-pub void ct_lir_set_calltemps(struct CallTemps *ct)
-{
-    LwHostNs1::get()->g_lir_config.calltemps = ct;
-}
-
-/* REF-3c O7.3: the vptr prototype. A heap session cannot have its
-trait vtable pointers initialised by a static initialiser, so `lw_session_new`
-copies this zeroed prototype (compiler-emitted vptr fields) into the fresh
-object. */
-/* REF-3c O7.3: the session factory lives in the lowering host, not in
-   LowerSession.h.ct. `LowerSession` is the trait-carrying object (its
-   recursive methods dispatch through a compiler-emitted vtable pointer), and a
-   heap object's vptr fields can only be initialised by a static initialiser in
-   a unit that sees every implementing unit's vtable symbol -- that is this
-   host. The factory copies the zeroed `g_lw_proto` after `calloc`, so every
-   session starts with the same vtable pointers a static object would have. */
-pub struct LwSessionFactory {
-}
-
-methods LwSessionFactory {
-    pub static struct LowerSession * lw_session_new(void)
-{
-    struct LowerSession *w;
-
-    w = (struct LowerSession *)calloc(1, sizeof(struct LowerSession));
-    /* The result must be checked before the first dereference: on OOM this
-       would SIGSEGV, and -O2's -fdelete-null-pointer-checks may legally delete
-       a check that only guards a dead dereference (SH-199). */
-    if (!w) return 0;
-    static struct LowerSession lw_proto_session;
-    *w = lw_proto_session;
-    w->tables.hrefs = LowerSession::href_table_new();
-    w->tables.hoist = LowerSession::slot_table_new();
-    w->tables.into = LowerSession::into_table_new();
-    w->tables.own = LowerSession::own_table_new();
-    w->tables.params = LowerSession::param_table_new();
-    w->tables.closure = LowerSession::closure_table_new();
-    if (!w->tables.hrefs || !w->tables.hoist || !w->tables.into || !w->tables.own || !w->tables.params
-        || !w->tables.closure) {
-        w->lw_session_free();
-        return 0;
-    }
-    return w;
-}
-}
-
-
-/* The mode switch is process-wide (`--ir=` / `CT_LIR`), not session state:
-   two lowering runs share the CLI switch but own independent
-   `struct LowerSession` row tables (backend/lir/LowerSession.type.ct). */
-
-
-/* S8 glue predicates (definitions near the owning-local model below; the
-   expression lowerer earlier in this unit needs the declarations). */
-
-#define LW_NAME_MAX 256
-
-struct LowerSession;
-
-methods LwHostNs1 {
 /* S8: the self-hosting build prints from LIR by default. An explicit `--ir=`
    flag or `CT_LIR` env still wins, so `--ir=off` is the oracle. Compile mode
    keeps the AST default until its remaining shapes are closed (the S8 diff
@@ -491,7 +419,301 @@ methods LwHostNs1 {
     self->g_lir_config.forced = 1;
     LModule::get()->enabled = mode != 0;
 }
+
+    pub int lw_env_switch(void)
+{
+    const char *e;
+
+    e = getenv("CT_LIR");
+    if (!e || !e[0]) return 0;
+    if (strcmp(e, "0") == 0 || strcmp(e, "off") == 0) return 0;
+    if (strcmp(e, "shadow") == 0) return 2;
+    return 1;
 }
+
+    pub int ct_lir_on(void)
+{
+    struct LModule *l = LModule::get();
+
+    if (!self->g_lir_config.forced && !self->g_lir_config.defaulted)
+        self->g_lir_config.mode = self->lw_env_switch();
+    l->enabled = self->g_lir_config.mode != 0;
+    return l->enabled;
+}
+}
+
+methods LwHostNs2 {
+    pub static struct LwHostNs2 *get()
+    {
+        static struct LwHostNs2 lwhost2_session;
+        lwhost2_session.owner = LwHostNs1::get();
+        return &lwhost2_session;
+    }
+
+    pub int ct_lir_emit_on(void)
+{
+    if (!self->owner->ct_lir_on()) return 0;
+    return self->owner->g_lir_config.mode != 2;
+}
+
+/* The lowering session is owned by the LModule it lowered: the body seam
+   later reads it back from the same module, and two sessions (two builds in
+   one process) own disjoint row tables instead of a file-scope object. */
+    pub struct LowerSession * lw_session_take(struct LModule *l, void *symp)
+{
+    struct Symbols *sym = (struct Symbols *)symp;
+    struct LowerSession *w = (struct LowerSession *)l->lower;
+
+    if (w) {
+        w->sym = sym;
+        return w;
+    }
+    w = LwSessionFactory::lw_session_new();
+    if (!w) return 0;
+    w->sym = sym;
+    w->hooks.cb_expr = lw_cb_expr;
+    w->hooks.cb_block_stmt = lw_cb_block_stmt;
+    w->hooks.cb_match_arm = lw_cb_match_arm;
+    l->lower = (void *)w;
+    return w;
+}
+
+    pub int ct_lir_build_program(int prog, const char *path, const char *base, const char *ns, int is_hdr, int is_map, void *symp)
+{
+    struct Symbols *sym = (struct Symbols *)symp;
+    struct LowerSession *w;
+    struct LModule *l = LModule::get();
+    struct TModule *m;
+    struct Tmark mark;
+    int unit, start;
+
+    if (!self->owner->ct_lir_on()) return 0;
+    w = (struct LowerSession *)l->lower;
+    if (w) w->lw_session_free();
+    l->reset();
+    w = self->lw_session_take(l, (void *)sym);
+    if (!w) return 1;
+    /* the reset clears `enabled`; the switch is on (just checked) and the
+       body seam reads this flag when the emitter asks for a body. */
+    l->enabled = 1;
+    w->cursor.l = l;
+    w->cursor.m = tir::TModule::get();
+    m = w->cursor.m;
+    w->flags.hard = 0;
+    w->flags.drop_seen = 0;
+    w->cursor.unit = 0;
+    w->flags.aborted = 0;
+    w->flags.no_bodies = self->owner->g_lir_config.global_no_bodies;
+    w->cursor.func = 0;
+    if (w->loops.loops.len() > 0) w->loops.loops.release();
+    w->loops.nloops = 0;
+    if (w->loops.breaks.len() > 0) w->loops.breaks.release();
+    w->loops.nbreaks = 0;
+    m->tmod_mark(&mark);
+    start = mark.ndecls;
+    {
+        /* A defaulted (not requested) run may fall back to the AST writer; the
+           TIR/LIR reporters are silenced then, so the fallback cannot leak a
+           finding the AST path would not print. */
+        int quiet = self->owner->ct_lir_quiet_fallback();
+        int trc;
+        struct TirEntry *te = tir::TirEntry::get();
+        tir::Verifier::set_quiet(quiet);
+        trc = te->ct_tir_build_program(prog, path, base, ns, is_hdr, is_map, (void *)sym);
+        tir::Verifier::set_quiet(0);
+        if (trc != 0) return quiet ? 2 : 1;
+    }
+    unit = m->pools_view()->nunits;
+    w->cursor.unit = unit;
+    l->path = path;
+    if (w->lw_tables_have_into( &mark)) {
+        /* No lowering at all: the abort would otherwise leave half-built
+           hoist rows. AST prints the unit byte for byte. */
+        self->owner->ct_lir_set_switch(0);
+        return 0;
+    }
+    {
+        struct CallTemps *ct = self->owner->g_lir_config.calltemps;
+        if (ct && (ct->noutconv() > 0 || ct->nargtemp() > 0))
+            w->flags.no_bodies = 1;
+    }
+    if (w->lw_tables_have_long_text( &mark)) {
+        if (getenv("CT_LIR_DEBUG"))
+            fprintf(stderr, "lir: a >%d-byte name keeps this unit on AST\n",
+                    LW_NAME_MAX);
+        w->flags.no_bodies = 1;
+    }
+    l->ready = 1;
+    if (w->lw_copy_scopes() != 0) {
+        fprintf(stderr, "lir: cannot copy the scope table\n");
+        return 1;
+    }
+    if (getenv("CT_LIR_DEBUG")) {
+        int di;
+        for (di = 0; di < m->pools_view()->nstmts; di++)
+            fprintf(stderr, "lir: tir stmt %d kind=%d kids=%d scope=%d\n",
+                    di + 1, m->pools_view()->stmts[di].kind, m->pools_view()->stmts[di].nkids,
+                    m->pools_view()->stmts[di].scope);
+    }
+    if (w->lw_lower_slice( unit, start) != 0) return 1;
+    /* CP2: the LIR verifier runs before the caller opens the output file, so
+       a negative leaves no `.c` behind. Fault injection is the test seam. */
+    {
+        int quiet = self->owner->ct_lir_quiet_fallback();
+        int vrc;
+        struct LverNs1 *lver1 = LverNs1::get();
+        struct LverNs2 *lver2 = LverNs2::get();
+        lver1->ct_lir_verify_set_quiet(quiet);
+        vrc = lver2->ct_lir_verify(l, self->owner->g_lir_config.calltemps);
+        lver1->ct_lir_verify_set_quiet(0);
+        if (vrc != 0) return quiet ? 2 : 1;
+    }
+    LmodBase::lmod_report(l, base ? base : path);
+    if (w->loops.loops.len() > 0) w->loops.loops.release();
+    w->loops.nloops = 0;
+    if (w->loops.breaks.len() > 0) w->loops.breaks.release();
+    w->loops.nbreaks = 0;
+    return 0;
+}
+
+/* Build mode: one unit at a time. The module layer calls this immediately
+   before that unit's `.c` is opened, so a verifier failure leaves no product
+   for the failing unit. `tmp_base` is the emitter's module-wide `_ct_*N`
+   counter at this unit's start; the lowerer resumes from it so a body can be
+   printed when both walkers agree on the numbering. */
+    pub int ct_lir_build_unit(void *up, int mod_unit, int tmp_base, void *symp)
+{
+    struct Symbols *sym = (struct Symbols *)symp;
+    struct LowerSession *w;
+    struct LModule *l = LModule::get();
+    struct TModule *m;
+    struct Tmark mark;
+    int unit, start;
+
+    if (!self->owner->ct_lir_on()) return 0;
+    w = (struct LowerSession *)l->lower;
+    if (w) w->lw_session_free();
+    l->reset();
+    w = self->lw_session_take(l, (void *)sym);
+    if (!w) return 1;
+    /* the reset clears `enabled`; the switch is on (just checked) and the
+       body seam reads this flag when the emitter asks for a body. */
+    l->enabled = 1;
+    w->cursor.l = l;
+    w->cursor.m = tir::TModule::get();
+    m = w->cursor.m;
+    w->flags.hard = 0;
+    w->flags.drop_seen = 0;
+    w->flags.aborted = 0;
+    w->flags.no_bodies = self->owner->g_lir_config.global_no_bodies;
+    w->cursor.func = 0;
+    if (w->loops.loops.len() > 0) w->loops.loops.release();
+    w->loops.nloops = 0;
+    if (w->loops.breaks.len() > 0) w->loops.breaks.release();
+    w->loops.nbreaks = 0;
+    m->tmod_mark(&mark);
+    start = mark.ndecls;
+    struct TirEntry *te = tir::TirEntry::get();
+    if (te->ct_tir_build_unit(up, mod_unit, (void *)sym) != 0) return 1;
+    unit = m->pools_view()->nunits;
+    w->cursor.unit = unit;
+    {
+        struct Unit *uu = (struct Unit *)up;
+        if (uu) l->path = uu->path;
+    }
+    (void)tmp_base;   /* per-function temp numbering: no seed from the emitter */
+    if (w->lw_tables_have_into( &mark)) {
+        l->ready = 0;
+        return 0;
+    }
+    {
+        struct Unit *uu = (struct Unit *)up;
+        if (uu && (uu->has_outconv || uu->has_argtemp
+                   || uu->has_agginit
+                   || uu->has_anon_typedef
+                   || uu->has_stmt_expr)) w->flags.no_bodies = 1;
+    }
+    if (w->lw_tables_have_long_text( &mark)) w->flags.no_bodies = 1;
+    l->ready = 1;
+    if (w->lw_copy_scopes() != 0) {
+        fprintf(stderr, "lir: cannot copy the scope table\n");
+        return 1;
+    }
+    if (w->lw_lower_slice( unit, start) != 0) return 1;
+    {
+        struct LverNs2 *lver2 = LverNs2::get();
+        if (lver2->ct_lir_verify(l, self->owner->g_lir_config.calltemps) != 0) return 1;
+    }
+    LmodBase::lmod_report(l, "build-unit");
+    if (w->loops.loops.len() > 0) w->loops.loops.release();
+    w->loops.nloops = 0;
+    if (w->loops.breaks.len() > 0) w->loops.breaks.release();
+    w->loops.nbreaks = 0;
+    return 0;
+}
+}
+
+
+/* ct-free: entry -- lir installs the parser CallTemps table through the entry (DG-10) */
+pub void ct_lir_set_calltemps(struct CallTemps *ct)
+{
+    LwHostNs1::get()->g_lir_config.calltemps = ct;
+}
+
+/* REF-3c O7.3: the vptr prototype. A heap session cannot have its
+trait vtable pointers initialised by a static initialiser, so `lw_session_new`
+copies this zeroed prototype (compiler-emitted vptr fields) into the fresh
+object. */
+/* REF-3c O7.3: the session factory lives in the lowering host, not in
+   LowerSession.h.ct. `LowerSession` is the trait-carrying object (its
+   recursive methods dispatch through a compiler-emitted vtable pointer), and a
+   heap object's vptr fields can only be initialised by a static initialiser in
+   a unit that sees every implementing unit's vtable symbol -- that is this
+   host. The factory copies the zeroed `g_lw_proto` after `calloc`, so every
+   session starts with the same vtable pointers a static object would have. */
+pub struct LwSessionFactory {
+}
+
+methods LwSessionFactory {
+    pub static struct LowerSession * lw_session_new(void)
+{
+    struct LowerSession *w;
+
+    w = (struct LowerSession *)calloc(1, sizeof(struct LowerSession));
+    /* The result must be checked before the first dereference: on OOM this
+       would SIGSEGV, and -O2's -fdelete-null-pointer-checks may legally delete
+       a check that only guards a dead dereference (SH-199). */
+    if (!w) return 0;
+    static struct LowerSession lw_proto_session;
+    *w = lw_proto_session;
+    w->tables.hrefs = LowerSession::href_table_new();
+    w->tables.hoist = LowerSession::slot_table_new();
+    w->tables.into = LowerSession::into_table_new();
+    w->tables.own = LowerSession::own_table_new();
+    w->tables.params = LowerSession::param_table_new();
+    w->tables.closure = LowerSession::closure_table_new();
+    if (!w->tables.hrefs || !w->tables.hoist || !w->tables.into || !w->tables.own || !w->tables.params
+        || !w->tables.closure) {
+        w->lw_session_free();
+        return 0;
+    }
+    return w;
+}
+}
+
+
+/* The mode switch is process-wide (`--ir=` / `CT_LIR`), not session state:
+   two lowering runs share the CLI switch but own independent
+   `struct LowerSession` row tables (backend/lir/LowerSession.type.ct). */
+
+
+/* S8 glue predicates (definitions near the owning-local model below; the
+   expression lowerer earlier in this unit needs the declarations). */
+
+#define LW_NAME_MAX 256
+
+struct LowerSession;
+
 
 
 
@@ -558,37 +780,8 @@ methods LowerSession {
 }
 }
 
-methods LwHostNs1 {
-    pub int lw_env_switch(void)
-{
-    const char *e;
-
-    e = getenv("CT_LIR");
-    if (!e || !e[0]) return 0;
-    if (strcmp(e, "0") == 0 || strcmp(e, "off") == 0) return 0;
-    if (strcmp(e, "shadow") == 0) return 2;
-    return 1;
-}
-
-    pub int ct_lir_on(void)
-{
-    struct LModule *l = LModule::get();
-
-    if (!self->g_lir_config.forced && !self->g_lir_config.defaulted)
-        self->g_lir_config.mode = self->lw_env_switch();
-    l->enabled = self->g_lir_config.mode != 0;
-    return l->enabled;
-}
-}
 
 
-methods LwHostNs2 {
-    pub int ct_lir_emit_on(void)
-{
-    if (!self->owner->ct_lir_on()) return 0;
-    return self->owner->g_lir_config.mode != 2;
-}
-}
 
 methods LowerSession {
     pub int lw_lower_func(int decl)
@@ -795,29 +988,6 @@ methods LowerSession {
 }
 
 
-methods LwHostNs2 {
-/* The lowering session is owned by the LModule it lowered: the body seam
-   later reads it back from the same module, and two sessions (two builds in
-   one process) own disjoint row tables instead of a file-scope object. */
-    pub struct LowerSession * lw_session_take(struct LModule *l, void *symp)
-{
-    struct Symbols *sym = (struct Symbols *)symp;
-    struct LowerSession *w = (struct LowerSession *)l->lower;
-
-    if (w) {
-        w->sym = sym;
-        return w;
-    }
-    w = LwSessionFactory::lw_session_new();
-    if (!w) return 0;
-    w->sym = sym;
-    w->hooks.cb_expr = lw_cb_expr;
-    w->hooks.cb_block_stmt = lw_cb_block_stmt;
-    w->hooks.cb_match_arm = lw_cb_match_arm;
-    l->lower = (void *)w;
-    return w;
-}
-}
 
 methods LowerSession {
 /* A multi-segment `into` chain is not lowered yet, and lowering it far enough
@@ -892,178 +1062,3 @@ methods LowerSession {
 }
 
 
-methods LwHostNs2 {
-    pub int ct_lir_build_program(int prog, const char *path, const char *base, const char *ns, int is_hdr, int is_map, void *symp)
-{
-    struct Symbols *sym = (struct Symbols *)symp;
-    struct LowerSession *w;
-    struct LModule *l = LModule::get();
-    struct TModule *m;
-    struct Tmark mark;
-    int unit, start;
-
-    if (!self->owner->ct_lir_on()) return 0;
-    w = (struct LowerSession *)l->lower;
-    if (w) w->lw_session_free();
-    l->reset();
-    w = self->lw_session_take(l, (void *)sym);
-    if (!w) return 1;
-    /* the reset clears `enabled`; the switch is on (just checked) and the
-       body seam reads this flag when the emitter asks for a body. */
-    l->enabled = 1;
-    w->cursor.l = l;
-    w->cursor.m = tir::TModule::get();
-    m = w->cursor.m;
-    w->flags.hard = 0;
-    w->flags.drop_seen = 0;
-    w->cursor.unit = 0;
-    w->flags.aborted = 0;
-    w->flags.no_bodies = self->owner->g_lir_config.global_no_bodies;
-    w->cursor.func = 0;
-    if (w->loops.loops.len() > 0) w->loops.loops.release();
-    w->loops.nloops = 0;
-    if (w->loops.breaks.len() > 0) w->loops.breaks.release();
-    w->loops.nbreaks = 0;
-    m->tmod_mark(&mark);
-    start = mark.ndecls;
-    {
-        /* A defaulted (not requested) run may fall back to the AST writer; the
-           TIR/LIR reporters are silenced then, so the fallback cannot leak a
-           finding the AST path would not print. */
-        int quiet = self->owner->ct_lir_quiet_fallback();
-        int trc;
-        struct TirEntry *te = tir::TirEntry::get();
-        tir::Verifier::set_quiet(quiet);
-        trc = te->ct_tir_build_program(prog, path, base, ns, is_hdr, is_map, (void *)sym);
-        tir::Verifier::set_quiet(0);
-        if (trc != 0) return quiet ? 2 : 1;
-    }
-    unit = m->pools_view()->nunits;
-    w->cursor.unit = unit;
-    l->path = path;
-    if (w->lw_tables_have_into( &mark)) {
-        /* No lowering at all: the abort would otherwise leave half-built
-           hoist rows. AST prints the unit byte for byte. */
-        self->owner->ct_lir_set_switch(0);
-        return 0;
-    }
-    {
-        struct CallTemps *ct = self->owner->g_lir_config.calltemps;
-        if (ct && (ct->noutconv() > 0 || ct->nargtemp() > 0))
-            w->flags.no_bodies = 1;
-    }
-    if (w->lw_tables_have_long_text( &mark)) {
-        if (getenv("CT_LIR_DEBUG"))
-            fprintf(stderr, "lir: a >%d-byte name keeps this unit on AST\n",
-                    LW_NAME_MAX);
-        w->flags.no_bodies = 1;
-    }
-    l->ready = 1;
-    if (w->lw_copy_scopes() != 0) {
-        fprintf(stderr, "lir: cannot copy the scope table\n");
-        return 1;
-    }
-    if (getenv("CT_LIR_DEBUG")) {
-        int di;
-        for (di = 0; di < m->pools_view()->nstmts; di++)
-            fprintf(stderr, "lir: tir stmt %d kind=%d kids=%d scope=%d\n",
-                    di + 1, m->pools_view()->stmts[di].kind, m->pools_view()->stmts[di].nkids,
-                    m->pools_view()->stmts[di].scope);
-    }
-    if (w->lw_lower_slice( unit, start) != 0) return 1;
-    /* CP2: the LIR verifier runs before the caller opens the output file, so
-       a negative leaves no `.c` behind. Fault injection is the test seam. */
-    {
-        int quiet = self->owner->ct_lir_quiet_fallback();
-        int vrc;
-        struct LverNs1 *lver1 = LverNs1::get();
-        struct LverNs2 *lver2 = LverNs2::get();
-        lver1->ct_lir_verify_set_quiet(quiet);
-        vrc = lver2->ct_lir_verify(l, self->owner->g_lir_config.calltemps);
-        lver1->ct_lir_verify_set_quiet(0);
-        if (vrc != 0) return quiet ? 2 : 1;
-    }
-    LmodBase::lmod_report(l, base ? base : path);
-    if (w->loops.loops.len() > 0) w->loops.loops.release();
-    w->loops.nloops = 0;
-    if (w->loops.breaks.len() > 0) w->loops.breaks.release();
-    w->loops.nbreaks = 0;
-    return 0;
-}
-
-/* Build mode: one unit at a time. The module layer calls this immediately
-   before that unit's `.c` is opened, so a verifier failure leaves no product
-   for the failing unit. `tmp_base` is the emitter's module-wide `_ct_*N`
-   counter at this unit's start; the lowerer resumes from it so a body can be
-   printed when both walkers agree on the numbering. */
-    pub int ct_lir_build_unit(void *up, int mod_unit, int tmp_base, void *symp)
-{
-    struct Symbols *sym = (struct Symbols *)symp;
-    struct LowerSession *w;
-    struct LModule *l = LModule::get();
-    struct TModule *m;
-    struct Tmark mark;
-    int unit, start;
-
-    if (!self->owner->ct_lir_on()) return 0;
-    w = (struct LowerSession *)l->lower;
-    if (w) w->lw_session_free();
-    l->reset();
-    w = self->lw_session_take(l, (void *)sym);
-    if (!w) return 1;
-    /* the reset clears `enabled`; the switch is on (just checked) and the
-       body seam reads this flag when the emitter asks for a body. */
-    l->enabled = 1;
-    w->cursor.l = l;
-    w->cursor.m = tir::TModule::get();
-    m = w->cursor.m;
-    w->flags.hard = 0;
-    w->flags.drop_seen = 0;
-    w->flags.aborted = 0;
-    w->flags.no_bodies = self->owner->g_lir_config.global_no_bodies;
-    w->cursor.func = 0;
-    if (w->loops.loops.len() > 0) w->loops.loops.release();
-    w->loops.nloops = 0;
-    if (w->loops.breaks.len() > 0) w->loops.breaks.release();
-    w->loops.nbreaks = 0;
-    m->tmod_mark(&mark);
-    start = mark.ndecls;
-    struct TirEntry *te = tir::TirEntry::get();
-    if (te->ct_tir_build_unit(up, mod_unit, (void *)sym) != 0) return 1;
-    unit = m->pools_view()->nunits;
-    w->cursor.unit = unit;
-    {
-        struct Unit *uu = (struct Unit *)up;
-        if (uu) l->path = uu->path;
-    }
-    (void)tmp_base;   /* per-function temp numbering: no seed from the emitter */
-    if (w->lw_tables_have_into( &mark)) {
-        l->ready = 0;
-        return 0;
-    }
-    {
-        struct Unit *uu = (struct Unit *)up;
-        if (uu && (uu->has_outconv || uu->has_argtemp
-                   || uu->has_agginit
-                   || uu->has_anon_typedef
-                   || uu->has_stmt_expr)) w->flags.no_bodies = 1;
-    }
-    if (w->lw_tables_have_long_text( &mark)) w->flags.no_bodies = 1;
-    l->ready = 1;
-    if (w->lw_copy_scopes() != 0) {
-        fprintf(stderr, "lir: cannot copy the scope table\n");
-        return 1;
-    }
-    if (w->lw_lower_slice( unit, start) != 0) return 1;
-    {
-        struct LverNs2 *lver2 = LverNs2::get();
-        if (lver2->ct_lir_verify(l, self->owner->g_lir_config.calltemps) != 0) return 1;
-    }
-    LmodBase::lmod_report(l, "build-unit");
-    if (w->loops.loops.len() > 0) w->loops.loops.release();
-    w->loops.nloops = 0;
-    if (w->loops.breaks.len() > 0) w->loops.breaks.release();
-    w->loops.nbreaks = 0;
-    return 0;
-}
-}
