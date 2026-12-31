@@ -272,6 +272,37 @@ methods OwnPlanner {
         static struct OwnPlanner own_planner_session;
         return &own_planner_session;
     }
+
+    pub int own_decide(int node, int ctx)
+{
+    struct OwnHost *h = self->host;
+    int srk, smove, sretain;
+
+    self->decision = 0;
+    self->ret_move = -1;
+    if (!h) return 0;
+    if (ctx != OWN_CTX_RETURN) return 0;
+    srk = (OwnType::sb_value_type_owns(h, (*h->cur_ret))
+           && OwnText::sb_life_prefix_text(h, (*h->cur_ret))) ? 1 : 0;
+    smove = srk ? OwnRet::sb_ret_move(h, (*h->arena->node(node)).a) : -1;
+    if (smove >= 0 && !OwnRows::sb_live_at(smove)->own) smove = -1;
+    sretain = (srk && (*h->arena->node(node)).a >= 0 && smove < 0
+               && ((((*h->arena->node(node)).sflags & 2) != 0)
+                   || !OwnRecHost::sb_rhs_fresh(h, (*h->arena->node(node)).a)));
+    if (sretain && (OwnText::sb_container_view("get")
+                    || OwnText::sb_container_view("entry")
+                    || OwnText::sb_container_view("pop")))
+        sretain = 0;
+    self->ret_move = smove;
+    self->decision = !srk ? 0 : (smove >= 0 ? 2 : (sretain ? 1 : 0));
+    return self->decision;
+}
+
+    pub int own_move_index()
+{
+    return self->ret_move;
+}
+
 }
 
 pub struct OwnRecHost {
@@ -467,6 +498,38 @@ methods OwnRowsPush {
         st->locals.push(r);
     }
 }
+
+    pub static int sb_field_find(struct OwnHost *h, int owner, const char *base, const char *field)
+{
+    int i;
+    (void)h;
+    for (i = OwnRows::sb_field_len() - 1; i >= 0; i--)
+        if (OwnRows::sb_field_at(i)->owner == owner && OwnText::sb_path_is(OwnRows::sb_field_at(i)->path, base, field)) return i;
+    return -1;
+}
+
+    pub static void sb_field_restore(struct OwnHost *h, struct FldSnap *s)
+{
+    int i;
+    (void)h;
+    OwnRows::sb_fields_clear();
+    for (i = 0; i < s->n && i < 128; i++)
+        OwnRowsPush::sb_field_push(s->path[i], s->owner[i], OwnRows::sb_block_len(),
+                      s->defined[i] ? 0 : 1);
+}
+
+    pub static void sb_field_snap(struct OwnHost *h, struct FldSnap *s)
+{
+    int i;
+    (void)h;
+    s->n = OwnRows::sb_field_len();
+    if (s->n > 128) s->n = 128;
+    for (i = 0; i < s->n; i++) {
+        s->path[i] = OwnRows::sb_field_at(i)->path;
+        s->owner[i] = OwnRows::sb_field_at(i)->owner;
+        s->defined[i] = OwnRows::sb_field_at(i)->maybe ? 0 : 1;
+    }
+}
 }
 
 
@@ -566,6 +629,72 @@ methods OwnSession {
 {
     (void)h;
     OwnRows::sb_rows_clear();
+}
+
+    pub static int sb_funcbody_take(struct OwnHost *h)
+{
+    int v;
+    (void)h;
+    v = OwnRows::own_state()->pending;
+    OwnRows::own_state()->pending = 0;
+    return v;
+}
+
+    pub static int sb_branch_hold_take(struct OwnHost *h)
+{
+    int v;
+    (void)h;
+    v = (OwnRows::own_state()->branch_hold == OwnRows::sb_block_len() + 1);
+    if (v) OwnRows::own_state()->branch_hold = 0;
+    return v;
+}
+
+    pub static int sb_mark_n(struct OwnHost *h)
+{
+    (void)h;
+    return OwnRows::sb_live_len();
+}
+
+    pub static int sb_mark_ln(struct OwnHost *h)
+{
+    (void)h;
+    return OwnRows::sb_local_len();
+}
+
+    pub static int sb_method_begin(struct OwnHost *h, const char *text)
+{
+    const char *m;
+    (void)h;
+    m = source::InternNs::intern(text ? text : "");
+    if (!m) return 0;
+    OwnRows::own_state()->method = m;
+    OwnRows::own_state()->recv = "";
+    OwnRows::own_state()->pending = 1;
+    return 1;
+}
+
+    pub static int sb_live_count(struct OwnHost *h)
+{
+    (void)h;
+    return OwnRows::sb_live_len();
+}
+
+    pub static int sb_own_row(struct OwnHost *h, int i)
+{
+    (void)h;
+    return OwnRows::sb_live_at(i)->own;
+}
+
+    pub static void sb_own_row_set(struct OwnHost *h, int i, int v)
+{
+    (void)h;
+    OwnRows::sb_live_at(i)->own = v;
+}
+
+    pub static int sb_adrop_row(struct OwnHost *h, int i)
+{
+    (void)h;
+    return OwnRows::sb_live_at(i)->adrop;
 }
 }
 
@@ -1046,6 +1175,163 @@ methods OwnRet {
     if ((*h->arena->node(e)).kind != N_VAR) return -1;
     return OwnFind::sb_find(h, (*h->arena->node(e)).text2);
 }
+
+    pub static void sb_field_merge(struct OwnHost *h, int keep_depth, int keep_ln)
+{
+    int i, j = 0;
+    (void)h;
+    for (i = 0; i < OwnRows::sb_field_len(); i++) {
+        if (OwnRows::sb_field_at(i)->owner >= keep_ln && OwnRows::sb_field_at(i)->owner >= 0) continue;
+        if (OwnRows::sb_field_at(i)->depth > keep_depth) {
+            OwnRows::sb_field_at(i)->depth = keep_depth;
+            OwnRows::sb_field_at(i)->maybe = 1;
+        }
+        /* the pool owns the text: compacting only moves the pointer */
+        OwnRows::sb_field_at(j)->path = OwnRows::sb_field_at(i)->path;
+        OwnRows::sb_field_at(j)->owner = OwnRows::sb_field_at(i)->owner;
+        OwnRows::sb_field_at(j)->depth = OwnRows::sb_field_at(i)->depth;
+        OwnRows::sb_field_at(j)->maybe = OwnRows::sb_field_at(i)->maybe;
+        j++;
+    }
+    OwnRowsPush::sb_field_truncate(j);
+}
+
+    pub static int sb_field_loop_unsafe(struct OwnHost *h, int owner)
+{
+    int i;
+    (void)h;
+    if (owner < 0) return 0;
+    for (i = OwnRows::sb_block_len() - 1; i >= 0; i--) {
+        if (OwnRows::sb_block_at(i)->kind != 1) continue;
+        if (owner < OwnRows::sb_block_at(i)->lblk) return 1;
+    }
+    return 0;
+}
+
+    pub static void sb_field_mark(struct OwnHost *h, const char *base, const char *field, int owner)
+{
+    int i;
+    const char *want;
+    i = OwnRowsPush::sb_field_find(h, owner, base, field);
+    if (i >= 0) {
+        /* a field already definitely defined at this or a shallower depth
+           keeps that definition; only a conditional one is upgraded here */
+        if (OwnRows::sb_field_at(i)->maybe || OwnRows::sb_field_at(i)->depth > OwnRows::sb_block_len()) {
+            OwnRows::sb_field_at(i)->depth = OwnRows::sb_block_len();
+            OwnRows::sb_field_at(i)->maybe = 0;
+        }
+        return;
+    }
+    want = source::InternNs::join(base, ".");
+    want = want ? source::InternNs::join(want, field) : (const char *)0;
+    if (!want) return;              /* OOM: the field is not tracked */
+    OwnRowsPush::sb_field_push(want, owner, OwnRows::sb_block_len(), 0);
+}
+
+    pub static int sb_field_state(struct OwnHost *h, int owner, const char *base, const char *field, int *maybe)
+{
+    int i = OwnRowsPush::sb_field_find(h, owner, base, field);
+    *maybe = 0;
+    if (i < 0) return -1;
+    *maybe = OwnRows::sb_field_at(i)->maybe || OwnRows::sb_field_at(i)->depth > OwnRows::sb_block_len();
+    return i;
+}
+
+    pub static void sb_field_if_merge(struct OwnHost *h, struct FldSnap *pre, struct FldSnap *thn, struct FldSnap *els)
+{
+    int i, j;
+    (void)h;
+    OwnRows::sb_fields_clear();
+    for (i = 0; i < pre->n; i++) {
+        int ti = OwnClass::sb_snap_find(thn, pre->owner[i], pre->path[i]);
+        int ei = OwnClass::sb_snap_find(els, pre->owner[i], pre->path[i]);
+        int def = pre->defined[i] || ((ti >= 0 && thn->defined[ti]) && (ei >= 0 && els->defined[ei]));
+        OwnRowsPush::sb_field_push(pre->path[i], pre->owner[i], OwnRows::sb_block_len(),
+                      def ? 0 : 1);
+    }
+    for (i = 0; i < thn->n; i++) {
+        int pi = OwnClass::sb_snap_find(pre, thn->owner[i], thn->path[i]);
+        int ei = OwnClass::sb_snap_find(els, thn->owner[i], thn->path[i]);
+        int def;
+        if (pi >= 0) continue;   /* already merged with the pre state */
+        def = (thn->defined[i] && ei >= 0 && els->defined[ei]);
+        OwnRowsPush::sb_field_push(thn->path[i], thn->owner[i], OwnRows::sb_block_len(),
+                      def ? 0 : 1);
+    }
+    for (i = 0; i < els->n; i++) {
+        int pi = OwnClass::sb_snap_find(pre, els->owner[i], els->path[i]);
+        int ti = OwnClass::sb_snap_find(thn, els->owner[i], els->path[i]);
+        if (pi >= 0 || ti >= 0) continue;   /* merged above */
+        OwnRowsPush::sb_field_push(els->path[i], els->owner[i], OwnRows::sb_block_len(), 1);
+    }
+    (void)j;
+}
+
+    pub static int sb_jump_base(struct OwnHost *h, int is_cont)
+{
+    int i;
+    (void)h;
+    for (i = OwnRows::sb_block_len() - 1; i >= 0; i--) {
+        if (is_cont) {
+            if (OwnRows::sb_block_at(i)->kind == 1) return OwnRows::sb_block_at(i)->blk;
+        } else {
+            if (OwnRows::sb_block_at(i)->kind == 1 || OwnRows::sb_block_at(i)->kind == 2) return OwnRows::sb_block_at(i)->blk;
+        }
+    }
+    if (OwnRows::sb_block_len() > 0) return OwnRows::sb_block_at(OwnRows::sb_block_len() - 1)->blk;
+    return 0;
+}
+
+    pub static int sb_jump_release(struct OwnHost *h, int ind, int is_cont)
+{
+    return h->sb_release_from( OwnRet::sb_jump_base(h, is_cont), -1, ind);
+}
+
+    pub static int sb_ret_mentions(struct OwnHost *h, int expr, const char *name)
+{
+    int r;
+    if (expr < 0) return 0;
+    if (h->node_mentions(h->ctx, expr, name)) return 1;
+    r = expr;
+    if ((*h->arena->node(r)).kind == N_COMPOUND) r = (*h->arena->node(r)).a;
+    if (r >= 0 && (*h->arena->node(r)).kind == N_RAW) {
+        const char *txt = ast::StrPool::get()->at( (int)(*h->arena->node(r)).num);
+        if (txt && h->text_has_word(txt, name)) return 1;
+    }
+    return 0;
+}
+
+    pub static int sb_ret_release(struct OwnHost *h, int expr, int view, int skip, int ind)
+{
+    int i;
+    const char *pfx;
+    for (i = OwnRows::sb_live_len() - 1; i >= 0; i--) {
+        if (i == skip || !OwnRows::sb_live_at(i)->own) continue;
+        /* LANG-42: an owner the returned view still names is a local whose
+           buffer the view borrows; releasing it here would leave the caller
+           with a dangling view. Keep the leak (the view's lifetime contract is
+           the caller's, and SH-106 lints the escape) -- but a *parameter* is
+           only this frame's retained reference: the caller's reference keeps
+           the buffer alive, so its release moves before the return like every
+           other owner. */
+        if (view && !OwnRows::sb_local_at(i)->param
+            && OwnRet::sb_ret_mentions(h, expr, OwnRows::sb_live_at(i)->name)) continue;
+        /* SH-156: the host itself is not moved out, so its fields are released
+           on the return edge like every other live owner. */
+        if (h->sb_emit_value_drop( OwnRows::sb_live_at(i)->name,
+                               OwnRows::sb_live_at(i)->type, ind))
+            continue;
+        pfx = OwnText::sb_life_prefix_text(h, OwnRows::sb_live_at(i)->type);
+        if (!pfx) continue;
+        h->emit_indent(h->ctx, ind);
+        if (h->life_needs_handle_guard(pfx))
+            fprintf((*h->out), "if (%s.h != 0) (void)%s_release(&%s);\n",
+                    OwnRows::sb_live_at(i)->name, h->export_name(pfx), OwnRows::sb_live_at(i)->name);
+        else
+            fprintf((*h->out), "%s_release(&%s);\n", h->export_name(pfx), OwnRows::sb_live_at(i)->name);
+    }
+    return 0;
+}
 }
 
 methods OwnType {
@@ -1083,70 +1369,7 @@ methods OwnType {
 }
 
 
-methods OwnPlanner {
-    pub int own_decide(int node, int ctx)
-{
-    struct OwnHost *h = self->host;
-    int srk, smove, sretain;
 
-    self->decision = 0;
-    self->ret_move = -1;
-    if (!h) return 0;
-    if (ctx != OWN_CTX_RETURN) return 0;
-    srk = (OwnType::sb_value_type_owns(h, (*h->cur_ret))
-           && OwnText::sb_life_prefix_text(h, (*h->cur_ret))) ? 1 : 0;
-    smove = srk ? OwnRet::sb_ret_move(h, (*h->arena->node(node)).a) : -1;
-    if (smove >= 0 && !OwnRows::sb_live_at(smove)->own) smove = -1;
-    sretain = (srk && (*h->arena->node(node)).a >= 0 && smove < 0
-               && ((((*h->arena->node(node)).sflags & 2) != 0)
-                   || !OwnRecHost::sb_rhs_fresh(h, (*h->arena->node(node)).a)));
-    if (sretain && (OwnText::sb_container_view("get")
-                    || OwnText::sb_container_view("entry")
-                    || OwnText::sb_container_view("pop")))
-        sretain = 0;
-    self->ret_move = smove;
-    self->decision = !srk ? 0 : (smove >= 0 ? 2 : (sretain ? 1 : 0));
-    return self->decision;
-}
-
-    pub int own_move_index()
-{
-    return self->ret_move;
-}
-
-}
-
-methods OwnSession {
-    pub static int sb_funcbody_take(struct OwnHost *h)
-{
-    int v;
-    (void)h;
-    v = OwnRows::own_state()->pending;
-    OwnRows::own_state()->pending = 0;
-    return v;
-}
-
-    pub static int sb_branch_hold_take(struct OwnHost *h)
-{
-    int v;
-    (void)h;
-    v = (OwnRows::own_state()->branch_hold == OwnRows::sb_block_len() + 1);
-    if (v) OwnRows::own_state()->branch_hold = 0;
-    return v;
-}
-
-    pub static int sb_mark_n(struct OwnHost *h)
-{
-    (void)h;
-    return OwnRows::sb_live_len();
-}
-
-    pub static int sb_mark_ln(struct OwnHost *h)
-{
-    (void)h;
-    return OwnRows::sb_local_len();
-}
-}
 
 
 
@@ -1237,27 +1460,6 @@ methods OwnBlock {
 }
 
 
-methods OwnRet {
-    pub static void sb_field_merge(struct OwnHost *h, int keep_depth, int keep_ln)
-{
-    int i, j = 0;
-    (void)h;
-    for (i = 0; i < OwnRows::sb_field_len(); i++) {
-        if (OwnRows::sb_field_at(i)->owner >= keep_ln && OwnRows::sb_field_at(i)->owner >= 0) continue;
-        if (OwnRows::sb_field_at(i)->depth > keep_depth) {
-            OwnRows::sb_field_at(i)->depth = keep_depth;
-            OwnRows::sb_field_at(i)->maybe = 1;
-        }
-        /* the pool owns the text: compacting only moves the pointer */
-        OwnRows::sb_field_at(j)->path = OwnRows::sb_field_at(i)->path;
-        OwnRows::sb_field_at(j)->owner = OwnRows::sb_field_at(i)->owner;
-        OwnRows::sb_field_at(j)->depth = OwnRows::sb_field_at(i)->depth;
-        OwnRows::sb_field_at(j)->maybe = OwnRows::sb_field_at(i)->maybe;
-        j++;
-    }
-    OwnRowsPush::sb_field_truncate(j);
-}
-}
 
 
 
@@ -1265,43 +1467,6 @@ methods OwnRet {
 
 
 
-methods OwnSession {
-    pub static int sb_method_begin(struct OwnHost *h, const char *text)
-{
-    const char *m;
-    (void)h;
-    m = source::InternNs::intern(text ? text : "");
-    if (!m) return 0;
-    OwnRows::own_state()->method = m;
-    OwnRows::own_state()->recv = "";
-    OwnRows::own_state()->pending = 1;
-    return 1;
-}
-
-    pub static int sb_live_count(struct OwnHost *h)
-{
-    (void)h;
-    return OwnRows::sb_live_len();
-}
-
-    pub static int sb_own_row(struct OwnHost *h, int i)
-{
-    (void)h;
-    return OwnRows::sb_live_at(i)->own;
-}
-
-    pub static void sb_own_row_set(struct OwnHost *h, int i, int v)
-{
-    (void)h;
-    OwnRows::sb_live_at(i)->own = v;
-}
-
-    pub static int sb_adrop_row(struct OwnHost *h, int i)
-{
-    (void)h;
-    return OwnRows::sb_live_at(i)->adrop;
-}
-}
 
 
 
@@ -1361,19 +1526,6 @@ methods OwnText {
 }
 }
 
-methods OwnRet {
-    pub static int sb_field_loop_unsafe(struct OwnHost *h, int owner)
-{
-    int i;
-    (void)h;
-    if (owner < 0) return 0;
-    for (i = OwnRows::sb_block_len() - 1; i >= 0; i--) {
-        if (OwnRows::sb_block_at(i)->kind != 1) continue;
-        if (owner < OwnRows::sb_block_at(i)->lblk) return 1;
-    }
-    return 0;
-}
-}
 
 methods OwnText {
     pub static int sb_path_is(const char *path, const char *base, const char *field)
@@ -1389,47 +1541,7 @@ methods OwnText {
 }
 }
 
-methods OwnRowsPush {
-    pub static int sb_field_find(struct OwnHost *h, int owner, const char *base, const char *field)
-{
-    int i;
-    (void)h;
-    for (i = OwnRows::sb_field_len() - 1; i >= 0; i--)
-        if (OwnRows::sb_field_at(i)->owner == owner && OwnText::sb_path_is(OwnRows::sb_field_at(i)->path, base, field)) return i;
-    return -1;
-}
-}
 
-methods OwnRet {
-    pub static void sb_field_mark(struct OwnHost *h, const char *base, const char *field, int owner)
-{
-    int i;
-    const char *want;
-    i = OwnRowsPush::sb_field_find(h, owner, base, field);
-    if (i >= 0) {
-        /* a field already definitely defined at this or a shallower depth
-           keeps that definition; only a conditional one is upgraded here */
-        if (OwnRows::sb_field_at(i)->maybe || OwnRows::sb_field_at(i)->depth > OwnRows::sb_block_len()) {
-            OwnRows::sb_field_at(i)->depth = OwnRows::sb_block_len();
-            OwnRows::sb_field_at(i)->maybe = 0;
-        }
-        return;
-    }
-    want = source::InternNs::join(base, ".");
-    want = want ? source::InternNs::join(want, field) : (const char *)0;
-    if (!want) return;              /* OOM: the field is not tracked */
-    OwnRowsPush::sb_field_push(want, owner, OwnRows::sb_block_len(), 0);
-}
-
-    pub static int sb_field_state(struct OwnHost *h, int owner, const char *base, const char *field, int *maybe)
-{
-    int i = OwnRowsPush::sb_field_find(h, owner, base, field);
-    *maybe = 0;
-    if (i < 0) return -1;
-    *maybe = OwnRows::sb_field_at(i)->maybe || OwnRows::sb_field_at(i)->depth > OwnRows::sb_block_len();
-    return i;
-}
-}
 
 
 
@@ -1842,37 +1954,7 @@ methods OwnHost {
     if (!pname || !ptype) return;   /* OOM: the row is not pushed */
     OwnRowsPush::sb_live_push(pname, ptype, own, 0);
 }
-}
 
-
-
-
-
-
-
-methods OwnText {
-    pub static int sb_owning_struct_type(struct OwnHost *h, const char *type)
-{
-    const char *t, *sname;
-    int is_ptr, si, fi;
-    if (!type || !type[0]) return 0;
-    if (strchr(type, '*') || strchr(type, '[')) return 0;
-    t = OwnText::sb_norm_text(h, type);
-    if (!t) return 0;
-    if (!semantics::TypeInferIface::tc_concrete_struct_text(h->ty, t, &sname, &is_ptr)) return 0;
-    if (is_ptr) return 0;
-    struct AdtTable *w11_adt_329 = h->sym->adt();
-    si = w11_adt_329->find_struct(sname);
-    if (si < 0) return 0;
-    for (fi = 0; fi < w11_adt_329->struct_at(si)->nfields; fi++)
-        if (!w11_adt_329->struct_field_at(si, fi)->dims[0]
-            && symbols::TypeTextNs::is_string_value(w11_adt_329->struct_field_at(si, fi)->type))
-            return 1;
-    return 0;
-}
-}
-
-methods OwnHost {
     pub int sb_struct_decl_check(int n)
 {
     const char *t;
@@ -2079,86 +2161,7 @@ methods OwnHost {
     if ((dropv || pay || cont) && OwnRows::sb_live_len() > 0) OwnRows::sb_live_at(OwnRows::sb_live_len() - 1)->adrop = 1;
     return 1;
 }
-}
 
-
-
-methods OwnRet {
-    pub static void sb_field_if_merge(struct OwnHost *h, struct FldSnap *pre, struct FldSnap *thn, struct FldSnap *els)
-{
-    int i, j;
-    (void)h;
-    OwnRows::sb_fields_clear();
-    for (i = 0; i < pre->n; i++) {
-        int ti = OwnClass::sb_snap_find(thn, pre->owner[i], pre->path[i]);
-        int ei = OwnClass::sb_snap_find(els, pre->owner[i], pre->path[i]);
-        int def = pre->defined[i] || ((ti >= 0 && thn->defined[ti]) && (ei >= 0 && els->defined[ei]));
-        OwnRowsPush::sb_field_push(pre->path[i], pre->owner[i], OwnRows::sb_block_len(),
-                      def ? 0 : 1);
-    }
-    for (i = 0; i < thn->n; i++) {
-        int pi = OwnClass::sb_snap_find(pre, thn->owner[i], thn->path[i]);
-        int ei = OwnClass::sb_snap_find(els, thn->owner[i], thn->path[i]);
-        int def;
-        if (pi >= 0) continue;   /* already merged with the pre state */
-        def = (thn->defined[i] && ei >= 0 && els->defined[ei]);
-        OwnRowsPush::sb_field_push(thn->path[i], thn->owner[i], OwnRows::sb_block_len(),
-                      def ? 0 : 1);
-    }
-    for (i = 0; i < els->n; i++) {
-        int pi = OwnClass::sb_snap_find(pre, els->owner[i], els->path[i]);
-        int ti = OwnClass::sb_snap_find(thn, els->owner[i], els->path[i]);
-        if (pi >= 0 || ti >= 0) continue;   /* merged above */
-        OwnRowsPush::sb_field_push(els->path[i], els->owner[i], OwnRows::sb_block_len(), 1);
-    }
-    (void)j;
-}
-}
-
-methods OwnRowsPush {
-    pub static void sb_field_restore(struct OwnHost *h, struct FldSnap *s)
-{
-    int i;
-    (void)h;
-    OwnRows::sb_fields_clear();
-    for (i = 0; i < s->n && i < 128; i++)
-        OwnRowsPush::sb_field_push(s->path[i], s->owner[i], OwnRows::sb_block_len(),
-                      s->defined[i] ? 0 : 1);
-}
-
-    pub static void sb_field_snap(struct OwnHost *h, struct FldSnap *s)
-{
-    int i;
-    (void)h;
-    s->n = OwnRows::sb_field_len();
-    if (s->n > 128) s->n = 128;
-    for (i = 0; i < s->n; i++) {
-        s->path[i] = OwnRows::sb_field_at(i)->path;
-        s->owner[i] = OwnRows::sb_field_at(i)->owner;
-        s->defined[i] = OwnRows::sb_field_at(i)->maybe ? 0 : 1;
-    }
-}
-}
-
-
-methods OwnRet {
-    pub static int sb_jump_base(struct OwnHost *h, int is_cont)
-{
-    int i;
-    (void)h;
-    for (i = OwnRows::sb_block_len() - 1; i >= 0; i--) {
-        if (is_cont) {
-            if (OwnRows::sb_block_at(i)->kind == 1) return OwnRows::sb_block_at(i)->blk;
-        } else {
-            if (OwnRows::sb_block_at(i)->kind == 1 || OwnRows::sb_block_at(i)->kind == 2) return OwnRows::sb_block_at(i)->blk;
-        }
-    }
-    if (OwnRows::sb_block_len() > 0) return OwnRows::sb_block_at(OwnRows::sb_block_len() - 1)->blk;
-    return 0;
-}
-}
-
-methods OwnHost {
     pub int sb_release_from(int base, int skip, int ind)
 {
     int i;
@@ -2183,14 +2186,180 @@ methods OwnHost {
     }
     return 0;
 }
+
+    pub int sb_push_params(int first, int anon, int inst)
+{
+    int p, ai, ai2;
+    const char *uname;
+    OwnRows::sb_rows_clear();
+    ai = 0;
+    for (p = first; p >= 0; p = (*self->arena->node(p)).next) {
+        const char *nm = (*self->arena->node(p)).text2;
+        const char *ft = (*self->arena->node(p)).text;
+        if (!nm[0] && anon) {
+            uname = source::ct_scratch_fmt("__arg%d", ai);
+            nm = uname;
+        }
+        /* SH-151: a static generic method's formal carries the template
+           spelling (`T`). Substitute it before the ownership classification,
+           exactly as the concrete method path reads its concrete formal, so
+           the payload parameter joins the entry-retain / exit-release rows
+           instead of staying an untracked shallow C copy. */
+        if (inst && ft && ft[0]) {
+            const char *sub = OwnText::sb_norm_text(self, ft);
+            if (sub && sub[0]) ft = sub;
+        }
+        if (nm[0] && (*self->arena->node(p)).text3[0] == 0) {
+            /* P-5.2 (SH-117): a `ref` / `out` parameter is not an owning
+               binding (no entry retain, no scope release), but its base type
+               must stay resolvable: the assignment to `(*name)` is an owning
+               assignment for `sb_assign`, exactly like a local rebind. */
+            {
+                int before = OwnRows::sb_local_len();
+                self->sb_lpush( nm, ft);
+                if (OwnRows::sb_local_len() > before) OwnRows::sb_local_at(OwnRows::sb_local_len() - 1)->param = 1;
+            }
+            if ((*self->arena->node(p)).aux != 2 && (*self->arena->node(p)).aux != 3) {
+            struct AdtTable *w11_adt_331 = self->sym->adt();
+                /* LANG-29 S2 / B3: a by-value ADT parameter owns a reference
+                   for the duration of the body, exactly like a String one. */
+                ai2 = strchr(ft, '*') ? -1 : w11_adt_331->adt_from_type(ft);
+                if (symbols::TypeTextNs::is_string_value(ft)
+                    || (ai2 >= 0 && OwnRecHost::adt_owns(self, ai2, 0))
+                    /* SH-151: a static generic factory's payload is an owning
+                       value type too (container / Box / Option / Result); it
+                       takes the normal by-value protocol rather than being
+                       skipped because the template spelling hid the type. */
+                    || (inst && OwnType::sb_value_autodrop_type(self, ft)))
+                    self->sb_push( nm, ft, 1);
+            }
+        }
+        ai++;
+    }
+    return 0;
 }
 
-methods OwnRet {
-    pub static int sb_jump_release(struct OwnHost *h, int ind, int is_cont)
+    pub int sb_retain_params(int ind)
 {
-    return h->sb_release_from( OwnRet::sb_jump_base(h, is_cont), -1, ind);
+    int i;
+    const char *pfx;
+    for (i = 0; i < OwnRows::sb_live_len(); i++) {
+        if (!OwnRows::sb_live_at(i)->own) continue;
+        pfx = OwnText::sb_life_prefix_text(self, OwnRows::sb_live_at(i)->type);
+        if (!pfx) continue;
+        self->emit_indent(self->ctx, ind);
+        fprintf((*self->out), "%s = %s_retain(&%s);\n", OwnRows::sb_live_at(i)->name,
+                self->export_name(pfx), OwnRows::sb_live_at(i)->name);
+    }
+    return 0;
+}
+
+    pub int sb_struct_assign_check(int n)
+{
+    const char *t;
+    int lhs, rhs;
+    /* LANG-36 S2 / F2: every simple assignment that writes a whole owning
+       aggregate, whether the target is a local / global or a member / arrow /
+       deref / index place. A `for (b = a; …)` initialiser reaches this check
+       through the inline writer, so the target list cannot be limited to
+       `N_VAR` any more. */
+    if ((*self->arena->node(n)).kind != N_ASSIGN || (*self->arena->node(n)).aux != 0) return 0;
+    /* LANG-36 S1 / SH-102: a built-in container instance body is element glue;
+       its element moves are the container's protocol, not a user alias. */
+    if (OwnBlock::sb_container_glue_body(self)) return 0;
+    lhs = (*self->arena->node(n)).a;
+    if (lhs < 0) return 0;
+    {
+        int lk = (*self->arena->node(lhs)).kind;
+        if (lk == N_VAR) {
+            /* a compiler-owned match yield (`_ct_mres`) moves an arm value
+               into an internal result row; it is not a user alias */
+            const char *ln = (*self->arena->node(lhs)).text2;
+            if (ln && strncmp(ln, "_ct_", 5) == 0) return 0;
+        } else if (lk != N_MEMBER && lk != N_ARROW && lk != N_DEREF
+                   && lk != N_INDEX && lk != N_SLICE_INDEX) {
+            return 0;
+        }
+    }
+    OwnRows::own_state()->hitparam = 0;
+    t = OwnRecHost::sb_expr_type_text(self, lhs);
+    if (!t) return 0;
+    /* LANG-36 S1 / SH-102: inside a built-in container instance a local
+       declared as the template's type parameter (`T` / `K` / `V`) is the
+       element glue's move, followed by the explicit retain / release pair at
+       the site -- not a user alias copy. A concrete user type (`struct N`) in
+       the same body is still refused, and so is a type-parameter local in a
+       user generic: only the built-in container protocol is exempt. */
+    if (OwnRows::own_state()->hitparam && OwnBlock::sb_container_glue_body(self)) return 0;
+    if (!OwnText::sb_owning_struct_type(self, t)) return 0;
+    /* a call result is a view / freshly handed-over aggregate (the documented
+       `Map.entry` copy, a returned Result payload); only copying a stored
+       place aliases an owning handle the source still owns */
+    rhs = (*self->arena->node(n)).b;
+    if (rhs < 0) return 0;
+    if (!OwnRecHost::sb_rhs_place(self, rhs)) return 0;
+    return self->fail_from(self->ctx, n,
+        "whole-struct assignment would shallow-copy its owning String field;"
+        " copy each owning field explicitly (for example dst.s = src.s.copy())");
+}
+
+    pub int sb_struct_return_check(int n)
+{
+    const char *t;
+    int rhs;
+    if ((*self->arena->node(n)).kind != N_RET) return 0;
+    if ((*self->arena->node(n)).a < 0) return 0;
+    /* LANG-36 S1 / SH-102: a built-in container instance body is element glue.
+       Its `get` / `pop` return an element value by copy by design (the caller
+       must not release a `get` view), so the user alias rule does not apply. */
+    if (OwnBlock::sb_container_glue_body(self)) return 0;
+    t = (*self->cur_ret);
+    if (!t || !t[0] || !OwnText::sb_owning_struct_type(self, t)) return 0;
+    rhs = (*self->arena->node(n)).a;
+    if (!OwnRecHost::sb_ret_place_unsafe(self, rhs)) return 0;
+    return self->fail_from(self->ctx, n,
+        "whole-struct return would shallow-copy its owning String field;"
+        " return a call result or copy each owning field explicitly"
+        " (for example dst.s = src.s.copy())");
 }
 }
+
+
+
+
+
+
+
+methods OwnText {
+    pub static int sb_owning_struct_type(struct OwnHost *h, const char *type)
+{
+    const char *t, *sname;
+    int is_ptr, si, fi;
+    if (!type || !type[0]) return 0;
+    if (strchr(type, '*') || strchr(type, '[')) return 0;
+    t = OwnText::sb_norm_text(h, type);
+    if (!t) return 0;
+    if (!semantics::TypeInferIface::tc_concrete_struct_text(h->ty, t, &sname, &is_ptr)) return 0;
+    if (is_ptr) return 0;
+    struct AdtTable *w11_adt_329 = h->sym->adt();
+    si = w11_adt_329->find_struct(sname);
+    if (si < 0) return 0;
+    for (fi = 0; fi < w11_adt_329->struct_at(si)->nfields; fi++)
+        if (!w11_adt_329->struct_field_at(si, fi)->dims[0]
+            && symbols::TypeTextNs::is_string_value(w11_adt_329->struct_field_at(si, fi)->type))
+            return 1;
+    return 0;
+}
+}
+
+
+
+
+
+
+
+
+
 
 methods OwnType {
     pub static void sb_own_clear_name(struct OwnHost *h, const char *name)
@@ -2298,191 +2467,6 @@ methods OwnType {
 
 
 
-methods OwnHost {
-    pub int sb_push_params(int first, int anon, int inst)
-{
-    int p, ai, ai2;
-    const char *uname;
-    OwnRows::sb_rows_clear();
-    ai = 0;
-    for (p = first; p >= 0; p = (*self->arena->node(p)).next) {
-        const char *nm = (*self->arena->node(p)).text2;
-        const char *ft = (*self->arena->node(p)).text;
-        if (!nm[0] && anon) {
-            uname = source::ct_scratch_fmt("__arg%d", ai);
-            nm = uname;
-        }
-        /* SH-151: a static generic method's formal carries the template
-           spelling (`T`). Substitute it before the ownership classification,
-           exactly as the concrete method path reads its concrete formal, so
-           the payload parameter joins the entry-retain / exit-release rows
-           instead of staying an untracked shallow C copy. */
-        if (inst && ft && ft[0]) {
-            const char *sub = OwnText::sb_norm_text(self, ft);
-            if (sub && sub[0]) ft = sub;
-        }
-        if (nm[0] && (*self->arena->node(p)).text3[0] == 0) {
-            /* P-5.2 (SH-117): a `ref` / `out` parameter is not an owning
-               binding (no entry retain, no scope release), but its base type
-               must stay resolvable: the assignment to `(*name)` is an owning
-               assignment for `sb_assign`, exactly like a local rebind. */
-            {
-                int before = OwnRows::sb_local_len();
-                self->sb_lpush( nm, ft);
-                if (OwnRows::sb_local_len() > before) OwnRows::sb_local_at(OwnRows::sb_local_len() - 1)->param = 1;
-            }
-            if ((*self->arena->node(p)).aux != 2 && (*self->arena->node(p)).aux != 3) {
-            struct AdtTable *w11_adt_331 = self->sym->adt();
-                /* LANG-29 S2 / B3: a by-value ADT parameter owns a reference
-                   for the duration of the body, exactly like a String one. */
-                ai2 = strchr(ft, '*') ? -1 : w11_adt_331->adt_from_type(ft);
-                if (symbols::TypeTextNs::is_string_value(ft)
-                    || (ai2 >= 0 && OwnRecHost::adt_owns(self, ai2, 0))
-                    /* SH-151: a static generic factory's payload is an owning
-                       value type too (container / Box / Option / Result); it
-                       takes the normal by-value protocol rather than being
-                       skipped because the template spelling hid the type. */
-                    || (inst && OwnType::sb_value_autodrop_type(self, ft)))
-                    self->sb_push( nm, ft, 1);
-            }
-        }
-        ai++;
-    }
-    return 0;
-}
-}
-
-methods OwnRet {
-    pub static int sb_ret_mentions(struct OwnHost *h, int expr, const char *name)
-{
-    int r;
-    if (expr < 0) return 0;
-    if (h->node_mentions(h->ctx, expr, name)) return 1;
-    r = expr;
-    if ((*h->arena->node(r)).kind == N_COMPOUND) r = (*h->arena->node(r)).a;
-    if (r >= 0 && (*h->arena->node(r)).kind == N_RAW) {
-        const char *txt = ast::StrPool::get()->at( (int)(*h->arena->node(r)).num);
-        if (txt && h->text_has_word(txt, name)) return 1;
-    }
-    return 0;
-}
-
-    pub static int sb_ret_release(struct OwnHost *h, int expr, int view, int skip, int ind)
-{
-    int i;
-    const char *pfx;
-    for (i = OwnRows::sb_live_len() - 1; i >= 0; i--) {
-        if (i == skip || !OwnRows::sb_live_at(i)->own) continue;
-        /* LANG-42: an owner the returned view still names is a local whose
-           buffer the view borrows; releasing it here would leave the caller
-           with a dangling view. Keep the leak (the view's lifetime contract is
-           the caller's, and SH-106 lints the escape) -- but a *parameter* is
-           only this frame's retained reference: the caller's reference keeps
-           the buffer alive, so its release moves before the return like every
-           other owner. */
-        if (view && !OwnRows::sb_local_at(i)->param
-            && OwnRet::sb_ret_mentions(h, expr, OwnRows::sb_live_at(i)->name)) continue;
-        /* SH-156: the host itself is not moved out, so its fields are released
-           on the return edge like every other live owner. */
-        if (h->sb_emit_value_drop( OwnRows::sb_live_at(i)->name,
-                               OwnRows::sb_live_at(i)->type, ind))
-            continue;
-        pfx = OwnText::sb_life_prefix_text(h, OwnRows::sb_live_at(i)->type);
-        if (!pfx) continue;
-        h->emit_indent(h->ctx, ind);
-        if (h->life_needs_handle_guard(pfx))
-            fprintf((*h->out), "if (%s.h != 0) (void)%s_release(&%s);\n",
-                    OwnRows::sb_live_at(i)->name, h->export_name(pfx), OwnRows::sb_live_at(i)->name);
-        else
-            fprintf((*h->out), "%s_release(&%s);\n", h->export_name(pfx), OwnRows::sb_live_at(i)->name);
-    }
-    return 0;
-}
-}
 
 
-methods OwnHost {
-    pub int sb_retain_params(int ind)
-{
-    int i;
-    const char *pfx;
-    for (i = 0; i < OwnRows::sb_live_len(); i++) {
-        if (!OwnRows::sb_live_at(i)->own) continue;
-        pfx = OwnText::sb_life_prefix_text(self, OwnRows::sb_live_at(i)->type);
-        if (!pfx) continue;
-        self->emit_indent(self->ctx, ind);
-        fprintf((*self->out), "%s = %s_retain(&%s);\n", OwnRows::sb_live_at(i)->name,
-                self->export_name(pfx), OwnRows::sb_live_at(i)->name);
-    }
-    return 0;
-}
 
-    pub int sb_struct_assign_check(int n)
-{
-    const char *t;
-    int lhs, rhs;
-    /* LANG-36 S2 / F2: every simple assignment that writes a whole owning
-       aggregate, whether the target is a local / global or a member / arrow /
-       deref / index place. A `for (b = a; …)` initialiser reaches this check
-       through the inline writer, so the target list cannot be limited to
-       `N_VAR` any more. */
-    if ((*self->arena->node(n)).kind != N_ASSIGN || (*self->arena->node(n)).aux != 0) return 0;
-    /* LANG-36 S1 / SH-102: a built-in container instance body is element glue;
-       its element moves are the container's protocol, not a user alias. */
-    if (OwnBlock::sb_container_glue_body(self)) return 0;
-    lhs = (*self->arena->node(n)).a;
-    if (lhs < 0) return 0;
-    {
-        int lk = (*self->arena->node(lhs)).kind;
-        if (lk == N_VAR) {
-            /* a compiler-owned match yield (`_ct_mres`) moves an arm value
-               into an internal result row; it is not a user alias */
-            const char *ln = (*self->arena->node(lhs)).text2;
-            if (ln && strncmp(ln, "_ct_", 5) == 0) return 0;
-        } else if (lk != N_MEMBER && lk != N_ARROW && lk != N_DEREF
-                   && lk != N_INDEX && lk != N_SLICE_INDEX) {
-            return 0;
-        }
-    }
-    OwnRows::own_state()->hitparam = 0;
-    t = OwnRecHost::sb_expr_type_text(self, lhs);
-    if (!t) return 0;
-    /* LANG-36 S1 / SH-102: inside a built-in container instance a local
-       declared as the template's type parameter (`T` / `K` / `V`) is the
-       element glue's move, followed by the explicit retain / release pair at
-       the site -- not a user alias copy. A concrete user type (`struct N`) in
-       the same body is still refused, and so is a type-parameter local in a
-       user generic: only the built-in container protocol is exempt. */
-    if (OwnRows::own_state()->hitparam && OwnBlock::sb_container_glue_body(self)) return 0;
-    if (!OwnText::sb_owning_struct_type(self, t)) return 0;
-    /* a call result is a view / freshly handed-over aggregate (the documented
-       `Map.entry` copy, a returned Result payload); only copying a stored
-       place aliases an owning handle the source still owns */
-    rhs = (*self->arena->node(n)).b;
-    if (rhs < 0) return 0;
-    if (!OwnRecHost::sb_rhs_place(self, rhs)) return 0;
-    return self->fail_from(self->ctx, n,
-        "whole-struct assignment would shallow-copy its owning String field;"
-        " copy each owning field explicitly (for example dst.s = src.s.copy())");
-}
-
-    pub int sb_struct_return_check(int n)
-{
-    const char *t;
-    int rhs;
-    if ((*self->arena->node(n)).kind != N_RET) return 0;
-    if ((*self->arena->node(n)).a < 0) return 0;
-    /* LANG-36 S1 / SH-102: a built-in container instance body is element glue.
-       Its `get` / `pop` return an element value by copy by design (the caller
-       must not release a `get` view), so the user alias rule does not apply. */
-    if (OwnBlock::sb_container_glue_body(self)) return 0;
-    t = (*self->cur_ret);
-    if (!t || !t[0] || !OwnText::sb_owning_struct_type(self, t)) return 0;
-    rhs = (*self->arena->node(n)).a;
-    if (!OwnRecHost::sb_ret_place_unsafe(self, rhs)) return 0;
-    return self->fail_from(self->ctx, n,
-        "whole-struct return would shallow-copy its owning String field;"
-        " return a call result or copy each owning field explicitly"
-        " (for example dst.s = src.s.copy())");
-}
-}
