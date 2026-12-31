@@ -1,0 +1,3 @@
+# abi-quality-baseline v1 (D-080/D-082; only-down)
+# fixture<TAB>rule<TAB>fingerprint<TAB>severity<TAB>status
+# No known legacy ABI defects: new artifacts are held to zero (D-080 §1).

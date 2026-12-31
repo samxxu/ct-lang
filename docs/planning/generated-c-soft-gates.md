@@ -3,7 +3,7 @@
 | 项 | 值 |
 | --- | --- |
 | 编号 | `CQ-1`（维护工作流，不占 phase、不 bump） |
-| 状态 | **已并入 BOOT-C-QUALITY B3（[D-084](../decisions/D-084.md)）；2027-01-12 ～ 01-16** |
+| 状态 | **已交付（2026-12-31，BOOT-C-QUALITY B3/CQ-1；[D-084](../decisions/D-084.md)）** |
 | 性质 | 生成 C 的可读性/可维护性报告；**不阻断构建** |
 | 依据 | 2026-12-08 外部评审 §5 |
 | 非目标 | 不把主观指标塞进 G3/goldens；不改生成语义 |
@@ -56,3 +56,12 @@
 - 2026-12-10：v1.6.0 已收口；CQ-1 没有完成提交/报告。
 - 决定：**降为 backlog**；不占当前窗口，不阻断任何 phase。
 - 重新触发：下一次生成 C 质量评审、或需要 `#line`/命名/前奏指标时再启动。
+
+## 7 交付记录（2026-12-31）
+
+- 指标实现：`tools/gates/c-quality-scan.py` 计算函数规模、分支、>120 列行、前奏行并对比
+  `tools/gates/c-quality-baseline.tsv`；`selfhost/check-c-quality.sh --report DIR`
+  产出 `quality-report.md` / `quality-report.json`；
+- 默认只报告/告警、不阻断（D-084），`--strict-cq` 供评审/负面夹具使用；
+- 基线按 `file<TAB>metric<TAB>value`，只降不升；`--update-baseline` 只下调/删除既有行，
+  新增行或跨编译器家族刷新由维护者显式 `--merge-baseline` 完成并随提交评审。

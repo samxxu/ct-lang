@@ -23,6 +23,9 @@
 #  14. test/security/run.sh                      security probes (F00); a failing
 #                                                probe makes this script non-zero
 #                                                (TEST-28 FR-03, fail-closed)
+#  16. selfhost/check-c-quality.sh               ordinary generated C quality:
+#                                                BOOT-C-QUALITY B3 + CQ-1 (soft)
+#  17. selfhost/check-abi-quality.sh             ABI generated C audit (ABI-AUDIT A3)
 #
 # test/security/run.sh is a hard gate since TEST-28: every probe must PASS, and
 # an EXPECTED-FAIL (the finding still reproduces) fails the run. A missing suite
@@ -257,15 +260,15 @@ if [ "$st" -ne 0 ]; then
     fail=1
 fi
 
-# The wiring negatives (E8-5 / SH-194 / SH-227 / SH-230 / SH-219 / TEST-34) prove that a
+# The wiring negatives (E8-5 / SH-194 / SH-227 / SH-230 / SH-219 / TEST-34 / BOOT-C-A3) prove that a
 # fixture is actually reachable from this chain, by deleting the call from a
 # copy and requiring the detector to red. They are the anti-SH-193 device -- and
 # until now they were themselves unwired: `s701_oo_negative_wiring.sh` ran
 # nowhere, locally or in CI, so the proof that 13c is reachable was itself
 # unproven. One block runs all seven; a missing file is a failure, not a skip.
-banner "13f) wiring negatives (E8-5 / SH-194 / SH-227 / SH-230 / SH-219 / TEST-34 / LANG-69)"
+banner "13f) wiring negatives (E8-5 / SH-194 / SH-227 / SH-230 / SH-219 / TEST-34 / LANG-69 / BOOT-C-A3)"
 st=0
-for w in s701_oo_negative_wiring sh194_libc_ratchet_wiring sh227_charstr_ratchet_wiring sh230_adt_wiring sh219_trait_names_wiring test34_tsan_wiring lang69_fmt_wiring; do
+for w in s701_oo_negative_wiring sh194_libc_ratchet_wiring sh227_charstr_ratchet_wiring sh230_adt_wiring sh219_trait_names_wiring test34_tsan_wiring lang69_fmt_wiring bootc_quality_wiring; do
     if [ -f "test/gates/$w.sh" ]; then
         # No argument: each fixture resolves the tree from its own location
         # ($1 means the repo root for s701 but the check-all.sh *path* for the
@@ -324,6 +327,29 @@ if [ -f test/ast/lib_contract.sh ]; then
 else
     banner "15) --lib contract surface (TEST-32)"
     printf 'FAIL: test/ast/lib_contract.sh not present\n' >&2
+    fail=1
+    nrun=$((nrun + 1))
+fi
+
+# BOOT-C-QUALITY B3 + CQ-1 (D-077/D-078/D-084): ordinary generated C quality.
+# Missing script fails closed, like gates 14/15.
+if [ -f selfhost/check-c-quality.sh ]; then
+    run_gate "16) ordinary generated C quality (BOOT-C B3/CQ-1)" \
+        bash selfhost/check-c-quality.sh "${CT_AST_KEEP:?ct-ast binary path not set}"
+else
+    banner "16) ordinary generated C quality (BOOT-C B3/CQ-1)"
+    printf 'FAIL: selfhost/check-c-quality.sh not present\n' >&2
+    fail=1
+    nrun=$((nrun + 1))
+fi
+
+# ABI-AUDIT A3 (D-080/D-081/D-082): .abi.c/.abi.h separate audit.
+if [ -f selfhost/check-abi-quality.sh ]; then
+    run_gate "17) ABI generated C quality (ABI-AUDIT A3)" \
+        bash selfhost/check-abi-quality.sh "${CT_AST_KEEP:?ct-ast binary path not set}"
+else
+    banner "17) ABI generated C quality (ABI-AUDIT A3)"
+    printf 'FAIL: selfhost/check-abi-quality.sh not present\n' >&2
     fail=1
     nrun=$((nrun + 1))
 fi

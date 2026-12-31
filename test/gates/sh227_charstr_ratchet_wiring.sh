@@ -47,10 +47,10 @@ else
 fi
 
 n_run_gate=$(grep -cE '^\s*run_gate\s+"' "$checkall")
-if [ "$n_run_gate" = "11" ]; then
-    ok "check-all.sh still declares 11 run_gate blocks (no count churn)"
+if [ "$n_run_gate" = "13" ]; then
+    ok "check-all.sh still declares 13 run_gate blocks (no count churn)"
 else
-    bad "check-all.sh declares $n_run_gate run_gate blocks (docs say 11)"
+    bad "check-all.sh declares $n_run_gate run_gate blocks (docs say 13)"
 fi
 
 # The check.sh entry exists and its self-test passes.

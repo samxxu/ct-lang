@@ -40,13 +40,13 @@ else
     bad "the OO negative fixture has no numbered banner in check-all.sh"
 fi
 
-# 3) the gate count is unchanged (11): adding a fourth run_gate line would force
+# 3) the gate count is unchanged (13): adding a fourth run_gate line would force
 #    README/docs/glossary/issues README edits and is the wrong lever here.
 n_run_gate=$(grep -cE '^\s*run_gate\s+"' "$checkall")
-if [ "$n_run_gate" = "11" ]; then
-    ok "check-all.sh still declares 11 run_gate blocks (no count churn)"
+if [ "$n_run_gate" = "13" ]; then
+    ok "check-all.sh still declares 13 run_gate blocks (no count churn)"
 else
-    bad "check-all.sh declares $n_run_gate run_gate blocks (docs say 11)"
+    bad "check-all.sh declares $n_run_gate run_gate blocks (docs say 13)"
 fi
 if python3 test/docs/check-docs.py >/tmp/e8s2-docs.out 2>&1; then
     ok "check-docs gate count stays consistent"

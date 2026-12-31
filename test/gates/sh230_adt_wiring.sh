@@ -4,7 +4,7 @@
 #
 # Same shape as the SH-194/SH-227 wiring negatives: the gate is invoked from
 # selfhost/check-all.sh under a numbered banner, is not masked with `|| true`,
-# keeps the run_gate count at 11, has a tools/check.sh entry whose self-test
+# keeps the run_gate count at 13, has a tools/check.sh entry whose self-test
 # passes, and deleting the wiring from a copy turns the detector red.
 #
 # Usage: bash test/gates/sh230_adt_wiring.sh [check-all.sh path]
@@ -46,10 +46,10 @@ else
 fi
 
 n_run_gate=$(grep -cE '^\s*run_gate\s+"' "$checkall")
-if [ "$n_run_gate" = "11" ]; then
-    ok "check-all.sh still declares 11 run_gate blocks (no count churn)"
+if [ "$n_run_gate" = "13" ]; then
+    ok "check-all.sh still declares 13 run_gate blocks (no count churn)"
 else
-    bad "check-all.sh declares $n_run_gate run_gate blocks (docs say 11)"
+    bad "check-all.sh declares $n_run_gate run_gate blocks (docs say 13)"
 fi
 
 # The check.sh entry exists and its self-test passes.

@@ -72,12 +72,12 @@ else
     bad "test/thread/run.sh lost its TSan probe"
 fi
 
-# 5) the run_gate count stays 11: wiring rides an existing numbered block.
+# 5) the run_gate count stays 13: wiring rides an existing numbered block.
 n_run_gate=$(grep -cE '^\s*run_gate\s+"' "$checkall")
-if [ "$n_run_gate" = "11" ]; then
-    ok "check-all.sh still declares 11 run_gate blocks (no count churn)"
+if [ "$n_run_gate" = "13" ]; then
+    ok "check-all.sh still declares 13 run_gate blocks (no count churn)"
 else
-    bad "check-all.sh declares $n_run_gate run_gate blocks (docs say 11)"
+    bad "check-all.sh declares $n_run_gate run_gate blocks (docs say 13)"
 fi
 
 # 6) NEGATIVE: delete the wiring from a copy and require the detector to red.

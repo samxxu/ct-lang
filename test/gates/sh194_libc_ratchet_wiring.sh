@@ -75,14 +75,14 @@ else
     ok "the ratchet call is not masked with '|| true'"
 fi
 
-# 4) the run_gate count stays 11: wiring rides an existing numbered block, and
+# 4) the run_gate count stays 13: wiring rides an existing numbered block, and
 #    a new top-level run_gate line would force README/docs/glossary/issues
 #    README edits for a proof, not a new gate (see phase card section 2.1).
 n_run_gate=$(grep -cE '^\s*run_gate\s+"' "$checkall")
-if [ "$n_run_gate" = "11" ]; then
-    ok "check-all.sh still declares 11 run_gate blocks (no count churn)"
+if [ "$n_run_gate" = "13" ]; then
+    ok "check-all.sh still declares 13 run_gate blocks (no count churn)"
 else
-    bad "check-all.sh declares $n_run_gate run_gate blocks (docs say 11)"
+    bad "check-all.sh declares $n_run_gate run_gate blocks (docs say 13)"
 fi
 
 # 5) NEGATIVE: delete the wiring from a copy and require the detector to red.
