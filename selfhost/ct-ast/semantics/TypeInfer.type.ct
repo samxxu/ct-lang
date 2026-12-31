@@ -104,7 +104,7 @@ pub struct TypeInferNodeExtra {
 pub struct TypeInferQuery {
 }
 
-impl TypeInferIface {
+methods TypeInferIface {
     pub static int tc_is_iface_type_text(struct TypeCheck *h, const char *type, const char **tout)
 {
         const char *base;
@@ -121,11 +121,7 @@ impl TypeInferIface {
         *tout = source::InternNs::intern_len(base, (int)(n - 6));
         return *tout ? 1 : 0;
     }
-}
 
-/* Inference entry points and the per-node-kind helpers they dispatch to. */
-
-impl TypeInferIface {
     pub static int tc_is_iface_type(struct TypeCheck *h, const char *type, char *tout, int tcap)
 {
         const char *t;
@@ -133,9 +129,7 @@ impl TypeInferIface {
         if (source::TextNs::copy_into(tout, tcap, t) >= tcap) return 0;
         return 1;
     }
-}
 
-impl TypeInferIface {
     pub static int tc_iface_ref_type_text(struct TypeCheck *h, const char *type, const char **tout, int *is_ptr)
 {
         const char *b;
@@ -156,9 +150,7 @@ impl TypeInferIface {
         if (!b) return 0;
         return TypeInferIface::tc_is_iface_type_text(h, b, tout);
     }
-}
 
-impl TypeInferIface {
     pub static int tc_iface_ref_type(struct TypeCheck *h, const char *type, char *tout, int tcap, int *is_ptr)
 {
         const char *t;
@@ -166,9 +158,7 @@ impl TypeInferIface {
         if (source::TextNs::copy_into(tout, tcap, t) >= tcap) return 0;
         return 1;
     }
-}
 
-impl TypeInferIface {
     pub static int tc_concrete_struct_text(struct TypeCheck *h, const char *type, const char **sout, int *is_ptr)
 {
         const char *base;
@@ -197,25 +187,27 @@ impl TypeInferIface {
     }
 }
 
-impl TypeInferNode {
+/* Inference entry points and the per-node-kind helpers they dispatch to. */
+
+
+
+
+
+methods TypeInferNode {
     pub static int tc_expr_adtctor(struct TypeCheck *h, int n, char *out, int cap)
 {
             if (source::TextNs::copy_into(out, cap, source::ct_scratch_fmt("struct %s", (*h->arena->node(n)).text)) >= cap)
                 return -1;
             return 0;
 }
-}
 
-impl TypeInferNode {
     pub static int tc_expr_box(struct TypeCheck *h, int n, char *out, int cap)
 {
             if (source::TextNs::copy_into(out, cap, source::ct_scratch_fmt("struct %s_iface%s", (*h->arena->node(n)).text,
                          ((*h->arena->node(n)).aux & 2) ? " *" : "")) >= cap) return -1;
             return 0;
 }
-}
 
-impl TypeInferNode {
     pub static int tc_expr_call(struct TypeCheck *h, int n, char *out, int cap)
 {
     int i;
@@ -225,9 +217,7 @@ impl TypeInferNode {
             if (source::TextNs::copy_into(out, cap, w11_fns_118->fn_at(i)->ret) >= cap) return -1;
             return 0;
 }
-}
 
-impl TypeInferNode {
     pub static int tc_expr_cast(struct TypeCheck *h, int n, char *out, int cap)
 {
             /* a compound literal has the type it names, and `va_arg` yields the
@@ -235,9 +225,7 @@ impl TypeInferNode {
             if (source::TextNs::copy_into(out, cap, (*h->arena->node(n)).text) >= cap) return -1;
             return 0;
 }
-}
 
-impl TypeInferNode {
     pub static int tc_expr_fnum(struct TypeCheck *h, int n, char *out, int cap)
 {
             size_t ln = strlen((*h->arena->node(n)).text);
@@ -251,7 +239,11 @@ impl TypeInferNode {
 }
 }
 
-impl TypeInferNodeExtra {
+
+
+
+
+methods TypeInferNodeExtra {
     pub static int tc_expr_into(struct TypeCheck *h, int n, char *out, int cap)
 {
             if ((*h->arena->node(n)).text[0] == 0) return -1;
@@ -259,9 +251,7 @@ impl TypeInferNodeExtra {
                 return -1;
             return 0;
 }
-}
 
-impl TypeInferNodeExtra {
     pub static int tc_expr_match(struct TypeCheck *h, int n, char *out, int cap)
 {
     if (((*h->arena->node(n)).sflags & 8) == 0) return -1;
@@ -271,7 +261,8 @@ impl TypeInferNodeExtra {
 }
 }
 
-impl TypeInferIface {
+
+methods TypeInferIface {
     pub static const char * tc_inst_method_ret_text(struct TypeCheck *h, const char *ibase, const char *fname)
 {
         const char *base;
@@ -337,7 +328,7 @@ impl TypeInferIface {
     }
 }
 
-impl TypeInferNode {
+methods TypeInferNode {
     pub static int tc_expr_mcall(struct TypeCheck *h, int n, char *out, int cap)
 {
             /* A static mapping call: the return type comes from the trait's
@@ -443,17 +434,13 @@ impl TypeInferNode {
             }
             return -1;
 }
-}
 
-impl TypeInferNode {
     pub static int tc_expr_newobj(struct TypeCheck *h, int n, char *out, int cap)
 {
             if (source::TextNs::copy_into(out, cap, (*h->arena->node(n)).text3) >= cap) return -1;
             return 0;
 }
-}
 
-impl TypeInferNode {
     pub static int tc_expr_num(struct TypeCheck *h, int n, char *out, int cap)
 {
             /* `text` holds the normalised suffix; the type host that claims a
@@ -468,9 +455,7 @@ impl TypeInferNode {
             if (source::TextNs::copy_into(out, cap, t) >= cap) return -1;
             return 0;
 }
-}
 
-impl TypeInferNode {
     pub static int tc_expr_sizeof(struct TypeCheck *h, int n, char *out, int cap)
 {
     (void)h;
@@ -480,9 +465,7 @@ impl TypeInferNode {
             if (source::TextNs::copy_into(out, cap, "int") >= cap) return -1;
             return 0;
 }
-}
 
-impl TypeInferNode {
     pub static int tc_expr_str(struct TypeCheck *h, int n, char *out, int cap)
 {
             /* a C string literal is `char[N]` in an object context and `char *`
@@ -496,9 +479,7 @@ impl TypeInferNode {
             if (source::TextNs::copy_into(out, cap, t) >= cap) return -1;
             return 0;
 }
-}
 
-impl TypeInferNode {
     pub static int tc_expr_var(struct TypeCheck *h, int n, char *out, int cap)
 {
     int i;
@@ -516,7 +497,12 @@ impl TypeInferNode {
 }
 }
 
-impl TypeInferNodeExtra {
+
+
+
+
+
+methods TypeInferNodeExtra {
     pub static int tc_format_value(struct TypeCheck *h, int n)
 {
     if (n < 0 || (*h->arena->node(n)).kind != N_BLOCK) return 0;
@@ -525,7 +511,7 @@ impl TypeInferNodeExtra {
 }
 }
 
-impl TypeInferNode {
+methods TypeInferNode {
     pub static int tc_template_carrier(struct TypeCheck *h, int n)
 {
     if (n < 0 || (*h->arena->node(n)).kind != N_BLOCK) return 0;
@@ -866,7 +852,7 @@ impl TypeInferRec for TypeInferHost {
 
 }
 
-impl TypeInferHost {
+methods TypeInferHost {
     pub static struct TypeInferHost * of(struct TypeCheck *tc)
     {
         static struct TypeInferHost type_infer_session;
@@ -875,7 +861,7 @@ impl TypeInferHost {
     }
 }
 
-impl TypeInferQuery {
+methods TypeInferQuery {
     pub static int tc_expr_type(struct TypeCheck *h, int n, char *out, int cap)
     {
         struct TypeInferHost *ti = TypeInferHost::of(h);
@@ -926,7 +912,7 @@ impl TypeInferQuery {
 
 }
 
-impl TypeInferNodeExtra {
+methods TypeInferNodeExtra {
     pub static int tc_expr_ctype_text(struct TypeCheck *h, int n, const char **out)
 {
         char *buf;
@@ -949,7 +935,7 @@ impl TypeInferNodeExtra {
     }
 }
 
-impl TypeInferBox {
+methods TypeInferBox {
     pub static int tc_mb_addr_ok(struct TypeCheck *h, int n)
 {
     int nk = (*h->arena->node(n)).kind;
@@ -1040,9 +1026,7 @@ impl TypeInferBox {
         NodeKind.NK_ADTMEM() => { return 0; }
     }
 }
-}
 
-impl TypeInferBox {
     pub static int tc_mb_iface_array_ok(struct TypeCheck *h, int n)
 {
     int nk = (*h->arena->node(n)).kind;
@@ -1133,9 +1117,7 @@ impl TypeInferBox {
         NodeKind.NK_ADTMEM() => { return 0; }
     }
 }
-}
 
-impl TypeInferBox {
     pub static int tc_maybe_box(struct TypeCheck *h, int n, const char *trait, int addr)
 {
         const char *t;

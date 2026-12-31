@@ -13,14 +13,14 @@ struct Num {
     int v;
 };
 
-impl Node {
+methods Node {
     Num as() {
         Num n = { self->v + 1 };
         return n;
     }
 }
 
-impl Num {
+methods Num {
     Node as() {
         Node n = { self->v + 2 };
         return n;

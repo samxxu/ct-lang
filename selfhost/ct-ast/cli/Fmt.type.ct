@@ -115,7 +115,7 @@ pub struct FmtFlow {
 }
 
 struct FmtText;
-impl FmtText {
+methods FmtText {
     static void putc_out(struct FmtWork *st_, int c)
     {
         st_->out.push((char)c);
@@ -220,7 +220,7 @@ impl FmtText {
 }
 
 struct FmtLex;
-impl FmtLex {
+methods FmtLex {
     static int item_kw(struct FmtWork *st_, int idx)
     {
         int st;
@@ -513,7 +513,7 @@ impl FmtLex {
 }
 
 struct FmtEmit;
-impl FmtEmit {
+methods FmtEmit {
     static int case_extra_total(struct FmtWork *st_)
     {
         int i;
@@ -788,7 +788,7 @@ impl FmtEmit {
 }
 
 struct FmtFlow;
-impl FmtFlow {
+methods FmtFlow {
     /* Release the per-file vectors; called before each file and after the
        last copy so the process leaves no formatter-owned blocks behind. */
     static void release_temps(struct FmtWork *st_)
@@ -1196,7 +1196,7 @@ pub struct Fmt {
 }
 
 struct Fmt;
-impl Fmt {
+methods Fmt {
     pub static struct Fmt * get()
     {
         static struct Fmt fmt;

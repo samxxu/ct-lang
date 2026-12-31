@@ -22,7 +22,7 @@ pub struct Span {
 pub struct SpanNs {
 }
 
-impl SpanNs {
+methods SpanNs {
     pub static struct Span new(struct Pos start, struct Pos end)
     {
         struct Span s;

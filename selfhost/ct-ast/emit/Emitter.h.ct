@@ -938,7 +938,7 @@ pub struct EmitBind {
    are core `Vec<int>` (SH-195 D2); the retired `MAX_HOISTS` / `MAX_INTOS`
    starting caps are gone with the `realloc` growth. */
 
-impl Emitter {
+methods Emitter {
 void emit_sync_alloc(){
     const char *p;
     int which;
@@ -968,7 +968,7 @@ void emit_sync_alloc(){
 }
 }
 
-impl EmitCfg {
+methods EmitCfg {
     pub static void shell_ctx_init(struct WriterContext *ctx, borrow struct Emitter *e,
                            int unit, int header)
     {
@@ -1479,7 +1479,7 @@ impl EmitOps for Emitter {
    scope a fresh, incompatible type. The bind calls are split so no signature
    exceeds MAX_PARAMS. */
 
-impl EmitBind {
+methods EmitBind {
     pub static struct Emitter *get(void)
     {
         static struct Emitter emitter_session;
@@ -1517,11 +1517,7 @@ impl EmitBind {
     eg->writers_init();
     semantics::OwnSession::sb_clear(own_host());
 }
-}
 
-
-
-impl EmitBind {
     pub static void bind_tables(void *units, int *nunits, void *maps, int *nmaps,
                          void *calls, int *ncalls, int *build_mode, int *line_mode,
                          int *line_force, int *runtime_checks, int *abi_mode,
@@ -1547,13 +1543,16 @@ impl EmitBind {
 }
 
 
+
+
+
 /* S1a-0 C1: the module layer's unit table grows; a realloc moves it, so the
    emitter (which holds it as a pointer) is re-pointed after every move. */
 /* v1-PH-4 S2: write the project-level `.abi.c` from the ABI plan rows. The
    build boundary calls this once per `--lib` run, after the ABI plan rows are
    filled; 0 = written, 1 = not needed, -1 = hard failure. */
 
-impl EmitRun {
+methods EmitRun {
     pub static int abi_source(const char *path)
     {
     struct Emitter *eg = EmitBind::get();
@@ -1563,20 +1562,13 @@ impl EmitRun {
 
 
 
-impl EmitBind {
+methods EmitBind {
     pub static void bind_units(void *units)
     {
     struct Emitter *eg = EmitBind::get();
     eg->view.units = (struct Unit *)units;
 }
-}
 
-
-/* PH-64: the bare-metal flags live in their own bind, so the long table
-   signature above does not grow for two scalars. */
-
-
-impl EmitBind {
     pub static void bind_flags(int *freestanding, char *alloc_map, int *slice_used)
     {
     struct Emitter *eg = EmitBind::get();
@@ -1584,26 +1576,13 @@ impl EmitBind {
     eg->alloc.alloc_map = alloc_map;
     eg->modes.slice_used = slice_used;
 }
-}
 
-
-impl EmitBind {
     pub static void bind_layout(int *emit_layout)
     {
     struct Emitter *eg = EmitBind::get();
     eg->modes.emit_layout = emit_layout;
 }
-}
 
-
-
-
-/* `--alloc A[,B[,C[,D]]]` is parsed at emission time, not at bind time: the
-   bind runs before the driver has read the command line. Defaults keep libc, so
-   a build without --alloc is byte-identical to before. */
-
-
-impl EmitBind {
     pub static void bind_parse(int *nparams, void *pend_fields, int *npend)
     {
     struct Emitter *eg = EmitBind::get();
@@ -1614,24 +1593,40 @@ impl EmitBind {
 }
 
 
+/* PH-64: the bare-metal flags live in their own bind, so the long table
+   signature above does not grow for two scalars. */
 
-impl EmitCfg {
+
+
+
+
+
+
+
+/* `--alloc A[,B[,C[,D]]]` is parsed at emission time, not at bind time: the
+   bind runs before the driver has read the command line. Defaults keep libc, so
+   a build without --alloc is byte-identical to before. */
+
+
+
+
+
+methods EmitCfg {
     pub static int ntmp(void)
     {
     struct Emitter *eg = EmitBind::get();
     return eg->into.ntmp;
 }
-}
 
-
-
-impl EmitCfg {
     pub static void set_out(void *out)
     {
     struct Emitter *eg = EmitBind::get();
     eg->env.out = (FILE *)out;
 }
 }
+
+
+
 
 
 /* S1b-S2b: the body seam. When set, a function whose body the LIR lowerer
@@ -1646,7 +1641,7 @@ void ct_emit_set_body_hook((const char *, void *, int, int, int *, int) => int f
 }
 
 
-impl EmitCfg {
+methods EmitCfg {
     pub static int body_hook(const char *name, void *out, int ind, int ntmp,
                       int *new_ntmp, int stmts)
     {
@@ -1656,23 +1651,13 @@ impl EmitCfg {
         return body_hook(name, out, ind, ntmp, new_ntmp, stmts);
     }
 }
-}
 
-
-/* Phase 29 E29-5 / P34 S9a: the built-in layer units. The module layer clears
-   the set when a run starts and adds one index per layer file it loaded. */
-
-impl EmitCfg {
     pub static void clear_builtins(void)
     {
     struct Emitter *eg = EmitBind::get();
     eg->view.nbuiltin = 0;
 }
-}
 
-
-
-impl EmitCfg {
     pub static void add_builtin(int u)
     {
     struct Emitter *eg = EmitBind::get();
@@ -1686,54 +1671,58 @@ impl EmitCfg {
         eg->view.nbuiltin += 1;
     }
 }
-}
 
-
-
-impl EmitCfg {
     pub static void set_path(const char *path)
     {
     struct Emitter *eg = EmitBind::get();
     eg->env.path = path;
 }
-}
 
-
-/* LANG-53 S2: the compile-mode run records the arena node watermark between
-   the built-in layer and the input program, so a function definition can be
-   told apart without re-reading the source tree. */
-
-impl EmitCfg {
     pub static void set_user_node_start(int n)
     {
     struct Emitter *eg = EmitBind::get();
     eg->view.user_node_start = n;
 }
-}
 
-
-/* LANG-53 S2: the driver binds 1 only for the compile-mode product it will
-   trim; every tag emitter reads this instead of re-deriving the condition. */
-
-impl EmitCfg {
     pub static void set_self_trim(int on)
     {
     struct Emitter *eg = EmitBind::get();
     eg->view.self_trim = on;
 }
-}
 
-
-/* LANG-53 S3: the build side binds this for an `--emit-c` product whose user
-   units will be pruned; raw text is bracketed so it is always a root. */
-
-impl EmitCfg {
     pub static void set_user_trim(int on)
     {
     struct Emitter *eg = EmitBind::get();
     eg->view.user_trim = on;
 }
 }
+
+
+/* Phase 29 E29-5 / P34 S9a: the built-in layer units. The module layer clears
+   the set when a run starts and adds one index per layer file it loaded. */
+
+
+
+
+
+
+
+
+
+/* LANG-53 S2: the compile-mode run records the arena node watermark between
+   the built-in layer and the input program, so a function definition can be
+   told apart without re-reading the source tree. */
+
+
+
+/* LANG-53 S2: the driver binds 1 only for the compile-mode product it will
+   trim; every tag emitter reads this instead of re-deriving the condition. */
+
+
+
+/* LANG-53 S3: the build side binds this for an `--emit-c` product whose user
+   units will be pruned; raw text is bracketed so it is always a root. */
+
 
 
 /* PH-64: resolve `--alloc` once per run. REF-3 O3 moves this host-side
@@ -1748,29 +1737,21 @@ impl EmitCfg {
 
 
 
-impl EmitRun {
+methods EmitRun {
     pub static int program(int prog)
     {
     struct Emitter *eg = EmitBind::get();
     eg->emit_sync_alloc();
     return eg->emit_program(prog);
 }
-}
 
-
-
-impl EmitRun {
     pub static int unit(int u)
     {
     struct Emitter *eg = EmitBind::get();
     eg->emit_sync_alloc();
     return eg->emit_unit(u);
 }
-}
 
-
-
-impl EmitRun {
     pub static int unit_header(int u)
     {
     struct Emitter *eg = EmitBind::get();
@@ -1783,63 +1764,37 @@ impl EmitRun {
     w.init(&ctx, &dw);
     return w.write_unit_header(u);
 }
-}
 
-
-
-impl EmitRun {
     pub static int header(const char *outc)
     {
     struct Emitter *eg = EmitBind::get();
     return eg->write_header( outc);
 }
-}
 
-
-
-impl EmitRun {
     pub static int map(const char *dest, int prog, int u)
     {
     struct Emitter *eg = EmitBind::get();
     return eg->write_map( dest, prog, u);
 }
-}
 
-
-
-impl EmitRun {
     pub static int model(const char *dest, int prog)
     {
     struct Emitter *eg = EmitBind::get();
     return eg->write_model( dest, prog);
 }
-}
 
-
-
-impl EmitRun {
     pub static const char * last_error(void)
     {
     struct Emitter *eg = EmitBind::get();
     return eg->fails.errmsg;
 }
-}
 
-
-/* The source line the failure blames; 0 means it is not about the source. */
-
-impl EmitRun {
     pub static int error_line(void)
     {
     struct Emitter *eg = EmitBind::get();
     return eg->fails.failline;
 }
-}
 
-
-/* The source column beside `ct_emit_error_line`; 0 means "not known". */
-
-impl EmitRun {
     pub static int error_col(void)
     {
     struct Emitter *eg = EmitBind::get();
@@ -1848,7 +1803,33 @@ impl EmitRun {
 }
 
 
-impl EmitBind {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* The source line the failure blames; 0 means it is not about the source. */
+
+
+
+/* The source column beside `ct_emit_error_line`; 0 means "not known". */
+
+
+
+methods EmitBind {
     pub static void bind_io_mask(int mask)
     {
     struct Emitter *eg = EmitBind::get();
@@ -1858,17 +1839,13 @@ impl EmitBind {
 
 
 
-impl EmitCfg {
+methods EmitCfg {
     pub static void set_no_write(int on)
     {
     struct Emitter *eg = EmitBind::get();
     eg->modes.no_write = on;
 }
-}
 
-
-
-impl EmitCfg {
     pub static int no_write(void)
     {
     struct Emitter *eg = EmitBind::get();

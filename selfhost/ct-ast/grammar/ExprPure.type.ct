@@ -44,7 +44,7 @@ pub struct ExprPure {
 pub struct ExprPureNs {
 }
 
-impl ExprPureNs {
+methods ExprPureNs {
     pub static int arg_count(struct Arena *a, int first)
     {
         int c = 0;

@@ -3,7 +3,7 @@ pub enum Option<T> {
     None(),
 }
 
-impl<T> Option<T> {
+methods<T> Option<T> {
     pub int is_some() {
         match (self) {
             Option.Some(v) => { return 1; }

@@ -75,13 +75,13 @@ STRUCT_RE = re.compile(r"^(pub\s+)?(struct|union)\s+([A-Za-z_]\w*)\s*\{")
 ENUM_RE = re.compile(r"^(pub\s+)?enum\s+([A-Za-z_]\w*)\s*\{")
 TRAIT_RE = re.compile(r"^(pub\s+)?trait\s+([A-Za-z_]\w*)\s*\{")
 USE_RE = re.compile(r"^\}\s+use\s+([^;]+);")
-IMPL_RE = re.compile(r"^impl\s+([A-Za-z_]\w*)\s+for\s+([A-Za-z_]\w*)\s*\{")
+IMPL_RE = re.compile(r"^(?:impl|methods)\s+([A-Za-z_]\w*)\s+for\s+([A-Za-z_]\w*)\s*\{")
 # D-045 + D-057: an inherent `impl Type {` carries the leaf's own methods; the
 # trait-only IMPL_RE above never counted them, so `--opaque` read Arena as 1
 # while its header carried 5 entries.  The pattern is deliberately the plain
 # form: the opaque leaves are not generic, and a generic inherent impl is
 # counted by the same line once the name matches.
-INHERENT_IMPL_RE = re.compile(r"^impl\s+([A-Za-z_]\w*)\s*\{")
+INHERENT_IMPL_RE = re.compile(r"^(?:impl|methods)\s+([A-Za-z_]\w*)\s*\{")
 FIELD_RE = re.compile(r"^\s{4}[^/;{}][^;{}]*;\s*$")
 
 

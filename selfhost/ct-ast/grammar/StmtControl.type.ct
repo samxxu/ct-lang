@@ -120,7 +120,7 @@ namespace grammar;
 pub struct StmtControlNs {
 }
 
-impl StmtControlNs {
+methods StmtControlNs {
     pub static struct StmtControlHost *host()
     {
         static struct StmtControlHost stmt_control_session;

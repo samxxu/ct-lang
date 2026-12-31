@@ -60,7 +60,7 @@ pub struct LockParsedRow {
 
 
 struct PkgLockNs;
-impl PkgLockNs {
+methods PkgLockNs {
 pub static int pkgo_lock_append(struct LockBuffer *lock, const char *s)
 {
     int i;
@@ -70,7 +70,7 @@ pub static int pkgo_lock_append(struct LockBuffer *lock, const char *s)
 }
 }
 struct PkgLockNs;
-impl PkgLockNs {
+methods PkgLockNs {
 pub static int pkg_lockrows_ensure(Vec<LockRow> *rows, int need)
 {
     if (need > CAP_LIMIT) return -1;
@@ -83,7 +83,7 @@ pub static int pkg_lockrows_ensure(Vec<LockRow> *rows, int need)
 }
 }
 struct PkgLockNs;
-impl PkgLockNs {
+methods PkgLockNs {
 pub static int pkg_lockparsed_ensure(Vec<LockParsedRow> *rows, int need)
 {
     if (need > CAP_LIMIT) return -1;
@@ -96,7 +96,7 @@ pub static int pkg_lockparsed_ensure(Vec<LockParsedRow> *rows, int need)
 }
 }
 struct PkgLockNs;
-impl PkgLockNs {
+methods PkgLockNs {
 pub static int pkg_verify_lock(const char *prog, int actual, Vec<LockRow> *rows, int *nlock)
 {
     FILE *f;
@@ -282,7 +282,7 @@ pub static int pkg_verify_lock(const char *prog, int actual, Vec<LockRow> *rows,
 }
 }
 struct PkgLockNs;
-impl PkgLockNs {
+methods PkgLockNs {
 pub static int pkg_lock_keep(struct Pkg *self_, Vec<char *> *seen, char *dst, size_t cap)
 {
     FILE *f;
@@ -343,7 +343,7 @@ pub static int pkg_lock_keep(struct Pkg *self_, Vec<char *> *seen, char *dst, si
 }
 }
 struct PkgLockNs;
-impl PkgLockNs {
+methods PkgLockNs {
 pub static int pkg_update_v2(const char *prog)
 {
     FILE *f;
@@ -464,7 +464,7 @@ pub static int pkg_update_v2(const char *prog)
 }
 }
 struct PkgLockNs;
-impl PkgLockNs {
+methods PkgLockNs {
 pub static int pkg_update(const char *prog)
 {
     (void)prog;
@@ -472,7 +472,7 @@ pub static int pkg_update(const char *prog)
 }
 }
 struct PkgLockNs;
-impl PkgLockNs {
+methods PkgLockNs {
 pub static int pkg_verify_strict(void)
 {
     FILE *f;
@@ -533,7 +533,7 @@ pub static int pkg_verify_strict(void)
 }
 }
 struct PkgLockNs;
-impl PkgLockNs {
+methods PkgLockNs {
 pub static int pkg_verify(const char *prog, int strict)
 {
     Vec<LockRow> lrows;
@@ -547,7 +547,7 @@ pub static int pkg_verify(const char *prog, int strict)
 }
 }
 struct PkgLockNs;
-impl PkgLockNs {
+methods PkgLockNs {
 pub static int manifest_strict_default(void)
 {
     FILE *f;

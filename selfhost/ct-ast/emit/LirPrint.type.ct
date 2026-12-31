@@ -531,7 +531,7 @@ pub struct LirPrinter {
     int k;                      /* its current slot index */
 }
 
-impl LirPrinter {
+methods LirPrinter {
     pub static void init(struct LirPrinter *pp, struct LowerSession *w)
     {
         pp->w = w;
@@ -2796,7 +2796,7 @@ impl LirStmtArmOps for LirStmtArm {
     }
 }
 
-impl LirPrinter {
+methods LirPrinter {
     pub static int try_body(const char *name, void *out, int ind, int ntmp,
                         int *new_ntmp, int stmts)
     {
@@ -2848,9 +2848,7 @@ impl LirPrinter {
         fprintf(stderr, "lir: body '%s' not in this unit's lowered set\n", name);
     return 0;
     }
-}
 
-impl LirPrinter {
     pub static int emit(FILE *out)
     {
 

@@ -42,7 +42,7 @@ void ct_program_BuildApiNs_release_int_vec(struct Vec_int * v) {
     }
 }
 
-/* selfhost/ct-ast/program/BuildApi.h.ct:83 */
+/* selfhost/ct-ast/program/BuildApi.h.ct:82 */
 char * ct_program_BuildApiNs_prog_dup(const char * s) {
     {
         struct source_Scratch * pool = ct_source_Scratch_get();
@@ -50,7 +50,7 @@ char * ct_program_BuildApiNs_prog_dup(const char * s) {
     }
 }
 
-/* selfhost/ct-ast/program/BuildApi.h.ct:93 */
+/* selfhost/ct-ast/program/BuildApi.h.ct:90 */
 char * ct_program_BuildApiNs_prog_alloc(int size) {
     {
         struct source_Scratch * pool = ct_source_Scratch_get();
@@ -58,27 +58,27 @@ char * ct_program_BuildApiNs_prog_alloc(int size) {
     }
 }
 
-/* selfhost/ct-ast/program/BuildApi.h.ct:106 */
+/* selfhost/ct-ast/program/BuildApi.h.ct:98 */
 struct source_Pos ct_program_BuildApiNs_prog_pos(int ln, int cl) {
     return ct_source_PosNs_new(ln, cl);
 }
 
-/* selfhost/ct-ast/program/BuildApi.h.ct:115 */
+/* selfhost/ct-ast/program/BuildApi.h.ct:103 */
 const char * ct_program_BuildApiNs_prog_intern(const char * s) {
     return ct_source_InternNs_intern(s);
 }
 
-/* selfhost/ct-ast/program/BuildApi.h.ct:122 */
+/* selfhost/ct-ast/program/BuildApi.h.ct:108 */
 const char * ct_program_BuildApiNs_prog_intern_len(const char * s, int n) {
     return ct_source_InternNs_intern_len(s, n);
 }
 
-/* selfhost/ct-ast/program/BuildApi.h.ct:129 */
+/* selfhost/ct-ast/program/BuildApi.h.ct:113 */
 const char * ct_program_BuildApiNs_prog_intern_join(const char * a, const char * b) {
     return ct_source_InternNs_join(a, b);
 }
 
-/* selfhost/ct-ast/program/BuildApi.h.ct:136 */
+/* selfhost/ct-ast/program/BuildApi.h.ct:118 */
 const char * ct_program_BuildApiNs_prog_stable_path(const char * path) {
     {
         struct source_Scratch * pool = ct_source_Scratch_get();
@@ -86,32 +86,32 @@ const char * ct_program_BuildApiNs_prog_stable_path(const char * path) {
     }
 }
 
-/* selfhost/ct-ast/program/BuildApi.h.ct:148 */
+/* selfhost/ct-ast/program/BuildApi.h.ct:141 */
 int ct_program_BuildTextNs_prog_text_init(char * * buf, int * cap, int init) {
     return ct_source_TextNs_init(buf, cap, init);
 }
 
-/* selfhost/ct-ast/program/BuildApi.h.ct:155 */
+/* selfhost/ct-ast/program/BuildApi.h.ct:146 */
 int ct_program_BuildTextNs_prog_text_reset(char * * buf, int * cap, int init) {
     return ct_source_TextNs_reset(buf, cap, init);
 }
 
-/* selfhost/ct-ast/program/BuildApi.h.ct:185 */
+/* selfhost/ct-ast/program/BuildApi.h.ct:177 */
 int ct_program_BuildTextNs_prog_text_dup(const char * s, char * * out) {
     return ct_source_TextNs_copy(s, out);
 }
 
-/* selfhost/ct-ast/program/BuildApi.h.ct:192 */
+/* selfhost/ct-ast/program/BuildApi.h.ct:182 */
 int ct_program_BuildTextNs_prog_text_cat(char * * buf, int * cap, const char * s) {
     return ct_source_TextNs_cat(buf, cap, s);
 }
 
-/* selfhost/ct-ast/program/BuildApi.h.ct:199 */
+/* selfhost/ct-ast/program/BuildApi.h.ct:187 */
 int ct_program_BuildTextNs_prog_text_quote(char * * buf, int * cap, const char * s) {
     return ct_source_TextNs_quote(buf, cap, s);
 }
 
-/* selfhost/ct-ast/program/BuildApi.h.ct:206 */
+/* selfhost/ct-ast/program/BuildApi.h.ct:192 */
 void ct_program_BuildTextNs_prog_text_free(char * * buf, int * cap) {
     ct_source_TextNs_release(buf, cap);
 }
@@ -140,7 +140,7 @@ char * ct_program_prog_fmt(const char * fmt, ...) {
     va_end(ap);
     return buf;
 }
-/* selfhost/ct-ast/program/BuildApi.h.ct:163 */
+/* selfhost/ct-ast/program/BuildApi.h.ct:155 */
 int ct_program_prog_text_fmt(char * * out, int init, const char * fmt, ...) {
     va_list ap;
     char * tmp;
@@ -163,7 +163,7 @@ int ct_program_prog_text_fmt(char * * out, int init, const char * fmt, ...) {
     free(tmp);
     return rc;
 }
-/* selfhost/ct-ast/program/BuildApi.h.ct:218 */
+/* selfhost/ct-ast/program/BuildApi.h.ct:207 */
 int ct_program_prog_text_printf(char * * buf, int * cap, const char * fmt, ...) {
     va_list ap;
     char * tmp;

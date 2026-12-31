@@ -209,7 +209,7 @@ def check_source(src):
         if re.search(r"[A-Za-z_][A-Za-z0-9_]*\s*->\s*[A-Za-z_]", body):
             fails.append("%s() dereferences an instance handle" % ACCESSOR)
 
-    factory = _impl_body(code, r"\bimpl\s+" + HOLDER + r"\b")
+    factory = _impl_body(code, r"\b(?:impl|methods)\s+" + HOLDER + r"\b")
     if factory is None:
         fails.append("expected exactly one impl %s block" % HOLDER)
     else:
@@ -222,7 +222,7 @@ def check_source(src):
             fails.append("impl %s instance members are %s, expected exactly %s"
                          % (HOLDER, inst, LEXER_INSTANCE))
 
-    trait_impl = _impl_body(code, r"\bimpl\s+LexOps\s+for\s+" + HOLDER + r"\b")
+    trait_impl = _impl_body(code, r"\b(?:impl|methods)\s+LexOps\s+for\s+" + HOLDER + r"\b")
     if trait_impl is None:
         fails.append("expected impl LexOps for " + HOLDER)
     else:
@@ -234,7 +234,7 @@ def check_source(src):
             fails.append("a static method was added to impl LexOps for "
                          + HOLDER)
 
-    ns_body = _impl_body(code, r"\bimpl\s+LexerNs\b")
+    ns_body = _impl_body(code, r"\b(?:impl|methods)\s+LexerNs\b")
     if ns_body is None:
         fails.append("expected exactly one impl LexerNs block")
     else:

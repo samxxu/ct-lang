@@ -34,7 +34,7 @@ pub struct StmtRangeScan {
 pub struct StmtRangeScanNs {
 }
 
-impl StmtRangeScanNs {
+methods StmtRangeScanNs {
 
     /* S1a-0 C2p-9: the whole token spelling as a pool text. A range bound is
        usually a short number, but the diagnostic must quote whatever was written

@@ -7,6 +7,6 @@ pub struct Point {
     int x;
 }
 
-impl Point {
+methods Point {
     pub static int stat(int n) { return n + 5; }
 }

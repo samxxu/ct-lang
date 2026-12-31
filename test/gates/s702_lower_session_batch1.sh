@@ -25,7 +25,7 @@ else
     else
         bad "LwCleanupOps host is not declared in $COMP"
     fi
-    if grep -qE '^impl LwCleanupOps[[:space:]]*\{' "$COMP"; then
+    if grep -qE '^(impl|methods) LwCleanupOps[[:space:]]*\{' "$COMP"; then
         ok "LwCleanupOps carries an impl"
     else
         bad "LwCleanupOps has no impl in $COMP"
@@ -46,7 +46,7 @@ names = {'lw_active','lw_add_cleanups_to_block','lw_add_cleanups_to_stmt','lw_ad
 inside = False
 n = 0
 for line in src:
-    if re.match(r'^impl (LwCleanupRec for )?LowerSession \{$', line):
+    if re.match(r'^(?:methods |impl (?:LwCleanupRec for )?)LowerSession \{$', line):
         inside = True; continue
     if inside and line == '}':
         inside = False; continue

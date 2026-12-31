@@ -130,7 +130,7 @@ def check_source(src):
     elif st.group(1).strip():
         fails.append("%s gained fields: %s" % (FACADE, st.group(1).strip()))
 
-    facade = _impl_body(code, r"\bimpl\s+" + FACADE)
+    facade = _impl_body(code, r"\b(?:impl|methods)\s+" + FACADE)
     if facade is None:
         fails.append("expected exactly one impl %s block" % FACADE)
     else:
@@ -141,7 +141,7 @@ def check_source(src):
             fails.append("impl %s methods are %s, expected only %s"
                          % (FACADE, names, ACCESSOR))
 
-    ops = _impl_body(code, r"\bimpl\s+StmtLoop\s+for\s+" + HOLDER)
+    ops = _impl_body(code, r"\b(?:impl|methods)\s+StmtLoop\s+for\s+" + HOLDER)
     if ops is None:
         fails.append("expected exactly one impl StmtLoop for StmtLoopHost")
     else:

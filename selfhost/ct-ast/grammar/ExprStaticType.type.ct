@@ -128,7 +128,7 @@ namespace grammar;
    the shared host, not to a second namespace type. */
 
 
-impl Expr {
+methods Expr {
 pub int expr_generic_token(){
     int i;
     if (!self->slices.instantiate->in_generic_tparam) return 0;
@@ -446,7 +446,7 @@ pub const char *ctype_slice_range( int n, int *array_depth, int depth){
 pub struct ExprStaticTypeNs {
 }
 
-impl ExprStaticTypeNs {
+methods ExprStaticTypeNs {
     pub static struct ExprStaticTypeHost *host()
     {
         static struct ExprStaticTypeHost expr_static_type_session;

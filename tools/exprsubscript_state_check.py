@@ -163,7 +163,7 @@ def check_source(src):
             fails.append("%s() calls a method through an instance handle"
                          % ACCESSOR)
 
-    accessor = _impl_body(code, r"\bimpl\s+" + NS + r"\b")
+    accessor = _impl_body(code, r"\b(?:impl|methods)\s+" + NS + r"\b")
     if accessor is None:
         fails.append("expected exactly one impl %s block" % NS)
     else:
@@ -177,7 +177,7 @@ def check_source(src):
         if inst:
             fails.append("impl %s gained instance members: %s" % (NS, inst))
 
-    lookup = _impl_body(code, r"\bimpl\s+" + LOOKUP_NS + r"\b")
+    lookup = _impl_body(code, r"\b(?:impl|methods)\s+" + LOOKUP_NS + r"\b")
     if lookup is None:
         fails.append("expected exactly one impl %s block" % LOOKUP_NS)
     else:
@@ -187,7 +187,7 @@ def check_source(src):
                          % (LOOKUP_NS, names, LOOKUP_METHODS))
 
     trait_body = _impl_body(
-        code, r"\bimpl\s+ExprSubscript\s+for\s+" + HOLDER + r"\b")
+        code, r"\b(?:impl|methods)\s+ExprSubscript\s+for\s+" + HOLDER + r"\b")
     if trait_body is None:
         fails.append("expected impl ExprSubscript for " + HOLDER)
     else:

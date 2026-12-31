@@ -7,7 +7,7 @@ struct Store {
     int found;
 }
 
-impl Store {
+methods Store {
     int get(char *k)
     {
         return strcmp(k, "name") == 0;

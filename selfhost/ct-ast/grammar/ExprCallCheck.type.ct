@@ -128,7 +128,7 @@ namespace grammar;
    from 160-byte copies, so a 2000-byte argument type was cut before the
    class test. 0 compatible / 1 warning / 2 hard error, as before. */
 
-impl Expr {
+methods Expr {
 pub int argtype_mismatch_text( int args, int fi, int ti, int mi, const char **out){
     const char *at = "";
     const char *fb, *ab;
@@ -219,7 +219,7 @@ pub int argtype_mismatch_text( int args, int fi, int ti, int mi, const char **ou
    instance methods on the one `ExprCallCheck` host; the old static-only
    namespace is gone. They join the existing `ExprBinding` trait impl so the
    OO inventory attributes them to the host; `get` is a plain accessor. */
-impl ExprCallCheck {
+methods ExprCallCheck {
     pub static struct ExprCallCheck *get()
     {
         static struct ExprCallCheck expr_call_check_session;

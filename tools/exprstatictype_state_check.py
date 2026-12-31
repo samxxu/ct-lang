@@ -166,7 +166,7 @@ def check_source(src):
             fails.append("%s() calls a method through an instance handle"
                          % ACCESSOR)
 
-    accessor = _impl_body(code, r"\bimpl\s+" + NS)
+    accessor = _impl_body(code, r"\b(?:impl|methods)\s+" + NS)
     if accessor is None:
         fails.append("expected exactly one impl %s block" % NS)
     else:
@@ -178,10 +178,10 @@ def check_source(src):
                          % (NS, names, NS_STATICS))
 
     trait_impls = [
-        (r"\bimpl\s+ExprStaticType\s+for\s+" + HOLDER, "ExprStaticType"),
-        (r"\bimpl\s+ExprStaticTypeCtypeOps\s+for\s+" + HOLDER,
+        (r"\b(?:impl|methods)\s+ExprStaticType\s+for\s+" + HOLDER, "ExprStaticType"),
+        (r"\b(?:impl|methods)\s+ExprStaticTypeCtypeOps\s+for\s+" + HOLDER,
          "ExprStaticTypeCtypeOps"),
-        (r"\bimpl\s+ExprStaticTypeFnptrOps\s+for\s+" + HOLDER,
+        (r"\b(?:impl|methods)\s+ExprStaticTypeFnptrOps\s+for\s+" + HOLDER,
          "ExprStaticTypeFnptrOps"),
     ]
     found = []
@@ -198,7 +198,7 @@ def check_source(src):
                      "ExprStaticTypeFnptrOps instance methods changed: %s"
                      % found)
 
-    expr_impl = _impl_body(code, r"\bimpl\s+Expr\b")
+    expr_impl = _impl_body(code, r"\b(?:impl|methods)\s+Expr\b")
     if expr_impl is None:
         fails.append("expected exactly one impl Expr block")
     else:

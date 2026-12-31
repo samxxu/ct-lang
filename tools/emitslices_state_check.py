@@ -357,7 +357,7 @@ def check_source(src):
                      "expected %d" % (outside, G_SLICES_OUTSIDE_INIT))
 
     for h in HOST_NAMES:
-        if re.search(r"(?m)^[ \t]*(?:pub[ \t]+)?impl\s+" + h + r"\s*\{",
+        if re.search(r"(?m)^[ \t]*(?:pub[ \t]+)?(?:impl|methods)\s+" + h + r"\s*\{",
                      code):
             fails.append("an inherent impl (e.g. a new get()) was added for "
                          + h)
@@ -374,12 +374,12 @@ def check_source(src):
                     fails.append("trait %s has %d prototypes, expected %d"
                                  % (trait, len(found), protos))
             blocks = re.findall(
-                r"\bimpl\s+" + trait + r"\s+for\s+" + h + r"\s*\{", code)
+                r"\b(?:impl|methods)\s+" + trait + r"\s+for\s+" + h + r"\s*\{", code)
             if len(blocks) != 1:
                 fails.append("expected one impl %s for %s, found %d"
                              % (trait, h, len(blocks)))
                 continue
-            b = _impl_body(code, r"\bimpl\s+" + trait + r"\s+for\s+" + h
+            b = _impl_body(code, r"\b(?:impl|methods)\s+" + trait + r"\s+for\s+" + h
                            + r"\b")
             inst = _instances(b)
             if len(inst) != methods:
@@ -502,7 +502,7 @@ def selftest():
     # of the five hosts' traits, and each host's own trait is checked above.
     case("trait_method_removed",
          _drop_first_member(
-             pos, r"\bimpl\s+EmitCondOps\s+for\s+EmitCond\b"),
+             pos, r"\b(?:impl|methods)\s+EmitCondOps\s+for\s+EmitCond\b"),
          False)
     case("trait_method_added",
          pos.replace("impl EmitCondOps for EmitCond {\n",

@@ -6,7 +6,7 @@ struct Box<T: Show> {
     T value;
 }
 
-impl<T: Show> Box<T> {
+methods<T: Show> Box<T> {
     int show() { return 0; }
 }
 

@@ -42,7 +42,7 @@ static __attribute__((unused)) unsigned long ct_source_InternNs_hash(const char 
     return h;
 }
 
-/* selfhost/ct-ast/source/Intern.h.ct:142 */
+/* selfhost/ct-ast/source/Intern.h.ct:135 */
 static __attribute__((unused)) struct Result_int_int ct_source_InternNs_grow(void) {
     int ncap;
     int i;
@@ -85,7 +85,7 @@ static __attribute__((unused)) struct Result_int_int ct_source_InternNs_grow(voi
     return _ct_retval9;
 }
 
-/* selfhost/ct-ast/source/Intern.h.ct:182 */
+/* selfhost/ct-ast/source/Intern.h.ct:175 */
 static __attribute__((unused)) struct Result_char_p_int ct_source_InternNs_put(const char * s, int len) {
     unsigned long h;
     int idx;
@@ -147,7 +147,7 @@ static __attribute__((unused)) struct Result_char_p_int ct_source_InternNs_put(c
     return _ct_retval14;
 }
 
-/* selfhost/ct-ast/source/Intern.h.ct:228 */
+/* selfhost/ct-ast/source/Intern.h.ct:219 */
 const char * ct_source_InternNs_intern(const char * s) {
     struct Result_char_p_int r = { 0 };
     if ((!s))     {
@@ -164,7 +164,7 @@ const char * ct_source_InternNs_intern(const char * s) {
     return _ct_retval17;
 }
 
-/* selfhost/ct-ast/source/Intern.h.ct:237 */
+/* selfhost/ct-ast/source/Intern.h.ct:228 */
 const char * ct_source_InternNs_intern_len(const char * s, int len) {
     struct Result_char_p_int r = { 0 };
     r = ct_source_InternNs_put(s, len);
@@ -176,7 +176,7 @@ const char * ct_source_InternNs_intern_len(const char * s, int len) {
     return _ct_retval19;
 }
 
-/* selfhost/ct-ast/source/Intern.h.ct:245 */
+/* selfhost/ct-ast/source/Intern.h.ct:236 */
 const char * ct_source_InternNs_join(const char * a, const char * b) {
     size_t la;
     size_t lb;
@@ -209,7 +209,7 @@ const char * ct_source_InternNs_join(const char * a, const char * b) {
     return v;
 }
 
-/* selfhost/ct-ast/source/Intern.h.ct:294 */
+/* selfhost/ct-ast/source/Intern.h.ct:292 */
 void ct_source_InternNs_reset(void) {
     int i;
     struct source_Intern * in = ct_source_Intern_get();
@@ -265,7 +265,7 @@ const char * ct_source_ct_dir_cname_for(const char * type) {
     }
     return (const char *)(0);
 }
-/* selfhost/ct-ast/source/Intern.h.ct:271 */
+/* selfhost/ct-ast/source/Intern.h.ct:269 */
 const char * ct_source_ct_internf(const char * fmt, ...) {
     va_list ap;
     int n;

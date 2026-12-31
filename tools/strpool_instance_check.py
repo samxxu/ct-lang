@@ -69,9 +69,9 @@ def impl_bodies(text, name, kind):
     `method_header`'s end search.
     """
     if kind == "inherent":
-        head = r"^impl\s+%s\s*\{" % re.escape(name)
+        head = r"^(?:impl|methods)\s+%s\s*\{" % re.escape(name)
     else:
-        head = r"^impl\s+\w+\s+for\s+%s\s*\{" % re.escape(name)
+        head = r"^(?:impl|methods)\s+\w+\s+for\s+%s\s*\{" % re.escape(name)
     out = []
     for m in re.finditer(r"(?ms)" + head + r"(.*?)^(\})", text):
         out.append(m.group(1) + m.group(2))
@@ -135,7 +135,7 @@ def check(root):
                       "first: %s)" % (TARGET, len(stray), stray[0].strip()))
     if re.search(r"(?m)^\s*(?:pub\s+)?struct\s+StrPoolNs\b", text):
         errors.append("%s: `struct StrPoolNs` is still declared" % TARGET)
-    if re.search(r"(?m)^\s*impl\s+StrPoolNs\s*\{", text):
+    if re.search(r"(?m)^\s*(?:impl|methods)\s+StrPoolNs\s*\{", text):
         errors.append("%s: `impl StrPoolNs` is still present" % TARGET)
 
     # 2. No `g_*` data global: the singleton may only be the pointer handle,

@@ -28,7 +28,7 @@ pub struct LineReader {
     int seen;
 }
 
-impl LineReader {
+methods LineReader {
     pub void init(void)
     {
         self->n = 0;

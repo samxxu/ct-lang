@@ -3,7 +3,7 @@ struct S55Foo {
     int x;
 }
 
-impl S55Foo {
+methods S55Foo {
     int bump(void)
     {
         return self->x + 1;

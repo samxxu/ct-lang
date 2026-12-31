@@ -19,7 +19,7 @@ fail=0
 bad() { fail=$((fail + 1)); echo "FAIL sh213: $1" >&2; }
 ok() { echo "ok   $1"; }
 
-n=$(grep -c '^impl ExprTypesHost {' "$f" || true)
+n=$(grep -c '^methods ExprTypesHost {' "$f" || true)
 if [ "${n:-0}" = "1" ]; then
     ok "one impl ExprTypesHost block"
 else

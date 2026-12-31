@@ -3,7 +3,7 @@ struct X {
     int n;
 }
 
-impl X {
+methods X {
     int get(char *a, char *b)
     {
         return self->n;

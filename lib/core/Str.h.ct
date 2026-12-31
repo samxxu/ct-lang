@@ -98,7 +98,7 @@ pub Str ct_str_view(const char *p, int len)
 }
 
 
-impl Str {
+methods Str {
     /* CORE-STR / SH-150: the two typed factories. Both BORROW the caller's
        bytes -- no allocation, no copy, no retain -- and answer `{ptr=0,len=0}`
        for a NULL source (and, for `from_bytes`, for `len < 0`). The returned
@@ -225,7 +225,7 @@ pub int str_compare(Str a, Str b)
     return ct_str_compare_n(a.ptr, a.len, b.ptr, b.len);
 }
 
-impl Str {
+methods Str {
     pub Str char_at(int i) {
         return self->get(i);
     }

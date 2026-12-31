@@ -4,7 +4,7 @@ enum Cell {
     Empty(int z)
 }
 
-impl Cell {
+methods Cell {
     static int get(int i) {
         return i;
     }

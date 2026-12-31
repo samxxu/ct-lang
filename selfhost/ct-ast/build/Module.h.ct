@@ -332,7 +332,7 @@ pub struct ModuleBuild {
     struct Module *m;
 } use ModuleBuildOps;
 
-impl ModuleBuild {
+methods ModuleBuild {
     pub static struct ModuleSlices *slices(void)
     {
         static struct ModuleSlices mslices_session;
@@ -506,7 +506,7 @@ static int mod_visible_alias_reaches(void *env, int from, int to);
 
 /* SH-126 B4 S10: one child-status decoder. Three call sites (object compile,
    `ar` deterministic/fallback, link) spelled `128 + (st & 0x7f)` inline. */
-impl Module {
+methods Module {
 pub static int br_status_code(int st)
 {
     if (st & 0x7f) return 128 + (st & 0x7f);
@@ -1345,7 +1345,7 @@ impl ModuleOps for Module {
 /* ct-free: entry -- thin facade into the owning object; no policy */
 
 /* ct-free: entry -- thin facade into the owning object; no policy */
-impl Module {
+methods Module {
     pub static struct Module * get()
 {
     static struct Module module_session;
@@ -1817,7 +1817,7 @@ impl ModulePathOps for ModulePaths {
    under that exact spelling, so `import symbols::SymbolsTypeText` cannot also
    resolve its parent `symbols` to `Symbols.h.ct`. `fopen` alone cannot tell:
    on a case-folding volume it succeeds for the wrong case. */
-impl Module {
+methods Module {
 pub static int import_file_exists_cs(const char *path)
 {
     struct dirent *e;

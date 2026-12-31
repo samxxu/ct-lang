@@ -261,7 +261,7 @@ pub struct StmtSpecial {
 pub struct StmtAggNs {
 }
 
-impl StmtAggNs {
+methods StmtAggNs {
     pub static const char *agg_span_end(const char *p)
     {
         int depth;
@@ -2744,7 +2744,7 @@ impl StmtOps for Stmt {
         static const char *kw[] = {
             "borrow", "break", "case", "continue", "default", "delete", "do",
             "else", "extern", "for", "goto", "if", "impl", "import", "inline",
-            "map", "namespace", "own", "pub", "return", "sizeof", "static",
+            "map", "methods", "namespace", "own", "pub", "return", "sizeof", "static",
             "switch", "trait", "typedef", "while", NULL
         };
         (void)self;
@@ -4345,7 +4345,7 @@ impl StmtDeclNodeOps for Stmt {
 
 /* Only primitives cross the unit boundary (a generated header carries no
    #include, so the collaborators arrive as `void *` and are cast here). */
-impl Stmt {
+methods Stmt {
     pub static struct Stmt * get()
 {
     static struct Stmt stmt_session;

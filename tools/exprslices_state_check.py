@@ -265,7 +265,7 @@ def check_source(src):
                 fails.append("ct_expr_bind() no longer wires `%s;`" % stmt)
 
     for h in HOST_NAMES + ["ExprChain"]:
-        if re.search(r"(?m)^[ \t]*(?:pub[ \t]+)?impl\s+" + h + r"\s*\{",
+        if re.search(r"(?m)^[ \t]*(?:pub[ \t]+)?(?:impl|methods)\s+" + h + r"\s*\{",
                      code):
             fails.append("an inherent impl (e.g. a new get()) was added for "
                          + h)
@@ -281,17 +281,17 @@ def check_source(src):
                     fails.append("trait %s has %d prototypes, expected %d"
                                  % (trait, len(found), protos))
             count = len(re.findall(
-                r"(?m)^[ \t]*(?:pub[ \t]+)?impl\b[^\n{]*\bfor\s+" + h
+                r"(?m)^[ \t]*(?:pub[ \t]+)?(?:impl|methods)\b[^\n{]*\bfor\s+" + h
                 + r"\b", code))
             blocks = re.findall(
-                r"\bimpl\s+" + trait + r"\s+for\s+" + h + r"\s*\{", code)
+                r"\b(?:impl|methods)\s+" + trait + r"\s+for\s+" + h + r"\s*\{", code)
             if len(blocks) != 1:
                 fails.append("expected one impl %s for %s, found %d"
                              % (trait, h, len(blocks)))
                 continue
             if count < 1:
                 fails.append("trait impl count for %s dropped" % h)
-            b = _impl_body(code, r"\bimpl\s+" + trait + r"\s+for\s+" + h
+            b = _impl_body(code, r"\b(?:impl|methods)\s+" + trait + r"\s+for\s+" + h
                            + r"\b")
             inst = _instances(b)
             if len(inst) != methods:

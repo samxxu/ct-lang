@@ -17,7 +17,7 @@ pub struct Point {
     int y;
 } use Named;
 
-impl Point {
+methods Point {
     pub int sum()
     {
         return self->x + self->y;

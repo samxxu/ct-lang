@@ -39,15 +39,12 @@ pub struct EmitterQuery {
    2000-byte field name is not cut before the diagnostic is formatted. */
 
 
-impl EmitQueryNs {
+methods EmitQueryNs {
     pub static int needs_handle_guard(const char *prefix)
     {
     return (strncmp(prefix, "Vec_", 4) == 0 || strncmp(prefix, "Map_", 4) == 0);
 }
-}
 
-
-impl EmitQueryNs {
     pub static int writes(struct Arena *arena, int node, const char *name)
     {
     int m;
@@ -55,10 +52,7 @@ impl EmitQueryNs {
         if (strcmp((*arena->node(m)).text2, name) == 0) return 1;
     return 0;
 }
-}
 
-
-impl EmitQueryNs {
     pub static int exists_anywhere(struct Arena *arena, int si, const char *tname)
     {
     int n;
@@ -67,10 +61,7 @@ impl EmitQueryNs {
             && strcmp((*arena->node(n)).text2, tname) == 0) return 1;
     return 0;
 }
-}
 
-
-impl EmitQueryNs {
     pub static const char * missing_field_text(struct Arena *arena, int n,
                                                struct Symbols *sym, int si)
     {
@@ -117,10 +108,7 @@ impl EmitQueryNs {
         free(todo);
         return hit;
     }
-}
 
-
-impl EmitQueryNs {
     pub static int param_index(struct MapBind *b, const char *name)
     {
     int i;
@@ -128,14 +116,8 @@ impl EmitQueryNs {
         if (strcmp(b->params.get(i), name) == 0) return i;
     return -1;
 }
-}
 
 
-impl EmitQueryNs {
-}
-
-
-impl EmitQueryNs {
     pub static int is_builtin_Box(struct Symbols *sym, const char *name)
     {
     int inst, ti, tn;
@@ -158,10 +140,7 @@ impl EmitQueryNs {
     return ti < sym->adt()->builtin_tmpl_hi
         && tps[ti].name != 0 && strcmp(tps[ti].name, "Box") == 0;
 }
-}
 
-
-impl EmitQueryNs {
     pub static int impl_score(struct StructImpl *im, int ki)
     {
     int i, j, s, tp;
@@ -174,10 +153,7 @@ impl EmitQueryNs {
     }
     return s;
 }
-}
 
-
-impl EmitQueryNs {
     pub static int needs_layout(const char *type, const char *name)
     {
     const char *pat;
@@ -198,10 +174,7 @@ impl EmitQueryNs {
     }
     return 0;
 }
-}
 
-
-impl EmitQueryNs {
     pub static int inst_index(struct Symbols *sym, const char *type)
     {
     int i, n;
@@ -213,10 +186,7 @@ impl EmitQueryNs {
         if (EmitQueryNs::needs_layout(type, ins[i].name)) return i;
     return -1;
 }
-}
 
-
-impl EmitQueryNs {
     pub static int materializable(const char *t)
     {
     if (!t || !t[0]) return 0;

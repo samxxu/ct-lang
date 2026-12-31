@@ -76,7 +76,7 @@ pub struct TypeChkNs {
     struct ChkHost *chk;
 }
 
-impl TypeChkNs {
+methods TypeChkNs {
     pub static struct TypeChkNs *get(void)
     {
         static struct TypeChkNs type_chk_ns_session;

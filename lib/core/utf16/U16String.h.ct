@@ -100,7 +100,7 @@ pub U16String u16_from_utf8(Str s)
     return out;
 }
 
-impl U16String {
+methods U16String {
     /* JS `length`: code units, not codepoints. */
     pub int len() {
         return self->len;
@@ -251,7 +251,7 @@ impl Drop for U16String {
     }
 }
 
-impl U16String {
+methods U16String {
     /* Explicit factory: a UTF-16 value only comes from a factory. */
     pub static U16String from_utf8(Str s) {
         return u16_from_utf8(s);
@@ -531,7 +531,7 @@ impl U16String {
     }
 }
 
-impl U16Str {
+methods U16Str {
     pub U16String to_string() {
         return ct_u16_alloc(self->ptr, self->len);
     }
@@ -543,7 +543,7 @@ impl U16Str {
     }
 }
 
-impl String {
+methods String {
     /* `String.from_utf16(U16Str)` is the other explicit cross-encoding
        factory; it reuses the UTF-16 view's own encoder. */
     pub static String from_utf16(U16Str s) {

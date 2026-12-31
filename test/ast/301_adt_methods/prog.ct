@@ -8,7 +8,7 @@ struct Slot {
     Point at;
 }
 
-impl Slot {
+methods Slot {
     int twice() {
         return self->at.x * 2;
     }
@@ -19,7 +19,7 @@ enum Cell {
     Empty(int z)
 }
 
-impl Cell {
+methods Cell {
     Slot get(int i) {
         Slot none;
         none.at.x = -1;

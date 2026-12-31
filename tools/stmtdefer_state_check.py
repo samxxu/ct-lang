@@ -134,7 +134,7 @@ def check_source(src):
     elif st.group(1).strip():
         fails.append("%s gained fields: %s" % (FACADE, st.group(1).strip()))
 
-    facade = _impl_body(code, r"\bimpl\s+" + FACADE)
+    facade = _impl_body(code, r"\b(?:impl|methods)\s+" + FACADE)
     if facade is None:
         fails.append("expected exactly one impl %s block" % FACADE)
     else:
@@ -145,7 +145,7 @@ def check_source(src):
             fails.append("impl %s methods are %s, expected only %s"
                          % (FACADE, names, ACCESSOR))
 
-    ops = _impl_body(code, r"\bimpl\s+StmtDeferOps\s+for\s+" + HOLDER)
+    ops = _impl_body(code, r"\b(?:impl|methods)\s+StmtDeferOps\s+for\s+" + HOLDER)
     if ops is None:
         fails.append("expected exactly one impl StmtDeferOps for StmtDefer")
     else:
@@ -156,7 +156,7 @@ def check_source(src):
         if re.search(r"\bstatic\s+int\s+[A-Za-z_][A-Za-z0-9_]*\s*\(", ops):
             fails.append("a static method was added to impl StmtDeferOps")
 
-    if not re.search(r"\bimpl\s+Stmt\s*\{[^}]*\bpub\s+int\s+"
+    if not re.search(r"\b(?:impl|methods)\s+Stmt\s*\{[^}]*\bpub\s+int\s+"
                      + OTHER_HELPER + r"\s*\(", code):
         fails.append("the Stmt::%s helper is missing" % OTHER_HELPER)
     return fails

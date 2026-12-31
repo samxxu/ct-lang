@@ -286,7 +286,7 @@ def check_source(src):
 
     for trait, host in IMPLS:
         blocks = [m for m in re.finditer(
-            r"\bimpl\s+" + trait + r"\s+for\s+" + host + r"\s*\{", code)]
+            r"\b(?:impl|methods)\s+" + trait + r"\s+for\s+" + host + r"\s*\{", code)]
         if len(blocks) != 1:
             fails.append("expected exactly one impl %s for %s block, found %d"
                          % (trait, host, len(blocks)))
@@ -301,7 +301,7 @@ def check_source(src):
                          % (trait, host, names))
 
     for host in sorted(HOSTS):
-        if re.search(r"\bimpl\s+" + host + r"\s*\{", code):
+        if re.search(r"\b(?:impl|methods)\s+" + host + r"\s*\{", code):
             fails.append("the %s hosts gained an inherent impl" % host)
 
     return fails

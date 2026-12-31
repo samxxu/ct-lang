@@ -161,7 +161,7 @@ def check_source(src):
         fails.append("g_slices is no longer a file-scope value definition")
 
     for h in HOST_NAMES:
-        if re.search(r"(?m)^[ \t]*(?:pub[ \t]+)?impl\s+" + h + r"\s*\{", code):
+        if re.search(r"(?m)^[ \t]*(?:pub[ \t]+)?(?:impl|methods)\s+" + h + r"\s*\{", code):
             fails.append("an inherent impl (e.g. a new get()) was added for "
                          + h)
         for trait, (protos, methods) in HOSTS[h]["traits"].items():
@@ -175,7 +175,7 @@ def check_source(src):
             if pc != protos:
                 fails.append("trait %s has %d prototypes, expected %d"
                              % (trait, pc, protos))
-            im = re.search(r"\bimpl\s+" + trait + r"\s+for\s+" + h + r"\s*\{",
+            im = re.search(r"\b(?:impl|methods)\s+" + trait + r"\s+for\s+" + h + r"\s*\{",
                            code)
             if not im:
                 fails.append("impl %s for %s is missing" % (trait, h))

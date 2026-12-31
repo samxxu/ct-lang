@@ -39,7 +39,7 @@ pub U16Str ct_u16_view(uint16_t *p, int len)
     return v;
 }
 
-impl U16Str {
+methods U16Str {
     pub int len() {
         return self->len;
     }

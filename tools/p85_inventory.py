@@ -191,7 +191,7 @@ def find_functions(src, code, pairs):
         par = parent.get(brace)
         if par is not None:
             ehead = split_header(code, par)
-            em = re.match(r"impl\s+(?:(\w+)\s+for\s+)?(\w+)", ehead)
+            em = re.match(r"(?:impl|methods)\s+(?:(\w+)\s+for\s+)?(\w+)", ehead)
             if em:
                 kind = "method"
                 trait = em.group(1)
@@ -220,7 +220,7 @@ def find_top_blocks(code, pairs):
         if m:
             out.append((m.group(1), m.group(2), head))
             continue
-        m = re.match(r"impl\s+(?:(\w+)\s+for\s+)?(\w+)", head)
+        m = re.match(r"(?:impl|methods)\s+(?:(\w+)\s+for\s+)?(\w+)", head)
         if m:
             out.append(("impl", m.group(2), m.group(1) or ""))
     return out

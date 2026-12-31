@@ -9,7 +9,7 @@ pub struct Counter {
     int n;
 }
 
-impl Counter {
+methods Counter {
     ABI static struct Counter *new(int n)
     {
         struct Counter *p = malloc(sizeof(struct Counter));

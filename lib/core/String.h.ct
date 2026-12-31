@@ -103,7 +103,7 @@ pub String ct_str_alloc(const char *p, int len)
     return s;
 }
 
-impl Str {
+methods Str {
     /* LANG-38: join two byte ranges into one new owning `String`. One malloc,
        refs = 1, `\0`/empty semantics unchanged from the retired
        `str_concat` free function; OOM aborts (SH-155). */
@@ -126,7 +126,7 @@ impl Str {
     }
 }
 
-impl String {
+methods String {
     /* Owning factory for a C string (NUL-terminated). SH-225: the CharStr
        `to_string()` spelling lowers to this one-call factory. */
     pub static String from_char_str(const char *p) {
@@ -317,7 +317,7 @@ impl Drop for String {
     }
 }
 
-impl Str {
+methods Str {
     /* Deep copy into a new owning String (moved here from Str.h.ct when the
        unit split: `Str` itself must not depend on `String`). */
     pub String to_string() {
@@ -337,7 +337,7 @@ impl Str {
    through helper functions: a `static` helper called only from an instance
    body has no prototype in compile mode, and calling a sibling method from a
    generic body is forbidden (P15). */
-impl<V> Map<String, V> {
+methods<V> Map<String, V> {
     /* 1 when overwritten, 1 when appended, 0 only for an invalid key (OOM
        aborts, SH-155). The deep copy is the `str_dup` semantics (an independent
        owning handle). */
@@ -613,7 +613,7 @@ impl<V> Map<String, V> {
 
 /* ---- P-7.4-5: UTF-8 codepoint / byte-level API ------------------------- */
 
-impl String {
+methods String {
     /* The read-only single-codepoint view (`s[i]` is the same call through the
        custom subscript protocol). */
     pub Str char_at(int i) {

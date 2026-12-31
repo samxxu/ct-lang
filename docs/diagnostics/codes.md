@@ -102,6 +102,7 @@ $ ct-ast --diagnostics=json prog.ct -o /tmp/x.c
 | W-TYPE-003 | warning | 接口值借用自动存储期局部对象并被存入更长寿命容器（LANG-46）；`ct check` 升为 error | v1.2.0+（未发版） | `warning: interface value of the local 'l' is stored where it outlives this frame ...` | test/ast/lang46_iface_escape.sh |
 | W-TRAIT-001 | warning | 两个 trait 同名方法，取 `use` 顺序首个 | v0.88.3+（未发版） | `warning: ambiguous method: 'f' declared by 'A' and 'B'` | test/ast/p_lang25.sh |
 | W-TRAIT-002 | warning | impl 方法签名与 trait 不一致 | v0.88.3+（未发版） | `warning: signature mismatch: ...` | test/ast/p_lang25.sh |
+| W-TRAIT-003 | warning | `methods` 块自有方法与宿主 `use` 的 trait 方法同名：自有方法优先，trait 方法被遮蔽（LANG-74）；`ct check` 按既有策略升为 error | v1.9.0+（未发版） | `warning: method 'f' is declared by trait 'T' and shadowed by the own method; the own method is used` | test/ast/lang74_methods.sh |
 | W-NAME-001 | warning | 内层 `loop` 遮蔽外层隐式计数器 | v0.88.3+（未发版） | `warning: inner loop shadows ...` | test/ast/p_lang25.sh |
 | W-NAME-002 | warning | 声明名落在 C 实现保留族（`__*` / `_[A-Z]*`，SEC-22/F19a） | v1.2.0+（未发版） | `warning: declaration name '__foo' is reserved for the C implementation` | test/ast/p_sec22.sh |
 | W-DRIVER-001 | warning | 项目 `vendor/std` 遮蔽内置容器层 | v0.88.3+（未发版） | `warning: the built-in Vec/Map supersede ...` | test/ast/p_lang25.sh |
@@ -119,7 +120,7 @@ $ ct-ast --diagnostics=json prog.ct -o /tmp/x.c
 1. **先登记后实现**：新码先加本表一行，再在 `tool/diag/Diag.h.ct` 的两个映射函数里落字符串；两边集合必须相等。
 2. **查重是门禁**：`test/docs/check-docs.py` 断言本表无重复 code、格式合法、级别前缀一致、每格非空、行数 ≥ 20，并扫描 `selfhost/ct-ast/**/*.ct` 的码字面量集合与本文逐项相等。少一行、多一行、拼错大小写都红。
 3. **不得复用**：一个 code 的语义变了就新增 code；旧码保留并在本表标注 `retired`（`retired` 不删除行，但源码不得再引用）。
-4. **一批只做一批**：本表登记 9 个域共 **66** 个已接入的码（`E` 50 + `W` 16：PARSE 22、DRIVER 5、LOWER 7、IR 10、TYPE 7、LANG 3、MEM 8、NAME 2、TRAIT 2）；未映射的既有诊断走各域 `999` 兜底，不得自行发明新域。
+4. **一批只做一批**：本表登记 9 个域共 **67** 个已接入的码（`E` 50 + `W` 17：PARSE 22、DRIVER 5、LOWER 7、IR 10、TYPE 7、LANG 3、MEM 8、NAME 2、TRAIT 3）；未映射的既有诊断走各域 `999` 兜底，不得自行发明新域。
 5. **测试**：每个 code 至少一个可复跑命令（上表最后一列）；新增码必须同时加正例或负例，不能只改文档。
 
 ## 5 边界与非目标

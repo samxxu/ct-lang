@@ -167,7 +167,7 @@ struct Lexer {
    (`range_bound_value` re-reads the spelling); the scanner itself must not
    invoke signed overflow on the way there (UBSAN gate, SH-86 follow-up). */
 struct LexerNs;
-impl LexerNs {
+methods LexerNs {
 static long num_accumulate(long v, int base, int d, int *ovf)
 {
     if (v > (LONG_MAX - d) / base) {
@@ -258,7 +258,7 @@ impl LexOps for Lexer {
    peek. */
 
 /* REF-3b: the former free lexer/cursor entries are methods. */
-impl Lexer {
+methods Lexer {
     pub int view_ok()
 {
     return self->token.tokstr.len >= 0

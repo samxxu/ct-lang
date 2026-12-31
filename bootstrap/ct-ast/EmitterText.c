@@ -54,19 +54,19 @@ int ct_emit_EmitTextNs_dims(const char * dims) {
     return n;
 }
 
-/* selfhost/ct-ast/emit/EmitterText.type.ct:76 */
+/* selfhost/ct-ast/emit/EmitterText.type.ct:70 */
 int ct_emit_EmitTextNs_hoist(int n, char * out, int cap, int * depth) {
     struct grammar_Expr * ex;
     ex = ct_grammar_Expr_get();
     return ex->slices.static_type->__grammar_exprstatictypectypeops_vptr->static_ctype(ex->slices.static_type, n, out, cap, depth, 0);
 }
 
-/* selfhost/ct-ast/emit/EmitterText.type.ct:87 */
+/* selfhost/ct-ast/emit/EmitterText.type.ct:77 */
 const char * ct_emit_EmitTextNs_prefix(int kind) {
     return ((kind == 2) ? "U16String" : "String");
 }
 
-/* selfhost/ct-ast/emit/EmitterText.type.ct:96 */
+/* selfhost/ct-ast/emit/EmitterText.type.ct:82 */
 int ct_emit_EmitTextNs_has_word(const char * txt, const char * w) {
     size_t n = strlen(w);
     const char * p = txt;
@@ -84,7 +84,7 @@ int ct_emit_EmitTextNs_has_word(const char * txt, const char * w) {
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitterText.type.ct:115 */
+/* selfhost/ct-ast/emit/EmitterText.type.ct:96 */
 int ct_emit_EmitTextNs_is_place(const char * e) {
     const char * p = e;
     int n;
@@ -157,7 +157,7 @@ int ct_emit_EmitTextNs_is_place(const char * e) {
     return ((*p) == 0);
 }
 
-/* selfhost/ct-ast/emit/EmitterText.type.ct:168 */
+/* selfhost/ct-ast/emit/EmitterText.type.ct:142 */
 int ct_emit_EmitTextNs_view_ret(const char * t) {
     if (t == 0)     {
         return 0;
@@ -174,7 +174,7 @@ int ct_emit_EmitTextNs_view_ret(const char * t) {
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitterText.type.ct:190 */
+/* selfhost/ct-ast/emit/EmitterText.type.ct:152 */
 int ct_emit_EmitTextNs_has_adt(struct symbols_Symbols * sym, int u, int pub_only) {
     int i;
     int n;
@@ -192,7 +192,7 @@ int ct_emit_EmitTextNs_has_adt(struct symbols_Symbols * sym, int u, int pub_only
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitterText.type.ct:209 */
+/* selfhost/ct-ast/emit/EmitterText.type.ct:165 */
 int ct_emit_EmitTextNs_has_elem_groups(const char * t) {
     int i;
     int depth;
@@ -224,7 +224,7 @@ int ct_emit_EmitTextNs_has_elem_groups(const char * t) {
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitterText.type.ct:243 */
+/* selfhost/ct-ast/emit/EmitterText.type.ct:189 */
 const char * ct_emit_EmitTextNs_ret_ctype(struct symbols_Symbols * sym, int inst, const char * text) {
     const char * cur;
     int ti;

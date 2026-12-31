@@ -8,7 +8,7 @@ enum Opt<T> {
     None(),
 }
 
-impl<T> Opt<T> {
+methods<T> Opt<T> {
     int is_some() {
         match (self) {
             Opt.Some(v) => { return 1; }

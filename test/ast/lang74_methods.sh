@@ -12,6 +12,7 @@
 # Usage: bash test/ast/lang74_methods.sh <ct-ast>
 set -u
 CT=${1:?usage: lang74_methods.sh <ct-ast>}
+CC=${CC:-cc}
 case "$CT" in /*) ;; *) CT=$(cd "$(dirname "$CT")" && pwd)/$(basename "$CT") ;; esac
 root=$(cd -- "$(dirname -- "$0")/../.." && pwd)
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/lang74.XXXXXX") || exit 1

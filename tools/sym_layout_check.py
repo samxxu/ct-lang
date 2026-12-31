@@ -322,9 +322,9 @@ def selftest():
 
         # 1. an eleventh facade / new free function
         fresh()
-        mutate(SYMBOLS, "impl Symbols {\n",
+        mutate(SYMBOLS, "methods Symbols {\n",
                "pub int sym_bogus(struct Symbols *self);\n"
-               "impl Symbols {\n")
+               "methods Symbols {\n")
         count[0] += 1
         if not check(work)[0]:
             fails.append("extra pub free function did not turn red")
@@ -391,16 +391,16 @@ def selftest():
         if retired_batch is not None:
             name, entries, accessors = retired_batch
             fresh()
-            mutate(SYMBOLS, "impl Symbols {\n",
+            mutate(SYMBOLS, "methods Symbols {\n",
                    "pub int %s(struct Symbols *self, const char *name);\n"
-                   "impl Symbols {\n" % entries[0])
+                   "methods Symbols {\n" % entries[0])
             count[0] += 1
             if not check(work)[0]:
                 fails.append("re-published %s entry did not turn red" % name)
             fresh()
-            mutate(SYMBOLS, "impl Symbols {\n",
+            mutate(SYMBOLS, "methods Symbols {\n",
                    "pub struct TypeTable *%s(struct Symbols *self);\n"
-                   "impl Symbols {\n" % accessors[0])
+                   "methods Symbols {\n" % accessors[0])
             count[0] += 1
             if not check(work)[0]:
                 fails.append("re-declared %s accessor did not turn red" % name)

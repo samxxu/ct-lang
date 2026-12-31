@@ -187,7 +187,7 @@ def check_source(src):
         if re.search(r"[A-Za-z_][A-Za-z0-9_]*\s*->\s*[A-Za-z_]", body):
             fails.append("%s() dereferences an instance handle" % ACCESSOR)
 
-    factory = _impl_body(code, r"\bimpl\s+" + HOLDER + r"\b")
+    factory = _impl_body(code, r"\b(?:impl|methods)\s+" + HOLDER + r"\b")
     if factory is None:
         fails.append("expected exactly one impl %s block" % HOLDER)
     else:
@@ -199,7 +199,7 @@ def check_source(src):
         if inst:
             fails.append("impl %s gained instance members: %s" % (HOLDER, inst))
 
-    graphs = _impl_bodies(code, r"\bimpl\s+UnitGraph\b")
+    graphs = _impl_bodies(code, r"\b(?:impl|methods)\s+UnitGraph\b")
     if len(graphs) != 2:
         fails.append("expected exactly two impl UnitGraph blocks, found %d"
                      % len(graphs))
@@ -216,7 +216,7 @@ def check_source(src):
             fails.append("impl UnitGraph gained instance members: %s" % inst)
 
     trait_body = _impl_body(
-        code, r"\bimpl\s+ct_UnitGraphNsRecOps\s+for\s+" + HOLDER + r"\b")
+        code, r"\b(?:impl|methods)\s+ct_UnitGraphNsRecOps\s+for\s+" + HOLDER + r"\b")
     if trait_body is None:
         fails.append("expected impl ct_UnitGraphNsRecOps for " + HOLDER)
     else:

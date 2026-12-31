@@ -40,7 +40,7 @@ Chinese is normative. This is the informative English mirror of the Chinese orig
 - [4. Expansion Rules](#4-expansion-rules)
 - [4.1 trait → vtable Types](#41-trait--vtable-types)
 - [4.2 struct + use → Append a vptr Field](#42-struct--use--append-a-vptr-field)
-- [4.3 impl → Static Methods + vtable Variables](#43-impl--static-methods--vtable-variables)
+- [4.3 Three forms: struct / methods / impl](#43-three-forms-struct--methods--impl)
 - [4.4 Variable Declarations → Qualified `struct` + Appended vptr Designated Initializer](#44-variable-declarations--qualified-struct--appended-vptr-designated-initializer)
 - [4.5 Method Call Rewriting](#45-method-call-rewriting)
 - [4.6 Plain Function Signatures → Qualified struct Types](#46-plain-function-signatures--qualified-struct-types)
@@ -369,7 +369,7 @@ details follow the individual subsections of §4—this document does not write 
 | Visibility | top-level `pub`; method-level `pub` in `impl` | §4.60 |
 | External declaration | `extern` | §4 |
 | trait / struct / union / enum / typedef | `trait T { … }`, `struct S { … } use T;` | §4.7–§4.8, §4.51 |
-| impl | `impl T for S { … }`, inherent `impl S { … }` | §4.60 |
+| methods / impl | own methods `methods S { … }` (`impl S { … }` is a 1.x deprecated alias); trait impl `impl T for S { … }` | §4.3, §4.60 |
 | Generics | generic functions, generic structs, generic traits | §4.48, §4.51, §4.54, §4.55 |
 | Function / global | `ret name(params) { … }`, `[pub] T g = …;` | §1, §5 |
 | static assertion / raw text | `static_assert(…)`, `#ct-raw` block | §4.41 |
@@ -449,7 +449,38 @@ struct Person {
 The field body is preserved verbatim; vptr fields are appended at the end in the order the
 `use` clauses are written.
 
-### 4.3 impl → Static Methods + vtable Variables
+### 4.3 Three forms: struct / methods / impl
+
+Ct spells the three responsibilities of a type apart; **source shape = emitted shape = cost model**:
+
+| Form | Meaning | C lowering | Cost |
+| --- | --- | --- | --- |
+| `struct Vec { ... }` | Plain data, C-style record | plain `struct` | 0 |
+| `methods Vec { ... }` | Own method set: instance methods (implicit `self`, omitted from the source parameter list) + `static` methods | named C function direct call (`ct_Vec_push(&v, 42)`) | zero abstraction tax, no vtable |
+| `impl T for X { ... }` | Dedicated trait implementation | vtable + `__<trait>_vptr` dispatch | runtime polymorphism cost |
+
+**Implicit `self` contract**: an instance method of `methods X` has the implicit receiver `self` (`struct X *`),
+omitted from the source parameter list; a `static` method has no `self`. Methods of `impl T for X` likewise
+take an implicit `self`, but implement a slot declared by trait `T`.
+
+**Parsing rules**:
+
+- `methods X { }` is the encouraged spelling for the own method set (inherent methods) on struct and enum ADT
+  types; it is declared once. The template form is `methods<T> Name<Args> { … }`; `methods` cannot carry
+  `use` / `for` (it is not a trait implementation).
+- **Uniqueness (hard error)**: at most one `methods X { }` block per type (`duplicate methods block`), and at
+  most one `impl T for X { }` block per `(type, trait)` pair (`duplicate impl of trait`).
+- **`impl X { }` is a 1.x deprecated alias**: still accepted with the same semantics as `methods X { }`, but it
+  emits the deprecation warning `'impl X { }' is deprecated; write 'methods X { }'` (an error under
+  `--deny-deprecated`); 2.0 removes it (then `impl` only means trait implementation).
+- **Own method wins**: when a `use`d trait method has the same name as an own `methods` method, the own method
+  is called directly; the shadowed trait method produces a non-error hint:
+  `method 'f' is declared by trait 'T' and shadowed by the own method; the own method is used`.
+  Calling the shadowed trait implementation requires explicitly boxing the value into an interface value.
+- Emission: the `methods` direct-call path has no vtable reference (`nm` shows no `__vptr` / `_vtbl`); the
+  `impl T for X` vtable path is unchanged.
+
+Lowering of a trait implementation `impl T for X`:
 
 ```c
 impl Greeter for Person {
@@ -470,38 +501,25 @@ static struct Greeter_vtbl Person_Greeter_vtable = {
 };
 ```
 
-- The generated function's parameters are "`void *self` + the method parameters written in the
-  impl", and the first line of the body is always the `_self` cast.
-- The method body is dedented by its common minimum indentation and then re-indented with 4
-  spaces.
-- **The method body goes through exactly the same rewriting pipeline as top-level code**: first
-  `self` (a pointer to the current struct) and the method parameters written in the impl are
-  registered in the variable table, then `transform_line` runs line by line, and finally the
-  identifier `self` is renamed to `_self`. Consequently every kind of receiver inside a method
-  body is dispatched exactly as in top-level code:
-  - Sibling methods: `self->other()` → `_self->__<trait>_vptr->other(_self)`;
-  - Field chains: `self->field->m()` → `_self->field->__<trait>_vptr->m(_self->field)`
-    (recursive; see §4.5);
-  - Method parameters: `o->m()` → `o->__<trait>_vptr->m(o)`, `v.m()` →
-    `v.__<trait>_vptr->m(&v)`;
+- The generated function's parameters are "`void *self` + the method parameters written in the method/impl",
+  and the first line of the body is always the `_self` cast.
+- The method body is dedented by its common minimum indentation and then re-indented with 4 spaces.
+- **The method body goes through exactly the same rewriting pipeline as top-level code**: first `self` (a
+  pointer to the current struct) and the method parameters are registered in the variable table, then
+  `transform_line` runs line by line, and finally `self` is renamed to `_self`.
+  - Sibling methods: `self->other()` → `_self->__<trait>_vptr->other(_self)` (or a direct `X_other(_self)` for a `methods` method);
+  - Field chains: `self->field->m()` → `_self->field->__<trait>_vptr->m(_self->field)` (recursive; see §4.5);
+  - Method parameters: `o->m()` → `o->__<trait>_vptr->m(o)`, `v.m()` → `v.__<trait>_vptr->m(&v)`;
   - Local variables inside the method body: `P q; q.m();` → `q.__<trait>_vptr->m(&q)`.
-  - **Same name across traits**: when several traits in the host's `use` clause declare a method
-    `f`, a bare call `s.f()` picks **the first** match in `use` order
-    (`s.__<first trait>_vptr->f(&s)`). Order is semantics and is a **known limitation**; to call
-    another implementation, box `s` into the target trait's interface value
-    (`struct B_iface x = B_of(&s); x->f();`) or rename the method.
-- Whenever a method body will produce dispatch, a forward declaration
-  `static struct <Trait>_vtbl <Struct>_<Trait>_vtable;` is emitted before the method functions,
-  resolving the forward reference to the vtable variable (a C tentative definition followed by a
-  definition with an initializer is legal).
-- vtable initializer entries follow **the order written in the impl** (probe `vt.ct`: the trait
-  declares `b` first and the impl writes `a` first, and the output puts `.a` first), not the
-  declaration order of the trait's methods; this affects only the output shape, not dispatch.
-- Cross-unit (ct-ast `build` mode): when **both the trait and the struct are marked `pub`**, the
-  vtable becomes externally linked—the header of the declaring unit emits
-  `extern struct <Trait>_vtbl <Struct>_<Trait>_vtable;`, the implementing unit provides the
-  definition, and consuming units can box directly. Otherwise it stays `static`, and the `impl`
-  for a given `struct`/trait pair must live in the same compilation unit.
+  - **Same name across traits**: when several traits in the host's `use` clause declare a method `f`, a bare
+    call `s.f()` picks **the first** match in `use` order. Order is semantics and is a **known limitation**;
+    box `s` into the target trait's interface value or rename to call another implementation.
+- Whenever a method body produces dispatch, a forward declaration
+  `static struct <Trait>_vtbl <Struct>_<Trait>_vtable;` is emitted before the method function.
+- vtable initialiser entries follow the **declaration order in the trait implementation**, not the trait
+  declaration order; this only affects emitted shape.
+- Cross-unit (`ct build`): when both trait and struct are `pub`, the vtable is externally linked; otherwise it
+  stays `static` and the `impl` for a `(struct, trait)` pair must live in one unit.
 
 ### 4.4 Variable Declarations → Qualified `struct` + Appended vptr Designated Initializer
 

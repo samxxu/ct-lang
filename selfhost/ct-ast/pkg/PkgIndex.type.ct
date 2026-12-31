@@ -32,7 +32,7 @@ pub struct PkgIndex {
 
 
 struct IndexModelNs;
-impl IndexModelNs {
+methods IndexModelNs {
 pub static int index_err_add(char **errs, int *nerr, int *cerr,
                          int line, const char *kind, const char *msg)
 {
@@ -57,7 +57,7 @@ pub static int index_err_add(char **errs, int *nerr, int *cerr,
 }
 
 struct IndexModelNs;
-impl IndexModelNs {
+methods IndexModelNs {
 pub static void index_json_str(const char *s)
 {
     const unsigned char *p = (const unsigned char *)s;
@@ -86,7 +86,7 @@ pub static void index_json_str(const char *s)
 
 /* Emit the accumulated row errors as a JSON array body (no brackets). */
 struct IndexModelNs;
-impl IndexModelNs {
+methods IndexModelNs {
 pub static void index_json_err_list(const char *errs, int nerr)
 {
     int i;
@@ -109,7 +109,7 @@ pub static void index_json_err_list(const char *errs, int nerr)
    could not be read. Exit 2 (contract §4.4). `--json` must still be a failure
    object -- never `ok:true` for a directory/device/FIFO (PKG-14). */
 struct IndexModelNs;
-impl IndexModelNs {
+methods IndexModelNs {
 pub static int index_io_fail(const char *prog, const char *path, int json,
                          const char *kind, const char *msg)
 {
@@ -130,7 +130,7 @@ pub static int index_io_fail(const char *prog, const char *path, int json,
 }
 
 struct IndexModelNs;
-impl IndexModelNs {
+methods IndexModelNs {
 pub static int index_name_ok(const char *s)
 {
     const char *p;
@@ -149,7 +149,7 @@ pub static int index_name_ok(const char *s)
    resolver's `version_parse` is looser (it accepts a bare major); verify is
    the strict contract check. */
 struct IndexModelNs;
-impl IndexModelNs {
+methods IndexModelNs {
 pub static int index_version_ok(const char *s)
 {
     const char *p;

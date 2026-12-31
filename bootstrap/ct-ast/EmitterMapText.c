@@ -28,7 +28,7 @@ const char * ct_emit_EmitMapTextNs_clean_type_text(const char * in);
 const char * ct_emit_EmitMapTextNs_recipe_callee_text(const char * call);
 int ct_emit_EmitMapTextNs_is_ident(int c);
 int ct_emit_EmitMapTextNs_repeatable(struct ast_Arena * a, int n);
-/* selfhost/ct-ast/emit/EmitterMapText.type.ct:54 */
+/* selfhost/ct-ast/emit/EmitterMapText.type.ct:51 */
 const char * ct_emit_EmitMapTextNs_bind_key_text(const char * in) {
     const char * k = ct_semantics_TypeCheck_type_key_text(in);
     if ((!k))     {
@@ -46,7 +46,7 @@ const char * ct_emit_EmitMapTextNs_bind_key_text(const char * in) {
     return k;
 }
 
-/* selfhost/ct-ast/emit/EmitterMapText.type.ct:68 */
+/* selfhost/ct-ast/emit/EmitterMapText.type.ct:62 */
 const char * ct_emit_EmitMapTextNs_clean_type_text(const char * in) {
     size_t n = 0;
     if ((!in))     {
@@ -61,7 +61,7 @@ const char * ct_emit_EmitMapTextNs_clean_type_text(const char * in) {
     return ct_source_InternNs_intern_len(in, (int)(n));
 }
 
-/* selfhost/ct-ast/emit/EmitterMapText.type.ct:81 */
+/* selfhost/ct-ast/emit/EmitterMapText.type.ct:72 */
 const char * ct_emit_EmitMapTextNs_recipe_callee_text(const char * call) {
     const char * b;
     size_t n = 0;
@@ -76,12 +76,12 @@ const char * ct_emit_EmitMapTextNs_recipe_callee_text(const char * call) {
     return ct_source_InternNs_intern_len(b, (int)(n));
 }
 
-/* selfhost/ct-ast/emit/EmitterMapText.type.ct:99 */
+/* selfhost/ct-ast/emit/EmitterMapText.type.ct:87 */
 int ct_emit_EmitMapTextNs_is_ident(int c) {
     return (((((c >= 'a') && (c <= 'z')) || ((c >= 'A') && (c <= 'Z'))) || ((c >= '0') && (c <= '9'))) || (c == '_'));
 }
 
-/* selfhost/ct-ast/emit/EmitterMapText.type.ct:108 */
+/* selfhost/ct-ast/emit/EmitterMapText.type.ct:93 */
 int ct_emit_EmitMapTextNs_repeatable(struct ast_Arena * a, int n) {
     int * todo;
     int cap;

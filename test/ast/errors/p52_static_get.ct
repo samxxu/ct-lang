@@ -3,7 +3,7 @@ struct X {
     int n;
 }
 
-impl X {
+methods X {
     static int get(char *k)
     {
         return 1;

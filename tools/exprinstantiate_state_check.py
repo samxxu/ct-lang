@@ -142,7 +142,7 @@ def check_source(src):
             fails.append("%s() calls a method through an instance handle"
                          % ACCESSOR)
 
-    accessor = _impl_body(code, r"\bimpl\s+" + HOLDER)
+    accessor = _impl_body(code, r"\b(?:impl|methods)\s+" + HOLDER)
     if accessor is None:
         fails.append("expected exactly one impl %s block" % HOLDER)
     else:
@@ -153,8 +153,8 @@ def check_source(src):
             fails.append("impl %s static methods are %s, expected exactly %s"
                          % (HOLDER, names, STATICS))
 
-    inst = _impl_body(code, r"\bimpl\s+ExprInstantiate\s+for\s+" + HOLDER)
-    ops = _impl_body(code, r"\bimpl\s+ExprInstantiateCallOps\s+for\s+" + HOLDER)
+    inst = _impl_body(code, r"\b(?:impl|methods)\s+ExprInstantiate\s+for\s+" + HOLDER)
+    ops = _impl_body(code, r"\b(?:impl|methods)\s+ExprInstantiateCallOps\s+for\s+" + HOLDER)
     if inst is None or ops is None:
         fails.append("expected impl ExprInstantiate and impl "
                      "ExprInstantiateCallOps for " + HOLDER)
@@ -172,7 +172,7 @@ def check_source(src):
             fails.append("a static method was added to impl "
                          "ExprInstantiateCallOps")
 
-    expr_impl = _impl_body(code, r"\bimpl\s+Expr\b")
+    expr_impl = _impl_body(code, r"\b(?:impl|methods)\s+Expr\b")
     if expr_impl is None:
         fails.append("expected exactly one impl Expr block")
     elif not re.search(

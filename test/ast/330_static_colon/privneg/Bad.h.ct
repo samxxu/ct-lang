@@ -9,7 +9,7 @@ struct Bad {
     int n;
 }
 
-impl Bad {
+methods Bad {
     pub static Bad make(void)
     {
         Bad b;

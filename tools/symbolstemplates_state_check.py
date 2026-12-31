@@ -214,7 +214,7 @@ def check_source(src):
             if pc != protos:
                 fails.append("trait %s has %d prototypes, expected %d"
                              % (trait, pc, protos))
-            im = re.search(r"\bimpl\s+" + trait + r"\s+for\s+" + h + r"\s*\{",
+            im = re.search(r"\b(?:impl|methods)\s+" + trait + r"\s+for\s+" + h + r"\s*\{",
                            code)
             if not im:
                 fails.append("impl %s for %s is missing" % (trait, h))

@@ -86,17 +86,17 @@ const char * ct_emit_EmitName_export_name(const char * name) {
     return ct_source_ct_internf("ct_%s", name);
 }
 
-/* selfhost/ct-ast/emit/EmitterCore.type.ct:78 */
+/* selfhost/ct-ast/emit/EmitterCore.type.ct:74 */
 const char * ct_emit_EmitName_export_join(const char * a, const char * b, const char * c) {
     return ct_emit_EmitName_export_name(ct_source_ct_scratch_fmt("%s_%s%s", (a ? a : ""), (b ? b : ""), (c ? c : "")));
 }
 
-/* selfhost/ct-ast/emit/EmitterCore.type.ct:88 */
+/* selfhost/ct-ast/emit/EmitterCore.type.ct:80 */
 const char * ct_emit_EmitName_export_join3(const char * a, const char * b, const char * c) {
     return ct_emit_EmitName_export_name(ct_source_ct_scratch_fmt("%s_%s_%s", (a ? a : ""), (b ? b : ""), (c ? c : "")));
 }
 
-/* selfhost/ct-ast/emit/EmitterCore.type.ct:345 */
+/* selfhost/ct-ast/emit/EmitterCore.type.ct:343 */
 int ct_emit_Emitter_emit_user_marker(struct emit_Emitter *self, int n) {
     struct emit_Emitter *_self = self;
     int bi;
@@ -127,7 +127,7 @@ int ct_emit_Emitter_emit_user_marker(struct emit_Emitter *self, int n) {
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitterCore.type.ct:363 */
+/* selfhost/ct-ast/emit/EmitterCore.type.ct:361 */
 void ct_emit_Emitter_emit_raw_c_text(struct emit_Emitter *self, const char * t, int len) {
     struct emit_Emitter *_self = self;
     int i = 0;

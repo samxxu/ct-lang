@@ -31,7 +31,7 @@ pub struct LineIndex {
 pub struct LineIndexNs {
 }
 
-impl LineIndexNs {
+methods LineIndexNs {
     pub static void init(struct LineIndex *ix)
     {
         if (ix->starts.len() > 0) ix->starts.release();

@@ -22,7 +22,7 @@ pub struct NodeRef {
 }
 
 struct NodeRefNs;
-impl NodeRefNs {
+methods NodeRefNs {
 pub static struct NodeRef noderef_new(struct Arena *a, int index)
 {
     struct NodeRef r;
@@ -33,7 +33,7 @@ pub static struct NodeRef noderef_new(struct Arena *a, int index)
 }
 
 struct NodeRefNs;
-impl NodeRefNs {
+methods NodeRefNs {
 pub static int noderef_index(struct NodeRef r)
 {
     return r.index;
@@ -41,7 +41,7 @@ pub static int noderef_index(struct NodeRef r)
 }
 
 struct NodeRefNs;
-impl NodeRefNs {
+methods NodeRefNs {
 pub static int noderef_kind(struct NodeRef r)
 {
     struct Node *n;

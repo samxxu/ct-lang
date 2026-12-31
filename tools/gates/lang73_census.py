@@ -42,7 +42,7 @@ EXPECTED = os.path.join(os.path.dirname(os.path.abspath(__file__)),
 # `impl Trait for Type {` -- a trait implementation.
 TRAIT_IMPL_RE = re.compile(r"^\s*impl\s+([A-Za-z_][A-Za-z0-9_]*)\s+for\s+([A-Za-z_][A-Za-z0-9_]*)")
 # `impl Foo {` / `impl Ns {` -- inherent or namespace block, not a trait impl.
-INHERENT_IMPL_RE = re.compile(r"^\s*impl\s+([A-Za-z_][A-Za-z0-9_]*)\s*\{")
+INHERENT_IMPL_RE = re.compile(r"^\s*(?:impl|methods)\s+([A-Za-z_][A-Za-z0-9_]*)\s*\{")
 # Type declarations owned by this unit. Column-0 only: an indented `struct
 # stat st;` is a LOCAL VARIABLE, not a type the unit owns, and counting those
 # put 47 units into `mixed` on the first run of this tool.

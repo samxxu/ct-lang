@@ -120,7 +120,7 @@ pub struct ExprBinding {
 }
 
 
-impl Expr {
+methods Expr {
 pub int bind_conv_struct_like( const char *t){
     const char *p = t;
 

@@ -80,7 +80,7 @@ pub struct MapTable {
 pub struct MapTableNs {
 }
 
-impl MapTableNs {
+methods MapTableNs {
     pub static struct MapBind *bind_at(Vec<MapTable> *maps, int i, int j)
     {
         struct MapTable *row = maps->at(i);

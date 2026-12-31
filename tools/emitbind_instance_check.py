@@ -113,7 +113,7 @@ def struct_fields(text, name):
 
 def impl_body(text, head):
     """Body text of `impl <head> {` (the first at column 0), or None."""
-    m = re.search(r"(?m)^impl\s+%s\s*\{" % re.escape(head), text)
+    m = re.search(r"(?m)^(?:impl|methods)\s+%s\s*\{" % re.escape(head), text)
     if not m:
         return None
     depth = 0

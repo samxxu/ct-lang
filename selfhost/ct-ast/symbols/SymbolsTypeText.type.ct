@@ -60,7 +60,7 @@ pub struct SymbolsTypeText {
 pub struct TypeTextNs {
 }
 
-impl TypeTextNs {
+methods TypeTextNs {
     static int word_char(int c)
     {
         return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')
@@ -325,7 +325,7 @@ impl TypeTextNs {
 pub struct TypeInstNs {
 }
 
-impl TypeInstNs {
+methods TypeInstNs {
     pub static int rows_fill(Vec<char *> *rows, int need)
     {
         char *row;

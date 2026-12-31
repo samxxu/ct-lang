@@ -73,7 +73,7 @@ static const unsigned int g_sha_k[64] = {
 
 
 struct PkgShaNs;
-impl PkgShaNs {
+methods PkgShaNs {
 pub static void sha256_init(struct Sha256 *s)
 {
     s->h[0] = 0x6a09e667;
@@ -90,7 +90,7 @@ pub static void sha256_init(struct Sha256 *s)
 }
 struct PkgShaNs;
 struct PkgShaNsRec;
-impl PkgShaNsRec {
+methods PkgShaNsRec {
 /* SH-192: the 32-bit rotate for SHA-256.  A private static inline helper
    instead of the old function-like macro: the argument is evaluated once and
    n is masked to 0..31 so n == 0 cannot shift by the full width.  It rides the
@@ -102,7 +102,7 @@ impl PkgShaNsRec {
     return n == 0u ? x : (x >> n) | (x << (32u - n));
 }
 }
-impl PkgShaNs {
+methods PkgShaNs {
 pub static void sha256_block(struct Sha256 *s, const unsigned char *p)
 {
     unsigned int w[64];
@@ -153,7 +153,7 @@ pub static void sha256_block(struct Sha256 *s, const unsigned char *p)
 }
 }
 struct PkgShaNs;
-impl PkgShaNs {
+methods PkgShaNs {
 pub static void sha256_update(struct Sha256 *s, const unsigned char *p, size_t n)
 {
     size_t i;
@@ -169,7 +169,7 @@ pub static void sha256_update(struct Sha256 *s, const unsigned char *p, size_t n
 }
 }
 struct PkgShaNs;
-impl PkgShaNs {
+methods PkgShaNs {
 pub static void sha256_final(struct Sha256 *s)
 {
     unsigned char pad[64];
@@ -188,7 +188,7 @@ pub static void sha256_final(struct Sha256 *s)
 }
 }
 struct PkgShaNs;
-impl PkgShaNs {
+methods PkgShaNs {
 pub static void sha256_hex(const struct Sha256 *s, char *out)
 {
     int i, j;
@@ -203,7 +203,7 @@ pub static void sha256_hex(const struct Sha256 *s, char *out)
 }
 
 struct PkgShaNs;
-impl PkgShaNs {
+methods PkgShaNs {
 /* SH-175 v2 framing: a record is
  *
  *   <path-len>:<path><type><mode-len>:<mode>[<bytes-len>:<bytes>]
@@ -334,7 +334,7 @@ pub static int sha256_file(struct Sha256 *s, const char *rel, const char *path,
 }
 }
 struct PkgShaNs;
-impl PkgShaNs {
+methods PkgShaNs {
 pub static char *sha_join(const char *a, const char *b)
 {
     size_t la, lb;
@@ -352,7 +352,7 @@ pub static char *sha_join(const char *a, const char *b)
 }
 }
 struct PkgShaNs;
-impl PkgShaNs {
+methods PkgShaNs {
 pub static char *sha_copy(const char *s)
 {
     size_t l;
@@ -367,7 +367,7 @@ pub static char *sha_copy(const char *s)
 }
 }
 struct PkgShaNs;
-impl PkgShaNs {
+methods PkgShaNs {
 pub static int sha_paths_add(struct ShaPaths *sp, const char *rel)
 {
     char *copy;
@@ -384,7 +384,7 @@ pub static int sha_paths_add(struct ShaPaths *sp, const char *rel)
 }
 }
 struct PkgShaNs;
-impl PkgShaNs {
+methods PkgShaNs {
 pub static void sha_paths_free(struct ShaPaths *sp)
 {
     int i;
@@ -395,7 +395,7 @@ pub static void sha_paths_free(struct ShaPaths *sp)
 }
 }
 struct PkgShaNs;
-impl PkgShaNs {
+methods PkgShaNs {
 /* SH-175: the sorted walk list must be a set of non-empty relative paths before
    its records reach the digest. The walk cannot produce a duplicate in normal
    use, but the digest itself must not depend on that assumption: an empty path
@@ -446,7 +446,7 @@ pub trait ct_PkgShaNsRecOps {
 pub struct PkgShaNsRec {
 } use ct_PkgShaNsRecOps;
 
-impl PkgShaNsRec {
+methods PkgShaNsRec {
     pub static struct PkgShaNsRec *get()
     {
         static struct PkgShaNsRec pkg_sha_ns_rec_session;
@@ -454,7 +454,7 @@ impl PkgShaNsRec {
     }
 }
 
-impl PkgShaNs {
+methods PkgShaNs {
     pub static int sha_collect(const char *dir, const char *rel, struct ShaPaths *sp)
     {
         struct PkgShaNsRec *ns = PkgShaNsRec::get();
@@ -540,7 +540,7 @@ int sha_collect_rec(const char *dir, const char *rel, struct ShaPaths *sp)
 }
 }
 struct PkgStoreNs;
-impl PkgStoreNs {
+methods PkgStoreNs {
 pub static void sha_sort(struct ShaPaths *sp)
 {
     char *tmp;
@@ -558,7 +558,7 @@ pub static void sha_sort(struct ShaPaths *sp)
 }
 }
 struct PkgStoreNs;
-impl PkgStoreNs {
+methods PkgStoreNs {
     pub static int pkgo_copy_file(struct Pkg *self_, const char *src, const char *dst)
     {
         FILE *in, *out;
@@ -607,7 +607,7 @@ pub trait ct_PkgStoreNsRecOps {
 pub struct PkgStoreNsRec {
 } use ct_PkgStoreNsRecOps;
 
-impl PkgStoreNsRec {
+methods PkgStoreNsRec {
     pub static struct PkgStoreNsRec *get()
     {
         static struct PkgStoreNsRec pkg_store_ns_rec_session;
@@ -626,7 +626,7 @@ impl PkgStoreNsRec {
     }
 }
 
-impl PkgStoreNs {
+methods PkgStoreNs {
     pub static int pkgo_copy_tree(struct Pkg *self_, const char *src, const char *dst)
     {
         struct PkgStoreNsRec *ns = PkgStoreNsRec::get();
@@ -683,7 +683,7 @@ impl ct_PkgStoreNsRecOps for PkgStoreNsRec {
     }
 }
 struct PkgStoreNs;
-impl PkgStoreNs {
+methods PkgStoreNs {
     pub static int pkgo_dir_digest_mode(struct Pkg *self_, const char *dir,
                                         char *out, size_t cap, int v1)
     {
@@ -734,14 +734,14 @@ impl PkgStoreNs {
     }
 }
 struct PkgStoreNs;
-impl PkgStoreNs {
+methods PkgStoreNs {
     pub static int pkgo_dir_digest(struct Pkg *self_, const char *dir, char *out, size_t cap)
     {
         return PkgStoreNs::pkgo_dir_digest_mode(self_, dir, out, cap, 0);
     }
 }
 struct PkgStoreNs;
-impl PkgStoreNs {
+methods PkgStoreNs {
     pub static int pkgo_ensure_dir(struct Pkg *self_, const char *path)
     {
         struct stat st;
@@ -752,7 +752,7 @@ impl PkgStoreNs {
     }
 }
 struct PkgStoreNs;
-impl PkgStoreNs {
+methods PkgStoreNs {
 pub static char *pkg_store_root(void)
 {
     const char *ct, *home;
@@ -768,7 +768,7 @@ pub static char *pkg_store_root(void)
 }
 }
 struct PkgStoreNs;
-impl PkgStoreNs {
+methods PkgStoreNs {
 pub static char *pkg_store_dir(const char *publisher, const char *name, const char *ver)
 {
     char *root;
@@ -784,7 +784,7 @@ pub static char *pkg_store_dir(const char *publisher, const char *name, const ch
 }
 }
 struct PkgStoreNs;
-impl PkgStoreNs {
+methods PkgStoreNs {
 pub static char *pkg_store_pkgdir(const char *full, const char *ver)
 {
     char *root;
@@ -800,7 +800,7 @@ pub static char *pkg_store_pkgdir(const char *full, const char *ver)
 }
 }
 struct PkgStoreNs;
-impl PkgStoreNs {
+methods PkgStoreNs {
 pub static int pkg_mkdirs(const char *path)
 {
     char *tmp;
@@ -822,7 +822,7 @@ pub static int pkg_mkdirs(const char *path)
 }
 }
 struct PkgStoreNs;
-impl PkgStoreNs {
+methods PkgStoreNs {
 pub static int pkg_identity_check(const char *src, const char *publisher,
                               const char *name, const char *nsroot)
 {
@@ -839,7 +839,7 @@ pub static int pkg_identity_check(const char *src, const char *publisher,
 }
 }
 struct PkgStoreNs;
-impl PkgStoreNs {
+methods PkgStoreNs {
 pub static char *pkg_store_commit(const char *src, const char *publisher, const char *name,
                               const char *ver, const char *nsroot, const char *dig)
 {

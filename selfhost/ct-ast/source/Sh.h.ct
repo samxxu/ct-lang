@@ -51,7 +51,7 @@ pub char *ct_scratch_fmt(const char *fmt, ...);
 pub struct TextNs {
 }
 
-impl TextNs {
+methods TextNs {
     static int need(char **buf, int *cap, int need, int init)
     {
         int ncap;
@@ -194,7 +194,7 @@ pub struct Scratch {
 }
 
 struct Scratch;
-impl Scratch {
+methods Scratch {
     /* The one run-scoped instance: created on first use, emptied by
        `scratch_free_all`, never released. */
     pub static struct Scratch * get(void)

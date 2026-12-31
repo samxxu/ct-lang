@@ -5,7 +5,7 @@ pub struct Counter {
     int n;
 }
 
-impl Counter {
+methods Counter {
     pub static Counter make(int n) {
         Counter c;
         c.n = n;

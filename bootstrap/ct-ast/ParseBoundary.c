@@ -67,117 +67,117 @@ void ct_semantics_BndCfg_init(void) {
     ct_grammar_PuCfg_init();
 }
 
-/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:60 */
+/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:56 */
 int ct_semantics_BndCfg_report(void) {
     return ct_grammar_PuFail_report();
 }
 
-/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:67 */
+/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:61 */
 int ct_semantics_BndCfg_fail_driver(const char * msg) {
     return ct_grammar_PuFail_fail_driver(msg);
 }
 
-/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:74 */
+/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:66 */
 int ct_semantics_BndCfg_fail_at_col(struct source_Pos srcpos, const char * msg) {
     return ct_grammar_PuFail_fail_at_col(srcpos, msg);
 }
 
-/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:81 */
+/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:71 */
 void ct_semantics_BndCfg_clear_error(void) {
     ct_grammar_PuFail_clear_error();
 }
 
-/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:88 */
+/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:76 */
 void ct_semantics_BndCfg_set_json(int on, int to_stderr, int codes) {
     ct_grammar_PuFail_set_json(on, to_stderr, codes);
 }
 
-/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:97 */
+/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:81 */
 int ct_semantics_BndCfg_set_source(const char * src, int len) {
     return ct_grammar_PuCfg_set_source(src, len);
 }
 
-/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:104 */
+/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:86 */
 const char * ct_semantics_BndCfg_source(void) {
     return ct_grammar_PuCfg_source();
 }
 
-/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:111 */
+/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:91 */
 int ct_semantics_BndCfg_source_len(void) {
     return ct_grammar_PuCfg_source_len();
 }
 
-/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:120 */
+/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:96 */
 void ct_semantics_BndCfg_set_path(const char * path) {
     ct_grammar_PuCfg_set_path(path);
 }
 
-/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:129 */
+/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:101 */
 void ct_semantics_BndCfg_reset_run(void) {
     ct_grammar_PuCfg_reset_run();
 }
 
-/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:136 */
+/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:106 */
 void ct_semantics_BndCfg_set_types_mode(int v) {
     ct_grammar_PuCfg_set_types_mode(v);
 }
 
-/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:143 */
+/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:132 */
 void ct_semantics_BndUnit_set_unit_mode(int is_map, int is_hdr, int c_strict, const char * base) {
     ct_grammar_PuCfg_set_unit_mode(is_map, is_hdr, c_strict, base);
 }
 
-/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:152 */
+/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:141 */
 int ct_semantics_BndImports_imports_base(void) {
     return ct_grammar_PuImports_imports_base();
 }
 
-/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:159 */
+/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:146 */
 int ct_semantics_BndImports_scan_imports(const char * from) {
     return ct_grammar_PuImports_scan_imports(from);
 }
 
-/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:166 */
+/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:151 */
 int ct_semantics_BndImports_import_count(int base) {
     return ct_grammar_PuImports_import_count(base);
 }
 
-/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:173 */
+/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:156 */
 const char * ct_semantics_BndImports_import_rel(int base, int i) {
     return ct_grammar_PuImports_import_rel(base, i);
 }
 
-/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:180 */
+/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:161 */
 int ct_semantics_BndImports_import_line(int base, int i) {
     return ct_grammar_PuImports_import_line(base, i);
 }
 
-/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:187 */
+/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:166 */
 void ct_semantics_BndImports_imports_restore(int base, int count) {
     ct_grammar_PuImports_imports_restore(base, count);
 }
 
-/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:194 */
+/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:171 */
 void ct_semantics_BndImports_imports_drop(int base) {
     ct_grammar_PuImports_imports_drop(base);
 }
 
-/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:203 */
+/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:186 */
 int ct_semantics_BndUnit_begin_unit(struct program_Program * prog, int u, const char * path, int c_strict) {
     return ct_grammar_PuUnit_begin_unit(prog, u, path, c_strict);
 }
 
-/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:210 */
+/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:191 */
 int ct_semantics_BndUnit_dep_exports(struct program_Program * prog, int u) {
     return ct_grammar_PuUnit_dep_exports(prog, u);
 }
 
-/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:227 */
+/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:209 */
 int ct_semantics_BndUnit_forward_aliases(const char * path, int owner) {
     return ct_grammar_PuUnit_scan_forward_aliases(path, owner);
 }
 
-/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:234 */
+/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:214 */
 int ct_semantics_BndUnit_parse_unit(const char * path, int u, int c_strict, struct program_Program * prog) {
     struct grammar_ParseUnitOpts opts;
     opts.unit = u;
@@ -186,87 +186,87 @@ int ct_semantics_BndUnit_parse_unit(const char * path, int u, int c_strict, stru
     return ct_grammar_PuUnit_parse_unit(path, (&opts), prog);
 }
 
-/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:246 */
+/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:224 */
 int ct_semantics_BndUnit_finish_unit(struct program_Program * prog, int u) {
     return ct_grammar_PuUnit_finish_unit(prog, u);
 }
 
-/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:255 */
+/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:229 */
 int ct_semantics_BndUnit_mem2_finish(struct program_Program * prog, int u, int strict, int level) {
     return ct_grammar_PuUnit_mem2_finish(prog, u, strict, level);
 }
 
-/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:262 */
+/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:234 */
 int ct_semantics_BndUnit_elem_foreign(const char * type, int tmpl) {
     return ct_grammar_PuUnit_elem_foreign(type, tmpl);
 }
 
-/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:269 */
+/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:247 */
 int ct_semantics_BndScan_atomic_used(void) {
     return ct_grammar_PuUnit_atomic_used();
 }
 
-/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:276 */
+/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:252 */
 void ct_semantics_BndScan_set_builtin_tmpl_hi(int hi) {
     ct_grammar_PuUnit_set_builtin_tmpl_hi(hi);
 }
 
-/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:283 */
+/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:257 */
 int ct_semantics_BndScan_builtin_tmpl_hi(void) {
     return ct_grammar_PuUnit_builtin_tmpl_hi();
 }
 
-/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:290 */
+/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:262 */
 void ct_semantics_BndScan_mark_func_base(void) {
     ct_grammar_PuUnit_mark_func_base();
 }
 
-/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:299 */
+/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:274 */
 int ct_semantics_BndTables_map_count(void) {
     return ct_grammar_PuTables_map_count();
 }
 
-/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:306 */
+/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:279 */
 struct program_MapTable * ct_semantics_BndTables_map_at(int i) {
     return ct_grammar_PuTables_map_at(i);
 }
 
-/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:313 */
+/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:284 */
 int ct_semantics_BndTables_call_count(void) {
     return ct_grammar_PuTables_call_count();
 }
 
-/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:320 */
+/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:289 */
 struct program_Call * ct_semantics_BndTables_call_at(int i) {
     return ct_grammar_PuTables_call_at(i);
 }
 
-/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:329 */
+/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:294 */
 int ct_semantics_BndTables_io_count(void) {
     return ct_grammar_PuTables_io_call_count();
 }
 
-/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:336 */
+/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:299 */
 const char * ct_semantics_BndTables_io_name(int i) {
     return ct_grammar_PuTables_io_call_name(i);
 }
 
-/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:343 */
+/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:304 */
 int ct_semantics_BndTables_io_unit(int i) {
     return ct_grammar_PuTables_io_call_unit(i);
 }
 
-/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:350 */
+/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:309 */
 int ct_semantics_BndTables_io_known(int i) {
     return ct_grammar_PuTables_io_call_known(i);
 }
 
-/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:357 */
+/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:314 */
 int ct_semantics_BndTables_io_line(int i) {
     return ct_grammar_PuTables_io_call_line(i);
 }
 
-/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:220 */
+/* selfhost/ct-ast/semantics/ParseBoundary.h.ct:202 */
 int ct_semantics_parse_boundary_visible_aliases(struct program_Program * prog, int u, int (*reaches)(void *, int, int), void * env) {
     return ct_grammar_parse_entry_visible_aliases(prog, u, reaches, env);
 }

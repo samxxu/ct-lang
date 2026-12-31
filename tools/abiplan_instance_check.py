@@ -48,7 +48,7 @@ def strip_comments(text):
 
 def block(text, name):
     """Body of the single `impl <name> {` block, or None."""
-    m = re.search(r"(?m)^impl\s+%s\s*\{" % re.escape(name), text)
+    m = re.search(r"(?m)^(?:impl|methods)\s+%s\s*\{" % re.escape(name), text)
     if not m:
         return None
     depth = 0
@@ -80,7 +80,7 @@ def check(root):
             errors.append("%s: `%s` is still a file-scope global" % (TARGET, g))
 
     # 3. One `impl AbiPlan`, whose entries are instance methods over `self->`.
-    if len(re.findall(r"(?m)^impl\s+AbiPlan\s*\{", text)) != 1:
+    if len(re.findall(r"(?m)^(?:impl|methods)\s+AbiPlan\s*\{", text)) != 1:
         errors.append("%s: expected exactly one `impl AbiPlan {`" % TARGET)
         return errors
     body = block(text, "AbiPlan")

@@ -2806,7 +2806,7 @@ static int ct_grammar_Stmt_grammar_StmtOps_is_decl_start(void *self) {
     static const char * kw[] = {
             "borrow", "break", "case", "continue", "default", "delete", "do",
             "else", "extern", "for", "goto", "if", "impl", "import", "inline",
-            "map", "namespace", "own", "pub", "return", "sizeof", "static",
+            "map", "methods", "namespace", "own", "pub", "return", "sizeof", "static",
             "switch", "trait", "typedef", "while", NULL
         };
     (void)(_self);

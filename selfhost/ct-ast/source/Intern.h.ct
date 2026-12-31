@@ -59,7 +59,7 @@ pub struct Intern {
 pub struct InternNs {
 }
 
-impl Intern {
+methods Intern {
     pub static struct Intern *get(void)
     {
         static struct Intern c;
@@ -119,7 +119,7 @@ pub const char *ct_dir_cname_for(const char *type)
    static in `Intern::get()`, so no file-scope definition is added here. */
 /* FNV-1a over exactly `len` bytes, truncated to 32 bits. The same hash selects
    the home slot and detects drift on a grow, so insertion and lookup agree. */
-impl InternNs {
+methods InternNs {
     static unsigned long hash(const char *s, int len)
     {
         unsigned long h = 2166136261UL;
@@ -131,14 +131,7 @@ impl InternNs {
         }
         return h;
     }
-}
 
-/* Double the slot table and re-insert every live text. The text blocks are
-   moved between slots, never copied, so a returned pointer stays put. A failed
-   allocation leaves the old table intact and reports OOM. S8b D5: the partial
-   `nset` / `nlen` blocks are released by one `errdefer`, and the ok payload is
-   the new mask size so the caller can use `?` without a discarded-value cast. */
-impl InternNs {
     static Result<int, int> grow(void)
 {
     int ncap, i;
@@ -222,9 +215,7 @@ impl InternNs {
     in->icount++;
     return (Result<char *, int>){ 1, buf, 0 };
     }
-}
 
-impl InternNs {
     pub static const char *intern(const char *s)
     {
         Result<char *, int> r;
@@ -264,6 +255,13 @@ impl InternNs {
     }
 }
 
+/* Double the slot table and re-insert every live text. The text blocks are
+   moved between slots, never copied, so a returned pointer stays put. A failed
+   allocation leaves the old table intact and reports OOM. S8b D5: the partial
+   `nset` / `nlen` blocks are released by one `errdefer`, and the ok payload is
+   the new mask size so the caller can use `?` without a discarded-value cast. */
+
+
 /* Variadic C entry: a method form would emit the D035-W1 warning at every one
    of its 248 call sites and change the compiler's own diagnostics; the body
    delegates to InternNs::intern_len. */
@@ -290,7 +288,7 @@ const char *ct_internf(const char *fmt, ...)
     return v;
 }
 
-impl InternNs {
+methods InternNs {
     pub static void reset(void)
     {
         int i;

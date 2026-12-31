@@ -75,16 +75,14 @@ pub struct CleanupPlanner {
     int unused;
 }
 
-impl CleanupPlanner {
+methods CleanupPlanner {
     pub static struct LwCleanupOps *lw_cleanup_ops(struct LowerSession *w)
     {
         static struct LwCleanupOps ops_session;
         ops_session.s = w;
         return &ops_session;
     }
-}
 
-impl CleanupPlanner {
 /* An exit only sees the entries registered before it. The block-tail flush
    sees every entry, so its caller passes `all = 1`. */
     pub static int lw_active(struct LowerSession *s, struct Lcleanup *c, struct Pos srcpos, int all)
@@ -96,7 +94,8 @@ impl CleanupPlanner {
 }
 }
 
-impl LwCleanupOps {
+
+methods LwCleanupOps {
     pub int lw_add_cleanups_to_block(int blk, Vec<int> *ids)
 {
     int i;
@@ -107,9 +106,7 @@ impl LwCleanupOps {
         }
     return 0;
 }
-}
 
-impl LwCleanupOps {
     pub int lw_add_cleanups_to_stmt(int sid, Vec<int> *ids)
 {
     int i;
@@ -122,7 +119,8 @@ impl LwCleanupOps {
 }
 }
 
-impl CleanupPlanner {
+
+methods CleanupPlanner {
     pub static int lw_add_tail_to_block(struct LowerSession *s, int blk, Vec<int> *ids)
 {
     int i;
@@ -135,7 +133,7 @@ impl CleanupPlanner {
 }
 }
 
-impl LwCleanupOps {
+methods LwCleanupOps {
 /* Is `blk` the block itself or an ancestor of it? */
     pub int lw_block_within(int blk, int cand)
 {
@@ -147,15 +145,13 @@ impl LwCleanupOps {
 }
 }
 
-impl CleanupPlanner {
+methods CleanupPlanner {
     pub static int lw_break_id(struct LowerSession *s)
 {
     if (s->loops.nbreaks <= 0) return 0;
     return s->loops.breaks.get(s->loops.nbreaks - 1);
 }
-}
 
-impl CleanupPlanner {
     pub static int lw_chain(struct LowerSession *s, int scope, int stop_scope, int stop_kind, Vec<int> *out)
 {
     while (scope > 0) {
@@ -170,9 +166,7 @@ impl CleanupPlanner {
     }
     return 0;
 }
-}
 
-impl CleanupPlanner {
     pub static int lw_drop_base(struct LowerSession *s, struct Lcleanup *c, const char **base)
 {
     int teid = c->body_stmt;
@@ -193,7 +187,9 @@ impl CleanupPlanner {
 }
 }
 
-impl LwCleanupOps {
+
+
+methods LwCleanupOps {
     pub int lw_func_has_cleanup(int func_scope)
 {
     int i, k;
@@ -214,7 +210,7 @@ impl LwCleanupOps {
 }
 }
 
-impl CleanupPlanner {
+methods CleanupPlanner {
     pub static int lw_loop_id(struct LowerSession *s)
 {
     if (s->loops.nloops <= 0) return 0;
@@ -222,7 +218,7 @@ impl CleanupPlanner {
 }
 }
 
-impl LwCleanupOps {
+methods LwCleanupOps {
     pub int lw_materialise(Vec<int> *chain, int edge, struct Pos srcpos, int all, int parent_block, Vec<int> *out)
 {
     int ci, k;
@@ -282,9 +278,7 @@ impl LwCleanupOps {
     }
     return 0;
 }
-}
 
-impl LwCleanupOps {
     pub int lw_jump_cleanups(int block, int edge, int is_cont, struct Pos srcpos, Vec<int> *ids)
 {
     Vec<int> chain;
@@ -301,16 +295,15 @@ impl LwCleanupOps {
 }
 }
 
-impl CleanupPlanner {
+
+methods CleanupPlanner {
     pub static int lw_push_break(struct LowerSession *s, int block)
 {
     if (s->loops.breaks.push(block) == 0) { s->flags.hard = 1; return -1; }
     s->loops.nbreaks++;
     return 0;
 }
-}
 
-impl CleanupPlanner {
     pub static int lw_push_loop(struct LowerSession *s, int block)
 {
     if (s->loops.loops.push(block) == 0) { s->flags.hard = 1; return -1; }
@@ -319,7 +312,8 @@ impl CleanupPlanner {
 }
 }
 
-impl LwCleanupOps {
+
+methods LwCleanupOps {
     pub int lw_return_cleanups(int block, int edge, struct Pos srcpos, Vec<int> *ids)
 {
     Vec<int> chain;
@@ -331,9 +325,7 @@ impl LwCleanupOps {
     if (chain.len() > 0) chain.release();
     return n;
 }
-}
 
-impl LwCleanupOps {
 /* A release statement for one tracked handle. */
     pub int lw_sb_release_stmt(int i, int kind, int ind_span)
 {
@@ -350,9 +342,7 @@ impl LwCleanupOps {
     self->s->cursor.l->stmts[sid - 1].name = self->s->lw_own_at( i)->prefix;
     return sid;
 }
-}
 
-impl LwCleanupOps {
 /* The owning locals declared in `blk` are released at its closing brace, in
    reverse declaration order. */
     pub int lw_sb_tail(int blk)
@@ -378,9 +368,7 @@ impl LwCleanupOps {
     }
     return 0;
 }
-}
 
-impl LwCleanupOps {
     pub int lw_tail_cleanups(int blk, int scope, int skip_owned)
 {
     Vec<int> chain;
@@ -406,9 +394,7 @@ impl LwCleanupOps {
     if (ids.len() > 0) ids.release();
     return n;
 }
-}
 
-impl LwCleanupOps {
     pub int lw_active_for_return(int block, int ret_expr, struct Pos srcpos)
 {
     Vec<int> chain;
@@ -440,9 +426,7 @@ impl LwCleanupOps {
     if (chain.len() > 0) chain.release();
     return hit;
 }
-}
 
-impl LwCleanupOps {
     pub static struct LwCleanupOps *lw_cleanup_ops(struct LowerSession *w)
     {
         return CleanupPlanner::lw_cleanup_ops(w);

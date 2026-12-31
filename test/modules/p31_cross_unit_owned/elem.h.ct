@@ -3,7 +3,7 @@ pub struct Crate<T> {
     T v;
 }
 
-impl<T> Crate<T> {
+methods<T> Crate<T> {
     pub Crate<T> retain()
     {
         return *self;

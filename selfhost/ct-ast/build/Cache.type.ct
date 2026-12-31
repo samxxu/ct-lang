@@ -273,7 +273,7 @@ done:
    the factory itself, so the file scope carries no holding slot. It still
    lives after the impls textually: its vptr initialisers need the vtable
    forward declarations the emitter places with each impl. */
-impl Cache {
+methods Cache {
     pub static struct Cache *get(void)
     {
         static struct Cache cache_session;

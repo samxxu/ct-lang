@@ -31,7 +31,7 @@ pub struct UnitGraph {
    emitter uses for `map_visible`, so a type alias and a map see the same
    program shape. `from == to` is the reflexive case; the scratch row is one
    byte per unit and freed before returning. */
-impl UnitGraph {
+methods UnitGraph {
 pub static int unitgraph_reaches(struct UnitGraph *g, int from, int to)
 {
     char *reach;
@@ -85,7 +85,7 @@ pub trait ct_UnitGraphNsRecOps {
 pub struct UnitGraphNsRec {
 } use ct_UnitGraphNsRecOps;
 
-impl UnitGraphNsRec {
+methods UnitGraphNsRec {
     pub static struct UnitGraphNsRec *get()
     {
         static struct UnitGraphNsRec unit_graph_ns_rec_session;
@@ -93,7 +93,7 @@ impl UnitGraphNsRec {
     }
 }
 
-impl UnitGraph {
+methods UnitGraph {
     pub static int unitgraph_cache_order(struct UnitGraph *g, int u, int *state, int *order,
                                int *n)
     {

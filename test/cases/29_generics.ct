@@ -14,7 +14,7 @@ struct Pair<T> {
     T b;
 }
 
-impl<T> Pair<T> {
+methods<T> Pair<T> {
     T big()
     {
         if (self->a > self->b) {

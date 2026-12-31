@@ -152,7 +152,7 @@ pub struct LowerExpr {
     int unused;
 }
 
-impl LowerSession {
+methods LowerSession {
     pub int lw_call_name(struct Texpr *t)
 {
     if (t->target_kind == RT_DIRECT && t->target_a > 0
@@ -160,9 +160,7 @@ impl LowerSession {
         return t->target_a;
     return 0;
 }
-}
 
-impl LowerSession {
     pub int lw_chain_value_receiver(int teid, int *chain, int nc)
 {
     int i;
@@ -176,9 +174,7 @@ impl LowerSession {
     }
     return 0;
 }
-}
 
-impl LowerSession {
 /* A closure binding is not a C variable: later uses expand to the trampoline
    plus its stack environment (D21-14). */
     pub int lw_closure_arg(struct Texpr *t, int for_pair)
@@ -200,7 +196,9 @@ impl LowerSession {
 }
 }
 
-impl LwExprNs {
+
+
+methods LwExprNs {
     pub static int lw_conds_append(struct CondText *c, const char *s)
 {
     int n, need, ncap;
@@ -223,9 +221,7 @@ impl LwExprNs {
     c->buf[c->len] = 0;
     return 0;
 }
-}
 
-impl LwExprNs {
     pub static void lw_conds_free(struct CondText *c)
 {
     if (c->buf) free(c->buf);
@@ -233,18 +229,14 @@ impl LwExprNs {
     c->len = 0;
     c->cap = 0;
 }
-}
 
-impl LwExprNs {
     pub static void lw_conds_init(struct CondText *c)
 {
     c->buf = (char *)0;
     c->len = 0;
     c->cap = 0;
 }
-}
 
-impl LwExprNs {
 /* The interned text keeps its own copy, so the block is released here; an
    empty accumulator is the empty string the callers used to pass. */
     pub static const char * lw_conds_take(struct CondText *c)
@@ -256,14 +248,15 @@ impl LwExprNs {
 }
 }
 
-impl LowerSession {
+
+
+
+methods LowerSession {
     pub int lw_eb_closure(struct Texpr *t)
 {
     return self->lw_closure_arg( t, 0);
 }
-}
 
-impl LowerSession {
     pub int lw_eb_into_self(struct Texpr *t)
 {
     int e;
@@ -282,9 +275,7 @@ impl LowerSession {
     return e;
 }
 }
-}
 
-impl LowerSession {
     pub int lw_eb_into_target(struct Texpr *t)
 {
     int e;
@@ -301,9 +292,7 @@ impl LowerSession {
     return e;
 }
 }
-}
 
-impl LowerSession {
     pub int lw_eb_literal(struct Texpr *t)
 {
     int e;
@@ -318,9 +307,7 @@ impl LowerSession {
     self->cursor.l->exprs[e - 1].type = self->lw_type( t->type);
     return e;
 }
-}
 
-impl LowerSession {
     pub int lw_eb_other(struct Texpr *t)
 {
     if (getenv("CT_LIR_DEBUG"))
@@ -329,9 +316,7 @@ impl LowerSession {
     self->lw_abort( "L485");
     return 0;
 }
-}
 
-impl LowerSession {
     pub int lw_eb_strlit(struct Texpr *t)
 {
     int e;
@@ -346,9 +331,7 @@ impl LowerSession {
     self->cursor.l->exprs[e - 1].type = self->lw_type( t->type);
     return e;
 }
-}
 
-impl LowerSession {
     pub int lw_eb_unsupported(struct Texpr *t)
 {
     if (getenv("CT_LIR_DEBUG"))
@@ -357,9 +340,7 @@ impl LowerSession {
     self->lw_abort( "L485");
     return 0;
 }
-}
 
-impl LowerSession {
 /* SH-132 CQ-4: an explicit `release()` / `drop()` ends the handle here.
    The AST writer clears the scope's auto-drop row at the same call; this
    printer tracks owning locals in `w->tables.own`, so clear the same row or the
@@ -389,7 +370,14 @@ impl LowerSession {
 }
 }
 
-impl LwExprNs {
+
+
+
+
+
+
+
+methods LwExprNs {
 /* SH-131: the LIR side of the `ct_` export spelling. A monomorphised instance
    (`id__ct1`, `id__ct1_2`) is a static copy and keeps its generated name. */
     pub static const char * lw_export_c_name(const char *name)
@@ -417,7 +405,7 @@ impl LwExprNs {
 }
 }
 
-impl LowerSession {
+methods LowerSession {
     pub int lw_eb_name(struct Texpr *t)
 {
     int e;
@@ -462,9 +450,7 @@ impl LowerSession {
     }
     return e;
 }
-}
 
-impl LowerSession {
 /* The C type a hoisted receiver is declared with: the expression's own type,
    which the TIR builder resolved. */
     pub int lw_hoist_type(int teid)
@@ -472,9 +458,7 @@ impl LowerSession {
     if (teid <= 0 || teid > self->cursor.m->pools_view()->nexprs) return 0;
     return self->lw_type( self->cursor.m->pools_view()->exprs[teid - 1].type);
 }
-}
 
-impl LowerSession {
 /* SH-131: a raw initialiser keeps the source spelling of a function used as
    a value. Rewrite its identifier tokens with the same `ct_` spelling the
    definition and call sites use. Strings, char constants, comments and member
@@ -574,9 +558,7 @@ impl LowerSession {
         return r ? r : t;
     }
 }
-}
 
-impl LowerSession {
     pub int lw_eb_raw(struct Texpr *t)
 {
     struct LwTypesStep *lwtypes = LwTypesStep::lwtypes_step(self);
@@ -605,6 +587,9 @@ impl LowerSession {
     return e;
 }
 }
+
+
+
 
 pub trait LwStepOps {
     int lw_eb_adt_ctor(struct Texpr *t);
@@ -640,7 +625,7 @@ pub struct LwStep {
     struct LowerSession *s;
 } use LwStepOps;
 
-impl LwStep {
+methods LwStep {
     pub static struct LwStep *lw_step(struct LowerSession *w)
     {
         static struct LwStep lw_step_session;

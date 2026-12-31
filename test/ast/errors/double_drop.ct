@@ -2,7 +2,7 @@
 // `drop` body is a hard error. A drop owns its fields' resources; releasing a
 // field twice would be a use-after-free.
 struct Probe { int id; }
-impl Probe {
+methods Probe {
     Probe retain() { return *self; }
     void release() {}
 }

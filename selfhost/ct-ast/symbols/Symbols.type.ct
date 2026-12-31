@@ -65,7 +65,7 @@ namespace symbols;
 pub struct SymRows {
 }
 
-impl SymRows {
+methods SymRows {
     pub static unsigned type_index_hash(const char *s)
     {
         unsigned h;
@@ -1477,7 +1477,7 @@ struct Symbols {
 
 
 
-impl Symbols {
+methods Symbols {
     /* REF-3c O7.6 (D-045/D-064): the ten public methods are the nine table
        accessors plus the factory.  The accessors keep the exact
        `return &self-><table>` body the old `sym_*` free functions had; the
@@ -1537,7 +1537,7 @@ impl Symbols {
 }
 
 
-impl FnRegistry {
+methods FnRegistry {
     pub struct FnParam *map_param_row(int fi, int k)
 {
     struct Fn *r;
@@ -1547,7 +1547,7 @@ impl FnRegistry {
 }
 }
 
-impl ParseCtx {
+methods ParseCtx {
     pub struct Var *map_var_row(const char *name)
 {
     int i;
@@ -1556,7 +1556,7 @@ impl ParseCtx {
 }
 }
 
-impl AdtTable {
+methods AdtTable {
     pub static const char *recv_key(const char *stype)
 {
     const char *base;
@@ -3691,7 +3691,7 @@ impl TypeAliasOps for AliasExport {
 
 
 
-impl SymRows {
+methods SymRows {
     pub static void free_char_rows(char **rows, int cap)
     {
         int i;
@@ -3714,9 +3714,7 @@ impl SymRows {
         free(fs->rows);
         free(fs);
     }
-}
 
-impl SymRows {
     pub static int impl_tparam(struct StructImpl *t, const char *pat)
     {
         int i;
@@ -3725,6 +3723,7 @@ impl SymRows {
         return -1;
     }
 }
+
 
 /* S1a-0 C3: `vals`/`set` are indexed by type-parameter position, so the walk
    is no longer fixed at two slots. A nested pattern gets its own row block, so

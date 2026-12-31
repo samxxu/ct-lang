@@ -35,7 +35,7 @@ pub struct LwCleanupWalk {
     int unused;
 }
 
-impl LwCleanupWalk {
+methods LwCleanupWalk {
     /* Does the lowered return value name `name`? The AST rule counts a field
        spelling too, because L2 scans words. */
     pub static int lw_cleanup_names(struct LModule *l, int eid, const char *name)

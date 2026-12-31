@@ -6,7 +6,7 @@ struct Box<T> {
     T value;
 }
 
-impl<T> Box<T> {
+methods<T> Box<T> {
     T get(char *k)
     {
         return self->value;

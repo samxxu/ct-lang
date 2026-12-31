@@ -6,7 +6,7 @@ struct X {
     int v;
 }
 
-impl X {
+methods X {
     int get(char *k)
     {
         return self->v;

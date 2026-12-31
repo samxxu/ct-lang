@@ -57,7 +57,7 @@ pub struct ExprTypeText {
 pub struct ExprTypeTextNs {
 }
 
-impl ExprTypeTextNs {
+methods ExprTypeTextNs {
     pub static int id_char(int c)
     {
         return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')
@@ -267,7 +267,7 @@ impl ExprTypeTextNs {
 pub struct ExprTypeTextSubstNs {
 }
 
-impl ExprTypeTextSubstNs {
+methods ExprTypeTextSubstNs {
     pub static int plist_next(const char *p, int *pos, char *out, int cap)
     {
         int i, n;

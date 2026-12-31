@@ -170,7 +170,7 @@ static int tg_dfs(struct TGraph *g, int start, int kind, int *mark)
 
 /* The thin method face of the row (D-067 B3: no kind change;
    row + methods is pinned in the type-cap baseline, B1-2). */
-impl TGraph {
+methods TGraph {
     pub void reset(void)
 {
     /* edges carry only interned text, which the pool owns */
@@ -235,7 +235,7 @@ impl TGraph {
 
 /* The scans and reachability helpers, after the node/edge
    methods they call. */
-impl Layers {
+methods Layers {
 /* Whole-identifier match: `name` must stand alone in `text`, so `String` does
    not match `U16String` / `Stringy` / `MyString`. */
     pub int tg_word(const char *text, const char *name)
@@ -496,7 +496,7 @@ impl Layers {
 /* The static entry: reachability decides which built-in layer
    units a build can reach. It builds a local graph, so it is a
    static rather than an instance method. */
-impl TGraph {
+methods TGraph {
     pub static int builtin_live(struct Unit *units, int nunits,
                                 int *bunit, int nbuiltin,
                                 struct Arena *arena, struct Symbols *sym,

@@ -79,7 +79,7 @@ pub struct BuildChecks {
    right file after the build walked every unit; `path` is the fallback for a
    compile-mode row whose owner index is not in `units[]`. */
 struct BuildChecksNs;
-impl BuildChecksNs {
+methods BuildChecksNs {
 static const char *bc_cycle_file(struct Program *prog, struct Symbols *sym, const char *path, int si)
 {
     struct AdtTable *w11_adt_369 = sym->adt();
@@ -102,7 +102,7 @@ static const char *bc_cycle_file(struct Program *prog, struct Symbols *sym, cons
    provenance is `builtin_tmpl_hi` (rows below it were created while the layer
    was parsed), not the spelling of the layer's directory. */
 struct BuildChecksNs;
-impl BuildChecksNs {
+methods BuildChecksNs {
 static int bc_cycle_is_builtin_Box(struct Symbols *sym, const char *name)
 {
     int inst, ti, tn;
@@ -126,7 +126,7 @@ static int bc_cycle_is_builtin_Box(struct Symbols *sym, const char *name)
 }
 
 struct BuildChecksNs;
-impl BuildChecksNs {
+methods BuildChecksNs {
 static int bc_cycle_Box_target(struct Symbols *sym, int si, int fi)
 {
     const char *t;
@@ -169,7 +169,7 @@ static int bc_cycle_Box_target(struct Symbols *sym, int si, int fi)
    ct: allow-cycle marker suppresses the finding; `ct check` still names the
    suppression point so the exemption is auditable. */
 struct BuildChecksNs;
-impl BuildChecksNs {
+methods BuildChecksNs {
 static int bc_cycle_emit(struct Symbols *sym, struct Program *prog,
                            struct RunOptions *opts, const char *path,
                            int a, int b, int c)
@@ -216,7 +216,7 @@ static int bc_cycle_emit(struct Symbols *sym, struct Program *prog,
    exact name wins; otherwise a unique namespace join is accepted, so the
    spelling does not depend on which unit happened to create the instance. */
 struct BuildChecksAbiNs;
-impl BuildChecksAbiNs {
+methods BuildChecksAbiNs {
 static int bc_forward_struct_row(struct Program *prog, struct Symbols *sym, const char *base)
 {
     int si, u, hit = -1;
@@ -249,7 +249,7 @@ static int bc_forward_struct_row(struct Program *prog, struct Symbols *sym, cons
    identifier followed by `*` is touched: a tagged, array, function-pointer or
    by-value spelling stays exactly as it was. */
 struct BuildChecksAbiNs;
-impl BuildChecksAbiNs {
+methods BuildChecksAbiNs {
 static const char *bc_forward_ptr_tag(struct Program *prog, struct Symbols *sym, const char *type)
 {
     const char *p, *b, *rest, *name;
@@ -294,7 +294,7 @@ static const char *bc_forward_ptr_tag(struct Program *prog, struct Symbols *sym,
    signatures) and the concrete struct / ADT fields substituted from them
    (`MapEntry.value`). Instance names and `carg` are identities, never edited. */
 struct BuildChecksAbiNs;
-impl BuildChecksAbiNs {
+methods BuildChecksAbiNs {
 pub static int build_checks_tag_forward_ptrs(struct Program *prog, void *symp)
 {
     struct Symbols *sym = (struct Symbols *)symp;
@@ -341,7 +341,7 @@ pub static int build_checks_tag_forward_ptrs(struct Program *prog, void *symp)
 }
 
 struct BuildChecksAbiNs;
-impl BuildChecksAbiNs {
+methods BuildChecksAbiNs {
 pub static int build_checks_inst_count(void *symp)
 {
     int n;
@@ -353,7 +353,7 @@ pub static int build_checks_inst_count(void *symp)
 }
 
 struct BuildChecksAbiNs;
-impl BuildChecksAbiNs {
+methods BuildChecksAbiNs {
 pub static int build_checks_layout_owner(void *symp, int ii)
 {
     int n;
@@ -365,7 +365,7 @@ pub static int build_checks_layout_owner(void *symp, int ii)
 }
 
 struct BuildChecksNs;
-impl BuildChecksNs {
+methods BuildChecksNs {
 pub static void build_checks_layout_owner_set(void *symp, int ii, int owner)
 {
     int n;
@@ -377,7 +377,7 @@ pub static void build_checks_layout_owner_set(void *symp, int ii, int owner)
 }
 
 struct BuildChecksNs;
-impl BuildChecksNs {
+methods BuildChecksNs {
 pub static int build_checks_struct_header_form(struct Program *prog, void *symp, int si)
 {
     struct Symbols *sym = (struct Symbols *)symp;
@@ -396,7 +396,7 @@ pub static int build_checks_struct_header_form(struct Program *prog, void *symp,
 }
 
 struct BuildChecksNs;
-impl BuildChecksNs {
+methods BuildChecksNs {
 pub static int build_checks_inst_header_form(struct Program *prog, void *symp, int ii)
 {
     struct Symbols *sym = (struct Symbols *)symp;
@@ -419,7 +419,7 @@ pub static int build_checks_inst_header_form(struct Program *prog, void *symp, i
 }
 
 struct BuildChecksNs;
-impl BuildChecksNs {
+methods BuildChecksNs {
 pub static int build_checks_check_drop_visibility(struct Program *prog, void *symp,
                                        void *arenap)
 {
@@ -483,7 +483,7 @@ pub static int build_checks_check_drop_visibility(struct Program *prog, void *sy
 /* The `ct_` prefix rule of `emit::ct_export_name`, mirrored here because
    semantics may not import emit (the dependency would cycle). */
 struct BuildChecksAbiNs;
-impl BuildChecksAbiNs {
+methods BuildChecksAbiNs {
 static int bca_needs_prefix(const char *s)
 {
     if (!s || !s[0]) return 0;
@@ -495,7 +495,7 @@ static int bca_needs_prefix(const char *s)
 }
 
 struct BuildChecksAbiNs;
-impl BuildChecksAbiNs {
+methods BuildChecksAbiNs {
 static const char *bca_sym(const char *a, const char *b, const char *c)
 {
     const char *j = source::ct_internf("%s_%s%s", a ? a : "", b ? b : "",
@@ -509,7 +509,7 @@ static const char *bca_sym(const char *a, const char *b, const char *c)
 /* `name` followed by end/space/star/bracket: the layer types are prefixes
    (`Str` vs `String`), so a bare strncmp would misclassify. */
 struct BuildChecksAbiNs;
-impl BuildChecksAbiNs {
+methods BuildChecksAbiNs {
 static int bca_name_boundary(const char *s, const char *name)
 {
     size_t l = strlen(name);
@@ -522,7 +522,7 @@ static int bca_name_boundary(const char *s, const char *name)
 /* The stable rejection reason of D-055 D8, or 0 when the spelling is inside
    the C ABI white list. `tp` is the parser's C spelling (`struct X *`). */
 struct BuildChecksAbiNs;
-impl BuildChecksAbiNs {
+methods BuildChecksAbiNs {
 static const char *bca_type_reason(struct Symbols *sym, const char *tp)
 {
     const char *base;
@@ -552,7 +552,7 @@ static const char *bca_type_reason(struct Symbols *sym, const char *tp)
 
 /* The number of method rows of the block whose source name is `name`. */
 struct BuildChecksAbiNs;
-impl BuildChecksAbiNs {
+methods BuildChecksAbiNs {
 static int bca_method_count(struct Arena *arena, int impl_node, const char *name)
 {
     int m, n = 0;
@@ -567,7 +567,7 @@ static int bca_method_count(struct Arena *arena, int impl_node, const char *name
 /* One ABI method. Returns 0/1; on an error the diagnostic is already raised
    (the caller returns 1 immediately). */
 struct BuildChecksAbiNs;
-impl BuildChecksAbiNs {
+methods BuildChecksAbiNs {
 static int bca_one_method(struct Program *prog, struct Symbols *sym,
                           struct Arena *arena, int u, int impl_node, int m,
                           int si, int ti, const char *tag, const char *trait,
@@ -687,7 +687,7 @@ static int bca_one_method(struct Program *prog, struct Symbols *sym,
 /* The built-in layer's slot rows are a `build` type; this entry only needs
    the membership question, so Module passes the unit rows as data. */
 struct BuildChecksNs;
-impl BuildChecksNs {
+methods BuildChecksNs {
 static int bc_is_builtin_unit(int *bunit, int nbuiltin, int u)
 {
     int i;
@@ -699,7 +699,7 @@ static int bc_is_builtin_unit(int *bunit, int nbuiltin, int u)
 }
 /* Scan every loaded user unit. `bunit` is the built-in layer's unit set. */
 struct BuildChecksAbiNs;
-impl BuildChecksAbiNs {
+methods BuildChecksAbiNs {
 static int bca_scan_abi(struct Program *prog, struct Symbols *sym,
                         struct Arena *arena, int *bunit, int nbuiltin,
                         int *exports, int nexports)
@@ -822,7 +822,7 @@ static int bca_scan_abi(struct Program *prog, struct Symbols *sym,
 }
 
 struct BuildChecksNs;
-impl BuildChecksNs {
+methods BuildChecksNs {
 pub static int build_checks_lib_scan(struct Program *prog, struct RunOptions *opts,
                           void *symp, void *arenap,
                           int *bunit, int nbuiltin, int root_u)
@@ -967,7 +967,7 @@ pub static int build_checks_lib_scan(struct Program *prog, struct RunOptions *op
 }
 
 struct BuildChecksNs;
-impl BuildChecksNs {
+methods BuildChecksNs {
 pub static int build_checks_cycle_check(struct Program *prog, void *symp,
                              struct RunOptions *opts, const char *path)
 {
@@ -1070,7 +1070,7 @@ pub static int build_checks_cycle_check(struct Program *prog, void *symp,
 /* The per-unit arena reset `module_br_prepare` used to call through
    `ast::arena_truncate`; the arena is program-owned but opaque there. */
 struct BuildChecksNs;
-impl BuildChecksNs {
+methods BuildChecksNs {
 pub static void build_checks_arena_reset(void *arenap)
 {
     if (arenap) {

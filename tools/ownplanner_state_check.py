@@ -138,7 +138,7 @@ def check_source(src):
     # OwnPlanner's single impl block: get() stays a static accessor and the
     # two instance methods stay instance members.
     impls = list(re.finditer(
-        r"(?m)^[ \t]*(?:pub[ \t]+)?impl\s+OwnPlanner\s*\{", src))
+        r"(?m)^[ \t]*(?:pub[ \t]+)?(?:impl|methods)\s+OwnPlanner\s*\{", src))
     if len(impls) != 2:
         fails.append("expected exactly two `impl OwnPlanner` blocks, found %d"
                      % len(impls))
@@ -237,7 +237,7 @@ def check_source(src):
 
     # The OwnRec trait impl for OwnPlanner keeps exactly its seven methods.
     trait_impls = list(re.finditer(
-        r"(?m)^[ \t]*(?:pub[ \t]+)?impl\s+OwnRec\s+for\s+OwnPlanner\s*\{",
+        r"(?m)^[ \t]*(?:pub[ \t]+)?(?:impl|methods)\s+OwnRec\s+for\s+OwnPlanner\s*\{",
         src))
     if len(trait_impls) != 1:
         fails.append("expected exactly one `impl OwnRec for OwnPlanner`, "

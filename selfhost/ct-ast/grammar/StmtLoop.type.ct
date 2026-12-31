@@ -113,7 +113,7 @@ namespace grammar;
    the shared host, not to a second namespace type. */
 
 /* REF-3b: `Stmt` behaviour on its own type. */
-impl Stmt {
+methods Stmt {
     pub int jump_push(int brk, int cont)
 {
     if (self->jump.nbreak >= 256 || (cont >= 0 && self->jump.ncont >= 256))
@@ -281,7 +281,7 @@ impl Stmt {
 pub struct StmtLoopNs {
 }
 
-impl StmtLoopNs {
+methods StmtLoopNs {
     pub static struct StmtLoopHost *host()
     {
         static struct StmtLoopHost stmt_loop_session;

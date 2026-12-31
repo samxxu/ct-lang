@@ -116,7 +116,7 @@ namespace grammar;
 
 
 /* REF-3b: `Stmt` behaviour on its own type. */
-impl Stmt {
+methods Stmt {
     /* S8b D2 (SH-195): the label and goto rows are one record type and the
        same grow, so both entries route through this single site. */
     static int ensure_label_rows(Vec<LabelRow> *rows, int need)
@@ -159,7 +159,7 @@ impl Stmt {
 pub struct StmtSwitchNs {
 }
 
-impl StmtSwitchNs {
+methods StmtSwitchNs {
     pub static struct StmtSwitchHost *host()
     {
         static struct StmtSwitchHost stmt_switch_session;

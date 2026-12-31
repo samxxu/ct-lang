@@ -4,7 +4,7 @@ struct A {
     int n;
 }
 
-impl A {
+methods A {
     int get(int i)
     {
         return self->n + i;

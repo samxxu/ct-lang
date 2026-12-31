@@ -659,7 +659,7 @@ pub struct Expr {
    reaching a host field, so `parse_type` / call checking / `parse_expr` each
    have one owner for their state. */
 
-impl Expr {
+methods Expr {
 pub struct PrecedenceChain *expr_prec(){
     return &self->prec;
 }
@@ -672,7 +672,7 @@ pub struct PrecedenceChain *expr_prec(){
 pub struct ExprCoreNs {
 }
 
-impl ExprCoreNs {
+methods ExprCoreNs {
     pub static struct TypeSpelling *expr_type_spelling(struct ExprTypeParseHost *host)
     {
         return &host->spelling;

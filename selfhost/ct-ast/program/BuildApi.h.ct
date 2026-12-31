@@ -73,13 +73,12 @@ char *prog_fmt(const char *fmt, ...)
 }
 
 
-impl BuildApiNs {
+methods BuildApiNs {
 pub static void release_int_vec(Vec<int> *v)
 {
     if (v->len() > 0) v->release();
 }
-}
-impl BuildApiNs {
+
 pub static char *prog_dup(const char *s)
 {
     {
@@ -87,9 +86,7 @@ pub static char *prog_dup(const char *s)
         return pool->scratch_dup(s);
     }
 }
-}
 
-impl BuildApiNs {
 pub static char *prog_alloc(int size)
 {
     {
@@ -97,42 +94,27 @@ pub static char *prog_alloc(int size)
         return pool->scratch_alloc(size);
     }
 }
-}
 
-/* A source position, built from the two coordinates Module has.  `program`
-   may import `source`, `build` may not; the caller only passes the value on
-   to a semantics diagnostic. */
-impl BuildApiNs {
 pub static struct Pos prog_pos(int ln, int cl)
 {
     return source::PosNs::new(ln, cl);
 }
-}
 
-/* -- interned / stable text ---------------------------------------------- */
-
-impl BuildApiNs {
 pub static const char *prog_intern(const char *s)
 {
     return source::InternNs::intern(s);
 }
-}
 
-impl BuildApiNs {
 pub static const char *prog_intern_len(const char *s, int n)
 {
     return source::InternNs::intern_len(s, n);
 }
-}
 
-impl BuildApiNs {
 pub static const char *prog_intern_join(const char *a, const char *b)
 {
     return source::InternNs::join(a, b);
 }
-}
 
-impl BuildApiNs {
 pub static const char *prog_stable_path(const char *path)
 {
     {
@@ -142,21 +124,31 @@ pub static const char *prog_stable_path(const char *path)
 }
 }
 
+
+/* A source position, built from the two coordinates Module has.  `program`
+   may import `source`, `build` may not; the caller only passes the value on
+   to a semantics diagnostic. */
+
+/* -- interned / stable text ---------------------------------------------- */
+
+
+
+
+
 /* -- the `char **` + capacity builder ------------------------------------ */
 
-impl BuildTextNs {
+methods BuildTextNs {
 pub static int prog_text_init(char **buf, int *cap, int init)
 {
     return source::TextNs::init(buf, cap, init);
 }
-}
 
-impl BuildTextNs {
 pub static int prog_text_reset(char **buf, int *cap, int init)
 {
     return source::TextNs::reset(buf, cap, init);
 }
 }
+
 
 pub int prog_text_fmt(char **out, int init, const char *fmt, ...);
 /* ct-free: ffi -- variadic helper stays at C linkage (vararg warning unchanged) */
@@ -181,33 +173,30 @@ pub int prog_text_fmt(char **out, int init, const char *fmt, ...)
 }
 
 
-impl BuildTextNs {
+methods BuildTextNs {
 pub static int prog_text_dup(const char *s, char **out)
 {
     return source::TextNs::copy(s, out);
 }
-}
 
-impl BuildTextNs {
 pub static int prog_text_cat(char **buf, int *cap, const char *s)
 {
     return source::TextNs::cat(buf, cap, s);
 }
-}
 
-impl BuildTextNs {
 pub static int prog_text_quote(char **buf, int *cap, const char *s)
 {
     return source::TextNs::quote(buf, cap, s);
 }
-}
 
-impl BuildTextNs {
 pub static void prog_text_free(char **buf, int *cap)
 {
     source::TextNs::release(buf, cap);
 }
 }
+
+
+
 
 /* `source::ct_text_printf` cannot be forwarded (it owns its `va_list`), so
    the adapter formats a temporary block and appends it through the same

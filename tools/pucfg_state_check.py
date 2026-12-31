@@ -120,7 +120,7 @@ def struct_fields(text, name):
 def impl_blocks(text):
     """[(start, head, body_start, body_text)] for every `impl ... { }` block."""
     out = []
-    for m in re.finditer(r"(?m)^impl\s+([^{\n]+?)\s*\{", text):
+    for m in re.finditer(r"(?m)^(?:impl|methods)\s+([^{\n]+?)\s*\{", text):
         open_at = m.end() - 1
         depth = 0
         for i in range(open_at, len(text)):

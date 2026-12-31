@@ -46,7 +46,7 @@ pub struct StmtRangeText {
 pub struct StmtRangeTextNs {
 }
 
-impl StmtRangeTextNs {
+methods StmtRangeTextNs {
     pub static int range_word_is(const char *w, int n, const char *kw)
     {
         int i;

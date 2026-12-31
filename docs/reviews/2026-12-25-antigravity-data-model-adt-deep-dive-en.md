@@ -55,7 +55,7 @@ This is the single most load-bearing measurement in the codebase. It explains *w
    - [EmitWriters.h.ct:7749-7763](../../selfhost/ct-ast/emit/EmitWriters.h.ct#L7749-L7763) (`emit_match_arm`) prepends binding `decl` nodes onto `(*node(b)).a` / `.next`, calls `emit_node(b)`, and then **restores `(*node(b)).a = save`**!
    - [EmitInvariant.type.ct:312-337](../../selfhost/ct-ast/emit/EmitInvariant.type.ct#L312-L337) rewrites `N_DEFER`/`N_BLOCK` `.b`/`.next` pointers in place.
 3. **Semantic & CLI AST mutations**:
-   - [TypeInfer.type.ct:559,1165-1331](../../selfhost/ct-ast/semantics/TypeInfer.type.ct#L1165-L1331) mutates `sflags`, `aux`, `a`, `text`, `text2` on `N_BOX` / binding-conversion nodes; [Driver.h.ct:469,473,1352](../../selfhost/ct-ast/cli/Driver.h.ct#L469-L473) concatenates unit ASTs via `prog.a` and `last.next`.
+   - [TypeInfer.type.ct:559,1147-1313](../../selfhost/ct-ast/semantics/TypeInfer.type.ct#L1147-L1313) mutates `sflags`, `aux`, `a`, `text`, `text2` on `N_BOX` / binding-conversion nodes; [Driver.h.ct:469,473,1352](../../selfhost/ct-ast/cli/Driver.h.ct#L469-L473) concatenates unit ASTs via `prog.a` and `last.next`.
 4. **Crucial observation**: **ALL 61 `emit/` mutations live in the legacy AST emitter (`EmitWriters` + `EmitInvariant`); `LirPrint.type.ct` has ZERO `Node` writes!** That means the AST's worst mutation barrier is tied directly to `--ir=off` (`EmitWriters`) staying alive as the oracle ([Driver.h.ct:1413](../../selfhost/ct-ast/cli/Driver.h.ct#L1413)).
 
 ---

@@ -226,7 +226,7 @@ struct grammar_ParseTypedefOps_iface {
 };
 
 struct grammar_ParseImplDeclOps_vtbl {
-    int (*parse_impl)(void *, int);
+    int (*parse_impl)(void *, int, int);
     int (*parse_impl_inherent)(void *, const char *, int, int);
 };
 struct grammar_ParseImplDeclOps_iface {
@@ -235,7 +235,7 @@ struct grammar_ParseImplDeclOps_iface {
 };
 
 struct grammar_ParseImplInstOps_vtbl {
-    int (*parse_impl_inst)(void *, const char *, int);
+    int (*parse_impl_inst)(void *, const char *, int, int);
 };
 struct grammar_ParseImplInstOps_iface {
     void *self;
@@ -401,6 +401,7 @@ struct grammar_ParserScratch {
     struct Vec_symbols__Field pend_fields;
     int npend;
     struct ast_CallTemps calltemps;
+    int last_methods_si;
 };
 struct grammar_ParseSlices {
     struct grammar_ParseTrait * tr;

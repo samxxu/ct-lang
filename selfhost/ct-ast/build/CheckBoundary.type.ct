@@ -33,7 +33,7 @@ pub struct CheckBoundary {
 /* The composition root wires the semantics session once, through
    `ct_module_bind` (which keeps its historical void* ABI). */
 struct CheckBoundaryNs;
-impl CheckBoundaryNs {
+methods CheckBoundaryNs {
 pub static void check_boundary_bind(void *ty, void *mem)
 {
     semantics::CheckOpts::ct_check_entry_bind(ty, mem);
@@ -44,7 +44,7 @@ pub static void check_boundary_bind(void *ty, void *mem)
    returns a checkpoint as data; the boundary only enforces the reset
    invariant (a clean store) and keeps the record out of build. */
 struct CheckBoundaryNs;
-impl CheckBoundaryNs {
+methods CheckBoundaryNs {
 pub static int check_boundary_reset(struct Program *prog, int check_mode, int types_level)
 {
     struct CheckOpts opts;
@@ -62,7 +62,7 @@ pub static int check_boundary_reset(struct Program *prog, int check_mode, int ty
 /* -- per-unit path / layer provenance ------------------------------------ */
 
 struct CheckBoundaryNs;
-impl CheckBoundaryNs {
+methods CheckBoundaryNs {
 pub static void check_boundary_set_path(const char *path)
 {
     semantics::CheckOpts::ct_check_entry_set_path(path);
@@ -70,7 +70,7 @@ pub static void check_boundary_set_path(const char *path)
 }
 
 struct CheckBoundaryNs;
-impl CheckBoundaryNs {
+methods CheckBoundaryNs {
 pub static int check_boundary_in_builtin_layer(void)
 {
     return semantics::CheckOpts::ct_check_entry_in_builtin_layer();
@@ -78,7 +78,7 @@ pub static int check_boundary_in_builtin_layer(void)
 }
 
 struct CheckBoundaryNs;
-impl CheckBoundaryNs {
+methods CheckBoundaryNs {
 pub static void check_boundary_set_in_builtin_layer(int on)
 {
     semantics::CheckOpts::ct_check_entry_set_in_builtin_layer(on);
@@ -88,7 +88,7 @@ pub static void check_boundary_set_in_builtin_layer(int on)
 /* -- type queries --------------------------------------------------------- */
 
 struct CheckBoundaryNs;
-impl CheckBoundaryNs {
+methods CheckBoundaryNs {
 pub static int check_boundary_iface_type_text(const char *type, const char **tout)
 {
     return semantics::CheckOpts::ct_check_entry_iface_type_text(type, tout);
@@ -96,7 +96,7 @@ pub static int check_boundary_iface_type_text(const char *type, const char **tou
 }
 
 struct CheckBoundaryNs;
-impl CheckBoundaryNs {
+methods CheckBoundaryNs {
 pub static int check_boundary_type_has_array_init(const char *type)
 {
     return semantics::CheckOpts::ct_check_entry_type_has_array_init(type);
@@ -104,7 +104,7 @@ pub static int check_boundary_type_has_array_init(const char *type)
 }
 
 struct CheckBoundaryNs;
-impl CheckBoundaryNs {
+methods CheckBoundaryNs {
     pub static const char *check_boundary_type_key_text(const char *in)
     {
         return semantics::CheckOpts::ct_check_entry_type_key_text(in);

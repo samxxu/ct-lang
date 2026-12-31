@@ -8,7 +8,7 @@ struct Pair<A, B> {
     A first;
     B second;
 }
-impl<T> Pair<int, Box<T>> {
+methods<T> Pair<int, Box<T>> {
     int pick()
     {
         return self->second.value;

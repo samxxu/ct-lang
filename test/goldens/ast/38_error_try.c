@@ -415,7 +415,7 @@ static __attribute__((unused)) int ct_str_copy_from(char *, const char *, int, i
 static __attribute__((unused)) int ct_str_move_from(char *, const char *, int, int) __attribute__((unused));
 static __attribute__((unused)) int ct_str_fill(char *, int, int, int) __attribute__((unused));
 static __attribute__((unused)) int ct_str_compare_with(const char *, const char *, int) __attribute__((unused));
-static __attribute__((unused)) char * ct_str_find_byte(const char *, int, int) __attribute__((unused));
+static __attribute__((unused)) const char * ct_str_find_byte(const char *, int, int) __attribute__((unused));
 static __attribute__((unused)) int ct_str_compare_prefix(const char *, const char *, int) __attribute__((unused));
 static __attribute__((unused)) int ct_str_split_into(const char *, const char *, char *, int, int) __attribute__((unused));
 static __attribute__((unused)) int ct_str_to_int(const char *) __attribute__((unused));
@@ -1246,11 +1246,11 @@ static __attribute__((unused)) inline int ct_str_compare_with(const char * a, co
     }
     return memcmp(a, b, (size_t)(n));
 }
-static __attribute__((unused)) inline char * ct_str_find_byte(const char * s, int c, int n) {
+static __attribute__((unused)) inline const char * ct_str_find_byte(const char * s, int c, int n) {
     if (((!s) || (n <= 0)))     {
         return 0;
     }
-    return (char *)(memchr(s, c, (size_t)(n)));
+    return (const char *)(memchr(s, c, (size_t)(n)));
 }
 static __attribute__((unused)) inline int ct_str_compare_prefix(const char * a, const char * b, int n) {
     if ((((!a) || (!b)) || (n <= 0)))     {

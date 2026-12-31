@@ -129,7 +129,7 @@ pub struct LowerStmt {
     int unused;
 }
 
-impl LowerSession {
+methods LowerSession {
     pub int lw_block_new(int tsid, int kind, int parent, int *loop)
 {
     struct Tstmt *s;
@@ -154,9 +154,7 @@ impl LowerSession {
     }
     return blk;
 }
-}
 
-impl LowerSession {
 /* An array of trait-carrying values: the emitter prints the declaration,
    then one loop writing every element's vptr. An initialised such array
    falls back (the caller reads the initialiser as usual). Returns 1 when the
@@ -198,9 +196,7 @@ impl LowerSession {
             self->cursor.l->stmts[sid - 1].vptr_loop = 1;
     return 1;
 }
-}
 
-impl LowerSession {
 /* A pointer to a struct: the emitter writes the vptr statements after a heap
    allocation (a call to malloc/calloc) and nothing for an aliasing initialiser.
    The statements are keyed by the pointee's base name -- `emit_vptr_stmts`
@@ -245,9 +241,7 @@ impl LowerSession {
         }
     return 0;
 }
-}
 
-impl LowerSession {
     pub int lw_is_match_yield(int tsid)
 {
     struct Tstmt *st;
@@ -264,9 +258,7 @@ impl LowerSession {
     return l->kind == TK_NAME_LOCAL && l->text
            && strcmp(l->text, "_ct_mres") == 0;
 }
-}
 
-impl LowerSession {
     pub int lw_match_bind_stmt(const char *type, const char *name, const char *path, int match_temp, const char *conds)
 {
     int sid;
@@ -286,9 +278,7 @@ impl LowerSession {
     self->cursor.l->stmts[sid - 1].aux = k;
     return sid;
 }
-}
 
-impl LowerSession {
 /* SH-127 S3 / FR-01: the `TS_DELETE` slice of `lw_one_stmt` (same body, one
    statement kind; the dispatcher reads `s->kind` once). */
     pub int lw_stmt_delete(struct Tstmt *s, int tsid, int block, int *out)
@@ -331,9 +321,7 @@ impl LowerSession {
     *out = sid;
     return 0;
 }
-}
 
-impl LowerSession {
 /* SH-127 S3 / FR-01: the `TS_GOTO` slice of `lw_one_stmt` (same body, one
    statement kind; the dispatcher reads `s->kind` once). */
     pub int lw_stmt_goto(struct Tstmt *s, int tsid, int block, int *out)
@@ -348,9 +336,7 @@ impl LowerSession {
     *out = sid;
     return 0;
 }
-}
 
-impl LowerSession {
 /* SH-127 S3 / FR-01: the `TS_CONT` slice of `lw_one_stmt` (same body, one
    statement kind; the dispatcher reads `s->kind` once). */
     pub int lw_stmt_jump(struct Tstmt *s, int tsid, int block, int *out)
@@ -408,6 +394,13 @@ impl LowerSession {
 }
 }
 
+
+
+
+
+
+
+
 pub trait LwStmtRec {
     int lw_block_finish(int tsid, int blk, int kind);
     int lw_block_stmt(int tsid, int kind, int parent);
@@ -435,7 +428,7 @@ pub struct LwStmtStep {
     struct LowerSession *s;
 } use LwStmtRec;
 
-impl LwStmtStep {
+methods LwStmtStep {
     pub static struct LwStmtStep *lwstmt_step(struct LowerSession *w)
     {
         static struct LwStmtStep lw_stmt_step_session;
@@ -1583,7 +1576,7 @@ impl LwStmtRec for LwStmtStep {
 }
 }
 
-impl LowerSession {
+methods LowerSession {
     pub int lw_match_arm_block(int arm_tsid, int match_temp, int is_expr, int parent, int ext, int set_matched)
 {
     struct LwStmtStep *lwstmt = LwStmtStep::lwstmt_step(self);
@@ -1723,9 +1716,7 @@ impl LowerSession {
     if (cl->lw_sb_tail( blk) != 0) return 0;
     return blk;
 }
-}
 
-impl LowerSession {
 /* SH-127 S3 / FR-01: the `TS_MATCH` slice of `lw_one_stmt` (same body, one
    statement kind; the dispatcher reads `s->kind` once). */
     pub int lw_stmt_match(struct Tstmt *s, int tsid, int block, int *out)

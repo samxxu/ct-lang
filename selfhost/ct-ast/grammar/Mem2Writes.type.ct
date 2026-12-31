@@ -80,7 +80,7 @@ pub struct Mem2Writes {
     Vec<struct ct_mem2_call> *calls;
 }
 
-impl Mem2Writes {
+methods Mem2Writes {
     pub static struct Mem2Writes *get(void)
     {
         static struct Mem2Writes c;
@@ -99,7 +99,7 @@ impl Mem2Writes {
 pub struct Mem2WritesNs {
 }
 
-impl Mem2WritesNs {
+methods Mem2WritesNs {
     pub static int mem2_add_arg(int caller, int cparam, int callee, int argpos, int line)
     {
         struct ct_mem2_arg a;

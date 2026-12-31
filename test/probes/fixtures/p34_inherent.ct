@@ -4,7 +4,7 @@ pub struct Counter {
     int n;
 }
 
-impl Counter {
+methods Counter {
     int get() { return self->n; }
 }
 

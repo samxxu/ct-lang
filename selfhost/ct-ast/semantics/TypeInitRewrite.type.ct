@@ -44,7 +44,7 @@ pub trait ct_TypeInitRewriteOps {
 pub struct TypeInitRewriteNs {
 } use ct_TypeInitRewriteOps;
 
-impl TypeInitRewriteNs {
+methods TypeInitRewriteNs {
     /* SH-209 D-117 stage II: the one TypeInitRewriteNs instance is a
        function-local `static` held by its get() factory, so the unit carries
        no file-scope holding slot. */
@@ -102,7 +102,7 @@ int tc_needs_init_rec(struct TypeCheck *self_, const char *type)
         return 0;
     }
 }
-impl TypeInitRewriteNs {
+methods TypeInitRewriteNs {
 pub static int tc_type_has_array_init(struct TypeCheck *self_, const char *type)
     {
         const char *base;
@@ -123,10 +123,7 @@ pub static int tc_type_has_array_init(struct TypeCheck *self_, const char *type)
         }
         return 0;
     }
-}
 
-
-impl TypeInitRewriteNs {
 pub static int tc_init_item_text(struct TypeCheck *self_, const char *stype, const char *item, char *out, int cap)
     {
         const char *p, *rhs, *base, *idstart;
@@ -227,12 +224,7 @@ pub static int tc_init_item_text(struct TypeCheck *self_, const char *stype, con
                      (srcptr || !vptr) ? "&" : "", vname, sname, tname)) >= cap) return -1;
         return 0;
     }
-}
 
-
-
-
-impl TypeInitRewriteNs {
 pub static int tc_rewrite_init_names(struct TypeCheck *self_, const char *in, char *out, int cap)
     {
         const char *id;
@@ -361,11 +353,7 @@ pub static int tc_rewrite_init_names(struct TypeCheck *self_, const char *in, ch
         out[w] = 0;
         return 0;
     }
-}
 
-
-
-impl TypeInitRewriteNs {
 static int init_text_reserve(char **buf, int *cap, int need)
 {
     int ncap;
@@ -383,8 +371,7 @@ static int init_text_reserve(char **buf, int *cap, int need)
     *cap = ncap;
     return 0;
 }
-}
-impl TypeInitRewriteNs {
+
 pub static int tc_rewrite_init_text(struct TypeCheck *self_, const char *stype, const char *raw, char **out, int *ocap)
     {
         int len, i, depth, in_str, start, seg, need, cap, fixedcap, namedcap, had;

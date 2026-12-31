@@ -103,16 +103,14 @@ static const struct ct_lw_own_type g_lw_own_types[] = {
     { 0, 0 }
 };
 
-impl LowerSession {
+methods LowerSession {
 /* exported / forward prototypes: a callee may be defined after its caller */
     pub void lw_abort(const char *why)
 {
     self->flags.aborted = 1;
     if (getenv("CT_LIR_DEBUG")) fprintf(stderr, "lir: abort at %s\n", why);
 }
-}
 
-impl LowerSession {
     pub struct Tadt * lw_adt_row(const char *name)
 {
     int id;
@@ -122,9 +120,7 @@ impl LowerSession {
     if (id <= 0) return 0;
     return &self->cursor.m->adt_view()->adts[id - 1];
 }
-}
 
-impl LowerSession {
     pub int lw_container_body()
 {
     struct Lfunc *f;
@@ -142,7 +138,9 @@ impl LowerSession {
 }
 }
 
-impl LwTypesNs1 {
+
+
+methods LwTypesNs1 {
     pub static int lw_container_prefix(const char *sp)
 {
     int i;
@@ -154,7 +152,7 @@ impl LwTypesNs1 {
 }
 }
 
-impl LowerSession {
+methods LowerSession {
     pub int lw_decl_is_template(struct Tdecl *d)
 {
     int i;
@@ -179,9 +177,7 @@ impl LowerSession {
         if (self->cursor.m->tmod_has_free_param(d->params[i])) return 1;
     return 0;
 }
-}
 
-impl LowerSession {
 /* The callee's parameters, in source order: is parameter `idx` spelled
    `ref` / `out`? The call site then takes its address (SH-78 S2b). */
     pub int lw_decl_param_ref(int decl, int idx)
@@ -207,21 +203,18 @@ impl LowerSession {
 }
 }
 
-impl LwTypesNs1 {
+
+methods LwTypesNs1 {
     pub static int lw_internal_name(const char *n)
 {
     return n && (strncmp(n, "_ct_", 4) == 0 || strncmp(n, "__ct_", 5) == 0);
 }
-}
 
-impl LwTypesNs1 {
     pub static int lw_is_name_kind(int k)
 {
     return k == TK_NAME_LOCAL || k == TK_NAME_GLOBAL;
 }
-}
 
-impl LwTypesNs1 {
     pub static void lw_low_text(const char *src, char *dst, int cap)
 {
     int i, n = 0;
@@ -237,7 +230,9 @@ impl LwTypesNs1 {
 }
 }
 
-impl LowerSession {
+
+
+methods LowerSession {
     pub int lw_method_param_ref(struct Texpr *t, int idx)
 {
     struct Symbols *sym = (struct Symbols *)self->sym;
@@ -291,9 +286,7 @@ impl LowerSession {
     }
     return 0;
 }
-}
 
-impl LowerSession {
 /* Apply the ref/out address rule to one already-lowered actual. `Vec.get`
    becomes `Vec.at` (already a pointer, SH-96); everything else takes `&`. */
     pub int lw_actual_ref(struct Texpr *t, int kid, int idx)
@@ -323,9 +316,7 @@ impl LowerSession {
     if (LmodBody::lmod_expr_add_kid(self->cursor.l, aref, kid) != 0) { self->flags.hard = 1; return 0; }
     return aref;
 }
-}
 
-impl LowerSession {
 /* The release spelling of an owning kind: `String` / `U16String` / ADT tag. */
     pub const char * lw_own_prefix(const char *sp, int kind)
 {
@@ -348,7 +339,9 @@ impl LowerSession {
 }
 }
 
-impl LwTypesNs1 {
+
+
+methods LwTypesNs1 {
     pub static int lw_own_type_index(const char *b, int n)
 {
     int i;
@@ -360,9 +353,7 @@ impl LwTypesNs1 {
     }
     return 0;
 }
-}
 
-impl LwTypesNs1 {
     pub static int lw_is_string_value(const char *sp)
 {
     const char *b;
@@ -377,9 +368,7 @@ impl LwTypesNs1 {
     if (n == 0 || b[n - 1] == '*') return 0;
     return LwTypesNs1::lw_own_type_index(b, (int)n);
 }
-}
 
-impl LwTypesNs1 {
     pub static int lw_raw_adt_place_p(const char *t)
 {
     const char *p = t ? t : "";
@@ -398,23 +387,21 @@ impl LwTypesNs1 {
 }
 }
 
-impl LowerSession {
+
+
+methods LowerSession {
     pub int lw_scope_kind(int scope)
 {
     if (scope <= 0 || scope > self->cursor.m->body_view()->nscopes) return 0;
     return self->cursor.m->body_view()->scopes[scope - 1].kind;
 }
-}
 
-impl LowerSession {
     pub int lw_scope_parent(int scope)
 {
     if (scope <= 0 || scope > self->cursor.m->body_view()->nscopes) return 0;
     return self->cursor.m->body_view()->scopes[scope - 1].parent;
 }
-}
 
-impl LowerSession {
     pub int lw_name_is_ref(const char *name)
 {
     int i;
@@ -436,21 +423,22 @@ impl LowerSession {
 }
 }
 
-impl LwTypesNs1 {
+
+
+methods LwTypesNs1 {
     pub static int lw_spelling_by_value(const char *sp)
 {
     return sp && sp[0] && strchr(sp, '*') == 0;
 }
-}
 
-impl LwTypesNs1 {
     pub static int lw_spelling_container(const char *sp)
 {
     return LwTypesNs1::lw_container_prefix(sp);
 }
 }
 
-impl LowerSession {
+
+methods LowerSession {
 /* `sp` names a trait, i.e. the value is a trait interface. */
     pub int lw_spelling_is_trait(const char *sp)
 {
@@ -475,7 +463,7 @@ impl LowerSession {
 }
 }
 
-impl LwTypesNs1 {
+methods LwTypesNs1 {
     pub static int lw_spelling_tag(const char *sp, char *out, int cap)
 {
     const char *b;
@@ -501,7 +489,7 @@ impl LwTypesNs1 {
 }
 }
 
-impl LowerSession {
+methods LowerSession {
     pub int lw_spelling_struct_row(const char *sp, struct Tstruct **out)
 {
     char tag[512];
@@ -516,7 +504,7 @@ impl LowerSession {
 }
 }
 
-impl LwTypesNs1 {
+methods LwTypesNs1 {
 /* A borrowed string view (`Str` / `U16Str`), never an owning handle. */
     pub static int lw_spelling_view(const char *sp)
 {
@@ -527,7 +515,7 @@ impl LwTypesNs1 {
 }
 }
 
-impl LowerSession {
+methods LowerSession {
 /* A by-value struct with a directly owning field (String / U16String). */
     pub int lw_struct_has_owning_field(const char *sp)
 {
@@ -539,9 +527,7 @@ impl LowerSession {
         if (LwTypesNs1::lw_is_string_value(s->fields[i].type)) return 1;
     return 0;
 }
-}
 
-impl LowerSession {
     pub struct Tstruct * lw_struct_row(const char *tag)
 {
     int id;
@@ -551,9 +537,7 @@ impl LowerSession {
     if (id <= 0) return 0;
     return &self->cursor.m->adt_view()->structs[id - 1];
 }
-}
 
-impl LowerSession {
 /* The bare instance name behind a `Result<…>` spelling, or "" when the type
    is not a by-value Result (a pointer / another template). */
     pub const char * lw_result_tag(const char *sp)
@@ -578,9 +562,7 @@ impl LowerSession {
     if (!row) return "";
     return buf;
 }
-}
 
-impl LowerSession {
 /* The C spelling of a struct row's field, or "" when absent. */
     pub const char * lw_struct_field_type(const char *tag, const char *field)
 {
@@ -595,14 +577,17 @@ impl LowerSession {
 }
 }
 
-impl LwTypesNs1 {
+
+
+
+methods LwTypesNs1 {
     pub static int lw_text_long(const char *t)
 {
     return t && strlen(t) > (size_t)LW_NAME_MAX;
 }
 }
 
-impl LwTypesNs2 {
+methods LwTypesNs2 {
 /* A captured raw initialiser's expression is a place (variable / field /
    arrow / index chain) -- mirrors the emitter's `sb_text_place_p`. */
     pub static int lw_text_place(const char *e)
@@ -654,9 +639,7 @@ impl LwTypesNs2 {
     while (*p == ' ' || *p == '\t') p++;
     return *p == 0;
 }
-}
 
-impl LwTypesNs2 {
 /* A raw brace initialiser hands an owning value from a bare place (one
    top-level item that is a variable / field chain, not a call or literal). */
     pub static int lw_raw_has_place_item(const char *t)
@@ -702,7 +685,8 @@ impl LwTypesNs2 {
 }
 }
 
-impl LowerSession {
+
+methods LowerSession {
     pub const char * lw_rewrite_struct_init(const char *type, const char *t, int len)
 {
     struct Tstruct *s;
@@ -917,7 +901,7 @@ impl LowerSession {
 }
 }
 
-impl LwTypesNs2 {
+methods LwTypesNs2 {
 /* TIR place test mirroring the emitter's `sb_is_place`: a variable, field /
    arrow access, index, dereference. Anything else is a fresh value. */
     pub static int lw_tir_is_place(struct Texpr *t)
@@ -934,21 +918,20 @@ impl LwTypesNs2 {
 }
 }
 
-impl LowerSession {
+methods LowerSession {
     pub int lw_type(int tir_type)
 {
     return LmodTypes::lmod_type(self->cursor.l, self->cursor.m->tmod_cspell(tir_type));
 }
-}
 
-impl LowerSession {
     pub int lw_type_text(const char *spelling)
 {
     return LmodTypes::lmod_type(self->cursor.l, spelling ? spelling : "void");
 }
 }
 
-impl LwTypesNs2 {
+
+methods LwTypesNs2 {
     pub static int lw_value_autodrop_local(const char *sp)
 {
     if (!sp || strchr(sp, '*')) return 0;
@@ -974,7 +957,7 @@ pub struct LwTypesStep {
     struct LowerSession *s;
 } use LwTypesRec;
 
-impl LwTypesStep {
+methods LwTypesStep {
     pub static struct LwTypesStep *lwtypes_step(struct LowerSession *w)
     {
         static struct LwTypesStep lw_types_step_session;
@@ -1242,7 +1225,7 @@ impl LwTypesRec for LwTypesStep {
 }
 }
 
-impl LowerSession {
+methods LowerSession {
 /* The owning-value kind of a local: 0 none, 1 String, 2 U16String, 3 an
    owning user ADT (`Msg`). */
     pub int lw_own_kind(const char *sp)
@@ -1272,9 +1255,7 @@ impl LowerSession {
     if (!self->lw_adt_row( buf)) return 0;
     return lwtypes->lw_adt_owns( buf, 0) ? 3 : 0;
 }
-}
 
-impl LowerSession {
 /* SH-156: is this by-value spelling a plain user struct that adopts `Drop`?
    The LIR handle table has no value-drop edge yet (its `LS_RELEASE` prints
    `<S>_release(&x)`, while a host needs `<S>_Drop_drop(&x)`), so a local of
@@ -1300,9 +1281,7 @@ impl LowerSession {
     row = self->lw_struct_row( base);
     return row && row->uses_drop;
 }
-}
 
-impl LowerSession {
     pub int lw_assign_brace(int lhs_te)
 {
     struct Texpr *lt;
@@ -1333,9 +1312,7 @@ impl LowerSession {
     if (self->sym->adt()->regs->inst.ct_inst_find(base) >= 0) return 0;
     return 1;
 }
-}
 
-impl LowerSession {
     pub int lw_owning_struct_place(const char *sp, int te)
 {
     struct LwTypesStep *lwtypes = LwTypesStep::lwtypes_step(self);
@@ -1345,9 +1322,7 @@ impl LowerSession {
     if (te <= 0 || te > self->cursor.m->pools_view()->nexprs) return 0;
     return lwtypes->lw_tir_rhs_place( &self->cursor.m->pools_view()->exprs[te - 1]);
 }
-}
 
-impl LowerSession {
 /* A by-value struct with any owning field (handle / ADT / container). */
     pub int lw_struct_has_any_owning_field(const char *sp)
 {
@@ -1363,9 +1338,7 @@ impl LowerSession {
     }
     return 0;
 }
-}
 
-impl LowerSession {
 /* A struct local whose vptr initialisation is not a flat item list: an array
    field of trait-carrying elements needs the emitter's element loop. */
     pub int lw_struct_has_vptr_array_field(const char *sp)
@@ -1381,9 +1354,7 @@ impl LowerSession {
             return 1;
     return 0;
 }
-}
 
-impl LowerSession {
     pub int lw_type_needs_init(int tir_type)
 {
     struct LwTypesStep *lwtypes = LwTypesStep::lwtypes_step(self);

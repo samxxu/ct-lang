@@ -204,7 +204,7 @@ def check_source(src):
             fails.append("%s() calls a method through an instance handle"
                          % ACCESSOR)
 
-    factory_blocks = _impl_bodies(code, r"\bimpl\s+" + HOLDER + r"\b")
+    factory_blocks = _impl_bodies(code, r"\b(?:impl|methods)\s+" + HOLDER + r"\b")
     if len(factory_blocks) != 1:
         fails.append("expected exactly one impl %s block, found %d"
                      % (HOLDER, len(factory_blocks)))
@@ -218,13 +218,13 @@ def check_source(src):
             fails.append("impl %s gained instance members: %s" % (HOLDER, inst))
 
     trait_impls = list(re.finditer(
-        r"(?m)^[ \t]*(?:pub[ \t]+)?impl\b[^\n{]*\bfor\s+" + HOLDER + r"\b",
+        r"(?m)^[ \t]*(?:pub[ \t]+)?(?:impl|methods)\b[^\n{]*\bfor\s+" + HOLDER + r"\b",
         code))
     if len(trait_impls) != 1:
         fails.append("expected exactly one trait impl for %s, found %d"
                      % (HOLDER, len(trait_impls)))
     trait_blocks = _impl_bodies(
-        code, r"\bimpl\s+" + TRAIT + r"\s+for\s+" + HOLDER + r"\b")
+        code, r"\b(?:impl|methods)\s+" + TRAIT + r"\s+for\s+" + HOLDER + r"\b")
     if len(trait_blocks) != 1:
         fails.append("expected impl %s for %s" % (TRAIT, HOLDER))
     else:
@@ -247,7 +247,7 @@ def check_source(src):
             fails.append("trait %s prototypes are %s, expected exactly %s"
                          % (TRAIT, protos, TRAIT_METHODS))
 
-    query_blocks = _impl_bodies(code, r"\bimpl\s+TypeInferQuery\b")
+    query_blocks = _impl_bodies(code, r"\b(?:impl|methods)\s+TypeInferQuery\b")
     if len(query_blocks) != 1:
         fails.append("expected exactly one impl TypeInferQuery block, found %d"
                      % len(query_blocks))

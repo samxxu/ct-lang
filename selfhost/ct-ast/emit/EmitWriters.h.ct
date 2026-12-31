@@ -447,7 +447,7 @@ pub struct EmitWritersNs {
     struct EmitSlices slices;
 }
 
-impl EmitWritersNs {
+methods EmitWritersNs {
     pub static struct EmitWritersNs *get(void)
     {
         static struct EmitWritersNs writers_ns_session;
@@ -530,7 +530,7 @@ pub struct EmitSupport {
 
 pub struct OwnHost *own_host(void);
 
-impl Emitter {
+methods Emitter {
 pub void writers_init(){
     struct EmitWritersNs *ewns = EmitWritersNs::get();
     static struct EmitHoist hoist_session;
@@ -904,7 +904,7 @@ pub struct OwnHost *own_host(void)
    temporary's type. Equal ranks must also spell the same type; anything else
    is refused rather than guessed. */
 struct EmitWritersNs;
-impl EmitWritersNs {
+methods EmitWritersNs {
 pub static int cond_ctype_rank(const char *t)
     {
         if (!t) return 0;
@@ -1017,7 +1017,7 @@ pub struct EmitBuf {
    `R (*)(A)`) pass; a struct/union tag or an array is refused. An unknown bare
    name is left to the parser's table judgement. */
 struct EmitWritersNs;
-impl EmitWritersNs {
+methods EmitWritersNs {
 pub static int em_cast_target_non_scalar(const char *t)
 {
     int begin, end, i;
@@ -1319,7 +1319,7 @@ pub static int em_cast_target_non_scalar(const char *t)
 
 /* Find group `gi` of `enc` (groups separated by `|`). */
 struct EmitWritersNs;
-impl EmitWritersNs {
+methods EmitWritersNs {
 pub static int emit_find_group(const char *enc, int gi, const char **start,
                            const char **end)
 {
@@ -1409,7 +1409,7 @@ pub static int or_buf_signed(Vec<char> *b, int v)
 
 
 struct EmitWritersNs;
-impl EmitWritersNs {
+methods EmitWritersNs {
 pub static const char *path_base_ptr(const char *p)
 {
     const char *b = p;
@@ -4385,7 +4385,7 @@ impl EmitInlineOps for EmitInline {
    cast. A cast operand is a cast-expression, so a primary operand needs no
    second pair and the emitted text keeps the source shape. */
 struct EmitWritersNs;
-impl EmitWritersNs {
+methods EmitWritersNs {
 pub static int em_cast_operand_primary(int n)
 {
     struct OwnHost *h = own_host();
@@ -4401,7 +4401,7 @@ pub static int em_cast_operand_primary(int n)
 /* tight: omit the operand parentheses; the caller guarantees a primary
    operand (em_cast_operand_primary). */
 struct EmitWritersNs;
-impl EmitWritersNs {
+methods EmitWritersNs {
 pub static int em_cast_write(struct Emitter *ct_host, int n, int tight)
 {
     struct EmitWritersNs *ewns = EmitWritersNs::get();
@@ -4437,7 +4437,7 @@ pub static int em_cast_write(struct Emitter *ct_host, int n, int tight)
 /* Emit the base of `->`, `.`, `[]` or a call: a cast gets its own outer pair
    so the postfix operator applies to the cast result (T3-C1). */
 struct EmitWritersNs;
-impl EmitWritersNs {
+methods EmitWritersNs {
 pub static int em_postfix_base(struct Emitter *ct_host, int a)
 {
     struct EmitWritersNs *ewns = EmitWritersNs::get();

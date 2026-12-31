@@ -86,7 +86,7 @@
    - [EmitInvariant.type.ct:312-337](../../selfhost/ct-ast/emit/EmitInvariant.type.ct#L312-L337)
      原地改写 `N_DEFER`/`N_BLOCK` 的 `.b`/`.next`。
 3. **语义与 CLI 的 AST 变异**：
-   - [TypeInfer.type.ct:559,1165-1331](../../selfhost/ct-ast/semantics/TypeInfer.type.ct#L1165-L1331)
+   - [TypeInfer.type.ct:559,1147-1313](../../selfhost/ct-ast/semantics/TypeInfer.type.ct#L1147-L1313)
      对 `N_BOX`/绑定转换节点改 `sflags`、`aux`、`a`、`text`、`text2`；
      [Driver.h.ct:469,473,1352](../../selfhost/ct-ast/cli/Driver.h.ct#L469-L473) 经 `prog.a` 与
      `last.next` 串联单元 AST。

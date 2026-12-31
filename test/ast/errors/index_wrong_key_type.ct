@@ -4,7 +4,7 @@ struct K {
     int n;
 }
 
-impl K {
+methods K {
     long get(long k)
     {
         return (long)self->n + k;

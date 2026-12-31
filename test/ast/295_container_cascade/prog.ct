@@ -13,7 +13,7 @@
    release, so the host's automatic glue shows up as exactly one line per
    element. */
 struct Probe { int id; }
-impl Probe {
+methods Probe {
     Probe retain() { return *self; }
     void release() { printf("probe %d\n", self->id); }
 }

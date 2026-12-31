@@ -8,7 +8,7 @@ struct X {
     int seen;
 }
 
-impl X {
+methods X {
     int get(char *k)
     {
         if (strcmp(k, "a") == 0) return self->n;

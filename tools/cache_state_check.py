@@ -177,7 +177,7 @@ def check_source(src):
         if re.search(r"[A-Za-z_][A-Za-z0-9_]*\s*->\s*[A-Za-z_]", body):
             fails.append("%s() dereferences an instance handle" % ACCESSOR)
 
-    factory = _impl_body(code, r"\bimpl\s+" + HOLDER + r"\b")
+    factory = _impl_body(code, r"\b(?:impl|methods)\s+" + HOLDER + r"\b")
     if factory is None:
         fails.append("expected exactly one impl %s block" % HOLDER)
     else:
@@ -189,7 +189,7 @@ def check_source(src):
         if inst:
             fails.append("impl %s gained instance members: %s" % (HOLDER, inst))
 
-    trait_body = _impl_body(code, r"\bimpl\s+CacheOps\s+for\s+" + HOLDER + r"\b")
+    trait_body = _impl_body(code, r"\b(?:impl|methods)\s+CacheOps\s+for\s+" + HOLDER + r"\b")
     if trait_body is None:
         fails.append("expected impl CacheOps for " + HOLDER)
     else:

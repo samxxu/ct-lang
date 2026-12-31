@@ -10,7 +10,7 @@ struct X make(void)
     return x;
 }
 
-impl X {
+methods X {
     int get(char *k)
     {
         return self->n;

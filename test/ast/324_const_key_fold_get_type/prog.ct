@@ -5,7 +5,7 @@ struct Pair {
     int x;
 }
 
-impl Pair {
+methods Pair {
     int get(int k)
     {
         return k;

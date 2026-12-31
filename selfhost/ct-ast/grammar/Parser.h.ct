@@ -282,7 +282,7 @@ pub trait ParseTypedefOps {
 }
 
 pub trait ParseImplDeclOps {
-    int  parse_impl(int is_pub);
+    int  parse_impl(int is_pub, int is_methods);
     /* Phase 34 S4: `impl Name { … }` -- a non-generic inherent impl. The
        cursor sits on the `{`; `rname` is the struct's resolved name. */
     int  parse_impl_inherent(const char *rname, int si, int impl_line);
@@ -290,8 +290,9 @@ pub trait ParseImplDeclOps {
 
 pub trait ParseImplInstOps {
     /* Phase 29: `impl<T> Name<Args> [use Trait] { … }`, the template form.
-       `have_name` is 0 when the caller already read the template name. */
-    int  parse_impl_inst(const char *tmpl, int have_name);
+       `have_name` is 0 when the caller already read the template name;
+       `is_methods` is 1 for the LANG-74 `methods<T> Name<Args> { … }` head. */
+    int  parse_impl_inst(const char *tmpl, int have_name, int is_methods);
 }
 
 /* The translation-unit passes: top-level declarations, namespaces, imports and
@@ -452,6 +453,10 @@ pub struct ParserScratch {
        by-value owning temporaries). The old ast-unit file static and its
        static namespace have been removed; this field is the one storage. */
     struct CallTemps calltemps;
+    /* LANG-74 A7: struct-row index of the immediately preceding top-level
+       inherent methods block (-999 when the previous declaration is anything
+       else). Sectioned blocks separated by another declaration stay legal. */
+    int last_methods_si;
 }
 
 /* REF-3 O5: the five sub-objects the parser delegates its helper families to. */
@@ -500,7 +505,7 @@ pub struct ParseDecl {
    downstream units (the nested row's type is opaque there), and a Parser method
    would add to the 17>14 capacity red (SH-178). A free function keeps the
    method face unchanged. */
-impl Parser {
+methods Parser {
 pub static struct Parser *get(){
     static struct Parser parser_session;
     return &parser_session;
@@ -596,6 +601,9 @@ impl ParseTopOps for ParseDecl {
             if (self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("impl"))
                 return diag::DiagBanner::sem_error(source::PosNs::new(dline, dcol),
                     "a .m.ct unit cannot contain an impl", PsUtilNs::path());
+            if (self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("methods"))
+                return diag::DiagBanner::sem_error(source::PosNs::new(dline, dcol),
+                    "a .m.ct unit cannot contain a methods block", PsUtilNs::path());
             if (self->p->wire.stream.peek() == T_ID
                 && (self->p->wire.stream.tok_is("typedef")
                     || self->p->wire.stream.tok_is("struct")
@@ -1252,7 +1260,9 @@ impl ParseDeclOps for ParseDecl {
         } else if (self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("trait")) {
             n = self->p->parse_trait(is_pub);
         } else if (self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("impl")) {
-            n = self->p->parse_impl(is_pub);
+            n = self->p->parse_impl(is_pub, 0);
+        } else if (self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("methods")) {
+            n = self->p->parse_impl(is_pub, 1);
         } else if (self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("map")) {
             struct MapBuild *mb = MapBuild::get();
             n = mb->parse(self->p->scratch.cur_unit);
@@ -4362,9 +4372,9 @@ impl ParseFieldOps for ParseBody {
                     for (mp = 0; mp < *h_p->wire.ex->tables.nmaps; mp++) {
                         struct MapTable *row = &rows[mp];
                         if (!row->is_static || !row->type_host || !row->host_type) continue;
-                        if (strcmp(row->trait, tc) != 0) continue;
+                        if (strncmp(row->trait, tc, TEXT_LIMIT) != 0) continue;
                         if (!host[0]) host = row->host_type;
-                        else if (strcmp(host, row->host_type) != 0) multi = 1;
+                        else if (strncmp(host, row->host_type, TEXT_LIMIT) != 0) multi = 1;
                     }
                 }
                 if (!host[0])
@@ -4847,6 +4857,7 @@ impl ParseOps for Parser {
 
         prog = self->wire.sup->ps_new_node( N_PROG);
         if (prog < 0) return -1;
+        self->scratch.last_methods_si = -999;
         base = diag::DiagStats::nsem();
         self->state.seen_decl = 0;
         self->wire.ex->modes.cur_unit = self->scratch.cur_unit;
@@ -4878,6 +4889,7 @@ impl ParseOps for Parser {
                     n = self->slices.body->raw_text_node();
                     if (n < 0) return -1;
                     if (self->decl->append_node(prog, n) != 0) return -1;
+                    self->scratch.last_methods_si = -999;
                     continue;
                 }
                 if (ppkw && strcmp(ppkw, "ct-endraw") == 0)
@@ -4887,6 +4899,7 @@ impl ParseOps for Parser {
                 (*self->wire.arena->node(n)).text = source::InternNs::intern_len(self->wire.stream.text_ptr(), self->wire.stream.text_len());
                 if (!(*self->wire.arena->node(n)).text) return self->wire.sup->ps_fail( "out of memory");
                 if (self->decl->append_node(prog, n) != 0) return -1;
+                self->scratch.last_methods_si = -999;
                 self->wire.sup->ps_lex_next();
                 continue;
             }
@@ -4908,11 +4921,13 @@ impl ParseOps for Parser {
                     return self->wire.sup->ps_fail( "'import' requires multi-file mode: use 'ct build'");
                 }
                 if (self->decl->skip_import() != 0) return -1;
+                self->scratch.last_methods_si = -999;
                 continue;
             }
             if (self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("namespace")) {
                 if (self->decl->parse_namespace(prog) != 0) return -1;
                 self->state.seen_decl = 1;
+                self->scratch.last_methods_si = -999;
                 continue;
             }
             /* Phase 38: a defer block has no file-scope meaning; diagnose it
@@ -4925,16 +4940,22 @@ impl ParseOps for Parser {
                         "defer is only allowed inside a function", PsUtilNs::path());
             }
             n = self->decl->top_decl(0);
-            if (n == NO_NODE) continue;
+            if (n == NO_NODE) { self->scratch.last_methods_si = -999; continue; }
             if (n < 0) {
                 /* A reported error is recoverable: resynchronise and keep going
                    so one bad construct does not hide the rest of the file. A
                    parse failure without a diagnostic is still fatal. */
                 if (diag::DiagStats::nsem() == base) return -1;
                 if (self->wire.sup->ps_skip_after_error() != 0) return -1;
+                self->scratch.last_methods_si = -999;
                 continue;
             }
             if (self->decl->append_node(prog, n) != 0) return -1;
+            if ((*self->wire.arena->node(n)).kind == N_IMPL
+                && !(*self->wire.arena->node(n)).text2[0])
+                self->scratch.last_methods_si = (*self->wire.arena->node(n)).aux;
+            else
+                self->scratch.last_methods_si = -999;
             self->state.seen_decl = 1;
         }
         /* SH-158: the unit is fully read, so a forward Ct call now resolves
@@ -6333,7 +6354,7 @@ impl ParseTypedefOps for Parser {
 
 impl ParseImplDeclOps for Parser {
     /* `impl T for S { methods }` -- one N_IMPL node carrying N_METHOD children. */
-    int parse_impl(int is_pub)
+    int parse_impl(int is_pub, int is_methods)
     {
         int ti, si, node, mnode, params, body, tail, impl_line;
         int mline, mcol, tm_i, brace_line, brace_col;
@@ -6352,7 +6373,9 @@ impl ParseImplDeclOps for Parser {
         impl_line = self->wire.stream.line();
         if (is_pub)
             return diag::DiagBanner::sem_error(source::PosNs::new(impl_line, 1),
-                "a pub impl block is not supported; mark methods",
+                is_methods
+                    ? "a pub methods block is not supported; mark methods pub individually"
+                    : "a pub impl block is not supported; mark methods",
                 PsUtilNs::path());
         self->wire.sup->ps_lex_next();
         /* Phase 29: `impl<T> Name<Args> [use Trait] { … }` writes against a
@@ -6360,12 +6383,23 @@ impl ParseImplDeclOps for Parser {
            trait name instead creates its concrete row and rejoins the ordinary
            impl path below; every other template keeps the struct dispatcher. */
         if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("<"))
-            return self->parse_impl_inst("", 1);
+            return self->parse_impl_inst("", 1, is_methods);
         if (self->wire.stream.peek() != T_ID) return self->wire.sup->ps_fail( "expected a trait name");
         tname = source::InternNs::intern_len(self->wire.stream.text_ptr(),
                                              self->wire.stream.text_len());
         if (!tname) return self->wire.sup->ps_fail( "out of memory");
         self->wire.sup->ps_lex_next();
+        if (is_methods) {
+            int inh;
+            if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("<"))
+                return diag::DiagBanner::sem_error(source::PosNs::new(impl_line, 1),
+                    "methods of a generic instantiation is not supported; write 'methods<T> Name<T> { }'",
+                    PsUtilNs::path());
+            if (self->slices.imp->pim_inherent(tname, impl_line, &inh) != 0) return inh;
+            return diag::DiagBanner::sem_error(source::PosNs::new(impl_line, 1),
+                source::ct_scratch_fmt("methods for undefined struct '%s'", tname),
+                PsUtilNs::path());
+        }
         if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("<")) {
         struct BareTable *w11_bares_46 = self->wire.sym->bares();
             /* S1a-0 C2p-3: the receiver spelling is a pool text, so a
@@ -6377,7 +6411,7 @@ impl ParseImplDeclOps for Parser {
 
             ti = w11_aliases_260->find_trait(rtrait);
             if (ti < 0 || self->wire.sym->adt()->traits[ti].ntparams == 0)
-                return self->parse_impl_inst(tname, 0);
+                return self->parse_impl_inst(tname, 0, 0);
             {
                 char *rb = source::Scratch::get()->scratch_alloc(TEXT_LIMIT);
                 if (!rb) return self->wire.sup->ps_fail( "out of memory");
@@ -6397,7 +6431,19 @@ impl ParseImplDeclOps for Parser {
         }
         {
             int inh;
-            if (self->slices.imp->pim_inherent(tname, impl_line, &inh) != 0) return inh;
+            if (self->slices.imp->pim_inherent(tname, impl_line, &inh) != 0) {
+                /* LANG-74: the inherent block is still the deprecated `impl`
+                   spelling; warn so the migration to `methods` stays visible. */
+                if (inh >= 0) {
+                    ret = source::ct_scratch_fmt(
+                        "'impl %s { }' is deprecated; write 'methods %s { }'",
+                        tname, tname);
+                    if (!ret) return self->wire.sup->ps_fail( "out of memory");
+                    if (diag::DiagWarn::deprecated_warn(source::PosNs::new(impl_line, 1), ret, PsUtilNs::path()) != 0)
+                        return self->wire.sup->ps_fail( "too many warnings");
+                }
+                return inh;
+            }
         }
         /* A static trait has no iface and no vtable: it is bound by a `map`,
            never implemented. */
@@ -6654,6 +6700,13 @@ impl ParseImplDeclOps for Parser {
             struct AdtTable *w11_adt_266 = self->wire.sym->adt();
             type_is_pub = w11_adt_266->struct_at(si)->is_pub;
         }
+        if (self->scratch.last_methods_si == si) {
+            if (diag::DiagBanner::sem_error(source::PosNs::new(impl_line, 1),
+                    source::ct_scratch_fmt("duplicate methods block for '%s'", rname),
+                    PsUtilNs::path()) != 0) return -1;
+            if (self->wire.sup->ps_skip_body() != 0) return -1;
+            return -1;
+        }
         if (self->wire.sup->ps_expect( "{") != 0) return -1;
         node = self->wire.sup->ps_new_node( N_IMPL);
         if (node < 0) return -1;
@@ -6845,7 +6898,7 @@ impl ParseImplInstOps for Parser {
        methods once per matching instance. A `use` clause fills the trait's
        vtable slots for every instance; without one the methods are inherent and
        the call site dispatches statically (no vtable, no dynamic dispatch). */
-    int parse_impl_inst(const char *tmpl_in, int have_name)
+    int parse_impl_inst(const char *tmpl_in, int have_name, int is_methods)
     {
         const char *tmpl;
         Vec<char *> tn;
@@ -6869,6 +6922,16 @@ impl ParseImplInstOps for Parser {
         }
         ti = -1;
         if (self->slices.imp->pii_use_clause(&use, &ti, tn.at(0), nt, line) != 0) return -1;
+        if (is_methods && use[0])
+            return diag::DiagBanner::sem_error(source::PosNs::new(line, 1),
+                "a methods block cannot implement a trait; use 'impl'",
+                PsUtilNs::path());
+        if (!is_methods && !use[0]) {
+            if (diag::DiagWarn::deprecated_warn(source::PosNs::new(line, 1),
+                    "'impl<...> { }' is deprecated; write 'methods<...> { }'",
+                    PsUtilNs::path()) != 0)
+                return self->wire.sup->ps_fail( "too many warnings");
+        }
         if (self->wire.sup->ps_expect( "{") != 0) return -1;
         if (self->slices.imp->pii_new_impl(tmpl, use, nt, tn.at(0), nargs, pat.at(0), line, &node) != 0) return -1;
         tail = -1;

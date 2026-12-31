@@ -131,7 +131,7 @@ pub struct EmitHeader {
 pub struct EmitHeaderNs {
 }
 
-impl EmitHeaderNs {
+methods EmitHeaderNs {
 
 /* D-070 section 3: the selected structural nodes of one unit. An AST node
    carries a kind, a line and ordered children (`a`/`b`/`c`/`d`); the rule set
@@ -196,9 +196,7 @@ impl EmitHeaderNs {
     }
     return (struct LSpellRow *)0;
 }
-}
 
-impl EmitHeaderNs {
     pub static void write_param(FILE *f, const char *tp, const char *name,
                             const char *dim, int ann)
     {
@@ -218,9 +216,7 @@ impl EmitHeaderNs {
     }
     fprintf(f, "%.*s(*%s%s)%s", (int)(star - tp), tp, name, dim, star + 3);
 }
-}
 
-impl EmitHeaderNs {
     pub static void write_sig(FILE *f, struct AbiMethod *m)
     {
     int k;
@@ -234,9 +230,7 @@ impl EmitHeaderNs {
         EmitHeaderNs::write_param(f, m->ptype[k], m->pname[k], m->pdim[k], m->pann[k]);
     }
 }
-}
 
-impl EmitHeaderNs {
     pub static int fwd_add(const char *tp, const char **fwd, int *ns, int cap)
     {
     const char *nm;
@@ -257,18 +251,14 @@ impl EmitHeaderNs {
     if (*ns < cap) fwd[(*ns)++] = nm;
     return 0;
 }
-}
 
-impl EmitHeaderNs {
     pub static const char * obj_name(const char *trait)
     {
     const char *raw = source::ct_internf("%sObj", trait ? trait : "");
     if (!raw) return 0;
     return EmitName::export_name(raw);
 }
-}
 
-impl EmitHeaderNs {
     pub static int sig_same(struct AbiMethod *a, struct AbiMethod *b)
     {
     int k;
@@ -284,9 +274,7 @@ impl EmitHeaderNs {
     }
     return 1;
 }
-}
 
-impl EmitHeaderNs {
     pub static int build_groups(const char **btrait, const char **bobj,
                             int *bntype, const char **btypes,
                             int *bnmeth, const char **bmeth, int *bmrow)
@@ -376,7 +364,13 @@ impl EmitHeaderNs {
 }
 }
 
-impl Emitter {
+
+
+
+
+
+
+methods Emitter {
 pub int adoption_default_only( int si, const char *tname){
     int ti, mi;
     struct AliasTable *w11_aliases_512 = self->env.sym->aliases()->table;

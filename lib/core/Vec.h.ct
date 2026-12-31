@@ -79,7 +79,7 @@ pub struct Map<K, V> {
     struct Buf *h;
 }
 
-impl<T> Vec<T> {
+methods<T> Vec<T> {
     /* P29-3: the constructor the range lowering calls. The compiler builds the
        composite literal and passes its length, so this is the only place that
        knows how a `Vec` is laid out (B29-3). An empty source still answers a
@@ -300,7 +300,7 @@ impl<T> Vec<T> {
    Declaring this block first makes it own `put` / `get` / `remove` for
    `Map<char *, V>`; the generic block still supplies `len` / `entry` / `clear`
    / `retain` / `release`, and the emitter skips the shadowed names. */
-impl<V> Map<char *, V> {
+methods<V> Map<char *, V> {
     /* 1 when overwritten, 1 when appended, 0 only for a NULL key (no content to
        compare); OOM aborts (SH-155). */
     pub int put(char *k, V v)
@@ -490,7 +490,7 @@ impl<V> Map<char *, V> {
     }
 }
 
-impl<K, V> Map<K, V> {
+methods<K, V> Map<K, V> {
     pub int len()
     {
         if (self->h == 0) return 0;

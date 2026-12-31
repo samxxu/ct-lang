@@ -138,7 +138,7 @@ namespace grammar;
 pub struct ExprSubscriptNs {
 }
 
-impl ExprSubscriptNs {
+methods ExprSubscriptNs {
     pub static struct ExprSubscriptHost *host()
     {
         static struct ExprSubscriptHost expr_subscript_session;
@@ -490,7 +490,7 @@ impl ExprSubscriptNs {
 pub struct ExprSubscriptLookupNs {
 }
 
-impl ExprSubscriptLookupNs {
+methods ExprSubscriptLookupNs {
     pub static int ckf_builtin_base(const char *base)
     {
     if (strcmp(base, "Str") == 0 || strcmp(base, "String") == 0

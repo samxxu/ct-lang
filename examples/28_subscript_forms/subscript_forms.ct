@@ -17,7 +17,7 @@ struct Box<T> {
     T v;
 }
 
-impl<T> Box<T> {
+methods<T> Box<T> {
     int *p()
     {
         static int x = 5;

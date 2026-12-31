@@ -220,7 +220,7 @@ def check_source(src):
                 fails.append("the factory impl %s gained instance members: %s"
                              % (HOLDER, inst))
 
-    trait_body = _impl_body(code, r"\bimpl\s+" + TRAIT + r"\s+for\s+"
+    trait_body = _impl_body(code, r"\b(?:impl|methods)\s+" + TRAIT + r"\s+for\s+"
                             + HOLDER + r"\b")
     if trait_body is None:
         fails.append("expected impl %s for %s" % (TRAIT, HOLDER))
@@ -246,7 +246,7 @@ def check_source(src):
             fails.append("inherent impl %s gained static methods: %s"
                          % (HOLDER, _statics(inherent)))
 
-    ns_body = _impl_body(code, r"\bimpl\s+" + NS + r"\b")
+    ns_body = _impl_body(code, r"\b(?:impl|methods)\s+" + NS + r"\b")
     if ns_body is None:
         fails.append("expected impl " + NS)
     else:
@@ -269,7 +269,7 @@ def _factory_body(code, at):
 def _inherent_body(code):
     """The one `impl Memory` block that is NOT the get() factory."""
     bodies = []
-    for m in re.finditer(r"\bimpl\s+" + HOLDER + r"\s*\{", code):
+    for m in re.finditer(r"\b(?:impl|methods)\s+" + HOLDER + r"\s*\{", code):
         bodies.append(_brace_body(code, m.end() - 1))
     rest = [b for b in bodies if _statics(b) != FACTORY_METHODS]
     if len(rest) != 1:

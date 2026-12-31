@@ -440,7 +440,7 @@ pub struct LmodFunc {
    site is the static `g_lir`; there is no `new` because the model
    is one object per process (S1a-0). `reset` clears the per-unit
    tables but keeps the plan (S8 contract). */
-impl LModule {
+methods LModule {
     pub static struct LModule *get(void)
 {
     static struct LModule lmodule_session;
@@ -478,7 +478,7 @@ impl LModule {
 /* Table growth, spelling classification and the coverage
    line. These are the primitives every other companion
    calls, so the group is emitted first. */
-impl LmodBase {
+methods LmodBase {
 /* ------------------------------------------------------------------------- */
     pub static int lir_reserve(void **slot, int *cap, int need, int row)
 {
@@ -558,7 +558,7 @@ impl LmodBase {
 }
 
 /* Type spelling rows of the C-shaped tree. */
-impl LmodTypes {
+methods LmodTypes {
     pub static int lmod_type(struct LModule *l, const char *spelling)
 {
     int i, slot, id;
@@ -589,7 +589,7 @@ impl LmodTypes {
 
 /* Expression / statement / block / scope rows and the
    declaration list (the per-unit body half). */
-impl LmodBody {
+methods LmodBody {
     pub static int lmod_new_expr(struct LModule *l, int kind, int file, struct Pos srcpos)
 {
     int slot, id;
@@ -753,7 +753,7 @@ impl LmodBody {
 }
 
 /* Function, parameter, temporary, raw-C and header rows. */
-impl LmodFunc {
+methods LmodFunc {
     pub static int lmod_new_func(struct LModule *l, const char *name, int ret, int decl)
 {
     int slot, id;
@@ -872,7 +872,7 @@ impl LmodFunc {
    map/model JSON rows and the spelling table). */
 /* S4-01: the plan-row statics are entries on the one LModule host; the
    static-only namespace is gone. */
-impl LModule {
+methods LModule {
 /* ------------------------------------------------------------------------- */
     pub static void lmod_map_plan_reset(void)
 {

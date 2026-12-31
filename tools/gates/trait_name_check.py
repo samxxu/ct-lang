@@ -58,7 +58,7 @@ RE_TYPE = re.compile(
     r"([A-Za-z_]\w*)")
 RE_ALIAS = re.compile(r"(?m)^(?:pub[ \t]+)?type[ \t]+([A-Za-z_]\w*)")
 RE_IMPL = re.compile(
-    r"(?m)^[ \t]*impl[ \t]+([A-Za-z_]\w*)[ \t]+for[ \t]+")
+    r"(?m)^[ \t]*(?:impl|methods)[ \t]+([A-Za-z_]\w*)[ \t]+for[ \t]+")
 
 
 def source_files(root):

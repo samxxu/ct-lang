@@ -46,11 +46,8 @@ pub struct EmitterMapText {
 
 
 
-impl EmitMapTextNs {
-}
+methods EmitMapTextNs {
 
-
-impl EmitMapTextNs {
     pub static const char * bind_key_text(const char *in)
     {
     const char *k = semantics::TypeCheck::type_key_text(in);
@@ -61,10 +58,7 @@ impl EmitMapTextNs {
     if (strncmp(k, "enum", 4) == 0) return source::InternNs::intern(k + 4);
     return k;
 }
-}
 
-
-impl EmitMapTextNs {
     pub static const char * clean_type_text(const char *in)
     {
     size_t n = 0;
@@ -74,10 +68,7 @@ impl EmitMapTextNs {
     while (n > 0 && (in[n - 1] == ' ' || in[n - 1] == '\t')) n--;
     return source::InternNs::intern_len(in, (int)n);
 }
-}
 
-
-impl EmitMapTextNs {
     pub static const char * recipe_callee_text(const char *call)
     {
     const char *b;
@@ -92,19 +83,13 @@ impl EmitMapTextNs {
     }
     return source::InternNs::intern_len(b, (int)n);
 }
-}
 
-
-impl EmitMapTextNs {
     pub static int is_ident(int c)
     {
     return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')
         || c == '_';
 }
-}
 
-
-impl EmitMapTextNs {
     pub static int repeatable(struct Arena *a, int n)
     {
         int *todo;

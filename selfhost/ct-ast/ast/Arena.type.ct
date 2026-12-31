@@ -184,7 +184,7 @@ struct Arena {
    slot back and report -1 so the caller's existing diagnostic fires.
    D-057: the five methods below are the leaf's whole public face; the old
    ops trait and its free wrappers are gone from the source. */
-impl Arena {
+methods Arena {
     /* Lazily give the pools their backing store. calloc keeps the zero-filled
        semantics the static arrays had; a failure is reported as -1 (nodes) or
        a skipped byte (strings) so the caller's existing diagnostics still

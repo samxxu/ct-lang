@@ -5,13 +5,13 @@
 struct Box<T> {
     T value;
 }
-impl<T> Box<Box<T>> {
+methods<T> Box<Box<T>> {
     int two()
     {
         return 2;
     }
 }
-impl<T> Box<Box<Box<T>>> {
+methods<T> Box<Box<Box<T>>> {
     int three()
     {
         return 3;

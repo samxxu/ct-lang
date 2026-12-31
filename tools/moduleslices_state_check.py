@@ -290,7 +290,7 @@ def check_source(src, real=False):
                                                         G_MSLICES_TOTAL_REFS))
 
     for h in HOST_NAMES:
-        if re.search(r"(?m)^[ \t]*(?:pub[ \t]+)?impl\s+" + h + r"\s*\{", code):
+        if re.search(r"(?m)^[ \t]*(?:pub[ \t]+)?(?:impl|methods)\s+" + h + r"\s*\{", code):
             fails.append("an inherent impl (e.g. a new get()) was added for "
                          + h)
         info = HOSTS[h]
@@ -305,7 +305,7 @@ def check_source(src, real=False):
             if pc != protos:
                 fails.append("trait %s has %d prototypes, expected %d"
                              % (trait, pc, protos))
-            im = re.search(r"\bimpl\s+" + trait + r"\s+for\s+" + h + r"\s*\{",
+            im = re.search(r"\b(?:impl|methods)\s+" + trait + r"\s+for\s+" + h + r"\s*\{",
                            code)
             if not im:
                 fails.append("impl %s for %s is missing" % (trait, h))

@@ -15,7 +15,7 @@ struct Stack<T> {
 }
 
 /* a pattern argument makes the impl apply to a subset of the instances */
-impl<T> Pair<T, int> {
+methods<T> Pair<T, int> {
     int second()
     {
         return self->b;

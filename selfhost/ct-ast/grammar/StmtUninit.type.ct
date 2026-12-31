@@ -122,7 +122,7 @@ namespace grammar;
 pub struct StmtUninitNs {
 }
 
-impl StmtUninitNs {
+methods StmtUninitNs {
     pub static struct StmtUninitHost *host()
     {
         static struct StmtUninitHost stmt_uninit_session;

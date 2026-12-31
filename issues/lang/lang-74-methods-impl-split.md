@@ -83,3 +83,36 @@ C 降层事实是：**vtable 只随 trait 实现存在**（每 trait 一张表�
 [LANG-67](lang-67-rc-naming-arc-weak.md)（2.0 班车）· [SH-225](../selfhost/sh225-string-conversion-symmetry.md)
 （静态方法归宿，D-61 同方向终点）· [SH-182](../selfhost/sh182-method-resolution-limits.md)（解析同族）·
 [LANG-73](lang-73-file-type-family.md)（`.type.ct` 文件家族——type + methods 同单元天然契合）
+
+## 处置（DEV，2026-12-31）
+
+实施提交 `feat(lang74)`（红提交 `test(ast): LANG-74 红`，`baseline: 0ece55ddf`）。
+
+- **A1（双形态）**：`Parser.h.ct` 的 `parse_impl(is_pub, is_methods)` 同时承载 `impl`/`methods`；
+  `methods X { … }` 与 `methods<T> Name<Args> { … }` 走既有 N_IMPL/固有方法发射路径；
+  `impl X { … }` 仍接受并输出 deprecation 警告 `'impl X { … }' is deprecated; write 'methods X { … }'`
+  （`--deny-deprecated` 沿用 LANG-63 机制）。`Stmt.h.ct` 关键字表加入 `methods`；`.m.ct` 白名单拒绝 methods。
+  夹具 `test/ast/lang74_methods/prog.ct` 与 `test/ast/lang74_impl_compat/prog.ct` 各 pin 一份。
+- **A2（无 vtable）**：`test/ast/lang74_methods.sh` 断言 `nm` 与生成 C 均无 `__vptr` / `_vtbl`。
+- **A3（自有方法优先 + 遮蔽提示）**：`Expr.h.ct` 的 `pf_call_inherent` 选择自有方法时查宿主 `use` 的 trait
+  方法，新增 W-TRAIT-003 非错误提示
+  `method 'f' is declared by trait 'T' and shadowed by the own method; the own method is used`
+  （复用 `record_amb_warn` 的记录通道、按消息判 kind 18，不新增 `Diag` 方法面）。
+- **A4（seed）**：seed 重签；`check-seed` 两轮逐字节（见收口证）。
+- **A5（spec）**：`docs/language-spec.md`（及 `.en.md`）§4.3 重写为三形态分工表 + 隐式 self 口径 + 解析规则
+  （唯一性 / deprecated 别名 / 自有方法优先）；§3 总览、§4.60 同步；诊断码表登记 W-TRAIT-003。
+- **A7（唯一性负例）**：相邻重复 `methods X` 块硬错 `duplicate methods block`；重复 `impl T for X` 硬错
+  `duplicate impl of trait`；两者由 `test/ast/lang74_methods.sh` 红→绿覆盖。跨声明分段的存量
+  `methods` 块（REF-3c 分节结构，如 Ns 伴随类型）保持可解析，同一 `(type, trait)` 重复实现仍全量拒绝。
+- **全库迁移**：selfhost 966 + lib/test/examples 共 1094 块固有 `impl X {` → `methods X {`；
+  `impl T for X` 与 `impl<T> … use Trait` 不迁移；仅注释/空行分隔的相邻同 type 非泛型分节块合并
+  （泛型 pattern 块 `Map<char*,V>` / `Map<K,V>`、`Box<Box<T>>` / `Box<Box<Box<T>>>` 保留各自声明）。
+  迁移脚本/红绿证见 `.temp/lang74/`；`ct fmt` 自归一化；seed 重签 129 `.c` + 131 `.h`（146603 行），
+  `docs/history/p88_metrics.md` 同步 `emitter_after=1854` / `emitted_after=133220`。
+- **A6**：2.0 硬切随 2.0 收口（保留卡片；本轮不实现）。
+
+**红→绿证**：
+
+- `baseline: 0ece55ddf`（red commit `test(ast): LANG-74 红`）
+- red：`bash test/ast/lang74_methods.sh .temp/lang74/ct-ast-old` → `rc=1`，`2 passed, 5 failed`
+- green：`bash test/ast/lang74_methods.sh .temp/lang74/ct-ast-final` → `rc=0`，`11 passed, 0 failed`

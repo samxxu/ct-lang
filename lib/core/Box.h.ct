@@ -37,7 +37,7 @@ pub struct Box<T> {
     T *ptr;
 } use Drop
 
-impl<T> Box<T> {
+methods<T> Box<T> {
     /* Box a value with a retained payload: a scalar / plain struct is copied,
        an owning field takes its own reference (the callee's by-value `String`
        parameter is retained at entry and released at exit, so the Box needs a

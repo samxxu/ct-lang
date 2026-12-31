@@ -260,7 +260,7 @@ def find_function(text, name):
                 continue
             par = parent.get(brace)
             if par is None or not re.match(
-                    r"impl\s+(?:\w+\s+for\s+)?\w+", _split_header(view, par)):
+                    r"(?:impl|methods)\s+(?:\w+\s+for\s+)?\w+", _split_header(view, par)):
                 continue
         header = _split_header(view, brace)
         if not header or "=" in header:
@@ -333,7 +333,7 @@ def is_method(text, name):
         par = parent.get(brace)
         if par is None:
             continue
-        em = re.match(r"impl\s+(?:\w+\s+for\s+)?(\w+)",
+        em = re.match(r"(?:impl|methods)\s+(?:\w+\s+for\s+)?(\w+)",
                       _split_header(view, par))
         if not em:
             continue

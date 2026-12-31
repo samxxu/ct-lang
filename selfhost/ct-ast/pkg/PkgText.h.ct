@@ -116,7 +116,7 @@ pub struct Pkg g_pkg;
     /* Register one heap block with the command scope. The registry grows from
        the same initial size the other Pkg tables use. */
 struct PkgTextNs;
-impl PkgTextNs {
+methods PkgTextNs {
     pub static void *pkgo_owned_alloc(struct Pkg *self_, size_t size)
     {
         char *p;
@@ -159,7 +159,7 @@ pub char *pkg_pathf(struct Pkg *self_, const char *fmt, ...)
     /* Grow one registered block. realloc may move it, so its registry slot is
        rewritten; the old contents survive, which is all a text builder needs. */
 struct PkgTextNs;
-impl PkgTextNs {
+methods PkgTextNs {
     pub static void *pkgo_owned_grow(struct Pkg *self_, void *p, size_t size)
     {
         char *np;
@@ -182,7 +182,7 @@ impl PkgTextNs {
     }
 }
 struct PkgTextNs;
-impl PkgTextNs {
+methods PkgTextNs {
     pub static void pkgo_owned_free(struct Pkg *self_)
     {
         int i;
@@ -199,7 +199,7 @@ impl PkgTextNs {
     /* Grows *buf to `need` bytes from the old MAX_PKG_CMD and stops at TEXT_LIMIT.
        -1 is OOM or over the formal bound; there is no truncation path. */
 struct PkgTextNs;
-impl PkgTextNs {
+methods PkgTextNs {
     pub static int pkgo_text_grow(struct Pkg *self_, char **buf, int *cap, int need)
     {
         int ncap;
@@ -254,7 +254,7 @@ pub int pkg_text_printf(struct Pkg *self_, char **buf, int *cap, const char *fmt
     /* Reset a builder to empty, allocating the initial MAX_PKG_CMD block if it is
        still unset. */
 struct PkgTextBufNs;
-impl PkgTextBufNs {
+methods PkgTextBufNs {
     pub static int pkgo_text_begin(struct Pkg *self_, char **buf, int *cap)
     {
         if (*buf == 0 && PkgTextNs::pkgo_text_grow(self_, buf, cap, 1) != 0) return -1;
@@ -284,7 +284,7 @@ pub int pkg_text_setf(struct Pkg *self_, char **buf, int *cap, const char *fmt, 
 
 }
 struct PkgTextBufNs;
-impl PkgTextBufNs {
+methods PkgTextBufNs {
     pub static int pkgo_text_cat(struct Pkg *self_, char **buf, int *cap, const char *s)
     {
         size_t l, sl;
@@ -299,7 +299,7 @@ impl PkgTextBufNs {
     }
 }
 struct PkgTextNs;
-impl PkgTextNs {
+methods PkgTextNs {
     pub static int pkgo_append_words(struct Pkg *self_, char **dst, int *cap, const char *src)
     {
         if (!src || !src[0]) return 0;
@@ -312,7 +312,7 @@ impl PkgTextNs {
     /* Append `s` single-quoted. Worst case is 4*strlen+2 characters plus the NUL,
        so the buffer is sized for that before a byte is written. */
 struct PkgTextBufNs;
-impl PkgTextBufNs {
+methods PkgTextBufNs {
     pub static int pkgo_text_quote(struct Pkg *self_, char **buf, int *cap, const char *s)
     {
         size_t l, sl, i, o;
@@ -346,7 +346,7 @@ impl PkgTextBufNs {
     /* Exact-size copy of a `s[0..n)` range (a spec's path half). NULL is OOM /
        over TEXT_LIMIT. */
 struct PkgTextBufNs;
-impl PkgTextBufNs {
+methods PkgTextBufNs {
     pub static char *pkgo_text_dupn(struct Pkg *self_, const char *s, size_t n)
     {
         char *out;
@@ -362,7 +362,7 @@ impl PkgTextBufNs {
     /* A standalone owned copy (package rows keep their URL after the fetch
        returns). NULL means OOM / over TEXT_LIMIT. */
 struct PkgTextBufNs;
-impl PkgTextBufNs {
+methods PkgTextBufNs {
     pub static char *pkgo_text_dup(struct Pkg *self_, const char *s)
     {
         char *out;
@@ -378,7 +378,7 @@ impl PkgTextBufNs {
        used a 160-byte output row pass this and TEXT_LIMIT, so a package
        name / tag / path longer than the old 160 bytes is kept whole. */
 struct PkgTextBufNs;
-impl PkgTextBufNs {
+methods PkgTextBufNs {
     pub static char *pkgo_row(struct Pkg *self_)
     {
         char *p = (char *)PkgTextNs::pkgo_owned_alloc(self_, TEXT_LIMIT);
@@ -390,7 +390,7 @@ impl PkgTextBufNs {
     /* One line from `f`, however long (the old `char line[MAX_PKG_CMD]` split a
        longer line into several). 1 = data, 0 = EOF, -1 = OOM / over the bound. */
 struct PkgTextBufNs;
-impl PkgTextBufNs {
+methods PkgTextBufNs {
     pub static int pkgo_text_fgets(struct Pkg *self_, char **buf, int *cap, FILE *f)
     {
         int n;

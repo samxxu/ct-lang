@@ -9,7 +9,7 @@ enum Result<T, E> {
     Err(E e),
 }
 
-impl<T, E> Result<T, E> {
+methods<T, E> Result<T, E> {
     int is_ok() {
         match (self) {
             Result.Ok(v) => { return 1; }

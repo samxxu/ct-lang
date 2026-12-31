@@ -42,32 +42,20 @@ pub struct Init {
     void **out;                 /* points at the emitter's current FILE * */
 } use InitOps;
 
-impl InitNs {
+methods InitNs {
     pub static void indent(FILE *f, int n)
     {
     int i;
     for (i = 0; i < n * 4; i++) fputc(' ', f);
 }
-}
 
-
-/* A declaration's type text can carry `const`; the struct lookup and the vtable
-   name only need the base type, so drop the qualifier once here. */
-impl InitNs {
     pub static const char * unqualify(const char *type)
     {
     while (strncmp(type, "const ", 6) == 0) type += 6;
     while (*type == ' ') type++;
     return type;
 }
-}
 
-
-/* S1a-0 C2p-3: the base struct key as one pool text. The old `ft`/`tb`
-   MAX_TEXT copies cut a 2000-byte struct name, so `type_needs_init` answered
-   0 and the locals of a trait-carrying long-named struct never got their vptr
-   initialiser. */
-impl InitNs {
     pub static const char * type_key(const char *type, int strip_stars)
     {
     const char *b;
@@ -81,6 +69,16 @@ impl InitNs {
     return source::InternNs::intern_len(b, (int)tl);
 }
 }
+
+
+/* A declaration's type text can carry `const`; the struct lookup and the vtable
+   name only need the base type, so drop the qualifier once here. */
+
+
+/* S1a-0 C2p-3: the base struct key as one pool text. The old `ft`/`tb`
+   MAX_TEXT copies cut a 2000-byte struct name, so `type_needs_init` answered
+   0 and the locals of a trait-carrying long-named struct never got their vptr
+   initialiser. */
 
 
 impl InitOps for Init {
@@ -427,7 +425,7 @@ impl InitOps for Init {
 /* Only primitives cross the unit boundary (a generated header carries no
    #include, so the collaborators arrive as `void *` and are cast here). */
 
-impl Init {
+methods Init {
     pub static struct Init *get(void)
     {
         static struct Init init_session;
@@ -435,7 +433,7 @@ impl Init {
     }
 }
 
-impl InitNs {
+methods InitNs {
     pub static void bind(void *sym, void **out)
     {
     struct Init *init = Init::get();

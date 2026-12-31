@@ -22,7 +22,7 @@ namespace grammar;
 pub struct ParseUtilOps {
 }
 
-impl ParseUtilOps {
+methods ParseUtilOps {
     pub static const char *struct_name_text(const char *spell)
     {
         const char *p = spell;

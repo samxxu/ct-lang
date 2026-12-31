@@ -127,7 +127,7 @@ static const struct StdRow g_std_rows[] = {
    has a row in `g_std_rows` and at least one header paired with it is in the
    unit's `#include` set. */
 
-impl ParseSupport {
+methods ParseSupport {
 pub int map_std_typedef( const char *name){
     int i, h;
 

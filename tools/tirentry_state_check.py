@@ -170,14 +170,14 @@ def check_source(src):
             fails.append("%s fields are %s, expected %s"
                          % (name, got, STRUCT_FIELDS[name]))
 
-    if re.search(r"\bimpl\s+[A-Za-z_][A-Za-z0-9_]*\s+for\s+TirEntry\b",
+    if re.search(r"\b(?:impl|methods)\s+[A-Za-z_][A-Za-z0-9_]*\s+for\s+TirEntry\b",
                  code):
         fails.append("TirEntry gained a trait impl")
 
     # The inherent impl: get() remains a pub static accessor with its single
     # function-local static; ct_tir_shadow_on stays a pure static; the four
     # build/shadow entries stay instance methods.
-    intended = _impl_bodies(code, r"\bimpl\s+TirEntry\b")
+    intended = _impl_bodies(code, r"\b(?:impl|methods)\s+TirEntry\b")
     if len(intended) != 1:
         fails.append("expected exactly one `impl TirEntry` block, found %d"
                      % len(intended))
@@ -227,7 +227,7 @@ def check_source(src):
     # The TBuilder host keeps its two trait impls and all 14 instance methods.
     for trait, methods in TRAIT_IMPLS.items():
         blocks = _impl_bodies(
-            code, r"\bimpl\s+" + trait + r"\s+for\s+TBuilder\b")
+            code, r"\b(?:impl|methods)\s+" + trait + r"\s+for\s+TBuilder\b")
         if len(blocks) != 1:
             fails.append("expected exactly one `impl %s for TBuilder` block, "
                          "found %d" % (trait, len(blocks)))
@@ -245,7 +245,7 @@ def check_source(src):
             fails.append("impl %s for TBuilder methods are %s, expected %s"
                          % (trait, names, methods))
     extra_tboot = re.findall(
-        r"\bimpl\s+[A-Za-z_][A-Za-z0-9_]*\s+for\s+TBuilder\b", code)
+        r"\b(?:impl|methods)\s+[A-Za-z_][A-Za-z0-9_]*\s+for\s+TBuilder\b", code)
     if len(extra_tboot) != len(TRAIT_IMPLS):
         fails.append("TBuilder trait impl count is %d, expected %d"
                      % (len(extra_tboot), len(TRAIT_IMPLS)))

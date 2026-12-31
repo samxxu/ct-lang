@@ -252,7 +252,7 @@ namespace tir;
 /* The singleton entry (S1a-0): the pool is process scoped and the
    construction site is the function-local static in `get()`. There is no
    `new` because the model is one object per process. */
-impl TModule {
+methods TModule {
     pub static struct TModule *get(void)
 {
     static struct TModule t_module_session;
@@ -293,15 +293,7 @@ impl TModule {
 {
     return self->graph.has_cycle(kind);
 }
-}
 
-/* A+ battle verdict S1-03: a row write is a behaviour of the owner, never a
-   write through a projection. A consumer that appends (`tmod_new_expr`) and
-   then completes the row (`tmod_expr_set_*`) keeps every mutation on the host;
-   the six `*_view` projections stay read-only, so a row cannot be written
-   through a const shell. Each setter is the single named seam for one field,
-   which is also what makes the field list in the DDR the complete one. */
-impl TModule {
 /* Expression rows (`Texpr`). */
     pub void tmod_expr_set_target_kind(int expr, int kind)
 {
@@ -536,13 +528,7 @@ impl TModule {
 {
     self->stats.stat_raw_expr++;
 }
-}
 
-/* Type interning and the table-growth primitive. The pool is
-   keyed by normalized spelling; a type row owns at most one
-   parameter row (the single uppercase letter a generic spelling
-   names). */
-impl TModule {
 /* Grow `*slot` so it holds at least `need` rows of `row` bytes. New rows are
    zeroed, so an append can rely on "0 = none" without clearing by hand. */
     static int tir_reserve(void **slot, int *cap, int need, int row)
@@ -724,14 +710,7 @@ pub int tmod_type(const char *spelling, int in_template)
 {
     return TModule::tir_free_param(s);
 }
-}
 
-/* The behaviour entries that used to be record accessors (S1-02 B6). The six
-   records themselves are reached through the const `*_view` projections
-   above; these four stay on the owner as instance methods, so a consumer that
-   holds `struct TModule *m` calls `m->...` and never receives a mutable
-   record shell. */
-impl TModule {
     pub void tmod_mark(struct Tmark *out)
 {
     if (!out) return;
@@ -804,11 +783,7 @@ impl TModule {
             tvar, tun, self->stats.stat_fallback_type, self->stats.stat_raw_expr,
             self->stats.stat_unknown_target, ms);
 }
-}
 
-/* Unit / declaration rows. Span ids come from `tmod_file`, and the
-   declaration table is the first pool family. */
-impl TModule {
 /* One source file id. Spans reference this table, so a verifier message can
    name the unit a TIR row came from without a `const char *` per row. */
     pub int tmod_file(const char *path)
@@ -911,11 +886,7 @@ impl TModule {
     d->ntraits++;
     return 0;
 }
-}
 
-/* Expression / statement / scope / var / cleanup rows (the body
-   half of the model). */
-impl TModule {
     pub int tmod_new_expr(int kind, int file, struct Pos srcpos)
 {
     int slot, id;
@@ -1045,10 +1016,7 @@ impl TModule {
     s->ncleanups++;
     return id;
 }
-}
 
-/* Generic-instance and member rows. */
-impl TModule {
     pub int tmod_new_inst(int tmpl, int unit)
 {
     int slot, id;
@@ -1116,10 +1084,7 @@ impl TModule {
         if (self->body.members[i].owner == owner) n++;
     return n;
 }
-}
 
-/* Struct / ADT / root rows (the ADT half of the model). */
-impl TModule {
     pub int tmod_new_struct(const char *name, int is_inst)
 {
     int slot, id;
@@ -1266,3 +1231,31 @@ impl TModule {
     return 0;
 }
 }
+
+/* A+ battle verdict S1-03: a row write is a behaviour of the owner, never a
+   write through a projection. A consumer that appends (`tmod_new_expr`) and
+   then completes the row (`tmod_expr_set_*`) keeps every mutation on the host;
+   the six `*_view` projections stay read-only, so a row cannot be written
+   through a const shell. Each setter is the single named seam for one field,
+   which is also what makes the field list in the DDR the complete one. */
+
+/* Type interning and the table-growth primitive. The pool is
+   keyed by normalized spelling; a type row owns at most one
+   parameter row (the single uppercase letter a generic spelling
+   names). */
+
+/* The behaviour entries that used to be record accessors (S1-02 B6). The six
+   records themselves are reached through the const `*_view` projections
+   above; these four stay on the owner as instance methods, so a consumer that
+   holds `struct TModule *m` calls `m->...` and never receives a mutable
+   record shell. */
+
+/* Unit / declaration rows. Span ids come from `tmod_file`, and the
+   declaration table is the first pool family. */
+
+/* Expression / statement / scope / var / cleanup rows (the body
+   half of the model). */
+
+/* Generic-instance and member rows. */
+
+/* Struct / ADT / root rows (the ADT half of the model). */

@@ -32,67 +32,67 @@ int ct_semantics_DiagWarnNs_diagapi_sem_error(struct source_Pos pos, const char 
     return ct_diag_DiagBanner_sem_error(pos, msg, path);
 }
 
-/* selfhost/ct-ast/semantics/DiagApi.type.ct:47 */
+/* selfhost/ct-ast/semantics/DiagApi.type.ct:45 */
 int ct_semantics_DiagWarnNs_diagapi_sem_note(struct source_Pos pos, const char * msg, const char * path) {
     return ct_diag_DiagBanner_sem_note(pos, msg, path);
 }
 
-/* selfhost/ct-ast/semantics/DiagApi.type.ct:54 */
+/* selfhost/ct-ast/semantics/DiagApi.type.ct:50 */
 int ct_semantics_DiagWarnNs_diagapi_type_warn(struct source_Pos pos, const char * callee, const char * msg, const char * path) {
     return ct_diag_DiagBanner_type_warn(pos, callee, msg, path);
 }
 
-/* selfhost/ct-ast/semantics/DiagApi.type.ct:62 */
+/* selfhost/ct-ast/semantics/DiagApi.type.ct:56 */
 int ct_semantics_DiagWarnNs_diagapi_cycle_warn(struct source_Pos pos, const char * msg, const char * path) {
     return ct_diag_DiagWarn_cycle_warn(pos, msg, path);
 }
 
-/* selfhost/ct-ast/semantics/DiagApi.type.ct:69 */
+/* selfhost/ct-ast/semantics/DiagApi.type.ct:61 */
 int ct_semantics_DiagWarnNs_diagapi_cycle_limit_warn(struct source_Pos pos, const char * msg, const char * path) {
     return ct_diag_DiagWarn_cycle_limit_warn(pos, msg, path);
 }
 
-/* selfhost/ct-ast/semantics/DiagApi.type.ct:77 */
+/* selfhost/ct-ast/semantics/DiagApi.type.ct:67 */
 int ct_semantics_DiagWarnNs_diagapi_std_shadow_warn(struct source_Pos pos, const char * msg, const char * path) {
     return ct_diag_DiagWarn_std_shadow_warn(pos, msg, path);
 }
 
-/* selfhost/ct-ast/semantics/DiagApi.type.ct:85 */
+/* selfhost/ct-ast/semantics/DiagApi.type.ct:80 */
 int ct_semantics_DiagApiNs_diagapi_emit(int json, int to_stderr) {
     return ct_diag_DiagCfg_emit_all(json, to_stderr);
 }
 
-/* selfhost/ct-ast/semantics/DiagApi.type.ct:92 */
+/* selfhost/ct-ast/semantics/DiagApi.type.ct:85 */
 int ct_semantics_DiagApiNs_diagapi_nsem(void) {
     return ct_diag_DiagStats_nsem();
 }
 
-/* selfhost/ct-ast/semantics/DiagApi.type.ct:99 */
+/* selfhost/ct-ast/semantics/DiagApi.type.ct:90 */
 int ct_semantics_DiagApiNs_diagapi_nwarn(void) {
     return ct_diag_DiagStats_nwarn();
 }
 
-/* selfhost/ct-ast/semantics/DiagApi.type.ct:106 */
+/* selfhost/ct-ast/semantics/DiagApi.type.ct:95 */
 int ct_semantics_DiagApiNs_diagapi_leaks_failed(void) {
     return ct_diag_DiagCfg_leaks_failed();
 }
 
-/* selfhost/ct-ast/semantics/DiagApi.type.ct:113 */
+/* selfhost/ct-ast/semantics/DiagApi.type.ct:100 */
 void ct_semantics_DiagApiNs_diagapi_set_codes(int on) {
     ct_diag_DiagCfg_codes(on);
 }
 
-/* selfhost/ct-ast/semantics/DiagApi.type.ct:120 */
+/* selfhost/ct-ast/semantics/DiagApi.type.ct:105 */
 void ct_semantics_DiagApiNs_diagapi_set_leaks_error(int on) {
     ct_diag_DiagCfg_leaks_error(on);
 }
 
-/* selfhost/ct-ast/semantics/DiagApi.type.ct:127 */
+/* selfhost/ct-ast/semantics/DiagApi.type.ct:110 */
 void ct_semantics_DiagApiNs_diagapi_set_strict(int on) {
     ct_diag_DiagCfg_strict(on);
 }
 
-/* selfhost/ct-ast/semantics/DiagApi.type.ct:134 */
+/* selfhost/ct-ast/semantics/DiagApi.type.ct:115 */
 void ct_semantics_DiagApiNs_diagapi_set_types_level(int on) {
     ct_diag_DiagCfg_types_level(on);
 }

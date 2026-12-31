@@ -1498,6 +1498,14 @@ else
     bad "lang75 charstr" "$(cat "$work/lang75.out" "$work/lang75.err" | head -8)"
 fi
 
+# LANG-74: `methods`/`impl` syntax split -- dual form, deprecation warning,
+# own-method priority/hint, and the duplicate-block hard errors.
+if bash test/ast/lang74_methods.sh "$work/ct-ast" >"$work/lang74.out" 2>"$work/lang74.err"; then
+    ok "lang74 methods/impl split ($(tail -1 "$work/lang74.out"))"
+else
+    bad "lang74 methods/impl split" "$(cat "$work/lang74.out" "$work/lang74.err" | head -8)"
+fi
+
 # SH-226: the standard-stream handles are callable under the strict C boundary
 # (language-spec §4.82), and an undeclared C function is still refused.
 if bash test/ast/sh226_stdout_handles.sh "$work/ct-ast" >"$work/sh226.out" 2>"$work/sh226.err"; then

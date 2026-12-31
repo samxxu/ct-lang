@@ -92,7 +92,7 @@ def struct_fields(text, name):
 def impl_heads(text):
     """[(start, head)] for every `impl <head> {` at column 0."""
     return [(m.start(), m.group(1).strip())
-            for m in re.finditer(r"(?m)^impl\s+([^{\n]+?)\s*\{", text)]
+            for m in re.finditer(r"(?m)^(?:impl|methods)\s+([^{\n]+?)\s*\{", text)]
 
 
 def owning_impl(text, pos):

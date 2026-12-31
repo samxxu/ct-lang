@@ -5,7 +5,7 @@ pub struct C {
     pub int n;
 }
 
-impl C {
+methods C {
     ABI static struct C *new(int n)
     {
         /* A static pool keeps this fixture free of a heap-leak diagnostic

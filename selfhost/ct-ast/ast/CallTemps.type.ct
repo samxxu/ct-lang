@@ -55,7 +55,7 @@ pub struct CallTemps {
     int  nargtemp;
 }
 
-impl CallTemps {
+methods CallTemps {
     pub int nargtemp()
     {
         return self->nargtemp;

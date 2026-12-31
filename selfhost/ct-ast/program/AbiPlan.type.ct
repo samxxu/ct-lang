@@ -60,7 +60,7 @@ pub struct AbiMethod {
  * `--lib` scan before it adds rows. */
 
 struct AbiPlan;
-impl AbiPlan {
+methods AbiPlan {
     /* The one run-scoped plan. The driver's run owns it; `abi_plan_free`
        releases the table, not the instance. */
     pub static struct AbiPlan * get(void)

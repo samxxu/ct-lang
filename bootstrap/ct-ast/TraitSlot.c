@@ -37,7 +37,7 @@ void ct_semantics_TraitSlot_ct_trait_slot_set_sym(struct symbols_Symbols * sym) 
     ct_semantics_TraitSlot_get()->sym = sym;
 }
 
-/* selfhost/ct-ast/semantics/TraitSlot.type.ct:58 */
+/* selfhost/ct-ast/semantics/TraitSlot.type.ct:49 */
 int ct_semantics_TraitSlot_ct_overload_count(int impl_node, const char * name) {
     struct ast_Arena * ar;
     int m;
@@ -55,7 +55,7 @@ int ct_semantics_TraitSlot_ct_overload_count(int impl_node, const char * name) {
     return n;
 }
 
-/* selfhost/ct-ast/semantics/TraitSlot.type.ct:75 */
+/* selfhost/ct-ast/semantics/TraitSlot.type.ct:64 */
 int ct_semantics_TraitSlot_ct_overload_pos(int impl_node, int m) {
     struct ast_Arena * ar;
     int k;
@@ -83,7 +83,7 @@ int ct_semantics_TraitSlot_ct_overload_pos(int impl_node, int m) {
     return (-1);
 }
 
-/* selfhost/ct-ast/semantics/TraitSlot.type.ct:104 */
+/* selfhost/ct-ast/semantics/TraitSlot.type.ct:85 */
 const char * ct_semantics_TraitSlot_ct_overload_key_text(const char * type) {
     const char * key;
     const char * hex = "0123456789abcdef";
@@ -152,7 +152,7 @@ const char * ct_semantics_TraitSlot_ct_overload_key_text(const char * type) {
         return (const char *)(0);
 }
 
-/* selfhost/ct-ast/semantics/TraitSlot.type.ct:161 */
+/* selfhost/ct-ast/semantics/TraitSlot.type.ct:139 */
 const char * ct_semantics_TraitSlot_ct_trait_slot_suffix(int ti, int mi) {
     struct symbols_Symbols * sym = ct_semantics_TraitSlot_get()->sym;
     struct symbols_MethodSig * m;
@@ -206,7 +206,7 @@ const char * ct_semantics_TraitSlot_ct_trait_slot_suffix(int ti, int mi) {
         return (const char *)(0);
 }
 
-/* selfhost/ct-ast/semantics/TraitSlot.type.ct:203 */
+/* selfhost/ct-ast/semantics/TraitSlot.type.ct:179 */
 const char * ct_semantics_TraitSlot_ct_trait_slot_text(int ti, int mi) {
     struct symbols_Symbols * sym = ct_semantics_TraitSlot_get()->sym;
     const char * suf;
@@ -226,7 +226,7 @@ const char * ct_semantics_TraitSlot_ct_trait_slot_text(int ti, int mi) {
     return ct_source_ct_internf("%s%s", ct_symbols_Symbols_adt(sym)->traits[ti].m[mi].name, suf);
 }
 
-/* selfhost/ct-ast/semantics/TraitSlot.type.ct:222 */
+/* selfhost/ct-ast/semantics/TraitSlot.type.ct:192 */
 const char * ct_semantics_TraitSlot_ct_trait_impl_slot_text(int ti, struct ast_Arena * ar, int mnode) {
     struct symbols_Symbols * sym = ct_semantics_TraitSlot_get()->sym;
     const char * name;

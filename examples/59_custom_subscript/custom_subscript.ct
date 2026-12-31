@@ -14,7 +14,7 @@
 
 struct Slot { int value; int other; }
 
-impl Slot {
+methods Slot {
     int get(int k)
     {
         if (k == 0) {

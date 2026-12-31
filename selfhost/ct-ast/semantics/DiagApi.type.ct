@@ -36,44 +36,34 @@ pub struct DiagApi {
     int unused;
 }
 
-impl DiagWarnNs {
+methods DiagWarnNs {
 pub static int diagapi_sem_error(struct Pos pos, const char *msg, const char *path)
 {
     return diag::DiagBanner::sem_error(pos, msg, path);
 }
-}
 
-impl DiagWarnNs {
 pub static int diagapi_sem_note(struct Pos pos, const char *msg, const char *path)
 {
     return diag::DiagBanner::sem_note(pos, msg, path);
 }
-}
 
-impl DiagWarnNs {
 pub static int diagapi_type_warn(struct Pos pos, const char *callee,
                       const char *msg, const char *path)
 {
     return diag::DiagBanner::type_warn(pos, callee, msg, path);
 }
-}
 
-impl DiagWarnNs {
 pub static int diagapi_cycle_warn(struct Pos pos, const char *msg, const char *path)
 {
     return diag::DiagWarn::cycle_warn(pos, msg, path);
 }
-}
 
-impl DiagWarnNs {
 pub static int diagapi_cycle_limit_warn(struct Pos pos, const char *msg,
                              const char *path)
 {
     return diag::DiagWarn::cycle_limit_warn(pos, msg, path);
 }
-}
 
-impl DiagWarnNs {
 pub static int diagapi_std_shadow_warn(struct Pos pos, const char *msg,
                             const char *path)
 {
@@ -81,56 +71,47 @@ pub static int diagapi_std_shadow_warn(struct Pos pos, const char *msg,
 }
 }
 
-impl DiagApiNs {
+
+
+
+
+
+methods DiagApiNs {
 pub static int diagapi_emit(int json, int to_stderr)
 {
     return diag::DiagCfg::emit_all(json, to_stderr);
 }
-}
 
-impl DiagApiNs {
 pub static int diagapi_nsem(void)
 {
     return diag::DiagStats::nsem();
 }
-}
 
-impl DiagApiNs {
 pub static int diagapi_nwarn(void)
 {
     return diag::DiagStats::nwarn();
 }
-}
 
-impl DiagApiNs {
 pub static int diagapi_leaks_failed(void)
 {
     return diag::DiagCfg::leaks_failed();
 }
-}
 
-impl DiagApiNs {
 pub static void diagapi_set_codes(int on)
 {
     diag::DiagCfg::codes(on);
 }
-}
 
-impl DiagApiNs {
 pub static void diagapi_set_leaks_error(int on)
 {
     diag::DiagCfg::leaks_error(on);
 }
-}
 
-impl DiagApiNs {
 pub static void diagapi_set_strict(int on)
 {
     diag::DiagCfg::strict(on);
 }
-}
 
-impl DiagApiNs {
 pub static void diagapi_set_types_level(int on)
 {
     diag::DiagCfg::types_level(on);

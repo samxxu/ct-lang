@@ -30,7 +30,7 @@ pub struct BuildCtx {
 
 /* The composition root wires them once; the historical `ct_module_bind` ABI
    is all `void *`. */
-impl BuildCtxNs {
+methods BuildCtxNs {
 pub static void build_ctx_bind(struct BuildCtx *ctx, void *arena, void *sym)
 {
     ctx->arena = arena;

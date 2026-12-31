@@ -74,7 +74,7 @@ pub struct AmalgamWriterTextNs {
 /* ------------------------------------------------------------------------- */
 
 struct AmalgamWriterTextNs;
-impl AmalgamWriterTextNs {
+methods AmalgamWriterTextNs {
 /* S8b D2 (SH-195; battle `d2-charstr-ratchet` verdict: the shared grower takes
    a `void *` base so the unit's `char *` baseline never grows for D2). */
 pub static int *amal_rows_grow(int *rows, int *cap, int need, int size, int initial)
@@ -98,7 +98,7 @@ pub static int amal_space(int c)
 }
 
 struct AmalgamWriterTextNs;
-impl AmalgamWriterTextNs {
+methods AmalgamWriterTextNs {
 pub static int amal_ident_start(int c)
 {
     return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || c == '_';
@@ -106,7 +106,7 @@ pub static int amal_ident_start(int c)
 }
 
 struct AmalgamWriterTextNs;
-impl AmalgamWriterTextNs {
+methods AmalgamWriterTextNs {
 pub static int amal_ident(int c)
 {
     /* LANG-53 S2: D-028 spells an overloaded or keyed method with a `$` in
@@ -118,7 +118,7 @@ pub static int amal_ident(int c)
 }
 
 struct AmalgamWriterTextNs;
-impl AmalgamWriterTextNs {
+methods AmalgamWriterTextNs {
 pub static char *amal_dup(const char *s)
 {
     size_t n;
@@ -134,7 +134,7 @@ pub static char *amal_dup(const char *s)
 }
 
 struct AmalgamWriterTextNs;
-impl AmalgamWriterTextNs {
+methods AmalgamWriterTextNs {
 pub static int norm_eq(const char *a, const char *b)
 {
     for (;;) {
@@ -149,7 +149,7 @@ pub static int norm_eq(const char *a, const char *b)
 }
 
 struct AmalgamWriterTextNs;
-impl AmalgamWriterTextNs {
+methods AmalgamWriterTextNs {
 pub static void strip_attr(const char *s, char *out, int cap)
 {
     int o, i, depth;
@@ -185,7 +185,7 @@ pub static void strip_attr(const char *s, char *out, int cap)
 }
 
 struct AmalgamWriterTextNs;
-impl AmalgamWriterTextNs {
+methods AmalgamWriterTextNs {
 pub static int is_keyword(const char *s)
 {
     static const char *const kw[] = {
@@ -202,7 +202,7 @@ pub static int is_keyword(const char *s)
 }
 
 struct AmalgamWriterTextNs;
-impl AmalgamWriterTextNs {
+methods AmalgamWriterTextNs {
 pub static int item_name(const char *text, char *out, int cap)
 {
     char line[4096];   /* SH-190: scratch temporaries, not results */
@@ -317,7 +317,7 @@ pub static int item_name(const char *text, char *out, int cap)
 }
 
 struct AmalgamWriterTextNs;
-impl AmalgamWriterTextNs {
+methods AmalgamWriterTextNs {
 pub static int text_is_forward(const char *text)
 {
     char clean[4096];  /* SH-190 */
@@ -340,7 +340,7 @@ pub static int text_is_forward(const char *text)
 }
 
 struct AmalgamWriterTextNs;
-impl AmalgamWriterTextNs {
+methods AmalgamWriterTextNs {
 pub static int text_is_type(const char *text)
 {
     char clean[4096];  /* SH-190 */
@@ -361,7 +361,7 @@ pub static int text_is_type(const char *text)
 }
 
 struct AmalgamWriterTextNs;
-impl AmalgamWriterTextNs {
+methods AmalgamWriterTextNs {
 pub static int text_is_def(const char *text)
 {
     const char *p;
@@ -390,7 +390,7 @@ pub static int text_is_def(const char *text)
 }
 
 struct AmalgamWriterScanNs;
-impl AmalgamWriterScanNs {
+methods AmalgamWriterScanNs {
 pub static int seek_nl(const char *t, int len, int pos)
 {
     while (pos < len && t[pos] != '\n') pos++;
@@ -400,7 +400,7 @@ pub static int seek_nl(const char *t, int len, int pos)
 }
 
 struct AmalgamWriterScanNs;
-impl AmalgamWriterScanNs {
+methods AmalgamWriterScanNs {
 pub static int next_item(const char *t, int len, int *pos, int *start, int *nlen)
 {
     int p, s, depth, instr, incom, c, lastcode;
@@ -524,7 +524,7 @@ pub static int next_item(const char *t, int len, int *pos, int *start, int *nlen
 }
 
 struct AmalgamWriterScanNs;
-impl AmalgamWriterScanNs {
+methods AmalgamWriterScanNs {
 pub static int item_copy(const char *t, int start, int nlen, char **out)
 {
     int n;
@@ -542,7 +542,7 @@ pub static int item_copy(const char *t, int start, int nlen, char **out)
 }
 
 struct AmalgamWriterScanNs;
-impl AmalgamWriterScanNs {
+methods AmalgamWriterScanNs {
 pub static int tr_is_ident_start(int c)
 {
     return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || c == '_';
@@ -550,7 +550,7 @@ pub static int tr_is_ident_start(int c)
 }
 
 struct AmalgamWriterScanNs;
-impl AmalgamWriterScanNs {
+methods AmalgamWriterScanNs {
 pub static int tr_is_ident(int c)
 {
     return AmalgamWriterScanNs::tr_is_ident_start(c) || (c >= '0' && c <= '9') || c == '$';

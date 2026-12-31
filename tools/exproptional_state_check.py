@@ -127,7 +127,7 @@ def check_source(src):
             fails.append("%s() calls a method through an instance handle"
                          % ACCESSOR)
 
-    accessor = _impl_body(code, r"\bimpl\s+" + HOLDER)
+    accessor = _impl_body(code, r"\b(?:impl|methods)\s+" + HOLDER)
     if accessor is None:
         fails.append("expected exactly one impl %s block" % HOLDER)
     else:
@@ -138,8 +138,8 @@ def check_source(src):
             fails.append("impl %s static methods are %s, expected exactly %s"
                          % (HOLDER, names, STATICS))
 
-    ops = _impl_body(code, r"\bimpl\s+ExprOptional\s+for\s+" + HOLDER)
-    inst = _impl_body(code, r"\bimpl\s+ExprTraitInst\s+for\s+" + HOLDER)
+    ops = _impl_body(code, r"\b(?:impl|methods)\s+ExprOptional\s+for\s+" + HOLDER)
+    inst = _impl_body(code, r"\b(?:impl|methods)\s+ExprTraitInst\s+for\s+" + HOLDER)
     if ops is None or inst is None:
         fails.append("expected impl ExprOptional and impl ExprTraitInst for "
                      + HOLDER)

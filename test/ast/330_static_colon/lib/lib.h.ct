@@ -8,7 +8,7 @@ pub struct Box {
     int n;
 }
 
-impl Box {
+methods Box {
     pub static Box make(int n) { Box b; b.n = n; return b; }
     pub int get(void) { return self->n; }
 }

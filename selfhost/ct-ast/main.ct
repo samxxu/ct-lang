@@ -44,7 +44,7 @@ import source::Sh;
  struct MainNs {
 }
 struct MainNs;
-impl MainNs {
+methods MainNs {
 static int main_eq(const char *a, const char *b)
 {
     if (a == 0 || b == 0) return 0;
@@ -57,7 +57,7 @@ static int main_eq(const char *a, const char *b)
 }
 
 struct MainNs;
-impl MainNs {
+methods MainNs {
 static const char *main_last_slash(const char *s)
 {
     const char *r = 0;

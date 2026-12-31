@@ -132,7 +132,7 @@ void ct_lir_LverNs1_ct_lir_verify_set_quiet(struct lir_LverNs1 *self, int quiet)
     _self->quiet = (quiet ? 1 : 0);
 }
 
-/* selfhost/ct-ast/lir/LirExpect.type.ct:145 */
+/* selfhost/ct-ast/lir/LirExpect.type.ct:143 */
 void ct_lir_LverNs1_lfail(struct lir_LverNs1 *self, struct lir_LModule * l, int file, struct source_Pos srcpos, const char * code, const char * msg) {
     struct lir_LverNs1 *_self = self;
     struct tir_TModule * m;
@@ -149,7 +149,7 @@ void ct_lir_LverNs1_lfail(struct lir_LverNs1 *self, struct lir_LModule * l, int 
     _self->errors++;
 }
 
-/* selfhost/ct-ast/lir/LirExpect.type.ct:161 */
+/* selfhost/ct-ast/lir/LirExpect.type.ct:157 */
 int ct_lir_LverNs1_lver_active(struct lir_LverNs1 *self, struct lir_Lcleanup * c, struct source_Pos srcpos, int all) {
     struct lir_LverNs1 *_self = self;
     (void)_self;
@@ -165,7 +165,7 @@ int ct_lir_LverNs1_lver_active(struct lir_LverNs1 *self, struct lir_Lcleanup * c
     return 0;
 }
 
-/* selfhost/ct-ast/lir/LirExpect.type.ct:176 */
+/* selfhost/ct-ast/lir/LirExpect.type.ct:170 */
 int ct_lir_LverNs1_lver_argtemp(struct lir_LverNs1 *self, struct ast_CallTemps * ct) {
     struct lir_LverNs1 *_self = self;
     struct ast_Arena * ar = ct_ast_Arena_get();
@@ -214,7 +214,7 @@ int ct_lir_LverNs1_lver_argtemp(struct lir_LverNs1 *self, struct ast_CallTemps *
     return 0;
 }
 
-/* selfhost/ct-ast/lir/LirExpect.type.ct:235 */
+/* selfhost/ct-ast/lir/LirExpect.type.ct:227 */
 int ct_lir_LverNs1_lver_cmp(struct lir_LverNs1 *self, struct lir_LModule * l, struct lir_LirExpect * exp, int nexp, int * ids, int nids, int file, struct source_Pos srcpos) {
     struct lir_LverNs1 *_self = self;
     int i;
@@ -246,7 +246,7 @@ int ct_lir_LverNs1_lver_cmp(struct lir_LverNs1 *self, struct lir_LModule * l, st
     return 0;
 }
 
-/* selfhost/ct-ast/lir/LirExpect.type.ct:271 */
+/* selfhost/ct-ast/lir/LirExpect.type.ct:261 */
 int ct_lir_LverNs1_lver_declared(struct lir_LverNs1 *self, struct lir_LModule * l, struct lir_Lfunc * f, const char * name) {
     struct lir_LverNs1 *_self = self;
     (void)_self;
@@ -280,7 +280,7 @@ int ct_lir_LverNs1_lver_declared(struct lir_LverNs1 *self, struct lir_LModule * 
     return 0;
 }
 
-/* selfhost/ct-ast/lir/LirExpect.type.ct:298 */
+/* selfhost/ct-ast/lir/LirExpect.type.ct:286 */
 const char * ct_lir_LverNs1_lver_drop_object(struct lir_LverNs1 *self, struct lir_LModule * l, struct lir_Lstmt * s) {
     struct lir_LverNs1 *_self = self;
     (void)_self;
@@ -295,7 +295,7 @@ const char * ct_lir_LverNs1_lver_drop_object(struct lir_LverNs1 *self, struct li
     return (e->text ? e->text : "");
 }
 
-/* selfhost/ct-ast/lir/LirExpect.type.ct:314 */
+/* selfhost/ct-ast/lir/LirExpect.type.ct:300 */
 int ct_lir_LverNs1_lver_expect(struct lir_LverNs1 *self, struct lir_LModule * l, int * chain, int nchain, int edge, int all, struct source_Pos srcpos, struct lir_LirExpect * out, int * nout) {
     struct lir_LverNs1 *_self = self;
     int n = 0;
@@ -344,7 +344,7 @@ int ct_lir_LverNs1_lver_expect(struct lir_LverNs1 *self, struct lir_LModule * l,
     return 0;
 }
 
-/* selfhost/ct-ast/lir/LirExpect.type.ct:352 */
+/* selfhost/ct-ast/lir/LirExpect.type.ct:336 */
 void ct_lir_LverNs1_lver_fault(struct lir_LverNs1 *self, struct lir_LModule * l, const char * key) {
     struct lir_LverNs1 *_self = self;
     (void)_self;
@@ -499,14 +499,14 @@ void ct_lir_LverNs1_lver_fault(struct lir_LverNs1 *self, struct lir_LModule * l,
     }
 }
 
-/* selfhost/ct-ast/lir/LirExpect.type.ct:461 */
+/* selfhost/ct-ast/lir/LirExpect.type.ct:443 */
 int ct_lir_LverNs1_lver_loop_kind(struct lir_LverNs1 *self, int kind) {
     struct lir_LverNs1 *_self = self;
     (void)_self;
     return (((kind == LB_WHILE_BODY) || (kind == LB_FOR_BODY)) || (kind == LB_DO_BODY));
 }
 
-/* selfhost/ct-ast/lir/LirExpect.type.ct:468 */
+/* selfhost/ct-ast/lir/LirExpect.type.ct:448 */
 int ct_lir_LverNs1_lver_scope_kind(struct lir_LverNs1 *self, struct lir_LModule * l, int scope) {
     struct lir_LverNs1 *_self = self;
     (void)_self;
@@ -516,7 +516,7 @@ int ct_lir_LverNs1_lver_scope_kind(struct lir_LverNs1 *self, struct lir_LModule 
     return l->scopes[(scope - 1)].kind;
 }
 
-/* selfhost/ct-ast/lir/LirExpect.type.ct:476 */
+/* selfhost/ct-ast/lir/LirExpect.type.ct:454 */
 int ct_lir_LverNs1_lver_scope_parent(struct lir_LverNs1 *self, struct lir_LModule * l, int scope) {
     struct lir_LverNs1 *_self = self;
     (void)_self;
@@ -526,7 +526,7 @@ int ct_lir_LverNs1_lver_scope_parent(struct lir_LverNs1 *self, struct lir_LModul
     return l->scopes[(scope - 1)].parent;
 }
 
-/* selfhost/ct-ast/lir/LirExpect.type.ct:484 */
+/* selfhost/ct-ast/lir/LirExpect.type.ct:473 */
 int ct_lir_LverNs2_lver_chain(struct lir_LverNs2 *self, struct lir_LModule * l, int scope, int stop_scope, int stop_kind, int * out, int * nout) {
     struct lir_LverNs2 *_self = self;
     int n = 0;
@@ -551,7 +551,7 @@ int ct_lir_LverNs2_lver_chain(struct lir_LverNs2 *self, struct lir_LModule * l, 
     return 0;
 }
 
-/* selfhost/ct-ast/lir/LirExpect.type.ct:507 */
+/* selfhost/ct-ast/lir/LirExpect.type.ct:494 */
 int ct_lir_LverNs2_lver_temp_func(struct lir_LverNs2 *self, struct lir_LModule * l, int block) {
     struct lir_LverNs2 *_self = self;
     (void)_self;
@@ -571,7 +571,7 @@ int ct_lir_LverNs2_lver_temp_func(struct lir_LverNs2 *self, struct lir_LModule *
     return (-1);
 }
 
-/* selfhost/ct-ast/lir/LirExpect.type.ct:525 */
+/* selfhost/ct-ast/lir/LirExpect.type.ct:510 */
 int ct_lir_LverNs2_lver_tmp_prefix_ok(struct lir_LverNs2 *self, const char * nm) {
     struct lir_LverNs2 *_self = self;
     (void)_self;
@@ -646,7 +646,7 @@ int ct_lir_LverNs2_lver_tmp_prefix_ok(struct lir_LverNs2 *self, const char * nm)
     return 1;
 }
 
-/* selfhost/ct-ast/lir/LirExpect.type.ct:556 */
+/* selfhost/ct-ast/lir/LirExpect.type.ct:539 */
 int ct_lir_LverNs2_lver_v10(struct lir_LverNs2 *self, struct lir_LModule * l) {
     struct lir_LverNs2 *_self = self;
     int i;
@@ -667,7 +667,7 @@ int ct_lir_LverNs2_lver_v10(struct lir_LverNs2 *self, struct lir_LModule * l) {
     return 0;
 }
 
-/* selfhost/ct-ast/lir/LirExpect.type.ct:583 */
+/* selfhost/ct-ast/lir/LirExpect.type.ct:564 */
 int ct_lir_LverNs2_lver_v5(struct lir_LverNs2 *self, struct lir_LModule * l) {
     struct lir_LverNs2 *_self = self;
     int i;
@@ -718,7 +718,7 @@ int ct_lir_LverNs2_lver_v5(struct lir_LverNs2 *self, struct lir_LModule * l) {
     return 0;
 }
 
-/* selfhost/ct-ast/lir/LirExpect.type.ct:636 */
+/* selfhost/ct-ast/lir/LirExpect.type.ct:615 */
 int ct_lir_LverNs2_lver_v7_set(struct lir_LverNs2 *self, struct lir_LModule * l, int * ids, int nids, int error_edge, int file, struct source_Pos srcpos) {
     struct lir_LverNs2 *_self = self;
     int i;
@@ -750,7 +750,7 @@ int ct_lir_LverNs2_lver_v7_set(struct lir_LverNs2 *self, struct lir_LModule * l,
     return 0;
 }
 
-/* selfhost/ct-ast/lir/LirExpect.type.ct:668 */
+/* selfhost/ct-ast/lir/LirExpect.type.ct:645 */
 int ct_lir_LverNs2_lver_v8_set(struct lir_LverNs2 *self, struct lir_LModule * l, struct lir_Lfunc * f, int * ids, int nids, int file, struct source_Pos srcpos) {
     struct lir_LverNs2 *_self = self;
     int i;
@@ -782,7 +782,7 @@ int ct_lir_LverNs2_lver_v8_set(struct lir_LverNs2 *self, struct lir_LModule * l,
     return 0;
 }
 
-/* selfhost/ct-ast/lir/LirExpect.type.ct:698 */
+/* selfhost/ct-ast/lir/LirExpect.type.ct:673 */
 void ct_lir_LverNs2_lver_block(struct lir_LverNs2 *self, struct lir_LModule * l, struct lir_Lfunc * f, int bid) {
     struct lir_LverNs2 *_self = self;
     struct lir_Lblock * b;
@@ -846,7 +846,7 @@ void ct_lir_LverNs2_lver_block(struct lir_LverNs2 *self, struct lir_LModule * l,
     }
 }
 
-/* selfhost/ct-ast/lir/LirExpect.type.ct:763 */
+/* selfhost/ct-ast/lir/LirExpect.type.ct:736 */
 int ct_lir_LverNs2_lver_v9(struct lir_LverNs2 *self, struct lir_LModule * l) {
     struct lir_LverNs2 *_self = self;
     int i;
@@ -900,7 +900,7 @@ int ct_lir_LverNs2_lver_v9(struct lir_LverNs2 *self, struct lir_LModule * l) {
     return 0;
 }
 
-/* selfhost/ct-ast/lir/LirExpect.type.ct:819 */
+/* selfhost/ct-ast/lir/LirExpect.type.ct:790 */
 int ct_lir_LverNs2_ct_lir_verify(struct lir_LverNs2 *self, struct lir_LModule * l, struct ast_CallTemps * ct) {
     struct lir_LverNs2 *_self = self;
     const char * fault;

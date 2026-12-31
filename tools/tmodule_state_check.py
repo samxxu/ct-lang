@@ -136,7 +136,7 @@ def check_source(src, types_src=None):
         fails.append("the unit gained file-scope type definitions: %s"
                      % sorted(structs))
 
-    if re.search(r"\bimpl\s+[A-Za-z_][A-Za-z0-9_]*\s+for\s+TModule\b", code):
+    if re.search(r"\b(?:impl|methods)\s+[A-Za-z_][A-Za-z0-9_]*\s+for\s+TModule\b", code):
         fails.append("TModule gained a trait impl")
 
     # p85_inventory's impl-header parser scans back to the previous `;`/`{`/`}`;
@@ -173,7 +173,7 @@ def check_source(src, types_src=None):
         if re.search(r"(?:->|\.)\s*[A-Za-z_][A-Za-z0-9_]*\s*\(", body):
             fails.append("get() calls a method through an instance handle")
 
-    blocks = _impl_bodies(code, r"\bimpl\s+TModule\b")
+    blocks = _impl_bodies(code, r"\b(?:impl|methods)\s+TModule\b")
     if not blocks:
         fails.append("no impl TModule block found")
     statics, inst = [], []

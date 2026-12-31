@@ -11,7 +11,7 @@ struct Counter {
     int n;
 }
 
-impl Counter {
+methods Counter {
     pub static Counter *get(void)
     {
         static struct Counter g;

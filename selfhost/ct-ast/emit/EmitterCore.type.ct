@@ -41,7 +41,7 @@ pub struct EmitName {
    entry point, a foreign `extern` name is printed verbatim by its own writer,
    and a spelling that already carries the prefix is not prefixed twice. The
    result is interned, so callers may pass a scratch-built join. */
-impl EmitName {
+methods EmitName {
     pub static const char * export_name(const char *name)
     {
     if (!name || !name[0]) return name;
@@ -70,27 +70,25 @@ impl EmitName {
     }
     return source::ct_internf("ct_%s", name);
 }
-}
 
-
-/* The same rule for `<Type>_<member>` symbols: join first, then prefix once. */
-impl EmitName {
     pub static const char * export_join(const char *a, const char *b, const char *c)
     {
     return EmitName::export_name(source::ct_scratch_fmt("%s_%s%s",
                           a ? a : "", b ? b : "", c ? c : ""));
 }
-}
 
-
-/* `<Type>_<Trait>_<method>`: all three parts are separate identifiers. */
-impl EmitName {
     pub static const char * export_join3(const char *a, const char *b, const char *c)
     {
     return EmitName::export_name(source::ct_scratch_fmt("%s_%s_%s",
                           a ? a : "", b ? b : "", c ? c : ""));
 }
 }
+
+
+/* The same rule for `<Type>_<member>` symbols: join first, then prefix once. */
+
+
+/* `<Type>_<Trait>_<method>`: all three parts are separate identifiers. */
 
 /* The emitter entry surface: the program / unit writers, the error helpers
    and the `fail` pair. The body writer, the declaration writer and the shell
@@ -341,7 +339,7 @@ pub struct WriterContext {
 
 
 
-impl Emitter {
+methods Emitter {
 pub int emit_user_marker( int n){
     int bi, isb;
     const char *cpath;

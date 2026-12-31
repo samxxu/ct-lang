@@ -3035,7 +3035,7 @@ pub struct TirEntry {
     struct TBuilder *tb;
 }
 
-impl TirEntry {
+methods TirEntry {
 pub static struct TirEntry *get()
 {
     static struct TBuilder tb_session;

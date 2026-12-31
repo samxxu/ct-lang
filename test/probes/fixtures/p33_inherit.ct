@@ -12,7 +12,7 @@ struct Box<T> {
     T value;
 }
 
-impl<T> Box<T> {
+methods<T> Box<T> {
     int show()
     {
         return self->value.show();

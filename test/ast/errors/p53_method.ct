@@ -3,7 +3,7 @@ struct B {
     int x;
 }
 
-impl B {
+methods B {
     int f(void)
     {
         return self->x;

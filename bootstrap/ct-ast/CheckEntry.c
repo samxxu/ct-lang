@@ -80,7 +80,7 @@ const char * ct_semantics_CheckOpts_ct_check_entry_type_key_text(const char * in
     return ct_semantics_TypeCheck_type_key_text(in);
 }
 
-/* selfhost/ct-ast/semantics/CheckEntry.type.ct:110 */
+/* selfhost/ct-ast/semantics/CheckEntry.type.ct:104 */
 int ct_semantics_CheckOpts_reset(struct semantics_CheckOpts *self, struct semantics_CheckPoint * out) {
     struct semantics_CheckOpts *_self = self;
     struct semantics_TypeCheck * ctc = ct_semantics_TypeCheck_type_get();

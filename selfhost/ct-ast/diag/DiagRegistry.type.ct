@@ -105,6 +105,7 @@ static const struct DiagWarnCodeRow g_diag_warn_codes[] = {
     { 15, "W-NAME-002" },
     { 16, "W-MEM-007" },
     { 17, "W-DEPRECATED" },
+    { 18, "W-TRAIT-003" },
     { -1, 0 }
 };
 
@@ -113,7 +114,7 @@ static const struct DiagWarnCodeRow g_diag_warn_codes[] = {
    all ask these two functions, so text and JSON cannot drift. `999` is the
    explicit "not yet classified" bucket per domain -- a code is never guessed
    from the message a second time at a call site. */
-impl DiagCodeNs {
+methods DiagCodeNs {
     pub static const char *code_for_error(const char *msg)
     {
         int i;

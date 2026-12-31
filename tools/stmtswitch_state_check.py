@@ -177,7 +177,7 @@ def check_source(src):
             fails.append("%s() calls a method through an instance handle"
                          % ACCESSOR)
 
-    ns_body = _impl_body(code, r"\bimpl\s+" + NS + r"\b")
+    ns_body = _impl_body(code, r"\b(?:impl|methods)\s+" + NS + r"\b")
     if ns_body is None:
         fails.append("expected exactly one impl %s block" % NS)
     else:
@@ -189,7 +189,7 @@ def check_source(src):
         if inst:
             fails.append("impl %s gained instance members: %s" % (NS, inst))
 
-    trait_body = _impl_body(code, r"\bimpl\s+StmtSwitch\s+for\s+" + HOLDER + r"\b")
+    trait_body = _impl_body(code, r"\b(?:impl|methods)\s+StmtSwitch\s+for\s+" + HOLDER + r"\b")
     if trait_body is None:
         fails.append("expected impl StmtSwitch for " + HOLDER)
     else:
@@ -202,7 +202,7 @@ def check_source(src):
             fails.append("a static method was added to impl StmtSwitch for "
                          + HOLDER)
 
-    stmt_body = _impl_body(code, r"\bimpl\s+Stmt\b")
+    stmt_body = _impl_body(code, r"\b(?:impl|methods)\s+Stmt\b")
     if stmt_body is None:
         fails.append("expected exactly one impl Stmt block")
     else:

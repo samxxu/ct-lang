@@ -13,7 +13,7 @@ struct Box<T> {
     T v;
 }
 
-impl<T> Box<T> {
+methods<T> Box<T> {
     Vec<int> mv()
     {
         Vec<int> r = {13};

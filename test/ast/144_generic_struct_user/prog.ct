@@ -7,7 +7,7 @@ struct Stack<T> {
     T *slot;
 }
 
-impl<T> Stack<T> {
+methods<T> Stack<T> {
     int push(T v)
     {
         if (self->n >= 8) return 0;

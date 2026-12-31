@@ -122,7 +122,7 @@ namespace grammar;
    the shared host, not to a second namespace type. */
 
 
-impl Expr {
+methods Expr {
 pub int closure_match( int ci, const char *host, int skip_env, int set_ret){
     struct Closure *c = &self->wire.sym->scope()->closures[ci];
     const char *ret;
@@ -275,7 +275,7 @@ static int chk_h_brace_init(void *ctx, const char *type, const char *raw,
    static-only namespace is gone. They stay static for now: the compiler cannot
    resolve a method call on a static-call receiver, and trait-impl self-recursion
    is unresolved (SH-182). */
-impl ExprTypesHost {
+methods ExprTypesHost {
     pub static struct ExprTypesHost *get()
     {
         static struct ExprTypesHost expr_types_host_session;

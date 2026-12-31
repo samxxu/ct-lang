@@ -127,7 +127,7 @@ namespace grammar;
    the shared host, not to a second namespace type. */
 
 
-impl Expr {
+methods Expr {
 pub int expr_generic_param( const char *name){
     int i;
     if (!self->slices.instantiate->in_generic_tparam || !name || !name[0]) return 0;
@@ -150,7 +150,7 @@ pub int expr_generic_param( const char *name){
    trait vptr initialisers into that static initialiser. */
 /* S3-02c/d: the singleton accessor is the only entry the old namespace
    carried; the family methods already live on the trait impl. */
-impl ExprInstantiateHost {
+methods ExprInstantiateHost {
     pub static struct ExprInstantiateHost *get()
     {
         static struct ExprInstantiateHost expr_instantiate_session;

@@ -77,7 +77,7 @@ cp "$m/TGraph.orig" "$tg"
 # the only-down ratchet red. UnitGraph is pinned `row 2 2` in
 # tools/gates/type-cap-baseline.tsv, so one more counted method exceeds it.
 ug="$m/selfhost/ct-ast/build/UnitGraph.type.ct"
-awk '/^impl UnitGraph \{/{print; print "    pub static int sh190_probe(void) { return 0; }"; next} {print}' "$ug" > "$ug.tmp" && mv "$ug.tmp" "$ug"
+awk '/^methods UnitGraph \{/{print; print "    pub static int sh190_probe(void) { return 0; }"; next} {print}' "$ug" > "$ug.tmp" && mv "$ug.tmp" "$ug"
 if ( cd "$m" && bash tools/oo-gates.sh type-cap >"$m/cap.log" 2>&1 ); then
     bad "type-cap growth accepted (ratchet vacuous)"
 elif grep -q 'UnitGraph' "$m/cap.log"; then

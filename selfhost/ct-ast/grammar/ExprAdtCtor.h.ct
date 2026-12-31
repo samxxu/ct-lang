@@ -54,7 +54,7 @@ namespace grammar;
    static-only namespace is gone). The two readers join the existing
    `ExprNew` trait impl so the OO inventory attributes them to the host;
    `get` is a plain accessor. */
-impl ExprAdtCtor {
+methods ExprAdtCtor {
     /* ct-free: factory -- singleton get for the adt ctor table */
     pub static struct ExprAdtCtor *get()
     {

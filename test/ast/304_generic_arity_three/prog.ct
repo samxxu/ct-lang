@@ -9,7 +9,7 @@ struct Stack<T, U, V> {
     V c;
 }
 
-impl<T, U, V> Stack<T, U, V> {
+methods<T, U, V> Stack<T, U, V> {
     T first() { return self->a; }
     U second() { return self->b; }
     V third() { return self->c; }

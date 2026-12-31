@@ -5,7 +5,7 @@
 
 
 struct Probe { int id; }
-impl Probe {
+methods Probe {
     Probe retain() { return *self; }
     void release() { printf("release %d\n", self->id); }
 }

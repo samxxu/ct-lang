@@ -82,7 +82,7 @@ pub struct TokenStream {
     Vec<char> cbuf;
 }
 
-impl TokenStream {
+methods TokenStream {
     pub static struct TokenStream new(struct Lexer *l)
     {
         struct TokenStream ts;

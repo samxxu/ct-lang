@@ -126,7 +126,7 @@ def check_source(src):
             fails.append("%s() calls a method through an instance handle"
                          % ACCESSOR)
 
-    accessor = _impl_body(code, r"\bimpl\s+" + HOLDER)
+    accessor = _impl_body(code, r"\b(?:impl|methods)\s+" + HOLDER)
     if accessor is None:
         fails.append("expected exactly one impl %s block" % HOLDER)
     else:
@@ -137,7 +137,7 @@ def check_source(src):
             fails.append("impl %s methods are %s, expected only %s"
                          % (HOLDER, names, ACCESSOR))
 
-    ops = _impl_body(code, r"\bimpl\s+ExprClosure\s+for\s+" + HOLDER)
+    ops = _impl_body(code, r"\b(?:impl|methods)\s+ExprClosure\s+for\s+" + HOLDER)
     if ops is None:
         fails.append("expected exactly one impl ExprClosure for ExprClosureHost")
     else:

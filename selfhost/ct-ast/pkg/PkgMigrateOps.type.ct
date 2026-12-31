@@ -21,7 +21,7 @@ pub struct PkgMigrateOps {
     struct Pkg *arena;
 }
 
-impl PkgMigrateOps {
+methods PkgMigrateOps {
     /* SH-175: a v2 lock written before the framed digest carries `sha256:`.
        `ct migrate` re-pins every legacy row from the installed store; a
        missing store is an explicit failure (re-run `ct get`), never a row

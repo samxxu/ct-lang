@@ -213,7 +213,7 @@ def check_source(src):
         if re.search(r"(?:->|\.)\s*[A-Za-z_][A-Za-z0-9_]*\s*\(", body):
             fails.append("get() calls a method through an instance handle")
 
-    factory_blocks = _impl_bodies(code, r"\bimpl\s+ParseSupport\b")
+    factory_blocks = _impl_bodies(code, r"\b(?:impl|methods)\s+ParseSupport\b")
     if len(factory_blocks) != 1:
         fails.append("expected exactly one impl ParseSupport block, found %d"
                      % len(factory_blocks))
@@ -234,7 +234,7 @@ def check_source(src):
             fails.append("impl ParseSupport gained non-ps_ instance members: %s"
                          % bad)
 
-    trait_blocks = _impl_bodies(code, r"\bimpl\s+SupportOps\s+for\s+ParseSupport\b")
+    trait_blocks = _impl_bodies(code, r"\b(?:impl|methods)\s+SupportOps\s+for\s+ParseSupport\b")
     if len(trait_blocks) != 1:
         fails.append("expected exactly one impl SupportOps for ParseSupport "
                      "block, found %d" % len(trait_blocks))

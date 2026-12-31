@@ -120,7 +120,7 @@ namespace grammar;
 /* S3-03a: the singleton accessor and the pure trait-spelling helper are the
    only entries the old namespace carried; the five grammar entries already
    live on the ExprOptional trait impl. */
-impl ExprOptionalHost {
+methods ExprOptionalHost {
     pub static struct ExprOptionalHost *get()
     {
         static struct ExprOptionalHost expr_optional_session;

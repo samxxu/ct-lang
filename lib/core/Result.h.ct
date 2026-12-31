@@ -34,7 +34,7 @@ pub struct Result<T, E> {
     E err;
 } use Drop;
 
-impl<T, E> Result<T, E> {
+methods<T, E> Result<T, E> {
     /* A success Result: the error payload is zero-initialised so the Drop glue
        (which drops every `uses_drop` field unconditionally) can drop it safely. */
     pub static Result<T, E> ok(T v) {

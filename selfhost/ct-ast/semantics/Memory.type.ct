@@ -102,7 +102,7 @@ pub struct Memory {
 
 
 /* REF-3b: `Memory` behaviour on its own type. */
-impl Memory {
+methods Memory {
     pub int expr_alloc(int e)
 {
     (void)self;
@@ -336,7 +336,7 @@ impl Memory {
 }
 
 struct MemoryScanNs;
-impl MemoryScanNs {
+methods MemoryScanNs {
     /* SH-173: does the initializer contain any name at all? Kept off the
        `Memory` method face (its cap is pinned); the ownership scan skips
        name-free initializers entirely. */
@@ -731,7 +731,7 @@ impl MemoryOps for Memory {
    the factory itself (so the file scope carries no holding slot), which also
    keeps it after the impls -- its vptr initialisers need the vtable forward
    declarations the emitter places with each impl. */
-impl Memory {
+methods Memory {
     pub static struct Memory * get()
 {
     static struct Memory memory_session;

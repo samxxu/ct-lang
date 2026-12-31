@@ -150,43 +150,38 @@ pub struct EntryText {
 
 /* These read no entry state; they are static helpers on the entry now so
    the entry object holds only the bound planning context. */
-impl EntryMap {
+methods EntryMap {
     pub static int map_count(void)
     {
     return PuTables::map_count();
 }
-}
-impl EntryMap {
+
     pub static struct MapTable * map_at(int i)
     {
     return PuTables::map_at(i);
 }
-}
-impl EntryMap {
+
     pub static int call_count(void)
     {
     return PuTables::call_count();
 }
-}
-impl EntryMap {
+
     pub static struct Call * call_at(int i)
     {
     return PuTables::call_at(i);
 }
-}
-impl EntryMap {
+
     pub static int elem_foreign(const char *type, int tmpl)
     {
     return PuUnit::elem_foreign(type, tmpl);
 }
 }
-impl EntryText {
+methods EntryText {
     pub static int iface_type_text(const char *type, const char **tout)
     {
     return semantics::CheckOpts::ct_check_entry_iface_type_text(type, tout);
 }
-}
-impl EntryText {
+
     pub static int type_has_array_init(const char *type)
     {
     return semantics::CheckOpts::ct_check_entry_type_has_array_init(type);
@@ -196,7 +191,7 @@ impl EntryText {
    session's registry; the header table is the same one the build diagnostics
    use, mirrored here because a macro/function does not cross a unit and build
    must not be imported by emit. */
-impl EntryMap {
+methods EntryMap {
     pub static const char * io_header_for(const char *name)
     {
     static const char *const stdio_fns[13] = {
@@ -215,9 +210,7 @@ impl EntryMap {
         if (strcmp(name, wchar_fns[i]) == 0) return "wchar.h";
     return 0;
 }
-}
-/* D-036 D4.6: 1 when the map row still carries an unshadowed binding. */
-impl EntryMap {
+
     pub static int map_row_live(struct MapTable *m)
     {
     int b;
@@ -227,11 +220,7 @@ impl EntryMap {
         if (!m->b.at(b)->shadowed) return 1;
     return 0;
 }
-}
-/* S8 shell finishing: the include block is a planning decision. One row per
-   printed line, `pos` says where the shell prints it and "" is a blank line,
-   so the blank-line grouping stays with the decision, not the renderer. */
-impl EntryMap {
+
     pub static int shell_inc(int unit, int pos, const char *line)
     {
     struct LModulePlan *plan = lir::LModule::plan();
@@ -239,9 +228,13 @@ impl EntryMap {
     return plan->shell_add_stage(LPS_INC, unit, 0, pos, 0, line);
 }
 }
+/* D-036 D4.6: 1 when the map row still carries an unshadowed binding. */
+/* S8 shell finishing: the include block is a planning decision. One row per
+   printed line, `pos` says where the shell prints it and "" is a blank line,
+   so the blank-line grouping stays with the decision, not the renderer. */
 /* The bare C tag behind a type spelling (leading `struct` / `union` / `enum`
    and whitespace dropped). */
-impl EntryText {
+methods EntryText {
     pub static const char * layout_base(const char *ctype)
     {
     const char *b = ctype;
@@ -252,12 +245,7 @@ impl EntryText {
     else if (strncmp(b, "enum ", 5) == 0) b += 5;
     return b;
 }
-}
-/* S8 shell finishing: the glue tables the emitter used to walk are selected
-   here as well. These predicates are the module layer's copy of the ones in
-   `EmitDecl` / `EmitExpr`; they answer "which row does this product write",
-   which is exactly the decision the plan carries. */
-impl EntryText {
+
     pub static const char * norm_type_text(struct Symbols *sym, const char *type)
     {
     char *res;
@@ -275,8 +263,7 @@ impl EntryText {
     free(res);
     return pooled ? pooled : type;
 }
-}
-impl EntryText {
+
     pub static const char * base_type_text(const char *type)
     {
     const char *b;
@@ -291,10 +278,7 @@ impl EntryText {
     while (n > 0 && (b[n - 1] == ' ' || b[n - 1] == '\t')) n--;
     return source::InternNs::intern_len(b, (int)n);
 }
-}
-/* D-033 / Q-7: the release shape of one owning field: 1 when the old writer
-   took the `Vec_` / `Map_` handle branch (`if ((lv).h != 0) ...`), else 0. */
-impl EntryText {
+
     pub static int spell_container_release(struct Symbols *sym, const char *type)
     {
     const char *base = EntryText::base_type_text(EntryText::norm_type_text(sym, type));
@@ -303,11 +287,17 @@ impl EntryText {
                     || strncmp(base, "Map_", 4) == 0);
 }
 }
+/* S8 shell finishing: the glue tables the emitter used to walk are selected
+   here as well. These predicates are the module layer's copy of the ones in
+   `EmitDecl` / `EmitExpr`; they answer "which row does this product write",
+   which is exactly the decision the plan carries. */
+/* D-033 / Q-7: the release shape of one owning field: 1 when the old writer
+   took the `Vec_` / `Map_` handle branch (`if ((lv).h != 0) ...`), else 0. */
 /* S8 closeout: the map / model JSON records. The module layer picks every
    record and nested list item here -- the predicates the writers used to run
    themselves -- and the writers render plan rows only (no symbol table, no
    AST). `parent` is the plan row of the enclosing record, -1 at top level. */
-impl EntryMap {
+methods EntryMap {
     pub static int map_plan_add(int kind, int unit, int parent, int line, int a,
                            int b, const char *t1, const char *t2,
                            const char *t3, const char *t4, const char *t5)

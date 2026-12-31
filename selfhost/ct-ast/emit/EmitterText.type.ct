@@ -57,7 +57,7 @@ pub struct EmitterText {
 /* Number of array dimensions in a declarator suffix (`[2][3]` is 2). A trait
    object needs one vptr slot per element; more than one dimension leaves no
    reachable slot, so the emitter rejects it instead of emitting bad C. */
-impl EmitTextNs {
+methods EmitTextNs {
     pub static int dims(const char *dims)
     {
     int i, n;
@@ -66,33 +66,19 @@ impl EmitTextNs {
         if (dims[i] == '[') n++;
     return n;
 }
-}
 
-
-/* Phase 31 O3: the shared static type reader, reached through its singleton.
-   A trait method is dispatched through a named receiver only, so the pointer is
-   held in a local. */
-impl EmitTextNs {
     pub static int hoist(int n, char *out, int cap, int *depth)
     {
     struct Expr *ex;
     ex = grammar::Expr::get();
     return ex->slices.static_type->static_ctype(n, out, cap, depth, 0);
 }
-}
 
-
-/* SH-102: the method prefix for a kind from `ct_is_string_value_type`. */
-impl EmitTextNs {
     pub static const char * prefix(int kind)
     {
     return kind == 2 ? "U16String" : "String";
 }
-}
 
-
-/* A whole identifier in a captured raw initialiser. */
-impl EmitTextNs {
     pub static int has_word(const char *txt, const char *w)
     {
     size_t n = strlen(w);
@@ -106,12 +92,7 @@ impl EmitTextNs {
     }
     return 0;
 }
-}
 
-
-/* 1 when the text is a C place (so `&(text)` is legal): an optional `*`, an
-   identifier, then `.field` / `->field` / `[index]` suffixes. */
-impl EmitTextNs {
     pub static int is_place(const char *e)
     {
     const char *p = e;
@@ -157,14 +138,7 @@ impl EmitTextNs {
     while (*p == ' ' || *p == '\t') p++;
     return *p == 0;
 }
-}
 
-
-/* 1 when a return type can hand back a view of a local owning handle: a
-   borrowed `Str` / `U16Str`, a slice, or any pointer. Releasing that local
-   would dangle the view, so the escape is left to the author (the P-4.5
-   pass-through rule) and the binding is not released on that path. */
-impl EmitTextNs {
     pub static int view_ret(const char *t)
     {
     if (t == 0) return 0;
@@ -174,19 +148,7 @@ impl EmitTextNs {
     if (strchr(t, '*')) return 1;
     return 0;
 }
-}
 
-
-/* ---- Phase 84: ADT layout and `match` emission ----
-
-   One layout for every ADT: `int tag;` first, then a union with one anonymous
-   struct per payload variant. C gives the union the largest member alignment and
-   the struct the largest of its members, which is the frozen rule (D84-4). No
-   vtable is involved: an ADT is a value, not a trait interface.
-
-   `unit_has_adt` decides the `<stddef.h>` include: only the unit that writes the
-   layout also writes the `_Static_assert`s, and only those need `offsetof`. */
-impl EmitTextNs {
     pub static int has_adt(struct Symbols *sym, int u, int pub_only)
     {
     int i, n;
@@ -199,13 +161,7 @@ impl EmitTextNs {
     }
     return 0;
 }
-}
 
-
-/* True when a captured initialiser is `{ { … }, … }`: at least one element
-   group, which is where `emit_elem_vptrs` puts the vptrs. `{ 0 }` and `{}` have
-   none, so those keep the constructor path. */
-impl EmitTextNs {
     pub static int has_elem_groups(const char *t)
     {
     int i, depth;
@@ -229,17 +185,7 @@ impl EmitTextNs {
     }
     return 0;
 }
-}
 
-
-/* Phase 31 O3 (S5b): the declared return type of an inherent method, with the
-   instance's type arguments substituted and any nested instance resolved.
-   S1a-0 C2n-3: the answer is pool text (a type spelling is a durable symbol
-   name, not an output line), so the caller no longer supplies a 160-byte row;
-   NULL is OOM or an over-long spelling. The substitution and resolve helpers
-   keep their own formal cap, so the two working rows below are exactly as
-   long as those helpers can answer. */
-impl EmitTextNs {
     pub static const char * ret_ctype(struct Symbols *sym, int inst, const char *text)
     {
     const char *cur;
@@ -279,3 +225,49 @@ impl EmitTextNs {
     return source::InternNs::intern(cur);
 }
 }
+
+
+/* Phase 31 O3: the shared static type reader, reached through its singleton.
+   A trait method is dispatched through a named receiver only, so the pointer is
+   held in a local. */
+
+
+/* SH-102: the method prefix for a kind from `ct_is_string_value_type`. */
+
+
+/* A whole identifier in a captured raw initialiser. */
+
+
+/* 1 when the text is a C place (so `&(text)` is legal): an optional `*`, an
+   identifier, then `.field` / `->field` / `[index]` suffixes. */
+
+
+/* 1 when a return type can hand back a view of a local owning handle: a
+   borrowed `Str` / `U16Str`, a slice, or any pointer. Releasing that local
+   would dangle the view, so the escape is left to the author (the P-4.5
+   pass-through rule) and the binding is not released on that path. */
+
+
+/* ---- Phase 84: ADT layout and `match` emission ----
+
+   One layout for every ADT: `int tag;` first, then a union with one anonymous
+   struct per payload variant. C gives the union the largest member alignment and
+   the struct the largest of its members, which is the frozen rule (D84-4). No
+   vtable is involved: an ADT is a value, not a trait interface.
+
+   `unit_has_adt` decides the `<stddef.h>` include: only the unit that writes the
+   layout also writes the `_Static_assert`s, and only those need `offsetof`. */
+
+
+/* True when a captured initialiser is `{ { … }, … }`: at least one element
+   group, which is where `emit_elem_vptrs` puts the vptrs. `{ 0 }` and `{}` have
+   none, so those keep the constructor path. */
+
+
+/* Phase 31 O3 (S5b): the declared return type of an inherent method, with the
+   instance's type arguments substituted and any nested instance resolved.
+   S1a-0 C2n-3: the answer is pool text (a type spelling is a durable symbol
+   name, not an output line), so the caller no longer supplies a 160-byte row;
+   NULL is OOM or an over-long spelling. The substitution and resolve helpers
+   keep their own formal cap, so the two working rows below are exactly as
+   long as those helpers can answer. */

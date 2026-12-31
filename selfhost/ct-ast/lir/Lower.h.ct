@@ -315,7 +315,7 @@ pub struct LwHostNs2 {
     struct LwHostNs1 *owner;
 }
 
-impl LwHostNs1 {
+methods LwHostNs1 {
     pub static struct LwHostNs1 *get()
     {
         static struct LwHostNs1 lwhost1_session;
@@ -323,7 +323,7 @@ impl LwHostNs1 {
     }
 }
 
-impl LwHostNs2 {
+methods LwHostNs2 {
     pub static struct LwHostNs2 *get()
     {
         static struct LwHostNs2 lwhost2_session;
@@ -353,7 +353,7 @@ object. */
 pub struct LwSessionFactory {
 }
 
-impl LwSessionFactory {
+methods LwSessionFactory {
     pub static struct LowerSession * lw_session_new(void)
 {
     struct LowerSession *w;
@@ -393,7 +393,7 @@ impl LwSessionFactory {
 
 struct LowerSession;
 
-impl LwHostNs1 {
+methods LwHostNs1 {
 /* S8: the self-hosting build prints from LIR by default. An explicit `--ir=`
    flag or `CT_LIR` env still wins, so `--ir=off` is the oracle. Compile mode
    keeps the AST default until its remaining shapes are closed (the S8 diff
@@ -409,9 +409,7 @@ impl LwHostNs1 {
     self->g_lir_config.defaulted = 1;
     LModule::get()->enabled = 1;
 }
-}
 
-impl LwHostNs1 {
 /* S8: the single-file compile path is LIR by default too, with the same
    opt-out (`--ir=off` / `CT_LIR=0`). The caller only enters this when the
    run has no map/model/abi/line special mode and no freestanding allocator
@@ -429,9 +427,7 @@ impl LwHostNs1 {
     self->g_lir_config.defaulted = 1;
     LModule::get()->enabled = 1;
 }
-}
 
-impl LwHostNs1 {
 /* `--runtime-checks` and the stable-receiver refusal live in the emitter's
    method-call writer; a LIR-printed body would bypass both, so that run keeps
    every body on the AST path. */
@@ -439,16 +435,12 @@ impl LwHostNs1 {
 {
     self->g_lir_config.global_no_bodies = 1;
 }
-}
 
-impl LwHostNs1 {
     pub int ct_lir_forced(void)
 {
     return self->g_lir_config.forced;
 }
-}
 
-impl LwHostNs1 {
     pub void ct_lir_free(void)
 {
     struct LModule *l = LModule::get();
@@ -457,16 +449,12 @@ impl LwHostNs1 {
     if (w) w->lw_session_free();
     l->lower = 0;
 }
-}
 
-impl LwHostNs1 {
     pub int ct_lir_mode(void)
 {
     return self->g_lir_config.mode;
 }
-}
 
-impl LwHostNs1 {
 /* The defaulted path may silently fall back; an explicit flag or the strict
    env keeps the verifier fatal (test/ir's negatives). */
     pub int ct_lir_quiet_fallback(void)
@@ -474,16 +462,12 @@ impl LwHostNs1 {
     return self->g_lir_config.defaulted && !self->g_lir_config.forced
            && !getenv("CT_LIR_STRICT");
 }
-}
 
-impl LwHostNs1 {
     pub int ct_lir_ready(void)
 {
     return LModule::get()->ready;
 }
-}
 
-impl LwHostNs1 {
 /* After a unit is emitted: how many bodies the seam actually took. A body
    whose `temp_start` did not match the emitter's counter stayed on the AST
    path even though it lowered, so a "ready" unit still needs this count. */
@@ -497,9 +481,7 @@ impl LwHostNs1 {
     fprintf(stderr, "lir: bodies printed=%d skipped=%d\n", l->stat_printed,
             l->stat_fallback);
 }
-}
 
-impl LwHostNs1 {
 /* ------------------------------------------------------------------------- */
     pub void ct_lir_set_switch(int mode)
 {
@@ -510,6 +492,15 @@ impl LwHostNs1 {
     LModule::get()->enabled = mode != 0;
 }
 }
+
+
+
+
+
+
+
+
+
 
 /* ct-free: callback -- installed as a LowerHooks function pointer */
 static int lw_cb_block_stmt(struct LowerSession *w, int tsid, int kind,
@@ -539,7 +530,7 @@ static int lw_cb_match_arm(struct LowerSession *w, int arm_tsid, int match_temp,
                               set_matched);
 }
 
-impl LowerSession {
+methods LowerSession {
 /* Copy the TIR scope / cleanup tables so the verifier recomputes exits from
    LIR alone. Compile mode starts empty, so ids line up. */
     pub int lw_copy_scopes()
@@ -567,7 +558,7 @@ impl LowerSession {
 }
 }
 
-impl LwHostNs1 {
+methods LwHostNs1 {
     pub int lw_env_switch(void)
 {
     const char *e;
@@ -578,9 +569,7 @@ impl LwHostNs1 {
     if (strcmp(e, "shadow") == 0) return 2;
     return 1;
 }
-}
 
-impl LwHostNs1 {
     pub int ct_lir_on(void)
 {
     struct LModule *l = LModule::get();
@@ -592,7 +581,8 @@ impl LwHostNs1 {
 }
 }
 
-impl LwHostNs2 {
+
+methods LwHostNs2 {
     pub int ct_lir_emit_on(void)
 {
     if (!self->owner->ct_lir_on()) return 0;
@@ -600,7 +590,7 @@ impl LwHostNs2 {
 }
 }
 
-impl LowerSession {
+methods LowerSession {
     pub int lw_lower_func(int decl)
 {
     struct LwStmtStep *lwstmt = LwStmtStep::lwstmt_step(self);
@@ -769,9 +759,7 @@ impl LowerSession {
     }
     return 0;
 }
-}
 
-impl LowerSession {
 /* Lower every declaration of one unit's slice. `start` is the decl count
    before the TIR builder ran, so only this unit's rows are visited. */
     pub int lw_lower_slice(int unit, int start)
@@ -806,7 +794,8 @@ impl LowerSession {
 }
 }
 
-impl LwHostNs2 {
+
+methods LwHostNs2 {
 /* The lowering session is owned by the LModule it lowered: the body seam
    later reads it back from the same module, and two sessions (two builds in
    one process) own disjoint row tables instead of a file-scope object. */
@@ -830,7 +819,7 @@ impl LwHostNs2 {
 }
 }
 
-impl LowerSession {
+methods LowerSession {
 /* A multi-segment `into` chain is not lowered yet, and lowering it far enough
    to discover that leaves the hoist rows half-built (the AST writer shares no
    rows with LIR, but the aborted lowering is wasted work and the chain shapes
@@ -844,9 +833,7 @@ impl LowerSession {
             return 1;
     return 0;
 }
-}
 
-impl LowerSession {
     pub int lw_tables_have_long_text(struct Tmark *mark)
 {
     struct TModule *m = self->cursor.m;
@@ -904,7 +891,8 @@ impl LowerSession {
 }
 }
 
-impl LwHostNs2 {
+
+methods LwHostNs2 {
     pub int ct_lir_build_program(int prog, const char *path, const char *base, const char *ns, int is_hdr, int is_map, void *symp)
 {
     struct Symbols *sym = (struct Symbols *)symp;
@@ -1002,9 +990,7 @@ impl LwHostNs2 {
     w->loops.nbreaks = 0;
     return 0;
 }
-}
 
-impl LwHostNs2 {
 /* Build mode: one unit at a time. The module layer calls this immediately
    before that unit's `.c` is opened, so a verifier failure leaves no product
    for the failing unit. `tmp_base` is the emitter's module-wide `_ct_*N`

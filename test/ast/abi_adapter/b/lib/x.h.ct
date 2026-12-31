@@ -13,7 +13,7 @@ pub struct Other {
     int n;
 }
 
-impl Counter {
+methods Counter {
     ABI static struct Counter *new(int n)
     {
         struct Counter *p = malloc(sizeof(struct Counter));
@@ -28,7 +28,7 @@ impl Step for Counter {
     ABI int step(int n) { return self.n + n; }
 }
 
-impl Other {
+methods Other {
     ABI static struct Other *new(int n)
     {
         struct Other *p = malloc(sizeof(struct Other));

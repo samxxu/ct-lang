@@ -55,7 +55,7 @@ pub struct ModuleBoundary {
    absent. v1-PH-2 S9: a missing key is strict (the old allow window for
    packages published before PH-65 is gone; `ct migrate` writes the key). */
 struct ModuleBoundaryNs;
-impl ModuleBoundaryNs {
+methods ModuleBoundaryNs {
 pub static int c_manifest_boundary(const char *dir)
 {
     char *p;
@@ -98,7 +98,7 @@ pub static int c_manifest_boundary(const char *dir)
    it, later appends double to TEXT_LIMIT. flags are pass-through, never
    re-quoted. */
 struct ModuleBoundaryNs;
-impl ModuleBoundaryNs {
+methods ModuleBoundaryNs {
 pub static int ct_append_flags(char **buf, int *cap, int init, const char *val)
 {
     if (!val || !val[0]) return 0;
@@ -112,7 +112,7 @@ pub static int ct_append_flags(char **buf, int *cap, int init, const char *val)
    C2f: the cc line is `char **` + capacity text owned by the caller, so a
    fragment past the old 8192 bytes grows the buffer instead of failing. */
 struct ModuleBoundaryNs;
-impl ModuleBoundaryNs {
+methods ModuleBoundaryNs {
 pub static int ct_cmd_raw(char **cmd, int *cap, const char *frag)
 {
     if (!frag || !frag[0]) return 0;
@@ -126,7 +126,7 @@ pub static int ct_cmd_raw(char **cmd, int *cap, const char *frag)
 /* One shell-quoted token on the growing cc line. The quoted form is appended
    in place; no stack copy is sized by MAX_PATH any more. */
 struct ModuleBoundaryNs;
-impl ModuleBoundaryNs {
+methods ModuleBoundaryNs {
 pub static int ct_cmd_token(char **cmd, int *cap, const char *tok)
 {
     if (*cmd != 0 && (*cmd)[0] != 0
@@ -143,7 +143,7 @@ pub static int ct_cmd_token(char **cmd, int *cap, const char *tok)
    instead of being quoted around: `'-O1; touch /tmp/x'` would hand cc a
    nonsense option while looking like a legitimate flag. */
 struct ModuleBoundaryNs;
-impl ModuleBoundaryNs {
+methods ModuleBoundaryNs {
 pub static int ct_cmd_flags(char **cmd, int *cap, const char *flags)
 {
     const char *p;
@@ -177,7 +177,7 @@ pub static int ct_cmd_flags(char **cmd, int *cap, const char *flags)
 /* The intermediate directory in the default form: created on demand, so a
    fresh checkout needs no `mkdir` before the first `ct build`. */
 struct ModuleBoundaryNs;
-impl ModuleBoundaryNs {
+methods ModuleBoundaryNs {
 pub static int ct_ensure_dir(const char *path)
 {
     struct stat st;
@@ -192,7 +192,7 @@ pub static int ct_ensure_dir(const char *path)
    which import roots and resolved units do; when it fails we keep the spelling
    we were given rather than inventing one. */
 struct ModuleBoundaryNs;
-impl ModuleBoundaryNs {
+methods ModuleBoundaryNs {
 pub static int ct_norm_path(const char *in, char **out)
 {
     char *rp;
@@ -216,7 +216,7 @@ pub static int ct_norm_path(const char *in, char **out)
    and `name` matter here. Returns 1 when the key carries a value, 0 for a
    missing manifest, a missing key, or an empty value. */
 struct ModuleBoundaryNs;
-impl ModuleBoundaryNs {
+methods ModuleBoundaryNs {
 pub static int ct_pkg_key(const char *root, const char *key, const char **out)
 {
     char *path;
@@ -282,7 +282,7 @@ pub static int ct_pkg_key(const char *root, const char *key, const char **out)
    `model/Item` under that root; the doubled layout the old convention forced
    stays as the compatibility fallback. Returns the candidate count. */
 struct ModuleBoundaryNs;
-impl ModuleBoundaryNs {
+methods ModuleBoundaryNs {
 pub static int ct_rel_cands(const char *root, const char *rel, char **first, char **fallback)
 {
     const char *ns;
@@ -307,7 +307,7 @@ pub static int ct_rel_cands(const char *root, const char *rel, char **first, cha
    and the doubled layout at once is also an ambiguity (M6) -- picking the
    first silently would hide a second definition. */
 struct ModuleBoundaryNs;
-impl ModuleBoundaryNs {
+methods ModuleBoundaryNs {
 pub static int ct_root_find(const char *root, const char *rel, char **out,
                  int *is_hdr, int *is_map, char **err)
 {
@@ -382,7 +382,7 @@ pub static int ct_root_find(const char *root, const char *rel, char **out,
 /* Does `s` carry `w` as a whole identifier? `struct Str` yes, `struct
    Struct` no. */
 struct ModuleBoundaryNs;
-impl ModuleBoundaryNs {
+methods ModuleBoundaryNs {
 pub static int has_word(const char *s, const char *w)
 {
     size_t wn = strlen(w);
@@ -409,7 +409,7 @@ pub static int has_word(const char *s, const char *w)
    Membership is by exact name -- no prefix matching -- and only a direct call
    reaches this table (the call list is built by the expression parser). */
 struct CstdScanNs;
-impl CstdScanNs {
+methods CstdScanNs {
 pub static const char *io_header_for(const char *name)
 {
     static const char *const stdio_fns[13] = {
@@ -433,7 +433,7 @@ pub static const char *io_header_for(const char *name)
 /* A whole-identifier match: `Str` counts, `Struct` / `String` / `Strlen` do
    not (battle hw-2 J-2). */
 struct ModuleBoundaryNs;
-impl ModuleBoundaryNs {
+methods ModuleBoundaryNs {
 pub static int word_is(const char *s, const char *w)
 {
     size_t n = strlen(w);
@@ -451,7 +451,7 @@ pub static int word_is(const char *s, const char *w)
    per-unit headers into the one `.c` and removes them, and the caller scans
    the `.c` instead. */
 struct CstdScanNs;
-impl CstdScanNs {
+methods CstdScanNs {
 pub static int ct_cstd_scan_file(const char *path, int *mask)
 {
     FILE *f;
@@ -546,7 +546,7 @@ pub static int ct_cstd_scan_file(const char *path, int *mask)
 }
 
 struct CstdScanNs;
-impl CstdScanNs {
+methods CstdScanNs {
 pub static const char *ct_cstd_construct_name(int mask)
 {
     if (mask & CT_CSTD_ATOMIC) return "_Atomic";
@@ -567,7 +567,7 @@ pub static const char *ct_cstd_construct_name(int mask)
    C keyword. The scanner is line-oriented and the line buffer is a Vec, so no
    fixed buffer or `char *` spelling is added. */
 struct CstdScanNs;
-impl CstdScanNs {
+methods CstdScanNs {
 pub static int shim_keyword_macro(FILE *f)
 {
     static char kw[] =

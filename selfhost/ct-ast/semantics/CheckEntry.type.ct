@@ -60,7 +60,7 @@ pub struct CheckPoint {
     const char *path;
 };
 
-impl CheckOpts {
+methods CheckOpts {
 pub static void ct_check_entry_bind(void *ty, void *mem)
 {
     (void)ty;
@@ -100,13 +100,7 @@ pub static const char *ct_check_entry_type_key_text(const char *in)
 {
     return TypeCheck::type_key_text(in);
 }
-}
 
-
-/* Start one build run: reset the own/leak ledger and the diagnostic store,
-   then report the captured checkpoint.  -1 when the entry was never bound or
-   when the reset left a diagnostic behind (a reset must start clean). */
-impl CheckOpts {
     pub int reset(struct CheckPoint *out)
 {
     struct TypeCheck *ctc = TypeCheck::type_get();
@@ -131,6 +125,11 @@ impl CheckOpts {
     return 0;
 }
 }
+
+
+/* Start one build run: reset the own/leak ledger and the diagnostic store,
+   then report the captured checkpoint.  -1 when the entry was never bound or
+   when the reset left a diagnostic behind (a reset must start clean). */
 
 
 /* -- the per-unit path / layer provenance --------------------------------- */

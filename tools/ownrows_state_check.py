@@ -231,7 +231,7 @@ def check_source(src):
 
     # Every impl block, its static members and its instance members.
     bodies = {}
-    for m in re.finditer(r"(?m)^[ \t]*(?:pub[ \t]+)?impl\b", src):
+    for m in re.finditer(r"(?m)^[ \t]*(?:pub[ \t]+)?(?:impl|methods)\b", src):
         brace = code.find("{", m.end())
         if brace < 0:
             continue
@@ -301,7 +301,7 @@ def check_source(src):
                          % (found, TRAIT_METHODS))
 
     # No `impl StrRetain` (no get() / method added to the moved record).
-    if re.search(r"\bimpl\s+" + HOLDER + r"\b", code):
+    if re.search(r"\b(?:impl|methods)\s+" + HOLDER + r"\b", code):
         fails.append("StrRetain gained an impl (no new get()/method allowed)")
     if re.search(r"\b" + HOLDER + r"\s*::\s*get\s*\(", code):
         fails.append("StrRetain::get() was added")

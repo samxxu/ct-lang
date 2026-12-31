@@ -31,7 +31,7 @@
 - [4. 展开规则](#4-展开规则)
 - [4.1 trait → vtable 类型](#41-trait--vtable-类型)
 - [4.2 struct + use → 追加 vptr 字段](#42-struct--use--追加-vptr-字段)
-- [4.3 impl → 静态方法 + vtable 变量](#43-impl--静态方法--vtable-变量)
+- [4.3 三形态：struct / methods / impl](#43-三形态struct--methods--impl)
 - [4.4 变量声明 → 限定 `struct` + 追加 vptr 指定初始化](#44-变量声明--限定-struct--追加-vptr-指定初始化)
 - [4.5 方法调用重写](#45-方法调用重写)
 - [4.6 普通函数的签名 → 限定 struct 类型](#46-普通函数的签名--限定-struct-类型)
@@ -180,8 +180,8 @@ ct check --types hello.ct               # 可选类型检查
 
 写代码前先记住五条：
 
-1. 顶层构造以行首关键字开始（`trait` / `struct` / `union` / `enum` / `impl` / `pub` / `namespace` / `import`）；普通 C 声明与语句原样透传。
-2. ct-ast 解析整棵 AST，**函数与全局可先用后定义**（自动补原型）；类型与 trait 必须先声明，`impl` 必须在两者之后。
+1. 顶层构造以行首关键字开始（`trait` / `struct` / `union` / `enum` / `methods` / `impl` / `pub` / `namespace` / `import`）；普通 C 声明与语句原样透传。
+2. ct-ast 解析整棵 AST，**函数与全局可先用后定义**（自动补原型）；类型与 trait 必须先声明，`methods` / `impl` 必须在两者之后。
 3. `struct` 值加 `use Trait;` 后才有 vptr；`Trait x = s;` 把 struct 变量装箱成胖指针，`x.m()` 动态派发。
 4. 资源用 `own` / `delete` / `Drop` / `defer` / `errdefer`；错误用 `Result<T,E>` 加后缀 `?` 或 `return err:`。
 5. `ct build` 自动加载 `lib/core` 的 `Vec` / `Map` / `Option` / `Result` / `Str`，不需要 `import`。
@@ -346,10 +346,10 @@ ct-ast 的顶层构造（只列构造与语义入口；产生式细节以 §4 �
 | 构造 | 形态 | 语义入口 |
 | --- | --- | --- |
 | 导入 / 命名空间 | `import a::b;`、`namespace a::b;` | §1、§4.10 |
-| 可见性 | 顶层 `pub`；`impl` 方法级 `pub` | §4.60 |
+| 可见性 | 顶层 `pub`；`methods` / `impl` 方法级 `pub` | §4.60 |
 | 外部声明 | `extern` | §4 |
 | trait / struct / union / enum / typedef | `trait T { … }`、`struct S { … } use T;` | §4.7–§4.8、§4.51 |
-| impl | `impl T for S { … }`、固有 `impl S { … }` | §4.60 |
+| methods / impl | 自有方法 `methods S { … }`（`impl S { … }` 1.x 弃用别名）；trait 实现 `impl T for S { … }` | §4.3、§4.60 |
 | 泛型 | 泛型函数、泛型 struct、泛型 trait | §4.48、§4.51、§4.54、§4.55 |
 | 函数 / 全局 | `ret name(params) { … }`、`[pub] T g = …;` | §1、§5 |
 | static 断言 / raw 文本 | `static_assert(…)`、`#ct-raw` 块 | §4.41 |
@@ -425,7 +425,36 @@ struct Person {
 
 字段体原样保留，vptr 字段按 `use` 的书写顺序追加在末尾。
 
-### 4.3 impl → 静态方法 + vtable 变量
+### 4.3 三形态：struct / methods / impl
+
+Ct 把类型的三种职责分开写，**源码形态 = 生成物形态 = 成本模型**：
+
+| 形态 | 语义 | C 降层 | 成本 |
+| --- | --- | --- | --- |
+| `struct Vec { ... }` | 纯数据，C 风格记录 | 原样 `struct` | 0 |
+| `methods Vec { ... }` | 自有方法集：成员方法（隐式 `self`，源码参数表不写）+ `static` 方法 | 具名 C 函数直调（`struct Vec *` 接收者，`ct_Vec_push(&v, 42)`） | 零抽象税，无 vtable |
+| `impl T for X { ... }` | 专职 trait 实现 | vtable + `__<trait>_vptr` 派发 | 运行时多态代价 |
+
+**隐式 `self` 口径**：`methods X` 的成员方法隐式接收者是 `self`（类型 `struct X *`），源码参数表不写；
+`static` 方法没有 `self`。`impl T for X` 的方法同样隐式接收 `self`，但它实现的是 trait `T` 声明的槽。
+
+**解析规则**：
+
+- `methods X { }` 是固有方法（自有方法集）的鼓励形态，服务 struct 与 enum ADT 类型；只声明一次。
+  模板形式为 `methods<T> Name<Args> { … }`；`methods` 不得带 `use` / `for`（它是自有方法，不是 trait 实现）。
+- **唯一性（硬错）**：一个 type 至多一个 `methods X { }` 块（重复报 `duplicate methods block`）；
+  一个 `(type, trait)` 对至多一个 `impl T for X { }` 块（重复报 `duplicate impl of trait`）。
+- **`impl X { }` 是 1.x 弃用别名**：仍接受且语义同 `methods X { }`，但发 deprecation 警告
+  `'impl X { }' is deprecated; write 'methods X { }'`（`--deny-deprecated` 下升为 error）；
+  2.0 硬切删除该形态（`impl` 只剩「实现 trait」一个含义）。
+- **自有方法优先**：宿主 `use` 的 trait 方法与 `methods` 块自有方法同名时，直调自有方法；
+  被遮蔽的 trait 方法给出可移除提示（非错误）：
+  `method 'f' is declared by trait 'T' and shadowed by the own method; the own method is used`
+  （`ct check` 沿用既有 warning 策略，默认编译/构建路径为 warning、退出码不变）。
+  调用被遮蔽的 trait 实现需显式装箱成接口值。
+- 生成物：`methods` 直调路径无 vtable 引用（`nm` 无 `__vptr` / `_vtbl`）；`impl T for X` 的 vtable 路径不变。
+
+trait 实现 `impl T for X` 的降层细节：
 
 ```c
 impl Greeter for Person {
@@ -446,12 +475,12 @@ static struct Greeter_vtbl Person_Greeter_vtable = {
 };
 ```
 
-- 生成函数的参数是「`void *self` + impl 中书写的方法参数」，函数体第一行固定为 `_self` 强转。
+- 生成函数的参数是「`void *self` + 方法中书写的方法参数」，函数体第一行固定为 `_self` 强转。
 - 方法体的缩进按最小公共缩进去除后重新以 4 空格排版。
-- **方法体走与顶层代码完全相同的重写管线**：先把 `self`（指向当前 struct 的指针）与 impl 中书写的
+- **方法体走与顶层代码完全相同的重写管线**：先把 `self`（指向当前 struct 的指针）与方法中书写的
   方法参数登记进变量表，再逐行 `transform_line`，最后把标识符 `self` 重命名为 `_self`。因此方法体内
   的各类接收者都会被派发，与顶层代码无差别：
-  - 兄弟方法：`self->other()` → `_self->__<trait>_vptr->other(_self)`；
+  - 兄弟方法：`self->other()` → `_self->__<trait>_vptr->other(_self)`（`methods` 自有方法则为直调 `X_other(_self)`）；
   - 字段链：`self->field->m()` → `_self->field->__<trait>_vptr->m(_self->field)`（可递归，见 §4.5）；
   - 方法参数：`o->m()` → `o->__<trait>_vptr->m(o)`、`v.m()` → `v.__<trait>_vptr->m(&v)`；
   - 方法体内局部变量：`P q; q.m();` → `q.__<trait>_vptr->m(&q)`。
@@ -461,7 +490,7 @@ static struct Greeter_vtbl Person_Greeter_vtable = {
 - 只要某个方法体会产生派发，就会在方法函数之前先输出一行前向声明
   `static struct <Trait>_vtbl <Struct>_<Trait>_vtable;`，以解决 vtable 变量的前向引用
   （C 的 tentative definition，随后再带初始化式定义，合法）。
-- vtable 初始化项按 **impl 中的书写顺序**排列（探针 `vt.ct`：trait 先声明 `b`、impl 先写 `a`，生成物 `.a` 在前），
+- vtable 初始化项按 **trait 实现中的书写顺序**排列（探针 `vt.ct`：trait 先声明 `b`、impl 先写 `a`，生成物 `.a` 在前），
   不是 trait 中方法的声明顺序；只影响生成物形状，不影响派发。
 - 跨单元（ct-ast `build` 模式）：当 trait 与 struct **都标 `pub`** 时，vtable 改为外部链接——声明单元的
   头文件发射 `extern struct <Trait>_vtbl <Struct>_<Trait>_vtable;`，实现单元给出定义，消费单元可直接装箱。
@@ -3260,13 +3289,13 @@ if (!ct_atomic_cas(&hits, &expected, v + 1))
 
 ## 4.60 `impl` 方法可见性：方法级 `pub`，默认私有（Phase 42，仅 ct-ast）
 
-`impl` 块里的固有方法默认**私有**；写 `pub` 才进 `.h`、才有外部链接、才允许跨单元调用：
+`methods` / `impl` 块里的固有方法默认**私有**；写 `pub` 才进 `.h`、才有外部链接、才允许跨单元调用：
 
 ```ct
 pub struct Counter {
     int n;
 }
-impl Counter {
+methods Counter {
     pub int get() { return self.n; }
     pub static Counter make(int n) { Counter c; c.n = n; return c; }
     static pub int zero() { return 0; }

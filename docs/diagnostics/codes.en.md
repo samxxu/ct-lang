@@ -107,6 +107,7 @@ $ ct-ast --diagnostics=json prog.ct -o /tmp/x.c
 | W-TYPE-003 | warning | An interface value borrows an automatic-storage local and is stored in a longer-lived container (LANG-46); `ct check` raises it to error | v1.2.0+ (unreleased) | `warning: interface value of the local 'l' is stored where it outlives this frame ...` | test/ast/lang46_iface_escape.sh |
 | W-TRAIT-001 | warning | Two traits declare a method with the same name; the first in `use` order wins | v0.88.3+ (unreleased) | `warning: ambiguous method: 'f' declared by 'A' and 'B'` | test/ast/p_lang25.sh |
 | W-TRAIT-002 | warning | The impl method signature disagrees with the trait | v0.88.3+ (unreleased) | `warning: signature mismatch: ...` | test/ast/p_lang25.sh |
+| W-TRAIT-003 | warning | An own `methods` method has the same name as a `use`d trait method of the host: the own method wins and the trait method is shadowed (LANG-74); `ct check` raises it to error under its existing policy | v1.9.0+ (unreleased) | `warning: method 'f' is declared by trait 'T' and shadowed by the own method; the own method is used` | test/ast/lang74_methods.sh |
 | W-NAME-001 | warning | An inner `loop` shadows the outer implicit counter | v0.88.3+ (unreleased) | `warning: inner loop shadows ...` | test/ast/p_lang25.sh |
 | W-NAME-002 | warning | A declaration name is in the C implementation's reserved family (`__*` / `_[A-Z]*`, SEC-22/F19a) | v1.2.0+ (unreleased) | `warning: declaration name '__foo' is reserved for the C implementation` | test/ast/p_sec22.sh |
 | W-DRIVER-001 | warning | The project `vendor/std` shadows the built-in container layer | v0.88.3+ (unreleased) | `warning: the built-in Vec/Map supersede ...` | test/ast/p_lang25.sh |
@@ -130,9 +131,9 @@ $ ct-ast --diagnostics=json prog.ct -o /tmp/x.c
 3. **No reuse**: when a code's meaning changes, add a new code; keep the old code and mark it
    `retired` in this table (a `retired` row is not deleted, but the source must no longer
    reference it).
-4. **One batch at a time**: this table registers **66** wired-in codes across 9 domains
-   (`E` 50 + `W` 16: PARSE 22, DRIVER 5, LOWER 7, IR 10, TYPE 7, LANG 3, MEM 8, NAME 2,
-   TRAIT 2); existing diagnostics that are not mapped fall back to each domain's `999`, and new
+4. **One batch at a time**: this table registers **67** wired-in codes across 9 domains
+   (`E` 50 + `W` 17: PARSE 22, DRIVER 5, LOWER 7, IR 10, TYPE 7, LANG 3, MEM 8, NAME 2,
+   TRAIT 3); existing diagnostics that are not mapped fall back to each domain's `999`, and new
    domains must not be invented.
 5. **Tests**: every code has at least one re-runnable command (the last column of the table
    above); adding a code must add a positive or negative case in the same change, not just edit

@@ -3,7 +3,7 @@ pub struct Pair<T, U> {
     U b;
 }
 
-impl<T, U> Pair<T, U> {
+methods<T, U> Pair<T, U> {
     pub T first()
     {
         return self->a;

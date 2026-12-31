@@ -34,7 +34,7 @@ pub struct TraitSlot {
     struct Symbols *sym;
 }
 
-impl TraitSlot {
+methods TraitSlot {
 pub static struct TraitSlot *get(void)
 {
     static struct TraitSlot trait_slot_session;
@@ -45,16 +45,7 @@ pub static void ct_trait_slot_set_sym(struct Symbols *sym)
 {
     TraitSlot::get()->sym = sym;
 }
-}
 
-/* A stateless unit: the type exists only because a unit file is
-   named after its main type. Nothing instantiates it. */
-
-
-/* D-028: how many methods of `impl_node` carry `name`, and which of them is
-   `m`. Declaration order is the method chain order (`impl` appends), so the
-   first overload keeps the old `<T>_<name>` symbol. */
-impl TraitSlot {
 pub static int ct_overload_count(int impl_node, const char *name)
 {
     struct Arena *ar;
@@ -69,9 +60,7 @@ pub static int ct_overload_count(int impl_node, const char *name)
             n++;
     return n;
 }
-}
 
-impl TraitSlot {
 pub static int ct_overload_pos(int impl_node, int m)
 {
     struct Arena *ar;
@@ -92,15 +81,7 @@ pub static int ct_overload_pos(int impl_node, int m)
     }
     return -1;
 }
-}
 
-/* D-028: `type_key` -> one identifier fragment. `[A-Za-z0-9]` is kept, every
-   other byte is `_hh` (lower-case hex), which is injective and cannot collide
-   with a user spelling the way a plain `_` replacement could. A key whose
-   encoding would exceed 120 bytes falls back to `h` + FNV-1a 32-bit, so a
-   pathological 2000-byte type does not put a 6000-byte symbol into every call
-   site. The result is pooled: callers only compare/concatenate it. */
-impl TraitSlot {
 pub static const char *ct_overload_key_text(const char *type)
 {
     const char *key;
@@ -154,10 +135,7 @@ fail:
     source::TextNs::release(&buf, &cap);
     return (const char *)0;
 }
-}
 
-/* The `$<enc(parameters)>` tail of a duplicate-named slot, "" otherwise. */
-impl TraitSlot {
 pub static const char *ct_trait_slot_suffix(int ti, int mi)
 {
     struct Symbols *sym = TraitSlot::get()->sym;
@@ -197,9 +175,7 @@ fail:
     source::TextNs::release(&buf, &cap);
     return (const char *)0;
 }
-}
 
-impl TraitSlot {
 pub static const char *ct_trait_slot_text(int ti, int mi)
 {
     struct Symbols *sym = TraitSlot::get()->sym;
@@ -212,13 +188,7 @@ pub static const char *ct_trait_slot_text(int ti, int mi)
     if (!suf[0]) return sym->adt()->traits[ti].m[mi].name;
     return source::ct_internf("%s%s", sym->adt()->traits[ti].m[mi].name, suf);
 }
-}
 
-/* The slot the impl method node `mnode` fills: name + the parameter type keys
-   it declares. A unique trait name answers the bare spelling, exactly the
-   pre-D-034 symbol. The first same-named row is the fallback, so an impl whose
-   signature the trait does not match still lands on the slot it did before. */
-impl TraitSlot {
 pub static const char *ct_trait_impl_slot_text(int ti, struct Arena *ar, int mnode)
 {
     struct Symbols *sym = TraitSlot::get()->sym;
@@ -260,3 +230,27 @@ pub static const char *ct_trait_impl_slot_text(int ti, struct Arena *ar, int mno
     return TraitSlot::ct_trait_slot_text(ti, pick);
 }
 }
+
+/* A stateless unit: the type exists only because a unit file is
+   named after its main type. Nothing instantiates it. */
+
+
+/* D-028: how many methods of `impl_node` carry `name`, and which of them is
+   `m`. Declaration order is the method chain order (`impl` appends), so the
+   first overload keeps the old `<T>_<name>` symbol. */
+
+
+/* D-028: `type_key` -> one identifier fragment. `[A-Za-z0-9]` is kept, every
+   other byte is `_hh` (lower-case hex), which is injective and cannot collide
+   with a user spelling the way a plain `_` replacement could. A key whose
+   encoding would exceed 120 bytes falls back to `h` + FNV-1a 32-bit, so a
+   pathological 2000-byte type does not put a 6000-byte symbol into every call
+   site. The result is pooled: callers only compare/concatenate it. */
+
+/* The `$<enc(parameters)>` tail of a duplicate-named slot, "" otherwise. */
+
+
+/* The slot the impl method node `mnode` fills: name + the parameter type keys
+   it declares. A unique trait name answers the bare spelling, exactly the
+   pre-D-034 symbol. The first same-named row is the fallback, so an impl whose
+   signature the trait does not match still lands on the slot it did before. */

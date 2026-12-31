@@ -4,7 +4,7 @@ struct S {
     int id;
 }
 
-impl S {
+methods S {
     void bump(int n)
     {
         self->id = self->id + n;

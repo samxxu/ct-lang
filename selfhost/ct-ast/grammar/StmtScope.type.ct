@@ -28,7 +28,7 @@ pub struct StmtScope {
 pub struct StmtScopeNs {
 }
 
-impl StmtScopeNs {
+methods StmtScopeNs {
     pub static int var_scope(struct Symbols *sym, int vi)
     {
         int s;

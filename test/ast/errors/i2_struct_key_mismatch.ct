@@ -5,7 +5,7 @@ struct Vault {
     int n;
 }
 
-impl Vault {
+methods Vault {
     int get(char *k)
     {
         (void)k;

@@ -196,29 +196,23 @@ pub struct LowerSession {
 /* ------------------------------------------------------------------------- */
 /* Lifecycle                                                                  */
 
-impl LowerSession {
+methods LowerSession {
     pub static struct ClosureTable * closure_table_new(void)
 {
     return (struct ClosureTable *)calloc(1, sizeof(struct ClosureTable));
 }
-}
 
-impl LowerSession {
 /* ------------------------------------------------------------------------- */
     pub static struct HoistRefTable * href_table_new(void)
 {
     return (struct HoistRefTable *)calloc(1, sizeof(struct HoistRefTable));
 }
-}
 
-impl LowerSession {
     pub static struct IntoTable * into_table_new(void)
 {
     return (struct IntoTable *)calloc(1, sizeof(struct IntoTable));
 }
-}
 
-impl LowerSession {
 /* The emitter's per-frame binding table is still a fixed 64
    (`emit_closure_decl`'s `nclvar`/`clvar`), and its diagnostic is the one the
    source contract promises ("too many closure bindings in one frame (limit
@@ -235,9 +229,7 @@ impl LowerSession {
     if (self->tables.closure->rows.push(r) == 0) return -1;
     return 0;
 }
-}
 
-impl LowerSession {
 /* ------------------------------------------------------------------------- */
     pub int lw_closure_var(const char *name)
 {
@@ -250,9 +242,7 @@ impl LowerSession {
             return self->tables.closure->rows.at(i)->ci;
     return -1;
 }
-}
 
-impl LowerSession {
     pub int lw_hoist_add(int teid, int temp)
 {
     struct HoistRef r;
@@ -262,16 +252,12 @@ impl LowerSession {
     if (self->tables.hrefs->rows.push(r) == 0) return -1;
     return 0;
 }
-}
 
-impl LowerSession {
     pub struct HoistSlot * lw_hoist_at(int i)
 {
     return self->tables.hoist->rows.at(i);
 }
-}
 
-impl LowerSession {
 /* ------------------------------------------------------------------------- */
     pub int lw_hoist_clear()
 {
@@ -279,16 +265,12 @@ impl LowerSession {
     self->walk.bypass_te = 0;
     return 0;
 }
-}
 
-impl LowerSession {
     pub int lw_hoist_count()
 {
     return self->tables.hoist->rows.len();
 }
-}
 
-impl LowerSession {
     pub int lw_hoist_entry(int kind, int temp, int init, int type, int cat, int blk)
 {
     struct HoistSlot r;
@@ -302,9 +284,7 @@ impl LowerSession {
     if (self->tables.hoist->rows.push(r) == 0) return -1;
     return 0;
 }
-}
 
-impl LowerSession {
     pub int lw_hoist_into_add(int ast, int temp, int cat)
 {
     struct IntoSlot r;
@@ -315,9 +295,7 @@ impl LowerSession {
     if (self->tables.into->rows.push(r) == 0) return -1;
     return 0;
 }
-}
 
-impl LowerSession {
     pub int lw_hoist_into_cat(int ast)
 {
     int i;
@@ -326,9 +304,7 @@ impl LowerSession {
         if (self->tables.into->rows.at(i)->ast == ast) return self->tables.into->rows.at(i)->cat;
     return 0;
 }
-}
 
-impl LowerSession {
     pub int lw_hoist_into_lookup(int ast)
 {
     int i;
@@ -337,9 +313,7 @@ impl LowerSession {
         if (self->tables.into->rows.at(i)->ast == ast) return self->tables.into->rows.at(i)->tmp;
     return 0;
 }
-}
 
-impl LowerSession {
     pub int lw_hoist_lookup(int teid)
 {
     int i;
@@ -348,23 +322,17 @@ impl LowerSession {
         if (self->tables.hrefs->rows.at(i)->te == teid) return self->tables.hrefs->rows.at(i)->tmp;
     return 0;
 }
-}
 
-impl LowerSession {
     pub struct OwnLocal * lw_own_at(int i)
 {
     return self->tables.own->rows.at(i);
 }
-}
 
-impl LowerSession {
     pub int lw_own_count()
 {
     return self->tables.own->rows.len();
 }
-}
 
-impl LowerSession {
     pub void lw_own_set_borrow(int i)
 {
     struct OwnLocal r = *self->tables.own->rows.at(i);
@@ -372,9 +340,7 @@ impl LowerSession {
     r.own = 0;
     self->tables.own->rows.set(i, r);
 }
-}
 
-impl LowerSession {
     pub void lw_own_set_param(int i)
 {
     struct OwnLocal r = *self->tables.own->rows.at(i);
@@ -382,9 +348,7 @@ impl LowerSession {
     r.param = 1;
     self->tables.own->rows.set(i, r);
 }
-}
 
-impl LowerSession {
     pub int lw_param_add(const char *name, const char *prefix, int kind)
 {
     struct ParamOwn r;
@@ -395,23 +359,17 @@ impl LowerSession {
     if (self->tables.params->rows.push(r) == 0) return 0;
     return 1;
 }
-}
 
-impl LowerSession {
     pub struct ParamOwn * lw_param_at(int i)
 {
     return self->tables.params->rows.at(i);
 }
-}
 
-impl LowerSession {
     pub int lw_param_count()
 {
     return self->tables.params->rows.len();
 }
-}
 
-impl LowerSession {
     pub void lw_rows_clear()
 {
     self->tables.closure->rows.clear();
@@ -421,9 +379,7 @@ impl LowerSession {
     self->tables.into->rows.clear();
     self->tables.hoist->rows.clear();
 }
-}
 
-impl LowerSession {
 /* ------------------------------------------------------------------------- */
     pub int lw_sb_add2(const char *name, int block, int kind, const char *prefix, int own, int notail)
 {
@@ -439,16 +395,12 @@ impl LowerSession {
     if (self->tables.own->rows.push(r) == 0) return -1;
     return 0;
 }
-}
 
-impl LowerSession {
     pub int lw_sb_add(const char *name, int block, int kind, const char *prefix, int own)
 {
     return self->lw_sb_add2( name, block, kind, prefix, own, 0);
 }
-}
 
-impl LowerSession {
     pub int lw_sb_find(const char *name)
 {
     int i;
@@ -460,9 +412,7 @@ impl LowerSession {
             return i;
     return -1;
 }
-}
 
-impl LowerSession {
     pub void lw_session_free()
 {
     if (!self) return;
@@ -494,23 +444,17 @@ impl LowerSession {
     if (self->loops.breaks.len() > 0) self->loops.breaks.release();
     free(self);
 }
-}
 
-impl LowerSession {
     pub static struct OwnLocalTable * own_table_new(void)
 {
     return (struct OwnLocalTable *)calloc(1, sizeof(struct OwnLocalTable));
 }
-}
 
-impl LowerSession {
     pub static struct ParamTable * param_table_new(void)
 {
     return (struct ParamTable *)calloc(1, sizeof(struct ParamTable));
 }
-}
 
-impl LowerSession {
     pub static struct HoistSlotTable * slot_table_new(void)
 {
     return (struct HoistSlotTable *)calloc(1, sizeof(struct HoistSlotTable));

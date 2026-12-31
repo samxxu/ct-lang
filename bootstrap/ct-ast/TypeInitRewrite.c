@@ -127,7 +127,7 @@ int ct_semantics_TypeInitRewriteNs_tc_type_has_array_init(struct semantics_TypeC
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/TypeInitRewrite.type.ct:130 */
+/* selfhost/ct-ast/semantics/TypeInitRewrite.type.ct:127 */
 int ct_semantics_TypeInitRewriteNs_tc_init_item_text(struct semantics_TypeCheck * self_, const char * stype, const char * item, char * out, int cap) {
     const char * p;
     const char * rhs;
@@ -283,7 +283,7 @@ int ct_semantics_TypeInitRewriteNs_tc_init_item_text(struct semantics_TypeCheck 
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/TypeInitRewrite.type.ct:236 */
+/* selfhost/ct-ast/semantics/TypeInitRewrite.type.ct:228 */
 int ct_semantics_TypeInitRewriteNs_tc_rewrite_init_names(struct semantics_TypeCheck * self_, const char * in, char * out, int cap) {
     const char * id;
     const char * last;
@@ -438,7 +438,7 @@ int ct_semantics_TypeInitRewriteNs_tc_rewrite_init_names(struct semantics_TypeCh
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/TypeInitRewrite.type.ct:369 */
+/* selfhost/ct-ast/semantics/TypeInitRewrite.type.ct:357 */
 static __attribute__((unused)) int ct_semantics_TypeInitRewriteNs_init_text_reserve(char * * buf, int * cap, int need) {
     int ncap;
     char * grown;
@@ -464,7 +464,7 @@ static __attribute__((unused)) int ct_semantics_TypeInitRewriteNs_init_text_rese
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/TypeInitRewrite.type.ct:388 */
+/* selfhost/ct-ast/semantics/TypeInitRewrite.type.ct:375 */
 int ct_semantics_TypeInitRewriteNs_tc_rewrite_init_text(struct semantics_TypeCheck * self_, const char * stype, const char * raw, char * * out, int * ocap) {
     int len;
     int i;

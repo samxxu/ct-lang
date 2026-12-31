@@ -230,7 +230,7 @@ def check(root):
             errs.append("installer method %s: a free pkgo_%s definition came back" % (name, name))
         if re.search(r"\bg_pkg\.%s\s*\(" % re.escape(name), joined):
             errs.append("a body calls the installer method %s through g_pkg" % name)
-    if not re.search(r"(?m)^impl\s+PkgInstallOps\s+for\s+PkgInstall\s*\{", texts.get("PkgInstall.type.ct", "")):
+    if not re.search(r"(?m)^(?:impl|methods)\s+PkgInstallOps\s+for\s+PkgInstall\s*\{", texts.get("PkgInstall.type.ct", "")):
         errs.append("PkgInstall.type.ct has no `impl PkgInstallOps for PkgInstall`")
 
     # --- component placement ---

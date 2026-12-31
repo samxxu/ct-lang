@@ -4,7 +4,7 @@ enum Cell {
     Empty(int z)
 }
 
-impl Cell {
+methods Cell {
     int value() {
         return 0;
     }

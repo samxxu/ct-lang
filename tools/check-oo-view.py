@@ -113,7 +113,7 @@ LEGACY_DECL_RE = re.compile(
     r"^[ \t]*pub[ \t]+(?:static[ \t]+)?[^;\n{]*\b(tmod_(?:" + VIEW_NAMES + r"))\s*\(",
     re.M,
 )
-LEGACY_IMPL_RE = re.compile(r"^[ \t]*impl[ \t]+(ct_Tmod\w*)", re.M)
+LEGACY_IMPL_RE = re.compile(r"^[ \t]*(?:impl|methods)[ \t]+(ct_Tmod\w*)", re.M)
 
 
 def clean(text):
@@ -199,7 +199,7 @@ def impl_ranges(text):
     """Return [(name, start_line, end_line)] for `impl Name { ... }` blocks."""
     s = clean(text)
     ranges = []
-    for m in re.finditer(r"^[ \t]*impl[ \t]+([A-Za-z_]\w*)", s, re.M):
+    for m in re.finditer(r"^[ \t]*(?:impl|methods)[ \t]+([A-Za-z_]\w*)", s, re.M):
         brace = s.find("{", m.end())
         if brace < 0:
             continue

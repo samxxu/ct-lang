@@ -101,7 +101,7 @@ pub struct Verifier {
 /* The checkpoint methods. The count and the quiet flag live on the
    process-scoped `g_verifier`; the walk methods are instance methods
    so the second, independent walk can be read as one object (S1b). */
-impl Verifier {
+methods Verifier {
     pub static void set_quiet(int quiet)
 {
     TModule::get()->verifier_quiet = quiet ? 1 : 0;

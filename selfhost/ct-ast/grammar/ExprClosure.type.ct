@@ -118,7 +118,7 @@ import source::Pos;
 namespace grammar;
 
 
-impl Expr {
+methods Expr {
 pub int closure_capture_error( int line, const char *msg){
     (void)self;
     diag::DiagBanner::sem_error(source::PosNs::new(line, 1), msg, PsUtilNs::path());
@@ -344,7 +344,7 @@ pub int closure_walk_mutate( int ci, int n){
    own; the instance and the role's state stay on `ExprClosureHost`. */
 /* S3-02c/d: the singleton accessor is the only entry the old namespace
    carried; the family methods already live on the trait impl. */
-impl ExprClosureHost {
+methods ExprClosureHost {
     pub static struct ExprClosureHost *get()
     {
         static struct ExprClosureHost expr_closure_session;

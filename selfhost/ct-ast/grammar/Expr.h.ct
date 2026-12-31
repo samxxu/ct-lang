@@ -475,7 +475,7 @@ pub struct ExprChain {
 
 
 struct Expr;
-impl Expr {
+methods Expr {
 pub void expr_view_bind( const char *name, int init){
     struct ParseCtx *w11_ctx_208 = self->wire.sym->ctx();
     int vi = w11_ctx_208->find_var(name);
@@ -712,7 +712,7 @@ pub int expr_borrow_root( int n){
 pub struct ExprNs {
 }
 
-impl ExprNs {
+methods ExprNs {
     pub static int tmpl_path_dot(char **path, int *pathcap)
     {
         if (source::TextNs::cat(path, pathcap, ".") != 0) return -1;
@@ -5169,6 +5169,17 @@ impl ExprMemberOps for ExprPostfix {
         Vec<int> *arg_lines = &ExprCoreNs::expr_call_site(h_expr->slices.call_check)->arg_line;
         Vec<int> *arg_cols = &ExprCoreNs::expr_call_site(h_expr->slices.call_check)->arg_col;
         int args = *args_in;
+        /* LANG-74 A3: the own `methods` method wins over a same-named method
+           of a `use`d trait; surface the shadowed trait method as a hint. */
+        {
+            struct ImportAliasTable *w11_imports_shadow = h_expr->wire.sym->imports();
+            if (w11_imports_shadow->method_trait_text(ibase, fname)
+                && h_expr->wire.sup->ps_amb_warn(source::PosNs::new(mline, mcol), fname,
+                    source::ct_scratch_fmt(
+                        "method '%s' is declared by trait '%s' and shadowed by the own method; the own method is used",
+                        fname, w11_imports_shadow->method_trait_text(ibase, fname))) != 0)
+                return h_expr->wire.sup->ps_fail( "too many warnings");
+        }
                         /* PH-51 D51-1 (selection A / L51-1): a pointer
                            receiver spelled with `.` would hand `S **` to
                            the method (`S_f(&p)`; the generic instance hides

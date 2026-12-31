@@ -146,7 +146,7 @@ static const char *g_expr_inst_override = 0;
 pub struct ExprTypeParseNs {
 }
 
-impl ExprTypeParseNs {
+methods ExprTypeParseNs {
     pub static struct ExprTypeParseHost *host()
     {
         static struct ExprTypeParseHost expr_type_parse_session;
@@ -199,7 +199,7 @@ impl ExprTypeParseNs {
     }
 }
 
-impl Expr {
+methods Expr {
 pub const char *type_resolve_name( const char *name){
     char buf[MAX_TEXT];
     if (strlen(name) < MAX_TEXT) {

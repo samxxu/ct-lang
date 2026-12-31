@@ -8,7 +8,7 @@ struct J {
     int n;
 }
 
-impl J {
+methods J {
     int get(char *k)
     {
         if (strcmp(k, "a") == 0) return self->n + 100;

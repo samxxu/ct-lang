@@ -51,7 +51,7 @@ def strip_comments(text):
 
 def scratch_block(text):
     """The body of the single `impl Scratch {` block, or None."""
-    m = re.search(r"(?m)^impl\s+Scratch\s*\{", text)
+    m = re.search(r"(?m)^(?:impl|methods)\s+Scratch\s*\{", text)
     if not m:
         return None
     depth = 0
@@ -89,7 +89,7 @@ def check(root):
         errors.append("%s: the pool is still a file-scope global" % TARGET)
 
     # 3. One `impl Scratch` block, and only `get()` is static in it.
-    blocks = re.findall(r"(?m)^impl\s+Scratch\s*\{", text)
+    blocks = re.findall(r"(?m)^(?:impl|methods)\s+Scratch\s*\{", text)
     if len(blocks) != 1:
         errors.append("%s: expected exactly one `impl Scratch {`, found %d"
                       % (TARGET, len(blocks)))

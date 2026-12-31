@@ -164,7 +164,7 @@ pub struct StmtMatchNs {
     struct PatCtx pat;
 }
 
-impl StmtMatchNs {
+methods StmtMatchNs {
     pub static struct StmtMatchNs *get(void)
     {
         static struct StmtMatchNs stmt_match_ns_session;
@@ -179,7 +179,7 @@ impl StmtMatchNs {
 pub struct MatchGroupNs {
 }
 
-impl MatchGroupNs {
+methods MatchGroupNs {
     pub static int pat_buf_put(Vec<char> *buf, const char *s)
     {
         int n, i;
@@ -321,7 +321,7 @@ impl MatchGroupNs {
 pub struct MatchArmNs {
 }
 
-impl MatchArmNs {
+methods MatchArmNs {
     pub static int pat_int_base(const char *b)
     {
         static const char *names[] = {
@@ -498,7 +498,7 @@ impl MatchArmNs {
 }
 
 
-impl StmtMatchNs {
+methods StmtMatchNs {
 
     pub static struct StmtMatchHost *host()
     {
@@ -931,7 +931,7 @@ impl StmtMatchNs {
    for an integer-family payload (the emitter emits a conditional accessor);
    anything else is refused rather than silently shallow-copied. */
 /* REF-3b: `Stmt` behaviour on its own type. */
-impl Stmt {
+methods Stmt {
     pub int pat_bind_finish(struct Pos srcpos)
 {
     struct StmtMatchNs *smns = StmtMatchNs::get();

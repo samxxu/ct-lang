@@ -21,7 +21,7 @@ impl HttpRequest for Req {
     int get_hits() { return self->hits; }
 }
 
-impl Req {
+methods Req {
     HttpRequest tuned(int n) { self->s = self->s + n; return self; }
 }
 

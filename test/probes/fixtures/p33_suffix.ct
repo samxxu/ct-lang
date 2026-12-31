@@ -2,7 +2,7 @@
 struct Box<T> {
     T value;
 }
-impl<T> Box<T *> {
+methods<T> Box<T *> {
     int depth() { return 1; }
 }
 int main(void) { return 0; }

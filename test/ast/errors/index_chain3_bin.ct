@@ -5,7 +5,7 @@
 
 struct Ref { int n; }
 
-impl Ref {
+methods Ref {
     Ref get(int k) { struct Ref r = { self->n + k }; return r; }
     int has(int k) { return self->n == k; }
 }

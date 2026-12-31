@@ -6,7 +6,7 @@ struct Buf {
     int a[4];
 }
 
-impl Buf {
+methods Buf {
     int *get(int i)
     {
         return &self->a[i];

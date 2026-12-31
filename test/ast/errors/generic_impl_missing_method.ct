@@ -5,7 +5,7 @@ struct Pair<T, U> {
     U b;
 }
 
-impl<T> Pair<T, int> {
+methods<T> Pair<T, int> {
     int second()
     {
         return self->b;

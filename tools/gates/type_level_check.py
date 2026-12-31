@@ -215,7 +215,7 @@ def scan_functions(root):
         # methods (the ct_ParseTrait / ct_StmtAgg undercount).
         impl_owner = {}
         for m in re.finditer(
-                r"(?m)^impl\s+(?:([A-Za-z_]\w*)\s+for\s+)?([A-Za-z_]\w*)\s*\{",
+                r"(?m)^(?:impl|methods)\s+(?:([A-Za-z_]\w*)\s+for\s+)?([A-Za-z_]\w*)\s*\{",
                 code):
             pos = m.end() - 1
             impl_owner[pos] = m.group(2)

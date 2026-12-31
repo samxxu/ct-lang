@@ -87,7 +87,7 @@ pub struct ParseUnitOpts {
    completes with the other static-only companion declarations below. */
 struct PuCfg;
 
-impl PuCfg {
+methods PuCfg {
     pub static struct PuCfg *get(void)
     {
         static struct PuCfg c;
@@ -252,16 +252,14 @@ pub struct PuFail {
 pub struct PuTables {
 }
 
-impl PuCfg {
+methods PuCfg {
     pub static void set_sym(void *symp)
 {
     struct PuCfg *pucfg = PuCfg::get();
     pucfg->pe_sym = (struct Symbols *)symp;
     pucfg->pe_inited = 0;
 }
-}
 
-impl PuCfg {
     pub static void init(void)
 {
     struct PuCfg *pucfg = PuCfg::get();
@@ -273,9 +271,7 @@ impl PuCfg {
     pucfg->pe_sup = ParseSupport::get();
     pucfg->pe_inited = 1;
 }
-}
 
-impl PuCfg {
     pub static void set_path(const char *path)
 {
     struct PuCfg *pucfg = PuCfg::get();
@@ -283,9 +279,7 @@ impl PuCfg {
     PsUtilNs::set_path(path);
     pucfg->pe_sym->scope()->path = path;
 }
-}
 
-impl PuCfg {
     pub static int set_source(const char *src, int len)
 {
     struct PuCfg *pucfg = PuCfg::get();
@@ -311,27 +305,21 @@ impl PuCfg {
     struct PuCfg *pucfg = PuCfg::get();
     return pucfg->cname_rows;
 }
-}
 
-impl PuCfg {
     pub static const char * source(void)
 {
     struct PuCfg *pucfg = PuCfg::get();
     PuCfg::init();
     return pucfg->pe_stream.src();
 }
-}
 
-impl PuCfg {
     pub static int source_len(void)
 {
     struct PuCfg *pucfg = PuCfg::get();
     PuCfg::init();
     return pucfg->pe_stream.srclen();
 }
-}
 
-impl PuCfg {
     pub static void reset_run(void)
 {
     struct PuCfg *pucfg = PuCfg::get();
@@ -372,18 +360,14 @@ impl PuCfg {
     pucfg->pe_stream.set_tokstart(0);
     pucfg->pe_parse->tables.ncalls = 0;
 }
-}
 
-impl PuCfg {
     pub static void set_types_mode(int v)
 {
     struct PuCfg *pucfg = PuCfg::get();
     PuCfg::init();
     pucfg->pe_parse->state.types_mode = v;
 }
-}
 
-impl PuCfg {
     pub static void set_unit_mode(int is_map, int is_hdr, int c_strict, const char *base)
 {
     struct PuCfg *pucfg = PuCfg::get();
@@ -396,7 +380,15 @@ impl PuCfg {
 }
 }
 
-impl PuImports {
+
+
+
+
+
+
+
+
+methods PuImports {
     pub static int scan_imports(const char *from)
 {
     struct PuCfg *pucfg = PuCfg::get();
@@ -429,54 +421,42 @@ impl PuImports {
     pucfg->pe_parse->state.scan_only = 0;
     return 0;
 }
-}
 
-impl PuImports {
     pub static int imports_base(void)
 {
     struct PuCfg *pucfg = PuCfg::get();
     PuCfg::init();
     return pucfg->pe_parse->tables.nrels;
 }
-}
 
-impl PuImports {
     pub static int import_count(int base)
 {
     struct PuCfg *pucfg = PuCfg::get();
     PuCfg::init();
     return pucfg->pe_parse->tables.nrels - base;
 }
-}
 
-impl PuImports {
     pub static const char * import_rel(int base, int i)
 {
     struct PuCfg *pucfg = PuCfg::get();
     PuCfg::init();
     return pucfg->pe_parse->tables.rels[base + i];
 }
-}
 
-impl PuImports {
     pub static int import_line(int base, int i)
 {
     struct PuCfg *pucfg = PuCfg::get();
     PuCfg::init();
     return pucfg->pe_parse->state.rel_line[base + i];
 }
-}
 
-impl PuImports {
     pub static void imports_restore(int base, int count)
 {
     struct PuCfg *pucfg = PuCfg::get();
     PuCfg::init();
     pucfg->pe_parse->tables.nrels = base + count;
 }
-}
 
-impl PuImports {
     pub static void imports_drop(int base)
 {
     struct PuCfg *pucfg = PuCfg::get();
@@ -485,7 +465,13 @@ impl PuImports {
 }
 }
 
-impl PuUnit {
+
+
+
+
+
+
+methods PuUnit {
     pub static int begin_unit(struct Program *prog, int u, const char *path, int c_strict)
 {
     struct PuCfg *pucfg = PuCfg::get();
@@ -538,9 +524,7 @@ impl PuUnit {
     pucfg->pe_parse->state.c_base = un->base;
     return 0;
 }
-}
 
-impl PuUnit {
     pub static int dep_exports(struct Program *prog, int u)
 {
     struct PuCfg *pucfg = PuCfg::get();
@@ -686,9 +670,7 @@ impl PuUnit {
     }
     return 0;
 }
-}
 
-impl PuUnit {
     pub static int scan_forward_aliases(const char *path, int owner)
 {
     struct PuCfg *pucfg = PuCfg::get();
@@ -792,9 +774,7 @@ impl PuUnit {
     pucfg->pe_stream.set_toksuffix_ptr(suffix_ptr); pucfg->pe_stream.set_toksuffix_len(suffix_len);
     return 0;
 }
-}
 
-impl PuUnit {
     pub static int parse_unit(const char *path, const struct ParseUnitOpts *opts, struct Program *out_program)
 {
     struct PuCfg *pucfg = PuCfg::get();
@@ -836,9 +816,7 @@ impl PuUnit {
             un->has_anon_typedef = 1;
     return 0;
 }
-}
 
-impl PuUnit {
     pub static int finish_unit(struct Program *out_program, int u)
 {
     struct PuCfg *pucfg = PuCfg::get();
@@ -866,9 +844,7 @@ impl PuUnit {
     if (!un->nsprefix) return pparser->wire.sup->ps_fail_driver("out of memory");
     return 0;
 }
-}
 
-impl PuUnit {
     pub static int mem2_finish(struct Program *out_program, int u, int strict, int level)
 {
     struct PuCfg *pucfg = PuCfg::get();
@@ -879,9 +855,7 @@ impl PuUnit {
     return grammar::Mem2WritesNs::mem2_finish_unit(pucfg->pe_arena, pucfg->pe_sym, un->fn_start, un->fn_end,
                             strict, level, un->path);
 }
-}
 
-impl PuUnit {
     pub static int elem_foreign(const char *type, int tmpl)
 {
     struct Expr *ex;
@@ -890,27 +864,21 @@ impl PuUnit {
     ex = Expr::get();
     return ex->slices.instantiate->container_elem_foreign(type, tmpl);
 }
-}
 
-impl PuUnit {
     pub static int atomic_used(void)
 {
     struct PuCfg *pucfg = PuCfg::get();
     PuCfg::init();
     return pucfg->pe_sym->fns()->atomic_used;
 }
-}
 
-impl PuUnit {
     pub static void set_builtin_tmpl_hi(int hi)
 {
     struct PuCfg *pucfg = PuCfg::get();
     PuCfg::init();
     pucfg->pe_sym->adt()->builtin_tmpl_hi = hi;
 }
-}
 
-impl PuUnit {
     pub static int builtin_tmpl_hi(void)
 {
     struct PuCfg *pucfg = PuCfg::get();
@@ -920,9 +888,7 @@ impl PuUnit {
     pucfg->pe_sym->adt()->regs->tmpl.ct_tmpls(&n);
     return n;
 }
-}
 
-impl PuUnit {
     pub static void mark_func_base(void)
 {
     struct PuCfg *pucfg = PuCfg::get();
@@ -931,15 +897,23 @@ impl PuUnit {
 }
 }
 
-impl PuFail {
+
+
+
+
+
+
+
+
+
+
+methods PuFail {
     pub static int report(void)
 {
     struct Parser *pparser = Parser::get();
     return pparser->wire.sup->ps_report();
 }
-}
 
-impl PuFail {
     pub static int has_error(void)
 {
     struct Parser *pparser = Parser::get();
@@ -949,25 +923,19 @@ impl PuFail {
        ratchet (it was at its pin). */
     return (pparser->wire.sup->diag.errmsg && pparser->wire.sup->diag.errmsg[0]) ? 1 : 0;
 }
-}
 
-impl PuFail {
     pub static int fail_driver(const char *msg)
 {
     struct Parser *pparser = Parser::get();
     return pparser->wire.sup->ps_fail_driver(msg);
 }
-}
 
-impl PuFail {
     pub static int fail_at_col(struct Pos srcpos, const char *msg)
 {
     struct Parser *pparser = Parser::get();
     return pparser->wire.sup->ps_fail_at_col(srcpos, msg);
 }
-}
 
-impl PuFail {
     pub static void set_json(int on, int to_stderr, int codes)
 {
     struct Parser *pparser = Parser::get();
@@ -976,9 +944,7 @@ impl PuFail {
     pparser->wire.sup->diag.diag_json_stderr = to_stderr;
     pparser->wire.sup->diag.diag_codes = codes;
 }
-}
 
-impl PuFail {
     pub static void clear_error(void)
 {
     struct Parser *pparser = Parser::get();
@@ -988,80 +954,77 @@ impl PuFail {
 }
 }
 
-impl PuTables {
+
+
+
+
+
+methods PuTables {
     pub static int map_count(void)
 {
     struct PuCfg *pucfg = PuCfg::get();
     PuCfg::init();
     return pucfg->pe_parse->tables.nmaps;
 }
-}
 
-impl PuTables {
     pub static struct MapTable * map_at(int i)
 {
     struct PuCfg *pucfg = PuCfg::get();
     PuCfg::init();
     return pucfg->pe_parse->tables.maps.at(i);
 }
-}
 
-impl PuTables {
     pub static int call_count(void)
 {
     struct PuCfg *pucfg = PuCfg::get();
     PuCfg::init();
     return pucfg->pe_parse->tables.ncalls;
 }
-}
 
-impl PuTables {
     pub static struct Call * call_at(int i)
 {
     struct PuCfg *pucfg = PuCfg::get();
     PuCfg::init();
     return pucfg->pe_parse->tables.calls.at(i);
 }
-}
 
-impl PuTables {
     pub static int io_call_count(void)
 {
     struct Parser *pparser = Parser::get();
     return ExprCoreNs::expr_call_site(pparser->wire.ex->slices.call_check)->nio;
 }
-}
 
-impl PuTables {
     pub static const char * io_call_name(int i)
 {
     struct Parser *pparser = Parser::get();
     return ((i) < 0 || (i) >= ExprCoreNs::expr_call_site(pparser->wire.ex->slices.call_check)->nio ? "" : ExprCoreNs::expr_call_site(pparser->wire.ex->slices.call_check)->io_names[i]);
 }
-}
 
-impl PuTables {
     pub static int io_call_unit(int i)
 {
     struct Parser *pparser = Parser::get();
     return ((i) < 0 || (i) >= ExprCoreNs::expr_call_site(pparser->wire.ex->slices.call_check)->nio ? -1 : ExprCoreNs::expr_call_site(pparser->wire.ex->slices.call_check)->io_owner[i]);
 }
-}
 
-impl PuTables {
     pub static int io_call_known(int i)
 {
     struct Parser *pparser = Parser::get();
     return ((i) < 0 || (i) >= ExprCoreNs::expr_call_site(pparser->wire.ex->slices.call_check)->nio ? 0 : ExprCoreNs::expr_call_site(pparser->wire.ex->slices.call_check)->io_known[i]);
 }
-}
 
-impl PuTables {
     pub static int io_call_line(int i)
 {
     return ct_parse_io_call_line(i);
 }
 }
+
+
+
+
+
+
+
+
 
 
 /* The import slice this unit last scanned. Recursive loads append to the same

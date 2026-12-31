@@ -77,7 +77,7 @@ SURFACE = os.path.join("selfhost", "ct-ast")
 # A statement head that opens a brace-delimited region that is not file scope.
 # `struct`/`union` are handled apart: their trailing declarators do count.
 HEAD_SKIP = {
-    "trait", "impl", "enum", "namespace", "fn", "mod", "extern", "match",
+    "trait", "impl", "methods", "enum", "namespace", "fn", "mod", "extern", "match",
     "if", "while", "for", "loop", "import", "using", "typedef", "const",
     "static_assert", "return", "export", "unsafe", "defer", "break",
     "continue", "goto", "else", "assert", "asm", "do", "switch",
@@ -597,7 +597,7 @@ def impl_bodies(src):
     code = preprocess(src)
     i = 0
     while True:
-        m = re.compile(r"(?m)^[ \t]*(?:pub[ \t]+)?impl\b").search(src, i)
+        m = re.compile(r"(?m)^[ \t]*(?:pub[ \t]+)?(?:impl|methods)\b").search(src, i)
         if not m:
             break
         brace = code.find("{", m.end())

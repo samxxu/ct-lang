@@ -49,7 +49,7 @@ namespace grammar;
    `parse_branch` closes the block it synthesises for a braceless branch, so a
    braceless `own` reaches the same release the braced form gets. */
 /* REF-3b: `Stmt` behaviour on its own type. */
-impl Stmt {
+methods Stmt {
     pub int autodrop_append(int blk, int base, int *tail)
 {
     int d;
@@ -111,7 +111,7 @@ impl Stmt {
 pub struct StmtDeferNs {
 }
 
-impl StmtDeferNs {
+methods StmtDeferNs {
     pub static struct StmtDefer *host()
     {
         static struct StmtDefer stmt_defer_session;

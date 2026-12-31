@@ -27,7 +27,7 @@ pub struct Pos {
 pub struct PosNs {
 }
 
-impl PosNs {
+methods PosNs {
     pub static struct Pos new(int ln, int cl)
     {
         struct Pos p;

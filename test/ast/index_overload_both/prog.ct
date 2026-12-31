@@ -8,7 +8,7 @@ struct Vault {
     char tag[8];
 }
 
-impl Vault {
+methods Vault {
     int get(int i)
     {
         return self->n + i;

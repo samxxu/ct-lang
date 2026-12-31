@@ -86,9 +86,10 @@ static const struct diag_DiagWarnCodeRow diag_g_diag_warn_codes[] = {
     { 15, "W-NAME-002" },
     { 16, "W-MEM-007" },
     { 17, "W-DEPRECATED" },
+    { 18, "W-TRAIT-003" },
     { -1, 0 }
 };
-/* selfhost/ct-ast/diag/DiagRegistry.type.ct:117 */
+/* selfhost/ct-ast/diag/DiagRegistry.type.ct:118 */
 const char * ct_diag_DiagCodeNs_code_for_error(const char * msg) {
     int i;
     for (i = 0; diag_g_diag_codes[i].needle; i++)     {
@@ -99,7 +100,7 @@ const char * ct_diag_DiagCodeNs_code_for_error(const char * msg) {
     return "E-PARSE-999";
 }
 
-/* selfhost/ct-ast/diag/DiagRegistry.type.ct:126 */
+/* selfhost/ct-ast/diag/DiagRegistry.type.ct:127 */
 const char * ct_diag_DiagCodeNs_warn_code(int kind) {
     int i;
     for (i = 0; diag_g_diag_warn_codes[i].code; i++)     {

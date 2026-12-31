@@ -9,7 +9,7 @@ struct Num {
     int v;
 };
 
-impl Node {
+methods Node {
     Num as() {
         Num n = { self->v + 1 };
         return n;

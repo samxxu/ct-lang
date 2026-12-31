@@ -4,7 +4,7 @@ struct Pair {
     int x;
 }
 
-impl Pair {
+methods Pair {
     int get(char *k)
     {
         (void)k;

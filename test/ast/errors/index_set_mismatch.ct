@@ -5,7 +5,7 @@ struct W {
     int n;
 }
 
-impl W {
+methods W {
     int get(char *k)
     {
         (void)k;

@@ -184,7 +184,7 @@ def check_source(src, host_src):
         if re.search(r"[A-Za-z_][A-Za-z0-9_]*\s*->\s*[A-Za-z_]", body):
             fails.append("%s() dereferences an instance handle" % ACCESSOR)
 
-    factory_blocks = _impl_bodies(code, r"\bimpl\s+" + HOLDER + r"\b")
+    factory_blocks = _impl_bodies(code, r"\b(?:impl|methods)\s+" + HOLDER + r"\b")
     if len(factory_blocks) != 1:
         fails.append("expected exactly one impl %s block, found %d"
                      % (HOLDER, len(factory_blocks)))
@@ -199,12 +199,12 @@ def check_source(src, host_src):
             fails.append("impl %s gained instance members: %s" % (HOLDER, inst))
 
     trait_impls = list(re.finditer(
-        r"(?m)^[ \t]*(?:pub[ \t]+)?impl\b[^\n{]*\bfor\s+" + HOLDER + r"\b",
+        r"(?m)^[ \t]*(?:pub[ \t]+)?(?:impl|methods)\b[^\n{]*\bfor\s+" + HOLDER + r"\b",
         code))
     if len(trait_impls) != 1:
         fails.append("expected exactly one trait impl for %s, found %d"
                      % (HOLDER, len(trait_impls)))
-    trait_re = (r"\bimpl\s+" + TRAIT + r"\s+for\s+" + HOLDER + r"\b")
+    trait_re = (r"\b(?:impl|methods)\s+" + TRAIT + r"\s+for\s+" + HOLDER + r"\b")
     trait_body = _impl_body(code, trait_re)
     if trait_body is None:
         fails.append("expected impl %s for %s" % (TRAIT, HOLDER))

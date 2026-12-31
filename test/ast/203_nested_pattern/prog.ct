@@ -18,7 +18,7 @@ struct Box<T: Show> {
 impl Show for Box {
     int show() { return 1; }
 }
-impl<T> Box<Box<T>> {
+methods<T> Box<Box<T>> {
     int depth()
     {
         return 2;

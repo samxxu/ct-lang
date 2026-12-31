@@ -140,7 +140,7 @@ def _methods(body):
 def _ns_bodies(code):
     """Every `impl TypeInitRewriteNs { ... }` body, in source order."""
     out = []
-    for m in re.finditer(r"\bimpl\s+" + HOLDER + r"\s*\{", code):
+    for m in re.finditer(r"\b(?:impl|methods)\s+" + HOLDER + r"\s*\{", code):
         out.append(_brace_body(code, m.end() - 1))
     return out
 
@@ -242,7 +242,7 @@ def check_source(src):
             fails.append("impl %s static members changed: %s"
                          % (HOLDER, sorted(found)))
 
-    trait_body = _impl_body(code, r"\bimpl\s+" + TRAIT + r"\s+for\s+"
+    trait_body = _impl_body(code, r"\b(?:impl|methods)\s+" + TRAIT + r"\s+for\s+"
                             + HOLDER + r"\b")
     if trait_body is None:
         fails.append("expected impl %s for %s" % (TRAIT, HOLDER))
@@ -262,7 +262,7 @@ def check_source(src):
     elif not re.search(r"\bint\s+tc_needs_init_rec\s*\(", trait_decl):
         fails.append("trait %s lost tc_needs_init_rec" % TRAIT)
 
-    if re.search(r"\bimpl\s+" + ANCHOR + r"\s*\{", code):
+    if re.search(r"\b(?:impl|methods)\s+" + ANCHOR + r"\s*\{", code):
         fails.append("the %s anchor gained an impl block" % ANCHOR)
 
     return fails

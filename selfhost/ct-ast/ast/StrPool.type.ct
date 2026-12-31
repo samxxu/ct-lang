@@ -33,7 +33,7 @@ pub struct StrPool {
 /* The one process-lifetime instance, matching the old `Arena` field's
    lifetime: a handle, never the state. */
 struct StrPool;
-impl StrPool {
+methods StrPool {
     /* The instance the pool entries run on; it is created on first use and
        never released, so it is process-lifetime behind a pointer rather than a
        by-value file-scope object (SH-209 DG-09). */
@@ -50,7 +50,7 @@ impl StrPool {
 }
 
 struct StrPool;
-impl StrPool {
+methods StrPool {
     /* The literal's start offset; the caller appends bytes and ends with a NUL. */
     pub int begin(void)
     {
@@ -59,7 +59,7 @@ impl StrPool {
 }
 
 struct StrPool;
-impl StrPool {
+methods StrPool {
     pub int put(int c)
     {
         if (!self->pool) {
@@ -75,7 +75,7 @@ impl StrPool {
 }
 
 struct StrPool;
-impl StrPool {
+methods StrPool {
     pub void end(void)
     {
         if (!self->pool) return;
@@ -85,7 +85,7 @@ impl StrPool {
 }
 
 struct StrPool;
-impl StrPool {
+methods StrPool {
     pub const char *at(int off)
     {
         if (!self->pool) return "";
