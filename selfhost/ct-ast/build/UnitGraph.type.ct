@@ -63,6 +63,13 @@ pub static int unitgraph_reaches(struct UnitGraph *g, int from, int to)
     free(reach);
     return seen;
 }
+
+    pub static int unitgraph_cache_order(struct UnitGraph *g, int u, int *state, int *order,
+                               int *n)
+    {
+        struct UnitGraphNsRec *ns = UnitGraphNsRec::get();
+        return ns->unitgraph_cache_order_rec(g, u, state, order, n);
+    }
 }
 
 /* Dependency-first order for the cache. `load_unit` assigns an importer its
@@ -93,14 +100,6 @@ methods UnitGraphNsRec {
     }
 }
 
-methods UnitGraph {
-    pub static int unitgraph_cache_order(struct UnitGraph *g, int u, int *state, int *order,
-                               int *n)
-    {
-        struct UnitGraphNsRec *ns = UnitGraphNsRec::get();
-        return ns->unitgraph_cache_order_rec(g, u, state, order, n);
-    }
-}
 impl ct_UnitGraphNsRecOps for UnitGraphNsRec {
 int unitgraph_cache_order_rec(struct UnitGraph *g, int u, int *state, int *order,
                               int *n)

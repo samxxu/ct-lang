@@ -233,25 +233,7 @@ methods U16String {
         h = (struct StrHdr *)((char *)self->ptr - sizeof(struct StrHdr));
         return h->refs;
     }
-}
 
-impl Drop for U16String {
-    void drop() {
-        struct StrHdr *h;
-        if (self->ptr == 0) return;
-        h = (struct StrHdr *)((char *)self->ptr - sizeof(struct StrHdr));
-        if (h->refs < 0) return;
-        h->refs = h->refs - 1;
-        if (h->refs == 0) {
-            ct_u16_live = ct_u16_live - 1;
-            free(h);
-        }
-        self->ptr = 0;
-        self->len = 0;
-    }
-}
-
-methods U16String {
     /* Explicit factory: a UTF-16 value only comes from a factory. */
     pub static U16String from_utf8(Str s) {
         return u16_from_utf8(s);
@@ -530,6 +512,23 @@ methods U16String {
         return out;
     }
 }
+
+impl Drop for U16String {
+    void drop() {
+        struct StrHdr *h;
+        if (self->ptr == 0) return;
+        h = (struct StrHdr *)((char *)self->ptr - sizeof(struct StrHdr));
+        if (h->refs < 0) return;
+        h->refs = h->refs - 1;
+        if (h->refs == 0) {
+            ct_u16_live = ct_u16_live - 1;
+            free(h);
+        }
+        self->ptr = 0;
+        self->len = 0;
+    }
+}
+
 
 methods U16Str {
     pub U16String to_string() {
