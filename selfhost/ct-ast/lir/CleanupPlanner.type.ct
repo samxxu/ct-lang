@@ -188,11 +188,7 @@ methods LwCleanupOps {
         }
     return 0;
 }
-}
 
-
-
-methods LwCleanupOps {
 /* Is `blk` the block itself or an ancestor of it? */
     pub int lw_block_within(int blk, int cand)
 {
@@ -202,12 +198,7 @@ methods LwCleanupOps {
     }
     return 0;
 }
-}
 
-
-
-
-methods LwCleanupOps {
     pub int lw_func_has_cleanup(int func_scope)
 {
     int i, k;
@@ -226,10 +217,7 @@ methods LwCleanupOps {
     }
     return 0;
 }
-}
 
-
-methods LwCleanupOps {
     pub int lw_materialise(Vec<int> *chain, int edge, struct Pos srcpos, int all, int parent_block, Vec<int> *out)
 {
     int ci, k;
@@ -304,12 +292,7 @@ methods LwCleanupOps {
     if (chain.len() > 0) chain.release();
     return n;
 }
-}
 
-
-
-
-methods LwCleanupOps {
     pub int lw_return_cleanups(int block, int edge, struct Pos srcpos, Vec<int> *ids)
 {
     Vec<int> chain;

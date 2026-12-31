@@ -47,94 +47,7 @@ methods LverNs1 {
         static struct LverNs1 lver1_session;
         return &lver1_session;
     }
-}
 
-methods LverNs2 {
-    pub static struct LverNs2 *get()
-    {
-        static struct LverNs2 lver2_session;
-        lver2_session.owner = LverNs1::get();
-        return &lver2_session;
-    }
-}
-
-
-#define TK_ADDR              7
-#define TK_CALL             11
-#define TK_INTRINSIC        12
-#define TK_ASSIGN           26
-#define TK_POSTFIX          27
-#define TK_PREFIX           28
-#define VC_PLACE            1
-#define RT_NONE             0
-#define RT_DIRECT           1
-#define RT_INDIRECT         2
-#define RT_VIRTUAL          3
-#define RT_INTRINSIC        4
-#define RT_RECIPE           5
-#define RT_CLOSURE          6
-#define RT_BUILTIN          7
-#define RT_VAR              8
-#define TD_FUNC             1
-#define TD_TRAIT            7
-#define TD_STRUCT           3
-#define TE_INSTANTIATE      5
-#define N_CALL               7
-#define N_MCALL             30
-#define N_VAR               10
-#define LE_NAME              4
-#define LS_DECL              1
-#define LS_DEFER_RUN         5
-#define LS_ERRDEFER_RUN      6
-#define LS_DROP              4
-#define LS_JUMP             12
-#define LT_RETURN            1
-#define CL_DEFER             1
-#define CL_ERRDEFER          2
-#define CL_DROP              3
-#define CL_RELEASE           4
-#define CL_HANDBACK          5
-#define SC_FUNC              1
-#define LB_DEFER_BODY        8
-#define LB_SWITCH            9
-#define LJ_BREAK             1
-#define LJ_CONTINUE          2
-#define LB_WHILE_BODY        5
-#define LB_FOR_BODY          6
-#define LB_DO_BODY           7
-#define LT_NONE              0
-#define LT_RETURN            1
-#define LT_JUMP              2
-#define LT_CONDJUMP          3
-#define LT_SWITCH            4
-#define LT_GOTO              5
-#define LS_GOTO             13
-#define LR_INCLUDE           1
-#define LR_RECIPE            2
-#define LR_INTRINSIC         3
-#define LX_MAX_CHAIN 256
-#define LEXP_MAX 64
-
-/* ------------------------------------------------------------------------- */
-/* LIR checkpoint (S1b-S2): V5-V8 (contract §5.2)                            */
-/*                                                                           */
-/* The walk below recomputes every exit's cleanup set from the LIR rows,     */
-/* never from the lowerer's own result: it starts at the TScope table copied */
-/* into LModule, applies §4.3, and compares the sequence with the statements */
-/* the lowerer materialised. A failed check runs before the caller opens the */
-/* output file, so a negative leaves no `.c` behind.                         */
-/* ------------------------------------------------------------------------- */
-#define LX_MAX_CHAIN 256
-#define LEXP_MAX 64
-
-pub struct LirExpect {
-    int kind;
-    int origin;
-}
-
-
-
-methods LverNs1 {
     pub void ct_lir_verify_set_quiet(int quiet)
 {
     self->quiet = quiet ? 1 : 0;
@@ -458,18 +371,14 @@ methods LverNs1 {
 }
 }
 
-
-
-
-
-
-
-
-
-
-
-
 methods LverNs2 {
+    pub static struct LverNs2 *get()
+    {
+        static struct LverNs2 lver2_session;
+        lver2_session.owner = LverNs1::get();
+        return &lver2_session;
+    }
+
     pub int lver_chain(struct LModule *l, int scope, int stop_scope, int stop_kind, int *out, int *nout)
 {
     int n = 0;
@@ -814,3 +723,92 @@ methods LverNs2 {
     return 0;
 }
 }
+
+
+#define TK_ADDR              7
+#define TK_CALL             11
+#define TK_INTRINSIC        12
+#define TK_ASSIGN           26
+#define TK_POSTFIX          27
+#define TK_PREFIX           28
+#define VC_PLACE            1
+#define RT_NONE             0
+#define RT_DIRECT           1
+#define RT_INDIRECT         2
+#define RT_VIRTUAL          3
+#define RT_INTRINSIC        4
+#define RT_RECIPE           5
+#define RT_CLOSURE          6
+#define RT_BUILTIN          7
+#define RT_VAR              8
+#define TD_FUNC             1
+#define TD_TRAIT            7
+#define TD_STRUCT           3
+#define TE_INSTANTIATE      5
+#define N_CALL               7
+#define N_MCALL             30
+#define N_VAR               10
+#define LE_NAME              4
+#define LS_DECL              1
+#define LS_DEFER_RUN         5
+#define LS_ERRDEFER_RUN      6
+#define LS_DROP              4
+#define LS_JUMP             12
+#define LT_RETURN            1
+#define CL_DEFER             1
+#define CL_ERRDEFER          2
+#define CL_DROP              3
+#define CL_RELEASE           4
+#define CL_HANDBACK          5
+#define SC_FUNC              1
+#define LB_DEFER_BODY        8
+#define LB_SWITCH            9
+#define LJ_BREAK             1
+#define LJ_CONTINUE          2
+#define LB_WHILE_BODY        5
+#define LB_FOR_BODY          6
+#define LB_DO_BODY           7
+#define LT_NONE              0
+#define LT_RETURN            1
+#define LT_JUMP              2
+#define LT_CONDJUMP          3
+#define LT_SWITCH            4
+#define LT_GOTO              5
+#define LS_GOTO             13
+#define LR_INCLUDE           1
+#define LR_RECIPE            2
+#define LR_INTRINSIC         3
+#define LX_MAX_CHAIN 256
+#define LEXP_MAX 64
+
+/* ------------------------------------------------------------------------- */
+/* LIR checkpoint (S1b-S2): V5-V8 (contract §5.2)                            */
+/*                                                                           */
+/* The walk below recomputes every exit's cleanup set from the LIR rows,     */
+/* never from the lowerer's own result: it starts at the TScope table copied */
+/* into LModule, applies §4.3, and compares the sequence with the statements */
+/* the lowerer materialised. A failed check runs before the caller opens the */
+/* output file, so a negative leaves no `.c` behind.                         */
+/* ------------------------------------------------------------------------- */
+#define LX_MAX_CHAIN 256
+#define LEXP_MAX 64
+
+pub struct LirExpect {
+    int kind;
+    int origin;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
