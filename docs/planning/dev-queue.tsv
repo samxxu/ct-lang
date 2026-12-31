@@ -4,7 +4,7 @@
 #   - deps 指向前置 task_id（"-"= 无前置）；前置未 done=1 则本行不派发；
 #   - "INFLIGHT" 行 = PI 手工会话正在处理的量（loop 会等 pgrep 空闲+该行 done）；
 #   - 队列只放"当前已到窗、可直接执行"的任务；未到窗项由计划线到窗时补录；
-#   - PI 完成任务后必须把 done 置 1 随台账推送（loop 判据）。
+#   - PI 在交付提交推送之后方可置 done=1（D-128/D-131 判据；REV 抽查 done=1 而 HEAD 无交付即打回）。
 # 格式必须为真实 TAB 分隔 6 列。
 DG09-INFLIGHT	issues/selfhost/sh209-dg09-stage2.md	捆绑片at..ax（PI 手工会话在途 5 片）	2026-12-30	-	1	low
 DG09-TOZERO	issues/selfhost/sh209-dg09-stage2.md	捆绑片至 b=0（余约 10 片×5 条）	2026-12-30~31	DG09-INFLIGHT	1	low
