@@ -2877,7 +2877,7 @@ impl EmitInitOps for EmitInit {
                 if (ct_host->gen.init->type_has_vptr(type)) {
                     if (ct_host->gen.init->emit_vptr_items("", type) != 0) return -1;
                 }
-                if (si >= 0 && ct_host->gen.init->emit_field_vptrs(si, ct_host->gen.init->type_has_vptr(type), 0, "") < 0) return -1;
+                if (si >= 0 && ct_host->gen.init->emit_field_vptrs(si, ct_host->gen.init->type_has_vptr(type), 0, 0) < 0) return -1;
                 fputs(" }", ct_host->env.out);
                 return 0;
             }
@@ -2903,7 +2903,7 @@ impl EmitInitOps for EmitInit {
                 /* the captured text already has members, so a nested item needs
                    its comma */
                 if (si >= 0 && ct_host->gen.init->emit_field_vptrs(
-                        si, ct_host->gen.init->type_has_vptr(type) ? 1 : 2, t, "") < 0) return -1;
+                        si, ct_host->gen.init->type_has_vptr(type) ? 1 : 2, t, 0) < 0) return -1;
                 if (rewrote && !ct_host->gen.init->type_has_vptr(type)) fputs(" ", ct_host->env.out);
                 fputs("}", ct_host->env.out);
             }
@@ -4256,7 +4256,7 @@ impl EmitInlineOps for EmitInline {
                 struct AdtTable *w11_adt_444 = ct_host->env.sym->adt();
                 if (ct_host->gen.init->emit_field_vptrs(w11_adt_444->find_struct(strncmp((*ct_host->env.arena->node(n)).text, "struct ", 7) == 0
                             ? (*ct_host->env.arena->node(n)).text + 7 : (*ct_host->env.arena->node(n)).text),
-                        ct_host->gen.init->type_has_vptr((*ct_host->env.arena->node(n)).text), 0, "") < 0) return -1;
+                        ct_host->gen.init->type_has_vptr((*ct_host->env.arena->node(n)).text), 0, 0) < 0) return -1;
                 fputs(" }", ct_host->env.out);
             }
             /* `aux == 2`: an auto-dropped declaration whose name is shadowed

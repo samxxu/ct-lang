@@ -134,10 +134,11 @@ ubuntu-gcc / macos-clang / ubuntu-clang-smoke，日志 `.temp/cihead/fail-94bf-*
 1. **IR 双缝 vptr 初始化不等价**（`S1b-S1 TIR shadow`）：`DG09-TOZERO` 把 `g_symbols_template`
    迁成 `Symbols::new()` 内 `symbols_template_session` 后，AST 发射器 `InitOps.emit_field_vptrs`
    只递归一层嵌套（`struct Registries` 无自有 vptr → `.registries.tmpl/inst/impl/adt` 四行漏发），
-   而 LIR 侧 `lw_vptr_items` 递归到底。修 `emit/Init.type.ct`：`emit_field_vptrs` 增加路径参数
-   `const char *pfx`，用 `source::ct_scratch_fmt("%s.%s", pfx, name)` 在 run-scoped 池里拼路径并
-   递归嵌套值字段，返回 `started`；`DeclWriter.type.ct` / `EmitWriters.h.ct` 四处调用点传 `""`、
-   判 `<0`。不新增会话固定缓冲（避免 `SH-126 S11` dogfood `fixed_buf`/`array_field` 棘轮
+   而 LIR 侧 `lw_vptr_items` 递归到底。修 `emit/Init.type.ct`：`emit_field_vptrs` 保持
+   `(si, started, raw, lvl)` 签名——顶层扫描初始器文本，递归层把父路径暂放 `raw`（仅 `lvl==0`
+   扫描初始器），用 `source::ct_scratch_fmt("%s.%s", lvl == 0 ? "" : raw, name)` 在 run-scoped 池
+   里拼路径并递归嵌套值字段，返回 `started`。不新增 `char *` 形参/字段（避免 `SH-227` charstr
+   棘轮 50 上升）也不新增固定缓冲（避免 `SH-126 S11` dogfood `fixed_buf`/`array_field` 棘轮
    20/22 上升）。默认 LIR 路径输出不变；seed 因源码变更重签 129 `.c` + 131 `.h`（146603→146612 行）。
 2. **p86 诊断清单重钉**（`p86/errors` 6 differ）：`impl_bound_dup` + `nested_pattern_{arr,depth,fnptr,ptr,wild}`
    的夹具源码随迁移 `impl`→`methods`，诊断列号 +3（如 `9:9`→`9:12`）；`test/probes/p86_error_diags.tsv`
@@ -153,10 +154,14 @@ ubuntu-gcc / macos-clang / ubuntu-clang-smoke，日志 `.temp/cihead/fail-94bf-*
    同步树计数与成对头文件计数（127→128）。
 6. **度量重钉**：`docs/history/p88_metrics.md` `emitted_after` 133220→133229（seed 行
    146603→146612）。
-7. **dogfood 棘轮回归**（CI run `52922938060` 三平台 `SH-126 S11 dogfood metrics`：
-   `emit: C-style fixed_buf rose 20 -> 21` / `array_field rose 22 -> 23`）：首版用
-   `char pfx[2048]` 会话字段触发；改为 `source::ct_scratch_fmt` run-scoped 路径后
-   `python3 tools/dogfood_metrics.py --check` → `OK`（16 domains）。
+7. **两条棘轮回归**：
+   - dogfood（CI run `52922938060` 三平台 `SH-126 S11 dogfood metrics`：emit `fixed_buf`
+     20→21 / `array_field` 22→23）：首版用 `char pfx[2048]` 会话字段触发；改 run-scoped 路径后
+     `python3 tools/dogfood_metrics.py --check` → `OK`（16 domains）。
+   - charstr（CI run `52949284528` ubuntu-gcc `13h) charstr ratchet`：`emit/Init.type.ct:
+     char * 52 > pinned 50`）：二版新增 `const char *pfx` 形参（trait + impl 各 1 处）；改为
+     复用既有 `raw` 参数承载递归路径（`lvl` 区分顶层/嵌套）后
+     `python3 tools/gates/charstr_ratchet_check.py .` → `OK`（char *=6837，Init.type.ct 回到 50）。
 
 **红证**（`.temp/cihead/`；`baseline: 40dca8469`，夹具/探针类红证在改夹具前用 baseline 源码构建的 `seed2-ct-ast` 采集）：
 

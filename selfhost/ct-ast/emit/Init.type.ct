@@ -30,7 +30,7 @@ pub trait InitOps {
     int type_needs_init(const char *type);
     int emit_vptr_items(const char *prefix, const char *type);
     int emit_vptr_stmts(const char *recv, const char *type, int ind);
-    int emit_field_vptrs(int si, int started, const char *raw, const char *pfx);
+    int emit_field_vptrs(int si, int started, const char *raw, int lvl);
     int emit_array_field_vptrs(int si, const char *recv, int ind);
     int type_needs_nested_init(const char *type);
     int emit_elem_vptrs(const char *raw, const char *type);
@@ -217,7 +217,7 @@ impl InitOps for Init {
        top would only re-write the same value and make clang warn
        (-Winitializer-overrides). A brace initialiser for the field is the
        exception: it starts the sub-object from scratch, so the vptr is needed. */
-    int emit_field_vptrs(int si, int started, const char *raw, const char *pfx)
+    int emit_field_vptrs(int si, int started, const char *raw, int lvl)
     {
         FILE *f = (FILE *)(*self->out);
         int fi, i, j, n, depth, skip;
@@ -234,7 +234,9 @@ impl InitOps for Init {
             if (!self->type_needs_init(ft)) continue;
             skip = 0;
             depth = 0;
-            for (i = 0; raw && raw[i]; i++) {
+            /* Nested calls carry the parent path in `raw` (and no initialiser
+               text); only the top level scans the captured initialiser. */
+            for (i = 0; lvl == 0 && raw && raw[i]; i++) {
                 if (raw[i] == '"' || raw[i] == '\'') {
                     char q = raw[i];
                     i++;
@@ -278,7 +280,7 @@ impl InitOps for Init {
                build it in the run-scoped pool and recurse into nested value
                fields so `Registries.tmpl` carries its own vptr like the LIR
                writer's `lw_vptr_items`. */
-            prefix = source::ct_scratch_fmt("%s.%s", pfx,
+            prefix = source::ct_scratch_fmt("%s.%s", lvl == 0 ? "" : raw,
                                             w11_adt_660->struct_field_at(si, fi)->name);
             nsi = w11_adt_660->find_struct(InitNs::type_key(ft, 0));
             if (nsi >= 0 && w11_adt_660->struct_at(nsi)->nuse > 0) {
@@ -288,7 +290,7 @@ impl InitOps for Init {
                 started = 1;
             }
             if (nsi >= 0) {
-                started = self->emit_field_vptrs(nsi, started, 0, prefix);
+                started = self->emit_field_vptrs(nsi, started, prefix, lvl + 1);
                 if (started < 0) return -1;
             }
         }
