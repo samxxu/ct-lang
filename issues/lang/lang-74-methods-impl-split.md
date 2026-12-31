@@ -104,6 +104,9 @@ C 降层事实是：**vtable 只随 trait 实现存在**（每 trait 一张表�
 - **A7（唯一性负例）**：相邻重复 `methods X` 块硬错 `duplicate methods block`；重复 `impl T for X` 硬错
   `duplicate impl of trait`；两者由 `test/ast/lang74_methods.sh` 红→绿覆盖。跨声明分段的存量
   `methods` 块（REF-3c 分节结构，如 Ns 伴随类型）保持可解析，同一 `(type, trait)` 重复实现仍全量拒绝。
+  **（2027-01-01 [D-133](../../docs/decisions/D-133.md) 修订：'跨声明分段保持可解析'条款作废——
+  USER 裁定 methods 块 = 唯一定义处，任意位置同类型第二块硬错 + 全语料归一，实施归
+  [LANG-80](lang-80-methods-unique-block.md)）**
 - **全库迁移**：selfhost 966 + lib/test/examples 共 1094 块固有 `impl X {` → `methods X {`；
   `impl T for X` 与 `impl<T> … use Trait` 不迁移；仅注释/空行分隔的相邻同 type 非泛型分节块合并
   （泛型 pattern 块 `Map<char*,V>` / `Map<K,V>`、`Box<Box<T>>` / `Box<Box<Box<T>>>` 保留各自声明）。
