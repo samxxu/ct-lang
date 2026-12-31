@@ -133,6 +133,76 @@ methods PkgTextNs {
         }
         return p;
     }
+
+    pub static void *pkgo_owned_grow(struct Pkg *self_, void *p, size_t size)
+    {
+        char *np;
+        int i;
+
+        if (p == 0) return PkgTextNs::pkgo_owned_alloc(self_, size);
+        /* ct-d2: C -- D3/Str package text byte buffer */
+        np = (char *)realloc(p, size);
+        if (!np) {
+            fprintf(stderr, "ctc: out of memory\n");
+            return (void *)0;
+        }
+        for (i = 0; i < self_->owned.len(); i++) {
+            if (self_->owned.get(i) == (char *)p) {
+                self_->owned.set(i, np);
+                break;
+            }
+        }
+        return np;
+    }
+
+    pub static void pkgo_owned_free(struct Pkg *self_)
+    {
+        int i;
+        int n;
+
+        n = self_->owned.len();
+        for (i = 0; i < n; i++) free(self_->owned.get(i));
+        /* `release` aborts on an already-released handle; a pool that never
+           registered a block has no header to release. `seen` moved to the
+           planner in REF-3 O1 M3 and is released by that owner. */
+        if (n > 0) self_->owned.release();
+    }
+
+    /* Grows *buf to `need` bytes from the old MAX_PKG_CMD and stops at TEXT_LIMIT.
+       -1 is OOM or over the formal bound; there is no truncation path. */
+
+    pub static int pkgo_text_grow(struct Pkg *self_, char **buf, int *cap, int need)
+    {
+        int ncap;
+        char *np;
+
+        if (need < 0 || need > TEXT_LIMIT) return -1;
+        if (need <= *cap) return 0;
+        ncap = *cap > 0 ? *cap : MAX_PKG_CMD;
+        while (ncap < need) {
+            if (ncap > TEXT_LIMIT / 2) {
+                ncap = TEXT_LIMIT;
+                break;
+            }
+            ncap = ncap * 2;
+        }
+        if (ncap > TEXT_LIMIT) ncap = TEXT_LIMIT;
+        if (ncap < need) return -1;
+        np = (char *)PkgTextNs::pkgo_owned_grow(self_, *buf, (size_t)ncap);
+        if (!np) return -1;
+        *buf = np;
+        *cap = ncap;
+        return 0;
+    }
+
+    pub static int pkgo_append_words(struct Pkg *self_, char **dst, int *cap, const char *src)
+    {
+        if (!src || !src[0]) return 0;
+        if (*dst != 0 && (*dst)[0] != 0) {
+            if (PkgTextBufNs::pkgo_text_cat(self_, dst, cap, " ") != 0) return -1;
+        }
+        return PkgTextBufNs::pkgo_text_cat(self_, dst, cap, src);
+    }
 }
 pub char *pkg_pathf(struct Pkg *self_, const char *fmt, ...);
 /* ct-free: ffi -- variadic helper stays at C linkage (vararg warning unchanged) */
@@ -159,71 +229,6 @@ pub char *pkg_pathf(struct Pkg *self_, const char *fmt, ...)
     /* Grow one registered block. realloc may move it, so its registry slot is
        rewritten; the old contents survive, which is all a text builder needs. */
 struct PkgTextNs;
-methods PkgTextNs {
-    pub static void *pkgo_owned_grow(struct Pkg *self_, void *p, size_t size)
-    {
-        char *np;
-        int i;
-
-        if (p == 0) return PkgTextNs::pkgo_owned_alloc(self_, size);
-        /* ct-d2: C -- D3/Str package text byte buffer */
-        np = (char *)realloc(p, size);
-        if (!np) {
-            fprintf(stderr, "ctc: out of memory\n");
-            return (void *)0;
-        }
-        for (i = 0; i < self_->owned.len(); i++) {
-            if (self_->owned.get(i) == (char *)p) {
-                self_->owned.set(i, np);
-                break;
-            }
-        }
-        return np;
-    }
-}
-struct PkgTextNs;
-methods PkgTextNs {
-    pub static void pkgo_owned_free(struct Pkg *self_)
-    {
-        int i;
-        int n;
-
-        n = self_->owned.len();
-        for (i = 0; i < n; i++) free(self_->owned.get(i));
-        /* `release` aborts on an already-released handle; a pool that never
-           registered a block has no header to release. `seen` moved to the
-           planner in REF-3 O1 M3 and is released by that owner. */
-        if (n > 0) self_->owned.release();
-    }
-}
-    /* Grows *buf to `need` bytes from the old MAX_PKG_CMD and stops at TEXT_LIMIT.
-       -1 is OOM or over the formal bound; there is no truncation path. */
-struct PkgTextNs;
-methods PkgTextNs {
-    pub static int pkgo_text_grow(struct Pkg *self_, char **buf, int *cap, int need)
-    {
-        int ncap;
-        char *np;
-
-        if (need < 0 || need > TEXT_LIMIT) return -1;
-        if (need <= *cap) return 0;
-        ncap = *cap > 0 ? *cap : MAX_PKG_CMD;
-        while (ncap < need) {
-            if (ncap > TEXT_LIMIT / 2) {
-                ncap = TEXT_LIMIT;
-                break;
-            }
-            ncap = ncap * 2;
-        }
-        if (ncap > TEXT_LIMIT) ncap = TEXT_LIMIT;
-        if (ncap < need) return -1;
-        np = (char *)PkgTextNs::pkgo_owned_grow(self_, *buf, (size_t)ncap);
-        if (!np) return -1;
-        *buf = np;
-        *cap = ncap;
-        return 0;
-    }
-}
 pub int pkg_text_printf(struct Pkg *self_, char **buf, int *cap, const char *fmt, ...);
 /* ct-free: ffi -- variadic helper stays at C linkage (vararg warning unchanged) */
 pub int pkg_text_printf(struct Pkg *self_, char **buf, int *cap, const char *fmt, ...)
@@ -261,30 +266,7 @@ methods PkgTextBufNs {
         (*buf)[0] = 0;
         return 0;
     }
-}
-pub int pkg_text_setf(struct Pkg *self_, char **buf, int *cap, const char *fmt, ...);
-/* ct-free: ffi -- variadic helper stays at C linkage (vararg warning unchanged) */
-pub int pkg_text_setf(struct Pkg *self_, char **buf, int *cap, const char *fmt, ...)
-{
-    va_list ap;
-    size_t l;
-    int n;
 
-    if (PkgTextBufNs::pkgo_text_begin(self_, buf, cap) != 0) return -1;
-    for (;;) {
-        l = strlen(*buf);
-        va_start(ap, fmt);
-        n = vsnprintf(*buf + l, (size_t)(*cap - (int)l), fmt, ap);
-        va_end(ap);
-        if (n < 0) return -1;
-        if ((size_t)n < (size_t)(*cap - (int)l)) return 0;
-        (*buf)[l] = 0;
-        if (PkgTextNs::pkgo_text_grow(self_, buf, cap, (int)(l + (size_t)n + 1)) != 0) return -1;
-    }
-
-}
-struct PkgTextBufNs;
-methods PkgTextBufNs {
     pub static int pkgo_text_cat(struct Pkg *self_, char **buf, int *cap, const char *s)
     {
         size_t l, sl;
@@ -297,22 +279,7 @@ methods PkgTextBufNs {
         memcpy(*buf + l, s, sl + 1);
         return 0;
     }
-}
-struct PkgTextNs;
-methods PkgTextNs {
-    pub static int pkgo_append_words(struct Pkg *self_, char **dst, int *cap, const char *src)
-    {
-        if (!src || !src[0]) return 0;
-        if (*dst != 0 && (*dst)[0] != 0) {
-            if (PkgTextBufNs::pkgo_text_cat(self_, dst, cap, " ") != 0) return -1;
-        }
-        return PkgTextBufNs::pkgo_text_cat(self_, dst, cap, src);
-    }
-}
-    /* Append `s` single-quoted. Worst case is 4*strlen+2 characters plus the NUL,
-       so the buffer is sized for that before a byte is written. */
-struct PkgTextBufNs;
-methods PkgTextBufNs {
+
     pub static int pkgo_text_quote(struct Pkg *self_, char **buf, int *cap, const char *s)
     {
         size_t l, sl, i, o;
@@ -342,11 +309,10 @@ methods PkgTextBufNs {
         (*buf)[o] = 0;
         return 0;
     }
-}
+
     /* Exact-size copy of a `s[0..n)` range (a spec's path half). NULL is OOM /
        over TEXT_LIMIT. */
-struct PkgTextBufNs;
-methods PkgTextBufNs {
+
     pub static char *pkgo_text_dupn(struct Pkg *self_, const char *s, size_t n)
     {
         char *out;
@@ -358,11 +324,10 @@ methods PkgTextBufNs {
         if (pkg_text_printf(self_, &out, &cap, "%.*s", (int)n, s) != 0) return (char *)0;
         return out;
     }
-}
+
     /* A standalone owned copy (package rows keep their URL after the fetch
        returns). NULL means OOM / over TEXT_LIMIT. */
-struct PkgTextBufNs;
-methods PkgTextBufNs {
+
     pub static char *pkgo_text_dup(struct Pkg *self_, const char *s)
     {
         char *out;
@@ -373,12 +338,11 @@ methods PkgTextBufNs {
         if (pkg_text_printf(self_, &out, &cap, "%s", s ? s : "") != 0) return 0;
         return out;
     }
-}
+
     /* S1a-0 C2p-11: one run-scoped row at the formal text bound. Callers that
        used a 160-byte output row pass this and TEXT_LIMIT, so a package
        name / tag / path longer than the old 160 bytes is kept whole. */
-struct PkgTextBufNs;
-methods PkgTextBufNs {
+
     pub static char *pkgo_row(struct Pkg *self_)
     {
         char *p = (char *)PkgTextNs::pkgo_owned_alloc(self_, TEXT_LIMIT);
@@ -386,11 +350,10 @@ methods PkgTextBufNs {
         p[0] = 0;
         return p;
     }
-}
+
     /* One line from `f`, however long (the old `char line[MAX_PKG_CMD]` split a
        longer line into several). 1 = data, 0 = EOF, -1 = OOM / over the bound. */
-struct PkgTextBufNs;
-methods PkgTextBufNs {
+
     pub static int pkgo_text_fgets(struct Pkg *self_, char **buf, int *cap, FILE *f)
     {
         int n;
@@ -411,3 +374,29 @@ methods PkgTextBufNs {
         }
     }
 }
+pub int pkg_text_setf(struct Pkg *self_, char **buf, int *cap, const char *fmt, ...);
+/* ct-free: ffi -- variadic helper stays at C linkage (vararg warning unchanged) */
+pub int pkg_text_setf(struct Pkg *self_, char **buf, int *cap, const char *fmt, ...)
+{
+    va_list ap;
+    size_t l;
+    int n;
+
+    if (PkgTextBufNs::pkgo_text_begin(self_, buf, cap) != 0) return -1;
+    for (;;) {
+        l = strlen(*buf);
+        va_start(ap, fmt);
+        n = vsnprintf(*buf + l, (size_t)(*cap - (int)l), fmt, ap);
+        va_end(ap);
+        if (n < 0) return -1;
+        if ((size_t)n < (size_t)(*cap - (int)l)) return 0;
+        (*buf)[l] = 0;
+        if (PkgTextNs::pkgo_text_grow(self_, buf, cap, (int)(l + (size_t)n + 1)) != 0) return -1;
+    }
+
+}
+struct PkgTextBufNs;
+struct PkgTextNs;
+    /* Append `s` single-quoted. Worst case is 4*strlen+2 characters plus the NUL,
+       so the buffer is sized for that before a byte is written. */
+struct PkgTextBufNs;

@@ -499,6 +499,37 @@ methods PsUtilNs {
             if (strcmp(names[i], name) == 0) return 1;
         return 0;
     }
+
+    pub static int name_c_reserved(const char *s)
+{
+    static const char *const bad[] = {
+        "inline", "NULL", "errno", "offsetof", "assert",
+        "stdin", "stdout", "stderr", "EOF", "FILE",
+        /* SEC-22: a declaration must not shadow a GNU spelling the emitter
+           passes through; attribute syntax itself is still accepted. */
+        "__attribute__", "__asm__", "__typeof__", "__inline__",
+        "__restrict", "__volatile__", 0
+    };
+    int i;
+
+    for (i = 0; bad[i]; i++)
+        if (strcmp(s, bad[i]) == 0) return 1;
+    return 0;
+}
+
+    pub static const char * opaque_type_base(const char *t)
+{
+    const char *b = t;
+    if (!b) return "";
+    for (;;) {
+        while (*b == ' ' || *b == '\t') b++;
+        if (strncmp(b, "struct ", 7) == 0) b += 7;
+        else if (strncmp(b, "union ", 6) == 0) b += 6;
+        else if (strncmp(b, "enum ", 5) == 0) b += 5;
+        else if (strncmp(b, "const ", 6) == 0) { b += 6; continue; }
+        return b;
+    }
+}
 }
 
 
@@ -526,6 +557,60 @@ methods PsSem {
     {
         return *PsSem::slot();
     }
+
+    pub static int maybe_box(int n, const char *trait, int addr)
+{
+    struct PsTyExtra *h = PsSem::get()->extra;
+    return h->maybe_box(h->env, n, trait, addr);
+}
+
+    pub static const char * last_error(void)
+{
+    struct PsTyExtra *h = PsSem::get()->extra;
+    return h->last_error(h->env);
+}
+
+    pub static const char * inst_method_ret_text(const char *ibase, const char *fname)
+{
+    struct PsTyExtra *h = PsSem::get()->extra;
+    return h->inst_method_ret_text(h->env, ibase, fname);
+}
+
+    pub static int rewrite_init_text(const char *stype, const char *raw, char **out, int *ocap)
+{
+    struct PsTyExtra *h = PsSem::get()->extra;
+    return h->rewrite_init_text(h->env, stype, raw, out, ocap);
+}
+
+    pub static void clear_error(void)
+{
+    struct PsTyExtra *h = PsSem::get()->extra;
+    h->clear_error(h->env);
+}
+
+    pub static int overload_count(int impl_node, const char *name)
+{
+    struct PsTyExtra *h = PsSem::get()->extra;
+    return h->overload_count(h->env, impl_node, name);
+}
+
+    pub static int overload_pos(int impl_node, int m)
+{
+    struct PsTyExtra *h = PsSem::get()->extra;
+    return h->overload_pos(h->env, impl_node, m);
+}
+
+    pub static const char * overload_key_text(const char *type)
+{
+    struct PsTyExtra *h = PsSem::get()->extra;
+    return h->overload_key_text(h->env, type);
+}
+
+    pub static const char * trait_slot_suffix(int ti, int mi)
+{
+    struct PsTyExtra *h = PsSem::get()->extra;
+    return h->trait_slot_suffix(h->env, ti, mi);
+}
 }
 
 methods PsOwnNs {
@@ -655,6 +740,18 @@ methods PsLeakNs {
     struct PsLeakHooks *h = PsSem::get()->leak;
     h->set_ret_owned(h->env, v);
 }
+
+    pub static int leak_return(int ret, int conditional, int line)
+{
+    struct PsMemProbe *h = PsSem::get()->probe;
+    return h->leak_return(h->env, ret, conditional, line);
+}
+
+    pub static int leak_delete(int e)
+{
+    struct PsMemProbe *h = PsSem::get()->probe;
+    return h->leak_delete(h->env, e);
+}
 }
 
 
@@ -706,19 +803,6 @@ methods PsProbeNs {
 
 
 
-methods PsLeakNs {
-    pub static int leak_return(int ret, int conditional, int line)
-{
-    struct PsMemProbe *h = PsSem::get()->probe;
-    return h->leak_return(h->env, ret, conditional, line);
-}
-
-    pub static int leak_delete(int e)
-{
-    struct PsMemProbe *h = PsSem::get()->probe;
-    return h->leak_delete(h->env, e);
-}
-}
 
 
 methods PsTyNs {
@@ -778,61 +862,6 @@ methods PsTyNs {
 
 
 
-methods PsSem {
-    pub static int maybe_box(int n, const char *trait, int addr)
-{
-    struct PsTyExtra *h = PsSem::get()->extra;
-    return h->maybe_box(h->env, n, trait, addr);
-}
-
-    pub static const char * last_error(void)
-{
-    struct PsTyExtra *h = PsSem::get()->extra;
-    return h->last_error(h->env);
-}
-
-    pub static const char * inst_method_ret_text(const char *ibase, const char *fname)
-{
-    struct PsTyExtra *h = PsSem::get()->extra;
-    return h->inst_method_ret_text(h->env, ibase, fname);
-}
-
-    pub static int rewrite_init_text(const char *stype, const char *raw, char **out, int *ocap)
-{
-    struct PsTyExtra *h = PsSem::get()->extra;
-    return h->rewrite_init_text(h->env, stype, raw, out, ocap);
-}
-
-    pub static void clear_error(void)
-{
-    struct PsTyExtra *h = PsSem::get()->extra;
-    h->clear_error(h->env);
-}
-
-    pub static int overload_count(int impl_node, const char *name)
-{
-    struct PsTyExtra *h = PsSem::get()->extra;
-    return h->overload_count(h->env, impl_node, name);
-}
-
-    pub static int overload_pos(int impl_node, int m)
-{
-    struct PsTyExtra *h = PsSem::get()->extra;
-    return h->overload_pos(h->env, impl_node, m);
-}
-
-    pub static const char * overload_key_text(const char *type)
-{
-    struct PsTyExtra *h = PsSem::get()->extra;
-    return h->overload_key_text(h->env, type);
-}
-
-    pub static const char * trait_slot_suffix(int ti, int mi)
-{
-    struct PsTyExtra *h = PsSem::get()->extra;
-    return h->trait_slot_suffix(h->env, ti, mi);
-}
-}
 
 
 
@@ -842,38 +871,6 @@ methods PsSem {
 
 
 
-methods PsUtilNs {
-    pub static int name_c_reserved(const char *s)
-{
-    static const char *const bad[] = {
-        "inline", "NULL", "errno", "offsetof", "assert",
-        "stdin", "stdout", "stderr", "EOF", "FILE",
-        /* SEC-22: a declaration must not shadow a GNU spelling the emitter
-           passes through; attribute syntax itself is still accepted. */
-        "__attribute__", "__asm__", "__typeof__", "__inline__",
-        "__restrict", "__volatile__", 0
-    };
-    int i;
-
-    for (i = 0; bad[i]; i++)
-        if (strcmp(s, bad[i]) == 0) return 1;
-    return 0;
-}
-
-    pub static const char * opaque_type_base(const char *t)
-{
-    const char *b = t;
-    if (!b) return "";
-    for (;;) {
-        while (*b == ' ' || *b == '\t') b++;
-        if (strncmp(b, "struct ", 7) == 0) b += 7;
-        else if (strncmp(b, "union ", 6) == 0) b += 6;
-        else if (strncmp(b, "enum ", 5) == 0) b += 5;
-        else if (strncmp(b, "const ", 6) == 0) { b += 6; continue; }
-        return b;
-    }
-}
-}
 
 
 methods ParseSupport {
