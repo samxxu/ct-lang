@@ -92,35 +92,7 @@ methods CleanupPlanner {
     if (c->span.line == srcpos.line && c->span.col <= srcpos.col) return 1;
     return 0;
 }
-}
 
-
-methods LwCleanupOps {
-    pub int lw_add_cleanups_to_block(int blk, Vec<int> *ids)
-{
-    int i;
-    for (i = 0; i < ids->len(); i++)
-        if (LmodBody::lmod_block_add_cleanup(self->s->cursor.l, blk, ids->get(i)) != 0) {
-            self->s->flags.hard = 1;
-            return -1;
-        }
-    return 0;
-}
-
-    pub int lw_add_cleanups_to_stmt(int sid, Vec<int> *ids)
-{
-    int i;
-    for (i = 0; i < ids->len(); i++)
-        if (LmodBody::lmod_stmt_add_cleanup(self->s->cursor.l, sid, ids->get(i)) != 0) {
-            self->s->flags.hard = 1;
-            return -1;
-        }
-    return 0;
-}
-}
-
-
-methods CleanupPlanner {
     pub static int lw_add_tail_to_block(struct LowerSession *s, int blk, Vec<int> *ids)
 {
     int i;
@@ -131,21 +103,7 @@ methods CleanupPlanner {
         }
     return 0;
 }
-}
 
-methods LwCleanupOps {
-/* Is `blk` the block itself or an ancestor of it? */
-    pub int lw_block_within(int blk, int cand)
-{
-    while (blk > 0 && blk <= self->s->cursor.l->nblocks) {
-        if (blk == cand) return 1;
-        blk = self->s->cursor.l->blocks[blk - 1].parent;
-    }
-    return 0;
-}
-}
-
-methods CleanupPlanner {
     pub static int lw_break_id(struct LowerSession *s)
 {
     if (s->loops.nbreaks <= 0) return 0;
@@ -185,7 +143,67 @@ methods CleanupPlanner {
         return 0;
     }
 }
+
+    pub static int lw_loop_id(struct LowerSession *s)
+{
+    if (s->loops.nloops <= 0) return 0;
+    return s->loops.loops.get(s->loops.nloops - 1);
 }
+
+    pub static int lw_push_break(struct LowerSession *s, int block)
+{
+    if (s->loops.breaks.push(block) == 0) { s->flags.hard = 1; return -1; }
+    s->loops.nbreaks++;
+    return 0;
+}
+
+    pub static int lw_push_loop(struct LowerSession *s, int block)
+{
+    if (s->loops.loops.push(block) == 0) { s->flags.hard = 1; return -1; }
+    s->loops.nloops++;
+    return 0;
+}
+}
+
+
+methods LwCleanupOps {
+    pub int lw_add_cleanups_to_block(int blk, Vec<int> *ids)
+{
+    int i;
+    for (i = 0; i < ids->len(); i++)
+        if (LmodBody::lmod_block_add_cleanup(self->s->cursor.l, blk, ids->get(i)) != 0) {
+            self->s->flags.hard = 1;
+            return -1;
+        }
+    return 0;
+}
+
+    pub int lw_add_cleanups_to_stmt(int sid, Vec<int> *ids)
+{
+    int i;
+    for (i = 0; i < ids->len(); i++)
+        if (LmodBody::lmod_stmt_add_cleanup(self->s->cursor.l, sid, ids->get(i)) != 0) {
+            self->s->flags.hard = 1;
+            return -1;
+        }
+    return 0;
+}
+}
+
+
+
+methods LwCleanupOps {
+/* Is `blk` the block itself or an ancestor of it? */
+    pub int lw_block_within(int blk, int cand)
+{
+    while (blk > 0 && blk <= self->s->cursor.l->nblocks) {
+        if (blk == cand) return 1;
+        blk = self->s->cursor.l->blocks[blk - 1].parent;
+    }
+    return 0;
+}
+}
+
 
 
 
@@ -210,13 +228,6 @@ methods LwCleanupOps {
 }
 }
 
-methods CleanupPlanner {
-    pub static int lw_loop_id(struct LowerSession *s)
-{
-    if (s->loops.nloops <= 0) return 0;
-    return s->loops.loops.get(s->loops.nloops - 1);
-}
-}
 
 methods LwCleanupOps {
     pub int lw_materialise(Vec<int> *chain, int edge, struct Pos srcpos, int all, int parent_block, Vec<int> *out)
@@ -296,21 +307,6 @@ methods LwCleanupOps {
 }
 
 
-methods CleanupPlanner {
-    pub static int lw_push_break(struct LowerSession *s, int block)
-{
-    if (s->loops.breaks.push(block) == 0) { s->flags.hard = 1; return -1; }
-    s->loops.nbreaks++;
-    return 0;
-}
-
-    pub static int lw_push_loop(struct LowerSession *s, int block)
-{
-    if (s->loops.loops.push(block) == 0) { s->flags.hard = 1; return -1; }
-    s->loops.nloops++;
-    return 0;
-}
-}
 
 
 methods LwCleanupOps {

@@ -55,28 +55,20 @@ pub static int builtin_layer_slot_count(void)
 {
     return 9;
 }
-}
 
-struct BuiltinLayerNs;
-methods BuiltinLayerNs {
 pub static const char *builtin_layer_file(int slot)
 {
     if (slot < 0 || slot >= 9) return "";
     return g_layer_files[slot];
 }
-}
 
 /* Only Box is conditional: a build that never names it loads no Box unit. */
-struct BuiltinLayerNs;
-methods BuiltinLayerNs {
+
 pub static int builtin_layer_is_box(int slot)
 {
     return slot == 7;
 }
-}
 
-struct BuiltinLayerNs;
-methods BuiltinLayerNs {
 pub static void builtin_layer_init(struct BuiltinLayer *self_)
 {
     int i;
@@ -87,12 +79,10 @@ pub static void builtin_layer_init(struct BuiltinLayer *self_)
         self_->live[i] = 0;
     }
 }
-}
 
 /* Append one loaded unit. The load loop stops when slot 8 is taken, so an
    overflow can only be a caller bug; answer 0 and leave the row unchanged. */
-struct BuiltinLayerNs;
-methods BuiltinLayerNs {
+
 pub static int builtin_layer_add(struct BuiltinLayer *self_, int unit)
 {
     if (self_->n < 0 || self_->n >= 9) return 0;
@@ -101,29 +91,22 @@ pub static int builtin_layer_add(struct BuiltinLayer *self_, int unit)
     self_->n += 1;
     return 1;
 }
-}
 
-struct BuiltinLayerNs;
-methods BuiltinLayerNs {
 pub static int builtin_layer_count(struct BuiltinLayer *self_)
 {
     return self_->n;
 }
-}
 
 /* The unit in slot `i`; -1 for a slot the run did not fill. */
-struct BuiltinLayerNs;
-methods BuiltinLayerNs {
+
 pub static int builtin_layer_unit(struct BuiltinLayer *self_, int i)
 {
     if (i < 0 || i >= self_->n) return -1;
     return self_->unit[i];
 }
-}
 
 /* The slot a unit occupies, or -1 when it is not part of the layer. */
-struct BuiltinLayerNs;
-methods BuiltinLayerNs {
+
 pub static int builtin_layer_slot(struct BuiltinLayer *self_, int unit)
 {
     int i;
@@ -132,38 +115,27 @@ pub static int builtin_layer_slot(struct BuiltinLayer *self_, int unit)
         if (self_->unit[i] == unit) return i;
     return -1;
 }
-}
 
-struct BuiltinLayerNs;
-methods BuiltinLayerNs {
 pub static int builtin_layer_live(struct BuiltinLayer *self_, int i)
 {
     if (i < 0 || i >= self_->n) return 0;
     return self_->live[i];
 }
-}
 
-struct BuiltinLayerNs;
-methods BuiltinLayerNs {
 pub static void builtin_layer_set_live(struct BuiltinLayer *self_, int i, int live)
 {
     if (i < 0 || i >= self_->n) return;
     self_->live[i] = live ? 1 : 0;
 }
-}
 
 /* Non-owning row views for the consumers that take a `int *` row (TGraph's
    layer table and the LModule plan's liveness row). */
-struct BuiltinLayerNs;
-methods BuiltinLayerNs {
+
 pub static int *builtin_layer_units(struct BuiltinLayer *self_)
 {
     return self_->unit;
 }
-}
 
-struct BuiltinLayerNs;
-methods BuiltinLayerNs {
 pub static int *builtin_layer_lives(struct BuiltinLayer *self_)
 {
     return self_->live;

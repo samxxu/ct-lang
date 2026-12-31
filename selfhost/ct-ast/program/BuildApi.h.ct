@@ -147,6 +147,26 @@ pub static int prog_text_reset(char **buf, int *cap, int init)
 {
     return source::TextNs::reset(buf, cap, init);
 }
+
+pub static int prog_text_dup(const char *s, char **out)
+{
+    return source::TextNs::copy(s, out);
+}
+
+pub static int prog_text_cat(char **buf, int *cap, const char *s)
+{
+    return source::TextNs::cat(buf, cap, s);
+}
+
+pub static int prog_text_quote(char **buf, int *cap, const char *s)
+{
+    return source::TextNs::quote(buf, cap, s);
+}
+
+pub static void prog_text_free(char **buf, int *cap)
+{
+    source::TextNs::release(buf, cap);
+}
 }
 
 
@@ -173,27 +193,6 @@ pub int prog_text_fmt(char **out, int init, const char *fmt, ...)
 }
 
 
-methods BuildTextNs {
-pub static int prog_text_dup(const char *s, char **out)
-{
-    return source::TextNs::copy(s, out);
-}
-
-pub static int prog_text_cat(char **buf, int *cap, const char *s)
-{
-    return source::TextNs::cat(buf, cap, s);
-}
-
-pub static int prog_text_quote(char **buf, int *cap, const char *s)
-{
-    return source::TextNs::quote(buf, cap, s);
-}
-
-pub static void prog_text_free(char **buf, int *cap)
-{
-    source::TextNs::release(buf, cap);
-}
-}
 
 
 

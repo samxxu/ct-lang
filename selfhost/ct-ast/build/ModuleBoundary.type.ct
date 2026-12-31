@@ -428,30 +428,7 @@ pub static const char *io_header_for(const char *name)
         if (strcmp(name, wchar_fns[i]) == 0) return "wchar.h";
     return 0;
 }
-}
 
-/* A whole-identifier match: `Str` counts, `Struct` / `String` / `Strlen` do
-   not (battle hw-2 J-2). */
-struct ModuleBoundaryNs;
-methods ModuleBoundaryNs {
-pub static int word_is(const char *s, const char *w)
-{
-    size_t n = strlen(w);
-    if (strncmp(s, w, n) != 0) return 0;
-    if (s[n] != 0) return 0;
-    return 1;
-}
-}
-
-/* PKG-26 A1: which C11 constructs a C file uses. The scanner is deliberately
-   textual but not naive: `//` and block comments, string literals and
-   character literals are skipped, so a comment that mentions `_Atomic` or a
-   diagnostic that names `_Generic` does not lift the standard by itself. A
-   file that does not exist is not a failure -- `--emit-c=single` folds the
-   per-unit headers into the one `.c` and removes them, and the caller scans
-   the `.c` instead. */
-struct CstdScanNs;
-methods CstdScanNs {
 pub static int ct_cstd_scan_file(const char *path, int *mask)
 {
     FILE *f;
@@ -543,10 +520,7 @@ pub static int ct_cstd_scan_file(const char *path, int *mask)
         }
     }
 }
-}
 
-struct CstdScanNs;
-methods CstdScanNs {
 pub static const char *ct_cstd_construct_name(int mask)
 {
     if (mask & CT_CSTD_ATOMIC) return "_Atomic";
@@ -558,7 +532,6 @@ pub static const char *ct_cstd_construct_name(int mask)
     if (mask & CT_CSTD_THREAD_LOCAL) return "_Thread_local";
     return 0;
 }
-}
 
 /* SH-167: a shim header is raw C that the compiler copies next to the emitted
    unit, so a macro there can re-spell a C keyword -- `#define float double`
@@ -566,8 +539,7 @@ pub static const char *ct_cstd_construct_name(int mask)
    `#define` names (comments and literals skipped) and answer 1 when one is a
    C keyword. The scanner is line-oriented and the line buffer is a Vec, so no
    fixed buffer or `char *` spelling is added. */
-struct CstdScanNs;
-methods CstdScanNs {
+
 pub static int shim_keyword_macro(FILE *f)
 {
     static char kw[] =
@@ -675,3 +647,25 @@ pub static int shim_keyword_macro(FILE *f)
     return found;
 }
 }
+
+/* A whole-identifier match: `Str` counts, `Struct` / `String` / `Strlen` do
+   not (battle hw-2 J-2). */
+struct ModuleBoundaryNs;
+methods ModuleBoundaryNs {
+pub static int word_is(const char *s, const char *w)
+{
+    size_t n = strlen(w);
+    if (strncmp(s, w, n) != 0) return 0;
+    if (s[n] != 0) return 0;
+    return 1;
+}
+}
+
+/* PKG-26 A1: which C11 constructs a C file uses. The scanner is deliberately
+   textual but not naive: `//` and block comments, string literals and
+   character literals are skipped, so a comment that mentions `_Atomic` or a
+   diagnostic that names `_Generic` does not lift the standard by itself. A
+   file that does not exist is not a failure -- `--emit-c=single` folds the
+   per-unit headers into the one `.c` and removes them, and the caller scans
+   the `.c` instead. */
+struct CstdScanNs;
