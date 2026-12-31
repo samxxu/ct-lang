@@ -175,23 +175,7 @@ methods EntryMap {
     {
     return PuUnit::elem_foreign(type, tmpl);
 }
-}
-methods EntryText {
-    pub static int iface_type_text(const char *type, const char **tout)
-    {
-    return semantics::CheckOpts::ct_check_entry_iface_type_text(type, tout);
-}
 
-    pub static int type_has_array_init(const char *type)
-    {
-    return semantics::CheckOpts::ct_check_entry_type_has_array_init(type);
-}
-}
-/* PH-66 R1/R2: bit0 = <stdio.h>, bit1 = <wchar.h>. The I/O names are the parse
-   session's registry; the header table is the same one the build diagnostics
-   use, mirrored here because a macro/function does not cross a unit and build
-   must not be imported by emit. */
-methods EntryMap {
     pub static const char * io_header_for(const char *name)
     {
     static const char *const stdio_fns[13] = {
@@ -227,14 +211,28 @@ methods EntryMap {
 
     return plan->shell_add_stage(LPS_INC, unit, 0, pos, 0, line);
 }
+
+    pub static int map_plan_add(int kind, int unit, int parent, int line, int a,
+                           int b, const char *t1, const char *t2,
+                           const char *t3, const char *t4, const char *t5)
+    {
+    if (lir::LModule::lmod_map_plan_add(kind, unit, parent, line, a, b,
+                                        t1, t2, t3, t4, t5) != 0)
+        return 1;
+    return 0;
 }
-/* D-036 D4.6: 1 when the map row still carries an unshadowed binding. */
-/* S8 shell finishing: the include block is a planning decision. One row per
-   printed line, `pos` says where the shell prints it and "" is a blank line,
-   so the blank-line grouping stays with the decision, not the renderer. */
-/* The bare C tag behind a type spelling (leading `struct` / `union` / `enum`
-   and whitespace dropped). */
+}
 methods EntryText {
+    pub static int iface_type_text(const char *type, const char **tout)
+    {
+    return semantics::CheckOpts::ct_check_entry_iface_type_text(type, tout);
+}
+
+    pub static int type_has_array_init(const char *type)
+    {
+    return semantics::CheckOpts::ct_check_entry_type_has_array_init(type);
+}
+
     pub static const char * layout_base(const char *ctype)
     {
     const char *b = ctype;
@@ -287,6 +285,16 @@ methods EntryText {
                     || strncmp(base, "Map_", 4) == 0);
 }
 }
+/* PH-66 R1/R2: bit0 = <stdio.h>, bit1 = <wchar.h>. The I/O names are the parse
+   session's registry; the header table is the same one the build diagnostics
+   use, mirrored here because a macro/function does not cross a unit and build
+   must not be imported by emit. */
+/* D-036 D4.6: 1 when the map row still carries an unshadowed binding. */
+/* S8 shell finishing: the include block is a planning decision. One row per
+   printed line, `pos` says where the shell prints it and "" is a blank line,
+   so the blank-line grouping stays with the decision, not the renderer. */
+/* The bare C tag behind a type spelling (leading `struct` / `union` / `enum`
+   and whitespace dropped). */
 /* S8 shell finishing: the glue tables the emitter used to walk are selected
    here as well. These predicates are the module layer's copy of the ones in
    `EmitDecl` / `EmitExpr`; they answer "which row does this product write",
@@ -297,17 +305,6 @@ methods EntryText {
    record and nested list item here -- the predicates the writers used to run
    themselves -- and the writers render plan rows only (no symbol table, no
    AST). `parent` is the plan row of the enclosing record, -1 at top level. */
-methods EntryMap {
-    pub static int map_plan_add(int kind, int unit, int parent, int line, int a,
-                           int b, const char *t1, const char *t2,
-                           const char *t3, const char *t4, const char *t5)
-    {
-    if (lir::LModule::lmod_map_plan_add(kind, unit, parent, line, a, b,
-                                        t1, t2, t3, t4, t5) != 0)
-        return 1;
-    return 0;
-}
-}
 /* -- the S1b-S2b body seam ----------------------------------------------- */
 
 /* Installed as the emitter's body hook function pointer

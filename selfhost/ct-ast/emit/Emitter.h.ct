@@ -980,6 +980,84 @@ methods EmitCfg {
     ctx->header = header;
     ctx->slice_used = e->modes.slice_used;
 }
+
+    pub static int ntmp(void)
+    {
+    struct Emitter *eg = EmitBind::get();
+    return eg->into.ntmp;
+}
+
+    pub static void set_out(void *out)
+    {
+    struct Emitter *eg = EmitBind::get();
+    eg->env.out = (FILE *)out;
+}
+
+    pub static int body_hook(const char *name, void *out, int ind, int ntmp,
+                      int *new_ntmp, int stmts)
+    {
+    {
+        (const char *, void *, int, int, int *, int) => int body_hook = g_body_hook;
+        if (!body_hook) return 0;
+        return body_hook(name, out, ind, ntmp, new_ntmp, stmts);
+    }
+}
+
+    pub static void clear_builtins(void)
+    {
+    struct Emitter *eg = EmitBind::get();
+    eg->view.nbuiltin = 0;
+}
+
+    pub static void add_builtin(int u)
+    {
+    struct Emitter *eg = EmitBind::get();
+    /* SH-116: the array holds every layer unit; the cap once said four, so Box
+       was loaded and then dropped here, and a user unit never included
+       `Box.h` (its instances stayed local, with only a forward declaration of
+       `struct BoxHdr`). SH-120 raises the array/cap to eight; D-036 D1
+       raises it to nine for the layer's own mapping unit. */
+    if (eg->view.nbuiltin < 9) {
+        eg->view.builtins[eg->view.nbuiltin] = u;
+        eg->view.nbuiltin += 1;
+    }
+}
+
+    pub static void set_path(const char *path)
+    {
+    struct Emitter *eg = EmitBind::get();
+    eg->env.path = path;
+}
+
+    pub static void set_user_node_start(int n)
+    {
+    struct Emitter *eg = EmitBind::get();
+    eg->view.user_node_start = n;
+}
+
+    pub static void set_self_trim(int on)
+    {
+    struct Emitter *eg = EmitBind::get();
+    eg->view.self_trim = on;
+}
+
+    pub static void set_user_trim(int on)
+    {
+    struct Emitter *eg = EmitBind::get();
+    eg->view.user_trim = on;
+}
+
+    pub static void set_no_write(int on)
+    {
+    struct Emitter *eg = EmitBind::get();
+    eg->modes.no_write = on;
+}
+
+    pub static int no_write(void)
+    {
+    struct Emitter *eg = EmitBind::get();
+    return eg->modes.no_write;
+}
 }
 
 impl EmitOps for Emitter {
@@ -1592,157 +1670,7 @@ methods EmitRun {
     struct Emitter *eg = EmitBind::get();
     return eg->write_abi_source( path);
 }
-}
 
-
-
-
-
-/* PH-64: the bare-metal flags live in their own bind, so the long table
-   signature above does not grow for two scalars. */
-
-
-
-
-
-
-
-
-/* `--alloc A[,B[,C[,D]]]` is parsed at emission time, not at bind time: the
-   bind runs before the driver has read the command line. Defaults keep libc, so
-   a build without --alloc is byte-identical to before. */
-
-
-
-
-
-methods EmitCfg {
-    pub static int ntmp(void)
-    {
-    struct Emitter *eg = EmitBind::get();
-    return eg->into.ntmp;
-}
-
-    pub static void set_out(void *out)
-    {
-    struct Emitter *eg = EmitBind::get();
-    eg->env.out = (FILE *)out;
-}
-}
-
-
-
-
-
-/* S1b-S2b: the body seam. When set, a function whose body the LIR lowerer
-   covered end to end is printed from LIR; the signature, attributes and every
-   declaration stay with this writer, so the switch cannot change their text.
-   `fn` returns 1 when it printed the body, 0 to let this writer print it, -1
-   on an I/O error. `void *` keeps the pointer type out of the unit boundary. */
-pub void ct_emit_set_body_hook((const char *, void *, int, int, int *, int) => int fn);
-void ct_emit_set_body_hook((const char *, void *, int, int, int *, int) => int fn) /* ct-free: callback -- emitter body-hook setter kept for LIR body seam */
-{
-    g_body_hook = fn;
-}
-
-
-methods EmitCfg {
-    pub static int body_hook(const char *name, void *out, int ind, int ntmp,
-                      int *new_ntmp, int stmts)
-    {
-    {
-        (const char *, void *, int, int, int *, int) => int body_hook = g_body_hook;
-        if (!body_hook) return 0;
-        return body_hook(name, out, ind, ntmp, new_ntmp, stmts);
-    }
-}
-
-    pub static void clear_builtins(void)
-    {
-    struct Emitter *eg = EmitBind::get();
-    eg->view.nbuiltin = 0;
-}
-
-    pub static void add_builtin(int u)
-    {
-    struct Emitter *eg = EmitBind::get();
-    /* SH-116: the array holds every layer unit; the cap once said four, so Box
-       was loaded and then dropped here, and a user unit never included
-       `Box.h` (its instances stayed local, with only a forward declaration of
-       `struct BoxHdr`). SH-120 raises the array/cap to eight; D-036 D1
-       raises it to nine for the layer's own mapping unit. */
-    if (eg->view.nbuiltin < 9) {
-        eg->view.builtins[eg->view.nbuiltin] = u;
-        eg->view.nbuiltin += 1;
-    }
-}
-
-    pub static void set_path(const char *path)
-    {
-    struct Emitter *eg = EmitBind::get();
-    eg->env.path = path;
-}
-
-    pub static void set_user_node_start(int n)
-    {
-    struct Emitter *eg = EmitBind::get();
-    eg->view.user_node_start = n;
-}
-
-    pub static void set_self_trim(int on)
-    {
-    struct Emitter *eg = EmitBind::get();
-    eg->view.self_trim = on;
-}
-
-    pub static void set_user_trim(int on)
-    {
-    struct Emitter *eg = EmitBind::get();
-    eg->view.user_trim = on;
-}
-}
-
-
-/* Phase 29 E29-5 / P34 S9a: the built-in layer units. The module layer clears
-   the set when a run starts and adds one index per layer file it loaded. */
-
-
-
-
-
-
-
-
-
-/* LANG-53 S2: the compile-mode run records the arena node watermark between
-   the built-in layer and the input program, so a function definition can be
-   told apart without re-reading the source tree. */
-
-
-
-/* LANG-53 S2: the driver binds 1 only for the compile-mode product it will
-   trim; every tag emitter reads this instead of re-deriving the condition. */
-
-
-
-/* LANG-53 S3: the build side binds this for an `--emit-c` product whose user
-   units will be pruned; raw text is bracketed so it is always a root. */
-
-
-
-/* PH-64: resolve `--alloc` once per run. REF-3 O3 moves this host-side
-   allocator binding out of the shell unit; it is a facade concern, not a
-   shell-rendering decision. */
-
-
-/* REF-3 O3: build the per-product writer context. `unit` is -1 in compile
-   mode; `header` is 1 for the header writer. The plan is injected by pointer
-   (never owned by the writer). */
-
-
-
-
-methods EmitRun {
     pub static int program(int prog)
     {
     struct Emitter *eg = EmitBind::get();
@@ -1811,6 +1739,87 @@ methods EmitRun {
 
 
 
+/* PH-64: the bare-metal flags live in their own bind, so the long table
+   signature above does not grow for two scalars. */
+
+
+
+
+
+
+
+
+/* `--alloc A[,B[,C[,D]]]` is parsed at emission time, not at bind time: the
+   bind runs before the driver has read the command line. Defaults keep libc, so
+   a build without --alloc is byte-identical to before. */
+
+
+
+
+
+
+
+
+
+
+/* S1b-S2b: the body seam. When set, a function whose body the LIR lowerer
+   covered end to end is printed from LIR; the signature, attributes and every
+   declaration stay with this writer, so the switch cannot change their text.
+   `fn` returns 1 when it printed the body, 0 to let this writer print it, -1
+   on an I/O error. `void *` keeps the pointer type out of the unit boundary. */
+pub void ct_emit_set_body_hook((const char *, void *, int, int, int *, int) => int fn);
+void ct_emit_set_body_hook((const char *, void *, int, int, int *, int) => int fn) /* ct-free: callback -- emitter body-hook setter kept for LIR body seam */
+{
+    g_body_hook = fn;
+}
+
+
+
+
+/* Phase 29 E29-5 / P34 S9a: the built-in layer units. The module layer clears
+   the set when a run starts and adds one index per layer file it loaded. */
+
+
+
+
+
+
+
+
+
+/* LANG-53 S2: the compile-mode run records the arena node watermark between
+   the built-in layer and the input program, so a function definition can be
+   told apart without re-reading the source tree. */
+
+
+
+/* LANG-53 S2: the driver binds 1 only for the compile-mode product it will
+   trim; every tag emitter reads this instead of re-deriving the condition. */
+
+
+
+/* LANG-53 S3: the build side binds this for an `--emit-c` product whose user
+   units will be pruned; raw text is bracketed so it is always a root. */
+
+
+
+/* PH-64: resolve `--alloc` once per run. REF-3 O3 moves this host-side
+   allocator binding out of the shell unit; it is a facade concern, not a
+   shell-rendering decision. */
+
+
+/* REF-3 O3: build the per-product writer context. `unit` is -1 in compile
+   mode; `header` is 1 for the header writer. The plan is injected by pointer
+   (never owned by the writer). */
+
+
+
+
+
+
+
+
+
 
 
 
@@ -1837,16 +1846,3 @@ methods EmitRun {
 
 
 
-methods EmitCfg {
-    pub static void set_no_write(int on)
-    {
-    struct Emitter *eg = EmitBind::get();
-    eg->modes.no_write = on;
-}
-
-    pub static int no_write(void)
-    {
-    struct Emitter *eg = EmitBind::get();
-    return eg->modes.no_write;
-}
-}

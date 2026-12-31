@@ -453,6 +453,231 @@ methods EmitWritersNs {
         static struct EmitWritersNs writers_ns_session;
         return &writers_ns_session;
     }
+
+pub static int cond_ctype_rank(const char *t)
+    {
+        if (!t) return 0;
+        if (strcmp(t, "long double") == 0) return 9;
+        if (strcmp(t, "double") == 0) return 8;
+        if (strcmp(t, "float") == 0) return 7;
+        if (strcmp(t, "unsigned long long") == 0) return 6;
+        if (strcmp(t, "long long") == 0) return 5;
+        if (strcmp(t, "unsigned long") == 0) return 4;
+        if (strcmp(t, "long") == 0) return 3;
+        if (strcmp(t, "unsigned int") == 0) return 2;
+        if (strcmp(t, "int") == 0) return 1;
+        if (strchr(t, '*')) return 20;
+        return 30;
+    }
+
+pub static int em_cast_target_non_scalar(const char *t)
+{
+    int begin, end, i;
+
+    if (!t || !t[0]) return 0;
+    begin = 0;
+    end = (int)strlen(t);
+    for (;;) {
+        int s, w;
+
+        while (begin < end && (t[begin] == ' ' || t[begin] == '\t')) begin++;
+        s = begin;
+        w = begin;
+        while (w < end && ((t[w] >= 'a' && t[w] <= 'z') || t[w] == '_')) w++;
+        if (w == s) break;
+        if (!((w - s == 5 && strncmp(t + s, "const", 5) == 0)
+              || (w - s == 8 && strncmp(t + s, "volatile", 8) == 0)
+              || (w - s == 8 && strncmp(t + s, "restrict", 8) == 0)))
+            break;
+        if (w >= end || (t[w] != ' ' && t[w] != '\t')) break;
+        begin = w;
+    }
+    while (end > begin && (t[end - 1] == ' ' || t[end - 1] == '\t')) end--;
+    if (begin >= end) return 0;
+    if (t[end - 1] == '*') return 0;
+    for (i = begin; i + 1 < end; i++)
+        if (t[i] == '(' && t[i + 1] == '*') return 0;
+    for (i = begin; i < end; i++)
+        if (t[i] == '[') return 1;
+    if (end - begin >= 7 && strncmp(t + begin, "struct ", 7) == 0) return 1;
+    if (end - begin >= 6 && strncmp(t + begin, "union ", 6) == 0) return 1;
+    return 0;
+}
+
+    /* LANG-41 (D34-8 档1): the statement-expression declarations for the
+       argument temporaries of one call, in argument order. */
+    /* The releases run after the call, in reverse argument order, so a
+       temporary built from an earlier one is released before its source. */
+    /* A call that only has argument temporaries (no converted `out` actual):
+       the same GNU statement-expression shape as `emit_outconv`. */
+    /* SH-131 O2: the side-table row for a call's owning argument temporary.
+       -1 means the call has none. */
+    /* SH-131 O2: a call with owning argument temporaries as ordinary C99
+       statements -- one declaration per argument, the call into the result
+       temporary the enclosing expression reads, then the caller's releases. */
+    /* SH-131 O2: a `.format()` sink as ordinary statements. `text3` names the
+       `String` temporary the enclosing expression reads. */
+    /* LANG-37: emit a `.format()` sink as one GNU statement expression. The
+       block's `b` is the `ct_str_alloc` call for the first literal segment and
+       `a` is the append list (the first list item, when it is a literal, has
+       already been consumed by the alloc). Tags must match the parser's
+       TMPL_FMT_* set: 0 literal, 1 Str, 2 String, 3 char *, 4 int, 5 long,
+       6 bool. Appends ignore the OOM result: a failed append leaves the
+       already-built prefix (the ARCH A4 degradation, no abort, no silent
+       truncation diagnostic). */
+/* PH-88: one node kind; the dispatcher read `kind` once. */
+/* SH-131: the `?` unwrap as plain statements at a declaration head. It is the
+   body `em_expr_try` used to wrap in a GNU statement expression, now emitted
+   in statement position; `out` is the temp that carries the success value. */
+/* LANG-45 S1b: a structured aggregate declaration keeps a `{0}` initializer
+   and hangs its field writes off `decl.b`. They are ordinary assignments, so
+   the normal fresh-move / place-retain rules apply; emitting them here also
+   keeps them out of the C declaration's initializer position. */
+/* SH-131: a match expression nested in a statement expression (a call
+   argument, an initialiser) is materialised into ordinary statements before
+   the statement and replaced by its result temporary. Post-order, so a nested
+   match in the subject is emitted first. */
+/* Find group `gi` of `enc` (groups separated by `|`). */
+
+pub static int emit_find_group(const char *enc, int gi, const char **start,
+                           const char **end)
+{
+    const char *p;
+    int i;
+
+    p = enc;
+    for (i = 0; ; i++) {
+        const char *bar;
+        bar = strchr(p, '|');
+        if (i == gi) {
+            *start = p;
+            *end = bar ? bar : p + strlen(p);
+            return 0;
+        }
+        if (!bar) return -1;
+        p = bar + 1;
+    }
+}
+
+/* S8b D2 (SH-195): the or-pattern text row is a local `Vec<int>`; these two
+   free entries append bytes and a signed decimal spelling. They are file-scope
+   on purpose: a record-method form made an inline call inside a `match` bind
+   the wrong vtable slot. */
+pub static int or_buf_add(Vec<char> *b, const char *s, int n)
+{
+    int i;
+
+    if (n <= 0) return 0;
+    for (i = 0; i < n; i++)
+        if (b->push(s[i]) == 0) return -1;
+    return 0;
+}
+pub static int or_buf_signed(Vec<char> *b, int v)
+{
+    int start, n, lo, hi, neg;
+    char c;
+
+    start = b->len();
+    neg = v < 0;
+    if (neg && EmitWritersNs::or_buf_add(b, "-", 1) != 0) return -1;
+    if (v == 0 && EmitWritersNs::or_buf_add(b, "0", 1) != 0) return -1;
+    while (v != 0) {
+        const char *dig = "0123456789";
+        int d = v % 10;
+
+        if (d < 0) d = -d;
+        c = dig[d];
+        if (EmitWritersNs::or_buf_add(b, &c, 1) != 0) return -1;
+        v = v / 10;
+    }
+    /* the digits arrived least-significant first: reverse them in place,
+       keeping the leading '-' where it is */
+    n = b->len();
+    lo = start + (neg ? 1 : 0);
+    hi = n - 1;
+    while (lo < hi) {
+        c = b->get(lo);
+        b->set(lo, b->get(hi));
+        b->set(hi, c);
+        lo++;
+        hi--;
+    }
+    return 0;
+}
+
+/* SH-131: the same match as ordinary statements. `ind` is the statement
+   indentation; `out` receives the result temporary (`_ct_mresK`). A negative
+   `ind` keeps the old expression form. */
+
+pub static const char *path_base_ptr(const char *p)
+{
+    const char *b = p;
+    const char *q;
+
+    for (q = p; *q; q++)
+        if (*q == '/' || *q == '\\') b = q + 1;
+    return b;
+}
+
+pub static int em_cast_operand_primary(int n)
+{
+    struct OwnHost *h = own_host();
+    int a = (*h->arena->node(n)).a;
+    int k;
+
+    if (a < 0) return 0;
+    k = (*h->arena->node(a)).kind;
+    return k == N_VAR || k == N_NUM || k == N_FNUM || k == N_STR;
+}
+
+/* tight: omit the operand parentheses; the caller guarantees a primary
+   operand (em_cast_operand_primary). */
+
+pub static int em_cast_write(struct Emitter *ct_host, int n, int tight)
+{
+    struct EmitWritersNs *ewns = EmitWritersNs::get();
+    const char *ct = (*ct_host->env.arena->node(n)).text;
+    const char *ctsub;
+    int save_disc;
+
+    ctsub = semantics::OwnText::emit_gsub_type_text(own_host(), ct);
+    if (ctsub) ct = ctsub;
+    /* SH-124: a non-scalar target reaching the emitter is a parser bug; fail
+       instead of writing `(struct X)(…)` into the product. */
+    if (EmitWritersNs::em_cast_target_non_scalar(ct))
+        return ct_host->fail_from(n, "a cast target must be a scalar or pointer type");
+    fprintf(ct_host->env.out, "(%s)", ct);
+    if (!tight) fputs("(", ct_host->env.out);
+    /* Phase 44: `(void)f()?` discards the payload, so the `?` must
+       release it. Only the direct operand qualifies: `(void)(f()? + 1)`
+       uses the value before the cast drops the sum. */
+    save_disc = ct_host->fails.try_discard;
+    if (strcmp(ct, "void") == 0 && (*ct_host->env.arena->node(n)).a >= 0
+        && (*ct_host->env.arena->node((*ct_host->env.arena->node(n)).a)).kind == N_TRY)
+        ct_host->fails.try_discard = 1;
+    if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) {
+        ct_host->fails.try_discard = save_disc;
+        return -1;
+    }
+    ct_host->fails.try_discard = save_disc;
+    if (!tight) fputs(")", ct_host->env.out);
+    return 0;
+}
+
+/* Emit the base of `->`, `.`, `[]` or a call: a cast gets its own outer pair
+   so the postfix operator applies to the cast result (T3-C1). */
+
+pub static int em_postfix_base(struct Emitter *ct_host, int a)
+{
+    struct EmitWritersNs *ewns = EmitWritersNs::get();
+    if (a < 0) return ewns->slices.expr->emit_expr(a);
+    if ((*ct_host->env.arena->node(a)).kind != N_CAST)
+        return ewns->slices.expr->emit_expr(a);
+    fputs("(", ct_host->env.out);
+    if (EmitWritersNs::em_cast_write(ct_host, a, EmitWritersNs::em_cast_operand_primary(a)) != 0) return -1;
+    fputs(")", ct_host->env.out);
+    return 0;
+}
 }
 
 pub trait EmitBufOps {
@@ -904,23 +1129,6 @@ pub struct OwnHost *own_host(void)
    temporary's type. Equal ranks must also spell the same type; anything else
    is refused rather than guessed. */
 struct EmitWritersNs;
-methods EmitWritersNs {
-pub static int cond_ctype_rank(const char *t)
-    {
-        if (!t) return 0;
-        if (strcmp(t, "long double") == 0) return 9;
-        if (strcmp(t, "double") == 0) return 8;
-        if (strcmp(t, "float") == 0) return 7;
-        if (strcmp(t, "unsigned long long") == 0) return 6;
-        if (strcmp(t, "long long") == 0) return 5;
-        if (strcmp(t, "unsigned long") == 0) return 4;
-        if (strcmp(t, "long") == 0) return 3;
-        if (strcmp(t, "unsigned int") == 0) return 2;
-        if (strcmp(t, "int") == 0) return 1;
-        if (strchr(t, '*')) return 20;
-        return 30;
-    }
-}
 
 /* SH-131 A3: the declared type of a `?:` value temporary. A `&&` / `||`
    result is `int`; a ternary takes the wider of its two arm types (the usual
@@ -1017,409 +1225,6 @@ pub struct EmitBuf {
    `R (*)(A)`) pass; a struct/union tag or an array is refused. An unknown bare
    name is left to the parser's table judgement. */
 struct EmitWritersNs;
-methods EmitWritersNs {
-pub static int em_cast_target_non_scalar(const char *t)
-{
-    int begin, end, i;
-
-    if (!t || !t[0]) return 0;
-    begin = 0;
-    end = (int)strlen(t);
-    for (;;) {
-        int s, w;
-
-        while (begin < end && (t[begin] == ' ' || t[begin] == '\t')) begin++;
-        s = begin;
-        w = begin;
-        while (w < end && ((t[w] >= 'a' && t[w] <= 'z') || t[w] == '_')) w++;
-        if (w == s) break;
-        if (!((w - s == 5 && strncmp(t + s, "const", 5) == 0)
-              || (w - s == 8 && strncmp(t + s, "volatile", 8) == 0)
-              || (w - s == 8 && strncmp(t + s, "restrict", 8) == 0)))
-            break;
-        if (w >= end || (t[w] != ' ' && t[w] != '\t')) break;
-        begin = w;
-    }
-    while (end > begin && (t[end - 1] == ' ' || t[end - 1] == '\t')) end--;
-    if (begin >= end) return 0;
-    if (t[end - 1] == '*') return 0;
-    for (i = begin; i + 1 < end; i++)
-        if (t[i] == '(' && t[i + 1] == '*') return 0;
-    for (i = begin; i < end; i++)
-        if (t[i] == '[') return 1;
-    if (end - begin >= 7 && strncmp(t + begin, "struct ", 7) == 0) return 1;
-    if (end - begin >= 6 && strncmp(t + begin, "union ", 6) == 0) return 1;
-    return 0;
-}
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    /* LANG-41 (D34-8 档1): the statement-expression declarations for the
-       argument temporaries of one call, in argument order. */
-
-
-    /* The releases run after the call, in reverse argument order, so a
-       temporary built from an earlier one is released before its source. */
-
-
-    /* A call that only has argument temporaries (no converted `out` actual):
-       the same GNU statement-expression shape as `emit_outconv`. */
-
-
-    /* SH-131 O2: the side-table row for a call's owning argument temporary.
-       -1 means the call has none. */
-
-
-    /* SH-131 O2: a call with owning argument temporaries as ordinary C99
-       statements -- one declaration per argument, the call into the result
-       temporary the enclosing expression reads, then the caller's releases. */
-
-
-    /* SH-131 O2: a `.format()` sink as ordinary statements. `text3` names the
-       `String` temporary the enclosing expression reads. */
-
-
-    /* LANG-37: emit a `.format()` sink as one GNU statement expression. The
-       block's `b` is the `ct_str_alloc` call for the first literal segment and
-       `a` is the append list (the first list item, when it is a literal, has
-       already been consumed by the alloc). Tags must match the parser's
-       TMPL_FMT_* set: 0 literal, 1 Str, 2 String, 3 char *, 4 int, 5 long,
-       6 bool. Appends ignore the OOM result: a failed append leaves the
-       already-built prefix (the ARCH A4 degradation, no abort, no silent
-       truncation diagnostic). */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/* PH-88: one node kind; the dispatcher read `kind` once. */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/* SH-131: the `?` unwrap as plain statements at a declaration head. It is the
-   body `em_expr_try` used to wrap in a GNU statement expression, now emitted
-   in statement position; `out` is the temp that carries the success value. */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/* LANG-45 S1b: a structured aggregate declaration keeps a `{0}` initializer
-   and hangs its field writes off `decl.b`. They are ordinary assignments, so
-   the normal fresh-move / place-retain rules apply; emitting them here also
-   keeps them out of the C declaration's initializer position. */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/* SH-131: a match expression nested in a statement expression (a call
-   argument, an initialiser) is materialised into ordinary statements before
-   the statement and replaced by its result temporary. Post-order, so a nested
-   match in the subject is emitted first. */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/* Find group `gi` of `enc` (groups separated by `|`). */
-struct EmitWritersNs;
-methods EmitWritersNs {
-pub static int emit_find_group(const char *enc, int gi, const char **start,
-                           const char **end)
-{
-    const char *p;
-    int i;
-
-    p = enc;
-    for (i = 0; ; i++) {
-        const char *bar;
-        bar = strchr(p, '|');
-        if (i == gi) {
-            *start = p;
-            *end = bar ? bar : p + strlen(p);
-            return 0;
-        }
-        if (!bar) return -1;
-        p = bar + 1;
-    }
-}
-
-/* S8b D2 (SH-195): the or-pattern text row is a local `Vec<int>`; these two
-   free entries append bytes and a signed decimal spelling. They are file-scope
-   on purpose: a record-method form made an inline call inside a `match` bind
-   the wrong vtable slot. */
-pub static int or_buf_add(Vec<char> *b, const char *s, int n)
-{
-    int i;
-
-    if (n <= 0) return 0;
-    for (i = 0; i < n; i++)
-        if (b->push(s[i]) == 0) return -1;
-    return 0;
-}
-pub static int or_buf_signed(Vec<char> *b, int v)
-{
-    int start, n, lo, hi, neg;
-    char c;
-
-    start = b->len();
-    neg = v < 0;
-    if (neg && EmitWritersNs::or_buf_add(b, "-", 1) != 0) return -1;
-    if (v == 0 && EmitWritersNs::or_buf_add(b, "0", 1) != 0) return -1;
-    while (v != 0) {
-        const char *dig = "0123456789";
-        int d = v % 10;
-
-        if (d < 0) d = -d;
-        c = dig[d];
-        if (EmitWritersNs::or_buf_add(b, &c, 1) != 0) return -1;
-        v = v / 10;
-    }
-    /* the digits arrived least-significant first: reverse them in place,
-       keeping the leading '-' where it is */
-    n = b->len();
-    lo = start + (neg ? 1 : 0);
-    hi = n - 1;
-    while (lo < hi) {
-        c = b->get(lo);
-        b->set(lo, b->get(hi));
-        b->set(hi, c);
-        lo++;
-        hi--;
-    }
-    return 0;
-}
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/* SH-131: the same match as ordinary statements. `ind` is the statement
-   indentation; `out` receives the result temporary (`_ct_mresK`). A negative
-   `ind` keeps the old expression form. */
-
-
-
-
-struct EmitWritersNs;
-methods EmitWritersNs {
-pub static const char *path_base_ptr(const char *p)
-{
-    const char *b = p;
-    const char *q;
-
-    for (q = p; *q; q++)
-        if (*q == '/' || *q == '\\') b = q + 1;
-    return b;
-}
-}
 
 /* LANG-44: 1 when an assignment source only writes a null handle (`0`,
    `(struct Buf *)0`). A zero handle is initialisation, not a transfer; a
@@ -4385,71 +4190,6 @@ impl EmitInlineOps for EmitInline {
    cast. A cast operand is a cast-expression, so a primary operand needs no
    second pair and the emitted text keeps the source shape. */
 struct EmitWritersNs;
-methods EmitWritersNs {
-pub static int em_cast_operand_primary(int n)
-{
-    struct OwnHost *h = own_host();
-    int a = (*h->arena->node(n)).a;
-    int k;
-
-    if (a < 0) return 0;
-    k = (*h->arena->node(a)).kind;
-    return k == N_VAR || k == N_NUM || k == N_FNUM || k == N_STR;
-}
-}
-
-/* tight: omit the operand parentheses; the caller guarantees a primary
-   operand (em_cast_operand_primary). */
-struct EmitWritersNs;
-methods EmitWritersNs {
-pub static int em_cast_write(struct Emitter *ct_host, int n, int tight)
-{
-    struct EmitWritersNs *ewns = EmitWritersNs::get();
-    const char *ct = (*ct_host->env.arena->node(n)).text;
-    const char *ctsub;
-    int save_disc;
-
-    ctsub = semantics::OwnText::emit_gsub_type_text(own_host(), ct);
-    if (ctsub) ct = ctsub;
-    /* SH-124: a non-scalar target reaching the emitter is a parser bug; fail
-       instead of writing `(struct X)(…)` into the product. */
-    if (EmitWritersNs::em_cast_target_non_scalar(ct))
-        return ct_host->fail_from(n, "a cast target must be a scalar or pointer type");
-    fprintf(ct_host->env.out, "(%s)", ct);
-    if (!tight) fputs("(", ct_host->env.out);
-    /* Phase 44: `(void)f()?` discards the payload, so the `?` must
-       release it. Only the direct operand qualifies: `(void)(f()? + 1)`
-       uses the value before the cast drops the sum. */
-    save_disc = ct_host->fails.try_discard;
-    if (strcmp(ct, "void") == 0 && (*ct_host->env.arena->node(n)).a >= 0
-        && (*ct_host->env.arena->node((*ct_host->env.arena->node(n)).a)).kind == N_TRY)
-        ct_host->fails.try_discard = 1;
-    if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) {
-        ct_host->fails.try_discard = save_disc;
-        return -1;
-    }
-    ct_host->fails.try_discard = save_disc;
-    if (!tight) fputs(")", ct_host->env.out);
-    return 0;
-}
-}
-
-/* Emit the base of `->`, `.`, `[]` or a call: a cast gets its own outer pair
-   so the postfix operator applies to the cast result (T3-C1). */
-struct EmitWritersNs;
-methods EmitWritersNs {
-pub static int em_postfix_base(struct Emitter *ct_host, int a)
-{
-    struct EmitWritersNs *ewns = EmitWritersNs::get();
-    if (a < 0) return ewns->slices.expr->emit_expr(a);
-    if ((*ct_host->env.arena->node(a)).kind != N_CAST)
-        return ewns->slices.expr->emit_expr(a);
-    fputs("(", ct_host->env.out);
-    if (EmitWritersNs::em_cast_write(ct_host, a, EmitWritersNs::em_cast_operand_primary(a)) != 0) return -1;
-    fputs(")", ct_host->env.out);
-    return 0;
-}
-}
 
 impl EmitExprKindOps for EmitExprKind {
     int em_expr_addr(int n, int nk)
