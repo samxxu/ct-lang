@@ -63,9 +63,7 @@ methods PkgGitNs {
         (*out)[o] = 0;
         return 0;
     }
-}
-struct PkgGitNs;
-methods PkgGitNs {
+
     pub static int pkgo_git_diag(struct Pkg *self_, const char *errfile, const char *cache,
                             const char *spec)
     {
@@ -225,26 +223,20 @@ methods PkgGitNs {
         remove(errfile);
         return 0;
     }
-}
-struct PkgGitNs;
-methods PkgGitNs {
+
     pub static int pkgo_git_avail(struct Pkg *self_)
     {
         (void)self_;
         return system("git --version >/dev/null 2>&1") == 0;
     }
-}
-struct PkgGitNs;
-methods PkgGitNs {
+
     pub static int pkgo_sh_quote(struct Pkg *self_, const char *s, char **out, int *cap)
     {
         if (*out == 0 && PkgTextNs::pkgo_text_grow(self_, out, cap, 1) != 0) return -1;
         (*out)[0] = 0;
         return PkgTextBufNs::pkgo_text_quote(self_, out, cap, s);
     }
-}
-struct PkgGitNs;
-methods PkgGitNs {
+
     pub static int pkgo_sh_quote_flags(struct Pkg *self_, const char *s, char **out, int *cap)
     {
         const char *p;
@@ -270,9 +262,7 @@ methods PkgGitNs {
         }
         return 0;
     }
-}
-struct PkgGitNs;
-methods PkgGitNs {
+
     pub static int pkgo_git_run(struct Pkg *self_, const char *errfile, const char *cmd, const char *outfile)
     {
         char *full, *qo, *qe;
@@ -352,9 +342,7 @@ methods PkgGitNs {
         }
         return system(full);
     }
-}
-struct PkgGitNs;
-methods PkgGitNs {
+
     pub static int pkgo_read_line_of(struct Pkg *self_, const char *path, char **buf, int *cap)
     {
         FILE *f;
@@ -381,9 +369,7 @@ methods PkgGitNs {
         (*buf)[n] = 0;
         return 0;
     }
-}
-struct PkgGitNs;
-methods PkgGitNs {
+
     pub static int pkgo_git_pick_tag(struct Pkg *self_, const char *errfile, const char *cache, const char *range, char *tag, size_t tcap)
     {
         char *q1, *cmd, *out, *root, *line;

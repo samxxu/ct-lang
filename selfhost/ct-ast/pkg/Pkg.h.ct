@@ -412,7 +412,6 @@ oom:
     fprintf(stderr, "%s: out of memory while verifying '%s'\n", prog, path);
     return 2;
 }
-}
 
 /* `ct index refresh --packages <list> --out <index> [--check]` (PKG-18).
    The package list is a local stand-in for the index repo's fixed repo set:
@@ -430,8 +429,7 @@ oom:
    same SHA-256 stream the contract publishes. Nothing here fetches: the
    caller has already materialised the package trees, so this slice can be
    accepted without network or credentials. */
-struct PkgCommandNs;
-methods PkgCommandNs {
+
 static int pir_parse_args(int argc, char **argv, const char *prog,
                            const char *version, int *check,
                            char **list_path, char **out_path)
@@ -495,10 +493,7 @@ static int pir_parse_args(int argc, char **argv, const char *prog,
     }
     return 0;
 }
-}
 
-struct PkgCommandNs;
-methods PkgCommandNs {
 static int pir_load_rows(const char *list_path, const char *prog,
                          const char *out_path, Vec<IndexRow> *rows_out,
                          int *nrows_out, int *seen_out, int *nerr_out,
@@ -698,10 +693,7 @@ refresh_oom:
     fprintf(stderr, "%s: out of memory while refreshing '%s'\n", prog, out_path);
     return 2;
 }
-}
 
-struct PkgCommandNs;
-methods PkgCommandNs {
 static void pir_print_errors(char *errs, int nerr, int seen)
 {
     int i;
@@ -714,10 +706,7 @@ static void pir_print_errors(char *errs, int nerr, int seen)
     }
     printf("index refresh: FAIL (%d error(s) in %d package row(s))\n", nerr, seen);
 }
-}
 
-struct PkgCommandNs;
-methods PkgCommandNs {
 static void pir_sort_rows(struct IndexRow *rows, int nrows)
 {
     struct IndexRow tmp;
@@ -746,10 +735,7 @@ static void pir_sort_rows(struct IndexRow *rows, int nrows)
         memcpy(&rows[j + 1], &tmp, sizeof tmp);
     }
 }
-}
 
-struct PkgCommandNs;
-methods PkgCommandNs {
 static int pir_format_rows(struct IndexRow *rows, int nrows,
                            char **buf_out, size_t *off_out,
                            const char *prog, const char *out_path)
@@ -786,10 +772,7 @@ static int pir_format_rows(struct IndexRow *rows, int nrows,
     *off_out = off;
     return 0;
 }
-}
 
-struct PkgCommandNs;
-methods PkgCommandNs {
 static int pir_check_index(const char *out_path, const char *buf, size_t off,
                            int nrows, const char *prog)
 {
@@ -850,10 +833,7 @@ static int pir_check_index(const char *out_path, const char *buf, size_t off,
     printf("index refresh: FAIL (index differs)\n");
     return 1;
 }
-}
 
-struct PkgCommandNs;
-methods PkgCommandNs {
 static int pir_write_index(const char *out_path, const char *buf, size_t off,
                            int nrows, const char *prog)
 {
@@ -901,10 +881,7 @@ static int pir_write_index(const char *out_path, const char *buf, size_t off,
     printf("index refresh: OK (%d rows)\n", nrows);
     return 0;
 }
-}
 
-struct PkgCommandNs;
-methods PkgCommandNs {
 pub static int pkg_index_refresh(int argc, char **argv, const char *prog, const char *version)
 {
     int check, rc, nrows, seen, nerr, errscap = 0, bufcap = 0;
@@ -942,7 +919,6 @@ pub static int pkg_index_refresh(int argc, char **argv, const char *prog, const 
     source::TextNs::release(&buf, &bufcap);
     return rc;
 }
-}
 
 /* `ct index refresh --packages <list> --out <index> [--check]` (PKG-18).
    The package list is a local stand-in for the index repo's fixed repo set:
@@ -952,18 +928,7 @@ pub static int pkg_index_refresh(int argc, char **argv, const char *prog, const 
    same SHA-256 stream the contract publishes. Nothing here fetches: the
    caller has already materialised the package trees, so this slice can be
    accepted without network or credentials. */
-
-
-
-
-
-
-
-
-
-
 /* ---- S0: lock format recognition -------------------------------------- */
-
 /* S2: the build-time lock reader. The driver calls this before `build_main`
    and appends every root as an explicit `-I` (after the user's own flags), so
    import resolution and the existing duplicate/clash rules stay unchanged.
@@ -974,8 +939,7 @@ pub static int pkg_index_refresh(int argc, char **argv, const char *prog, const 
    local tree against the locked digest instead of bypassing the row. */
 /* S1a-0 C2k: `roots`/`notes` are row-of-pointer tables (each entry an
    exact-size owned string), so a deep store or package path is not cut. */
-struct PkgCommandNs;
-methods PkgCommandNs {
+
 pub static int ct_pkg_lock_roots(const char *prog, int locked, int allow_dev,
                       Vec<char *> *roots, int *nroots,
                       Vec<char *> *notes, int *nnotes)

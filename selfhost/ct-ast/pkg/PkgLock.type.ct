@@ -68,9 +68,7 @@ pub static int pkgo_lock_append(struct LockBuffer *lock, const char *s)
         if (lock->buf.push(s[i]) == 0) return -1;
     return 0;
 }
-}
-struct PkgLockNs;
-methods PkgLockNs {
+
 pub static int pkg_lockrows_ensure(Vec<LockRow> *rows, int need)
 {
     if (need > CAP_LIMIT) return -1;
@@ -81,9 +79,7 @@ pub static int pkg_lockrows_ensure(Vec<LockRow> *rows, int need)
     }
     return 0;
 }
-}
-struct PkgLockNs;
-methods PkgLockNs {
+
 pub static int pkg_lockparsed_ensure(Vec<LockParsedRow> *rows, int need)
 {
     if (need > CAP_LIMIT) return -1;
@@ -94,9 +90,7 @@ pub static int pkg_lockparsed_ensure(Vec<LockParsedRow> *rows, int need)
     }
     return 0;
 }
-}
-struct PkgLockNs;
-methods PkgLockNs {
+
 pub static int pkg_verify_lock(const char *prog, int actual, Vec<LockRow> *rows, int *nlock)
 {
     FILE *f;
@@ -280,9 +274,7 @@ pub static int pkg_verify_lock(const char *prog, int actual, Vec<LockRow> *rows,
         }
     return rc;
 }
-}
-struct PkgLockNs;
-methods PkgLockNs {
+
 pub static int pkg_lock_keep(struct Pkg *self_, Vec<char *> *seen, char *dst, size_t cap)
 {
     FILE *f;
@@ -341,9 +333,7 @@ pub static int pkg_lock_keep(struct Pkg *self_, Vec<char *> *seen, char *dst, si
     }
     return 0;
 }
-}
-struct PkgLockNs;
-methods PkgLockNs {
+
 pub static int pkg_update_v2(const char *prog)
 {
     FILE *f;
@@ -462,17 +452,13 @@ pub static int pkg_update_v2(const char *prog)
             "  (a git URL, a local directory, or an index-resolved publisher/name)\n");
     return 1;
 }
-}
-struct PkgLockNs;
-methods PkgLockNs {
+
 pub static int pkg_update(const char *prog)
 {
     (void)prog;
     return PkgLockNs::pkg_update_v2(prog);
 }
-}
-struct PkgLockNs;
-methods PkgLockNs {
+
 pub static int pkg_verify_strict(void)
 {
     FILE *f;
@@ -531,9 +517,7 @@ pub static int pkg_verify_strict(void)
     fclose(f);
     return 0;
 }
-}
-struct PkgLockNs;
-methods PkgLockNs {
+
 pub static int pkg_verify(const char *prog, int strict)
 {
     Vec<LockRow> lrows;
@@ -545,9 +529,7 @@ pub static int pkg_verify(const char *prog, int strict)
     printf("verified %d package(s)\n", nlock);
     return 0;
 }
-}
-struct PkgLockNs;
-methods PkgLockNs {
+
 pub static int manifest_strict_default(void)
 {
     FILE *f;

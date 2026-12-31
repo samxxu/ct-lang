@@ -607,6 +607,191 @@ methods OwnText {
             return 1;
     return 0;
 }
+
+    pub static const char * emit_gsub_type_text(struct OwnHost *h, const char *type)
+{
+    const char *cur;
+    int i;
+
+    if ((*h->gtntparam) <= 0) return (const char *)0;
+    cur = type ? type : "";
+    for (i = 0; i < (*h->gtntparam); i++) {
+        if (!h->gtparam->get(i) || !h->gtparam->get(i)[0]) continue;
+        if (!h->gtarg->get(i)) continue;
+        cur = symbols::TypeTextNs::generic_subst_text(cur, h->gtparam->get(i),
+                                                    h->gtarg->get(i));
+        if (!cur) return (const char *)0;
+    }
+    /* A substituted spelling may still name an instance. The char* reader is
+       given a formal-limit block so an ordinary instance still resolves; a
+       spelling past it keeps the template-shaped answer, exactly as before. */
+    if (strchr(cur, '<')) {
+        char *res = (char *)malloc(TEXT_LIMIT);
+        const char *pooled;
+        if (!res) return (const char *)0;
+        if (h->sym->adt()->regs->inst.ct_inst_resolve(cur, res, TEXT_LIMIT) != 0) {
+            free(res);
+            return (const char *)0;
+        }
+        pooled = source::InternNs::intern(res);
+        free(res);
+        return pooled;
+    }
+    return cur;
+}
+
+    pub static const char * sb_norm_text(struct OwnHost *h, const char *in)
+{
+    const char *t = in;
+    const char *sub = OwnText::emit_gsub_type_text(h, in);
+    if (sub) t = sub;
+    if (strchr(t, '<')) {
+        char *res = (char *)malloc(TEXT_LIMIT);
+        const char *pooled;
+        if (!res) return (const char *)0;
+        if (h->sym->adt()->regs->inst.ct_inst_resolve(t, res, TEXT_LIMIT) == 0) {
+            pooled = source::InternNs::intern(res);
+            free(res);
+            return pooled;
+        }
+        free(res);
+    }
+    return t;
+}
+
+    pub static int sb_is_tparam(struct OwnHost *h, const char *raw)
+{
+    size_t n;
+    int i;
+    if (!raw) return 0;
+    n = strlen(raw);
+    while (n > 0 && (raw[n - 1] == ' ' || raw[n - 1] == '\t' || raw[n - 1] == '*')) n--;
+    if (n == 0) return 0;
+    for (i = 0; i < (*h->gtntparam); i++)
+        if (h->gtparam->get(i) && h->gtparam->get(i)[0]
+            && strlen(h->gtparam->get(i)) == n
+            && strncmp(raw, h->gtparam->get(i), n) == 0) return 1;
+    return 0;
+}
+
+    pub static const char * sb_raw_text(struct OwnHost *h, int n)
+{
+    if (n < 0 || (*h->arena->node(n)).kind != N_RAW) return 0;
+    if ((*h->arena->node(n)).aux) return ast::StrPool::get()->at( (int)(*h->arena->node(n)).num);
+    return (*h->arena->node(n)).text;
+}
+
+    pub static int sb_container_view(const char *method)
+{
+    if (!OwnRows::own_state()->recv[0]) return 0;
+    if (strncmp(OwnRows::own_state()->recv, "Vec_", 4) != 0 && strncmp(OwnRows::own_state()->recv, "Map_", 4) != 0)
+        return 0;
+    return strcmp(OwnRows::own_state()->method, method) == 0;
+}
+
+    pub static int sb_life_prefix_base(struct OwnHost *h, const char *base)
+{
+    int i;
+
+    if (!base) return 0;
+    for (i = 0; g_life_prefixes[i]; i++)
+        if (strncmp(base, g_life_prefixes[i],
+                    strlen(g_life_prefixes[i])) == 0)
+            return 1;
+    return h->is_builtin_box(base);
+}
+
+    pub static const char * sb_life_prefix_text(struct OwnHost *h, const char *type)
+{
+    const char *base;
+    int k, ai, n;
+    struct Adt *adts;
+    if (!type || !type[0] || strchr(type, '*')) return 0;
+    k = symbols::TypeTextNs::is_string_value(type);
+    if (k) return h->prefix(k);
+    base = OwnType::adt_base_type_text(h, type);
+    if (OwnText::sb_life_prefix_base(h, base)) return base;
+    struct AdtTable *w11_adt_322 = h->sym->adt();
+    ai = w11_adt_322->adt_from_type(type);
+    if (ai < 0 || !OwnRecHost::adt_owns(h, ai, 0)) return 0;
+    adts = h->sym->adt()->regs->adt.ct_adts(&n);
+    if (!adts || ai >= n) return 0;
+    return adts[ai].full;
+}
+
+    pub static int sb_field_key(struct OwnHost *h, int lhs, const char **base,
+                        const char **field, int *owner)
+{
+    int b, vi;
+    if (lhs < 0) return 0;
+    if ((*h->arena->node(lhs)).kind != N_MEMBER && (*h->arena->node(lhs)).kind != N_ARROW)
+        return 0;
+    b = (*h->arena->node(lhs)).a;
+    if (b < 0 || (*h->arena->node(b)).kind != N_VAR) return 0;
+    /* S1a-0 C2p-8: both halves are already pool texts; hand them out as
+       views so a 2000-byte local / field name is not cut at a 160 row. */
+    *base = (*h->arena->node(b)).text2;
+    *field = (*h->arena->node(lhs)).text2;
+    vi = OwnFind::sb_lfind(h, *base);
+    if (vi >= 0) {
+        *owner = vi;
+        return 1;
+    }
+    struct ParseCtx *w11_ctx_368 = h->sym->ctx();
+    vi = w11_ctx_368->find_var(*base);
+    struct Scope *w11_scope_369 = h->sym->scope();
+    if (vi >= 0 && w11_scope_369->var_at(vi)->is_global) {
+        *owner = -1;
+        return 1;
+    }
+    return 0;
+}
+
+    pub static int sb_path_is(const char *path, const char *base, const char *field)
+{
+    size_t lb, lf;
+    if (!path) return 0;
+    lb = strlen(base);
+    lf = strlen(field);
+    return strlen(path) == lb + 1 + lf
+        && strncmp(path, base, lb) == 0
+        && path[lb] == '.'
+        && strcmp(path + lb + 1, field) == 0;
+}
+
+    pub static const char * sb_norm_own_type_text(struct OwnHost *h, const char *t)
+{
+    int ai, n;
+    struct Adt *adts;
+    (void)h;
+    if (strncmp(t, "struct ", 7) == 0) return t;
+    struct AdtTable *w11_adt_328 = h->sym->adt();
+    ai = w11_adt_328->adt_from_type(t);
+    if (ai < 0) return t;
+    adts = h->sym->adt()->regs->adt.ct_adts(&n);
+    if (!adts || ai >= n) return t;
+    return source::ct_internf("struct %s", adts[ai].full);
+}
+
+    pub static int sb_owning_struct_type(struct OwnHost *h, const char *type)
+{
+    const char *t, *sname;
+    int is_ptr, si, fi;
+    if (!type || !type[0]) return 0;
+    if (strchr(type, '*') || strchr(type, '[')) return 0;
+    t = OwnText::sb_norm_text(h, type);
+    if (!t) return 0;
+    if (!semantics::TypeInferIface::tc_concrete_struct_text(h->ty, t, &sname, &is_ptr)) return 0;
+    if (is_ptr) return 0;
+    struct AdtTable *w11_adt_329 = h->sym->adt();
+    si = w11_adt_329->find_struct(sname);
+    if (si < 0) return 0;
+    for (fi = 0; fi < w11_adt_329->struct_at(si)->nfields; fi++)
+        if (!w11_adt_329->struct_field_at(si, fi)->dims[0]
+            && symbols::TypeTextNs::is_string_value(w11_adt_329->struct_field_at(si, fi)->type))
+            return 1;
+    return 0;
+}
 }
 
 methods OwnSession {
@@ -715,63 +900,7 @@ methods OwnType {
     while (n > 0 && (b[n - 1] == ' ' || b[n - 1] == '\t')) n--;
     return source::InternNs::intern_len(b, (int)n);
 }
-}
 
-methods OwnText {
-    pub static const char * emit_gsub_type_text(struct OwnHost *h, const char *type)
-{
-    const char *cur;
-    int i;
-
-    if ((*h->gtntparam) <= 0) return (const char *)0;
-    cur = type ? type : "";
-    for (i = 0; i < (*h->gtntparam); i++) {
-        if (!h->gtparam->get(i) || !h->gtparam->get(i)[0]) continue;
-        if (!h->gtarg->get(i)) continue;
-        cur = symbols::TypeTextNs::generic_subst_text(cur, h->gtparam->get(i),
-                                                    h->gtarg->get(i));
-        if (!cur) return (const char *)0;
-    }
-    /* A substituted spelling may still name an instance. The char* reader is
-       given a formal-limit block so an ordinary instance still resolves; a
-       spelling past it keeps the template-shaped answer, exactly as before. */
-    if (strchr(cur, '<')) {
-        char *res = (char *)malloc(TEXT_LIMIT);
-        const char *pooled;
-        if (!res) return (const char *)0;
-        if (h->sym->adt()->regs->inst.ct_inst_resolve(cur, res, TEXT_LIMIT) != 0) {
-            free(res);
-            return (const char *)0;
-        }
-        pooled = source::InternNs::intern(res);
-        free(res);
-        return pooled;
-    }
-    return cur;
-}
-
-    pub static const char * sb_norm_text(struct OwnHost *h, const char *in)
-{
-    const char *t = in;
-    const char *sub = OwnText::emit_gsub_type_text(h, in);
-    if (sub) t = sub;
-    if (strchr(t, '<')) {
-        char *res = (char *)malloc(TEXT_LIMIT);
-        const char *pooled;
-        if (!res) return (const char *)0;
-        if (h->sym->adt()->regs->inst.ct_inst_resolve(t, res, TEXT_LIMIT) == 0) {
-            pooled = source::InternNs::intern(res);
-            free(res);
-            return pooled;
-        }
-        free(res);
-    }
-    return t;
-}
-}
-
-
-methods OwnType {
     pub static const char * adt_base_type_text(struct OwnHost *h, const char *type)
 {
     const char *t = OwnText::sb_norm_text(h, type);
@@ -779,24 +908,226 @@ methods OwnType {
     if (!t) return (const char *)0;
     return OwnType::base_type_text(t);
 }
-}
 
-methods OwnText {
-    pub static int sb_is_tparam(struct OwnHost *h, const char *raw)
+    pub static int sb_payload_autodrop_type(struct OwnHost *h, const char *type)
 {
-    size_t n;
-    int i;
-    if (!raw) return 0;
-    n = strlen(raw);
-    while (n > 0 && (raw[n - 1] == ' ' || raw[n - 1] == '\t' || raw[n - 1] == '*')) n--;
-    if (n == 0) return 0;
-    for (i = 0; i < (*h->gtntparam); i++)
-        if (h->gtparam->get(i) && h->gtparam->get(i)[0]
-            && strlen(h->gtparam->get(i)) == n
-            && strncmp(raw, h->gtparam->get(i), n) == 0) return 1;
+    const char *base;
+
+    if (!type || !type[0] || strchr(type, '*') || strchr(type, '[')) return 0;
+    /* the template spelling inside `impl<T> Option<T>`'s own body */
+    if (strncmp(type, "Option<", 7) == 0 || strncmp(type, "Result<", 7) == 0)
+        return 1;
+    if (strncmp(type, "struct Option<", 14) == 0
+        || strncmp(type, "struct Result<", 14) == 0)
+        return 1;
+    base = OwnType::adt_base_type_text(h, type);
+    if (!base) return 0;
+    if (strncmp(base, "Option_", 7) == 0) return 1;
+    if (strncmp(base, "Result_", 7) == 0) return 1;
     return 0;
 }
+
+    pub static int sb_value_type_owns(struct OwnHost *h, const char *type)
+{
+    int ai;
+    if (!type || !type[0] || strchr(type, '*')) return 0;
+    if (symbols::TypeTextNs::is_string_value(type)) return 1;
+    /* LANG-43/44: an `Option` / `Result` value and a local container / Box
+       handle own their payload, so a by-value return materialises and moves
+       them exactly like a `String` handle. */
+    if (OwnType::sb_payload_autodrop_type(h, type)) return 1;
+    struct AdtTable *w11_adt_332 = h->sym->adt();
+    ai = w11_adt_332->adt_from_type(type);
+    return ai >= 0 && OwnRecHost::adt_owns(h, ai, 0);
 }
+
+    pub static void sb_autodrop_clear_name(struct OwnHost *h, const char *name)
+{
+    int i;
+
+    if (!name || !name[0]) return;
+    i = OwnFind::sb_find(h, name);
+    if (i >= 0 && OwnRows::sb_live_at(i)->adrop) OwnRows::sb_live_at(i)->own = 0;
+}
+
+    pub static void sb_autodrop_mark_expr(struct OwnHost *h, int expr)
+{
+    int i;
+
+    if (expr < 0) return;
+    for (i = OwnRows::sb_live_len() - 1; i >= 0; i--) {
+        if (!OwnRows::sb_live_at(i)->adrop || !OwnRows::sb_live_at(i)->own) continue;
+        if (h->node_mentions(h->ctx, expr, OwnRows::sb_live_at(i)->name)) OwnRows::sb_live_at(i)->own = 0;
+    }
+}
+
+    pub static int sb_container_autodrop_type(struct OwnHost *h, const char *type)
+{
+    const char *base;
+
+    if (!type || !type[0] || strchr(type, '*') || strchr(type, '[')) return 0;
+    if (strncmp(type, "Vec<", 4) == 0 || strncmp(type, "Map<", 4) == 0
+        || strncmp(type, "Box<", 4) == 0)
+        return 1;
+    if (strncmp(type, "struct Vec<", 11) == 0
+        || strncmp(type, "struct Map<", 11) == 0
+        || strncmp(type, "struct Box<", 11) == 0)
+        return 1;
+    base = OwnType::adt_base_type_text(h, type);
+    if (!base) return 0;
+    if (strncmp(base, "Vec_", 4) == 0 || strncmp(base, "Map_", 4) == 0)
+        return 1;
+    if (h->is_builtin_box(base)) return 1;
+    return 0;
+}
+
+    pub static int sb_value_autodrop_type(struct OwnHost *h, const char *type)
+{
+    return OwnType::sb_payload_autodrop_type(h, type)
+           || OwnType::sb_container_autodrop_type(h, type);
+}
+
+/* SH-156: the base name of a by-value user struct that adopts `Drop`, or 0.
+   The handles this planner already tracks (String / U16String, containers,
+   `Option` / `Result`, owning ADTs) keep their own release protocol; a plain
+   `use Drop` struct is the one value whose scope exit must call
+   `<S>_Drop_drop(&local)` (the field glue is generated for the host). */
+    pub static const char * sb_value_drop_base(struct OwnHost *h, const char *type)
+{
+    const char *t, *b;
+    size_t n;
+    int si;
+    struct AdtTable *ads;
+
+    if (!type || !type[0] || strchr(type, '*') || strchr(type, '[')) return 0;
+    /* a generic instance body's local keeps the template spelling `K`; the
+       substitution points at String here, but K is not this unit's host */
+    if (OwnText::sb_is_tparam(h, type)) return 0;
+    if (symbols::TypeTextNs::is_string_value(type)) return 0;
+    if (OwnType::sb_payload_autodrop_type(h, type)) return 0;
+    if (OwnType::sb_container_autodrop_type(h, type)) return 0;
+    t = OwnText::sb_norm_text(h, type);
+    if (!t || !t[0]) return 0;
+    b = t;
+    if (strncmp(b, "struct ", 7) == 0) b += 7;
+    else if (strncmp(b, "union ", 6) == 0) return 0;
+    n = strlen(b);
+    while (n > 0 && (b[n - 1] == ' ' || b[n - 1] == '\t' || b[n - 1] == '*')) n--;
+    if (n <= 0) return 0;
+    b = source::InternNs::intern_len(b, (int)n);
+    if (!b) return 0;
+    ads = h->sym->adt();
+    si = ads->find_struct(b);
+    if (si < 0 || ads->struct_at(si)->is_template) return 0;
+    if (!ads->struct_at(si)->uses_drop) return 0;
+    return b;
+}
+
+    pub static void sb_own_clear_name(struct OwnHost *h, const char *name)
+{
+    int i;
+
+    (void)h;
+    if (!name || !name[0]) return;
+    for (i = OwnRows::sb_live_len() - 1; i >= 0; i--)
+        if (OwnRows::sb_live_at(i)->name && strcmp(OwnRows::sb_live_at(i)->name, name) == 0) {
+            OwnRows::sb_live_at(i)->own = 0;
+            return;
+        }
+}
+
+/* TEST-35: a provably scalar-valued expression cannot hand an owning handle to
+   a call. `sb_expr_type_text` resolves only a place (`x`, `x.f`, `*p`,
+   `a[i]`); a ternary / binary node has no stamped type, and `sb_autodrop_arg`
+   used to read that "unknown" as "maybe a handle" and clear every owning local
+   the expression named. `f(ok.ok ? 1 : 0)` and `f(x.len() + 1)` only read the
+   value, so the local keeps its scope release. An unresolved shape (a call /
+   method / compound / closure leaf) still takes the conservative handoff rule.
+
+   `sb_expr_scalar_leaf` classifies one arm / operand; it does not recurse (a
+   static method cannot call itself before its row exists). `sb_expr_scalar_value`
+   combines the compound shapes with it. */
+    pub static int sb_expr_scalar_leaf(struct OwnHost *h, int expr)
+{
+    int k;
+    const char *t;
+
+    if (expr < 0) return 0;
+    k = (*h->arena->node(expr)).kind;
+    /* a numeric literal, a scalar unary op or a scalar cast is never a handle */
+    if (k == N_NUM || k == N_UNARY || k == N_CAST) return 1;
+    /* every non-comma binary operator is arithmetic / comparison / logical */
+    if (k == N_BIN && (*h->arena->node(expr)).aux != B_COMMA) return 1;
+    t = OwnRecHost::sb_expr_type_text(h, expr);
+    return t && OwnText::sb_scalar_text(t);
+}
+
+    pub static int sb_expr_scalar_value(struct OwnHost *h, int expr)
+{
+    int k;
+
+    if (expr < 0) return 0;
+    k = (*h->arena->node(expr)).kind;
+    if (k == N_NUM || k == N_UNARY || k == N_CAST) return 1;
+    if (k == N_BIN) {
+        /* the comma operator's value is its right operand */
+        if ((*h->arena->node(expr)).aux != B_COMMA) return 1;
+        return OwnType::sb_expr_scalar_leaf(h, (*h->arena->node(expr)).b);
+    }
+    /* C requires the arms to agree, so one scalar arm makes the result scalar */
+    if (k == N_TERN)
+        return OwnType::sb_expr_scalar_leaf(h, (*h->arena->node(expr)).b)
+            || OwnType::sb_expr_scalar_leaf(h, (*h->arena->node(expr)).c);
+    return OwnType::sb_expr_scalar_leaf(h, expr);
+}
+
+    pub static void sb_autodrop_arg(struct OwnHost *h, int expr)
+{
+    int k;
+    const char *t;
+
+    if (expr < 0) return;
+    k = (*h->arena->node(expr)).kind;
+    if (k == N_VAR) {
+        OwnType::sb_autodrop_clear_name(h, (*h->arena->node(expr)).text2);
+        return;
+    }
+    if (k == N_ADDR) {
+        /* `&v` hands the handle out; `&v.field` names a subobject for the
+           duration of the call (the element glue writes through it), so it
+           does not transfer the handle. */
+        if ((*h->arena->node(expr)).a >= 0
+            && (*h->arena->node((*h->arena->node(expr)).a)).kind == N_VAR)
+            OwnType::sb_autodrop_clear_name(h,
+                (*h->arena->node((*h->arena->node(expr)).a)).text2);
+        return;
+    }
+    t = OwnRecHost::sb_expr_type_text(h, expr);
+    if (t) {
+        if (!OwnText::sb_scalar_text(t)) OwnType::sb_autodrop_mark_expr(h, expr);
+        return;
+    }
+    /* The expression type is unknown (a call/method node): a method result is
+       not a handle handoff (`a.is_some()` as a printf argument stays owned).
+       A value-combining shape can still carry the handle through -- unless the
+       value is provably scalar (TEST-35), in which case it only reads. */
+    if (OwnType::sb_expr_scalar_value(h, expr)) return;
+    /* D4 (SH-195): the five kinds that need the mark share one arm; the
+       discriminant goes through `match` so the node kind is read once. */
+    match ((NodeKind){ .tag = k }) {
+        NodeKind.NK_TERN()
+        | NodeKind.NK_CAST()
+        | NodeKind.NK_COMPOUND()
+        | NodeKind.NK_BIN()
+        | NodeKind.NK_CLOSURE() => { OwnType::sb_autodrop_mark_expr(h, expr); }
+        _ => { }
+    }
+}
+}
+
+
+
+
 
 methods OwnFind {
     pub static int sb_lfind(struct OwnHost *h, const char *name)
@@ -827,14 +1158,6 @@ methods OwnFind {
 }
 }
 
-methods OwnText {
-    pub static const char * sb_raw_text(struct OwnHost *h, int n)
-{
-    if (n < 0 || (*h->arena->node(n)).kind != N_RAW) return 0;
-    if ((*h->arena->node(n)).aux) return ast::StrPool::get()->at( (int)(*h->arena->node(n)).num);
-    return (*h->arena->node(n)).text;
-}
-}
 
 impl OwnRec for OwnPlanner {
     int sb_expr_is_zero(struct OwnHost *h, int e)
@@ -1122,45 +1445,6 @@ methods OwnRecHost {
 
 }
 
-methods OwnText {
-    pub static int sb_container_view(const char *method)
-{
-    if (!OwnRows::own_state()->recv[0]) return 0;
-    if (strncmp(OwnRows::own_state()->recv, "Vec_", 4) != 0 && strncmp(OwnRows::own_state()->recv, "Map_", 4) != 0)
-        return 0;
-    return strcmp(OwnRows::own_state()->method, method) == 0;
-}
-
-    pub static int sb_life_prefix_base(struct OwnHost *h, const char *base)
-{
-    int i;
-
-    if (!base) return 0;
-    for (i = 0; g_life_prefixes[i]; i++)
-        if (strncmp(base, g_life_prefixes[i],
-                    strlen(g_life_prefixes[i])) == 0)
-            return 1;
-    return h->is_builtin_box(base);
-}
-
-    pub static const char * sb_life_prefix_text(struct OwnHost *h, const char *type)
-{
-    const char *base;
-    int k, ai, n;
-    struct Adt *adts;
-    if (!type || !type[0] || strchr(type, '*')) return 0;
-    k = symbols::TypeTextNs::is_string_value(type);
-    if (k) return h->prefix(k);
-    base = OwnType::adt_base_type_text(h, type);
-    if (OwnText::sb_life_prefix_base(h, base)) return base;
-    struct AdtTable *w11_adt_322 = h->sym->adt();
-    ai = w11_adt_322->adt_from_type(type);
-    if (ai < 0 || !OwnRecHost::adt_owns(h, ai, 0)) return 0;
-    adts = h->sym->adt()->regs->adt.ct_adts(&n);
-    if (!adts || ai >= n) return 0;
-    return adts[ai].full;
-}
-}
 
 /* S10: the container-lifecycle spellings are one row block; the Box check is
    the symbol-table predicate, not another prefix. */
@@ -1334,39 +1618,6 @@ methods OwnRet {
 }
 }
 
-methods OwnType {
-    pub static int sb_payload_autodrop_type(struct OwnHost *h, const char *type)
-{
-    const char *base;
-
-    if (!type || !type[0] || strchr(type, '*') || strchr(type, '[')) return 0;
-    /* the template spelling inside `impl<T> Option<T>`'s own body */
-    if (strncmp(type, "Option<", 7) == 0 || strncmp(type, "Result<", 7) == 0)
-        return 1;
-    if (strncmp(type, "struct Option<", 14) == 0
-        || strncmp(type, "struct Result<", 14) == 0)
-        return 1;
-    base = OwnType::adt_base_type_text(h, type);
-    if (!base) return 0;
-    if (strncmp(base, "Option_", 7) == 0) return 1;
-    if (strncmp(base, "Result_", 7) == 0) return 1;
-    return 0;
-}
-
-    pub static int sb_value_type_owns(struct OwnHost *h, const char *type)
-{
-    int ai;
-    if (!type || !type[0] || strchr(type, '*')) return 0;
-    if (symbols::TypeTextNs::is_string_value(type)) return 1;
-    /* LANG-43/44: an `Option` / `Result` value and a local container / Box
-       handle own their payload, so a by-value return materialises and moves
-       them exactly like a `String` handle. */
-    if (OwnType::sb_payload_autodrop_type(h, type)) return 1;
-    struct AdtTable *w11_adt_332 = h->sym->adt();
-    ai = w11_adt_332->adt_from_type(type);
-    return ai >= 0 && OwnRecHost::adt_owns(h, ai, 0);
-}
-}
 
 
 
@@ -1473,157 +1724,9 @@ methods OwnBlock {
 
 
 
-methods OwnType {
-    pub static void sb_autodrop_clear_name(struct OwnHost *h, const char *name)
-{
-    int i;
-
-    if (!name || !name[0]) return;
-    i = OwnFind::sb_find(h, name);
-    if (i >= 0 && OwnRows::sb_live_at(i)->adrop) OwnRows::sb_live_at(i)->own = 0;
-}
-
-    pub static void sb_autodrop_mark_expr(struct OwnHost *h, int expr)
-{
-    int i;
-
-    if (expr < 0) return;
-    for (i = OwnRows::sb_live_len() - 1; i >= 0; i--) {
-        if (!OwnRows::sb_live_at(i)->adrop || !OwnRows::sb_live_at(i)->own) continue;
-        if (h->node_mentions(h->ctx, expr, OwnRows::sb_live_at(i)->name)) OwnRows::sb_live_at(i)->own = 0;
-    }
-}
-}
-
-
-methods OwnText {
-    pub static int sb_field_key(struct OwnHost *h, int lhs, const char **base,
-                        const char **field, int *owner)
-{
-    int b, vi;
-    if (lhs < 0) return 0;
-    if ((*h->arena->node(lhs)).kind != N_MEMBER && (*h->arena->node(lhs)).kind != N_ARROW)
-        return 0;
-    b = (*h->arena->node(lhs)).a;
-    if (b < 0 || (*h->arena->node(b)).kind != N_VAR) return 0;
-    /* S1a-0 C2p-8: both halves are already pool texts; hand them out as
-       views so a 2000-byte local / field name is not cut at a 160 row. */
-    *base = (*h->arena->node(b)).text2;
-    *field = (*h->arena->node(lhs)).text2;
-    vi = OwnFind::sb_lfind(h, *base);
-    if (vi >= 0) {
-        *owner = vi;
-        return 1;
-    }
-    struct ParseCtx *w11_ctx_368 = h->sym->ctx();
-    vi = w11_ctx_368->find_var(*base);
-    struct Scope *w11_scope_369 = h->sym->scope();
-    if (vi >= 0 && w11_scope_369->var_at(vi)->is_global) {
-        *owner = -1;
-        return 1;
-    }
-    return 0;
-}
-}
-
-
-methods OwnText {
-    pub static int sb_path_is(const char *path, const char *base, const char *field)
-{
-    size_t lb, lf;
-    if (!path) return 0;
-    lb = strlen(base);
-    lf = strlen(field);
-    return strlen(path) == lb + 1 + lf
-        && strncmp(path, base, lb) == 0
-        && path[lb] == '.'
-        && strcmp(path + lb + 1, field) == 0;
-}
-}
 
 
 
-
-
-methods OwnText {
-    pub static const char * sb_norm_own_type_text(struct OwnHost *h, const char *t)
-{
-    int ai, n;
-    struct Adt *adts;
-    (void)h;
-    if (strncmp(t, "struct ", 7) == 0) return t;
-    struct AdtTable *w11_adt_328 = h->sym->adt();
-    ai = w11_adt_328->adt_from_type(t);
-    if (ai < 0) return t;
-    adts = h->sym->adt()->regs->adt.ct_adts(&n);
-    if (!adts || ai >= n) return t;
-    return source::ct_internf("struct %s", adts[ai].full);
-}
-}
-
-methods OwnType {
-    pub static int sb_container_autodrop_type(struct OwnHost *h, const char *type)
-{
-    const char *base;
-
-    if (!type || !type[0] || strchr(type, '*') || strchr(type, '[')) return 0;
-    if (strncmp(type, "Vec<", 4) == 0 || strncmp(type, "Map<", 4) == 0
-        || strncmp(type, "Box<", 4) == 0)
-        return 1;
-    if (strncmp(type, "struct Vec<", 11) == 0
-        || strncmp(type, "struct Map<", 11) == 0
-        || strncmp(type, "struct Box<", 11) == 0)
-        return 1;
-    base = OwnType::adt_base_type_text(h, type);
-    if (!base) return 0;
-    if (strncmp(base, "Vec_", 4) == 0 || strncmp(base, "Map_", 4) == 0)
-        return 1;
-    if (h->is_builtin_box(base)) return 1;
-    return 0;
-}
-
-    pub static int sb_value_autodrop_type(struct OwnHost *h, const char *type)
-{
-    return OwnType::sb_payload_autodrop_type(h, type)
-           || OwnType::sb_container_autodrop_type(h, type);
-}
-
-/* SH-156: the base name of a by-value user struct that adopts `Drop`, or 0.
-   The handles this planner already tracks (String / U16String, containers,
-   `Option` / `Result`, owning ADTs) keep their own release protocol; a plain
-   `use Drop` struct is the one value whose scope exit must call
-   `<S>_Drop_drop(&local)` (the field glue is generated for the host). */
-    pub static const char * sb_value_drop_base(struct OwnHost *h, const char *type)
-{
-    const char *t, *b;
-    size_t n;
-    int si;
-    struct AdtTable *ads;
-
-    if (!type || !type[0] || strchr(type, '*') || strchr(type, '[')) return 0;
-    /* a generic instance body's local keeps the template spelling `K`; the
-       substitution points at String here, but K is not this unit's host */
-    if (OwnText::sb_is_tparam(h, type)) return 0;
-    if (symbols::TypeTextNs::is_string_value(type)) return 0;
-    if (OwnType::sb_payload_autodrop_type(h, type)) return 0;
-    if (OwnType::sb_container_autodrop_type(h, type)) return 0;
-    t = OwnText::sb_norm_text(h, type);
-    if (!t || !t[0]) return 0;
-    b = t;
-    if (strncmp(b, "struct ", 7) == 0) b += 7;
-    else if (strncmp(b, "union ", 6) == 0) return 0;
-    n = strlen(b);
-    while (n > 0 && (b[n - 1] == ' ' || b[n - 1] == '\t' || b[n - 1] == '*')) n--;
-    if (n <= 0) return 0;
-    b = source::InternNs::intern_len(b, (int)n);
-    if (!b) return 0;
-    ads = h->sym->adt();
-    si = ads->find_struct(b);
-    if (si < 0 || ads->struct_at(si)->is_template) return 0;
-    if (!ads->struct_at(si)->uses_drop) return 0;
-    return b;
-}
-}
 
 
 
@@ -2330,27 +2433,6 @@ methods OwnHost {
 
 
 
-methods OwnText {
-    pub static int sb_owning_struct_type(struct OwnHost *h, const char *type)
-{
-    const char *t, *sname;
-    int is_ptr, si, fi;
-    if (!type || !type[0]) return 0;
-    if (strchr(type, '*') || strchr(type, '[')) return 0;
-    t = OwnText::sb_norm_text(h, type);
-    if (!t) return 0;
-    if (!semantics::TypeInferIface::tc_concrete_struct_text(h->ty, t, &sname, &is_ptr)) return 0;
-    if (is_ptr) return 0;
-    struct AdtTable *w11_adt_329 = h->sym->adt();
-    si = w11_adt_329->find_struct(sname);
-    if (si < 0) return 0;
-    for (fi = 0; fi < w11_adt_329->struct_at(si)->nfields; fi++)
-        if (!w11_adt_329->struct_field_at(si, fi)->dims[0]
-            && symbols::TypeTextNs::is_string_value(w11_adt_329->struct_field_at(si, fi)->type))
-            return 1;
-    return 0;
-}
-}
 
 
 
@@ -2361,108 +2443,6 @@ methods OwnText {
 
 
 
-methods OwnType {
-    pub static void sb_own_clear_name(struct OwnHost *h, const char *name)
-{
-    int i;
-
-    (void)h;
-    if (!name || !name[0]) return;
-    for (i = OwnRows::sb_live_len() - 1; i >= 0; i--)
-        if (OwnRows::sb_live_at(i)->name && strcmp(OwnRows::sb_live_at(i)->name, name) == 0) {
-            OwnRows::sb_live_at(i)->own = 0;
-            return;
-        }
-}
-
-/* TEST-35: a provably scalar-valued expression cannot hand an owning handle to
-   a call. `sb_expr_type_text` resolves only a place (`x`, `x.f`, `*p`,
-   `a[i]`); a ternary / binary node has no stamped type, and `sb_autodrop_arg`
-   used to read that "unknown" as "maybe a handle" and clear every owning local
-   the expression named. `f(ok.ok ? 1 : 0)` and `f(x.len() + 1)` only read the
-   value, so the local keeps its scope release. An unresolved shape (a call /
-   method / compound / closure leaf) still takes the conservative handoff rule.
-
-   `sb_expr_scalar_leaf` classifies one arm / operand; it does not recurse (a
-   static method cannot call itself before its row exists). `sb_expr_scalar_value`
-   combines the compound shapes with it. */
-    pub static int sb_expr_scalar_leaf(struct OwnHost *h, int expr)
-{
-    int k;
-    const char *t;
-
-    if (expr < 0) return 0;
-    k = (*h->arena->node(expr)).kind;
-    /* a numeric literal, a scalar unary op or a scalar cast is never a handle */
-    if (k == N_NUM || k == N_UNARY || k == N_CAST) return 1;
-    /* every non-comma binary operator is arithmetic / comparison / logical */
-    if (k == N_BIN && (*h->arena->node(expr)).aux != B_COMMA) return 1;
-    t = OwnRecHost::sb_expr_type_text(h, expr);
-    return t && OwnText::sb_scalar_text(t);
-}
-
-    pub static int sb_expr_scalar_value(struct OwnHost *h, int expr)
-{
-    int k;
-
-    if (expr < 0) return 0;
-    k = (*h->arena->node(expr)).kind;
-    if (k == N_NUM || k == N_UNARY || k == N_CAST) return 1;
-    if (k == N_BIN) {
-        /* the comma operator's value is its right operand */
-        if ((*h->arena->node(expr)).aux != B_COMMA) return 1;
-        return OwnType::sb_expr_scalar_leaf(h, (*h->arena->node(expr)).b);
-    }
-    /* C requires the arms to agree, so one scalar arm makes the result scalar */
-    if (k == N_TERN)
-        return OwnType::sb_expr_scalar_leaf(h, (*h->arena->node(expr)).b)
-            || OwnType::sb_expr_scalar_leaf(h, (*h->arena->node(expr)).c);
-    return OwnType::sb_expr_scalar_leaf(h, expr);
-}
-
-    pub static void sb_autodrop_arg(struct OwnHost *h, int expr)
-{
-    int k;
-    const char *t;
-
-    if (expr < 0) return;
-    k = (*h->arena->node(expr)).kind;
-    if (k == N_VAR) {
-        OwnType::sb_autodrop_clear_name(h, (*h->arena->node(expr)).text2);
-        return;
-    }
-    if (k == N_ADDR) {
-        /* `&v` hands the handle out; `&v.field` names a subobject for the
-           duration of the call (the element glue writes through it), so it
-           does not transfer the handle. */
-        if ((*h->arena->node(expr)).a >= 0
-            && (*h->arena->node((*h->arena->node(expr)).a)).kind == N_VAR)
-            OwnType::sb_autodrop_clear_name(h,
-                (*h->arena->node((*h->arena->node(expr)).a)).text2);
-        return;
-    }
-    t = OwnRecHost::sb_expr_type_text(h, expr);
-    if (t) {
-        if (!OwnText::sb_scalar_text(t)) OwnType::sb_autodrop_mark_expr(h, expr);
-        return;
-    }
-    /* The expression type is unknown (a call/method node): a method result is
-       not a handle handoff (`a.is_some()` as a printf argument stays owned).
-       A value-combining shape can still carry the handle through -- unless the
-       value is provably scalar (TEST-35), in which case it only reads. */
-    if (OwnType::sb_expr_scalar_value(h, expr)) return;
-    /* D4 (SH-195): the five kinds that need the mark share one arm; the
-       discriminant goes through `match` so the node kind is read once. */
-    match ((NodeKind){ .tag = k }) {
-        NodeKind.NK_TERN()
-        | NodeKind.NK_CAST()
-        | NodeKind.NK_COMPOUND()
-        | NodeKind.NK_BIN()
-        | NodeKind.NK_CLOSURE() => { OwnType::sb_autodrop_mark_expr(h, expr); }
-        _ => { }
-    }
-}
-}
 
 
 
