@@ -473,6 +473,98 @@ methods LModule {
     self->plan = plan;
     self->free_sym = "free";
 }
+
+/* ------------------------------------------------------------------------- */
+    pub static void lmod_map_plan_reset(void)
+{
+    struct LModule *l = LModule::get();
+    l->plan.nmrows = 0;
+}
+
+    pub static int lmod_map_plan_add(int kind, int unit, int parent, int line, int a,
+                          int b, const char *t1, const char *t2,
+                          const char *t3, const char *t4, const char *t5)
+{
+    struct LModule *l = LModule::get();
+    struct LMapRow *r;
+
+    if (LmodBase::lir_reserve(&l->plan.mrows, &l->plan.mrowcap, l->plan.nmrows + 1,
+                    (int)sizeof(struct LMapRow)) != 0)
+        return -1;
+    r = ((struct LMapRow *)l->plan.mrows) + l->plan.nmrows;
+    r->kind = kind;
+    r->unit = unit;
+    r->parent = parent;
+    r->line = line;
+    r->a = a;
+    r->b = b;
+    r->t1 = (t1 && t1[0]) ? source::InternNs::intern(t1) : "";
+    r->t2 = (t2 && t2[0]) ? source::InternNs::intern(t2) : "";
+    r->t3 = (t3 && t3[0]) ? source::InternNs::intern(t3) : "";
+    r->t4 = (t4 && t4[0]) ? source::InternNs::intern(t4) : "";
+    r->t5 = (t5 && t5[0]) ? source::InternNs::intern(t5) : "";
+    l->plan.nmrows++;
+    return 0;
+}
+    pub static int lmod_map_plan_count(void)
+{
+    struct LModule *l = LModule::get();
+    return l->plan.nmrows;
+}
+    pub static struct LMapRow *lmod_map_plan_row(int i)
+{
+    struct LModule *l = LModule::get();
+    if (i < 0 || i >= l->plan.nmrows) return (struct LMapRow *)0;
+    return ((struct LMapRow *)l->plan.mrows) + i;
+}
+/* ------------------------------------------------------------------------- */
+    pub static void lmod_spell_reset(void)
+{
+    struct LModule *l = LModule::get();
+    l->plan.nsprows = 0;
+}
+    pub static int lmod_spell_add(int kind, int unit, int node, int parent, int a, int b,
+                       const char *t1, const char *t2, const char *t3)
+{
+    struct LModule *l = LModule::get();
+    struct LSpellRow *r;
+    int i;
+
+    if (LmodBase::lir_reserve(&l->plan.sprows, &l->plan.spcap, l->plan.nsprows + 1,
+                    (int)sizeof(struct LSpellRow)) != 0)
+        return -1;
+    i = l->plan.nsprows;
+    r = ((struct LSpellRow *)l->plan.sprows) + i;
+    r->kind = kind;
+    r->unit = unit;
+    r->node = node;
+    r->parent = parent;
+    r->a = a;
+    r->b = b;
+    /* intern on add: the writer never holds a caller-owned buffer and never
+       holds a row pointer across a later add (the table reallocs). */
+    r->t1 = (t1 && t1[0]) ? source::InternNs::intern(t1) : "";
+    r->t2 = (t2 && t2[0]) ? source::InternNs::intern(t2) : "";
+    r->t3 = (t3 && t3[0]) ? source::InternNs::intern(t3) : "";
+    l->plan.nsprows++;
+    return i;
+}
+    pub static int lmod_spell_count(void)
+{
+    struct LModule *l = LModule::get();
+    return l->plan.nsprows;
+}
+    pub static struct LSpellRow *lmod_spell_row(int i)
+{
+    struct LModule *l = LModule::get();
+    if (i < 0 || i >= l->plan.nsprows) return (struct LSpellRow *)0;
+    return ((struct LSpellRow *)l->plan.sprows) + i;
+}
+    pub static struct ct_lshellrow *lmod_row(struct LModulePlan *l, int i)
+{
+    if (i < 0 || i >= l->nsrows) return 0;
+    return ((struct ct_lshellrow *)l->srows) + i;
+}
 }
 
 /* Table growth, spelling classification and the coverage
@@ -872,99 +964,6 @@ methods LmodFunc {
    map/model JSON rows and the spelling table). */
 /* S4-01: the plan-row statics are entries on the one LModule host; the
    static-only namespace is gone. */
-methods LModule {
-/* ------------------------------------------------------------------------- */
-    pub static void lmod_map_plan_reset(void)
-{
-    struct LModule *l = LModule::get();
-    l->plan.nmrows = 0;
-}
-
-    pub static int lmod_map_plan_add(int kind, int unit, int parent, int line, int a,
-                          int b, const char *t1, const char *t2,
-                          const char *t3, const char *t4, const char *t5)
-{
-    struct LModule *l = LModule::get();
-    struct LMapRow *r;
-
-    if (LmodBase::lir_reserve(&l->plan.mrows, &l->plan.mrowcap, l->plan.nmrows + 1,
-                    (int)sizeof(struct LMapRow)) != 0)
-        return -1;
-    r = ((struct LMapRow *)l->plan.mrows) + l->plan.nmrows;
-    r->kind = kind;
-    r->unit = unit;
-    r->parent = parent;
-    r->line = line;
-    r->a = a;
-    r->b = b;
-    r->t1 = (t1 && t1[0]) ? source::InternNs::intern(t1) : "";
-    r->t2 = (t2 && t2[0]) ? source::InternNs::intern(t2) : "";
-    r->t3 = (t3 && t3[0]) ? source::InternNs::intern(t3) : "";
-    r->t4 = (t4 && t4[0]) ? source::InternNs::intern(t4) : "";
-    r->t5 = (t5 && t5[0]) ? source::InternNs::intern(t5) : "";
-    l->plan.nmrows++;
-    return 0;
-}
-    pub static int lmod_map_plan_count(void)
-{
-    struct LModule *l = LModule::get();
-    return l->plan.nmrows;
-}
-    pub static struct LMapRow *lmod_map_plan_row(int i)
-{
-    struct LModule *l = LModule::get();
-    if (i < 0 || i >= l->plan.nmrows) return (struct LMapRow *)0;
-    return ((struct LMapRow *)l->plan.mrows) + i;
-}
-/* ------------------------------------------------------------------------- */
-    pub static void lmod_spell_reset(void)
-{
-    struct LModule *l = LModule::get();
-    l->plan.nsprows = 0;
-}
-    pub static int lmod_spell_add(int kind, int unit, int node, int parent, int a, int b,
-                       const char *t1, const char *t2, const char *t3)
-{
-    struct LModule *l = LModule::get();
-    struct LSpellRow *r;
-    int i;
-
-    if (LmodBase::lir_reserve(&l->plan.sprows, &l->plan.spcap, l->plan.nsprows + 1,
-                    (int)sizeof(struct LSpellRow)) != 0)
-        return -1;
-    i = l->plan.nsprows;
-    r = ((struct LSpellRow *)l->plan.sprows) + i;
-    r->kind = kind;
-    r->unit = unit;
-    r->node = node;
-    r->parent = parent;
-    r->a = a;
-    r->b = b;
-    /* intern on add: the writer never holds a caller-owned buffer and never
-       holds a row pointer across a later add (the table reallocs). */
-    r->t1 = (t1 && t1[0]) ? source::InternNs::intern(t1) : "";
-    r->t2 = (t2 && t2[0]) ? source::InternNs::intern(t2) : "";
-    r->t3 = (t3 && t3[0]) ? source::InternNs::intern(t3) : "";
-    l->plan.nsprows++;
-    return i;
-}
-    pub static int lmod_spell_count(void)
-{
-    struct LModule *l = LModule::get();
-    return l->plan.nsprows;
-}
-    pub static struct LSpellRow *lmod_spell_row(int i)
-{
-    struct LModule *l = LModule::get();
-    if (i < 0 || i >= l->plan.nsprows) return (struct LSpellRow *)0;
-    return ((struct LSpellRow *)l->plan.sprows) + i;
-}
-    pub static struct ct_lshellrow *lmod_row(struct LModulePlan *l, int i)
-{
-    if (i < 0 || i >= l->nsrows) return 0;
-    return ((struct ct_lshellrow *)l->srows) + i;
-}
-}
 
 /* LModulePlanOps stays a trait impl on the plan object; it is
    placed after the companions it calls (Ct has no method forward

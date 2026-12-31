@@ -68,6 +68,13 @@ methods InitNs {
     while (tl > 0 && (b[tl - 1] == ' ' || (strip_stars && b[tl - 1] == '*'))) tl--;
     return source::InternNs::intern_len(b, (int)tl);
 }
+
+    pub static void bind(void *sym, void **out)
+    {
+    struct Init *init = Init::get();
+    init->sym = (struct Symbols *)sym;
+    init->out = out;
+}
 }
 
 
@@ -446,14 +453,6 @@ methods Init {
     }
 }
 
-methods InitNs {
-    pub static void bind(void *sym, void **out)
-    {
-    struct Init *init = Init::get();
-    init->sym = (struct Symbols *)sym;
-    init->out = out;
-}
-}
 
 
 /* REF-3b T1: the factory is a static method, not a free `init_get`. */

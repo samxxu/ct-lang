@@ -253,6 +253,22 @@ methods InternNs {
         free(buf);
         return v;
     }
+
+    pub static void reset(void)
+    {
+        int i;
+        struct Intern *in = Intern::get();
+
+        if (in->iset) {
+            for (i = 0; i < in->icap; i++) free(in->iset[i]);
+        }
+        free(in->iset);
+        free(in->ilen);
+        in->iset = (char **)0;
+        in->ilen = (int *)0;
+        in->icap = 0;
+        in->icount = 0;
+    }
 }
 
 /* Double the slot table and re-insert every live text. The text blocks are
@@ -288,20 +304,3 @@ const char *ct_internf(const char *fmt, ...)
     return v;
 }
 
-methods InternNs {
-    pub static void reset(void)
-    {
-        int i;
-        struct Intern *in = Intern::get();
-
-        if (in->iset) {
-            for (i = 0; i < in->icap; i++) free(in->iset[i]);
-        }
-        free(in->iset);
-        free(in->ilen);
-        in->iset = (char **)0;
-        in->ilen = (int *)0;
-        in->icap = 0;
-        in->icount = 0;
-    }
-}
