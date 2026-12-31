@@ -133,6 +133,46 @@ methods BndUnit {
 {
     PuCfg::set_unit_mode(is_map, is_hdr, c_strict, base);
 }
+
+    pub static int begin_unit(struct Program *prog, int u, const char *path, int c_strict)
+{
+    return PuUnit::begin_unit(prog, u, path, c_strict);
+}
+
+    pub static int dep_exports(struct Program *prog, int u)
+{
+    return PuUnit::dep_exports(prog, u);
+}
+
+    pub static int forward_aliases(const char *path, int owner)
+{
+    return PuUnit::scan_forward_aliases(path, owner);
+}
+
+    pub static int parse_unit(const char *path, int u, int c_strict, struct Program *prog)
+{
+    struct ParseUnitOpts opts;
+
+    opts.unit = u;
+    opts.c_strict = c_strict;
+    opts.path = path;
+    return PuUnit::parse_unit(path, &opts, prog);
+}
+
+    pub static int finish_unit(struct Program *prog, int u)
+{
+    return PuUnit::finish_unit(prog, u);
+}
+
+    pub static int mem2_finish(struct Program *prog, int u, int strict, int level)
+{
+    return PuUnit::mem2_finish(prog, u, strict, level);
+}
+
+    pub static int elem_foreign(const char *type, int tmpl)
+{
+    return PuUnit::elem_foreign(type, tmpl);
+}
 }
 
 /* -- imports ------------------------------------------------------------- */
@@ -182,17 +222,6 @@ methods BndImports {
 
 /* -- per-unit stages ----------------------------------------------------- */
 
-methods BndUnit {
-    pub static int begin_unit(struct Program *prog, int u, const char *path, int c_strict)
-{
-    return PuUnit::begin_unit(prog, u, path, c_strict);
-}
-
-    pub static int dep_exports(struct Program *prog, int u)
-{
-    return PuUnit::dep_exports(prog, u);
-}
-}
 
 
 /* ct-free: entry -- parse boundary visible-alias facade kept for historical surface */
@@ -205,37 +234,6 @@ int parse_boundary_visible_aliases(struct Program *prog, int u,
     return grammar::parse_entry_visible_aliases(prog, u, reaches, env);
 }
 
-methods BndUnit {
-    pub static int forward_aliases(const char *path, int owner)
-{
-    return PuUnit::scan_forward_aliases(path, owner);
-}
-
-    pub static int parse_unit(const char *path, int u, int c_strict, struct Program *prog)
-{
-    struct ParseUnitOpts opts;
-
-    opts.unit = u;
-    opts.c_strict = c_strict;
-    opts.path = path;
-    return PuUnit::parse_unit(path, &opts, prog);
-}
-
-    pub static int finish_unit(struct Program *prog, int u)
-{
-    return PuUnit::finish_unit(prog, u);
-}
-
-    pub static int mem2_finish(struct Program *prog, int u, int strict, int level)
-{
-    return PuUnit::mem2_finish(prog, u, strict, level);
-}
-
-    pub static int elem_foreign(const char *type, int tmpl)
-{
-    return PuUnit::elem_foreign(type, tmpl);
-}
-}
 
 
 

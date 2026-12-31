@@ -89,7 +89,6 @@ static const char *bc_cycle_file(struct Program *prog, struct Symbols *sym, cons
         return prog->unit_table.units->at(o)->path;
     return path;
 }
-}
 
 /* One `Box<X>` edge: the field's spelling is `struct Box_<enc>`, and the
    instance's `ptr` payload slot names the target (`struct T *`). Anything the
@@ -101,8 +100,7 @@ static const char *bc_cycle_file(struct Program *prog, struct Symbols *sym, cons
    `Box_` prefix but is an ordinary struct. SH-125 F2: the template row's
    provenance is `builtin_tmpl_hi` (rows below it were created while the layer
    was parsed), not the spelling of the layer's directory. */
-struct BuildChecksNs;
-methods BuildChecksNs {
+
 static int bc_cycle_is_builtin_Box(struct Symbols *sym, const char *name)
 {
     int inst, ti, tn;
@@ -123,10 +121,7 @@ static int bc_cycle_is_builtin_Box(struct Symbols *sym, const char *name)
     return ti < sym->adt()->builtin_tmpl_hi
         && tps[ti].name != 0 && strcmp(tps[ti].name, "Box") == 0;
 }
-}
 
-struct BuildChecksNs;
-methods BuildChecksNs {
 static int bc_cycle_Box_target(struct Symbols *sym, int si, int fi)
 {
     const char *t;
@@ -161,15 +156,13 @@ static int bc_cycle_Box_target(struct Symbols *sym, int si, int fi)
     if (w11_adt_370->struct_at(ti)->is_template || w11_adt_370->struct_at(ti)->is_inst) return -1;
     return ti;
 }
-}
 
 /* Report one cycle once; `b`/`c` are -1 for a self loop / a two-edge cycle.
    The wording says "may leak ... unless the cycle is broken by hand", never
    "will leak" (D-012). A participant whose declaration line carries the
    ct: allow-cycle marker suppresses the finding; `ct check` still names the
    suppression point so the exemption is auditable. */
-struct BuildChecksNs;
-methods BuildChecksNs {
+
 static int bc_cycle_emit(struct Symbols *sym, struct Program *prog,
                            struct RunOptions *opts, const char *path,
                            int a, int b, int c)
@@ -207,165 +200,7 @@ static int bc_cycle_emit(struct Symbols *sym, struct Program *prog,
     file = BuildChecksNs::bc_cycle_file(prog, sym, path, a);
     return DiagWarnNs::diagapi_cycle_warn(program::BuildApiNs::prog_pos(w11_adt_379->struct_at(a)->line, w11_adt_379->struct_at(a)->col), msg, file);
 }
-}
 
-
-/* LANG-51: resolve the bare base of a forward-referenced type spelling. A
-   type written above its struct keeps the source text (`B`), while the row is
-   declared under the unit's namespace (`lib_B`). With every unit loaded, the
-   exact name wins; otherwise a unique namespace join is accepted, so the
-   spelling does not depend on which unit happened to create the instance. */
-struct BuildChecksAbiNs;
-methods BuildChecksAbiNs {
-static int bc_forward_struct_row(struct Program *prog, struct Symbols *sym, const char *base)
-{
-    int si, u, hit = -1;
-    const char *qn;
-
-    if (!base || !base[0]) return -1;
-    struct AdtTable *w11_adt_384 = sym->adt();
-    si = w11_adt_384->find_struct(base);
-    if (si >= 0) return si;
-    for (u = 0; u < prog->unit_table.nunits; u++) {
-        const char *pfx = prog->unit_table.units->at(u)->nsprefix;
-        if (!pfx || !pfx[0]) continue;
-        qn = program::BuildApiNs::prog_intern_join(pfx, base);
-        if (!qn) continue;
-        struct AdtTable *w11_adt_385 = sym->adt();
-        si = w11_adt_385->find_struct(qn);
-        if (si < 0) continue;
-        if (hit >= 0 && hit != si) return -1;   /* two namespaces match */
-        hit = si;
-    }
-    return hit;
-}
-}
-
-/* LANG-51 / D-037: a pointer actual argument only needs the element's tag, so
-   a forward reference (`Vec<B *>` above `struct B`) is legal C once the tag is
-   in scope. The row kept the bare source spelling (`B *`), which cc rejects
-   (`unknown type name 'B'`); rewrite it to the resolved tag spelling
-   (`struct lib_B *`) now that every unit has been parsed. Only a bare
-   identifier followed by `*` is touched: a tagged, array, function-pointer or
-   by-value spelling stays exactly as it was. */
-struct BuildChecksAbiNs;
-methods BuildChecksAbiNs {
-static const char *bc_forward_ptr_tag(struct Program *prog, struct Symbols *sym, const char *type)
-{
-    const char *p, *b, *rest, *name;
-    char *base;
-    int n, si, ti;
-
-    if (!type || !type[0]) return type;
-    p = type;
-    while (*p == ' ' || *p == '\t') p++;
-    if (strncmp(p, "struct ", 7) == 0 || strncmp(p, "union ", 6) == 0
-        || strncmp(p, "enum ", 5) == 0)
-        return type;
-    if (!strchr(p, '*')) return type;
-    b = p;
-    while ((*b >= 'a' && *b <= 'z') || (*b >= 'A' && *b <= 'Z')
-           || (*b >= '0' && *b <= '9') || *b == '_') b++;
-    if (b == p) return type;
-    rest = b;
-    while (*rest == ' ' || *rest == '\t') rest++;
-    if (*rest != '*') return type;
-    n = (int)(b - p);
-    base = program::BuildApiNs::prog_alloc(n + 1);
-    if (!base) return type;
-    memcpy(base, p, (size_t)n);
-    base[n] = 0;
-    base = (char *)program::BuildApiNs::prog_intern(base);
-    if (!base) return type;
-    si = BuildChecksAbiNs::bc_forward_struct_row(prog, sym, base);
-    if (si < 0) return type;
-    struct AdtTable *w11_adt_386 = sym->adt();
-    name = w11_adt_386->struct_at(si)->name;
-    struct TypeTable *w11_types_60 = sym->types();
-    ti = w11_types_60->find_type(name);
-    if (ti < 0 || sym->types()->types[ti].kind != 1)
-        return type;                    /* union / enum rows keep their keyword */
-    return program::prog_fmt("struct %s %s", name, rest);
-}
-}
-
-/* LANG-51: apply the tag spelling to every C slot a forward pointer argument
-   reached: the instance's own argument rows (element helpers / method
-   signatures) and the concrete struct / ADT fields substituted from them
-   (`MapEntry.value`). Instance names and `carg` are identities, never edited. */
-struct BuildChecksAbiNs;
-methods BuildChecksAbiNs {
-pub static int build_checks_tag_forward_ptrs(struct Program *prog, void *symp)
-{
-    struct Symbols *sym = (struct Symbols *)symp;
-    int n, i, k, nadt;
-    struct StructInst *ins = sym->adt()->regs->inst.ct_insts(&n);
-    struct Adt *adts = sym->adt()->regs->adt.ct_adts(&nadt);
-
-    for (i = 0; ins && i < n; i++) {
-        int si;
-        for (k = 0; k < ins[i].nargs; k++) {
-            const char *t = ins[i].ctype.get(k);
-            const char *r = BuildChecksAbiNs::bc_forward_ptr_tag(prog, sym, t);
-            if (r && r != t) ins[i].ctype.set(k, (char *)r);
-        }
-        struct AdtTable *w11_adt_387 = sym->adt();
-        si = w11_adt_387->find_struct(ins[i].name);
-        if (si >= 0 && w11_adt_387->struct_at(si)->is_inst) {
-        struct AdtTable *w11_adt_389 = sym->adt();
-            int fi, nf = w11_adt_389->struct_at(si)->nfields;
-            for (fi = 0; fi < nf; fi++) {
-            struct AdtTable *w11_adt_390 = sym->adt();
-                struct Field *f = w11_adt_390->struct_field_at(si, fi);
-                const char *r;
-                if (!f || !f->type) continue;
-                r = BuildChecksAbiNs::bc_forward_ptr_tag(prog, sym, f->type);
-                if (r && r != f->type) f->type = r;
-            }
-        }
-    }
-    for (i = 0; adts && i < nadt; i++) {
-        int v, fi;
-        if (adts[i].tmpl < 0) continue;         /* not a concrete instance */
-        for (v = 0; v < adts[i].nvariants; v++)
-            for (fi = 0; fi < adts[i].variants[v].nfields; fi++) {
-                const char *r;
-                const char *ft = adts[i].variants[v].fields[fi].type;
-                if (!ft) continue;
-                r = BuildChecksAbiNs::bc_forward_ptr_tag(prog, sym, ft);
-                if (r && r != ft) adts[i].variants[v].fields[fi].type = r;
-            }
-    }
-    return 0;
-}
-}
-
-struct BuildChecksAbiNs;
-methods BuildChecksAbiNs {
-pub static int build_checks_inst_count(void *symp)
-{
-    int n;
-    struct Symbols *sym = (struct Symbols *)symp;
-    struct StructInst *ins = sym->adt()->regs->inst.ct_insts(&n);
-    if (!ins) return 0;
-    return n;
-}
-}
-
-struct BuildChecksAbiNs;
-methods BuildChecksAbiNs {
-pub static int build_checks_layout_owner(void *symp, int ii)
-{
-    int n;
-    struct Symbols *sym = (struct Symbols *)symp;
-    struct StructInst *ins = sym->adt()->regs->inst.ct_insts(&n);
-    if (!ins || ii < 0 || ii >= n) return -1;
-    return ins[ii].layout_owner;
-}
-}
-
-struct BuildChecksNs;
-methods BuildChecksNs {
 pub static void build_checks_layout_owner_set(void *symp, int ii, int owner)
 {
     int n;
@@ -374,10 +209,7 @@ pub static void build_checks_layout_owner_set(void *symp, int ii, int owner)
     if (!ins || ii < 0 || ii >= n) return;
     ins[ii].layout_owner = owner;
 }
-}
 
-struct BuildChecksNs;
-methods BuildChecksNs {
 pub static int build_checks_struct_header_form(struct Program *prog, void *symp, int si)
 {
     struct Symbols *sym = (struct Symbols *)symp;
@@ -393,10 +225,7 @@ pub static int build_checks_struct_header_form(struct Program *prog, void *symp,
     if (w11_adt_391->struct_mixed_vis(si)) return 0;
     return 1;
 }
-}
 
-struct BuildChecksNs;
-methods BuildChecksNs {
 pub static int build_checks_inst_header_form(struct Program *prog, void *symp, int ii)
 {
     struct Symbols *sym = (struct Symbols *)symp;
@@ -416,10 +245,7 @@ pub static int build_checks_inst_header_form(struct Program *prog, void *symp, i
     if (w11_adt_393->struct_mixed_vis(si)) return 0;
     return 1;
 }
-}
 
-struct BuildChecksNs;
-methods BuildChecksNs {
 pub static int build_checks_check_drop_visibility(struct Program *prog, void *symp,
                                        void *arenap)
 {
@@ -469,225 +295,7 @@ pub static int build_checks_check_drop_visibility(struct Program *prog, void *sy
     }
     return 0;
 }
-}
 
-
-#define BCA_MAX_PARAMS 16
-
-
-/* v1-PH-4 S2 / D-055: the ABI-adapter scan. It validates every explicit
-   `ABI` impl method of the loaded user units and records the plan rows the
-   emitter turns into hidden bridges, wrappers and the `<Trait>Obj` dispatch.
-   Errors are hard and are raised before any product is opened. */
-
-/* The `ct_` prefix rule of `emit::ct_export_name`, mirrored here because
-   semantics may not import emit (the dependency would cycle). */
-struct BuildChecksAbiNs;
-methods BuildChecksAbiNs {
-static int bca_needs_prefix(const char *s)
-{
-    if (!s || !s[0]) return 0;
-    if (strcmp(s, "main") == 0) return 0;
-    if (strncmp(s, "ct_", 3) == 0 || strncmp(s, "_ct_", 4) == 0
-        || strncmp(s, "__ct_", 5) == 0) return 0;
-    return 1;
-}
-}
-
-struct BuildChecksAbiNs;
-methods BuildChecksAbiNs {
-static const char *bca_sym(const char *a, const char *b, const char *c)
-{
-    const char *j = source::ct_internf("%s_%s%s", a ? a : "", b ? b : "",
-                                       c ? c : "");
-    if (!j) return 0;
-    if (!BuildChecksAbiNs::bca_needs_prefix(j)) return j;
-    return source::ct_internf("ct_%s", j);
-}
-}
-
-/* `name` followed by end/space/star/bracket: the layer types are prefixes
-   (`Str` vs `String`), so a bare strncmp would misclassify. */
-struct BuildChecksAbiNs;
-methods BuildChecksAbiNs {
-static int bca_name_boundary(const char *s, const char *name)
-{
-    size_t l = strlen(name);
-    if (!s || strncmp(s, name, l) != 0) return 0;
-    return s[l] == 0 || s[l] == ' ' || s[l] == '*' || s[l] == '['
-        || s[l] == ')';
-}
-}
-
-/* The stable rejection reason of D-055 D8, or 0 when the spelling is inside
-   the C ABI white list. `tp` is the parser's C spelling (`struct X *`). */
-struct BuildChecksAbiNs;
-methods BuildChecksAbiNs {
-static const char *bca_type_reason(struct Symbols *sym, const char *tp)
-{
-    const char *base;
-    struct AliasTable *aliases;
-
-    if (!tp || !tp[0]) return "unknown type";
-    if (strncmp(tp, "own ", 4) == 0 || strstr(tp, " own ")) return "own";
-    base = tp;
-    if (strncmp(base, "struct ", 7) == 0) base += 7;
-    else if (strncmp(base, "union ", 6) == 0) base += 6;
-    if (strstr(base, "_iface")) return "trait value";
-    aliases = sym->aliases()->table;
-    if (aliases && aliases->find_trait(base) >= 0) return "trait value";
-    if (strncmp(base, "Box_", 4) == 0 || strncmp(base, "Box<", 4) == 0
-        || strncmp(base, "struct Box_", 11) == 0) return "Box<T>";
-    if (strncmp(base, "Vec_", 4) == 0 || strncmp(base, "Map_", 4) == 0
-        || strncmp(base, "Option_", 7) == 0
-        || strncmp(base, "Result_", 7) == 0) return "std type";
-    if (BuildChecksAbiNs::bca_name_boundary(base, "Str") || BuildChecksAbiNs::bca_name_boundary(base, "String")
-        || BuildChecksAbiNs::bca_name_boundary(base, "U16Str")
-        || BuildChecksAbiNs::bca_name_boundary(base, "U16String")) return "std type";
-    if ((strncmp(tp, "struct ", 7) == 0 || strncmp(tp, "union ", 6) == 0)
-        && strchr(tp, '*') == 0) return "by-value struct";
-    return 0;
-}
-}
-
-/* The number of method rows of the block whose source name is `name`. */
-struct BuildChecksAbiNs;
-methods BuildChecksAbiNs {
-static int bca_method_count(struct Arena *arena, int impl_node, const char *name)
-{
-    int m, n = 0;
-
-    for (m = (*arena->node(impl_node)).a; m >= 0;
-         m = (*arena->node(m)).next)
-        if (strcmp((*arena->node(m)).text2, name) == 0) n++;
-    return n;
-}
-}
-
-/* One ABI method. Returns 0/1; on an error the diagnostic is already raised
-   (the caller returns 1 immediately). */
-struct BuildChecksAbiNs;
-methods BuildChecksAbiNs {
-static int bca_one_method(struct Program *prog, struct Symbols *sym,
-                          struct Arena *arena, int u, int impl_node, int m,
-                          int si, int ti, const char *tag, const char *trait,
-                          int is_static, int is_pub)
-{
-    int k, p, nparams, row, dline, dcol;
-    int is_index = 0, overloaded = 0;
-    const char *mname, *mret, *symbol, *cname, *bridge, *reason;
-    const char *path = prog->unit_table.units->at(u)->path;
-    struct AdtTable *adt_tab = sym->adt();
-
-    (void)si;
-    mname = (*arena->node(m)).text2;
-    mret = (*arena->node(m)).text3[0]
-               ? (*arena->node(m)).text3
-               : (*arena->node(m)).text;
-    dline = (*arena->node(m)).line;
-    if (dline < 1) dline = 1;
-    dcol = 1;
-    if (((*arena->node(m)).sflags & 1) != 0)
-        return DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(dline, dcol),
-            program::prog_fmt("'%s' cannot be ABI-exported: variadic method",
-                              mname), path);
-    if (ti >= 0) {
-        for (k = 0; k < adt_tab->traits[ti].nm; k++) {
-            if (strcmp(adt_tab->traits[ti].m[k].name, mname) != 0)
-                continue;
-            if (adt_tab->traits[ti].m[k].is_index) is_index = 1;
-            overloaded = overloaded + 1;
-        }
-        if (is_index)
-            return DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(dline, dcol),
-                "an ABI marker is not allowed on this method", path);
-    } else {
-        overloaded = BuildChecksAbiNs::bca_method_count(arena, impl_node, mname);
-    }
-    if (overloaded > 1) {
-        symbol = BuildChecksAbiNs::bca_sym(tag, mname, "");
-        if (!symbol) return DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(dline, dcol),
-            "out of memory", path);
-        return DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(dline, dcol),
-            program::prog_fmt("ABI method '%s' is overloaded; ABI names must be unique",
-                              symbol), path);
-    }
-    reason = BuildChecksAbiNs::bca_type_reason(sym, mret);
-    if (reason)
-        return DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(dline, dcol),
-            program::prog_fmt("'%s' cannot be ABI-exported: %s", mname, reason),
-            path);
-    nparams = 0;
-    for (p = (*arena->node(m)).a; p > 0;
-         p = (*arena->node(p)).next) nparams++;
-    if (nparams > BCA_MAX_PARAMS)
-        return DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(dline, dcol),
-            program::prog_fmt("'%s' cannot be ABI-exported: too many parameters",
-                              mname), path);
-    for (p = (*arena->node(m)).a; p > 0;
-         p = (*arena->node(p)).next) {
-        int ann = (*arena->node(p)).aux;
-        reason = BuildChecksAbiNs::bca_type_reason(sym, (*arena->node(p)).text);
-        if (reason) {
-            dcol = 1;
-            return DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(dline, dcol),
-                program::prog_fmt("'%s' cannot be ABI-exported: %s",
-                                  mname, reason), path);
-        }
-        if (ann == 2 || ann == 3) {
-            if ((*arena->node(p)).text3[0]
-                || strstr((*arena->node(p)).text, "(*)"))
-                return DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(dline, dcol),
-                    program::prog_fmt("'%s' cannot be ABI-exported: by-ref array",
-                                      mname), path);
-        }
-    }
-    if (ti >= 0) {
-        if (strchr(trait, '<') != 0)
-            return DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(dline, dcol),
-                "an ABI method cannot be generic", path);
-        symbol = BuildChecksAbiNs::bca_sym(tag, source::ct_internf("%s_%s", trait, mname), "");
-        cname = BuildChecksAbiNs::bca_sym(tag, mname, "");
-        bridge = source::ct_internf("ct_abi_bridge_%s_%s_%s", tag, trait, mname);
-        is_pub = 0;
-    } else if (is_pub) {
-        symbol = BuildChecksAbiNs::bca_sym(tag, mname, "");
-        cname = symbol;
-        bridge = "";
-    } else {
-        symbol = BuildChecksAbiNs::bca_sym(tag, mname, "");
-        cname = symbol;
-        bridge = source::ct_internf("ct_abi_bridge_%s_%s", tag, mname);
-    }
-    if (!symbol || !cname || !bridge)
-        return DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(dline, dcol),
-                                 "out of memory", path);
-    row = program::AbiPlan::get()->abi_plan_add(tag, trait, mname, symbol, cname, bridge,
-                                mret, nparams, u, dline, is_static, is_pub);
-    if (row < 0)
-        return DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(dline, dcol),
-            "too many ABI methods in one project", path);
-    k = 0;
-    for (p = (*arena->node(m)).a; p > 0;
-         p = (*arena->node(p)).next) {
-        if (program::AbiPlan::get()->abi_plan_param(row, k,
-                (*arena->node(p)).text,
-                (*arena->node(p)).text2,
-                (*arena->node(p)).text3,
-                (*arena->node(p)).aux) != 0)
-            return DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(dline, dcol),
-                                     "out of memory", path);
-        k++;
-    }
-    return 0;
-}
-}
-
-
-/* The built-in layer's slot rows are a `build` type; this entry only needs
-   the membership question, so Module passes the unit rows as data. */
-struct BuildChecksNs;
-methods BuildChecksNs {
 static int bc_is_builtin_unit(int *bunit, int nbuiltin, int u)
 {
     int i;
@@ -696,133 +304,7 @@ static int bc_is_builtin_unit(int *bunit, int nbuiltin, int u)
         if (bunit && bunit[i] == u) return 1;
     return 0;
 }
-}
-/* Scan every loaded user unit. `bunit` is the built-in layer's unit set. */
-struct BuildChecksAbiNs;
-methods BuildChecksAbiNs {
-static int bca_scan_abi(struct Program *prog, struct Symbols *sym,
-                        struct Arena *arena, int *bunit, int nbuiltin,
-                        int *exports, int nexports)
-{
-    int u, n, m, si, ti, i, j;
-    const char *trait, *tag;
-    struct Adt *adts;
-    int nadts;
-    struct AdtTable *adt_tab = sym->adt();
-    struct FnRegistry *fns = sym->fns();
 
-    program::AbiPlan::get()->abi_plan_reset();
-    adts = adt_tab->regs->adt.ct_adts(&nadts);
-    for (u = 0; u < prog->unit_table.nunits; u++) {
-        if (BuildChecksNs::bc_is_builtin_unit(bunit, nbuiltin, u)) continue;
-        for (n = (*arena->node(prog->unit_table.units->at(u)->prog)).a; n >= 0;
-             n = (*arena->node(n)).next) {
-            if ((*arena->node(n)).kind != N_IMPL) continue;
-            si = (*arena->node(n)).aux;
-            trait = (*arena->node(n)).text2;
-            if (si == -1) continue;    /* generic: the parser refused `ABI` */
-            if (si <= -2) {
-                int adt = -2 - si;
-                if (!adts || adt < 0 || adt >= nadts) continue;
-                tag = adts[adt].full;
-                for (m = (*arena->node(n)).a; m >= 0;
-                     m = (*arena->node(m)).next) {
-                    if (((*arena->node(m)).sflags & 2) == 0) continue;
-                    return DiagWarnNs::diagapi_sem_error(
-                        program::BuildApiNs::prog_pos((*arena->node(m)).line, 1),
-                        program::prog_fmt("ABI receiver '%s' must be a non-generic struct",
-                                          tag),
-                        prog->unit_table.units->at(u)->path);
-                }
-                continue;
-            }
-            if (si < 0 || si >= adt_tab->nstructs) continue;
-            if (adt_tab->struct_at(si)->is_template
-                || adt_tab->struct_at(si)->is_inst) {
-                int any = 0;
-                for (m = (*arena->node(n)).a; m >= 0;
-                     m = (*arena->node(m)).next)
-                    if (((*arena->node(m)).sflags & 2) != 0) any = 1;
-                if (!any) continue;
-                return DiagWarnNs::diagapi_sem_error(
-                    program::BuildApiNs::prog_pos((*arena->node(n)).line, 1),
-                    program::prog_fmt("ABI receiver '%s' must be a non-generic struct",
-                                      adt_tab->struct_at(si)->name),
-                    prog->unit_table.units->at(u)->path);
-            }
-            tag = adt_tab->struct_at(si)->name;
-            ti = -1;
-            if (trait[0]) {
-                struct AliasTable *aliases = sym->aliases()->table;
-                ti = aliases->find_trait(trait);
-                if (ti >= 0 && adt_tab->traits[ti].is_static) {
-                    for (m = (*arena->node(n)).a; m >= 0;
-                         m = (*arena->node(m)).next)
-                        if (((*arena->node(m)).sflags & 2) != 0)
-                            return DiagWarnNs::diagapi_sem_error(
-                                program::BuildApiNs::prog_pos((*arena->node(m)).line, 1),
-                                "a static trait is mapping-only and cannot be ABI-exported",
-                                prog->unit_table.units->at(u)->path);
-                }
-            }
-            for (m = (*arena->node(n)).a; m >= 0;
-                 m = (*arena->node(m)).next) {
-                int is_static, is_pub, rc;
-                if (((*arena->node(m)).sflags & 2) == 0) continue;
-                is_static = ((*arena->node(m)).c == 1);
-                is_pub = (*arena->node(m)).d;
-                rc = BuildChecksAbiNs::bca_one_method(prog, sym, arena, u, n, m, si, ti, tag,
-                                    trait, is_static, is_pub);
-                if (rc != 0) return 1;
-            }
-        }
-    }
-    /* Generated names must be unique and must not collide with an existing
-       function or with each other's bridge. */
-    for (i = 0; i < program::AbiPlan::get()->abi_plan_count(); i++) {
-        struct AbiMethod *a = program::AbiPlan::get()->abi_plan_at(i);
-        const char *apath = prog->unit_table.units->at(a->unit)->path;
-        for (j = 0; j < program::AbiPlan::get()->abi_plan_count(); j++) {
-            struct AbiMethod *b = program::AbiPlan::get()->abi_plan_at(j);
-            if (i == j) continue;
-            if (strcmp(a->cname, b->cname) == 0 && j < i)
-                return DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(a->line, 1),
-                    program::prog_fmt("ABI method '%s' is overloaded; ABI names must be unique",
-                                      a->cname), apath);
-            if (a->bridge[0] && strcmp(a->bridge, b->cname) == 0)
-                return DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(a->line, 1),
-                    program::prog_fmt("ABI wrapper '%s' collides with an existing C symbol",
-                                      a->bridge), apath);
-            if (a->bridge[0] && b->bridge[0] && strcmp(a->bridge, b->bridge) == 0
-                && j < i)
-                return DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(a->line, 1),
-                    program::prog_fmt("ABI wrapper '%s' collides with an existing C symbol",
-                                      a->bridge), apath);
-        }
-        for (j = 0; j < nexports; j++) {
-            if (strcmp(fns->fn_at(exports[j])->cname, a->cname) == 0)
-                return DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(a->line, 1),
-                    program::prog_fmt("ABI wrapper '%s' collides with an existing C symbol",
-                                      a->cname), apath);
-        }
-        for (j = 0; j < fns->nfunc; j++) {
-            const char *cn = fns->fn_at(j)->cname;
-            if (cn && strncmp(cn, "ct_abi_bridge_", 14) == 0)
-                return DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(a->line, 1),
-                    program::prog_fmt("ABI wrapper '%s' collides with an existing C symbol",
-                                      cn), apath);
-            if (cn && strcmp(cn, a->cname) == 0)
-                return DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(a->line, 1),
-                    program::prog_fmt("ABI wrapper '%s' collides with an existing C symbol",
-                                      a->cname), apath);
-        }
-    }
-    return 0;
-}
-}
-
-struct BuildChecksNs;
-methods BuildChecksNs {
 pub static int build_checks_lib_scan(struct Program *prog, struct RunOptions *opts,
                           void *symp, void *arenap,
                           int *bunit, int nbuiltin, int root_u)
@@ -964,10 +446,7 @@ pub static int build_checks_lib_scan(struct Program *prog, struct RunOptions *op
         && DiagApiNs::diagapi_emit(opts->diag_json, 1) != 0) return 1;
     return 0;
 }
-}
 
-struct BuildChecksNs;
-methods BuildChecksNs {
 pub static int build_checks_cycle_check(struct Program *prog, void *symp,
                              struct RunOptions *opts, const char *path)
 {
@@ -1065,12 +544,10 @@ pub static int build_checks_cycle_check(struct Program *prog, void *symp,
     free(len);
     return rc;
 }
-}
 
 /* The per-unit arena reset `module_br_prepare` used to call through
    `ast::arena_truncate`; the arena is program-owned but opaque there. */
-struct BuildChecksNs;
-methods BuildChecksNs {
+
 pub static void build_checks_arena_reset(void *arenap)
 {
     if (arenap) {
@@ -1079,3 +556,479 @@ pub static void build_checks_arena_reset(void *arenap)
     }
 }
 }
+
+
+/* LANG-51: resolve the bare base of a forward-referenced type spelling. A
+   type written above its struct keeps the source text (`B`), while the row is
+   declared under the unit's namespace (`lib_B`). With every unit loaded, the
+   exact name wins; otherwise a unique namespace join is accepted, so the
+   spelling does not depend on which unit happened to create the instance. */
+struct BuildChecksAbiNs;
+methods BuildChecksAbiNs {
+static int bc_forward_struct_row(struct Program *prog, struct Symbols *sym, const char *base)
+{
+    int si, u, hit = -1;
+    const char *qn;
+
+    if (!base || !base[0]) return -1;
+    struct AdtTable *w11_adt_384 = sym->adt();
+    si = w11_adt_384->find_struct(base);
+    if (si >= 0) return si;
+    for (u = 0; u < prog->unit_table.nunits; u++) {
+        const char *pfx = prog->unit_table.units->at(u)->nsprefix;
+        if (!pfx || !pfx[0]) continue;
+        qn = program::BuildApiNs::prog_intern_join(pfx, base);
+        if (!qn) continue;
+        struct AdtTable *w11_adt_385 = sym->adt();
+        si = w11_adt_385->find_struct(qn);
+        if (si < 0) continue;
+        if (hit >= 0 && hit != si) return -1;   /* two namespaces match */
+        hit = si;
+    }
+    return hit;
+}
+
+/* LANG-51 / D-037: a pointer actual argument only needs the element's tag, so
+   a forward reference (`Vec<B *>` above `struct B`) is legal C once the tag is
+   in scope. The row kept the bare source spelling (`B *`), which cc rejects
+   (`unknown type name 'B'`); rewrite it to the resolved tag spelling
+   (`struct lib_B *`) now that every unit has been parsed. Only a bare
+   identifier followed by `*` is touched: a tagged, array, function-pointer or
+   by-value spelling stays exactly as it was. */
+
+static const char *bc_forward_ptr_tag(struct Program *prog, struct Symbols *sym, const char *type)
+{
+    const char *p, *b, *rest, *name;
+    char *base;
+    int n, si, ti;
+
+    if (!type || !type[0]) return type;
+    p = type;
+    while (*p == ' ' || *p == '\t') p++;
+    if (strncmp(p, "struct ", 7) == 0 || strncmp(p, "union ", 6) == 0
+        || strncmp(p, "enum ", 5) == 0)
+        return type;
+    if (!strchr(p, '*')) return type;
+    b = p;
+    while ((*b >= 'a' && *b <= 'z') || (*b >= 'A' && *b <= 'Z')
+           || (*b >= '0' && *b <= '9') || *b == '_') b++;
+    if (b == p) return type;
+    rest = b;
+    while (*rest == ' ' || *rest == '\t') rest++;
+    if (*rest != '*') return type;
+    n = (int)(b - p);
+    base = program::BuildApiNs::prog_alloc(n + 1);
+    if (!base) return type;
+    memcpy(base, p, (size_t)n);
+    base[n] = 0;
+    base = (char *)program::BuildApiNs::prog_intern(base);
+    if (!base) return type;
+    si = BuildChecksAbiNs::bc_forward_struct_row(prog, sym, base);
+    if (si < 0) return type;
+    struct AdtTable *w11_adt_386 = sym->adt();
+    name = w11_adt_386->struct_at(si)->name;
+    struct TypeTable *w11_types_60 = sym->types();
+    ti = w11_types_60->find_type(name);
+    if (ti < 0 || sym->types()->types[ti].kind != 1)
+        return type;                    /* union / enum rows keep their keyword */
+    return program::prog_fmt("struct %s %s", name, rest);
+}
+
+/* LANG-51: apply the tag spelling to every C slot a forward pointer argument
+   reached: the instance's own argument rows (element helpers / method
+   signatures) and the concrete struct / ADT fields substituted from them
+   (`MapEntry.value`). Instance names and `carg` are identities, never edited. */
+
+pub static int build_checks_tag_forward_ptrs(struct Program *prog, void *symp)
+{
+    struct Symbols *sym = (struct Symbols *)symp;
+    int n, i, k, nadt;
+    struct StructInst *ins = sym->adt()->regs->inst.ct_insts(&n);
+    struct Adt *adts = sym->adt()->regs->adt.ct_adts(&nadt);
+
+    for (i = 0; ins && i < n; i++) {
+        int si;
+        for (k = 0; k < ins[i].nargs; k++) {
+            const char *t = ins[i].ctype.get(k);
+            const char *r = BuildChecksAbiNs::bc_forward_ptr_tag(prog, sym, t);
+            if (r && r != t) ins[i].ctype.set(k, (char *)r);
+        }
+        struct AdtTable *w11_adt_387 = sym->adt();
+        si = w11_adt_387->find_struct(ins[i].name);
+        if (si >= 0 && w11_adt_387->struct_at(si)->is_inst) {
+        struct AdtTable *w11_adt_389 = sym->adt();
+            int fi, nf = w11_adt_389->struct_at(si)->nfields;
+            for (fi = 0; fi < nf; fi++) {
+            struct AdtTable *w11_adt_390 = sym->adt();
+                struct Field *f = w11_adt_390->struct_field_at(si, fi);
+                const char *r;
+                if (!f || !f->type) continue;
+                r = BuildChecksAbiNs::bc_forward_ptr_tag(prog, sym, f->type);
+                if (r && r != f->type) f->type = r;
+            }
+        }
+    }
+    for (i = 0; adts && i < nadt; i++) {
+        int v, fi;
+        if (adts[i].tmpl < 0) continue;         /* not a concrete instance */
+        for (v = 0; v < adts[i].nvariants; v++)
+            for (fi = 0; fi < adts[i].variants[v].nfields; fi++) {
+                const char *r;
+                const char *ft = adts[i].variants[v].fields[fi].type;
+                if (!ft) continue;
+                r = BuildChecksAbiNs::bc_forward_ptr_tag(prog, sym, ft);
+                if (r && r != ft) adts[i].variants[v].fields[fi].type = r;
+            }
+    }
+    return 0;
+}
+
+pub static int build_checks_inst_count(void *symp)
+{
+    int n;
+    struct Symbols *sym = (struct Symbols *)symp;
+    struct StructInst *ins = sym->adt()->regs->inst.ct_insts(&n);
+    if (!ins) return 0;
+    return n;
+}
+
+pub static int build_checks_layout_owner(void *symp, int ii)
+{
+    int n;
+    struct Symbols *sym = (struct Symbols *)symp;
+    struct StructInst *ins = sym->adt()->regs->inst.ct_insts(&n);
+    if (!ins || ii < 0 || ii >= n) return -1;
+    return ins[ii].layout_owner;
+}
+
+static int bca_needs_prefix(const char *s)
+{
+    if (!s || !s[0]) return 0;
+    if (strcmp(s, "main") == 0) return 0;
+    if (strncmp(s, "ct_", 3) == 0 || strncmp(s, "_ct_", 4) == 0
+        || strncmp(s, "__ct_", 5) == 0) return 0;
+    return 1;
+}
+
+static const char *bca_sym(const char *a, const char *b, const char *c)
+{
+    const char *j = source::ct_internf("%s_%s%s", a ? a : "", b ? b : "",
+                                       c ? c : "");
+    if (!j) return 0;
+    if (!BuildChecksAbiNs::bca_needs_prefix(j)) return j;
+    return source::ct_internf("ct_%s", j);
+}
+
+/* `name` followed by end/space/star/bracket: the layer types are prefixes
+   (`Str` vs `String`), so a bare strncmp would misclassify. */
+
+static int bca_name_boundary(const char *s, const char *name)
+{
+    size_t l = strlen(name);
+    if (!s || strncmp(s, name, l) != 0) return 0;
+    return s[l] == 0 || s[l] == ' ' || s[l] == '*' || s[l] == '['
+        || s[l] == ')';
+}
+
+/* The stable rejection reason of D-055 D8, or 0 when the spelling is inside
+   the C ABI white list. `tp` is the parser's C spelling (`struct X *`). */
+
+static const char *bca_type_reason(struct Symbols *sym, const char *tp)
+{
+    const char *base;
+    struct AliasTable *aliases;
+
+    if (!tp || !tp[0]) return "unknown type";
+    if (strncmp(tp, "own ", 4) == 0 || strstr(tp, " own ")) return "own";
+    base = tp;
+    if (strncmp(base, "struct ", 7) == 0) base += 7;
+    else if (strncmp(base, "union ", 6) == 0) base += 6;
+    if (strstr(base, "_iface")) return "trait value";
+    aliases = sym->aliases()->table;
+    if (aliases && aliases->find_trait(base) >= 0) return "trait value";
+    if (strncmp(base, "Box_", 4) == 0 || strncmp(base, "Box<", 4) == 0
+        || strncmp(base, "struct Box_", 11) == 0) return "Box<T>";
+    if (strncmp(base, "Vec_", 4) == 0 || strncmp(base, "Map_", 4) == 0
+        || strncmp(base, "Option_", 7) == 0
+        || strncmp(base, "Result_", 7) == 0) return "std type";
+    if (BuildChecksAbiNs::bca_name_boundary(base, "Str") || BuildChecksAbiNs::bca_name_boundary(base, "String")
+        || BuildChecksAbiNs::bca_name_boundary(base, "U16Str")
+        || BuildChecksAbiNs::bca_name_boundary(base, "U16String")) return "std type";
+    if ((strncmp(tp, "struct ", 7) == 0 || strncmp(tp, "union ", 6) == 0)
+        && strchr(tp, '*') == 0) return "by-value struct";
+    return 0;
+}
+
+/* The number of method rows of the block whose source name is `name`. */
+
+static int bca_method_count(struct Arena *arena, int impl_node, const char *name)
+{
+    int m, n = 0;
+
+    for (m = (*arena->node(impl_node)).a; m >= 0;
+         m = (*arena->node(m)).next)
+        if (strcmp((*arena->node(m)).text2, name) == 0) n++;
+    return n;
+}
+
+/* One ABI method. Returns 0/1; on an error the diagnostic is already raised
+   (the caller returns 1 immediately). */
+
+static int bca_one_method(struct Program *prog, struct Symbols *sym,
+                          struct Arena *arena, int u, int impl_node, int m,
+                          int si, int ti, const char *tag, const char *trait,
+                          int is_static, int is_pub)
+{
+    int k, p, nparams, row, dline, dcol;
+    int is_index = 0, overloaded = 0;
+    const char *mname, *mret, *symbol, *cname, *bridge, *reason;
+    const char *path = prog->unit_table.units->at(u)->path;
+    struct AdtTable *adt_tab = sym->adt();
+
+    (void)si;
+    mname = (*arena->node(m)).text2;
+    mret = (*arena->node(m)).text3[0]
+               ? (*arena->node(m)).text3
+               : (*arena->node(m)).text;
+    dline = (*arena->node(m)).line;
+    if (dline < 1) dline = 1;
+    dcol = 1;
+    if (((*arena->node(m)).sflags & 1) != 0)
+        return DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(dline, dcol),
+            program::prog_fmt("'%s' cannot be ABI-exported: variadic method",
+                              mname), path);
+    if (ti >= 0) {
+        for (k = 0; k < adt_tab->traits[ti].nm; k++) {
+            if (strcmp(adt_tab->traits[ti].m[k].name, mname) != 0)
+                continue;
+            if (adt_tab->traits[ti].m[k].is_index) is_index = 1;
+            overloaded = overloaded + 1;
+        }
+        if (is_index)
+            return DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(dline, dcol),
+                "an ABI marker is not allowed on this method", path);
+    } else {
+        overloaded = BuildChecksAbiNs::bca_method_count(arena, impl_node, mname);
+    }
+    if (overloaded > 1) {
+        symbol = BuildChecksAbiNs::bca_sym(tag, mname, "");
+        if (!symbol) return DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(dline, dcol),
+            "out of memory", path);
+        return DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(dline, dcol),
+            program::prog_fmt("ABI method '%s' is overloaded; ABI names must be unique",
+                              symbol), path);
+    }
+    reason = BuildChecksAbiNs::bca_type_reason(sym, mret);
+    if (reason)
+        return DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(dline, dcol),
+            program::prog_fmt("'%s' cannot be ABI-exported: %s", mname, reason),
+            path);
+    nparams = 0;
+    for (p = (*arena->node(m)).a; p > 0;
+         p = (*arena->node(p)).next) nparams++;
+    if (nparams > BCA_MAX_PARAMS)
+        return DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(dline, dcol),
+            program::prog_fmt("'%s' cannot be ABI-exported: too many parameters",
+                              mname), path);
+    for (p = (*arena->node(m)).a; p > 0;
+         p = (*arena->node(p)).next) {
+        int ann = (*arena->node(p)).aux;
+        reason = BuildChecksAbiNs::bca_type_reason(sym, (*arena->node(p)).text);
+        if (reason) {
+            dcol = 1;
+            return DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(dline, dcol),
+                program::prog_fmt("'%s' cannot be ABI-exported: %s",
+                                  mname, reason), path);
+        }
+        if (ann == 2 || ann == 3) {
+            if ((*arena->node(p)).text3[0]
+                || strstr((*arena->node(p)).text, "(*)"))
+                return DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(dline, dcol),
+                    program::prog_fmt("'%s' cannot be ABI-exported: by-ref array",
+                                      mname), path);
+        }
+    }
+    if (ti >= 0) {
+        if (strchr(trait, '<') != 0)
+            return DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(dline, dcol),
+                "an ABI method cannot be generic", path);
+        symbol = BuildChecksAbiNs::bca_sym(tag, source::ct_internf("%s_%s", trait, mname), "");
+        cname = BuildChecksAbiNs::bca_sym(tag, mname, "");
+        bridge = source::ct_internf("ct_abi_bridge_%s_%s_%s", tag, trait, mname);
+        is_pub = 0;
+    } else if (is_pub) {
+        symbol = BuildChecksAbiNs::bca_sym(tag, mname, "");
+        cname = symbol;
+        bridge = "";
+    } else {
+        symbol = BuildChecksAbiNs::bca_sym(tag, mname, "");
+        cname = symbol;
+        bridge = source::ct_internf("ct_abi_bridge_%s_%s", tag, mname);
+    }
+    if (!symbol || !cname || !bridge)
+        return DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(dline, dcol),
+                                 "out of memory", path);
+    row = program::AbiPlan::get()->abi_plan_add(tag, trait, mname, symbol, cname, bridge,
+                                mret, nparams, u, dline, is_static, is_pub);
+    if (row < 0)
+        return DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(dline, dcol),
+            "too many ABI methods in one project", path);
+    k = 0;
+    for (p = (*arena->node(m)).a; p > 0;
+         p = (*arena->node(p)).next) {
+        if (program::AbiPlan::get()->abi_plan_param(row, k,
+                (*arena->node(p)).text,
+                (*arena->node(p)).text2,
+                (*arena->node(p)).text3,
+                (*arena->node(p)).aux) != 0)
+            return DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(dline, dcol),
+                                     "out of memory", path);
+        k++;
+    }
+    return 0;
+}
+
+static int bca_scan_abi(struct Program *prog, struct Symbols *sym,
+                        struct Arena *arena, int *bunit, int nbuiltin,
+                        int *exports, int nexports)
+{
+    int u, n, m, si, ti, i, j;
+    const char *trait, *tag;
+    struct Adt *adts;
+    int nadts;
+    struct AdtTable *adt_tab = sym->adt();
+    struct FnRegistry *fns = sym->fns();
+
+    program::AbiPlan::get()->abi_plan_reset();
+    adts = adt_tab->regs->adt.ct_adts(&nadts);
+    for (u = 0; u < prog->unit_table.nunits; u++) {
+        if (BuildChecksNs::bc_is_builtin_unit(bunit, nbuiltin, u)) continue;
+        for (n = (*arena->node(prog->unit_table.units->at(u)->prog)).a; n >= 0;
+             n = (*arena->node(n)).next) {
+            if ((*arena->node(n)).kind != N_IMPL) continue;
+            si = (*arena->node(n)).aux;
+            trait = (*arena->node(n)).text2;
+            if (si == -1) continue;    /* generic: the parser refused `ABI` */
+            if (si <= -2) {
+                int adt = -2 - si;
+                if (!adts || adt < 0 || adt >= nadts) continue;
+                tag = adts[adt].full;
+                for (m = (*arena->node(n)).a; m >= 0;
+                     m = (*arena->node(m)).next) {
+                    if (((*arena->node(m)).sflags & 2) == 0) continue;
+                    return DiagWarnNs::diagapi_sem_error(
+                        program::BuildApiNs::prog_pos((*arena->node(m)).line, 1),
+                        program::prog_fmt("ABI receiver '%s' must be a non-generic struct",
+                                          tag),
+                        prog->unit_table.units->at(u)->path);
+                }
+                continue;
+            }
+            if (si < 0 || si >= adt_tab->nstructs) continue;
+            if (adt_tab->struct_at(si)->is_template
+                || adt_tab->struct_at(si)->is_inst) {
+                int any = 0;
+                for (m = (*arena->node(n)).a; m >= 0;
+                     m = (*arena->node(m)).next)
+                    if (((*arena->node(m)).sflags & 2) != 0) any = 1;
+                if (!any) continue;
+                return DiagWarnNs::diagapi_sem_error(
+                    program::BuildApiNs::prog_pos((*arena->node(n)).line, 1),
+                    program::prog_fmt("ABI receiver '%s' must be a non-generic struct",
+                                      adt_tab->struct_at(si)->name),
+                    prog->unit_table.units->at(u)->path);
+            }
+            tag = adt_tab->struct_at(si)->name;
+            ti = -1;
+            if (trait[0]) {
+                struct AliasTable *aliases = sym->aliases()->table;
+                ti = aliases->find_trait(trait);
+                if (ti >= 0 && adt_tab->traits[ti].is_static) {
+                    for (m = (*arena->node(n)).a; m >= 0;
+                         m = (*arena->node(m)).next)
+                        if (((*arena->node(m)).sflags & 2) != 0)
+                            return DiagWarnNs::diagapi_sem_error(
+                                program::BuildApiNs::prog_pos((*arena->node(m)).line, 1),
+                                "a static trait is mapping-only and cannot be ABI-exported",
+                                prog->unit_table.units->at(u)->path);
+                }
+            }
+            for (m = (*arena->node(n)).a; m >= 0;
+                 m = (*arena->node(m)).next) {
+                int is_static, is_pub, rc;
+                if (((*arena->node(m)).sflags & 2) == 0) continue;
+                is_static = ((*arena->node(m)).c == 1);
+                is_pub = (*arena->node(m)).d;
+                rc = BuildChecksAbiNs::bca_one_method(prog, sym, arena, u, n, m, si, ti, tag,
+                                    trait, is_static, is_pub);
+                if (rc != 0) return 1;
+            }
+        }
+    }
+    /* Generated names must be unique and must not collide with an existing
+       function or with each other's bridge. */
+    for (i = 0; i < program::AbiPlan::get()->abi_plan_count(); i++) {
+        struct AbiMethod *a = program::AbiPlan::get()->abi_plan_at(i);
+        const char *apath = prog->unit_table.units->at(a->unit)->path;
+        for (j = 0; j < program::AbiPlan::get()->abi_plan_count(); j++) {
+            struct AbiMethod *b = program::AbiPlan::get()->abi_plan_at(j);
+            if (i == j) continue;
+            if (strcmp(a->cname, b->cname) == 0 && j < i)
+                return DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(a->line, 1),
+                    program::prog_fmt("ABI method '%s' is overloaded; ABI names must be unique",
+                                      a->cname), apath);
+            if (a->bridge[0] && strcmp(a->bridge, b->cname) == 0)
+                return DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(a->line, 1),
+                    program::prog_fmt("ABI wrapper '%s' collides with an existing C symbol",
+                                      a->bridge), apath);
+            if (a->bridge[0] && b->bridge[0] && strcmp(a->bridge, b->bridge) == 0
+                && j < i)
+                return DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(a->line, 1),
+                    program::prog_fmt("ABI wrapper '%s' collides with an existing C symbol",
+                                      a->bridge), apath);
+        }
+        for (j = 0; j < nexports; j++) {
+            if (strcmp(fns->fn_at(exports[j])->cname, a->cname) == 0)
+                return DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(a->line, 1),
+                    program::prog_fmt("ABI wrapper '%s' collides with an existing C symbol",
+                                      a->cname), apath);
+        }
+        for (j = 0; j < fns->nfunc; j++) {
+            const char *cn = fns->fn_at(j)->cname;
+            if (cn && strncmp(cn, "ct_abi_bridge_", 14) == 0)
+                return DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(a->line, 1),
+                    program::prog_fmt("ABI wrapper '%s' collides with an existing C symbol",
+                                      cn), apath);
+            if (cn && strcmp(cn, a->cname) == 0)
+                return DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(a->line, 1),
+                    program::prog_fmt("ABI wrapper '%s' collides with an existing C symbol",
+                                      a->cname), apath);
+        }
+    }
+    return 0;
+}
+}
+
+struct BuildChecksNs;
+
+
+#define BCA_MAX_PARAMS 16
+
+
+/* v1-PH-4 S2 / D-055: the ABI-adapter scan. It validates every explicit
+   `ABI` impl method of the loaded user units and records the plan rows the
+   emitter turns into hidden bridges, wrappers and the `<Trait>Obj` dispatch.
+   Errors are hard and are raised before any product is opened. */
+
+/* The `ct_` prefix rule of `emit::ct_export_name`, mirrored here because
+   semantics may not import emit (the dependency would cycle). */
+struct BuildChecksAbiNs;
+
+
+/* The built-in layer's slot rows are a `build` type; this entry only needs
+   the membership question, so Module passes the unit rows as data. */
+struct BuildChecksNs;
+/* Scan every loaded user unit. `bunit` is the built-in layer's unit set. */
+struct BuildChecksAbiNs;
+
+struct BuildChecksNs;
