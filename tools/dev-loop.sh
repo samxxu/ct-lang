@@ -95,7 +95,7 @@ while true; do
         echo "本次任务行: $(grep -F "$t" "$QUEUE" | head -1)"
         echo "完成后把 $QUEUE 中该行 done 列改为 1 并随台账一起 commit+push，然后退出。"
     } > "$REPO/.temp/dev-loop-task.prompt"
-    "$PI_BIN" -p --no-session --append-system-prompt "file:$PROMPT" \
+    "$PI_BIN" -p --no-session --thinking high --append-system-prompt "file:$PROMPT" \
        -n "dev-loop:$t" \
        "@$REPO/.temp/dev-loop-task.prompt" \
        "请按任务书执行本次队列任务（任务 ID 见任务书首行）并完成收尾动作。" \
