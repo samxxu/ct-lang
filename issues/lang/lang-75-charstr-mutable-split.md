@@ -150,7 +150,9 @@ USER 2026-12-22～23 设计讨论裁定：**CharStr 做字段没有问题**—�
 - A6 文档：`docs/language-spec.md` §4.78 三类型分工表 + LANG-75 分工段、§4.84 字段位物化/
   多宿主硬错表在 HEAD；`README.md` 中文同步。
 - A7 棘轮：`python3 tools/gates/charstr_ratchet_check.py .` → OK（141 units, char *=6837,
-  whitelist `CharStr.m.ct`=25）；`--selftest` OK；`test/gates/sh227_charstr_ratchet_wiring.sh` → OK。
+  whitelist `CharStr.m.ct`=25）；`--selftest` OK；`test/gates/sh227_charstr_ratchet_wiring.sh` → OK；
+  `bash selfhost/check-seed.sh` → `rc=0`，`OK (129 .c + 131 .h, two rebuild rounds
+  byte-identical, hand-edit negative red)`（`.temp/l75b/check-seed2.log`）。
 - 关联夹具：`lang33_charstr` / `p160_alias` / `sh225_c56` / `sh225_c8` / `sh224_format_parts`
   全 `rc=0`。
 - 治理门禁：`tools/check.sh g0/g1/g2/g4/g5/g6/g7/g8/g9` 全 `rc=0`（日志 `.temp/l75b/`）。
