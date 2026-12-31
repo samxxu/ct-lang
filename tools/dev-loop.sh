@@ -99,6 +99,10 @@ while true; do
     think=$(awk -F'\t' -v t="$t" '$1==t{print $7}' "$QUEUE")
     think="${DEV_LOOP_THINK:-${think:-low}}"   # 队列第7列指定推理档位，默认 low
     log "派发任务: $t (fail_count=$fail_count, thinking=$think)"
+    dirty=$(git -C "$REPO" status --porcelain 2>/dev/null | head -3)
+    if [ -n "$dirty" ]; then
+        log "⚠ 工作树不洁（他席未提交改动在位，任务须只提交自身文件）：$dirty"
+    fi
     {
         echo "=== dev-loop 派发任务 ID: $t ==="
         cat "$PROMPT"
