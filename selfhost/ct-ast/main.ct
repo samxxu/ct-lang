@@ -54,10 +54,7 @@ static int main_eq(const char *a, const char *b)
     }
     return *a == *b;
 }
-}
 
-struct MainNs;
-methods MainNs {
 static const char *main_last_slash(const char *s)
 {
     const char *r = 0;

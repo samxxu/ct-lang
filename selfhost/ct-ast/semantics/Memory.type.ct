@@ -333,6 +333,12 @@ methods Memory {
 {
     self->leak.ret_owned = v;
 }
+
+    pub static struct Memory * get()
+{
+    static struct Memory memory_session;
+    return &memory_session;
+}
 }
 
 struct MemoryScanNs;
@@ -731,13 +737,6 @@ impl MemoryOps for Memory {
    the factory itself (so the file scope carries no holding slot), which also
    keeps it after the impls -- its vptr initialisers need the vtable forward
    declarations the emitter places with each impl. */
-methods Memory {
-    pub static struct Memory * get()
-{
-    static struct Memory memory_session;
-    return &memory_session;
-}
-}
 
 
 

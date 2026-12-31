@@ -150,6 +150,122 @@ methods LwTypesNs1 {
         if (strstr(sp, g_lw_container_prefixes[i].prefix)) return 1;
     return 0;
 }
+
+    pub static int lw_internal_name(const char *n)
+{
+    return n && (strncmp(n, "_ct_", 4) == 0 || strncmp(n, "__ct_", 5) == 0);
+}
+
+    pub static int lw_is_name_kind(int k)
+{
+    return k == TK_NAME_LOCAL || k == TK_NAME_GLOBAL;
+}
+
+    pub static void lw_low_text(const char *src, char *dst, int cap)
+{
+    int i, n = 0;
+
+    if (!src) { dst[0] = 0; return; }
+    for (i = 0; src[i] && n < cap - 1; i++) {
+        char c = src[i];
+        if (c >= 'A' && c <= 'Z') c = (char)(c - 'A' + 'a');
+        dst[n] = c;
+        n++;
+    }
+    dst[n] = 0;
+}
+
+    pub static int lw_own_type_index(const char *b, int n)
+{
+    int i;
+
+    for (i = 0; g_lw_own_types[i].type; i++) {
+        int len = (int)strlen(g_lw_own_types[i].type);
+        if (n == len && strncmp(b, g_lw_own_types[i].type, (size_t)n) == 0)
+            return i + 1;
+    }
+    return 0;
+}
+
+    pub static int lw_is_string_value(const char *sp)
+{
+    const char *b;
+    size_t n;
+
+    if (!sp || !sp[0]) return 0;
+    b = sp;
+    if (strncmp(b, "struct ", 7) == 0) b += 7;
+    while (*b == ' ' || *b == '\t') b++;
+    n = strlen(b);
+    while (n > 0 && (b[n - 1] == ' ' || b[n - 1] == '\t')) n--;
+    if (n == 0 || b[n - 1] == '*') return 0;
+    return LwTypesNs1::lw_own_type_index(b, (int)n);
+}
+
+    pub static int lw_raw_adt_place_p(const char *t)
+{
+    const char *p = t ? t : "";
+    while ((p = strstr(p, "= (")) != 0) {
+        const char *q = p + 3;
+        while (*q == ' ' || *q == '\t') q++;
+        if ((*q >= 'A' && *q <= 'Z') || (*q >= 'a' && *q <= 'z') || *q == '_') {
+            while ((*q >= 'A' && *q <= 'Z') || (*q >= 'a' && *q <= 'z')
+                   || (*q >= '0' && *q <= '9') || *q == '_') q++;
+            while (*q == ' ' || *q == '\t') q++;
+            if (*q == ')') return 1;
+        }
+        p += 3;
+    }
+    return 0;
+}
+
+    pub static int lw_spelling_by_value(const char *sp)
+{
+    return sp && sp[0] && strchr(sp, '*') == 0;
+}
+
+    pub static int lw_spelling_container(const char *sp)
+{
+    return LwTypesNs1::lw_container_prefix(sp);
+}
+
+    pub static int lw_spelling_tag(const char *sp, char *out, int cap)
+{
+    const char *b;
+    int n;
+
+    if (!sp || !sp[0] || cap <= 1) return -1;
+    b = sp;
+    if (strncmp(b, "struct ", 7) == 0) b += 7;
+    else if (strncmp(b, "union ", 6) == 0) b += 6;
+    while (*b == ' ' || *b == '\t') b++;
+    n = (int)strlen(b);
+    {
+        int i;
+        for (i = 0; i < n; i++)
+            if (b[i] == '[') { n = i; break; }
+    }
+    while (n > 0 && (b[n - 1] == ' ' || b[n - 1] == '\t' || b[n - 1] == '*'))
+        n--;
+    if (n <= 0 || n >= cap) return -1;
+    memcpy(out, b, (size_t)n);
+    out[n] = 0;
+    return 0;
+}
+
+/* A borrowed string view (`Str` / `U16Str`), never an owning handle. */
+    pub static int lw_spelling_view(const char *sp)
+{
+    const char *b = sp;
+    if (!sp) return 0;
+    if (strncmp(b, "struct ", 7) == 0) b += 7;
+    return strcmp(b, "Str") == 0 || strcmp(b, "U16Str") == 0;
+}
+
+    pub static int lw_text_long(const char *t)
+{
+    return t && strlen(t) > (size_t)LW_NAME_MAX;
+}
 }
 
 methods LowerSession {
@@ -204,31 +320,6 @@ methods LowerSession {
 }
 
 
-methods LwTypesNs1 {
-    pub static int lw_internal_name(const char *n)
-{
-    return n && (strncmp(n, "_ct_", 4) == 0 || strncmp(n, "__ct_", 5) == 0);
-}
-
-    pub static int lw_is_name_kind(int k)
-{
-    return k == TK_NAME_LOCAL || k == TK_NAME_GLOBAL;
-}
-
-    pub static void lw_low_text(const char *src, char *dst, int cap)
-{
-    int i, n = 0;
-
-    if (!src) { dst[0] = 0; return; }
-    for (i = 0; src[i] && n < cap - 1; i++) {
-        char c = src[i];
-        if (c >= 'A' && c <= 'Z') c = (char)(c - 'A' + 'a');
-        dst[n] = c;
-        n++;
-    }
-    dst[n] = 0;
-}
-}
 
 
 
@@ -341,51 +432,6 @@ methods LowerSession {
 
 
 
-methods LwTypesNs1 {
-    pub static int lw_own_type_index(const char *b, int n)
-{
-    int i;
-
-    for (i = 0; g_lw_own_types[i].type; i++) {
-        int len = (int)strlen(g_lw_own_types[i].type);
-        if (n == len && strncmp(b, g_lw_own_types[i].type, (size_t)n) == 0)
-            return i + 1;
-    }
-    return 0;
-}
-
-    pub static int lw_is_string_value(const char *sp)
-{
-    const char *b;
-    size_t n;
-
-    if (!sp || !sp[0]) return 0;
-    b = sp;
-    if (strncmp(b, "struct ", 7) == 0) b += 7;
-    while (*b == ' ' || *b == '\t') b++;
-    n = strlen(b);
-    while (n > 0 && (b[n - 1] == ' ' || b[n - 1] == '\t')) n--;
-    if (n == 0 || b[n - 1] == '*') return 0;
-    return LwTypesNs1::lw_own_type_index(b, (int)n);
-}
-
-    pub static int lw_raw_adt_place_p(const char *t)
-{
-    const char *p = t ? t : "";
-    while ((p = strstr(p, "= (")) != 0) {
-        const char *q = p + 3;
-        while (*q == ' ' || *q == '\t') q++;
-        if ((*q >= 'A' && *q <= 'Z') || (*q >= 'a' && *q <= 'z') || *q == '_') {
-            while ((*q >= 'A' && *q <= 'Z') || (*q >= 'a' && *q <= 'z')
-                   || (*q >= '0' && *q <= '9') || *q == '_') q++;
-            while (*q == ' ' || *q == '\t') q++;
-            if (*q == ')') return 1;
-        }
-        p += 3;
-    }
-    return 0;
-}
-}
 
 
 
@@ -425,17 +471,6 @@ methods LowerSession {
 
 
 
-methods LwTypesNs1 {
-    pub static int lw_spelling_by_value(const char *sp)
-{
-    return sp && sp[0] && strchr(sp, '*') == 0;
-}
-
-    pub static int lw_spelling_container(const char *sp)
-{
-    return LwTypesNs1::lw_container_prefix(sp);
-}
-}
 
 
 methods LowerSession {
@@ -463,31 +498,6 @@ methods LowerSession {
 }
 }
 
-methods LwTypesNs1 {
-    pub static int lw_spelling_tag(const char *sp, char *out, int cap)
-{
-    const char *b;
-    int n;
-
-    if (!sp || !sp[0] || cap <= 1) return -1;
-    b = sp;
-    if (strncmp(b, "struct ", 7) == 0) b += 7;
-    else if (strncmp(b, "union ", 6) == 0) b += 6;
-    while (*b == ' ' || *b == '\t') b++;
-    n = (int)strlen(b);
-    {
-        int i;
-        for (i = 0; i < n; i++)
-            if (b[i] == '[') { n = i; break; }
-    }
-    while (n > 0 && (b[n - 1] == ' ' || b[n - 1] == '\t' || b[n - 1] == '*'))
-        n--;
-    if (n <= 0 || n >= cap) return -1;
-    memcpy(out, b, (size_t)n);
-    out[n] = 0;
-    return 0;
-}
-}
 
 methods LowerSession {
     pub int lw_spelling_struct_row(const char *sp, struct Tstruct **out)
@@ -504,16 +514,6 @@ methods LowerSession {
 }
 }
 
-methods LwTypesNs1 {
-/* A borrowed string view (`Str` / `U16Str`), never an owning handle. */
-    pub static int lw_spelling_view(const char *sp)
-{
-    const char *b = sp;
-    if (!sp) return 0;
-    if (strncmp(b, "struct ", 7) == 0) b += 7;
-    return strcmp(b, "Str") == 0 || strcmp(b, "U16Str") == 0;
-}
-}
 
 methods LowerSession {
 /* A by-value struct with a directly owning field (String / U16String). */
@@ -580,12 +580,6 @@ methods LowerSession {
 
 
 
-methods LwTypesNs1 {
-    pub static int lw_text_long(const char *t)
-{
-    return t && strlen(t) > (size_t)LW_NAME_MAX;
-}
-}
 
 methods LwTypesNs2 {
 /* A captured raw initialiser's expression is a place (variable / field /
@@ -682,6 +676,27 @@ methods LwTypesNs2 {
         }
     }
     return 0;
+}
+
+/* TIR place test mirroring the emitter's `sb_is_place`: a variable, field /
+   arrow access, index, dereference. Anything else is a fresh value. */
+    pub static int lw_tir_is_place(struct Texpr *t)
+{
+    if (!t) return 0;
+    match ((TExprKind){ .tag = t->kind }) {
+        TExprKind.TK_NAME_LOCAL()
+        | TExprKind.TK_NAME_GLOBAL()
+        | TExprKind.TK_FIELD()
+        | TExprKind.TK_INDEX()
+        | TExprKind.TK_DEREF() => { return 1; }
+        _ => { return 0; }
+    }
+}
+
+    pub static int lw_value_autodrop_local(const char *sp)
+{
+    if (!sp || strchr(sp, '*')) return 0;
+    return LwTypesNs1::lw_spelling_container(sp) != 0;
 }
 }
 
@@ -901,22 +916,6 @@ methods LowerSession {
 }
 }
 
-methods LwTypesNs2 {
-/* TIR place test mirroring the emitter's `sb_is_place`: a variable, field /
-   arrow access, index, dereference. Anything else is a fresh value. */
-    pub static int lw_tir_is_place(struct Texpr *t)
-{
-    if (!t) return 0;
-    match ((TExprKind){ .tag = t->kind }) {
-        TExprKind.TK_NAME_LOCAL()
-        | TExprKind.TK_NAME_GLOBAL()
-        | TExprKind.TK_FIELD()
-        | TExprKind.TK_INDEX()
-        | TExprKind.TK_DEREF() => { return 1; }
-        _ => { return 0; }
-    }
-}
-}
 
 methods LowerSession {
     pub int lw_type(int tir_type)
@@ -931,13 +930,6 @@ methods LowerSession {
 }
 
 
-methods LwTypesNs2 {
-    pub static int lw_value_autodrop_local(const char *sp)
-{
-    if (!sp || strchr(sp, '*')) return 0;
-    return LwTypesNs1::lw_spelling_container(sp) != 0;
-}
-}
 
 
 /* S7-02 batch 3 (SH-179): the type-side queries moved off `LowerSession`. */

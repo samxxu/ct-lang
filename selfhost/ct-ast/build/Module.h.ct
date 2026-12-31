@@ -512,6 +512,43 @@ pub static int br_status_code(int st)
     if (st & 0x7f) return 128 + (st & 0x7f);
     return (st >> 8) & 0xff;
 }
+
+    pub static struct Module * get()
+{
+    static struct Module module_session;
+    return &module_session;
+}
+
+pub static int import_file_exists_cs(const char *path)
+{
+    struct dirent *e;
+    const char *slash;
+    const char *base;
+    char *dir;
+    DIR *d;
+    int found = 0;
+
+    if (!path) return 0;
+    slash = strrchr(path, '/');
+    if (!slash) {
+        /* a bare name: judged against the current directory */
+        dir = program::BuildApiNs::prog_dup(".");
+        base = path;
+    } else {
+        dir = program::prog_fmt("%.*s", (int)(slash - path), path);
+        base = slash + 1;
+    }
+    d = opendir(dir);
+    if (!d) return 0;
+    while ((e = readdir(d)) != 0) {
+        if (strcmp(e->d_name, base) == 0) {
+            found = 1;
+            break;
+        }
+    }
+    closedir(d);
+    return found;
+}
 }
 
 /* R6-2c S1: the entry owns alias registration, but the reachability rule is
@@ -1345,13 +1382,6 @@ impl ModuleOps for Module {
 /* ct-free: entry -- thin facade into the owning object; no policy */
 
 /* ct-free: entry -- thin facade into the owning object; no policy */
-methods Module {
-    pub static struct Module * get()
-{
-    static struct Module module_session;
-    return &module_session;
-}
-}
 
 
 /* S1a-0 C2g: release the run's --cflags / --ldflags accumulators. The driver
@@ -1817,38 +1847,6 @@ impl ModulePathOps for ModulePaths {
    under that exact spelling, so `import symbols::SymbolsTypeText` cannot also
    resolve its parent `symbols` to `Symbols.h.ct`. `fopen` alone cannot tell:
    on a case-folding volume it succeeds for the wrong case. */
-methods Module {
-pub static int import_file_exists_cs(const char *path)
-{
-    struct dirent *e;
-    const char *slash;
-    const char *base;
-    char *dir;
-    DIR *d;
-    int found = 0;
-
-    if (!path) return 0;
-    slash = strrchr(path, '/');
-    if (!slash) {
-        /* a bare name: judged against the current directory */
-        dir = program::BuildApiNs::prog_dup(".");
-        base = path;
-    } else {
-        dir = program::prog_fmt("%.*s", (int)(slash - path), path);
-        base = slash + 1;
-    }
-    d = opendir(dir);
-    if (!d) return 0;
-    while ((e = readdir(d)) != 0) {
-        if (strcmp(e->d_name, base) == 0) {
-            found = 1;
-            break;
-        }
-    }
-    closedir(d);
-    return found;
-}
-}
 
 impl ModuleScanOps for ModuleScan {
     int lib_scan(int root_u)
