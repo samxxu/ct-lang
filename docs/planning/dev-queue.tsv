@@ -18,7 +18,7 @@ LANG-75	issues/lang/lang-75*.md	按卡面窗口执行	原 02-09~11	FMT-CT	1	low
 LANG-74	issues/lang/lang-74*.md	按卡面窗口执行	原 02-12~14	LANG-75	1	low
 CI-HEAD-FIX	issues/lang/lang-74*.md	打回重开：LANG-74 methods迁移回归（p86impl诊断/p209探针账/p72subscript/ir树diff/pub-syntax deprecated泄漏），HEAD 94bf8439 三平台红，done前必须HEAD ci全绿+run锚点	2026-12-31	LANG-74	1	high
 LANG-75-BODY	issues/lang/lang-75-charstr-mutable-split.md	LANG-75 主体：CharStr const宿主+MutableCharStr拆分+字段位物化（队列里原LANG-75行只完成了语料前置）	01-02	CI-HEAD-FIX	1	high
-LANG-76	issues/lang/lang-76*.md	按卡面窗口执行	原 02-17~19	CI-HEAD-FIX	0	high
+LANG-76	issues/lang/lang-76*.md	按卡面窗口执行	原 02-17~19	CI-HEAD-FIX	1	high
 BOOT-C-B3	docs/planning/master-schedule.md §5.2	BOOT-C B3 + ABI-AUDIT A3（GATE-SEC 已清零前置满足；含 CQ-1；A3 审计=分析型）	02-20~02-24	LANG-76	0	high
 LANG-79	issues/lang/lang-79-adt-match-ergonomics-wave0.md	ADT/match 工效 Wave 0：E1+E2+E3+A1/A3/A5/A6（D-78/D-79/D-80/D-104；A6 度量门≥3%；D-132 插 M3 前）	02-25~03-10	BOOT-C-B3	0	high
 M3	issues/lang/lang-77-m3-unsafe-boundary-impl.md	M3/LANG-77 显式 unsafe 边界实施 + D-104 Lstmt.body 旗舰收缩（248→136B；D-132 顺延）	03-11~04-07	LANG-79	0	high
