@@ -50,7 +50,11 @@ USER 2026-12-22～23 设计讨论裁定：**CharStr 做字段没有问题**—�
 
 ## 边界
 
-- 参数位/返回值位/`Vec<CharStr>` 物化**不在本卡**（首版只开字段位，其余位置另定）。
+- 参数位/返回值位/`Vec<CharStr>` 物化**不在本卡**（首版只开字段位）：**参数位归
+  [SH-225](../selfhost/sh225-string-conversion-symmetry.md) C7 合并交付**
+  （`as_`/`to_` + 参数位隐式转换）；返回值位 + `Vec<CharStr>` 元素位立
+  [LANG-75-2](lang-75-2-charstr-positions.md)（open 不排窗，看语料需求信号）。
+  2026-12-31 USER 裁定。
 - SH-227 棘轮白名单口径随实施同步：`map CharStr for const char *` +
   `map MutableCharStr for char *` 两条绑定声明（A7）。
 - 性能口径（USER 问询记录）：const 无直接性能差（不改布局/ABI/代码生成）；间接收益 =
@@ -130,3 +134,24 @@ USER 2026-12-22～23 设计讨论裁定：**CharStr 做字段没有问题**—�
 `.temp/l75/check-seed.log`）。
 
 **边界**：只开字段位；参数位/返回值位/`Vec<CharStr>` 仍按原固定诊断不物化；不动版本号。
+
+## LANG-75-BODY 复核（DEV，2026-12-31）
+
+队列行 `LANG-75-BODY` 的派发前提写作「原 LANG-75 行只完成了语料前置」；复核 HEAD 后确认
+前提有误：主体已随 `0461d8e01` 落地（红 `246105ee3`，父 `fac55df90`），`74216ae8a` 记卡面/队列，
+`f4230030b` 重钉 p85 语料；`4e1bf02e2` 的「仅前置」描述与实际提交不符。本轮在 HEAD
+`0cea7354f` 上逐项复核，工作树无源码改动：
+
+- A1/A3/A4/A5：`bash test/ast/lang75_charstr.sh .temp/l75b/ct-ast` → `rc=0`，`11 passed, 0 failed`。
+- A2：`bash test/ast/p160_charstr.sh $PWD/.temp/l75b/ct-ast` → `rc=0`，`14 passed, 0 failed`
+  （局部发射 `const char * cs`）。
+- A5 丢 const 调用点清零：全库 `find_byte` 仅 trait 声明/绑定与 `Str.shim.h` 的 const 定义，
+  无 `char *` 接收点。
+- A6 文档：`docs/language-spec.md` §4.78 三类型分工表 + LANG-75 分工段、§4.84 字段位物化/
+  多宿主硬错表在 HEAD；`README.md` 中文同步。
+- A7 棘轮：`python3 tools/gates/charstr_ratchet_check.py .` → OK（141 units, char *=6837,
+  whitelist `CharStr.m.ct`=25）；`--selftest` OK；`test/gates/sh227_charstr_ratchet_wiring.sh` → OK。
+- 关联夹具：`lang33_charstr` / `p160_alias` / `sh225_c56` / `sh225_c8` / `sh224_format_parts`
+  全 `rc=0`。
+- 治理门禁：`tools/check.sh g0/g1/g2/g4/g5/g6/g7/g8/g9` 全 `rc=0`（日志 `.temp/l75b/`）。
+
