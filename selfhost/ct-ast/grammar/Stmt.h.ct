@@ -2422,13 +2422,18 @@ impl StmtSpecialOps for StmtSpecial {
                 const char *out = grammar::TypeChkNs::chk_type_text(e, &is_zero);
                 if (out) {
                     grammar::TypeChkNs::chk_pos_set(&h_e->wire.ex->slices.static_type->pos, source::PosNs::new(eline, ecol), 0);
-                    if (is_err) {
-                        if (grammar::TypeChkNs::chk_assignable(h_e->wire.sym->ctx()->ret_type, out,
-                                                     is_zero, 7) != 0)
+                    match (1) {
+                        1 if is_err => {
+                            if (grammar::TypeChkNs::chk_assignable(h_e->wire.sym->ctx()->ret_type, out,
+                                                         is_zero, 7) != 0)
+                                return -1;
+                        }
+                        1 if grammar::TypeChkNs::chk_assignable(h_e->wire.sym->ctx()->ret_type, out,
+                                                        is_zero, 3) != 0 => {
                             return -1;
-                    } else if (grammar::TypeChkNs::chk_assignable(h_e->wire.sym->ctx()->ret_type, out,
-                                                        is_zero, 3) != 0)
-                        return -1;
+                        }
+                        _ => { }
+                    }
                 }
             }
         }
@@ -2741,19 +2746,23 @@ impl StmtSpecialAttrOps for StmtSpecial {
                 free(dpx);
                 return h_e->wire.sup->ps_fail( "unterminated _Alignas");
             }
-            if (h_e->wire.stream.peek() == T_NUM && !h_e->wire.stream.tokfloat()) {
-                nbuf = source::ct_scratch_fmt("%ld", h_e->wire.stream.toknum());
-                if (h_e->wire.ex->slices.type_parse->type_append(dpx, TEXT_LIMIT, &np, nbuf) != 0) {
+            match (1) {
+                1 if h_e->wire.stream.peek() == T_NUM && !h_e->wire.stream.tokfloat() => {
+                    nbuf = source::ct_scratch_fmt("%ld", h_e->wire.stream.toknum());
+                    if (h_e->wire.ex->slices.type_parse->type_append(dpx, TEXT_LIMIT, &np, nbuf) != 0) {
+                        free(dpx);
+                        return -1;
+                    }
+                }
+                1 if h_e->wire.ex->slices.type_parse->type_append(dpx, TEXT_LIMIT, &np,
+                                                h_e->wire.stream.tok_cstr()) != 0 => {
+                    /* S1a-0 C2p-6: the token's own C string is passed straight
+                       through (never stored), so its growable buffer is not
+                       aliased by a local. */
                     free(dpx);
                     return -1;
                 }
-            } else if (h_e->wire.ex->slices.type_parse->type_append(dpx, TEXT_LIMIT, &np,
-                                            h_e->wire.stream.tok_cstr()) != 0) {
-                /* S1a-0 C2p-6: the token's own C string is passed straight
-                   through (never stored), so its growable buffer is not
-                   aliased by a local. */
-                free(dpx);
-                return -1;
+                _ => { }
             }
             if (h_e->wire.stream.peek() == T_PUNCT && h_e->wire.stream.tok_is("(")) depth++;
             if (h_e->wire.stream.peek() == T_PUNCT && h_e->wire.stream.tok_is(")")) {
@@ -3408,47 +3417,52 @@ impl StmtFormOps for Stmt {
            `continue` starts the next iteration, so only the body's objects
            are released and the initialiser stays alive. */
         for_base = PsOwnNs::own_base(self->wire.sym->scope()->nscope - 1);
-        if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is(";")) {
-            (*self->wire.arena->node(s)).a = -1;
-        } else if (self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("static")) {
-            /* `for (static int i = 0; …)`: the initialiser runs once and `i`
-               keeps its value across calls (D-3 of batch 10 for the marker) */
-            self->wire.sup->ps_lex_next();
-            if (!self->is_decl_start()) {
-                self->wire.sup->ps_pop_scope();
-                return self->wire.sup->ps_fail( "expected a declaration after 'static'");
+        match (1) {
+            1 if self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is(";") => {
+                (*self->wire.arena->node(s)).a = -1;
             }
-            self->decl.static_decl = 1;
-            self->decl.for_init = 1;
-            e = self->parse_decl_node();
-            self->decl.for_init = 0;
-            self->decl.static_decl = 0;
-            if (e < 0) {
-                self->wire.sup->ps_pop_scope();
-                return -1;
+            1 if self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("static") => {
+                /* `for (static int i = 0; …)`: the initialiser runs once and `i`
+                   keeps its value across calls (D-3 of batch 10 for the marker) */
+                self->wire.sup->ps_lex_next();
+                if (!self->is_decl_start()) {
+                    self->wire.sup->ps_pop_scope();
+                    return self->wire.sup->ps_fail( "expected a declaration after 'static'");
+                }
+                self->decl.static_decl = 1;
+                self->decl.for_init = 1;
+                e = self->parse_decl_node();
+                self->decl.for_init = 0;
+                self->decl.static_decl = 0;
+                if (e < 0) {
+                    self->wire.sup->ps_pop_scope();
+                    return -1;
+                }
+                (*self->wire.arena->node(s)).a = e;
             }
-            (*self->wire.arena->node(s)).a = e;
-        } else if (self->is_decl_start()) {
-            self->decl.for_init = 1;
-            e = self->parse_decl_node();
-            self->decl.for_init = 0;
-            if (e < 0) {
-                self->wire.sup->ps_pop_scope();
-                return -1;
+            1 if self->is_decl_start() => {
+                self->decl.for_init = 1;
+                e = self->parse_decl_node();
+                self->decl.for_init = 0;
+                if (e < 0) {
+                    self->wire.sup->ps_pop_scope();
+                    return -1;
+                }
+                if (self->slices.defer->defer_ahead() || self->slices.defer->errdefer_ahead()) {
+                    self->wire.sup->ps_pop_scope();
+                    return diag::DiagBanner::sem_error(source::PosNs::new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
+                        "a trailing defer needs a single declaration", PsUtilNs::path());
+                }
+                (*self->wire.arena->node(s)).a = e;
             }
-            if (self->slices.defer->defer_ahead() || self->slices.defer->errdefer_ahead()) {
-                self->wire.sup->ps_pop_scope();
-                return diag::DiagBanner::sem_error(source::PosNs::new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
-                    "a trailing defer needs a single declaration", PsUtilNs::path());
+            _ => {
+                e = self->parse_expr_stmt_node();
+                if (e < 0) {
+                    self->wire.sup->ps_pop_scope();
+                    return -1;
+                }
+                (*self->wire.arena->node(s)).a = e;
             }
-            (*self->wire.arena->node(s)).a = e;
-        } else {
-            e = self->parse_expr_stmt_node();
-            if (e < 0) {
-                self->wire.sup->ps_pop_scope();
-                return -1;
-            }
-            (*self->wire.arena->node(s)).a = e;
         }
         if (self->wire.sup->ps_expect( ";") != 0) {
             self->wire.sup->ps_pop_scope();
@@ -4079,8 +4093,11 @@ impl StmtDeclNodeOps for Stmt {
                 if (self->wire.sup->ps_attr_pool( &ta) < 0) return -1;
                 if (ap >= 0 && ta >= 0)
                     return self->wire.sup->ps_fail( "duplicate __attribute__ on one declaration");
-                if (ta >= 0) (*self->wire.arena->node(n)).attr = ta;
-                else if (ap >= 0) (*self->wire.arena->node(n)).attr = ap;
+                match (1) {
+                    1 if ta >= 0 => { (*self->wire.arena->node(n)).attr = ta; }
+                    1 if ap >= 0 => { (*self->wire.arena->node(n)).attr = ap; }
+                    _ => { }
+                }
             }
             if ((*self->wire.arena->node(n)).text3[0]) {
             struct ParseCtx *w11_ctx_171 = self->wire.sym->ctx();
@@ -4102,18 +4119,22 @@ impl StmtDeclNodeOps for Stmt {
                 struct Scope *w11_scope_176 = self->wire.sym->scope();
                 if (dvi >= 0) w11_scope_176->var_at(dvi)->initialized = 1;
                 self->wire.sup->ps_lex_next();
-                if (is_slice) {
-                    e = self->slices.assign->pdn_slice_init(name, slice_elem, dline, dcol);
-                    if (e < 0) return -1;
-                } else if (self->wire.stream.peek() == T_PUNCT
-                           && self->wire.stream.tok_is("{")) {
-                    e = self->slices.assign->pdn_brace_init(n, typebuf);
-                    if (e < 0) return -1;
-                } else if (self->slices.loop->range_init_ahead()) {
-                    /* Phase 24: `= 0..n($…)` on an array declarator */
-                    e = self->slices.loop->parse_range_init(n, typebuf);
-                    if (e < 0) return -1;
-                } else {
+                match (1) {
+                    1 if is_slice => {
+                        e = self->slices.assign->pdn_slice_init(name, slice_elem, dline, dcol);
+                        if (e < 0) return -1;
+                    }
+                    1 if self->wire.stream.peek() == T_PUNCT
+                           && self->wire.stream.tok_is("{") => {
+                        e = self->slices.assign->pdn_brace_init(n, typebuf);
+                        if (e < 0) return -1;
+                    }
+                    1 if self->slices.loop->range_init_ahead() => {
+                        /* Phase 24: `= 0..n($…)` on an array declarator */
+                        e = self->slices.loop->parse_range_init(n, typebuf);
+                        if (e < 0) return -1;
+                    }
+                    _ => {
                     int eline, ecol;
                     /* `int (*p)(int) = strcmp;` may name a C library function */
                     if (strstr(typebuf, "(*")) ExprCoreNs::expr_call_site(self->wire.ex->slices.call_check)->fnval_ok = 1;
@@ -4171,6 +4192,7 @@ impl StmtDeclNodeOps for Stmt {
                                 && grammar::TypeChkNs::chk_assignable(typebuf, out, is_zero, 1) != 0)
                                 return -1;
                         }
+                    }
                     }
                 }
                 (*self->wire.arena->node(n)).a = e;

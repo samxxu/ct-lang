@@ -349,21 +349,21 @@ int ct_lir_LwCleanupOps_lw_jump_cleanups(struct lir_LwCleanupOps *self, int bloc
     int stop_scope;
     int n;
     if (loop <= 0)     {
-        int _ct_retval883 = (-1);
+        int _ct_retval888 = (-1);
         if (chain.h != 0) (void)ct_Vec_int_release(&chain);
-        return _ct_retval883;
+        return _ct_retval888;
     }
     stop_scope = _self->s->cursor.l->blocks[(loop - 1)].scope;
     if (ct_lir_CleanupPlanner_lw_chain(_self->s, _self->s->cursor.l->blocks[(block - 1)].scope, stop_scope, 0, (&chain)) != 0)     {
-        int _ct_retval884 = (-1);
-        return _ct_retval884;
+        int _ct_retval889 = (-1);
+        return _ct_retval889;
     }
     n = ct_lir_LwCleanupOps_lw_materialise(_self, (&chain), edge, srcpos, 0, block, ids);
     if (ct_Vec_int_len(&chain) > 0)     {
         ct_Vec_int_release(&chain);
     }
-    int _ct_retval885 = n;
-    return _ct_retval885;
+    int _ct_retval890 = n;
+    return _ct_retval890;
 }
 
 /* selfhost/ct-ast/lir/CleanupPlanner.type.ct:302 */
@@ -372,15 +372,15 @@ int ct_lir_LwCleanupOps_lw_return_cleanups(struct lir_LwCleanupOps *self, int bl
     struct Vec_int chain = { 0 };
     int n;
     if (ct_lir_CleanupPlanner_lw_chain(_self->s, _self->s->cursor.l->blocks[(block - 1)].scope, 0, SC_FUNC, (&chain)) != 0)     {
-        int _ct_retval886 = (-1);
-        return _ct_retval886;
+        int _ct_retval891 = (-1);
+        return _ct_retval891;
     }
     n = ct_lir_LwCleanupOps_lw_materialise(_self, (&chain), edge, srcpos, 0, block, ids);
     if (ct_Vec_int_len(&chain) > 0)     {
         ct_Vec_int_release(&chain);
     }
-    int _ct_retval887 = n;
-    return _ct_retval887;
+    int _ct_retval892 = n;
+    return _ct_retval892;
 }
 
 /* selfhost/ct-ast/lir/CleanupPlanner.type.ct:315 */
@@ -440,20 +440,20 @@ int ct_lir_LwCleanupOps_lw_tail_cleanups(struct lir_LwCleanupOps *self, int blk,
     int n;
     if (ct_Vec_int_push(&chain, scope) == 0)     {
         _self->s->flags.hard = 1;
-        int _ct_retval888 = (-1);
+        int _ct_retval893 = (-1);
         if (keep.h != 0) (void)ct_Vec_int_release(&keep);
         if (ids.h != 0) (void)ct_Vec_int_release(&ids);
         if (chain.h != 0) (void)ct_Vec_int_release(&chain);
-        return _ct_retval888;
+        return _ct_retval893;
     }
     n = ct_lir_LwCleanupOps_lw_materialise(_self, (&chain), 0, ct_source_PosNs_new(0, 0), 1, blk, (&ids));
     if (ct_Vec_int_len(&chain) > 0)     {
         ct_Vec_int_release(&chain);
     }
     if (n != 0)     {
-        int _ct_retval889 = (-1);
+        int _ct_retval894 = (-1);
         if (keep.h != 0) (void)ct_Vec_int_release(&keep);
-        return _ct_retval889;
+        return _ct_retval894;
     }
     if (skip_owned)     {
         int i;
@@ -469,15 +469,15 @@ int ct_lir_LwCleanupOps_lw_tail_cleanups(struct lir_LwCleanupOps *self, int blk,
         if (ct_Vec_int_len(&ids) > 0)         {
             ct_Vec_int_release(&ids);
         }
-        int _ct_retval890 = n;
-        return _ct_retval890;
+        int _ct_retval895 = n;
+        return _ct_retval895;
     }
     n = ct_lir_CleanupPlanner_lw_add_tail_to_block(_self->s, blk, (&ids));
     if (ct_Vec_int_len(&ids) > 0)     {
         ct_Vec_int_release(&ids);
     }
-    int _ct_retval891 = n;
-    return _ct_retval891;
+    int _ct_retval896 = n;
+    return _ct_retval896;
 }
 
 /* selfhost/ct-ast/lir/CleanupPlanner.type.ct:383 */
@@ -488,8 +488,8 @@ int ct_lir_LwCleanupOps_lw_active_for_return(struct lir_LwCleanupOps *self, int 
     int k;
     int hit = 0;
     if (ct_lir_CleanupPlanner_lw_chain(_self->s, _self->s->cursor.l->blocks[(block - 1)].scope, 0, SC_FUNC, (&chain)) != 0)     {
-        int _ct_retval892 = 0;
-        return _ct_retval892;
+        int _ct_retval897 = 0;
+        return _ct_retval897;
     }
     for (ci = 0; ci < ct_Vec_int_len(&chain); ci++)     {
         struct lir_Lscope * sc = (&_self->s->cursor.l->scopes[(ct_Vec_int_get(&chain, ci) - 1)]);
@@ -525,8 +525,8 @@ int ct_lir_LwCleanupOps_lw_active_for_return(struct lir_LwCleanupOps *self, int 
     if (ct_Vec_int_len(&chain) > 0)     {
         ct_Vec_int_release(&chain);
     }
-    int _ct_retval893 = hit;
-    return _ct_retval893;
+    int _ct_retval898 = hit;
+    return _ct_retval898;
 }
 
 /* selfhost/ct-ast/lir/CleanupPlanner.type.ct:415 */
