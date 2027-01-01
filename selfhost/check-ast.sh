@@ -1506,6 +1506,14 @@ else
     bad "lang76 generic type applications" "$(cat "$work/lang76.out" "$work/lang76.err" | head -8)"
 fi
 
+# LANG-79 A3: expression-match arm type unification (integer literals follow
+# the established type; a ternary arm is inferable).
+if bash test/ast/lang79_a3_arm_types.sh "$work/ct-ast" >"$work/lang79a3.out" 2>"$work/lang79a3.err"; then
+    ok "lang79 A3 arm types ($(tail -1 "$work/lang79a3.out"))"
+else
+    bad "lang79 A3 arm types" "$(cat "$work/lang79a3.out" "$work/lang79a3.err" | head -8)"
+fi
+
 # LANG-74: `methods`/`impl` syntax split -- dual form, deprecation warning,
 # own-method priority/hint, and the duplicate-block hard errors.
 if bash test/ast/lang74_methods.sh "$work/ct-ast" >"$work/lang74.out" 2>"$work/lang74.err"; then
