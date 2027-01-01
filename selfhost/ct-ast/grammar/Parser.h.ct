@@ -4886,69 +4886,83 @@ impl ParseOps for Parser {
             return diag::DiagBanner::sem_error(p,
                 "malformed preprocessor directive; expected '#include' or '#define'",
                 PsUtilNs::path());
-        if (self->state.c_strict) {
-            if (strcmp(kw, "include") == 0) {
-                const char *want;
-                if (PsUtilNs::pp_include_span(t, len, &hs, &he) != 0)
-                    return diag::DiagBanner::sem_error(p,
-                        "a strict C boundary forbids '#include'; use .m.ct or <base>.shim.h",
-                        PsUtilNs::path());
-                want = source::ct_internf("\"%s.shim.h\"", self->state.c_base);
-                if (!want) return self->wire.sup->ps_fail( "out of memory");
-                if (he - hs != (int)strlen(want) || memcmp(t + hs, want, (size_t)(he - hs)) != 0)
-                    return diag::DiagBanner::sem_error(p,
-                        "a strict C boundary forbids '#include'; use .m.ct or <base>.shim.h",
-                        PsUtilNs::path());
-            } else if (strcmp(kw, "define") == 0) {
-                cls = PsUtilNs::pp_define_class(t, len, 1);
-                if (cls == 1)
-                    return diag::DiagBanner::sem_error(p,
-                        "a strict C boundary forbids function-like '#define';"
-                        " use an object-like macro or <base>.shim.h",
-                        PsUtilNs::path());
-                if (cls == 2)
-                    return diag::DiagBanner::sem_error(p,
-                        "a strict C boundary forbids an object-like '#define' that injects C declarations or attributes;"
-                        " use a constant macro or <base>.shim.h",
-                        PsUtilNs::path());
-                if (cls != 0)
-                    return diag::DiagBanner::sem_error(p,
-                        "a strict C boundary allows only object-like constant '#define'",
-                        PsUtilNs::path());
-            } else if (strcmp(kw, "ct-raw") == 0) {
-                return diag::DiagBanner::sem_error(p,
-                    "a strict C boundary forbids #ct-raw", PsUtilNs::path());
-            } else if (strcmp(kw, "ct-endraw") == 0) {
-                return self->wire.sup->ps_fail_at( ln, "#ct-endraw without #ct-raw");
-            } else {
-                return diag::DiagBanner::sem_error(p,
-                    source::ct_internf("a strict C boundary allows only '#include' of the unit shim and object-like '#define'; found '#%s'", kw),
-                    PsUtilNs::path());
+        match (1) {
+            1 if self->state.c_strict => {
+                match (1) {
+                    1 if strcmp(kw, "include") == 0 => {
+                        const char *want;
+                        if (PsUtilNs::pp_include_span(t, len, &hs, &he) != 0)
+                            return diag::DiagBanner::sem_error(p,
+                                "a strict C boundary forbids '#include'; use .m.ct or <base>.shim.h",
+                                PsUtilNs::path());
+                        want = source::ct_internf("\"%s.shim.h\"", self->state.c_base);
+                        if (!want) return self->wire.sup->ps_fail( "out of memory");
+                        if (he - hs != (int)strlen(want) || memcmp(t + hs, want, (size_t)(he - hs)) != 0)
+                            return diag::DiagBanner::sem_error(p,
+                                "a strict C boundary forbids '#include'; use .m.ct or <base>.shim.h",
+                                PsUtilNs::path());
+                    }
+                    1 if strcmp(kw, "define") == 0 => {
+                        cls = PsUtilNs::pp_define_class(t, len, 1);
+                        if (cls == 1)
+                            return diag::DiagBanner::sem_error(p,
+                                "a strict C boundary forbids function-like '#define';"
+                                " use an object-like macro or <base>.shim.h",
+                                PsUtilNs::path());
+                        if (cls == 2)
+                            return diag::DiagBanner::sem_error(p,
+                                "a strict C boundary forbids an object-like '#define' that injects C declarations or attributes;"
+                                " use a constant macro or <base>.shim.h",
+                                PsUtilNs::path());
+                        if (cls != 0)
+                            return diag::DiagBanner::sem_error(p,
+                                "a strict C boundary allows only object-like constant '#define'",
+                                PsUtilNs::path());
+                    }
+                    1 if strcmp(kw, "ct-raw") == 0 => {
+                        return diag::DiagBanner::sem_error(p,
+                            "a strict C boundary forbids #ct-raw", PsUtilNs::path());
+                    }
+                    1 if strcmp(kw, "ct-endraw") == 0 => {
+                        return self->wire.sup->ps_fail_at( ln, "#ct-endraw without #ct-raw");
+                    }
+                    _ => {
+                        return diag::DiagBanner::sem_error(p,
+                            source::ct_internf("a strict C boundary allows only '#include' of the unit shim and object-like '#define'; found '#%s'", kw),
+                            PsUtilNs::path());
+                    }
+                }
             }
-        } else if (self->scratch.unit_is_map) {
-            if (strcmp(kw, "include") == 0) {
-                /* the mapping unit is the C boundary: any header is fine */
-            } else if (strcmp(kw, "define") == 0) {
-                cls = PsUtilNs::pp_define_class(t, len, 0);
-                if (cls == 1)
-                    return diag::DiagBanner::sem_error(p,
-                        "a strict .m.ct allows #include and object-like macros only",
-                        PsUtilNs::path());
-                if (cls == 2)
-                    return diag::DiagBanner::sem_error(p,
-                        "a strict .m.ct permits only constant object-like macros;"
-                        " move this C to <base>.shim.h",
-                        PsUtilNs::path());
-                if (cls == 3)
-                    return diag::DiagBanner::sem_error(p,
-                        "malformed preprocessor directive; expected '#include' or '#define'",
-                        PsUtilNs::path());
-            } else {
-                return diag::DiagBanner::sem_error(p,
-                    "a .m.ct unit allows only #include and #define in its prologue;"
-                    " put the C implementation in <base>.shim.h",
-                    PsUtilNs::path());
+            1 if self->scratch.unit_is_map => {
+                match (1) {
+                    1 if strcmp(kw, "include") == 0 => {
+                        /* the mapping unit is the C boundary: any header is fine */
+                    }
+                    1 if strcmp(kw, "define") == 0 => {
+                        cls = PsUtilNs::pp_define_class(t, len, 0);
+                        if (cls == 1)
+                            return diag::DiagBanner::sem_error(p,
+                                "a strict .m.ct allows #include and object-like macros only",
+                                PsUtilNs::path());
+                        if (cls == 2)
+                            return diag::DiagBanner::sem_error(p,
+                                "a strict .m.ct permits only constant object-like macros;"
+                                " move this C to <base>.shim.h",
+                                PsUtilNs::path());
+                        if (cls == 3)
+                            return diag::DiagBanner::sem_error(p,
+                                "malformed preprocessor directive; expected '#include' or '#define'",
+                                PsUtilNs::path());
+                    }
+                    _ => {
+                        return diag::DiagBanner::sem_error(p,
+                            "a .m.ct unit allows only #include and #define in its prologue;"
+                            " put the C implementation in <base>.shim.h",
+                            PsUtilNs::path());
+                    }
+                }
             }
+            _ => { }
         }
         /* SH-124: the include set is evidence for a cast naming a standard
            header typedef, so every mode records it (now through the same
@@ -5579,18 +5593,23 @@ impl ParseParamsOps for Parser {
             seen_out = 0;
             bline = self->wire.stream.line();
             bcol = self->wire.stream.tokstart() - self->wire.stream.lstart() + 1;
-            if (self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("borrow")) {
-                seen_borrow = 1;
-                self->wire.sup->ps_lex_next();
-            } else if (self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("ref")) {
-                /* `ref` / `out` are contextual: only the first token of a
-                   parameter list entry is the annotation, so `int out;`,
-                   `time_t *ref;` and a parameter named `out` stay identifiers. */
-                seen_ref = 1;
-                self->wire.sup->ps_lex_next();
-            } else if (self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("out")) {
-                seen_out = 1;
-                self->wire.sup->ps_lex_next();
+            match (1) {
+                1 if self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("borrow") => {
+                    seen_borrow = 1;
+                    self->wire.sup->ps_lex_next();
+                }
+                1 if self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("ref") => {
+                    /* `ref` / `out` are contextual: only the first token of a
+                       parameter list entry is the annotation, so `int out;`,
+                       `time_t *ref;` and a parameter named `out` stay identifiers. */
+                    seen_ref = 1;
+                    self->wire.sup->ps_lex_next();
+                }
+                1 if self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("out") => {
+                    seen_out = 1;
+                    self->wire.sup->ps_lex_next();
+                }
+                _ => { }
             }
             /* T3-C2: `own` marks a function-body binding, not a move position.
                A parameter position used to pass the keyword through verbatim
@@ -5647,8 +5666,11 @@ impl ParseParamsOps for Parser {
             (*self->wire.arena->node(p)).text = typebuf;
             (*self->wire.arena->node(p)).text2 = source::InternNs::intern(name);
             if (!(*self->wire.arena->node(p)).text2) return self->wire.sup->ps_fail( "out of memory");
-            if (seen_ref) (*self->wire.arena->node(p)).aux = 2;
-            else if (seen_out) (*self->wire.arena->node(p)).aux = 3;
+            match (1) {
+                1 if seen_ref => { (*self->wire.arena->node(p)).aux = 2; }
+                1 if seen_out => { (*self->wire.arena->node(p)).aux = 3; }
+                _ => { }
+            }
             if (self->wire.ex->slices.static_type->parse_array_dims(p) != 0) return -1;
             /* D-029: the functor sugar is the same abstract declarator as a
                hand-written function pointer, so its array shape is refused by
