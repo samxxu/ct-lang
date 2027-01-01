@@ -51,7 +51,7 @@ SH195-D3S-IR	issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md	strcmp→Str::
 SH195-D3S-MISC	issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md	strcmp→Str::eq：source 3 + lib/core 6 处 + 全池收口核账（1,272 vs SH-194 基线 1,442 差额登记）	01-02起（随批）	FMT-LOCK2	1	low	multi
 LANG-80-D4B	issues/lang/lang-80-d4b-payload-adt-match.md	D4b 载荷 ADT/match 语义：synthetic_match_cast 63→0、payload_adt_enums/payload_match_arms 落地（D-109 C′）	01-02起	FMT-LOCK2	0	high	W3
 SH-190	issues/selfhost/sh190-scratch-unbounded-growth.md	结论处置：复现→P1 插队 / 不复现→并入 M2 OOM 评估（12-17 已 RSS≈789MiB OOM 复现在案）	01-02起	FMT-LOCK2	1	high	multi
-SH-167	issues/selfhost/sh167-mct-macro-abi-hash.md	.m.ct 宏 ABI hash（D-57 右移项提前）	01-02起	FMT-LOCK2	0	low	multi
+SH-167	issues/selfhost/sh167-mct-macro-abi-hash.md	.m.ct 宏 ABI hash（D-57 右移项提前）	01-02起	FMT-LOCK2	1	low	multi
 SH-154	issues/selfhost/sh154-shell-command-injection-audit.md	shell 命令注入加固（D-57 右移项提前）	01-02起	FMT-LOCK2	0	low	W6
 SH-226	issues/selfhost/sh226-ct-str-stdout-boundary.md	ct_str stdout 边界加固	01-02起	FMT-LOCK2	0	low	W7
 SH-220	issues/selfhost/sh220-trait-ops-naming.md	160 个 trait XxxOps 命名批改（战役：按域分片随批，首批 W7；与 SH-219/218 verified 口径衔接）	01-02起（随批）	FMT-LOCK2	0	low	multi

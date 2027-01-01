@@ -119,3 +119,11 @@ final HEAD `352a4e39b` 独立复验：A1～A4 与补充三项仍成立，无硬�
 - 夹具仍在 gate 8（`selfhost/check-ast.sh:10342-10350`）；`check-seed`
   两轮逐字节 OK；charstr/libc/dogfood/type-cap/p88/g1 全绿；
   `bootstrap/MANIFEST.sha256` 与 seed 一致。D-61 不适用。
+
+## 队列收口复核（DEV，2027-01-02）
+
+dev-loop 派发时本卡已 verified；在 HEAD `17905df95` 从冻结 seed 重建 ct-ast，
+`test/ast/sh167_abi_hash_sig.sh` 实跑 **6 passed, 0 failed**（同名异签 `0x5cb0fb9c`
+vs `0x7f1c5fd1`、参数类型 `0x5af2d9c3` vs `0xd105b67a`、`#define float double` /
+`double float` 均含 `redefines a C keyword` 拒绝、合法 shim 通过）；`ws-scope`（multi）
+与 `ratchets` 全绿。无新增实现改动，队列行 done 置 1。
