@@ -546,6 +546,7 @@ static __attribute__((unused)) void ct_cli_FmtEmit_emit_indent(struct cli_FmtWor
 static __attribute__((unused)) int ct_cli_FmtEmit_space_rule(struct cli_FmtWork * st_, int idx, int kw) {
     (void)kw;
     int c0;
+    int tight;
     if (idx <= 0)     {
         return (-2);
     }
@@ -559,12 +560,6 @@ static __attribute__((unused)) int ct_cli_FmtEmit_space_rule(struct cli_FmtWork 
         return (-2);
     }
     if ((ct_cli_FmtText_prev_is_ch(st_, '(') || ct_cli_FmtText_prev_is_ch(st_, '[')))     {
-        return (-2);
-    }
-    if (((ct_cli_FmtText_item_is1(st_, idx, '.') || ct_cli_FmtText_item_is2(st_, idx, '-', '>')) || ct_cli_FmtText_item_is2(st_, idx, ':', ':')))     {
-        return (-2);
-    }
-    if (((ct_cli_FmtText_prev_is_ch(st_, '.') || ct_cli_FmtText_prev_is2(st_, '-', '>')) || ct_cli_FmtText_prev_is2(st_, ':', ':')))     {
         return (-2);
     }
     if (ct_cli_FmtText_prev_is_ch(st_, ','))     {
@@ -581,6 +576,28 @@ static __attribute__((unused)) int ct_cli_FmtEmit_space_rule(struct cli_FmtWork 
             return (-2);
         }
         return (-1);
+    }
+    if (ct_cli_FmtText_item_is1(st_, idx, '.'))     {
+        tight = 0;
+        if (((st_->prev_kind == T_ID) && (st_->prev_kw == KW_NONE)))         {
+            tight = 1;
+        }
+        if (((st_->prev_kind == T_NUM) || (st_->prev_kind == T_STR)))         {
+            tight = 1;
+        }
+        if ((ct_cli_FmtText_prev_is_ch(st_, ')') || ct_cli_FmtText_prev_is_ch(st_, ']')))         {
+            tight = 1;
+        }
+        if (tight)         {
+            return (-2);
+        }
+        return (-1);
+    }
+    if ((ct_cli_FmtText_item_is2(st_, idx, '-', '>') || ct_cli_FmtText_item_is2(st_, idx, ':', ':')))     {
+        return (-2);
+    }
+    if (((ct_cli_FmtText_prev_is_ch(st_, '.') || ct_cli_FmtText_prev_is2(st_, '-', '>')) || ct_cli_FmtText_prev_is2(st_, ':', ':')))     {
+        return (-2);
     }
     if (ct_cli_FmtText_item_is1(st_, idx, '}'))     {
         return (st_->prev_lbrace_init ? (-1) : (-2));
@@ -615,7 +632,7 @@ static __attribute__((unused)) int ct_cli_FmtEmit_space_rule(struct cli_FmtWork 
     return 0;
 }
 
-/* selfhost/ct-ast/cli/Fmt.type.ct:602 */
+/* selfhost/ct-ast/cli/Fmt.type.ct:614 */
 static __attribute__((unused)) void ct_cli_FmtEmit_emit_gap(struct cli_FmtWork * st_, int idx) {
     int i;
     int st;
@@ -643,7 +660,7 @@ static __attribute__((unused)) void ct_cli_FmtEmit_emit_gap(struct cli_FmtWork *
     }
 }
 
-/* selfhost/ct-ast/cli/Fmt.type.ct:626 */
+/* selfhost/ct-ast/cli/Fmt.type.ct:638 */
 static __attribute__((unused)) void ct_cli_FmtEmit_emit_comment(struct cli_FmtWork * st_, int idx) {
     int gap_lines;
     int inline_c;
@@ -692,7 +709,7 @@ static __attribute__((unused)) void ct_cli_FmtEmit_emit_comment(struct cli_FmtWo
     st_->prev_eline = ct_Vec_int_get(&st_->ieln, idx);
 }
 
-/* selfhost/ct-ast/cli/Fmt.type.ct:661 */
+/* selfhost/ct-ast/cli/Fmt.type.ct:673 */
 static __attribute__((unused)) void ct_cli_FmtEmit_emit_pp(struct cli_FmtWork * st_, int idx) {
     int i;
     int st;
@@ -711,7 +728,7 @@ static __attribute__((unused)) void ct_cli_FmtEmit_emit_pp(struct cli_FmtWork * 
     st_->prev_eline = ct_Vec_int_get(&st_->ieln, idx);
 }
 
-/* selfhost/ct-ast/cli/Fmt.type.ct:677 */
+/* selfhost/ct-ast/cli/Fmt.type.ct:689 */
 static __attribute__((unused)) int ct_cli_FmtEmit_is_same_after_rbrace(struct cli_FmtWork * st_, int idx, int kw) {
     if (((st_->prev_kind < 0) || (st_->prev_kind == FMT_COMMENT)))     {
         return 0;
@@ -734,7 +751,7 @@ static __attribute__((unused)) int ct_cli_FmtEmit_is_same_after_rbrace(struct cl
     return 0;
 }
 
-/* selfhost/ct-ast/cli/Fmt.type.ct:693 */
+/* selfhost/ct-ast/cli/Fmt.type.ct:705 */
 static __attribute__((unused)) int ct_cli_FmtEmit_brace_is_init(struct cli_FmtWork * st_, int idx) {
     (void)idx;
     if (st_->prev_kind < 0)     {
@@ -755,7 +772,7 @@ static __attribute__((unused)) int ct_cli_FmtEmit_brace_is_init(struct cli_FmtWo
     return 0;
 }
 
-/* selfhost/ct-ast/cli/Fmt.type.ct:705 */
+/* selfhost/ct-ast/cli/Fmt.type.ct:717 */
 static __attribute__((unused)) int ct_cli_FmtEmit_brace_is_allman(struct cli_FmtWork * st_, int init) {
     if (init)     {
         return 0;
@@ -778,7 +795,7 @@ static __attribute__((unused)) int ct_cli_FmtEmit_brace_is_allman(struct cli_Fmt
     return 1;
 }
 
-/* selfhost/ct-ast/cli/Fmt.type.ct:716 */
+/* selfhost/ct-ast/cli/Fmt.type.ct:728 */
 static __attribute__((unused)) int ct_cli_FmtEmit_next_is_rbrace(struct cli_FmtWork * st_, int idx) {
     int j;
     j = (idx + 1);
@@ -794,7 +811,7 @@ static __attribute__((unused)) int ct_cli_FmtEmit_next_is_rbrace(struct cli_FmtW
     return 1;
 }
 
-/* selfhost/ct-ast/cli/Fmt.type.ct:727 */
+/* selfhost/ct-ast/cli/Fmt.type.ct:739 */
 static __attribute__((unused)) void ct_cli_FmtEmit_emit_open_brace(struct cli_FmtWork * st_, int idx) {
     int init;
     int allman;
@@ -867,7 +884,7 @@ static __attribute__((unused)) void ct_cli_FmtEmit_emit_open_brace(struct cli_Fm
     }
 }
 
-/* selfhost/ct-ast/cli/Fmt.type.ct:794 */
+/* selfhost/ct-ast/cli/Fmt.type.ct:806 */
 static __attribute__((unused)) void ct_cli_FmtFlow_release_temps(struct cli_FmtWork * st_) {
     if (ct_Vec_char_len(&st_->src) > 0)     {
         ct_Vec_char_release(&st_->src);
@@ -904,7 +921,7 @@ static __attribute__((unused)) void ct_cli_FmtFlow_release_temps(struct cli_FmtW
     }
 }
 
-/* selfhost/ct-ast/cli/Fmt.type.ct:809 */
+/* selfhost/ct-ast/cli/Fmt.type.ct:821 */
 static __attribute__((unused)) void ct_cli_FmtFlow_release_pools(struct cli_FmtWork * st_) {
     if (ct_Vec_char_len(&st_->ppool) > 0)     {
         ct_Vec_char_release(&st_->ppool);
@@ -929,7 +946,7 @@ static __attribute__((unused)) void ct_cli_FmtFlow_release_pools(struct cli_FmtW
     }
 }
 
-/* selfhost/ct-ast/cli/Fmt.type.ct:820 */
+/* selfhost/ct-ast/cli/Fmt.type.ct:832 */
 static __attribute__((unused)) void ct_cli_FmtFlow_reset_state(struct cli_FmtWork * st_) {
     st_->depth = 0;
     st_->paren = 0;
@@ -953,7 +970,7 @@ static __attribute__((unused)) void ct_cli_FmtFlow_reset_state(struct cli_FmtWor
     st_->pending_case = 0;
 }
 
-/* selfhost/ct-ast/cli/Fmt.type.ct:844 */
+/* selfhost/ct-ast/cli/Fmt.type.ct:856 */
 static __attribute__((unused)) void ct_cli_FmtFlow_emit_close_brace(struct cli_FmtWork * st_, int idx) {
     int bkind;
     int init;
@@ -1007,7 +1024,7 @@ static __attribute__((unused)) void ct_cli_FmtFlow_emit_close_brace(struct cli_F
     st_->force_nl = 1;
 }
 
-/* selfhost/ct-ast/cli/Fmt.type.ct:886 */
+/* selfhost/ct-ast/cli/Fmt.type.ct:898 */
 static __attribute__((unused)) void ct_cli_FmtFlow_emit_code(struct cli_FmtWork * st_, int idx) {
     int kw;
     int is_lbrace;
@@ -1157,7 +1174,7 @@ static __attribute__((unused)) void ct_cli_FmtFlow_emit_code(struct cli_FmtWork 
     (void)(c0);
 }
 
-/* selfhost/ct-ast/cli/Fmt.type.ct:1010 */
+/* selfhost/ct-ast/cli/Fmt.type.ct:1022 */
 static __attribute__((unused)) void ct_cli_FmtFlow_emit_all(struct cli_FmtWork * st_) {
     int i;
     int n;
@@ -1192,7 +1209,7 @@ static __attribute__((unused)) void ct_cli_FmtFlow_emit_all(struct cli_FmtWork *
     }
 }
 
-/* selfhost/ct-ast/cli/Fmt.type.ct:1042 */
+/* selfhost/ct-ast/cli/Fmt.type.ct:1054 */
 static __attribute__((unused)) int ct_cli_FmtFlow_format_one(struct cli_FmtWork * st_, int pst, int mode) {
     FILE * f;
     struct Vec_char raw = { 0 };
@@ -1235,7 +1252,7 @@ static __attribute__((unused)) int ct_cli_FmtFlow_format_one(struct cli_FmtWork 
     return _ct_retval1014;
 }
 
-/* selfhost/ct-ast/cli/Fmt.type.ct:1078 */
+/* selfhost/ct-ast/cli/Fmt.type.ct:1090 */
 static __attribute__((unused)) void ct_cli_FmtFlow_copy_out_to_pool(struct cli_FmtWork * st_) {
     int i;
     int n;
@@ -1247,7 +1264,7 @@ static __attribute__((unused)) void ct_cli_FmtFlow_copy_out_to_pool(struct cli_F
     }
 }
 
-/* selfhost/ct-ast/cli/Fmt.type.ct:1089 */
+/* selfhost/ct-ast/cli/Fmt.type.ct:1101 */
 static __attribute__((unused)) int ct_cli_FmtFlow_write_stdout_segment(struct cli_FmtWork * st_, int idx) {
     int i;
     int st;
@@ -1264,7 +1281,7 @@ static __attribute__((unused)) int ct_cli_FmtFlow_write_stdout_segment(struct cl
     return 0;
 }
 
-/* selfhost/ct-ast/cli/Fmt.type.ct:1105 */
+/* selfhost/ct-ast/cli/Fmt.type.ct:1117 */
 static __attribute__((unused)) int ct_cli_FmtFlow_write_file_segment(struct cli_FmtWork * st_, int idx) {
     int i;
     int st;
@@ -1296,7 +1313,7 @@ static __attribute__((unused)) int ct_cli_FmtFlow_write_file_segment(struct cli_
     return 0;
 }
 
-/* selfhost/ct-ast/cli/Fmt.type.ct:1142 */
+/* selfhost/ct-ast/cli/Fmt.type.ct:1154 */
 static __attribute__((unused)) int ct_cli_FmtFlow_run(struct cli_FmtWork * st_, int mode) {
     int n;
     int i;
@@ -1351,7 +1368,7 @@ static __attribute__((unused)) int ct_cli_FmtFlow_run(struct cli_FmtWork * st_, 
     return 0;
 }
 
-/* selfhost/ct-ast/cli/Fmt.type.ct:1200 */
+/* selfhost/ct-ast/cli/Fmt.type.ct:1212 */
 struct cli_Fmt * ct_cli_Fmt_get(void) {
     static struct cli_Fmt fmt;
     static struct cli_FmtWork work;
@@ -1359,7 +1376,7 @@ struct cli_Fmt * ct_cli_Fmt_get(void) {
     return (&fmt);
 }
 
-/* selfhost/ct-ast/cli/Fmt.type.ct:1209 */
+/* selfhost/ct-ast/cli/Fmt.type.ct:1221 */
 void ct_cli_Fmt_add_path(struct cli_Fmt *self, struct Vec_char * p) {
     struct cli_Fmt *_self = self;
     struct cli_FmtWork * f;
@@ -1377,13 +1394,13 @@ void ct_cli_Fmt_add_path(struct cli_Fmt *self, struct Vec_char * p) {
     ct_Vec_char_push(&f->ppool, 0);
 }
 
-/* selfhost/ct-ast/cli/Fmt.type.ct:1225 */
+/* selfhost/ct-ast/cli/Fmt.type.ct:1237 */
 int ct_cli_Fmt_path_count(struct cli_Fmt *self) {
     struct cli_Fmt *_self = self;
     return ct_Vec_int_len(&_self->w->pst);
 }
 
-/* selfhost/ct-ast/cli/Fmt.type.ct:1230 */
+/* selfhost/ct-ast/cli/Fmt.type.ct:1242 */
 int ct_cli_Fmt_execute(struct cli_Fmt *self, int mode) {
     struct cli_Fmt *_self = self;
     return ct_cli_FmtFlow_run(_self->w, mode);

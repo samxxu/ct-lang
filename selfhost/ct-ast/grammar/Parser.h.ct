@@ -6934,11 +6934,11 @@ impl ParseImplDeclOps for Parser {
                     break;
                 }
             if (dup_hit
-                && !(strstr(PsUtilNs::path(), "lib/core/Str.h.ct")
-                     || strstr(PsUtilNs::path(), "lib/core/String.h.ct")
-                     || strstr(PsUtilNs::path(), "lib/core/utf16/U16String.h.ct")
-                     || strstr(PsUtilNs::path(), "lib/std/Str.h.ct")
-                     || strstr(PsUtilNs::path(), "lib/std/String.h.ct"))) {
+                && !(strstr(PsUtilNs::path(), "core/Str.h.ct")
+                     || strstr(PsUtilNs::path(), "core/String.h.ct")
+                     || strstr(PsUtilNs::path(), "core/utf16/U16String.h.ct")
+                     || strstr(PsUtilNs::path(), "std/Str.h.ct")
+                     || strstr(PsUtilNs::path(), "std/String.h.ct"))) {
                 if (diag::DiagBanner::sem_error(source::PosNs::new(impl_line, 1),
                         source::ct_scratch_fmt("duplicate methods block for '%s'", rname),
                         PsUtilNs::path()) != 0) return -1;

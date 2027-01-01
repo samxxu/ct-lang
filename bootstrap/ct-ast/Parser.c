@@ -7318,7 +7318,7 @@ static int ct_grammar_Parser_grammar_ParseImplDeclOps_parse_impl_inherent(void *
                 break;
             }
         }
-        if ((dup_hit && (!((((strstr(ct_grammar_PsUtilNs_path(), "lib/core/Str.h.ct") || strstr(ct_grammar_PsUtilNs_path(), "lib/core/String.h.ct")) || strstr(ct_grammar_PsUtilNs_path(), "lib/core/utf16/U16String.h.ct")) || strstr(ct_grammar_PsUtilNs_path(), "lib/std/Str.h.ct")) || strstr(ct_grammar_PsUtilNs_path(), "lib/std/String.h.ct")))))         {
+        if ((dup_hit && (!((((strstr(ct_grammar_PsUtilNs_path(), "core/Str.h.ct") || strstr(ct_grammar_PsUtilNs_path(), "core/String.h.ct")) || strstr(ct_grammar_PsUtilNs_path(), "core/utf16/U16String.h.ct")) || strstr(ct_grammar_PsUtilNs_path(), "std/Str.h.ct")) || strstr(ct_grammar_PsUtilNs_path(), "std/String.h.ct")))))         {
             if (ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(impl_line, 1), ct_source_ct_scratch_fmt("duplicate methods block for '%s'", rname), ct_grammar_PsUtilNs_path()) != 0)             {
                 return (-1);
             }
