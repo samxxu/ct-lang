@@ -86,3 +86,8 @@ $ grep -cE 'osascript[[:space:]]+-e' tools/dev-loop.sh   # 0（仅自检断言�
 `systemctl daemon-reload && systemctl enable --now com.ctlang.dev-loop.path`
 重载即可，属运行环境操作，不阻塞本卡仓库交付。
 
+
+## 2027-01-02 补充裁定
+
+- A2 通知替代（osascript 移除 → 日志/STATUS 文件）经 USER 确认：**Mac 侧弹窗
+  不恢复**，双平台统一日志/STATUS 口径（含心跳抓取），本卡无遗留。
