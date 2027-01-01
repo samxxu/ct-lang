@@ -5065,24 +5065,7 @@ impl ParseOps for Parser {
                     }
                 }
                 l80_ctx->ret_type = (*self->wire.arena->node(l80_m)).text;
-                if (self->scratch.l80_trait[l80_di]) {
-                    self->scratch.cur_func = source::ct_internf("%s_%s_%s",
-                        strncmp((*self->wire.arena->node(self->scratch.l80_implnode[l80_di])).text, "struct ", 7) == 0
-                            ? (*self->wire.arena->node(self->scratch.l80_implnode[l80_di])).text + 7
-                            : (*self->wire.arena->node(self->scratch.l80_implnode[l80_di])).text,
-                        (*self->wire.arena->node(self->scratch.l80_implnode[l80_di])).text2,
-                        (*self->wire.arena->node(l80_m)).text2);
-                } else {
-                    self->scratch.cur_func = source::ct_internf("%s_%s",
-                        strncmp((*self->wire.arena->node(self->scratch.l80_implnode[l80_di])).text, "struct ", 7) == 0
-                            ? (*self->wire.arena->node(self->scratch.l80_implnode[l80_di])).text + 7
-                            : (*self->wire.arena->node(self->scratch.l80_implnode[l80_di])).text,
-                        (*self->wire.arena->node(l80_m)).text2);
-                }
-                if (!self->scratch.cur_func) {
-                    self->wire.sup->ps_pop_scope();
-                    return self->wire.sup->ps_fail("out of memory");
-                }
+                self->scratch.cur_func = (*self->wire.arena->node(self->scratch.l80_implnode[l80_di])).text4;
                 PsLeakNs::set_leak_active(1);
                 PsLeakNs::set_leak_frame(l80_sc->nscope + 1);
                 PsLeakNs::set_leak_impl(1);
@@ -6793,6 +6776,7 @@ impl ParseImplDeclOps for Parser {
             self->scratch.cur_func = source::ct_internf("%s_%s_%s",
                      w11_adt_265->struct_at(si)->name, rtrait, mname);
             if (!self->scratch.cur_func) return self->wire.sup->ps_fail( "out of memory");
+            (*self->wire.arena->node(node)).text4 = self->scratch.cur_func;
             mnode = self->slices.imp->pim_method_node(  /* SH-182 P1 */ti, tm_i, si, mline, ret, mname, params, -1, meth_variadic);
             if (mnode < 0) return -1;
             if (has_abi) (*self->wire.arena->node(mnode)).sflags |= 2;
@@ -7061,6 +7045,9 @@ impl ParseImplDeclOps for Parser {
                 }
                 free(pa);
             }
+            (*self->wire.arena->node(node)).text4 = source::ct_internf("%s_%s", rname, mname);
+            if (!(*self->wire.arena->node(node)).text4) return self->wire.sup->ps_fail( "out of memory");
+            self->scratch.cur_func = (*self->wire.arena->node(node)).text4;
             mnode = self->wire.sup->ps_new_node( N_METHOD);  /* SH-182 P1: pre-register before body */
             if (mnode < 0) return -1;
             /* SH-130 O1: keep the method declaration line for the trace
