@@ -35,7 +35,7 @@ SH195-D4A-EMIT	issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md	D4a 判定�
 CLOUD-SHADOW-1	docs/decisions/D-137.md	云端席（阿里云上海）影子自检：只读跑 tools/check.sh ws-scope/gates/夹具 + 环境清单核对（pi 认证/push 凭证/systemd/日志心跳/Debian 四线），不交付源码；通过后按行序领 W1 片	01-02	FMT-LOCK2	1	low	W1
 SH195-D4A-EXPR	issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md	D4a：Expr 簇 65 处（同上口径）	01-02起（随批）	FMT-LOCK2	1	low	W1
 SH195-D4A-PARSER	issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md	D4a：Parser 簇 52 处（同上口径）	01-02起（随批）	FMT-LOCK2	1	low	W1
-SH195-D4A-STMT	issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md	D4a：Stmt/StmtMatch 簇 43 处（同上口径）	01-02起（随批）	FMT-LOCK2	0	low	W1
+SH195-D4A-STMT	issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md	D4a：Stmt/StmtMatch 簇 43 处（同上口径）	01-02起（随批）	FMT-LOCK2	1	low	W1
 SH195-D4A	issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md	D4a 战役收口：全域片 done + 余量约 464 处分片补录 + 合并窗收（D4b 语义另卡 LANG-80-D4B）	01-02起（随批）	SH195-D4A-STMT	0	low	multi
 SH195-D3-GRAMMAR	issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md	D3 命名构建：grammar 簇 snprintf 135 处（命名输出逐字节不变，SH-194 口径）	01-02起（随批）	FMT-LOCK2	0	low	W1
 SH195-D3-PM	issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md	D3：StmtMatch 43 + Parser 29 处	01-02起（随批）	FMT-LOCK2	0	low	W1
