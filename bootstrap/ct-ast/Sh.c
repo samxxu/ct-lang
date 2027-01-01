@@ -561,47 +561,27 @@ int ct_source_ct_text_fmt(char * * out, int init, const char * fmt, ...) {
 char * ct_source_ct_scratch_fmt(const char * fmt, ...) {
     va_list ap;
     char * buf;
-    char * grown;
-    int cap;
     int n;
-    int ncap;
-    cap = 1024;
-    buf = (char *)(malloc((size_t)(cap)));
-    if ((!buf))     {
+    va_start(ap, fmt);
+    n = vsnprintf((char *)(0), 0, fmt, ap);
+    va_end(ap);
+    if (n < 0)     {
         struct source_Scratch * _ct_tmp27 = ct_source_Scratch_get();
-        ct_source_Scratch_die(_ct_tmp27, "out of memory");
+        ct_source_Scratch_die(_ct_tmp27, "bad formatted path");
     }
-    for (; ; )     {
-        va_start(ap, fmt);
-        n = vsnprintf(buf, (size_t)(cap), fmt, ap);
-        va_end(ap);
-        if (n < 0)         {
-            free(buf);
-            struct source_Scratch * _ct_tmp28 = ct_source_Scratch_get();
-            ct_source_Scratch_die(_ct_tmp28, "bad formatted path");
-        }
-        if (n < cap)         {
-            break;
-        }
-        if (cap >= TEXT_LIMIT)         {
-            free(buf);
-            struct source_Scratch * _ct_tmp29 = ct_source_Scratch_get();
-            ct_source_Scratch_die(_ct_tmp29, "text exceeds 65536 bytes");
-        }
-        ncap = (cap * 2);
-        if (ncap > TEXT_LIMIT)         {
-            ncap = TEXT_LIMIT;
-        }
-        grown = (char *)(realloc(buf, (size_t)(ncap)));
-        if ((!grown))         {
-            free(buf);
-            struct source_Scratch * _ct_tmp30 = ct_source_Scratch_get();
-            ct_source_Scratch_die(_ct_tmp30, "out of memory");
-        }
-        buf = grown;
-        cap = ncap;
+    if (n >= TEXT_LIMIT)     {
+        struct source_Scratch * _ct_tmp28 = ct_source_Scratch_get();
+        ct_source_Scratch_die(_ct_tmp28, "text exceeds 65536 bytes");
     }
-    struct source_Scratch * _ct_tmp31 = ct_source_Scratch_get();
-    ct_source_Scratch_keep(_ct_tmp31, buf);
+    buf = (char *)(malloc(((size_t)(n) + 1)));
+    if ((!buf))     {
+        struct source_Scratch * _ct_tmp29 = ct_source_Scratch_get();
+        ct_source_Scratch_die(_ct_tmp29, "out of memory");
+    }
+    va_start(ap, fmt);
+    vsnprintf(buf, ((size_t)(n) + 1), fmt, ap);
+    va_end(ap);
+    struct source_Scratch * _ct_tmp30 = ct_source_Scratch_get();
+    ct_source_Scratch_keep(_ct_tmp30, buf);
     return buf;
 }

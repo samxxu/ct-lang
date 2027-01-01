@@ -468,36 +468,21 @@ int ct_text_fmt(char **out, int init, const char *fmt, ...)
 char *ct_scratch_fmt(const char *fmt, ...)
 {
     va_list ap;
-    char *buf, *grown;
-    int cap, n, ncap;
+    char *buf;
+    int n;
 
-    cap = 1024;
-    buf = (char *)malloc((size_t)cap);
+    /* SH-190: exact-size blocks. The old 1024-byte floor kept ~0.5 GiB of
+       mostly-tiny spellings live for the whole run (peak RSS 597 MB). */
+    va_start(ap, fmt);
+    n = vsnprintf((char *)0, 0, fmt, ap);
+    va_end(ap);
+    if (n < 0) Scratch::get()->die("bad formatted path");
+    if (n >= TEXT_LIMIT) Scratch::get()->die("text exceeds 65536 bytes");
+    buf = (char *)malloc((size_t)n + 1);
     if (!buf) Scratch::get()->die("out of memory");
-    for (;;) {
-        va_start(ap, fmt);
-        n = vsnprintf(buf, (size_t)cap, fmt, ap);
-        va_end(ap);
-        if (n < 0) {
-            free(buf);
-            Scratch::get()->die("bad formatted path");
-        }
-        if (n < cap) break;
-        if (cap >= TEXT_LIMIT) {
-            free(buf);
-            Scratch::get()->die("text exceeds 65536 bytes");
-        }
-        ncap = cap * 2;
-        if (ncap > TEXT_LIMIT) ncap = TEXT_LIMIT;
-        /* ct-d2: C -- D3/Str source text byte buffer */
-        grown = (char *)realloc(buf, (size_t)ncap);
-        if (!grown) {
-            free(buf);
-            Scratch::get()->die("out of memory");
-        }
-        buf = grown;
-        cap = ncap;
-    }
+    va_start(ap, fmt);
+    vsnprintf(buf, (size_t)n + 1, fmt, ap);
+    va_end(ap);
     Scratch::get()->keep(buf);
     return buf;
 }

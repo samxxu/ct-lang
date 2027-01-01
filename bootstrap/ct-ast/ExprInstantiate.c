@@ -326,14 +326,14 @@ static __attribute__((unused)) const char * ct_grammar_ExprInstantiateHost_gramm
     }
     if (strncmp(ibase, "struct ", 7) == 0)     {
         base = (ibase + 7);
-        struct symbols_AdtTable * _ct_tmp159 = ct_symbols_Symbols_adt(_self->e->wire.sym);
-        inst = _ct_tmp159->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp159->regs->inst, base);
+        struct symbols_AdtTable * _ct_tmp158 = ct_symbols_Symbols_adt(_self->e->wire.sym);
+        inst = _ct_tmp158->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp158->regs->inst, base);
         if (inst >= 0)         {
-            struct symbols_AdtTable * _ct_tmp160 = ct_symbols_Symbols_adt(_self->e->wire.sym);
-            ins = _ct_tmp160->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp160->regs->inst, (&k));
+            struct symbols_AdtTable * _ct_tmp159 = ct_symbols_Symbols_adt(_self->e->wire.sym);
+            ins = _ct_tmp159->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp159->regs->inst, (&k));
             ti = ins[inst].tmpl_row;
-            struct symbols_AdtTable * _ct_tmp161 = ct_symbols_Symbols_adt(_self->e->wire.sym);
-            tp = _ct_tmp161->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp161->regs->tmpl, (&tn));
+            struct symbols_AdtTable * _ct_tmp160 = ct_symbols_Symbols_adt(_self->e->wire.sym);
+            tp = _ct_tmp160->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp160->regs->tmpl, (&tn));
             if (((ti >= 0) && tp))             {
                 for (k = 0; k < tp[ti].ntparams; k++)                 {
                     if (k >= ins[inst].nargs)                     {
@@ -383,13 +383,13 @@ static __attribute__((unused)) int ct_grammar_ExprInstantiateHost_grammar_ExprIn
     while ((*base) == ' ')     {
         base++;
     }
-    struct symbols_AdtTable * _ct_tmp162 = ct_symbols_Symbols_adt(_self->e->wire.sym);
-    inst = _ct_tmp162->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp162->regs->inst, base);
+    struct symbols_AdtTable * _ct_tmp161 = ct_symbols_Symbols_adt(_self->e->wire.sym);
+    inst = _ct_tmp161->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp161->regs->inst, base);
     if (inst >= 0)     {
+        struct symbols_AdtTable * _ct_tmp162 = ct_symbols_Symbols_adt(_self->e->wire.sym);
+        ins = _ct_tmp162->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp162->regs->inst, (&n));
         struct symbols_AdtTable * _ct_tmp163 = ct_symbols_Symbols_adt(_self->e->wire.sym);
-        ins = _ct_tmp163->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp163->regs->inst, (&n));
-        struct symbols_AdtTable * _ct_tmp164 = ct_symbols_Symbols_adt(_self->e->wire.sym);
-        tps = _ct_tmp164->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp164->regs->tmpl, (&tn));
+        tps = _ct_tmp163->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp163->regs->tmpl, (&tn));
         if ((((!ins) || (!tps)) || (inst >= n)))         {
             return 0;
         }
@@ -407,8 +407,8 @@ static __attribute__((unused)) int ct_grammar_ExprInstantiateHost_grammar_ExprIn
         }
         return 0;
     }
-    struct symbols_AdtTable * _ct_tmp165 = ct_symbols_Symbols_adt(_self->e->wire.sym);
-    adts = _ct_tmp165->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp165->regs->adt, (&nadt));
+    struct symbols_AdtTable * _ct_tmp164 = ct_symbols_Symbols_adt(_self->e->wire.sym);
+    adts = _ct_tmp164->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp164->regs->adt, (&nadt));
     struct symbols_AdtTable * w11_adt_112 = ct_symbols_Symbols_adt(_self->e->wire.sym);
     ai = w11_adt_112->__symbols_structops_vptr->adt_from_type(w11_adt_112, ctype);
     if (ai >= 0)     {
@@ -452,8 +452,8 @@ static __attribute__((unused)) int ct_grammar_ExprInstantiateHost_grammar_ExprIn
     struct symbols_StructInst * ins;
     struct symbols_StructTmpl * tps;
     struct symbols_Adt * adts;
-    struct symbols_AdtTable * _ct_tmp166 = ct_symbols_Symbols_adt(_self->e->wire.sym);
-    tps = _ct_tmp166->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp166->regs->tmpl, (&tn));
+    struct symbols_AdtTable * _ct_tmp165 = ct_symbols_Symbols_adt(_self->e->wire.sym);
+    tps = _ct_tmp165->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp165->regs->tmpl, (&tn));
     if (((!tps) || (container_tmpl < 0)))     {
         return 0;
     }
@@ -472,8 +472,8 @@ static __attribute__((unused)) int ct_grammar_ExprInstantiateHost_grammar_ExprIn
     struct symbols_AdtTable * w11_adt_116 = ct_symbols_Symbols_adt(_self->e->wire.sym);
     ai = w11_adt_116->__symbols_structops_vptr->adt_from_type(w11_adt_116, ctype);
     if (((ai >= 0) && (ct_symbols_Symbols_adt(_self->e->wire.sym)->regs->inst.__symbols_instops_vptr->ct_inst_find(&ct_symbols_Symbols_adt(_self->e->wire.sym)->regs->inst, base) < 0)))     {
-        struct symbols_AdtTable * _ct_tmp167 = ct_symbols_Symbols_adt(_self->e->wire.sym);
-        adts = _ct_tmp167->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp167->regs->adt, (&nadt));
+        struct symbols_AdtTable * _ct_tmp166 = ct_symbols_Symbols_adt(_self->e->wire.sym);
+        adts = _ct_tmp166->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp166->regs->adt, (&nadt));
         if (((!adts) || (ai >= nadt)))         {
             return 0;
         }
@@ -482,13 +482,13 @@ static __attribute__((unused)) int ct_grammar_ExprInstantiateHost_grammar_ExprIn
         }
         return 0;
     }
-    struct symbols_AdtTable * _ct_tmp168 = ct_symbols_Symbols_adt(_self->e->wire.sym);
-    inst = _ct_tmp168->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp168->regs->inst, base);
+    struct symbols_AdtTable * _ct_tmp167 = ct_symbols_Symbols_adt(_self->e->wire.sym);
+    inst = _ct_tmp167->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp167->regs->inst, base);
     if (inst < 0)     {
         return 0;
     }
-    struct symbols_AdtTable * _ct_tmp169 = ct_symbols_Symbols_adt(_self->e->wire.sym);
-    ins = _ct_tmp169->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp169->regs->inst, (&k));
+    struct symbols_AdtTable * _ct_tmp168 = ct_symbols_Symbols_adt(_self->e->wire.sym);
+    ins = _ct_tmp168->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp168->regs->inst, (&k));
     ti2 = ins[inst].tmpl_row;
     if (((ti2 < 0) || (tps[ti2].owner < 0)))     {
         return 0;
@@ -522,10 +522,10 @@ static __attribute__((unused)) int ct_grammar_ExprInstantiateHost_grammar_ExprIn
     int pi2;
     int nt2;
     int carried2;
+    struct symbols_AdtTable * _ct_tmp169 = ct_symbols_Symbols_adt(_self->e->wire.sym);
+    ti2 = _ct_tmp169->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&_ct_tmp169->regs->tmpl, tname, _self->e->modes.cur_unit);
     struct symbols_AdtTable * _ct_tmp170 = ct_symbols_Symbols_adt(_self->e->wire.sym);
-    ti2 = _ct_tmp170->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&_ct_tmp170->regs->tmpl, tname, _self->e->modes.cur_unit);
-    struct symbols_AdtTable * _ct_tmp171 = ct_symbols_Symbols_adt(_self->e->wire.sym);
-    tp = _ct_tmp171->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp171->regs->tmpl, (&tn));
+    tp = _ct_tmp170->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp170->regs->tmpl, (&tn));
     if (((!tp) || (ti2 < 0)))     {
         return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "internal: template row vanished");
     }
@@ -564,8 +564,8 @@ static __attribute__((unused)) int ct_grammar_ExprInstantiateHost_grammar_ExprIn
         }
     }
     carried2 = ((tp[ti2].is_pub && (tp[ti2].owner == _self->e->modes.cur_unit)) ? 1 : 0);
-    struct symbols_AdtTable * _ct_tmp172 = ct_symbols_Symbols_adt(_self->e->wire.sym);
-    k = _ct_tmp172->regs->inst.__symbols_instops_vptr->ct_inst_add(&_ct_tmp172->regs->inst, enc, tname, nargs, args, cargs, _self->e->modes.cur_unit, carried2, srcpos);
+    struct symbols_AdtTable * _ct_tmp171 = ct_symbols_Symbols_adt(_self->e->wire.sym);
+    k = _ct_tmp171->regs->inst.__symbols_instops_vptr->ct_inst_add(&_ct_tmp171->regs->inst, enc, tname, nargs, args, cargs, _self->e->modes.cur_unit, carried2, srcpos);
     if (k == (-2))     {
         return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, ct_source_ct_internf("two type arguments encode to the same C name '%s'", enc));
     }
@@ -579,8 +579,8 @@ static __attribute__((unused)) int ct_grammar_ExprInstantiateHost_grammar_ExprIn
         int ak;
         struct symbols_Adt * adtmpl;
         for (av = 0; ; av++)         {
-            struct symbols_AdtTable * _ct_tmp173 = ct_symbols_Symbols_adt(_self->e->wire.sym);
-            adtmpl = _ct_tmp173->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp173->regs->adt, (&adn));
+            struct symbols_AdtTable * _ct_tmp172 = ct_symbols_Symbols_adt(_self->e->wire.sym);
+            adtmpl = _ct_tmp172->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp172->regs->adt, (&adn));
             if ((((!adtmpl) || (tp[ti2].adt < 0)) || (tp[ti2].adt >= adn)))             {
                 break;
             }
@@ -600,8 +600,8 @@ static __attribute__((unused)) int ct_grammar_ExprInstantiateHost_grammar_ExprIn
                         return (-1);
                     }
                 }
-                struct symbols_AdtTable * _ct_tmp174 = ct_symbols_Symbols_adt(_self->e->wire.sym);
-                adtmpl = _ct_tmp174->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp174->regs->adt, (&adn));
+                struct symbols_AdtTable * _ct_tmp173 = ct_symbols_Symbols_adt(_self->e->wire.sym);
+                adtmpl = _ct_tmp173->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp173->regs->adt, (&adn));
                 if ((!adtmpl))                 {
                     break;
                 }
@@ -634,8 +634,8 @@ static __attribute__((unused)) int ct_grammar_ExprInstantiateHost_grammar_ExprIn
                 return (-1);
             }
             if (strchr(sub2, '<'))             {
-                struct source_Scratch * _ct_tmp175 = ct_source_Scratch_get();
-                char * fbuf = ct_source_Scratch_scratch_alloc(_ct_tmp175, TEXT_LIMIT);
+                struct source_Scratch * _ct_tmp174 = ct_source_Scratch_get();
+                char * fbuf = ct_source_Scratch_scratch_alloc(_ct_tmp174, TEXT_LIMIT);
                 if ((fbuf && (ct_symbols_Symbols_adt(_self->e->wire.sym)->regs->inst.__symbols_instops_vptr->ct_inst_resolve(&ct_symbols_Symbols_adt(_self->e->wire.sym)->regs->inst, sub2, fbuf, TEXT_LIMIT) == 0)))                 {
                     sub2 = ct_source_InternNs_intern(fbuf);
                     if ((!sub2))                     {
@@ -664,14 +664,14 @@ static __attribute__((unused)) int ct_grammar_ExprInstantiateHost_grammar_ExprIn
     {
         int ii3;
         int nimpls3;
-        struct symbols_AdtTable * _ct_tmp176 = ct_symbols_Symbols_adt(_self->e->wire.sym);
-        struct symbols_StructImpl * im3 = _ct_tmp176->regs->impl.__symbols_implops_vptr->ct_impls(&_ct_tmp176->regs->impl, (&nimpls3));
+        struct symbols_AdtTable * _ct_tmp175 = ct_symbols_Symbols_adt(_self->e->wire.sym);
+        struct symbols_StructImpl * im3 = _ct_tmp175->regs->impl.__symbols_implops_vptr->ct_impls(&_ct_tmp175->regs->impl, (&nimpls3));
         for (ii3 = 0; (im3 && (ii3 < nimpls3)); ii3++)         {
             if ((im3[ii3].use[0] && ct_symbols_Symbols_adt(_self->e->wire.sym)->regs->impl.__symbols_implops_vptr->ct_impl_matches(&ct_symbols_Symbols_adt(_self->e->wire.sym)->regs->impl, ii3, k)))             {
                 struct symbols_AliasTable * w11_aliases_135 = ct_symbols_Symbols_aliases(_self->e->wire.sym)->table;
                 int is_builtin = (((strcmp(im3[ii3].use, "Drop") == 0) || (strcmp(im3[ii3].use, "Handback") == 0)) && (w11_aliases_135->__symbols_traitops_vptr->find_trait(w11_aliases_135, im3[ii3].use) < 0));
-                struct source_Scratch * _ct_tmp177 = ct_source_Scratch_get();
-                char * cuse = ct_source_Scratch_scratch_alloc(_ct_tmp177, TEXT_LIMIT);
+                struct source_Scratch * _ct_tmp176 = ct_source_Scratch_get();
+                char * cuse = ct_source_Scratch_scratch_alloc(_ct_tmp176, TEXT_LIMIT);
                 if ((!cuse))                 {
                     return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
                 }
@@ -722,29 +722,29 @@ static __attribute__((unused)) int ct_grammar_ExprInstantiateHost_grammar_ExprIn
     int k;
     int bad;
     if (depth > 4)     {
+        int _ct_retval177 = 0;
+        if (cargs.h != 0) (void)ct_Vec_char_p_release(&cargs);
+        if (args.h != 0) (void)ct_Vec_char_p_release(&args);
+        return _ct_retval177;
+    }
+    need = ct_symbols_TypeInstNs_inst_arg_count(spell);
+    if (need <= 0)     {
         int _ct_retval178 = 0;
         if (cargs.h != 0) (void)ct_Vec_char_p_release(&cargs);
         if (args.h != 0) (void)ct_Vec_char_p_release(&args);
         return _ct_retval178;
     }
-    need = ct_symbols_TypeInstNs_inst_arg_count(spell);
-    if (need <= 0)     {
+    if (((ct_symbols_TypeInstNs_rows_fill((&args), need) != 0) || (ct_symbols_TypeInstNs_rows_fill((&cargs), need) != 0)))     {
         int _ct_retval179 = 0;
-        if (cargs.h != 0) (void)ct_Vec_char_p_release(&cargs);
-        if (args.h != 0) (void)ct_Vec_char_p_release(&args);
         return _ct_retval179;
     }
-    if (((ct_symbols_TypeInstNs_rows_fill((&args), need) != 0) || (ct_symbols_TypeInstNs_rows_fill((&cargs), need) != 0)))     {
+    if (ct_symbols_TypeInstNs_inst_split(spell, (&name), (&nargs), (&args), (&tail)) != 0)     {
         int _ct_retval180 = 0;
         return _ct_retval180;
     }
-    if (ct_symbols_TypeInstNs_inst_split(spell, (&name), (&nargs), (&args), (&tail)) != 0)     {
+    if ((((nargs <= 0) || (!ct_Vec_char_p_get(&args, 0))) || (!ct_Vec_char_p_get(&args, 0)[0])))     {
         int _ct_retval181 = 0;
         return _ct_retval181;
-    }
-    if ((((nargs <= 0) || (!ct_Vec_char_p_get(&args, 0))) || (!ct_Vec_char_p_get(&args, 0)[0])))     {
-        int _ct_retval182 = 0;
-        return _ct_retval182;
     }
     bad = 0;
     for (k = 0; k < nargs; k++)     {
@@ -753,21 +753,21 @@ static __attribute__((unused)) int ct_grammar_ExprInstantiateHost_grammar_ExprIn
         }
     }
     if (bad)     {
-        int _ct_retval183 = 0;
-        return _ct_retval183;
+        int _ct_retval182 = 0;
+        return _ct_retval182;
     }
     for (k = 0; k < nargs; k++)     {
         if (_self->e->slices.instantiate->__grammar_exprinstantiatecallops_vptr->inst_register_nested(_self->e->slices.instantiate, ct_Vec_char_p_get(&args, k), (depth + 1)) != 0)         {
-            int _ct_retval184 = (-1);
-            return _ct_retval184;
+            int _ct_retval183 = (-1);
+            return _ct_retval183;
         }
     }
     for (k = 0; k < nargs; k++)     {
         const char * raw = ct_Vec_char_p_get(&args, k);
         const char * canon = 0;
         if ((raw && strchr(raw, '<')))         {
-            struct source_Scratch * _ct_tmp185 = ct_source_Scratch_get();
-            char * rbuf = ct_source_Scratch_scratch_alloc(_ct_tmp185, TEXT_LIMIT);
+            struct source_Scratch * _ct_tmp184 = ct_source_Scratch_get();
+            char * rbuf = ct_source_Scratch_scratch_alloc(_ct_tmp184, TEXT_LIMIT);
             if ((rbuf && (ct_symbols_Symbols_adt(_self->e->wire.sym)->regs->inst.__symbols_instops_vptr->ct_inst_resolve(&ct_symbols_Symbols_adt(_self->e->wire.sym)->regs->inst, raw, rbuf, TEXT_LIMIT) == 0)))             {
                 canon = ct_symbols_TypeTextNs_type_canon_text(rbuf);
             }
@@ -776,36 +776,36 @@ static __attribute__((unused)) int ct_grammar_ExprInstantiateHost_grammar_ExprIn
             canon = ct_symbols_TypeTextNs_type_canon_text(raw);
         }
         if ((((!canon) || (ct_symbols_TypeInstNs_row_set((&args), k, canon) != 0)) || (ct_symbols_TypeInstNs_row_set((&cargs), k, canon) != 0)))         {
-            int _ct_retval186 = 0;
-            return _ct_retval186;
+            int _ct_retval185 = 0;
+            return _ct_retval185;
         }
     }
-    struct symbols_AdtTable * _ct_tmp187 = ct_symbols_Symbols_adt(_self->e->wire.sym);
-    ti2 = _ct_tmp187->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&_ct_tmp187->regs->tmpl, name, _self->e->modes.cur_unit);
+    struct symbols_AdtTable * _ct_tmp186 = ct_symbols_Symbols_adt(_self->e->wire.sym);
+    ti2 = _ct_tmp186->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&_ct_tmp186->regs->tmpl, name, _self->e->modes.cur_unit);
     if (ti2 < 0)     {
-        int _ct_retval188 = 0;
-        return _ct_retval188;
+        int _ct_retval187 = 0;
+        return _ct_retval187;
     }
     {
         int tn2;
-        struct symbols_AdtTable * _ct_tmp189 = ct_symbols_Symbols_adt(_self->e->wire.sym);
-        struct symbols_StructTmpl * tp2 = _ct_tmp189->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp189->regs->tmpl, (&tn2));
+        struct symbols_AdtTable * _ct_tmp188 = ct_symbols_Symbols_adt(_self->e->wire.sym);
+        struct symbols_StructTmpl * tp2 = _ct_tmp188->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp188->regs->tmpl, (&tn2));
         if ((!tp2))         {
-            int _ct_retval190 = 0;
-            return _ct_retval190;
+            int _ct_retval189 = 0;
+            return _ct_retval189;
         }
         enc = ct_symbols_TypeInstNs_inst_encode_text(((tp2[ti2].shadow && tp2[ti2].cbase) ? tp2[ti2].cbase : name), nargs, ct_Vec_char_p_at(&cargs, 0));
     }
     if ((!enc))     {
+        int _ct_retval190 = 0;
+        return _ct_retval190;
+    }
+    if (ct_symbols_Symbols_adt(_self->e->wire.sym)->regs->inst.__symbols_instops_vptr->ct_inst_find(&ct_symbols_Symbols_adt(_self->e->wire.sym)->regs->inst, enc) >= 0)     {
         int _ct_retval191 = 0;
         return _ct_retval191;
     }
-    if (ct_symbols_Symbols_adt(_self->e->wire.sym)->regs->inst.__symbols_instops_vptr->ct_inst_find(&ct_symbols_Symbols_adt(_self->e->wire.sym)->regs->inst, enc) >= 0)     {
-        int _ct_retval192 = 0;
-        return _ct_retval192;
-    }
-    int _ct_retval193 = _self->e->slices.instantiate->__grammar_exprinstantiatecallops_vptr->inst_make(_self->e->slices.instantiate, name, nargs, ct_Vec_char_p_at(&cargs, 0), ct_Vec_char_p_at(&cargs, 0), (&enc), depth, ct_source_PosNs_new(0, 0));
-    return _ct_retval193;
+    int _ct_retval192 = _self->e->slices.instantiate->__grammar_exprinstantiatecallops_vptr->inst_make(_self->e->slices.instantiate, name, nargs, ct_Vec_char_p_at(&cargs, 0), ct_Vec_char_p_at(&cargs, 0), (&enc), depth, ct_source_PosNs_new(0, 0));
+    return _ct_retval192;
 }
 
 /* selfhost/ct-ast/grammar/ExprInstantiate.type.ct:743 */
@@ -822,13 +822,13 @@ static __attribute__((unused)) int ct_grammar_ExprInstantiateHost_grammar_ExprIn
         return (-1);
     }
     base = (ibase + 7);
-    struct symbols_AdtTable * _ct_tmp194 = ct_symbols_Symbols_adt(_self->e->wire.sym);
-    inst = _ct_tmp194->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp194->regs->inst, base);
+    struct symbols_AdtTable * _ct_tmp193 = ct_symbols_Symbols_adt(_self->e->wire.sym);
+    inst = _ct_tmp193->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp193->regs->inst, base);
     if (inst >= 0)     {
         int best = (-1);
         int bestscore = (-1);
-        struct symbols_AdtTable * _ct_tmp195 = ct_symbols_Symbols_adt(_self->e->wire.sym);
-        im = _ct_tmp195->regs->impl.__symbols_implops_vptr->ct_impls(&_ct_tmp195->regs->impl, (&nimpls));
+        struct symbols_AdtTable * _ct_tmp194 = ct_symbols_Symbols_adt(_self->e->wire.sym);
+        im = _ct_tmp194->regs->impl.__symbols_implops_vptr->ct_impls(&_ct_tmp194->regs->impl, (&nimpls));
         for (ii = 0; (im && (ii < nimpls)); ii++)         {
             int score;
             if (im[ii].use[0])             {
@@ -897,13 +897,13 @@ static __attribute__((unused)) int ct_grammar_ExprInstantiateHost_grammar_ExprIn
         return (-1);
     }
     base = (ibase + 7);
-    struct symbols_AdtTable * _ct_tmp196 = ct_symbols_Symbols_adt(_self->e->wire.sym);
-    inst = _ct_tmp196->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp196->regs->inst, base);
+    struct symbols_AdtTable * _ct_tmp195 = ct_symbols_Symbols_adt(_self->e->wire.sym);
+    inst = _ct_tmp195->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp195->regs->inst, base);
     if (inst >= 0)     {
         int best = (-1);
         int bestscore = (-1);
-        struct symbols_AdtTable * _ct_tmp197 = ct_symbols_Symbols_adt(_self->e->wire.sym);
-        im = _ct_tmp197->regs->impl.__symbols_implops_vptr->ct_impls(&_ct_tmp197->regs->impl, (&nimpls));
+        struct symbols_AdtTable * _ct_tmp196 = ct_symbols_Symbols_adt(_self->e->wire.sym);
+        im = _ct_tmp196->regs->impl.__symbols_implops_vptr->ct_impls(&_ct_tmp196->regs->impl, (&nimpls));
         for (ii = 0; (im && (ii < nimpls)); ii++)         {
             int score;
             if (im[ii].use[0])             {

@@ -400,11 +400,11 @@ int ct_emit_EmitHeaderNs_build_groups(const char * * btrait, const char * * bobj
     int t;
     int g;
     int ng = 0;
-    struct program_AbiPlan * _ct_tmp328 = ct_program_AbiPlan_get();
-    int n = ct_program_AbiPlan_abi_plan_count(_ct_tmp328);
+    struct program_AbiPlan * _ct_tmp327 = ct_program_AbiPlan_get();
+    int n = ct_program_AbiPlan_abi_plan_count(_ct_tmp327);
     for (i = 0; i < n; i++)     {
-        struct program_AbiPlan * _ct_tmp329 = ct_program_AbiPlan_get();
-        struct program_AbiMethod * a = ct_program_AbiPlan_abi_plan_at(_ct_tmp329, i);
+        struct program_AbiPlan * _ct_tmp328 = ct_program_AbiPlan_get();
+        struct program_AbiMethod * a = ct_program_AbiPlan_abi_plan_at(_ct_tmp328, i);
         int nt;
         int nm;
         int seen;
@@ -426,8 +426,8 @@ int ct_emit_EmitHeaderNs_build_groups(const char * * btrait, const char * * bobj
         btrait[g] = a->trait;
         nt = 0;
         for (j = i; j < n; j++)         {
-            struct program_AbiPlan * _ct_tmp330 = ct_program_AbiPlan_get();
-            struct program_AbiMethod * b = ct_program_AbiPlan_abi_plan_at(_ct_tmp330, j);
+            struct program_AbiPlan * _ct_tmp329 = ct_program_AbiPlan_get();
+            struct program_AbiMethod * b = ct_program_AbiPlan_abi_plan_at(_ct_tmp329, j);
             int dup = 0;
             if (((!b) || (strcmp(b->trait, a->trait) != 0)))             {
                 continue;
@@ -460,8 +460,8 @@ int ct_emit_EmitHeaderNs_build_groups(const char * * btrait, const char * * bobj
         }
         nm = 0;
         for (j = 0; j < n; j++)         {
-            struct program_AbiPlan * _ct_tmp331 = ct_program_AbiPlan_get();
-            struct program_AbiMethod * a0 = ct_program_AbiPlan_abi_plan_at(_ct_tmp331, j);
+            struct program_AbiPlan * _ct_tmp330 = ct_program_AbiPlan_get();
+            struct program_AbiMethod * a0 = ct_program_AbiPlan_abi_plan_at(_ct_tmp330, j);
             int all = 1;
             int rep = j;
             if (((!a0) || (strcmp(a0->trait, a->trait) != 0)))             {
@@ -481,8 +481,8 @@ int ct_emit_EmitHeaderNs_build_groups(const char * * btrait, const char * * bobj
             for (t = 1; ((t < nt) && all); t++)             {
                 int found = (-1);
                 for (k = 0; k < n; k++)                 {
-                    struct program_AbiPlan * _ct_tmp332 = ct_program_AbiPlan_get();
-                    struct program_AbiMethod * b = ct_program_AbiPlan_abi_plan_at(_ct_tmp332, k);
+                    struct program_AbiPlan * _ct_tmp331 = ct_program_AbiPlan_get();
+                    struct program_AbiMethod * b = ct_program_AbiPlan_abi_plan_at(_ct_tmp331, k);
                     if (((!b) || (strcmp(b->trait, a->trait) != 0)))                     {
                         continue;
                     }
@@ -602,8 +602,8 @@ int ct_emit_Emitter_emit_proto(struct emit_Emitter *self, int i) {
     }
     fputs(")", _self->env.out);
     if (w11_fns_151->__symbols_fnops_vptr->fn_at(w11_fns_151, i)->attr >= 0)     {
-        struct ast_StrPool * _ct_tmp333 = ct_ast_StrPool_get();
-        fprintf(_self->env.out, " %s", ct_ast_StrPool_at(_ct_tmp333, w11_fns_151->__symbols_fnops_vptr->fn_at(w11_fns_151, i)->attr));
+        struct ast_StrPool * _ct_tmp332 = ct_ast_StrPool_get();
+        fprintf(_self->env.out, " %s", ct_ast_StrPool_at(_ct_tmp332, w11_fns_151->__symbols_fnops_vptr->fn_at(w11_fns_151, i)->attr));
     }
     fputs(";\n", _self->env.out);
     return 0;
@@ -717,8 +717,8 @@ int ct_emit_Emitter_header_guard(struct emit_Emitter *self, const char * base, c
     char * buf;
     (void)(_self);
     n = strlen(base);
-    struct source_Scratch * _ct_tmp334 = ct_source_Scratch_get();
-    buf = ct_source_Scratch_scratch_alloc(_ct_tmp334, ((int)(n) + 9));
+    struct source_Scratch * _ct_tmp333 = ct_source_Scratch_get();
+    buf = ct_source_Scratch_scratch_alloc(_ct_tmp333, ((int)(n) + 9));
     buf[0] = 'C';
     buf[1] = 'T';
     buf[2] = '_';
@@ -792,8 +792,8 @@ int ct_emit_Emitter_write_model(struct emit_Emitter *self, const char * dest, in
         f = stdout;
     }
     else     {
-        struct source_Scratch * _ct_tmp335 = ct_source_Scratch_get();
-        f = ct_source_Scratch_product_open(_ct_tmp335, dest, "w");
+        struct source_Scratch * _ct_tmp334 = ct_source_Scratch_get();
+        f = ct_source_Scratch_product_open(_ct_tmp334, dest, "w");
         if ((!f))         {
             return _self->__emit_emitops_vptr->fail(_self, "cannot write the model");
         }
@@ -981,8 +981,8 @@ int ct_emit_Emitter_write_model(struct emit_Emitter *self, const char * dest, in
                 int nad;
                 int ai;
                 int vi;
-                struct symbols_AdtTable * _ct_tmp336 = ct_symbols_Symbols_adt(_self->env.sym);
-                adts = _ct_tmp336->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp336->regs->adt, (&nad));
+                struct symbols_AdtTable * _ct_tmp335 = ct_symbols_Symbols_adt(_self->env.sym);
+                adts = _ct_tmp335->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp335->regs->adt, (&nad));
                 for (ai = 0; (adts && (ai < nad)); ai++)                 {
                     if (adts[ai].owner != u)                     {
                         continue;
@@ -1319,8 +1319,8 @@ int ct_emit_Emitter_write_map(struct emit_Emitter *self, const char * dest, int 
         f = stdout;
     }
     else     {
-        struct source_Scratch * _ct_tmp337 = ct_source_Scratch_get();
-        f = ct_source_Scratch_product_open(_ct_tmp337, dest, "w");
+        struct source_Scratch * _ct_tmp336 = ct_source_Scratch_get();
+        f = ct_source_Scratch_product_open(_ct_tmp336, dest, "w");
         if ((!f))         {
             return _self->__emit_emitops_vptr->fail(_self, "cannot write the map");
         }
@@ -1604,8 +1604,8 @@ int ct_emit_Emitter_write_abi_header(struct emit_Emitter *self, const char * pat
         ne++;
     }
     for (i = 0; i < ct_program_AbiPlan_abi_plan_count(ct_program_AbiPlan_get()); i++)     {
-        struct program_AbiPlan * _ct_tmp338 = ct_program_AbiPlan_get();
-        struct program_AbiMethod * a = ct_program_AbiPlan_abi_plan_at(_ct_tmp338, i);
+        struct program_AbiPlan * _ct_tmp337 = ct_program_AbiPlan_get();
+        struct program_AbiMethod * a = ct_program_AbiPlan_abi_plan_at(_ct_tmp337, i);
         if ((!a))         {
             continue;
         }
@@ -1698,8 +1698,8 @@ int ct_emit_Emitter_write_abi_header(struct emit_Emitter *self, const char * pat
     if (root >= (*_self->view.nunits))     {
         return _self->__emit_emitops_vptr->fail(_self, "bad ABI root unit");
     }
-    struct source_Scratch * _ct_tmp339 = ct_source_Scratch_get();
-    upper = ct_source_Scratch_scratch_alloc(_ct_tmp339, ((int)(strlen(_self->view.units[root].base)) + 1));
+    struct source_Scratch * _ct_tmp338 = ct_source_Scratch_get();
+    upper = ct_source_Scratch_scratch_alloc(_ct_tmp338, ((int)(strlen(_self->view.units[root].base)) + 1));
     {
         const char * ub = _self->view.units[root].base;
         size_t ul = strlen(ub);
@@ -1756,8 +1756,8 @@ int ct_emit_Emitter_write_abi_header(struct emit_Emitter *self, const char * pat
         }
         else         {
             if (ekind[i] == 1)             {
-                struct program_AbiPlan * _ct_tmp340 = ct_program_AbiPlan_get();
-                struct program_AbiMethod * a0 = ct_program_AbiPlan_abi_plan_at(_ct_tmp340, eidx[i]);
+                struct program_AbiPlan * _ct_tmp339 = ct_program_AbiPlan_get();
+                struct program_AbiMethod * a0 = ct_program_AbiPlan_abi_plan_at(_ct_tmp339, eidx[i]);
                 const char * rt1 = a0->ret;
                 while ((*rt1))                 {
                     h = ((h ^ (unsigned char)((*rt1))) * 16777619UL);
@@ -1802,8 +1802,8 @@ int ct_emit_Emitter_write_abi_header(struct emit_Emitter *self, const char * pat
         }
         else         {
             if (ekind[i] == 1)             {
-                struct program_AbiPlan * _ct_tmp341 = ct_program_AbiPlan_get();
-                struct program_AbiMethod * a = ct_program_AbiPlan_abi_plan_at(_ct_tmp341, eidx[i]);
+                struct program_AbiPlan * _ct_tmp340 = ct_program_AbiPlan_get();
+                struct program_AbiMethod * a = ct_program_AbiPlan_abi_plan_at(_ct_tmp340, eidx[i]);
                 const char * rt = ct_source_ct_internf("struct %s", a->type);
                 if ((!rt))                 {
                     return _self->__emit_emitops_vptr->fail(_self, "out of memory");
@@ -1835,8 +1835,8 @@ int ct_emit_Emitter_write_abi_header(struct emit_Emitter *self, const char * pat
                 }
                 else                 {
                     if (ekind[i] == 3)                     {
-                        struct program_AbiPlan * _ct_tmp342 = ct_program_AbiPlan_get();
-                        struct program_AbiMethod * a = ct_program_AbiPlan_abi_plan_at(_ct_tmp342, bmrow[((eidx[i] * ABI_BMETH_STRIDE) + esub[i])]);
+                        struct program_AbiPlan * _ct_tmp341 = ct_program_AbiPlan_get();
+                        struct program_AbiMethod * a = ct_program_AbiPlan_abi_plan_at(_ct_tmp341, bmrow[((eidx[i] * ABI_BMETH_STRIDE) + esub[i])]);
                         if (ct_emit_EmitHeaderNs_fwd_add(a->ret, fwd, (&ns), 256) != 0)                         {
                             return _self->__emit_emitops_vptr->fail(_self, "out of memory");
                         }
@@ -1869,8 +1869,8 @@ int ct_emit_Emitter_write_abi_header(struct emit_Emitter *self, const char * pat
             }
         }
     }
-    struct source_Scratch * _ct_tmp343 = ct_source_Scratch_get();
-    f = ct_source_Scratch_product_open(_ct_tmp343, path, "wb");
+    struct source_Scratch * _ct_tmp342 = ct_source_Scratch_get();
+    f = ct_source_Scratch_product_open(_ct_tmp342, path, "wb");
     if ((!f))     {
         return _self->__emit_emitops_vptr->fail(_self, "cannot write the ABI header");
     }
@@ -1916,8 +1916,8 @@ int ct_emit_Emitter_write_abi_header(struct emit_Emitter *self, const char * pat
         }
         else         {
             if (ekind[i] == 1)             {
-                struct program_AbiPlan * _ct_tmp344 = ct_program_AbiPlan_get();
-                struct program_AbiMethod * a = ct_program_AbiPlan_abi_plan_at(_ct_tmp344, eidx[i]);
+                struct program_AbiPlan * _ct_tmp343 = ct_program_AbiPlan_get();
+                struct program_AbiMethod * a = ct_program_AbiPlan_abi_plan_at(_ct_tmp343, eidx[i]);
                 fprintf(f, "%s %s(", a->ret, a->cname);
                 if (((a->nparams == 0) && a->is_static))                 {
                     fputs("void", f);
@@ -1935,8 +1935,8 @@ int ct_emit_Emitter_write_abi_header(struct emit_Emitter *self, const char * pat
                 }
                 else                 {
                     if (ekind[i] == 3)                     {
-                        struct program_AbiPlan * _ct_tmp345 = ct_program_AbiPlan_get();
-                        struct program_AbiMethod * a = ct_program_AbiPlan_abi_plan_at(_ct_tmp345, bmrow[((eidx[i] * ABI_BMETH_STRIDE) + esub[i])]);
+                        struct program_AbiPlan * _ct_tmp344 = ct_program_AbiPlan_get();
+                        struct program_AbiMethod * a = ct_program_AbiPlan_abi_plan_at(_ct_tmp344, bmrow[((eidx[i] * ABI_BMETH_STRIDE) + esub[i])]);
                         fprintf(f, "%s %s(struct %s *self", a->ret, ekey[i], bobj[eidx[i]]);
                         for (j = 0; j < a->nparams; j++)                         {
                             fputs(", ", f);
@@ -1980,8 +1980,8 @@ int ct_emit_Emitter_write_abi_source(struct emit_Emitter *self, const char * pat
     const char * header;
     (void)(_self);
     for (i = 0; i < ct_program_AbiPlan_abi_plan_count(ct_program_AbiPlan_get()); i++)     {
-        struct program_AbiPlan * _ct_tmp346 = ct_program_AbiPlan_get();
-        struct program_AbiMethod * a = ct_program_AbiPlan_abi_plan_at(_ct_tmp346, i);
+        struct program_AbiPlan * _ct_tmp345 = ct_program_AbiPlan_get();
+        struct program_AbiMethod * a = ct_program_AbiPlan_abi_plan_at(_ct_tmp345, i);
         if ((!a))         {
             continue;
         }
@@ -2010,14 +2010,14 @@ int ct_emit_Emitter_write_abi_source(struct emit_Emitter *self, const char * pat
     if ((!header))     {
         return _self->__emit_emitops_vptr->fail(_self, "out of memory");
     }
-    struct source_Scratch * _ct_tmp347 = ct_source_Scratch_get();
-    f = ct_source_Scratch_product_open(_ct_tmp347, path, "wb");
+    struct source_Scratch * _ct_tmp346 = ct_source_Scratch_get();
+    f = ct_source_Scratch_product_open(_ct_tmp346, path, "wb");
     if ((!f))     {
         return _self->__emit_emitops_vptr->fail(_self, "cannot write the ABI source");
     }
     {
-        struct source_Scratch * _ct_tmp348 = ct_source_Scratch_get();
-        char * banner_path = ct_source_Scratch_scratch_alloc(_ct_tmp348, 4096);
+        struct source_Scratch * _ct_tmp347 = ct_source_Scratch_get();
+        char * banner_path = ct_source_Scratch_scratch_alloc(_ct_tmp347, 4096);
         if ((!banner_path))         {
             return _self->__emit_emitops_vptr->fail(_self, "out of memory");
         }
@@ -2034,10 +2034,10 @@ int ct_emit_Emitter_write_abi_source(struct emit_Emitter *self, const char * pat
     fputs("\n", f);
     for (i = 0; i < nb; i++)     {
         for (j = (i + 1); j < nb; j++)         {
+            struct program_AbiPlan * _ct_tmp348 = ct_program_AbiPlan_get();
+            struct program_AbiMethod * a = ct_program_AbiPlan_abi_plan_at(_ct_tmp348, bridge_order[i]);
             struct program_AbiPlan * _ct_tmp349 = ct_program_AbiPlan_get();
-            struct program_AbiMethod * a = ct_program_AbiPlan_abi_plan_at(_ct_tmp349, bridge_order[i]);
-            struct program_AbiPlan * _ct_tmp350 = ct_program_AbiPlan_get();
-            struct program_AbiMethod * b = ct_program_AbiPlan_abi_plan_at(_ct_tmp350, bridge_order[j]);
+            struct program_AbiMethod * b = ct_program_AbiPlan_abi_plan_at(_ct_tmp349, bridge_order[j]);
             if (strcmp(a->bridge, b->bridge) > 0)             {
                 int t = bridge_order[i];
                 bridge_order[i] = bridge_order[j];
@@ -2046,8 +2046,8 @@ int ct_emit_Emitter_write_abi_source(struct emit_Emitter *self, const char * pat
         }
     }
     for (i = 0; i < nb; i++)     {
-        struct program_AbiPlan * _ct_tmp351 = ct_program_AbiPlan_get();
-        struct program_AbiMethod * a = ct_program_AbiPlan_abi_plan_at(_ct_tmp351, bridge_order[i]);
+        struct program_AbiPlan * _ct_tmp350 = ct_program_AbiPlan_get();
+        struct program_AbiMethod * a = ct_program_AbiPlan_abi_plan_at(_ct_tmp350, bridge_order[i]);
         fprintf(f, "extern %s %s(", a->ret, a->bridge);
         if (((a->nparams == 0) && a->is_static))         {
             fputs("void", f);
@@ -2064,18 +2064,18 @@ int ct_emit_Emitter_write_abi_source(struct emit_Emitter *self, const char * pat
         int order[ABI_EMAX];
         int no = 0;
         for (i = 0; i < ct_program_AbiPlan_abi_plan_count(ct_program_AbiPlan_get()); i++)         {
-            struct program_AbiPlan * _ct_tmp352 = ct_program_AbiPlan_get();
-            struct program_AbiMethod * a = ct_program_AbiPlan_abi_plan_at(_ct_tmp352, i);
+            struct program_AbiPlan * _ct_tmp351 = ct_program_AbiPlan_get();
+            struct program_AbiMethod * a = ct_program_AbiPlan_abi_plan_at(_ct_tmp351, i);
             if ((a && (!a->is_pub)))             {
                 order[no++] = i;
             }
         }
         for (i = 0; i < no; i++)         {
             for (j = (i + 1); j < no; j++)             {
+                struct program_AbiPlan * _ct_tmp352 = ct_program_AbiPlan_get();
+                struct program_AbiMethod * a = ct_program_AbiPlan_abi_plan_at(_ct_tmp352, order[i]);
                 struct program_AbiPlan * _ct_tmp353 = ct_program_AbiPlan_get();
-                struct program_AbiMethod * a = ct_program_AbiPlan_abi_plan_at(_ct_tmp353, order[i]);
-                struct program_AbiPlan * _ct_tmp354 = ct_program_AbiPlan_get();
-                struct program_AbiMethod * b = ct_program_AbiPlan_abi_plan_at(_ct_tmp354, order[j]);
+                struct program_AbiMethod * b = ct_program_AbiPlan_abi_plan_at(_ct_tmp353, order[j]);
                 if (strcmp(a->cname, b->cname) > 0)                 {
                     int t = order[i];
                     order[i] = order[j];
@@ -2084,8 +2084,8 @@ int ct_emit_Emitter_write_abi_source(struct emit_Emitter *self, const char * pat
             }
         }
         for (i = 0; i < no; i++)         {
-            struct program_AbiPlan * _ct_tmp355 = ct_program_AbiPlan_get();
-            struct program_AbiMethod * a = ct_program_AbiPlan_abi_plan_at(_ct_tmp355, order[i]);
+            struct program_AbiPlan * _ct_tmp354 = ct_program_AbiPlan_get();
+            struct program_AbiMethod * a = ct_program_AbiPlan_abi_plan_at(_ct_tmp354, order[i]);
             fprintf(f, "__attribute__((visibility(\"default\"))) %s %s(", a->ret, a->cname);
             if (((a->nparams == 0) && a->is_static))             {
                 fputs("void", f);
@@ -2121,8 +2121,8 @@ int ct_emit_Emitter_write_abi_source(struct emit_Emitter *self, const char * pat
             fprintf(f, "    o->tag = %d;\n    o->self = self;\n    return o;\n}\n\n", j);
         }
         for (j = 0; j < bnmeth[i]; j++)         {
-            struct program_AbiPlan * _ct_tmp356 = ct_program_AbiPlan_get();
-            struct program_AbiMethod * a = ct_program_AbiPlan_abi_plan_at(_ct_tmp356, bmrow[((i * ABI_BMETH_STRIDE) + j)]);
+            struct program_AbiPlan * _ct_tmp355 = ct_program_AbiPlan_get();
+            struct program_AbiMethod * a = ct_program_AbiPlan_abi_plan_at(_ct_tmp355, bmrow[((i * ABI_BMETH_STRIDE) + j)]);
             const char * fn = ct_emit_EmitName_export_name(ct_source_ct_internf("%s_%s", bobj[i], bmeth[((i * ABI_BMETH_STRIDE) + j)]));
             int t;
             if ((!fn))             {
@@ -2138,8 +2138,8 @@ int ct_emit_Emitter_write_abi_source(struct emit_Emitter *self, const char * pat
                 struct program_AbiMethod * bt = 0;
                 const char * tn = btypes[((i * ABI_BTYPE_STRIDE) + t)];
                 for (k = 0; k < ct_program_AbiPlan_abi_plan_count(ct_program_AbiPlan_get()); k++)                 {
-                    struct program_AbiPlan * _ct_tmp357 = ct_program_AbiPlan_get();
-                    struct program_AbiMethod * c = ct_program_AbiPlan_abi_plan_at(_ct_tmp357, k);
+                    struct program_AbiPlan * _ct_tmp356 = ct_program_AbiPlan_get();
+                    struct program_AbiMethod * c = ct_program_AbiPlan_abi_plan_at(_ct_tmp356, k);
                     if (((!c) || (strcmp(c->trait, btrait[i]) != 0)))                     {
                         continue;
                     }
@@ -2210,8 +2210,8 @@ int ct_emit_Emitter_write_header(struct emit_Emitter *self, const char * outc) {
     FILE * f;
     size_t n;
     (void)(_self);
-    struct source_Scratch * _ct_tmp358 = ct_source_Scratch_get();
-    path = ct_source_Scratch_scratch_dup(_ct_tmp358, outc);
+    struct source_Scratch * _ct_tmp357 = ct_source_Scratch_get();
+    path = ct_source_Scratch_scratch_dup(_ct_tmp357, outc);
     n = strlen(path);
     if ((((n < 3) || (path[(n - 1)] != 'c')) || (path[(n - 2)] != '.')))     {
         return _self->__emit_emitops_vptr->fail(_self, "output must end in .c");
@@ -2219,8 +2219,8 @@ int ct_emit_Emitter_write_header(struct emit_Emitter *self, const char * outc) {
     path[(n - 1)] = 'h';
     name = strrchr(path, '/');
     name = (name ? (name + 1) : path);
-    struct source_Scratch * _ct_tmp359 = ct_source_Scratch_get();
-    base = ct_source_Scratch_scratch_dup(_ct_tmp359, name);
+    struct source_Scratch * _ct_tmp358 = ct_source_Scratch_get();
+    base = ct_source_Scratch_scratch_dup(_ct_tmp358, name);
     n = strlen(base);
     if (n < 3)     {
         return _self->__emit_emitops_vptr->fail(_self, "output name too short");
@@ -2229,8 +2229,8 @@ int ct_emit_Emitter_write_header(struct emit_Emitter *self, const char * outc) {
     if (ct_emit_Emitter_header_guard(_self, base, (&guard)) != 0)     {
         return (-1);
     }
-    struct source_Scratch * _ct_tmp360 = ct_source_Scratch_get();
-    f = ct_source_Scratch_product_open(_ct_tmp360, path, "w");
+    struct source_Scratch * _ct_tmp359 = ct_source_Scratch_get();
+    f = ct_source_Scratch_product_open(_ct_tmp359, path, "w");
     if ((!f))     {
         return _self->__emit_emitops_vptr->fail(_self, "cannot write the header");
     }

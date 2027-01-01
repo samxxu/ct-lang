@@ -2878,11 +2878,13 @@ impl EmitExprOps for EmitExpr {
         struct EmitWritersNs *ewns = EmitWritersNs::get();
         struct Emitter *ct_host = self->e;
         (void)ct_host;
-            char *t = source::Scratch::get()->scratch_alloc(TEXT_LIMIT);
             int d = 0;
             int vi;
 
             if (want && strcmp(want, "struct _ct_slice") == 0 && n >= 0) {
+                /* SH-190: only this slice test needs the hoist buffer; a
+                   per-value scratch block here was 6900+ live 64 KiB chunks. */
+                char t[TEXT_LIMIT];
                 if ((*ct_host->env.arena->node(n)).kind == N_VAR) {
                 struct ParseCtx *w11_ctx_421 = ct_host->env.sym->ctx();
                     vi = w11_ctx_421->find_var((*ct_host->env.arena->node(n)).text2);

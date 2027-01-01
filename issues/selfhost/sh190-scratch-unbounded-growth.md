@@ -128,3 +128,34 @@ DEV 只提供测量与原始输出，不自行改 `status` 与严重度。
 | 修复后（`s189b`） | 15 MB |
 
 两者均 ≤ 1024 MB 门槛，故该夹具是**回归保护**而非红证——如实记录，不声称它证明了本卡的修复效果（本卡的红证是 `sh190_emit_rss.sh`，1725→325 MB）。
+
+## 回归修复（2027-01-02，队列 SH-190 / FMT-LOCK2 穿插）
+
+FMT-LOCK2 穿插期按卡面复跑验收夹具时，HEAD 的峰值 RSS 已回涨到门槛之上：
+
+- 红基线 `005a55e80`（`bootstrap/ct-ast` 冻结 seed 构建的 ct-ast）：
+  `bash test/ast/sh190_emit_rss.sh .temp/ct-sh190`；
+  原始输出 `self-host emit peak RSS: 601 MB` / `FAIL sh190: self-host emit peak RSS 601 MB exceeds 512 MB`；
+  退出码 `rc=1`（`baseline: 005a55e80`）。
+- 归因（malloc/返回地址探针，t=100s live 597 MB）：`source::ct_scratch_fmt`
+  以 1024 B 为底 `malloc` 后 `keep` 到进程结束，热调用点
+  `tc_expr_member_or_arrow`（151,596 次 ≈ 155 MB）、`needs_layout`（89,325 次 ≈ 91 MB）、
+  `preemit_insts_for`（41,740 次 ≈ 42 MB）、`keep_digest`（36,585 次 ≈ 37 MB）等；
+  另有 emit 临时缓冲仍每次/每方法入 scratch 64 KiB：
+  `EmitWriters::emit_value_for`（6,901 次）与 `ShellWriter::impl_emit_method_inner`（730 次）。
+- 修复（承 battle `sh190-scratch-scope` 裁决 A「先逐点栈化/精确分配并逐点测量，达标即收口」）：
+  1. `source/Sh.h.ct` `ct_scratch_fmt`：`vsnprintf(NULL, 0)` 求长后按 `n+1` 精确分配，仍 `keep`（生命周期不变）；
+  2. `emit/EmitWriters.h.ct` `emit_value_for`：64 KiB 缓冲移入仅 slice 分支使用的栈数组；
+  3. `emit/ShellWriter.type.ct` `impl_emit_method_inner` / `impl_emit_one`：`cuse` 改栈数组。
+  4. seed 重签（129 `.c` + 132 `.h` / 152,994 行）；census、libc-ratchet 与 d2-tags pin 同步
+     （只降不增：Sh.h.ct realloc 3→2、d2 C 3→2）。
+- 绿证（同一夹具、默认 `seed-ct.sh build` 二进制）：
+  `bash test/ast/sh190_emit_rss.sh .temp/ct-final2` → `self-host emit peak RSS: 199 MB` OK（O2 构建 214 MB）；
+  `bash test/ast/sh190_emit_rss_stress.sh .temp/ct-final2` → `2800 lines, peak RSS 15 MB` OK。
+  （seed 已 rebase 到 `53e7429ec`（含 D4a Parser 簇）后重签并复测；日志 `.temp/rss-final2-default.log`。）
+- 门禁：g0/g1/g2/g4/g6/g8/g9、`ratchets`（charstr/libc/d2/adt/trait）、dogfood_metrics、
+  ws-scope（domain=multi）、check-docs 绿。
+  `check-seed` 以 `CC=clang CFLAGS="-O2 -Wall -Wextra -std=c99 -Wno-parentheses-equality"` 跑：
+  OK（129 `.c` + 132 `.h`，两轮 rebuild byte-identical，日志 `.temp/check-seed2.log`）；
+  **默认 clang CFLAGS 下的 warning-free 子项为红**（seed 有 27 条既有 `-Wparentheses-equality`，
+  HEAD `005a55e80` 逐字同数，非本次引入；`tools/check.sh g7` 的 `check-warnings` 同因，Linux GCC 口径不变）。

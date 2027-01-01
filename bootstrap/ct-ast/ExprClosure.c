@@ -625,8 +625,8 @@ int ct_grammar_Expr_closure_walk(struct grammar_Expr *self, int ci, int n, int p
             struct symbols_Scope * w11_scope_34 = ct_symbols_Symbols_scope(_self->wire.sym);
             if (((((vi >= 0) && (vi < pstart)) && (!w11_scope_34->__symbols_scopecoreops_vptr->var_at(w11_scope_34, vi)->is_global)) && w11_scope_34->__symbols_scopecoreops_vptr->var_at(w11_scope_34, vi)->is_closure))             {
                 ct_Vec_int_release(&todo);
-                int _ct_retval150 = ct_grammar_Expr_closure_capture_error(_self, nd->line, "a closure cannot capture another closure");
-                return _ct_retval150;
+                int _ct_retval149 = ct_grammar_Expr_closure_capture_error(_self, nd->line, "a closure cannot capture another closure");
+                return _ct_retval149;
             }
         }
         if (nd->kind == N_VAR)         {
@@ -642,8 +642,8 @@ int ct_grammar_Expr_closure_walk(struct grammar_Expr *self, int ci, int n, int p
             rc = ct_grammar_Expr_closure_capture_add(_self, ci, vi, nd->line);
             if (rc != 0)             {
                 ct_Vec_int_release(&todo);
-                int _ct_retval151 = rc;
-                return _ct_retval151;
+                int _ct_retval150 = rc;
+                return _ct_retval150;
             }
             continue;
         }
@@ -666,8 +666,8 @@ int ct_grammar_Expr_closure_walk(struct grammar_Expr *self, int ci, int n, int p
     if (ct_Vec_int_len(&todo) > 0)     {
         ct_Vec_int_release(&todo);
     }
-    int _ct_retval152 = 0;
-    return _ct_retval152;
+    int _ct_retval151 = 0;
+    return _ct_retval151;
 }
 
 /* selfhost/ct-ast/grammar/ExprClosure.type.ct:255 */
@@ -692,8 +692,8 @@ int ct_grammar_Expr_closure_walk_shadow(struct grammar_Expr *self, int ci, int n
                 if (strcmp(c->cap_name[k], nd->text2) == 0)                 {
                     msg = ct_source_ct_scratch_fmt("a local cannot shadow the captured '%s'", nd->text2);
                     ct_Vec_int_release(&todo);
-                    int _ct_retval153 = ct_grammar_Expr_closure_capture_error(_self, nd->line, msg);
-                    return _ct_retval153;
+                    int _ct_retval152 = ct_grammar_Expr_closure_capture_error(_self, nd->line, msg);
+                    return _ct_retval152;
                 }
             }
         }
@@ -716,8 +716,8 @@ int ct_grammar_Expr_closure_walk_shadow(struct grammar_Expr *self, int ci, int n
     if (ct_Vec_int_len(&todo) > 0)     {
         ct_Vec_int_release(&todo);
     }
-    int _ct_retval154 = 0;
-    return _ct_retval154;
+    int _ct_retval153 = 0;
+    return _ct_retval153;
 }
 
 /* selfhost/ct-ast/grammar/ExprClosure.type.ct:287 */
@@ -737,18 +737,18 @@ int ct_grammar_Expr_closure_walk_mutate(struct grammar_Expr *self, int ci, int n
         }
         if (((((nd->kind == N_ASSIGN) && (nd->a >= 0)) && ((*ct_ast_Arena_node(_self->wire.arena, nd->a)).kind == N_VAR)) && (ct_grammar_ExprPureNs_closure_capture_index(c, (*ct_ast_Arena_node(_self->wire.arena, nd->a)).text2) >= 0)))         {
             ct_Vec_int_release(&todo);
-            int _ct_retval155 = ct_grammar_Expr_closure_capture_error(_self, (*ct_ast_Arena_node(_self->wire.arena, nd->a)).line, "a captured variable cannot be reassigned inside a closure");
-            return _ct_retval155;
+            int _ct_retval154 = ct_grammar_Expr_closure_capture_error(_self, (*ct_ast_Arena_node(_self->wire.arena, nd->a)).line, "a captured variable cannot be reassigned inside a closure");
+            return _ct_retval154;
         }
         if ((((((nd->kind == N_PRE) || (nd->kind == N_POST)) && (nd->a >= 0)) && ((*ct_ast_Arena_node(_self->wire.arena, nd->a)).kind == N_VAR)) && (ct_grammar_ExprPureNs_closure_capture_index(c, (*ct_ast_Arena_node(_self->wire.arena, nd->a)).text2) >= 0)))         {
             ct_Vec_int_release(&todo);
-            int _ct_retval156 = ct_grammar_Expr_closure_capture_error(_self, (*ct_ast_Arena_node(_self->wire.arena, nd->a)).line, "a captured variable cannot be reassigned inside a closure");
-            return _ct_retval156;
+            int _ct_retval155 = ct_grammar_Expr_closure_capture_error(_self, (*ct_ast_Arena_node(_self->wire.arena, nd->a)).line, "a captured variable cannot be reassigned inside a closure");
+            return _ct_retval155;
         }
         if (((((nd->kind == N_ADDR) && (nd->a >= 0)) && ((*ct_ast_Arena_node(_self->wire.arena, nd->a)).kind == N_VAR)) && (ct_grammar_ExprPureNs_closure_capture_index(c, (*ct_ast_Arena_node(_self->wire.arena, nd->a)).text2) >= 0)))         {
             ct_Vec_int_release(&todo);
-            int _ct_retval157 = ct_grammar_Expr_closure_capture_error(_self, (*ct_ast_Arena_node(_self->wire.arena, nd->a)).line, "the address of a captured variable cannot be taken inside a closure");
-            return _ct_retval157;
+            int _ct_retval156 = ct_grammar_Expr_closure_capture_error(_self, (*ct_ast_Arena_node(_self->wire.arena, nd->a)).line, "the address of a captured variable cannot be taken inside a closure");
+            return _ct_retval156;
         }
         if (nd->next >= 0)         {
             ct_Vec_int_push(&todo, nd->next);
@@ -769,8 +769,8 @@ int ct_grammar_Expr_closure_walk_mutate(struct grammar_Expr *self, int ci, int n
     if (ct_Vec_int_len(&todo) > 0)     {
         ct_Vec_int_release(&todo);
     }
-    int _ct_retval158 = 0;
-    return _ct_retval158;
+    int _ct_retval157 = 0;
+    return _ct_retval157;
 }
 
 /* selfhost/ct-ast/grammar/ExprClosure.type.ct:348 */

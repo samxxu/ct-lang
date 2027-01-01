@@ -242,8 +242,8 @@ int main(int argc, char * * argv) {
             fprintf(stderr, "ctc: the run failed without a diagnostic (this is a compiler bug; ""rerun with a smaller input to narrow it down)\n");
         }
         ct_diag_DiagCfg_reset_all();
-        struct source_Scratch * _ct_tmp1094 = ct_source_Scratch_get();
-        ct_source_Scratch_scratch_free_all(_ct_tmp1094);
+        struct source_Scratch * _ct_tmp1090 = ct_source_Scratch_get();
+        ct_source_Scratch_scratch_free_all(_ct_tmp1090);
         return rc;
     }
 }

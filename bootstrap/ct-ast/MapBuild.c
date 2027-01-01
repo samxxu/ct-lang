@@ -73,10 +73,10 @@ static int ct_grammar_MapBuild_grammar_MapBuildOps_check_call(void *self, char *
     if (argcap < 2)     {
         argcap = 2;
     }
+    struct source_Scratch * _ct_tmp360 = ct_source_Scratch_get();
+    arg = ct_source_Scratch_scratch_alloc(_ct_tmp360, argcap);
     struct source_Scratch * _ct_tmp361 = ct_source_Scratch_get();
-    arg = ct_source_Scratch_scratch_alloc(_ct_tmp361, argcap);
-    struct source_Scratch * _ct_tmp362 = ct_source_Scratch_get();
-    root = ct_source_Scratch_scratch_alloc(_ct_tmp362, argcap);
+    root = ct_source_Scratch_scratch_alloc(_ct_tmp361, argcap);
     p = bb->call;
     for (; ; )     {
         if ((((((*p) == ' ') || ((*p) == '\t')) || ((*p) == '\n')) || ((*p) == '\r')))         {
@@ -282,8 +282,8 @@ static int ct_grammar_MapBuild_grammar_MapBuildOps_check_call(void *self, char *
 /* selfhost/ct-ast/grammar/MapBuild.h.ct:334 */
 static int ct_grammar_MapBuild_grammar_MapBuildOps_rewrite_globals(void *self, const char * s, const char * * out) {
     struct grammar_MapBuild *_self = self;
-    struct source_Scratch * _ct_tmp363 = ct_source_Scratch_get();
-    char * o = ct_source_Scratch_scratch_alloc(_ct_tmp363, TEXT_LIMIT);
+    struct source_Scratch * _ct_tmp362 = ct_source_Scratch_get();
+    char * o = ct_source_Scratch_scratch_alloc(_ct_tmp362, TEXT_LIMIT);
     int i = 0;
     int n = 0;
     int prev;
@@ -602,8 +602,8 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_parse(void *self, int un
         }
         rtrait = rtrait_t;
     }
-    struct symbols_AliasExport * _ct_tmp364 = ct_symbols_Symbols_aliases(_self->sym);
-    ti = _ct_tmp364->table->__symbols_traitops_vptr->find_trait(_ct_tmp364->table, rtrait);
+    struct symbols_AliasExport * _ct_tmp363 = ct_symbols_Symbols_aliases(_self->sym);
+    ti = _ct_tmp363->table->__symbols_traitops_vptr->find_trait(_ct_tmp363->table, rtrait);
     if (ti < 0)     {
         return ct_grammar_ParseSupport_ps_fail(_self->sup, "map of an unknown trait");
     }
@@ -1188,8 +1188,8 @@ static char * ct_grammar_MapBuild_grammar_MapBuildParseOps_capture(void *self, i
     while (((end > start) && ((((src[(end - 1)] == ' ') || (src[(end - 1)] == '\t')) || (src[(end - 1)] == '\n')) || (src[(end - 1)] == '\r'))))     {
         end--;
     }
-    struct source_Scratch * _ct_tmp365 = ct_source_Scratch_get();
-    buf = ct_source_Scratch_scratch_alloc(_ct_tmp365, ((end - start) + 1));
+    struct source_Scratch * _ct_tmp364 = ct_source_Scratch_get();
+    buf = ct_source_Scratch_scratch_alloc(_ct_tmp364, ((end - start) + 1));
     if (end > start)     {
         memcpy(buf, (src + start), (size_t)((end - start)));
     }

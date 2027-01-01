@@ -613,8 +613,8 @@ static __attribute__((unused)) int ct_grammar_ExprStaticTypeHost_grammar_ExprSta
         return 1;
     }
     if (k == N_STR)     {
-        struct ast_StrPool * _ct_tmp231 = ct_ast_StrPool_get();
-        return (ct_ast_StrPool_at(_ct_tmp231, (int)((*ct_ast_Arena_node(_self->e->wire.arena, n)).num))[0] == '\'');
+        struct ast_StrPool * _ct_tmp230 = ct_ast_StrPool_get();
+        return (ct_ast_StrPool_at(_ct_tmp230, (int)((*ct_ast_Arena_node(_self->e->wire.arena, n)).num))[0] == '\'');
     }
     struct symbols_ParseCtx * w11_ctx_63 = ct_symbols_Symbols_ctx(_self->e->wire.sym);
     if (k == N_VAR)     {
@@ -1169,8 +1169,8 @@ const char * ct_grammar_Expr_ctype_try(struct grammar_Expr *self, int n, int * a
         return (const char *)(0);
     }
     {
-        struct symbols_AdtTable * _ct_tmp232 = ct_symbols_Symbols_adt(_self->wire.sym);
-        int qrow = _ct_tmp232->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp232->regs->inst, qtag);
+        struct symbols_AdtTable * _ct_tmp231 = ct_symbols_Symbols_adt(_self->wire.sym);
+        int qrow = _ct_tmp231->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp231->regs->inst, qtag);
         qval = _self->slices.types->__grammar_exprtry_vptr->result_cols_text(_self->slices.types, qrow, (&qerr));
     }
     if ((!qval))     {

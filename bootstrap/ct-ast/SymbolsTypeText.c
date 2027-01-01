@@ -304,8 +304,8 @@ const char * ct_symbols_TypeTextNs_impl_arg_canon(const char * arg) {
     if (strncmp(s, "struct ", 7) == 0)     {
         s += 7;
     }
-    struct source_Scratch * _ct_tmp32 = ct_source_Scratch_get();
-    out = ct_source_Scratch_scratch_alloc(_ct_tmp32, ((int)(strlen(s)) + 1));
+    struct source_Scratch * _ct_tmp31 = ct_source_Scratch_get();
+    out = ct_source_Scratch_scratch_alloc(_ct_tmp31, ((int)(strlen(s)) + 1));
     while ((*s))     {
         if ((((*s) != ' ') && ((*s) != '\t')))         {
             out[n++] = (*s);

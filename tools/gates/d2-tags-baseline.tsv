@@ -15,7 +15,7 @@ selfhost/ct-ast/pkg/PkgIndex.type.ct	0	1
 selfhost/ct-ast/pkg/PkgInstall.type.ct	0	1
 selfhost/ct-ast/pkg/PkgText.h.ct	0	1
 selfhost/ct-ast/semantics/TypeInitRewrite.type.ct	0	1
-selfhost/ct-ast/source/Sh.h.ct	0	3
+selfhost/ct-ast/source/Sh.h.ct	0	2
 selfhost/ct-ast/symbols/Symbols.type.ct	1	0
 selfhost/ct-ast/tir/TBuilder.type.ct	1	0
 selfhost/ct-ast/tir/TModule.type.ct	1	0

@@ -3319,44 +3319,44 @@ static __attribute__((unused)) int ct_symbols_InstReg_symbols_InstOps_ct_inst_re
     struct symbols_StructInst * ins;
     need = ct_symbols_TypeInstNs_inst_arg_count(in);
     if (need <= 0)     {
-        int _ct_retval33 = (-1);
+        int _ct_retval32 = (-1);
         if (args.h != 0) (void)ct_Vec_char_p_release(&args);
-        return _ct_retval33;
+        return _ct_retval32;
     }
     if (ct_symbols_TypeInstNs_rows_fill((&args), need) != 0)     {
+        int _ct_retval33 = (-1);
+        return _ct_retval33;
+    }
+    if (ct_symbols_TypeInstNs_inst_split(in, (&name), (&nargs), (&args), (&tail)) != 0)     {
         int _ct_retval34 = (-1);
         return _ct_retval34;
     }
-    if (ct_symbols_TypeInstNs_inst_split(in, (&name), (&nargs), (&args), (&tail)) != 0)     {
+    if (nargs <= 0)     {
         int _ct_retval35 = (-1);
         return _ct_retval35;
-    }
-    if (nargs <= 0)     {
-        int _ct_retval36 = (-1);
-        return _ct_retval36;
     }
     for (k = 0; k < nargs; k++)     {
         const char * ra = ct_Vec_char_p_get(&args, k);
         if ((ra && strchr(ra, '<')))         {
-            struct source_Scratch * _ct_tmp37 = ct_source_Scratch_get();
-            char * nrbuf = ct_source_Scratch_scratch_alloc(_ct_tmp37, CAP_LIMIT);
+            struct source_Scratch * _ct_tmp36 = ct_source_Scratch_get();
+            char * nrbuf = ct_source_Scratch_scratch_alloc(_ct_tmp36, CAP_LIMIT);
             if ((!nrbuf))             {
-                int _ct_retval38 = (-1);
-                return _ct_retval38;
+                int _ct_retval37 = (-1);
+                return _ct_retval37;
             }
             if (_self->__symbols_instops_vptr->ct_inst_resolve(_self, ra, nrbuf, CAP_LIMIT) == 0)             {
                 const char * rc = ct_symbols_TypeTextNs_type_canon_text(nrbuf);
                 if ((rc && (ct_symbols_TypeInstNs_row_set((&args), k, rc) != 0)))                 {
-                    int _ct_retval39 = (-1);
-                    return _ct_retval39;
+                    int _ct_retval38 = (-1);
+                    return _ct_retval38;
                 }
             }
         }
     }
     enc = ct_symbols_TypeInstNs_inst_encode_text(name, nargs, ct_Vec_char_p_at(&args, 0));
     if ((!enc))     {
-        int _ct_retval40 = (-1);
-        return _ct_retval40;
+        int _ct_retval39 = (-1);
+        return _ct_retval39;
     }
     found = _self->__symbols_instops_vptr->ct_inst_find(_self, enc);
     if (found < 0)     {
@@ -3402,24 +3402,24 @@ static __attribute__((unused)) int ct_symbols_InstReg_symbols_InstOps_ct_inst_re
         if (found >= 0)         {
             k = ct_source_TextNs_copy_into(out, cap, ct_source_ct_scratch_fmt("struct %s%s", ins[found].name, tail));
             if (((k < 0) || (k >= cap)))             {
-                int _ct_retval41 = (-1);
-                return _ct_retval41;
+                int _ct_retval40 = (-1);
+                return _ct_retval40;
             }
-            int _ct_retval42 = 0;
-            return _ct_retval42;
+            int _ct_retval41 = 0;
+            return _ct_retval41;
         }
     }
     if (found < 0)     {
-        int _ct_retval43 = (-1);
-        return _ct_retval43;
+        int _ct_retval42 = (-1);
+        return _ct_retval42;
     }
     k = ct_source_TextNs_copy_into(out, cap, ct_source_ct_scratch_fmt("struct %s%s", enc, tail));
     if (((k < 0) || (k >= cap)))     {
-        int _ct_retval44 = (-1);
-        return _ct_retval44;
+        int _ct_retval43 = (-1);
+        return _ct_retval43;
     }
-    int _ct_retval45 = 0;
-    return _ct_retval45;
+    int _ct_retval44 = 0;
+    return _ct_retval44;
 }
 
 const struct symbols_InstOps_vtbl ct_symbols_InstReg_symbols_InstOps_vtable = {
@@ -3445,73 +3445,73 @@ static __attribute__((unused)) int ct_symbols_ImplReg_symbols_ImplOps_impl_match
     int ai;
     struct symbols_StructImpl * t = _self->owner->registries.impl.__symbols_implops_vptr->ct_impls(&_self->owner->registries.impl, (&n));
     if (((((!t) || (ii < 0)) || (ii >= n)) || (depth > 8)))     {
-        int _ct_retval46 = 0;
+        int _ct_retval45 = 0;
         if (pargs.h != 0) (void)ct_Vec_char_p_release(&pargs);
-        return _ct_retval46;
+        return _ct_retval45;
     }
     pi = ct_symbols_SymRows_impl_tparam((&t[ii]), pat);
     if (pi >= 0)     {
         if (set[pi])         {
-            int _ct_retval47 = (strcmp(vals[pi], cspell) == 0);
+            int _ct_retval46 = (strcmp(vals[pi], cspell) == 0);
             if (pargs.h != 0) (void)ct_Vec_char_p_release(&pargs);
-            return _ct_retval47;
+            return _ct_retval46;
         }
         set[pi] = 1;
         ct_source_TextNs_copy_into(vals[pi], MAX_TEXT, cspell);
-        int _ct_retval48 = 1;
+        int _ct_retval47 = 1;
         if (pargs.h != 0) (void)ct_Vec_char_p_release(&pargs);
-        return _ct_retval48;
+        return _ct_retval47;
     }
     need = ct_symbols_TypeInstNs_inst_arg_count(pat);
     if (need <= 0)     {
         base = ct_symbols_TypeTextNs_impl_arg_canon(pat);
         cbase = ct_symbols_TypeTextNs_impl_arg_canon(arg);
         if (((!base) || (!cbase)))         {
-            int _ct_retval49 = 0;
+            int _ct_retval48 = 0;
             if (pargs.h != 0) (void)ct_Vec_char_p_release(&pargs);
-            return _ct_retval49;
+            return _ct_retval48;
         }
-        int _ct_retval50 = (strcmp(base, cbase) == 0);
+        int _ct_retval49 = (strcmp(base, cbase) == 0);
         if (pargs.h != 0) (void)ct_Vec_char_p_release(&pargs);
-        return _ct_retval50;
+        return _ct_retval49;
     }
     if (ct_symbols_TypeInstNs_rows_fill((&pargs), need) != 0)     {
+        int _ct_retval50 = 0;
+        return _ct_retval50;
+    }
+    if ((!ct_symbols_TypeInstNs_impl_pat_split(pat, (&name), (&pargs), (&na))))     {
         int _ct_retval51 = 0;
         return _ct_retval51;
     }
-    if ((!ct_symbols_TypeInstNs_impl_pat_split(pat, (&name), (&pargs), (&na))))     {
+    cbase = ct_symbols_TypeTextNs_impl_arg_canon(arg);
+    if ((!cbase))     {
         int _ct_retval52 = 0;
         return _ct_retval52;
     }
-    cbase = ct_symbols_TypeTextNs_impl_arg_canon(arg);
-    if ((!cbase))     {
-        int _ct_retval53 = 0;
-        return _ct_retval53;
-    }
     ai = _self->owner->registries.inst.__symbols_instops_vptr->ct_inst_find(&_self->owner->registries.inst, cbase);
     if (ai < 0)     {
-        int _ct_retval54 = 0;
-        return _ct_retval54;
+        int _ct_retval53 = 0;
+        return _ct_retval53;
     }
     {
         struct symbols_StructInst * ins = _self->owner->registries.inst.__symbols_instops_vptr->ct_insts(&_self->owner->registries.inst, (&k));
         if (((!ins) || (k <= ai)))         {
+            int _ct_retval54 = 0;
+            return _ct_retval54;
+        }
+        if (((strcmp(ins[ai].tmpl, name) != 0) || (ins[ai].nargs != na)))         {
             int _ct_retval55 = 0;
             return _ct_retval55;
         }
-        if (((strcmp(ins[ai].tmpl, name) != 0) || (ins[ai].nargs != na)))         {
-            int _ct_retval56 = 0;
-            return _ct_retval56;
-        }
         for (k = 0; k < na; k++)         {
             if ((!_self->__symbols_implops_vptr->impl_match(_self, ii, ct_Vec_char_p_get(&pargs, k), ct_Vec_char_p_get(&ins[ai].carg, k), ct_Vec_char_p_get(&ins[ai].ctype, k), vals, set, (depth + 1))))             {
-                int _ct_retval57 = 0;
-                return _ct_retval57;
+                int _ct_retval56 = 0;
+                return _ct_retval56;
             }
         }
     }
-    int _ct_retval58 = 1;
-    return _ct_retval58;
+    int _ct_retval57 = 1;
+    return _ct_retval57;
 }
 
 /* selfhost/ct-ast/symbols/Symbols.type.ct:4129 */
@@ -3650,24 +3650,24 @@ static __attribute__((unused)) int ct_symbols_ImplReg_symbols_ImplOps_ct_impl_ma
     struct symbols_StructImpl * t = _self->__symbols_implops_vptr->ct_impls(_self, (&n));
     struct symbols_StructInst * ins = _self->owner->registries.inst.__symbols_instops_vptr->ct_insts(&_self->owner->registries.inst, (&nins));
     if (((((((!t) || (!ins)) || (ii < 0)) || (ii >= n)) || (inst < 0)) || (inst >= nins)))     {
+        int _ct_retval58 = 0;
+        if (vals.h != 0) (void)ct_Vec_char_p_release(&vals);
+        return _ct_retval58;
+    }
+    if (strcmp(t[ii].tmpl, ins[inst].tmpl) != 0)     {
         int _ct_retval59 = 0;
         if (vals.h != 0) (void)ct_Vec_char_p_release(&vals);
         return _ct_retval59;
     }
-    if (strcmp(t[ii].tmpl, ins[inst].tmpl) != 0)     {
+    if (t[ii].tmpl_row != ins[inst].tmpl_row)     {
         int _ct_retval60 = 0;
         if (vals.h != 0) (void)ct_Vec_char_p_release(&vals);
         return _ct_retval60;
     }
-    if (t[ii].tmpl_row != ins[inst].tmpl_row)     {
+    if (t[ii].nargs != ins[inst].nargs)     {
         int _ct_retval61 = 0;
         if (vals.h != 0) (void)ct_Vec_char_p_release(&vals);
         return _ct_retval61;
-    }
-    if (t[ii].nargs != ins[inst].nargs)     {
-        int _ct_retval62 = 0;
-        if (vals.h != 0) (void)ct_Vec_char_p_release(&vals);
-        return _ct_retval62;
     }
     nt = t[ii].ntparams;
     set = 0;
@@ -3693,8 +3693,8 @@ static __attribute__((unused)) int ct_symbols_ImplReg_symbols_ImplOps_ct_impl_ma
         ;
         ct_symbols_TypeInstNs_rows_free((&vals));
         free(set);
-        int _ct_retval63 = rc;
-        return _ct_retval63;
+        int _ct_retval62 = rc;
+        return _ct_retval62;
 }
 
 /* selfhost/ct-ast/symbols/Symbols.type.ct:4256 */
@@ -3711,25 +3711,25 @@ static __attribute__((unused)) int ct_symbols_ImplReg_symbols_ImplOps_ct_method_
     struct symbols_StructImpl * t = _self->__symbols_implops_vptr->ct_impls(_self, (&n));
     struct symbols_StructInst * ins = _self->owner->registries.inst.__symbols_instops_vptr->ct_insts(&_self->owner->registries.inst, (&nins));
     if (((((((!t) || (!ins)) || (ii < 0)) || (ii >= n)) || (inst < 0)) || (inst >= nins)))     {
+        int _ct_retval63 = (-1);
+        if (vals.h != 0) (void)ct_Vec_char_p_release(&vals);
+        return _ct_retval63;
+    }
+    if (cap < 0)     {
         int _ct_retval64 = (-1);
         if (vals.h != 0) (void)ct_Vec_char_p_release(&vals);
         return _ct_retval64;
     }
-    if (cap < 0)     {
+    if ((!_self->__symbols_implops_vptr->ct_impl_matches(_self, ii, inst)))     {
         int _ct_retval65 = (-1);
         if (vals.h != 0) (void)ct_Vec_char_p_release(&vals);
         return _ct_retval65;
     }
-    if ((!_self->__symbols_implops_vptr->ct_impl_matches(_self, ii, inst)))     {
+    nt = t[ii].ntparams;
+    if (nt > cap)     {
         int _ct_retval66 = (-1);
         if (vals.h != 0) (void)ct_Vec_char_p_release(&vals);
         return _ct_retval66;
-    }
-    nt = t[ii].ntparams;
-    if (nt > cap)     {
-        int _ct_retval67 = (-1);
-        if (vals.h != 0) (void)ct_Vec_char_p_release(&vals);
-        return _ct_retval67;
     }
     set = 0;
     rc = (-1);
@@ -3759,8 +3759,8 @@ static __attribute__((unused)) int ct_symbols_ImplReg_symbols_ImplOps_ct_method_
         ;
         ct_symbols_TypeInstNs_rows_free((&vals));
         free(set);
-        int _ct_retval68 = rc;
-        return _ct_retval68;
+        int _ct_retval67 = rc;
+        return _ct_retval67;
 }
 
 const struct symbols_ImplOps_vtbl ct_symbols_ImplReg_symbols_ImplOps_vtable = {
@@ -4064,8 +4064,8 @@ static __attribute__((unused)) int ct_symbols_AdtReg_symbols_AdtOps_ct_adt_inst_
                 }
             }
             if ((sub && strchr(sub, '<')))             {
-                struct source_Scratch * _ct_tmp69 = ct_source_Scratch_get();
-                char * rbuf = ct_source_Scratch_scratch_alloc(_ct_tmp69, CAP_LIMIT);
+                struct source_Scratch * _ct_tmp68 = ct_source_Scratch_get();
+                char * rbuf = ct_source_Scratch_scratch_alloc(_ct_tmp68, CAP_LIMIT);
                 if ((rbuf && (_self->owner->registries.inst.__symbols_instops_vptr->ct_inst_resolve(&_self->owner->registries.inst, sub, rbuf, CAP_LIMIT) == 0)))                 {
                     const char * pooled = ct_source_InternNs_intern(rbuf);
                     if ((!pooled))                     {
