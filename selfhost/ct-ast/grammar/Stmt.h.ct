@@ -1833,11 +1833,16 @@ impl StmtAssignOps for StmtAssign {
                                 struct ParseCtx *w11_ctx_146 = h_e->wire.sym->ctx();
                                 if ((*h_e->wire.arena->node(e)).a >= 0)
                                     svi = w11_ctx_146->find_var((*h_e->wire.arena->node((*h_e->wire.arena->node(e)).a)).text2);
-                                if ((*h_e->wire.arena->node(e)).aux == 1 && svi >= 0)
-                                    sroot = !w11_scope_148->var_at(svi)->is_global
-                                            && !w11_scope_148->var_at(svi)->is_static;
-                                else if (svi >= 0)
-                                    sroot = w11_scope_148->var_at(svi)->slice_escape;
+                                match (1) {
+                                    1 if (*h_e->wire.arena->node(e)).aux == 1 && svi >= 0 => {
+                                        sroot = !w11_scope_148->var_at(svi)->is_global
+                                                && !w11_scope_148->var_at(svi)->is_static;
+                                    }
+                                    1 if svi >= 0 => {
+                                        sroot = w11_scope_148->var_at(svi)->slice_escape;
+                                    }
+                                    _ => { }
+                                }
                             }
                             _ => {
                                 return diag::DiagBanner::sem_error(source::PosNs::new(dline, dcol),
@@ -1936,16 +1941,18 @@ impl StmtAssignOps for StmtAssign {
             && k2 != N_SLICE_INDEX
             && k2 != N_DEREF && k2 != N_INTO_SELF)
             return h_e->wire.sup->ps_fail( "assignment target is not assignable");
-        if (oc == '+') op = 1;
-        else if (oc == '-') op = 2;
-        else if (oc == '*') op = 3;
-        else if (oc == '/') op = 4;
-        else if (oc == '%') op = 5;
-        else if (oc == '&') op = 6;
-        else if (oc == '|') op = 7;
-        else if (oc == '^') op = 8;
-        else if (oc == '<') op = 9;
-        else op = 10;
+        match (1) {
+            1 if oc == '+' => { op = 1; }
+            1 if oc == '-' => { op = 2; }
+            1 if oc == '*' => { op = 3; }
+            1 if oc == '/' => { op = 4; }
+            1 if oc == '%' => { op = 5; }
+            1 if oc == '&' => { op = 6; }
+            1 if oc == '|' => { op = 7; }
+            1 if oc == '^' => { op = 8; }
+            1 if oc == '<' => { op = 9; }
+            _ => { op = 10; }
+        }
         h_e->wire.sup->ps_lex_next();
         h_e->wire.ex->slices.closure->into_ok = 1;
         rhs = h_e->wire.ex->parse_expr();
@@ -1992,13 +1999,17 @@ impl StmtAssignBodyOps for StmtAssign {
         h_e->wire.sup->ps_lex_next();
         /* `p = strcmp;`: when the target is a function pointer, an unknown
            bare name may be a C library function, so it is emitted as-is. */
-        if (k == N_VAR) {
-        struct ParseCtx *w11_ctx_161 = h_e->wire.sym->ctx();
-            int ttvi = w11_ctx_161->find_var((*h_e->wire.arena->node(e)).text2);
-            struct Scope *w11_scope_162 = h_e->wire.sym->scope();
-            if (ttvi >= 0) tt = w11_scope_162->var_at(ttvi)->type;
-        } else if (k == N_INDEX || k == N_MEMBER || k == N_ARROW) {
-            if (h_e->wire.sup->ps_expr_type_text( e, &tt) != 0) tt = "";
+        match (1) {
+            1 if k == N_VAR => {
+            struct ParseCtx *w11_ctx_161 = h_e->wire.sym->ctx();
+                int ttvi = w11_ctx_161->find_var((*h_e->wire.arena->node(e)).text2);
+                struct Scope *w11_scope_162 = h_e->wire.sym->scope();
+                if (ttvi >= 0) tt = w11_scope_162->var_at(ttvi)->type;
+            }
+            1 if k == N_INDEX || k == N_MEMBER || k == N_ARROW => {
+                if (h_e->wire.sup->ps_expr_type_text( e, &tt) != 0) tt = "";
+            }
+            _ => { }
         }
         if (strstr(tt, "(*")) ExprCoreNs::expr_call_site(h_e->wire.ex->slices.call_check)->fnval_ok = 1;
         /* Phase 31 S11b: a brace list is not an expression, so an
@@ -2118,15 +2129,19 @@ impl StmtAssignBodyOps for StmtAssign {
            owner; rebinding an owning local updates the immortal bit. */
         if (k == N_VAR) {
             int hk = h_e->wire.sup->ps_str_handle_kind( tt);
-            if (hk == 3 || hk == 4) {
-                if (self->own->str_escape_op(2, rhs,
-                                  (*h_e->wire.arena->node(e)).text2, hk,
-                                  source::PosNs::new(rline, rcol),
-                                  (*h_e->wire.arena->node(e)).line, 0) != 0)
-                    return -1;
-            } else if (hk == 1 || hk == 2) {
-                self->own->str_escape_op(3, rhs, (*h_e->wire.arena->node(e)).text2,
-                              hk, source::PosNs::new(0, 0), 0, 0);
+            match (1) {
+                1 if hk == 3 || hk == 4 => {
+                    if (self->own->str_escape_op(2, rhs,
+                                      (*h_e->wire.arena->node(e)).text2, hk,
+                                      source::PosNs::new(rline, rcol),
+                                      (*h_e->wire.arena->node(e)).line, 0) != 0)
+                        return -1;
+                }
+                1 if hk == 1 || hk == 2 => {
+                    self->own->str_escape_op(3, rhs, (*h_e->wire.arena->node(e)).text2,
+                                  hk, source::PosNs::new(0, 0), 0, 0);
+                }
+                _ => { }
             }
         }
         return n;
@@ -2320,11 +2335,16 @@ impl StmtSpecialOps for StmtSpecial {
         {
         struct ParseCtx *w11_ctx_180 = h_e->wire.sym->ctx();
             int lvi = -1, ek;
-            if ((*h_e->wire.arena->node(e)).kind == N_VAR)
-                lvi = w11_ctx_180->find_var((*h_e->wire.arena->node(e)).text2);
-            else if ((*h_e->wire.arena->node(e)).kind == N_SLICE_RANGE
-                     && (*h_e->wire.arena->node(e)).a >= 0)
-                lvi = w11_ctx_180->find_var((*h_e->wire.arena->node((*h_e->wire.arena->node(e)).a)).text2);
+            match (1) {
+                1 if (*h_e->wire.arena->node(e)).kind == N_VAR => {
+                    lvi = w11_ctx_180->find_var((*h_e->wire.arena->node(e)).text2);
+                }
+                1 if (*h_e->wire.arena->node(e)).kind == N_SLICE_RANGE
+                     && (*h_e->wire.arena->node(e)).a >= 0 => {
+                    lvi = w11_ctx_180->find_var((*h_e->wire.arena->node((*h_e->wire.arena->node(e)).a)).text2);
+                }
+                _ => { }
+            }
             ek = (*h_e->wire.arena->node(e)).kind;
             struct Scope *w11_scope_181 = h_e->wire.sym->scope();
             match ((NodeKind){ .tag = ek }) {

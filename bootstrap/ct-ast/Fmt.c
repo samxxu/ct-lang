@@ -1223,9 +1223,9 @@ static __attribute__((unused)) int ct_cli_FmtFlow_format_one(struct cli_FmtWork 
     f = fopen(ct_Vec_char_at(&st_->ppool, pst), "rb");
     if ((!f))     {
         fprintf(stderr, "ct fmt: cannot open '%s'\n", ct_Vec_char_at(&st_->ppool, pst));
-        int _ct_retval1097 = (-1);
+        int _ct_retval1102 = (-1);
         if (raw.h != 0) (void)ct_Vec_char_release(&raw);
-        return _ct_retval1097;
+        return _ct_retval1102;
     }
     c = fgetc(f);
     while (c != (-1))     {
@@ -1239,8 +1239,8 @@ static __attribute__((unused)) int ct_cli_FmtFlow_format_one(struct cli_FmtWork 
             ct_Vec_char_release(&raw);
         }
         fprintf(stderr, "ct fmt: cannot read '%s'\n", ct_Vec_char_at(&st_->ppool, pst));
-        int _ct_retval1098 = (-1);
-        return _ct_retval1098;
+        int _ct_retval1103 = (-1);
+        return _ct_retval1103;
     }
     ct_cli_FmtLex_normalize(st_, (&raw));
     ct_cli_FmtLex_tokenize(st_);
@@ -1249,8 +1249,8 @@ static __attribute__((unused)) int ct_cli_FmtFlow_format_one(struct cli_FmtWork 
     if (ct_Vec_char_len(&raw) > 0)     {
         ct_Vec_char_release(&raw);
     }
-    int _ct_retval1099 = changed;
-    return _ct_retval1099;
+    int _ct_retval1104 = changed;
+    return _ct_retval1104;
 }
 
 /* selfhost/ct-ast/cli/Fmt.type.ct:1090 */
