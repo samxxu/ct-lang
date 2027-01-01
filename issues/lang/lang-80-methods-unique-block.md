@@ -135,3 +135,13 @@ USER 设计裁定（[D-133](../../docs/decisions/D-133.md)）：**`methods X {` 
   `ExprInstantiate` / `Symbols`（未因本卡上升，Parser 299 / DeclWriter 102 持平）。
 - 治理门禁 g0/g1/g2/g4/g6/g7/g8/g9 均 OK；OO ratchet 4/4 OK。
 - **A3 待裁决**（见上节 A/B 选项）；本卡先按 A2/A4 交付，A3 结论落定前不做跨文件搬移。
+
+### 治理提交误扫入说明（2027-01-01 09:52）
+
+治理提交 `57e31d1a8`（MULTIWS-1 P0 治理件）提交时，索引中已有本卡归一线的 3 个
+**已暂存**改动被一并扫入推送：`lib/core/Str.h.ct`、`lib/core/String.h.ct`、
+`lib/core/utf16/U16String.h.ct`（内容 = str_slice/str_compare 等的 methods 块归并
+重排，属 LANG-80-MERGE 归一线）。处置：不做 revert（避免毁掉在途 pi 会话状态），
+随本记录交由 CI 三平台验证编译与锁形；REV 复核本卡时一并确认这 3 个文件状态。
+教训已重复印证：提交前必须 `git status` 核对**第一列**（暂存区）是否干净，
+他人预暂存文件同样会被 `git commit` 扫入。
