@@ -287,10 +287,13 @@ methods StmtAggNs {
                 if (*p) p++;
                 continue;
             }
-            if (c == '{') depth++;
-            else if (c == '}') {
-                depth--;
-                if (depth <= 0) return p + 1;
+            match (1) {
+                1 if c == '{' => { depth++; }
+                1 if c == '}' => {
+                    depth--;
+                    if (depth <= 0) return p + 1;
+                }
+                _ => { }
             }
         }
         return p;
@@ -929,11 +932,16 @@ impl StmtOwnOps for StmtOwn {
         bv = -1;
         if (rhs >= 0) {
         struct ParseCtx *w11_ctx_110 = h_e->wire.sym->ctx();
-            if ((*h_e->wire.arena->node(rhs)).kind == N_VAR)
-                bv = w11_ctx_110->find_var((*h_e->wire.arena->node(rhs)).text2);
-            else if ((*h_e->wire.arena->node(rhs)).kind == N_INDEX && (*h_e->wire.arena->node(rhs)).a >= 0
-                     && (*h_e->wire.arena->node((*h_e->wire.arena->node(rhs)).a)).kind == N_VAR)
-                bv = w11_ctx_110->find_var((*h_e->wire.arena->node((*h_e->wire.arena->node(rhs)).a)).text2);
+            match (1) {
+                1 if (*h_e->wire.arena->node(rhs)).kind == N_VAR => {
+                    bv = w11_ctx_110->find_var((*h_e->wire.arena->node(rhs)).text2);
+                }
+                1 if (*h_e->wire.arena->node(rhs)).kind == N_INDEX && (*h_e->wire.arena->node(rhs)).a >= 0
+                     && (*h_e->wire.arena->node((*h_e->wire.arena->node(rhs)).a)).kind == N_VAR => {
+                    bv = w11_ctx_110->find_var((*h_e->wire.arena->node((*h_e->wire.arena->node(rhs)).a)).text2);
+                }
+                _ => { }
+            }
         }
         struct Scope *w11_scope_111 = h_e->wire.sym->scope();
         if (bv < 0 || !w11_scope_111->var_at(bv)->borrowed) return 0;
@@ -1123,12 +1131,17 @@ impl StmtOwnOps for StmtOwn {
             struct ParseCtx *w11_ctx_123 = h_e->wire.sym->ctx();
             vi = w11_ctx_123->find_var(name);
             if (vi < 0 || e < 0) return 0;
-            if ((*ar->node(e)).kind == N_STR && (*ar->node(e)).aux == 1) im = 1;
-            else if ((*ar->node(e)).kind == N_VAR) {
-            struct ParseCtx *w11_ctx_124 = h_e->wire.sym->ctx();
-                si = w11_ctx_124->find_var((*ar->node(e)).text2);
-                struct Scope *w11_scope_125 = h_e->wire.sym->scope();
-                if (si >= 0) im = w11_scope_125->var_at(si)->str_immortal;
+            match (1) {
+                1 if (*ar->node(e)).kind == N_STR && (*ar->node(e)).aux == 1 => {
+                    im = 1;
+                }
+                1 if (*ar->node(e)).kind == N_VAR => {
+                struct ParseCtx *w11_ctx_124 = h_e->wire.sym->ctx();
+                    si = w11_ctx_124->find_var((*ar->node(e)).text2);
+                    struct Scope *w11_scope_125 = h_e->wire.sym->scope();
+                    if (si >= 0) im = w11_scope_125->var_at(si)->str_immortal;
+                }
+                _ => { }
             }
             struct Scope *w11_scope_126 = h_e->wire.sym->scope();
             w11_scope_126->var_at(vi)->str_immortal = im;
@@ -1285,38 +1298,44 @@ impl StmtBraceOps for StmtBrace {
                     i++;
                     if (!s[i]) goto fail;
                     c = (unsigned char)s[i];
-                    if (c == 'n') c = '\n';
-                    else if (c == 't') c = '\t';
-                    else if (c == 'r') c = '\r';
-                    else if (c == 'a') c = 7;
-                    else if (c == 'b') c = 8;
-                    else if (c == 'f') c = 12;
-                    else if (c == 'v') c = 11;
-                    else if (c == 'x') {
-                        int hv = 0, nd = 0;
-                        i++;
-                        while (1) {
-                            int d = (unsigned char)s[i];
-                            if (d >= '0' && d <= '9') d = d - '0';
-                            else if (d >= 'a' && d <= 'f') d = d - 'a' + 10;
-                            else if (d >= 'A' && d <= 'F') d = d - 'A' + 10;
-                            else break;
-                            hv = (hv * 16 + d) & 255;
-                            nd++;
+                    match (1) {
+                        1 if c == 'n' => { c = '\n'; }
+                        1 if c == 't' => { c = '\t'; }
+                        1 if c == 'r' => { c = '\r'; }
+                        1 if c == 'a' => { c = 7; }
+                        1 if c == 'b' => { c = 8; }
+                        1 if c == 'f' => { c = 12; }
+                        1 if c == 'v' => { c = 11; }
+                        1 if c == 'x' => {
+                            int hv = 0, nd = 0;
                             i++;
+                            while (1) {
+                                int d = (unsigned char)s[i];
+                                match (1) {
+                                    1 if d >= '0' && d <= '9' => { d = d - '0'; }
+                                    1 if d >= 'a' && d <= 'f' => { d = d - 'a' + 10; }
+                                    1 if d >= 'A' && d <= 'F' => { d = d - 'A' + 10; }
+                                    _ => { break; }
+                                }
+                                hv = (hv * 16 + d) & 255;
+                                nd++;
+                                i++;
+                            }
+                            if (!nd) goto fail;
+                            c = hv;
+                            i--;
                         }
-                        if (!nd) goto fail;
-                        c = hv;
-                        i--;
-                    } else if (c >= '0' && c <= '7') {
-                        int ov = 0, nd = 0;
-                        while (nd < 3 && s[i] >= '0' && s[i] <= '7') {
-                            ov = ov * 8 + (s[i] - '0');
-                            nd++;
-                            i++;
+                        1 if c >= '0' && c <= '7' => {
+                            int ov = 0, nd = 0;
+                            while (nd < 3 && s[i] >= '0' && s[i] <= '7') {
+                                ov = ov * 8 + (s[i] - '0');
+                                nd++;
+                                i++;
+                            }
+                            c = ov & 255;
+                            i--;
                         }
-                        c = ov & 255;
-                        i--;
+                        _ => { }
                     }
                     i++;
                 } else {
