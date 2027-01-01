@@ -140,3 +140,30 @@ check-all 13f 注释与 banner 文案补 SH-227。）
 - `tools/gates/charstr_ratchet_check.py` 白名单注释、基线与 selftest 同步两条声明；
   基线重 pin：140 个非白名单单元、char *=6837（白名单单元 25 处，合计 141 单元 / 6837，
   只降不升校验无抬高）；`tools/check.sh charstr-ratchet` + wiring 负例全绿。
+
+### charstr 棘轮回归收口（SH-227-FIX，2027-01-02）
+
+- **回归红证**（引入者 LANG-76 `ed3a49c58`，基线与现基线相同 53/457）：
+  ```console
+  $ python3 tools/gates/charstr_ratchet_check.py <ed3a49c58 归档树>
+  charstr-ratchet: selfhost/ct-ast/grammar/ExprInstantiate.type.ct: char * 60 > pinned 53 (only-down)
+  charstr-ratchet: selfhost/ct-ast/symbols/Symbols.type.ct: char * 460 > pinned 457 (only-down)
+  exit=1
+  ```
+  （原始输出 `.temp/sh227-fix/red.out`）
+- **绿证**（HEAD，无源码改动、**不重 pin**）：LANG-79 `67d362467` 的同一文件声明合并已将
+  两处计数收回 pin 内：`ExprInstantiate.type.ct` 60→52（≤53）、`Symbols.type.ct` 460→457（=457）。
+  基线 `tools/gates/charstr-ratchet-baseline.tsv` 保持不动（`git diff` 为空）。
+  ```console
+  $ bash tools/check.sh ratchets
+  charstr-ratchet: OK (141 units, Mode 3; char *=6833, whitelist lib/core/CharStr.m.ct=25)
+  libc-ratchet: OK (132 units, Mode 3; ...)
+  d2-tags: OK (B=7 C=11)
+  dogfood-adt: OK (...)
+  trait-name: OK (...)
+  exit=0
+  ```
+  （原始输出 `.temp/sh227-fix/green-ratchets.out`）
+- 说明：`ed3a49c58` 新增的 10 处 `char *` token 中 3 处已随 LANG-79 合并消除，余 7 处仍在
+  只降不升基线 pin 内；本任务判据是两文件不越 pin 且不重 pin，已满足，故不引入新类型/新层，
+  避免不必要地改变 seed 闭包。种子/编译源码未改，无需重签。
