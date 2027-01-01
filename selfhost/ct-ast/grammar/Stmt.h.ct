@@ -4238,16 +4238,20 @@ impl StmtDeclNodeOps for Stmt {
             || PsProbeNs::in_layer_file("U16String.h.ct"))
             return 0;
         k = (*self->wire.arena->node(e)).kind;
-        if (k == N_MEMBER) {
-            if (strcmp((*self->wire.arena->node(e)).text2, "ptr") != 0) return 0;
-            b = (*self->wire.arena->node(e)).a;
-        } else if (k == N_INDEX) {
-            b = (*self->wire.arena->node(e)).a;
-            if (b < 0 || (*self->wire.arena->node(b)).kind != N_MEMBER) return 0;
-            if (strcmp((*self->wire.arena->node(b)).text2, "ptr") != 0) return 0;
-            b = (*self->wire.arena->node(b)).a;
-        } else {
-            return 0;
+        match (1) {
+            1 if k == N_MEMBER => {
+                if (strcmp((*self->wire.arena->node(e)).text2, "ptr") != 0) return 0;
+                b = (*self->wire.arena->node(e)).a;
+            }
+            1 if k == N_INDEX => {
+                b = (*self->wire.arena->node(e)).a;
+                if (b < 0 || (*self->wire.arena->node(b)).kind != N_MEMBER) return 0;
+                if (strcmp((*self->wire.arena->node(b)).text2, "ptr") != 0) return 0;
+                b = (*self->wire.arena->node(b)).a;
+            }
+            _ => {
+                return 0;
+            }
         }
         {
             int z = 0;
@@ -4274,6 +4278,7 @@ impl StmtDeclNodeOps for Stmt {
     {
         int e, rhs, n, w;
         int scol;
+        int compound;
         (void)self;
 
         scol = self->wire.stream.tokstart() - self->wire.stream.lstart() + 1;
@@ -4325,15 +4330,19 @@ impl StmtDeclNodeOps for Stmt {
                 PsUtilNs::path());
             return -1;
         }
-        if (self->wire.stream.peek() == T_PUNCT && (self->wire.stream.tok_is("+=") || self->wire.stream.tok_is("-=")
-                                 || self->wire.stream.tok_is("*=") || self->wire.stream.tok_is("/=")
-                                 || self->wire.stream.tok_is("%=") || self->wire.stream.tok_is("&=")
-                                 || self->wire.stream.tok_is("|=") || self->wire.stream.tok_is("^=")
-                                 || self->wire.stream.tok_is("<<=") || self->wire.stream.tok_is(">>="))) {
-            n = self->slices.assign->pes_compound(e, scol);
-            if (n < 0) return -1;
+        compound = self->wire.stream.peek() == T_PUNCT
+            && (self->wire.stream.tok_is("+=") || self->wire.stream.tok_is("-=")
+                || self->wire.stream.tok_is("*=") || self->wire.stream.tok_is("/=")
+                || self->wire.stream.tok_is("%=") || self->wire.stream.tok_is("&=")
+                || self->wire.stream.tok_is("|=") || self->wire.stream.tok_is("^=")
+                || self->wire.stream.tok_is("<<=") || self->wire.stream.tok_is(">>="));
+        match (1) {
+            1 if compound => {
+                n = self->slices.assign->pes_compound(e, scol);
+                if (n < 0) return -1;
 
-        } else if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("=")) {
+            }
+            1 if self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("=") => {
             /* PH-53 L53-6: `p?.b = 1` / `p?[i] = x`. */
             if (self->wire.ex->slices.optional->opt_lvalue_check(e, source::PosNs::new((*self->wire.arena->node(e)).line, (*self->wire.arena->node(e)).num)) != 0)
                 return -1;
@@ -4396,65 +4405,73 @@ impl StmtDeclNodeOps for Stmt {
                     csk = 0;
                 }
             }
-            if ((*self->wire.arena->node(e)).kind == N_MCALL
-                && (csk == 1 || csk == 2)) {
-                int ck = csk;
-                int idx;
-                self->wire.sup->ps_lex_next();
-                self->wire.ex->slices.closure->into_ok = 1;
-                rhs = self->wire.ex->parse_expr();
-                self->wire.ex->slices.closure->into_ok = 0;
-                if (rhs < 0) return -1;
-                idx = (*self->wire.arena->node(e)).b;
-                if (idx < 0) return self->wire.sup->ps_fail( "a container subscript has no index");
-                (*self->wire.arena->node(idx)).next = rhs;
-                (*self->wire.arena->node(e)).text2 = source::InternNs::intern(ck == 1 ? "set" : "put");
-                if (!(*self->wire.arena->node(e)).text2) return self->wire.sup->ps_fail( "out of memory");
-                n = self->wire.sup->ps_new_node( N_EXPR);
-                if (n < 0) return -1;
-                (*self->wire.arena->node(n)).a = e;
-            } else if (csk == 3 || csk == 4) {
-                int cl = (*self->wire.arena->node(e)).line;
-                int cc = (*self->wire.arena->node(e)).num;
-                int vi, widx;
-                /* cform == 1 here: the set exists, matches the key and its
-                   D-028 suffix is already on the node. */
-                self->wire.sup->ps_lex_next();
-                self->wire.ex->slices.closure->into_ok = 1;
-                rhs = self->wire.ex->parse_expr();
-                self->wire.ex->slices.closure->into_ok = 0;
-                if (rhs < 0) return -1;
-                if ((*self->wire.arena->node(rhs)).kind == N_VAR) {
-                struct ParseCtx *w11_ctx_177 = self->wire.sym->ctx();
-                    vi = w11_ctx_177->find_var((*self->wire.arena->node(rhs)).text2);
-                    struct Scope *w11_scope_178 = self->wire.sym->scope();
-                    if (vi >= 0 && (w11_scope_178->var_at(vi)->autodrop
-                                    || w11_scope_178->var_at(vi)->borrowed))
-                        return diag::DiagBanner::sem_error(source::PosNs::new(cl, cc),
-                            "a custom subscript set cannot take an 'own' or 'borrow' value",
-                            PsUtilNs::path());
+            int mc = (*self->wire.arena->node(e)).kind == N_MCALL
+                && (csk == 1 || csk == 2);
+            match (1) {
+                1 if mc => {
+                    int ck = csk;
+                    int idx;
+                    self->wire.sup->ps_lex_next();
+                    self->wire.ex->slices.closure->into_ok = 1;
+                    rhs = self->wire.ex->parse_expr();
+                    self->wire.ex->slices.closure->into_ok = 0;
+                    if (rhs < 0) return -1;
+                    idx = (*self->wire.arena->node(e)).b;
+                    if (idx < 0) return self->wire.sup->ps_fail( "a container subscript has no index");
+                    (*self->wire.arena->node(idx)).next = rhs;
+                    (*self->wire.arena->node(e)).text2 = source::InternNs::intern(ck == 1 ? "set" : "put");
+                    if (!(*self->wire.arena->node(e)).text2) return self->wire.sup->ps_fail( "out of memory");
+                    n = self->wire.sup->ps_new_node( N_EXPR);
+                    if (n < 0) return -1;
+                    (*self->wire.arena->node(n)).a = e;
                 }
-                widx = (*self->wire.arena->node(e)).b;
-                if (widx < 0)
-                    return self->wire.sup->ps_fail( "a custom subscript has no index");
-                (*self->wire.arena->node(widx)).next = rhs;
-                (*self->wire.arena->node(e)).text2 = source::ct_internf("set");
-                if (!(*self->wire.arena->node(e)).text2) return self->wire.sup->ps_fail( "out of memory");
+                1 if csk == 3 || csk == 4 => {
+                    int cl = (*self->wire.arena->node(e)).line;
+                    int cc = (*self->wire.arena->node(e)).num;
+                    int vi, widx;
+                    /* cform == 1 here: the set exists, matches the key and its
+                       D-028 suffix is already on the node. */
+                    self->wire.sup->ps_lex_next();
+                    self->wire.ex->slices.closure->into_ok = 1;
+                    rhs = self->wire.ex->parse_expr();
+                    self->wire.ex->slices.closure->into_ok = 0;
+                    if (rhs < 0) return -1;
+                    if ((*self->wire.arena->node(rhs)).kind == N_VAR) {
+                    struct ParseCtx *w11_ctx_177 = self->wire.sym->ctx();
+                        vi = w11_ctx_177->find_var((*self->wire.arena->node(rhs)).text2);
+                        struct Scope *w11_scope_178 = self->wire.sym->scope();
+                        if (vi >= 0 && (w11_scope_178->var_at(vi)->autodrop
+                                        || w11_scope_178->var_at(vi)->borrowed))
+                            return diag::DiagBanner::sem_error(source::PosNs::new(cl, cc),
+                                "a custom subscript set cannot take an 'own' or 'borrow' value",
+                                PsUtilNs::path());
+                    }
+                    widx = (*self->wire.arena->node(e)).b;
+                    if (widx < 0)
+                        return self->wire.sup->ps_fail( "a custom subscript has no index");
+                    (*self->wire.arena->node(widx)).next = rhs;
+                    (*self->wire.arena->node(e)).text2 = source::ct_internf("set");
+                    if (!(*self->wire.arena->node(e)).text2) return self->wire.sup->ps_fail( "out of memory");
+                    n = self->wire.sup->ps_new_node( N_EXPR);
+                    if (n < 0) return -1;
+                    (*self->wire.arena->node(n)).a = e;
+                }
+                _ => {
+                n = self->slices.assign->pes_plain_assign(e, scol);
+                if (n < 0) return -1;
+
+                }
+            }
+            }
+            }
+            1 if (*self->wire.arena->node(e)).kind == N_POST => {
+                n = e;
+            }
+            _ => {
                 n = self->wire.sup->ps_new_node( N_EXPR);
                 if (n < 0) return -1;
                 (*self->wire.arena->node(n)).a = e;
-            } else {
-            n = self->slices.assign->pes_plain_assign(e, scol);
-            if (n < 0) return -1;
-
             }
-            }
-        } else if ((*self->wire.arena->node(e)).kind == N_POST) {
-            n = e;
-        } else {
-            n = self->wire.sup->ps_new_node( N_EXPR);
-            if (n < 0) return -1;
-            (*self->wire.arena->node(n)).a = e;
         }
         /* A comma list is the loosest level of a full expression, and the only
            callers that need it (an expression statement, a `for` init / step)
