@@ -1404,10 +1404,12 @@ impl ExprTemplateOps for ExprTemplate {
         }
         key = ExprNs::tmpl_type_key(tp);
         if (!key) return h_expr->wire.sup->ps_fail( "out of memory");
-        if (strcmp(key, "Str") == 0) {
+        match (1) {
+            1 if strcmp(key, "Str") == 0 => {
             if (fmt) return self->tmpl_fmt_item(blk, tail, e, -1, TMPL_FMT_STR, srcpos);
             r = self->tmpl_placeholder_raw(e, srcpos);
-        } else if (strcmp(key, "String") == 0) {
+        }
+            1 if strcmp(key, "String") == 0 => {
         struct AdtTable *w11_adt_70 = h_expr->wire.sym->adt();
             if (w11_adt_70->find_struct("String") < 0) {
                 diag::DiagBanner::sem_error(srcpos,
@@ -1417,25 +1419,31 @@ impl ExprTemplateOps for ExprTemplate {
             }
             if (fmt) return self->tmpl_fmt_item(blk, tail, e, -1, TMPL_FMT_STG, srcpos);
             r = self->tmpl_placeholder_raw(e, srcpos);
-        } else if (strcmp(key, "char*") == 0) {
+        }
+            1 if strcmp(key, "char*") == 0 => {
             if (fmt) return self->tmpl_fmt_item(blk, tail, e, -1, TMPL_FMT_CSTR, srcpos);
             r = self->tmpl_printf(e, "%s", "char *", srcpos);
-        } else if (strcmp(key, "int") == 0) {
+        }
+            1 if strcmp(key, "int") == 0 => {
             if (fmt) return self->tmpl_fmt_item(blk, tail, e, -1, TMPL_FMT_INT, srcpos);
             r = self->tmpl_printf(e, "%d", "int", srcpos);
-        } else if (strcmp(key, "long") == 0) {
+        }
+            1 if strcmp(key, "long") == 0 => {
             if (fmt) return self->tmpl_fmt_item(blk, tail, e, -1, TMPL_FMT_LONG, srcpos);
             r = self->tmpl_printf(e, "%ld", "long", srcpos);
-        } else if (strcmp(key, "bool") == 0 || strcmp(key, "_Bool") == 0) {
+        }
+            1 if strcmp(key, "bool") == 0 || strcmp(key, "_Bool") == 0 => {
             if (fmt) return self->tmpl_fmt_item(blk, tail, e, -1, TMPL_FMT_BOOL, srcpos);
             r = self->tmpl_printf(e, "%d", "int", srcpos);
-        } else {
+        }
+            _ => {
             diag::DiagBanner::sem_error(srcpos,
                 source::ct_scratch_fmt(
                     "cannot format '%s' in a template placeholder; supported types are 'Str', 'String', 'char *', 'int', 'long', 'bool' -- convert the value first (for example '.as_str()')",
                     tp),
                 PsUtilNs::path());
             return -1;
+        }
         }
         if (r < 0) return -1;
         return self->tmpl_append(blk, tail, r);
@@ -2001,9 +2009,10 @@ impl ExprConvertOps for ExprConvert {
                     && ExprNs::strview_type_is(ft, "Str")) {
                     const char *at = "";
                     int mi;
-                    if (self->strview_place(cur)
+                    match (1) {
+                        1 if self->strview_place(cur)
                         && h_expr->wire.sup->ps_expr_type_text( cur, &at) == 0
-                        && ExprNs::strview_type_is(at, "String")) {
+                        && ExprNs::strview_type_is(at, "String") => {
                         mi = h_expr->slices.instantiate->inst_inherent_method("struct String", "as_str");
                         if (mi >= 0 && (*h_expr->wire.arena->node(mi)).a <= 0
                             && ExprNs::strview_type_is((*h_expr->wire.arena->node(mi)).text, "Str")) {
@@ -2031,11 +2040,12 @@ impl ExprConvertOps for ExprConvert {
                             (*h_expr->wire.arena->node(mn)).next = next;
                             cur = mn;
                         }
-                    } else if (self->strview_place(cur)
+                    }
+                        1 if self->strview_place(cur)
                                && h_expr->wire.sup->ps_expr_type_text( cur, &at) == 0
                                && strstr(at, "char") != 0
                                && strchr(at, '*') != 0
-                               && strstr(at, "**") == 0) {
+                               && strstr(at, "**") == 0 => {
                         int cn = h_expr->wire.sup->ps_new_node( N_CALL);
                         if (cn < 0) return -1;
                         (*h_expr->wire.arena->node(cn)).text2 =
@@ -2052,6 +2062,8 @@ impl ExprConvertOps for ExprConvert {
                         else (*h_expr->wire.arena->node(prev)).next = cn;
                         (*h_expr->wire.arena->node(cn)).next = next;
                         cur = cn;
+                    }
+                        _ => { }
                     }
                 }
             }
@@ -5046,16 +5058,18 @@ impl ExprCallOps for ExprPostfix {
            the emitter runs. Inside a trait's default body the
            adopting struct is unknown, so a call on `self` names the
            enclosing trait directly. */
-        if (h_expr->wire.sym->ctx()->trait_default[0]
+        match (1) {
+            1 if h_expr->wire.sym->ctx()->trait_default[0]
             && (*h_expr->wire.arena->node(n)).kind == N_VAR
-            && strcmp((*h_expr->wire.arena->node(n)).text2, "self") == 0) {
+            && strcmp((*h_expr->wire.arena->node(n)).text2, "self") == 0 => {
             /* a forward sibling call (`a` calling a later `b`) is
                legal, so the trait name is recorded without looking
                the method up; the cycle check runs after the whole
                trait has been parsed. */
             (*h_expr->wire.arena->node(m)).text = source::InternNs::intern(h_expr->wire.sym->ctx()->trait_default);
             if (!(*h_expr->wire.arena->node(m)).text) return h_expr->wire.sup->ps_fail( "out of memory");
-        } else if (h_expr->wire.sup->ps_expr_type_text( n, &rtype) == 0) {
+        }
+            1 if h_expr->wire.sup->ps_expr_type_text( n, &rtype) == 0 => {
             size_t il;
             int piface = 0;
             int inm = -1;
@@ -5116,6 +5130,8 @@ impl ExprCallOps for ExprPostfix {
             if (self->pf_call_static(n, m, fname, args, rtype, mline, mcol) != 0)
                 return -1;
         }
+        }
+            _ => { }
         }
         /* 19.1: a resolved trait method is compared against the call's
            argument count. A static trait (a `.m.ct` recipe), a `map`
@@ -5454,8 +5470,9 @@ impl ExprMemberOps for ExprPostfix {
                             int got = ExprPureNs::arg_count(h_expr->wire.arena, args)
                                       + h_expr->slices.closure->closure_arg_count(args);
                                       struct ImportAliasTable *w11_imports_104 = h_expr->wire.sym->imports();
-                            if (w11_imports_104->meth_variadic(ibase, fname)
-                                && got >= want) {
+                            match (1) {
+                                1 if w11_imports_104->meth_variadic(ibase, fname)
+                                && got >= want => {
                                 if (got > want) {
                                     if (self->scan->vararg_closure_tail(args, want,
                                                             source::PosNs::new(mline, mcol)) != 0)
@@ -5475,9 +5492,12 @@ impl ExprMemberOps for ExprPostfix {
                                 PsUtilNs::path());
                                     self->scan->vararg_warn(fname);
                                 }
-                            } else if (h_expr->slices.call_check->arity_check(source::PosNs::new(mline, mcol), fname,
-                                                         got, want) != 0) {
+                            }
+                                1 if h_expr->slices.call_check->arity_check(source::PosNs::new(mline, mcol), fname,
+                                                         got, want) != 0 => {
                                 return -1;
+                            }
+                                _ => { }
                             }
                         }
                         /* Phase 78 S2b: an inherent method carries its
@@ -5615,7 +5635,8 @@ impl ExprMemberOps for ExprPostfix {
         struct ImportAliasTable *w11_imports_106 = h_expr->wire.sym->imports();
         const char *trname;
         const char *trtext;
-        if (h_expr->wire.sup->ps_is_iface_type_text( ibase, &trname)) {
+        match (1) {
+            1 if h_expr->wire.sup->ps_is_iface_type_text( ibase, &trname) => {
         struct AliasTable *w11_aliases_105 = h_expr->wire.sym->aliases()->table;
 
             int t = w11_aliases_105->find_trait(trname);
@@ -5629,7 +5650,8 @@ impl ExprMemberOps for ExprPostfix {
                 (*h_expr->wire.arena->node(m)).text = trname;
                 if (!(*h_expr->wire.arena->node(m)).text) return h_expr->wire.sup->ps_fail( "out of memory");
             }
-        } else if ((trtext = w11_imports_106->method_trait_text(rtype, fname)) != 0) {
+        }
+            1 if (trtext = w11_imports_106->method_trait_text(rtype, fname)) != 0 => {
             const char *tr2;
             /* PH-51 D51-1: the same pointer-receiver defect on
                the trait dispatch path; an interface pointer
@@ -5658,6 +5680,8 @@ impl ExprMemberOps for ExprPostfix {
                             trtext, tr2, trtext)) != 0)
                     return h_expr->wire.sup->ps_fail( "too many warnings");
             }
+        }
+            _ => { }
         }
         return 0;
     }
