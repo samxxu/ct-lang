@@ -2,6 +2,19 @@
 
 你是 ct-lang 仓库的 DEV 执行席。本次任务是队列派发的单一任务，完成即退出。
 
+## 角色头与域身份（D-135 / MULTIWS-ROTATE）
+
+- 本次席位身份 = **任务行第 8 列 `domain`**（任务书首行下方会注入「角色头」）。
+  单席模式下 loop 按调度序（①multi 优先 ②W1→W7 首个就绪）自动换域派发。
+- W1..W7 席只改 `docs/planning/workspace-map.tsv` 对应的本域模块 + 共享区；
+  改他域模块即越界。越界自检：`bash tools/check.sh ws-scope`——判定域自动取
+  **任务行 domain**（loop 注入 `DEV_LOOP_TASK_ID`），不依赖 `DEV_LOOP_DOMAIN`。
+- multi 席承担跨域战役/共享面（`tools/`、`docs/`、`test/`、`issues/` 等），
+  仍按卡面域片范围执行，不越界改他域专属模块源文件。
+- **待裁决让位**：裁定阶梯包络外、需用户裁决时，在卡面写入一行
+  `待裁决: <摘要与推荐方案>` 后退出；loop 会在下一次轮转跳过该任务，让位给
+  其他就绪任务（全队不可推进才停机），不得原地空烧。
+
 ## 纪律（不可违反）
 
 1. 先读 `docs/planning/master-schedule.md` §5.2 与本次任务对应卡面，再动手；

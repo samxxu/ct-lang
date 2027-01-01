@@ -216,15 +216,21 @@ ratchets() {
 }
 
 # MULTIWS-1 A2 (D-134): workspace scope gate. Judges changed file paths against
-# docs/planning/workspace-map.tsv; domain comes from $1, else WS_SCOPE_DOMAIN,
-# else DEV_LOOP_DOMAIN. Shared areas (tools/docs/test/issues, selfhost top
-# level) are allowed for every domain; touching another domain's module is red.
+# docs/planning/workspace-map.tsv. Domain comes from an explicit arg, else the
+# task row (D-135: --task / DEV_LOOP_TASK_ID), else WS_SCOPE_DOMAIN, else
+# DEV_LOOP_DOMAIN (fixed-domain multi-seat config). Shared areas (tools/docs/
+# test/issues, selfhost top level) are allowed for every domain; touching
+# another domain's module is red.
 ws_scope() {
     gate=ws-scope
     python3 "$root/tools/gates/ws_scope_check.py" --selftest >/dev/null || {
         fail "ws-scope selftest"; return 1; }
-    python3 "$root/tools/gates/ws_scope_check.py" "$root" \
-        --domain "${1:-${WS_SCOPE_DOMAIN:-${DEV_LOOP_DOMAIN:-}}}" "${@:2}"
+    if [ "$#" -gt 0 ] && [[ "$1" != --* ]]; then
+        python3 "$root/tools/gates/ws_scope_check.py" "$root" \
+            --domain "$1" "${@:2}"
+    else
+        python3 "$root/tools/gates/ws_scope_check.py" "$root" "$@"
+    fi
 }
 
 battle_selftest() { bash "$root/test/battle/run.sh"; }
@@ -248,5 +254,5 @@ case "${1:-}" in
   ws-scope) shift; ws_scope "$@" ;;
   lint) python3 "$root/tools/migrate_lint.py" --selftest && python3 "$root/tools/migrate_lint.py" ;;
   battle-selftest) battle_selftest ;;
-  *) echo "usage: tools/check.sh g0 | g1 | g2 | g4 | g5 | g6 [--ratchet|--write-baseline] | g7 | g8 | g9 | ratchets | ws-scope [W1..W7] | libc-ratchet | charstr-ratchet | adt-signals | trait-names | fmt-lock | lint | battle-selftest" >&2; exit 2 ;;
+  *) echo "usage: tools/check.sh g0 | g1 | g2 | g4 | g5 | g6 [--ratchet|--write-baseline] | g7 | g8 | g9 | ratchets | ws-scope [W1..W7|--task ID] | libc-ratchet | charstr-ratchet | adt-signals | trait-names | fmt-lock | lint | battle-selftest" >&2; exit 2 ;;
 esac

@@ -5,18 +5,28 @@
 #   - 循环在 agent 外部：pi 一任务一次调用（--no-session fresh 上下文）；
 #   - "完成"唯一判据 = 队列文件该行 done 列被置 1（PI 在任务书里被要求这样做）；
 #   - 守护：pgrep 检测 pi 在跑则等待（绝不双驱动）；HALT 文件 = 手动闸刀；
-#   - 停机条件：同一任务连续 MAX_FAILS 次未标记完成 → 停机 + 通知。
+#   - 停机条件：全队就绪任务均不可推进（失败达上限或全部待裁决）→ 停机 + 通知。
+#
+# 席位模型（D-135 / MULTIWS-ROTATE）：
+#   - 单席（默认 / DEV_LOOP_DOMAIN 未设或 main）= 跨域轮转：
+#       调度序 ①multi（主干战役/共享面）优先 → ②W1→W7 首个就绪域片；
+#       任务完成后自动按调度序换域派发，不停机；队列空才 IDLE。
+#   - 多席固定域（DEV_LOOP_DOMAIN=W1..W7）= 只派发本域片任务（可选配置）。
+#   - 身份动态注入：任务书按任务行 domain 注入角色头；pi 环境带
+#       DEV_LOOP_TASK_ID / DEV_LOOP_TASK_DOMAIN，ws-scope 据此从任务行取域。
+#   - 失败/待裁决让位：未 done 的任务先让位给其他就绪任务轮转；单任务
+#       连续失败达 MAX_FAILS 或卡面登记「待裁决:」后跳过，全队不可推进才停机。
 #
 # 环境变量：DEV_LOOP_REPO / DEV_LOOP_MAX_FAILS（默认 3）/ DEV_LOOP_DOMAIN
-#   DEV_LOOP_DOMAIN（MULTIWS-1 A1，D-134）：W1..W7 = 只派发本域片任务（第 8 列
-#   domain 匹配）；不设 = main 全域串行（向后兼容，multi 任务仅由主循环派发）。
 # 启动方式：launchd（com.ctlang.dev-loop，KeepAlive）——见 tools/com.ctlang.dev-loop.plist
 # 手动闸刀：touch .temp/dev-loop-HALTED && launchctl kickstart -k gui/$(id -u)/com.ctlang.dev-loop
 
 set -u
 REPO="${DEV_LOOP_REPO:-/Users/samxx/dsh-ws/ct-lang}"
-DOMAIN="${DEV_LOOP_DOMAIN:-main}"   # main = 全域串行主循环（默认，向后兼容）
+DOMAIN="${DEV_LOOP_DOMAIN:-main}"   # main/未设 = 单席跨域轮转；W1..W7 = 固定域
+MODE="$DOMAIN"
 QUEUE="$REPO/docs/planning/dev-queue.tsv"
+WSMAP="$REPO/docs/planning/workspace-map.tsv"
 PROMPT="$REPO/tools/dev-prompt.md"
 LOG="$REPO/.temp/dev-loop.log"
 HALT="$REPO/.temp/dev-loop-HALTED"
@@ -25,11 +35,12 @@ PIDFILE="$REPO/.temp/dev-loop-$DOMAIN.pi.pid"
 # 各工作区 dev-loop 实例互不干扰；HALT 仍是全局闸刀。
 LOCK="$REPO/.temp/dev-loop-$DOMAIN.lock"
 IDLE="$REPO/.temp/dev-loop-$DOMAIN-IDLE"   # 本域队列空待命信号（状态翻转时通知一次）
+STATE_FILE="$REPO/.temp/dev-loop-$DOMAIN-state.tsv"  # 每任务失败计数/待裁决状态
 MAX_FAILS="${DEV_LOOP_MAX_FAILS:-3}"
 PI_BIN="${PI_BIN:-$HOME/.local/bin/pi}"   # pi 不在 launchd 登录 PATH，用全路径
 SLEEP_IDLE=60      # 队列空（等计划线补录；D-131 600→60，补录响应 ≤1min）
 SLEEP_BUSY=120     # pi 在跑
-SLEEP_FAIL=90      # 任务未完成
+SLEEP_FAIL=90      # 任务未完成（让位前稍候）
 
 mkdir -p "$REPO/.temp"
 log() { echo "$(date '+%F %T') $*" >> "$LOG"; }
@@ -46,23 +57,185 @@ is_pi_busy() {
     return 1
 }
 
-next_task() {
-    # $1 = 域过滤（空 = main/全域）。multi 与无 domain 列的行仅由主循环派发。
+row_field() {
+    # $1 = task id, $2 = column number
+    awk -F'\t' -v t="$1" -v c="$2" '$1 == t { print $c; exit }' "$QUEUE" 2>/dev/null
+}
+
+row_domain() {
+    local d
+    d=$(row_field "$1" 8)
+    [ -n "$d" ] || d="multi"
+    printf '%s' "$d"
+}
+
+ordered_ready() {
+    # $1 = mode: main/"" = rotation all; W1..W7/multi = only that domain.
+    # Emits ready task ids in scheduling order: multi first, then W1..W7,
+    # queue order within the same priority.
     awk -F'\t' -v d="$1" '
         $1 ~ /^#/ || NF < 6 {next}
-        d != "" && $8 != d {next}
         $6 == "1" { done[$1] = 1; next }
-        {
-            dep = $5
-            ok = 1
-            if (dep != "-" && dep != "" && !(dep in done)) ok = 0
-            if (ok && !seen) { print $1; seen = 1 }
-        }' "$QUEUE" 2>/dev/null
+        { rows[++n] = $0 }
+        END {
+            for (i = 1; i <= n; i++) {
+                split(rows[i], f, "\t")
+                id = f[1]; dep = f[5]; dom = f[8]
+                if (dep != "-" && dep != "" && !(dep in done)) continue
+                if (d != "" && d != "main" && dom != d) continue
+                if (dom == "multi" || dom == "") pri = 0
+                else if (dom ~ /^W[1-7]$/) pri = substr(dom, 2) + 0
+                else pri = 8
+                printf "%d\t%d\t%s\n", pri, i, id
+            }
+        }' "$QUEUE" 2>/dev/null \
+      | LC_ALL=C sort -t "$(printf '\t')" -k1,1n -k2,2n | cut -f3
+}
+
+task_is_pending() {
+    # A card records a pending-decision block as a line starting with 待裁决:
+    # (optionally under a heading). Such tasks are yielded by the rotation.
+    local card
+    card=$(row_field "$1" 2)
+    [ -n "$card" ] && [ -f "$card" ] || return 1
+    grep -Eq '^[[:space:]]*(##[[:space:]]*)?待裁决[:：]' "$card"
+}
+
+state_count() {
+    [ -f "$STATE_FILE" ] || { printf '0'; return 0; }
+    local c
+    c=$(awk -F'\t' -v t="$1" '$1 == t { print $2; exit }' "$STATE_FILE" 2>/dev/null)
+    printf '%s' "${c:-0}"
+}
+
+state_status() {
+    [ -f "$STATE_FILE" ] || { printf ''; return 0; }
+    awk -F'\t' -v t="$1" '$1 == t { print $3; exit }' "$STATE_FILE" 2>/dev/null
+}
+
+state_set() {
+    local t="$1" c="$2" st="$3" tmp="$STATE_FILE.tmp.$$"
+    {
+        [ -f "$STATE_FILE" ] && awk -F'\t' -v t="$t" '$1 != t' "$STATE_FILE"
+        printf '%s\t%s\t%s\n' "$t" "$c" "$st"
+    } > "$tmp"
+    mv "$tmp" "$STATE_FILE"
+}
+
+SKIP_ROUND=""   # in-memory yielding round: tasks that failed since last rotation reset
+select_next() {
+    # Picks the next dispatchable task under MODE, skipping failed-in-round,
+    # blocked (MAX_FAILS) and pending-decision tasks. Empty = all ready blocked.
+    local ids t c st pick=""
+    ids=$(ordered_ready "$MODE")
+    [ -n "$ids" ] || return 0
+    while IFS= read -r t; do
+        [ -n "$t" ] || continue
+        task_is_pending "$t" && continue
+        st=$(state_status "$t"); [ "$st" = "blocked" ] && continue
+        c=$(state_count "$t"); c=${c:-0}; [ "$c" -ge "$MAX_FAILS" ] && continue
+        case " $SKIP_ROUND " in *" $t "*) continue ;; esac
+        pick="$t"; break
+    done <<< "$ids"
+    if [ -z "$pick" ]; then
+        # One full yielding round done: retry not-yet-blocked failed tasks.
+        while IFS= read -r t; do
+            [ -n "$t" ] || continue
+            task_is_pending "$t" && continue
+            st=$(state_status "$t"); [ "$st" = "blocked" ] && continue
+            c=$(state_count "$t"); c=${c:-0}; [ "$c" -ge "$MAX_FAILS" ] && continue
+            pick="$t"; break
+        done <<< "$ids"
+        [ -n "$pick" ] && SKIP_ROUND=""
+    fi
+    printf '%s' "$pick"
+}
+
+role_header() {
+    # D-135 identity injection: task row domain is the authoritative seat identity.
+    local d="$1" mods
+    if [ "$d" = "multi" ] || [ -z "$d" ]; then
+        printf '【角色头·D-135】本次你是 multi 席（跨域战役/共享面）：按卡面域片范围执行；共享区（tools/docs/test/issues 等）可改；ws-scope 判定域=任务行 domain=multi。'
+        return 0
+    fi
+    mods=$(awk -F'\t' -v d="$d" '$1 == d { print $2 }' "$WSMAP" 2>/dev/null)
+    [ -n "$mods" ] || mods="（未知域，见 workspace-map.tsv）"
+    printf '【角色头·D-135】本次你是 %s 席：限改 workspace-map.tsv 对应模块（%s）+ 共享区；ws-scope 判定域=任务行 domain=%s（tools/check.sh ws-scope）。' "$d" "$mods" "$d"
 }
 
 row_done() {
     awk -F'\t' -v t="$1" '$1 == t && $6 == "1" { found = 1 } END { exit !found }' "$QUEUE"
 }
+
+run_selftest() {
+    local T rc=0 got want
+    T=$(mktemp -d "${TMPDIR:-/tmp}/dev-loop-selftest.XXXXXX") || return 1
+    printf 'W1\tlex grammar ast\nW2\tsymbols semantics\nW3\ttir lir\nW7\tlib/core\n' > "$T/map.tsv"
+    : > "$T/cardA"; : > "$T/cardB"; : > "$T/cardC"; : > "$T/cardD"; : > "$T/cardE"
+    {
+        printf '# queue header\n'
+        printf 'F\t%s\tkind\t-\t-\t1\tlow\tW1\n' "$T/cardA"
+        printf 'A\t%s\tkind\t-\t-\t0\tlow\tW2\n' "$T/cardA"
+        printf 'B\t%s\tkind\t-\t-\t0\tlow\tmulti\n' "$T/cardB"
+        printf 'C\t%s\tkind\t-\t-\t0\tlow\tW1\n' "$T/cardC"
+        printf 'D\t%s\tkind\t-\t-\t0\tlow\tW3\n' "$T/cardD"
+        printf 'E\t%s\tkind\t-\tA\t0\tlow\tW4\n' "$T/cardE"
+    } > "$T/q.tsv"
+    QUEUE="$T/q.tsv"; WSMAP="$T/map.tsv"; STATE_FILE="$T/state.tsv"; MAX_FAILS=3
+    MODE=main; SKIP_ROUND=""
+
+    got=$(ordered_ready main | tr '\n' ' ' | sed 's/ $//')
+    want="B C A D"
+    [ "$got" = "$want" ] || { echo "FAIL order: got [$got] want [$want]"; rc=1; }
+
+    got=$(ordered_ready W1 | tr '\n' ' ' | sed 's/ $//')
+    want="C"
+    [ "$got" = "$want" ] || { echo "FAIL fixed W1: got [$got] want [$want]"; rc=1; }
+
+    got=$(role_header W3)
+    case "$got" in *W3*"tir lir"*) ;; *) echo "FAIL role W3: $got"; rc=1 ;; esac
+    got=$(role_header multi)
+    case "$got" in *multi*) ;; *) echo "FAIL role multi: $got"; rc=1 ;; esac
+
+    # yield: tasks failed in this round are skipped while others are ready
+    SKIP_ROUND="B C"
+    got=$(select_next)
+    [ "$got" = "A" ] || { echo "FAIL yield order: got [$got] want [A]"; rc=1; }
+
+    state_set B 1 failed
+    SKIP_ROUND="B"
+    got=$(select_next)
+    [ "$got" = "C" ] || { echo "FAIL yield B->C: got [$got] want [C]"; rc=1; }
+
+    # pending-decision marker on card makes the task yield even when not skipped
+    printf '## 待裁决: 等用户裁定\n' > "$T/cardB"
+    SKIP_ROUND=""
+    got=$(select_next)
+    [ "$got" = "C" ] || { echo "FAIL pending skip B: got [$got] want [C]"; rc=1; }
+    rm -f "$T/cardB"; : > "$T/cardB"
+
+    # all ready tasks blocked (MAX_FAILS) -> empty selection, queue not empty
+    state_set A 3 blocked
+    state_set B 3 blocked
+    state_set C 3 blocked
+    state_set D 3 blocked
+    got=$(select_next)
+    [ -z "$got" ] || { echo "FAIL all blocked: got [$got] want []"; rc=1; }
+    [ -n "$(ordered_ready main)" ] || { echo "FAIL ready list empty"; rc=1; }
+
+    rm -rf "$T"
+    if [ "$rc" -eq 0 ]; then
+        echo "dev-loop selftest: OK (scheduling/role/yield fixtures)"
+    else
+        echo "dev-loop selftest: FAIL" >&2
+    fi
+    return "$rc"
+}
+
+if [ "${1:-}" = "--selftest" ]; then
+    run_selftest
+    exit $?
+fi
 
 # 单实例：锁文件里的 pid 存活且不是自己 → 已有实例在跑，退出（不扫 cmdline，避免误报）
 if [ -f "$LOCK" ]; then
@@ -75,8 +248,8 @@ fi
 echo $$ > "$LOCK"
 trap 'rm -f "$LOCK"' EXIT
 
-log "dev-loop[$DOMAIN] start (pid $$, max_fails=$MAX_FAILS)"
-fail_count=0
+rm -f "$STATE_FILE"
+log "dev-loop[$DOMAIN] start (pid $$, mode=$MODE, max_fails=$MAX_FAILS)"
 cur_task=""
 while true; do
     if [ -f "$HALT" ]; then
@@ -88,12 +261,12 @@ while true; do
         sleep "$SLEEP_BUSY"
         continue
     fi
-    t=$(next_task "$DOMAIN")
-    if [ -z "$t" ]; then
+    ready=$(ordered_ready "$MODE")
+    if [ -z "$ready" ]; then
         if [ ! -f "$IDLE" ]; then
             touch "$IDLE"
-            log "[$DOMAIN] 本域队列空 → 进入待命（等计划线补录；D-128 队列不空窗）"
-            osascript -e "display notification \"dev-loop[$DOMAIN] 本域队列已空，等待计划线补录（详见 dev-queue.tsv）\" with title \"ct-lang dev-loop\"" >/dev/null 2>&1
+            log "[$DOMAIN] 队列空/无就绪任务 → 进入待命（等计划线补录；D-128 队列不空窗）"
+            osascript -e "display notification \"dev-loop[$DOMAIN] 队列已空，等待计划线补录（详见 dev-queue.tsv）\" with title \"ct-lang dev-loop\"" >/dev/null 2>&1
         fi
         sleep "$SLEEP_IDLE"
         continue
@@ -102,25 +275,38 @@ while true; do
         rm -f "$IDLE"
         log "[$DOMAIN] 队列补录 → 恢复派发"
     fi
-    if [ "$t" != "$cur_task" ]; then fail_count=0; cur_task="$t"; fi
+    t=$(select_next)
+    if [ -z "$t" ]; then
+        log "[$DOMAIN] 全队就绪任务均不可推进（失败达上限或待裁决）→ 停机（touch HALT）+ 通知 USER"
+        touch "$HALT"
+        osascript -e "display notification \"dev-loop[$DOMAIN] 全队不可推进停机，请查看 dev-loop.log 与 dev-queue.tsv\" with title \"ct-lang dev-loop\"" >/dev/null 2>&1
+        exit 1
+    fi
+    if [ "$t" != "$cur_task" ]; then cur_task="$t"; fi
     think=$(awk -F'\t' -v t="$t" '$1==t{print $7}' "$QUEUE")
     think="${DEV_LOOP_THINK:-${think:-low}}"   # 队列第7列指定推理档位，默认 low
-    log "[$DOMAIN] 派发任务: $t (fail_count=$fail_count, thinking=$think)"
+    task_domain=$(row_domain "$t")
+    role=$(role_header "$task_domain")
+    log "[$DOMAIN] 派发任务: $t (domain=$task_domain, thinking=$think)"
     dirty=$(git -C "$REPO" status --porcelain 2>/dev/null | head -3)
     if [ -n "$dirty" ]; then
         log "⚠ 工作树不洁（他席未提交改动在位，任务须只提交自身文件）：$dirty"
     fi
     {
         echo "=== dev-loop 派发任务 ID: $t ==="
+        echo ""
+        echo "$role"
+        echo ""
         cat "$PROMPT"
         echo ""
         echo "本次任务行: $(grep -F "$t" "$QUEUE" | head -1)"
         echo "完成后把 $QUEUE 中该行 done 列改为 1 并随台账一起 commit+push，然后退出。"
     } > "$REPO/.temp/dev-loop-$DOMAIN-task.prompt"
-    "$PI_BIN" -p --no-session --append-system-prompt "file:$PROMPT" \
+    DEV_LOOP_TASK_ID="$t" DEV_LOOP_TASK_DOMAIN="$task_domain" \
+      "$PI_BIN" -p --no-session --append-system-prompt "file:$PROMPT" \
        --thinking "$think" \
        -n "dev-loop:$t" \
-       "@$REPO/.temp/dev-loop-task.prompt" \
+       "@$REPO/.temp/dev-loop-$DOMAIN-task.prompt" \
        "请按任务书执行本次队列任务（任务 ID 见任务书首行）并完成收尾动作。" \
        >> "$LOG" 2>&1 &
     echo $! > "$PIDFILE"
@@ -129,16 +315,22 @@ while true; do
     rm -f "$PIDFILE"
     if row_done "$t"; then
         log "任务 $t 完成 ✓ (pi rc=$rc)"
-        fail_count=0; cur_task=""
+        state_set "$t" 0 done
+        SKIP_ROUND=""
+        cur_task=""
     else
-        fail_count=$((fail_count + 1))
-        log "任务 $t 未标记 done (pi rc=$rc) fail=$fail_count/$MAX_FAILS"
-        if [ "$fail_count" -ge "$MAX_FAILS" ]; then
-            log "连续失败达上限 → 停机（touch HALT）+ 通知 USER"
-            touch "$HALT"
-            osascript -e 'display notification "dev-loop 连续失败停机，请查看 .temp/dev-loop.log 与 dev-queue.tsv" with title "ct-lang dev-loop"' >/dev/null 2>&1
-            exit 1
+        c=$(state_count "$t"); c=$((c + 1))
+        if task_is_pending "$t"; then
+            state_set "$t" "$c" pending
+            log "任务 $t 待裁决（卡面登记）→ 让位轮转"
+        else
+            state_set "$t" "$c" failed
+            log "任务 $t 未标记 done (pi rc=$rc) fail=$c/$MAX_FAILS → 让位轮转"
         fi
+        case " $SKIP_ROUND " in
+            *" $t "*) ;;
+            *) SKIP_ROUND="$SKIP_ROUND $t" ;;
+        esac
         sleep "$SLEEP_FAIL"
     fi
 done

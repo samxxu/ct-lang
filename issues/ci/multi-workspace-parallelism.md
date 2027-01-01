@@ -62,10 +62,30 @@ confirmed-by: USER（2027-01-01 D-134 三裁定：15 模块 / B 定窗 2 天 / �
   必跑；队列插 SH-227-FIX 行（deps=LANG-79）。现状 charstr 两文件红
   （ExprInstantiate 60>53、Symbols 460>457）= SH-227-FIX 任务本身，预期。
 
+## 落地记录（MULTIWS-ROTATE / D-135，2027-01-01）
+
+- **调度序**：`tools/dev-loop.sh` `ordered_ready` / `select_next` 单席（默认或
+  `DEV_LOOP_DOMAIN=main`）= 跨域轮转：multi 优先 → W1→W7 首个就绪；队列空才
+  IDLE。`DEV_LOOP_DOMAIN=W1..W7` 降级为多席固定域可选配置（只派本域片）。
+- **身份注入**：任务书按任务行 domain 注入角色头（W# 席列本域模块 + 共享区；
+  multi 席=跨域战役/共享面）；dispatching pi 时带 `DEV_LOOP_TASK_ID` /
+  `DEV_LOOP_TASK_DOMAIN`。`tools/dev-prompt.md` 新增「角色头与域身份」段。
+- **ws-scope 随任务域**：`tools/gates/ws_scope_check.py` 新增 `--task` 与
+  `DEV_LOOP_TASK_ID` 查 `dev-queue.tsv` 第 8 列解析域（优先于
+  `DEV_LOOP_DOMAIN`）；`multi` 席不判单域越界。`tools/check.sh ws-scope`
+  不再把 `DEV_LOOP_DOMAIN` 当唯一来源。
+- **失败/待裁决让位**：未 done 任务记入本轮让位集合，先派其他就绪任务；
+  单任务失败达 `MAX_FAILS` 或卡面出现 `待裁决: <摘要>` 行后跳过；
+  只有全队就绪任务均不可推进才 touch HALT 停机（不再单任务失败即停机）。
+- **夹具与证据**：`test/gates/multiws_rotate_test.sh`（ws-scope 任务行域解析 +
+  dev-loop 调度序/固定域/角色头/让位/待裁决/全阻塞 selftest）；红证
+  `rc=2`「`ws-scope: 未知参数 --task`」（`.temp/multiws-rotate-red.log`），
+  绿证 `rc=0`（`.temp/multiws-rotate-green.log`）。
+
 ## 验收
 
 - [x] A1–A5 治理件落地并夹具覆盖（含越界红证）；
-- [ ] 单席跨域轮转（MULTIWS-ROTATE，D-135）上线：任务完成后自动按调度序换域
+- [x] 单席跨域轮转（MULTIWS-ROTATE，D-135）上线：任务完成后自动按调度序换域
       派发，身份注入正确，失败/待裁决让位不停机；
 - [ ] 首个合并窗端到端跑通（≥2 域分支 + 主干 CI 绿 + run 锚点）；
 - [ ] M3 试点：域片并行无越界、合并窗冲突批量梳理 ≤1 轮红；
