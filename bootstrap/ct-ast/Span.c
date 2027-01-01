@@ -8,6 +8,7 @@
 struct source_Pos;
 struct source_Span;
 struct source_SpanNs;
+extern void ct_String_Drop_drop(void *self);
 
 struct source_Span ct_source_SpanNs_new(struct source_Pos start, struct source_Pos end);
 int ct_source_SpanNs_eq(struct source_Span a, struct source_Span b);

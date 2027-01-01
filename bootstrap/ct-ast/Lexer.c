@@ -26,6 +26,7 @@ struct lex_Lexer;
 struct Vec_char;
 struct Vec_lex__TokView;
 static const struct lex_LexOps_vtbl ct_lex_Lexer_lex_LexOps_vtable __attribute__((unused));
+extern void ct_String_Drop_drop(void *self);
 
 struct lex_LexCursor {
     const char * src;

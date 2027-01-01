@@ -25,6 +25,7 @@ struct pkg_PkgMeta;
 struct pkg_DepList;
 struct pkg_IndexRow;
 struct Vec_pkg__IndexRow;
+extern void ct_String_Drop_drop(void *self);
 
 static void Vec_pkg__IndexRow__elem_retain(struct pkg_IndexRow *e);
 static void Vec_pkg__IndexRow__elem_release(struct pkg_IndexRow *e);

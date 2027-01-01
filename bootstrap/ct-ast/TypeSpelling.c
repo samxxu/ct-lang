@@ -6,4 +6,5 @@
 #line 1 "selfhost/ct-ast/grammar/TypeSpelling.type.ct"
 struct Vec_char_p;
 struct grammar_TypeSpelling;
+extern void ct_String_Drop_drop(void *self);
 

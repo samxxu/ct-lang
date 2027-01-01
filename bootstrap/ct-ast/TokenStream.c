@@ -14,6 +14,7 @@ struct Vec_char;
 struct source_Span;
 struct lex_TsSnap;
 struct lex_TokenStream;
+extern void ct_String_Drop_drop(void *self);
 
 struct lex_TokenStream ct_lex_TokenStream_new(struct lex_Lexer * l);
 void ct_lex_TokenStream_next(struct lex_TokenStream *);

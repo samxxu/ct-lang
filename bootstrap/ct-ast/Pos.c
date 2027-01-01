@@ -6,6 +6,7 @@
 #line 1 "selfhost/ct-ast/source/Pos.type.ct"
 struct source_Pos;
 struct source_PosNs;
+extern void ct_String_Drop_drop(void *self);
 
 struct source_Pos ct_source_PosNs_new(int ln, int cl);
 int ct_source_PosNs_eq(struct source_Pos a, struct source_Pos b);

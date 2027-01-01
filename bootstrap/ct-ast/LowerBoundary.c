@@ -9,6 +9,7 @@
 struct build_LowerBoundaryPlanNs;
 struct build_LowerBoundaryNs;
 struct build_LowerBoundary;
+extern void ct_String_Drop_drop(void *self);
 
 int ct_build_LowerBoundaryNs_lower_boundary_on(void);
 int ct_build_LowerBoundaryNs_lower_boundary_emit_on(void);

@@ -6,4 +6,5 @@
 #line 1 "selfhost/ct-ast/program/ImportTable.type.ct"
 struct Vec_char_p;
 struct program_ImportTable;
+extern void ct_String_Drop_drop(void *self);
 

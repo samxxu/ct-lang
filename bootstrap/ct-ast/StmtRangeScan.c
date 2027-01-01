@@ -15,6 +15,7 @@
 struct lex_TokenStream;
 struct grammar_StmtRangeScan;
 struct grammar_StmtRangeScanNs;
+extern void ct_String_Drop_drop(void *self);
 
 const char * ct_grammar_StmtRangeScanNs_range_spelling_text(struct lex_TokenStream * ts);
 int ct_grammar_StmtRangeScanNs_range_bound_value_text(struct lex_TokenStream * ts, long * out, const char * * spell);

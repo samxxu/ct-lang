@@ -101,6 +101,7 @@ struct Vec_grammar__LabelRow;
 struct grammar_StmtSwitchHost;
 struct grammar_StmtSwitchNs;
 const struct grammar_StmtSwitch_vtbl ct_grammar_StmtSwitchHost_grammar_StmtSwitch_vtable;
+extern void ct_String_Drop_drop(void *self);
 
 int ct_grammar_Stmt_ensure_label_capacity(struct grammar_Stmt *, int need);
 int ct_grammar_Stmt_ensure_goto_capacity(struct grammar_Stmt *, int need);
@@ -149,8 +150,8 @@ static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_map_fold_num(void *self,
     if (((b < (-1099511627776L)) || (b > 1099511627776L)))     {
         return 0;
     }
-    int _ct_match415 __attribute__((unused)) = (nd->aux);
-    switch ((int)_ct_match415) {
+    int _ct_match422 __attribute__((unused)) = (nd->aux);
+    switch ((int)_ct_match422) {
         case 1:
             {
                 (*out) = (a + b);

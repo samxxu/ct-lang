@@ -22,6 +22,7 @@ struct diag_DiagStats;
 struct diag_DiagBanner;
 struct diag_DiagWarn;
 struct diag_DiagCfg;
+extern void ct_String_Drop_drop(void *self);
 
 struct diag_Warn {
     int kind;
@@ -892,8 +893,8 @@ static __attribute__((unused)) void ct_diag_Diag_emit_json(struct diag_Diag *sel
         if (((((_self->strict == 1) || ((wk == 1) && (_self->strict == 2))) || ((wk == 17) && _self->deny_deprecated)) || (_self->leaks_error && ((((wk == 0) || (wk == 2)) || (wk == 10)) || (wk == 16)))))         {
             fputs("\"severity\":\"error\",", jf);
         }
-        int _ct_match65 __attribute__((unused)) = (wk);
-        switch ((int)_ct_match65) {
+        int _ct_match72 __attribute__((unused)) = (wk);
+        switch ((int)_ct_match72) {
             case 1:
                 {
                     fputs("\"type\":\"signature_mismatch\",\"file\":\"", jf);
@@ -1239,8 +1240,8 @@ static __attribute__((unused)) int ct_diag_Diag_emit(struct diag_Diag *self, int
                 csuf = ct_source_ct_internf(" [%s]", wcode);
             }
             ct_diag_loc(tf, w, _self->strict);
-            int _ct_match66 __attribute__((unused)) = (wk);
-            switch ((int)_ct_match66) {
+            int _ct_match73 __attribute__((unused)) = (wk);
+            switch ((int)_ct_match73) {
                 case 1:
                     {
                         fprintf(tf, " %s: signature mismatch: '%s' in impl of '%s' for '%s': %s%s\n", sigsev, w->var, w->tname, w->stype, w->msg, csuf);

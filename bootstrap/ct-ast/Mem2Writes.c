@@ -33,6 +33,7 @@ struct grammar_Mem2Writes;
 struct Vec_grammar__ct__mem2__arg;
 struct Vec_grammar__ct__mem2__call;
 struct grammar_Mem2WritesNs;
+extern void ct_String_Drop_drop(void *self);
 
 typedef struct grammar_ct_mem2_arg {
     int caller;

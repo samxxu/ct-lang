@@ -14,6 +14,7 @@ struct Vec_program__MapBind;
 struct program_MapTableNs;
 struct Vec_program__MapTable;
 struct Vec_program__Call;
+extern void ct_String_Drop_drop(void *self);
 
 static void Vec_program__MapBind__elem_retain(struct program_MapBind *e);
 static void Vec_program__MapBind__elem_release(struct program_MapBind *e);

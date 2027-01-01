@@ -5,4 +5,5 @@
 
 #line 1 "selfhost/ct-ast/grammar/PrecedenceChain.type.ct"
 struct grammar_PrecedenceChain;
+extern void ct_String_Drop_drop(void *self);
 

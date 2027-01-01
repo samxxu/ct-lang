@@ -187,6 +187,7 @@ struct tir_TirPools;
 struct tir_TirBody;
 struct tir_TirAdt;
 struct tir_TModule;
+extern void ct_String_Drop_drop(void *self);
 
 struct tir_TModule * ct_tir_TModule_get(void);
 const struct tir_TirStats * ct_tir_TModule_stats_view(struct tir_TModule *);
@@ -1039,8 +1040,8 @@ void ct_tir_TModule_tmod_report(struct tir_TModule *self, const char * unit, dou
     tvar = 0;
     tun = 0;
     for (i = 0; i < _self->pools.nexprs; i++)     {
-        int _ct_match815 __attribute__((unused)) = (_self->pools.exprs[i].target_kind);
-        switch ((int)_ct_match815) {
+        int _ct_match822 __attribute__((unused)) = (_self->pools.exprs[i].target_kind);
+        switch ((int)_ct_match822) {
             case 0:
                 {
                     tun++;

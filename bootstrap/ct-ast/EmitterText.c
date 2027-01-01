@@ -31,6 +31,7 @@ struct symbols_AdtTable;
 struct grammar_Expr;
 struct emit_EmitTextNs;
 struct emit_EmitterText;
+extern void ct_String_Drop_drop(void *self);
 
 int ct_emit_EmitTextNs_dims(const char * dims);
 int ct_emit_EmitTextNs_hoist(int n, char * out, int cap, int * depth);
@@ -178,8 +179,8 @@ int ct_emit_EmitTextNs_view_ret(const char * t) {
 int ct_emit_EmitTextNs_has_adt(struct symbols_Symbols * sym, int u, int pub_only) {
     int i;
     int n;
-    struct symbols_AdtTable * _ct_tmp284 = ct_symbols_Symbols_adt(sym);
-    struct symbols_Adt * adts = _ct_tmp284->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp284->regs->adt, (&n));
+    struct symbols_AdtTable * _ct_tmp291 = ct_symbols_Symbols_adt(sym);
+    struct symbols_Adt * adts = _ct_tmp291->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp291->regs->adt, (&n));
     for (i = 0; (adts && (i < n)); i++)     {
         if (adts[i].owner != u)         {
             continue;
@@ -233,14 +234,14 @@ const char * ct_emit_EmitTextNs_ret_ctype(struct symbols_Symbols * sym, int inst
     int j;
     struct symbols_StructInst * ins;
     struct symbols_StructTmpl * tps;
-    struct symbols_AdtTable * _ct_tmp285 = ct_symbols_Symbols_adt(sym);
-    ins = _ct_tmp285->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp285->regs->inst, (&k));
+    struct symbols_AdtTable * _ct_tmp292 = ct_symbols_Symbols_adt(sym);
+    ins = _ct_tmp292->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp292->regs->inst, (&k));
     if ((((!ins) || (inst < 0)) || (inst >= k)))     {
         return (const char *)(0);
     }
     ti = ins[inst].tmpl_row;
-    struct symbols_AdtTable * _ct_tmp286 = ct_symbols_Symbols_adt(sym);
-    tps = _ct_tmp286->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp286->regs->tmpl, (&tn));
+    struct symbols_AdtTable * _ct_tmp293 = ct_symbols_Symbols_adt(sym);
+    tps = _ct_tmp293->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp293->regs->tmpl, (&tn));
     cur = (text ? text : "");
     if (((ti >= 0) && tps))     {
         for (j = 0; j < tps[ti].ntparams; j++)         {

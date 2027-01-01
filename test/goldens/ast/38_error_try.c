@@ -449,6 +449,7 @@ static __attribute__((unused)) struct Result_long_Str ct_twice(int);
 int main(void);
 struct Str ct_Str_from_char_str(const char * p);
 struct Str ct_Str_from_bytes(const char * p, int len);
+int ct_Str_eq(struct Str a, struct Str b);
 int ct_Str_len(struct Str *);
 int ct_Str_char_len(struct Str *);
 int ct_Str_byte_at(struct Str *, int i);
@@ -524,6 +525,10 @@ struct Str ct_Str_from_bytes(const char * p, int len) {
         return ct_str_view(0, 0);
     }
     return ct_str_view(p, len);
+}
+
+int ct_Str_eq(struct Str a, struct Str b) {
+    return (ct_str_compare_n(a.ptr, a.len, b.ptr, b.len) == 0);
 }
 
 int ct_Str_len(struct Str *self) {

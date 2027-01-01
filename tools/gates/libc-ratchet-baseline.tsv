@@ -118,7 +118,7 @@ selfhost/ct-ast/semantics/TraitSlot.type.ct	5	0	0	0	0	0	0	1	0
 selfhost/ct-ast/semantics/TypeCheck.type.ct	0	0	0	0	0	0	0	0	0
 selfhost/ct-ast/semantics/TypeInfer.type.ct	28	12	1	0	0	2	0	4	0
 selfhost/ct-ast/semantics/TypeInitRewrite.type.ct	9	9	2	0	0	3	1	39	0
-selfhost/ct-ast/source/Intern.h.ct	3	3	3	1	0	3	0	9	0
+selfhost/ct-ast/source/Intern.h.ct	0	3	3	1	0	3	0	9	0
 selfhost/ct-ast/source/LineIndex.type.ct	0	0	0	0	0	0	0	0	0
 selfhost/ct-ast/source/Pos.type.ct	0	0	0	0	0	0	0	0	0
 selfhost/ct-ast/source/Sh.h.ct	0	12	3	0	0	6	3	8	0

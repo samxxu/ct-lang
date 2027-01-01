@@ -10,6 +10,7 @@
 #define MAX_CMD 8192                 /* one composed cc command line */
 struct build_CcCommand;
 struct build_CcOptions;
+extern void ct_String_Drop_drop(void *self);
 
 int ct_build_CcCommand_cc_compose(struct build_CcOptions * o, char * * cmd, int * cap);
 /* selfhost/ct-ast/build/CcCommand.type.ct:62 */

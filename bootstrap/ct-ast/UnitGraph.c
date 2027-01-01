@@ -11,6 +11,7 @@ struct program_Unit;
 struct build_UnitGraph;
 struct build_UnitGraphNsRec;
 const struct build_ct_UnitGraphNsRecOps_vtbl ct_build_UnitGraphNsRec_build_ct_UnitGraphNsRecOps_vtable;
+extern void ct_String_Drop_drop(void *self);
 
 int ct_build_UnitGraph_unitgraph_reaches(struct build_UnitGraph * g, int from, int to);
 int ct_build_UnitGraph_unitgraph_cache_order(struct build_UnitGraph * g, int u, int * state, int * order, int * n);

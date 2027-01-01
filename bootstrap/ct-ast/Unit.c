@@ -8,6 +8,7 @@ struct Buf;
 struct Vec_int;
 struct program_Unit;
 struct Vec_program__Unit;
+extern void ct_String_Drop_drop(void *self);
 
 static void Vec_program__Unit__elem_retain(struct program_Unit *e);
 static void Vec_program__Unit__elem_release(struct program_Unit *e);

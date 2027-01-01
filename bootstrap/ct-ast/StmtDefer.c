@@ -30,6 +30,7 @@ struct grammar_Stmt;
 struct grammar_StmtDefer;
 struct grammar_StmtDeferNs;
 const struct grammar_StmtDeferOps_vtbl ct_grammar_StmtDefer_grammar_StmtDeferOps_vtable;
+extern void ct_String_Drop_drop(void *self);
 
 int ct_grammar_Stmt_autodrop_append(struct grammar_Stmt *, int blk, int base, int * tail);
 struct grammar_StmtDefer * ct_grammar_StmtDeferNs_host(void);

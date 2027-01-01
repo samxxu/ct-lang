@@ -22,4 +22,5 @@
 #define T_ID 1
 #define T_PUNCT 4
 struct grammar_ExprNewObject;
+extern void ct_String_Drop_drop(void *self);
 

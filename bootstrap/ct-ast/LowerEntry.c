@@ -26,6 +26,7 @@ struct lir_LwHostNs2;
 struct lir_LwEntryNs1;
 struct lir_LwEntryNs2;
 struct lir_LowerEntry;
+extern void ct_String_Drop_drop(void *self);
 
 int ct_lir_LwEntryNs1_ct_lower_entry_build_unit(void * up, int mod_unit, int tmp_base, void * symp);
 void ct_lir_LwEntryNs1_ct_lower_entry_default_build(void);

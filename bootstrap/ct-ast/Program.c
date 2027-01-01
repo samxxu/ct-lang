@@ -9,4 +9,5 @@
 struct program_UnitTable;
 struct program_ImportTable;
 struct program_Program;
+extern void ct_String_Drop_drop(void *self);
 

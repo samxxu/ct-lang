@@ -69,6 +69,7 @@ struct tir_Texpr;
 struct tir_Tmark;
 struct tir_TModule;
 struct tir_Verifier;
+extern void ct_String_Drop_drop(void *self);
 
 void ct_tir_Verifier_set_quiet(int quiet);
 int ct_tir_Verifier_error_count(void);

@@ -101,6 +101,7 @@ struct symbols_AdtTable;
 struct program_MapBind;
 struct program_MapTable;
 struct grammar_Expr;
+extern void ct_String_Drop_drop(void *self);
 
 int ct_grammar_Expr_bind_conv_struct_like(struct grammar_Expr *, const char * t);
 const char * ct_grammar_Expr_bind_conv_ibase_text(struct grammar_Expr *, const char * stype, int * is_ptr);

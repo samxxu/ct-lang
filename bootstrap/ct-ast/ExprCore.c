@@ -52,6 +52,7 @@ struct grammar_ExprTables;
 struct Vec_program__Call;
 struct grammar_ExprModes;
 struct grammar_ExprCoreNs;
+extern void ct_String_Drop_drop(void *self);
 
 struct grammar_PrecedenceChain * ct_grammar_Expr_expr_prec(struct grammar_Expr *);
 struct grammar_TypeSpelling * ct_grammar_ExprCoreNs_expr_type_spelling(struct grammar_ExprTypeParseHost * host);

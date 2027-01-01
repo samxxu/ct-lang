@@ -65,7 +65,7 @@ pub struct Vec<T> {
    order is therefore the array order, `remove` keeps it by shifting the tail
    left, and `put` on an existing key rewrites the value in place. A key is
    compared by content: `int` / `long` keys by their bytes, `char *` keys by
-   `strcmp`, and owning `String` keys by length plus `memcmp` over exactly
+   content, and owning `String` keys by length plus `memcmp` over exactly
    `len` bytes so an embedded NUL compares as data (PH-47 / PH-80). Each key
    owns what it shows: the `char *` form borrows the caller's pointer, while
    the `String` block in `Str.h.ct` deep-copies the borrowed lookup key on
@@ -317,13 +317,17 @@ methods<V> Map<char *, V> {
             self->h->data = 0;
         }
         es = (struct MapEntry<char *, V> *)self->h->data;
-        for (i = 0; i < self->h->len; i++)
-            if (strcmp(es[i].key, k) == 0) {
+        for (i = 0; i < self->h->len; i++) {
+            int j;
+            for (j = 0; es[i].key[j] && es[i].key[j] == k[j]; j++) {
+            }
+            if (es[i].key[j] == k[j]) {
                 __ct_elem_retain(&v);
                 __ct_elem_release(&es[i].value);
                 es[i].value = v;
                 return 1;
             }
+        }
         if (self->h->len == self->h->cap) {
             int nc;
             struct MapEntry<char *, V> *ne;
@@ -366,8 +370,12 @@ methods<V> Map<char *, V> {
             self->h->data = 0;
         }
         es = (struct MapEntry<char *, V> *)self->h->data;
-        for (i = 0; i < self->h->len; i++)
-            if (strcmp(es[i].key, k) == 0) return &es[i].value;
+        for (i = 0; i < self->h->len; i++) {
+            int j;
+            for (j = 0; es[i].key[j] && es[i].key[j] == k[j]; j++) {
+            }
+            if (es[i].key[j] == k[j]) return &es[i].value;
+        }
         if (self->h->len == self->h->cap) {
             int nc;
             struct MapEntry<char *, V> *ne;
@@ -395,8 +403,12 @@ methods<V> Map<char *, V> {
         struct MapEntry<char *, V> *es;
         if (self->h == 0 || k == 0) return 0;
         es = (struct MapEntry<char *, V> *)self->h->data;
-        for (i = 0; i < self->h->len; i++)
-            if (strcmp(es[i].key, k) == 0) return &es[i].value;
+        for (i = 0; i < self->h->len; i++) {
+            int j;
+            for (j = 0; es[i].key[j] && es[i].key[j] == k[j]; j++) {
+            }
+            if (es[i].key[j] == k[j]) return &es[i].value;
+        }
         return 0;
     }
 
@@ -408,8 +420,12 @@ methods<V> Map<char *, V> {
         struct MapEntry<char *, V> *es;
         if (self->h == 0 || k == 0) return 0;
         es = (struct MapEntry<char *, V> *)self->h->data;
-        for (i = 0; i < self->h->len; i++)
-            if (strcmp(es[i].key, k) == 0) return 1;
+        for (i = 0; i < self->h->len; i++) {
+            int j;
+            for (j = 0; es[i].key[j] && es[i].key[j] == k[j]; j++) {
+            }
+            if (es[i].key[j] == k[j]) return 1;
+        }
         return 0;
     }
 
@@ -419,15 +435,19 @@ methods<V> Map<char *, V> {
         struct MapEntry<char *, V> *es;
         if (self->h == 0 || k == 0) return 0;
         es = (struct MapEntry<char *, V> *)self->h->data;
-        for (i = 0; i < self->h->len; i++)
-            if (strcmp(es[i].key, k) == 0) {
-                int j;
+        for (i = 0; i < self->h->len; i++) {
+            int j;
+            for (j = 0; es[i].key[j] && es[i].key[j] == k[j]; j++) {
+            }
+            if (es[i].key[j] == k[j]) {
+                int m;
                 __ct_elem_release(&es[i].value);
-                for (j = i; j + 1 < self->h->len; j++)
-                    es[j] = es[j + 1];
+                for (m = i; m + 1 < self->h->len; m++)
+                    es[m] = es[m + 1];
                 self->h->len = self->h->len - 1;
                 return 1;
             }
+        }
         return 0;
     }
 
@@ -457,11 +477,15 @@ methods<V> Map<char *, V> {
             if (k == 0) continue;
             e = (struct MapEntry<char *, V> *)m.h->data;
             hit = -1;
-            for (j = 0; j < m.h->len; j++)
-                if (strcmp(e[j].key, k) == 0) {
+            for (j = 0; j < m.h->len; j++) {
+                int c;
+                for (c = 0; e[j].key[c] && e[j].key[c] == k[c]; c++) {
+                }
+                if (e[j].key[c] == k[c]) {
                     hit = j;
                     break;
                 }
+            }
             if (hit >= 0) {
                 V old;
                 old = e[hit].value;

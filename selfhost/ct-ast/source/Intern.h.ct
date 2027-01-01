@@ -91,8 +91,8 @@ pub int ct_dir_cname_add(const char *type, const char *cname)
     struct Intern *in = Intern::get();
     if (!type || !cname || in->ct_dir_ncname >= CT_DIR_CNAME_MAX) return -1;
     for (i = 0; i < in->ct_dir_ncname; i++) {
-        if (strcmp(Intern::get()->ct_dir_cnames[i].type, type) != 0) continue;
-        if (strcmp(Intern::get()->ct_dir_cnames[i].cname, cname) == 0) return 0;
+        if (!Str::eq(Str::from_char_str(Intern::get()->ct_dir_cnames[i].type), Str::from_char_str(type))) continue;
+        if (Str::eq(Str::from_char_str(Intern::get()->ct_dir_cnames[i].cname), Str::from_char_str(cname))) return 0;
         return -2; /* two units demand different C names for one source type */
     }
     Intern::get()->ct_dir_cnames[in->ct_dir_ncname].type = type;
@@ -108,7 +108,7 @@ pub const char *ct_dir_cname_for(const char *type)
     struct Intern *in = Intern::get();
     if (!type) return (const char *)0;
     for (i = 0; i < in->ct_dir_ncname; i++)
-        if (strcmp(Intern::get()->ct_dir_cnames[i].type, type) == 0) return Intern::get()->ct_dir_cnames[i].cname;
+        if (Str::eq(Str::from_char_str(Intern::get()->ct_dir_cnames[i].type), Str::from_char_str(type))) return Intern::get()->ct_dir_cnames[i].cname;
     return (const char *)0;
 }
 

@@ -25,6 +25,7 @@ struct semantics_TypeCheck;
 struct semantics_TypeInitRewriteNs;
 struct semantics_TypeInitRewrite;
 const struct semantics_ct_TypeInitRewriteOps_vtbl ct_semantics_TypeInitRewriteNs_semantics_ct_TypeInitRewriteOps_vtable;
+extern void ct_String_Drop_drop(void *self);
 
 struct semantics_TypeInitRewriteNs * ct_semantics_TypeInitRewriteNs_get(void);
 int ct_semantics_TypeInitRewriteNs_tc_needs_init(struct semantics_TypeCheck * self_, const char * type);

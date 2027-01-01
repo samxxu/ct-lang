@@ -98,6 +98,7 @@
 struct grammar_StmtUninitHost;
 struct grammar_StmtUninitNs;
 const struct grammar_StmtUninit_vtbl ct_grammar_StmtUninitHost_grammar_StmtUninit_vtable;
+extern void ct_String_Drop_drop(void *self);
 
 struct grammar_StmtUninitHost * ct_grammar_StmtUninitNs_host(void);
 /* selfhost/ct-ast/grammar/StmtUninit.type.ct:135 */

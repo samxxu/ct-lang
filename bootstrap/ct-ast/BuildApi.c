@@ -17,6 +17,7 @@ struct Vec_int;
 struct program_BuildTextNs;
 struct program_BuildApiNs;
 struct program_BuildApi;
+extern void ct_String_Drop_drop(void *self);
 
 char * ct_program_prog_fmt(const char *, ...);
 int ct_program_prog_text_fmt(char * *, int, const char *, ...);

@@ -19,6 +19,7 @@ struct symbols_StructInst;
 struct symbols_AdtTable;
 struct grammar_StmtRangeText;
 struct grammar_StmtRangeTextNs;
+extern void ct_String_Drop_drop(void *self);
 
 int ct_grammar_StmtRangeTextNs_range_word_is(const char * w, int n, const char * kw);
 int ct_grammar_StmtRangeTextNs_loop_count_class(const char * t);
@@ -106,10 +107,10 @@ int ct_grammar_StmtRangeTextNs_map_brace_target_text(struct symbols_Symbols * sy
     if (strpbrk(base, " *[("))     {
         return 0;
     }
-    struct symbols_AdtTable * _ct_tmp359 = ct_symbols_Symbols_adt(sym);
-    ins = _ct_tmp359->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp359->regs->inst, 0);
-    struct symbols_AdtTable * _ct_tmp360 = ct_symbols_Symbols_adt(sym);
-    ii = _ct_tmp360->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp360->regs->inst, base);
+    struct symbols_AdtTable * _ct_tmp366 = ct_symbols_Symbols_adt(sym);
+    ins = _ct_tmp366->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp366->regs->inst, 0);
+    struct symbols_AdtTable * _ct_tmp367 = ct_symbols_Symbols_adt(sym);
+    ii = _ct_tmp367->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp367->regs->inst, base);
     if (((!ins) || (ii < 0)))     {
         return 0;
     }
@@ -225,10 +226,10 @@ int ct_grammar_StmtRangeTextNs_range_vec_target_text(struct symbols_Symbols * sy
     if (strpbrk(base, " *[("))     {
         return 0;
     }
-    struct symbols_AdtTable * _ct_tmp361 = ct_symbols_Symbols_adt(sym);
-    ins = _ct_tmp361->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp361->regs->inst, 0);
-    struct symbols_AdtTable * _ct_tmp362 = ct_symbols_Symbols_adt(sym);
-    ii = _ct_tmp362->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp362->regs->inst, base);
+    struct symbols_AdtTable * _ct_tmp368 = ct_symbols_Symbols_adt(sym);
+    ins = _ct_tmp368->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp368->regs->inst, 0);
+    struct symbols_AdtTable * _ct_tmp369 = ct_symbols_Symbols_adt(sym);
+    ii = _ct_tmp369->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp369->regs->inst, base);
     if (((!ins) || (ii < 0)))     {
         return 0;
     }

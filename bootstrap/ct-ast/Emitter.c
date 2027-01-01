@@ -166,6 +166,7 @@ struct emit_EmitRun;
 struct emit_EmitCfg;
 struct emit_EmitBind;
 const struct emit_EmitOps_vtbl ct_emit_Emitter_emit_EmitOps_vtable;
+extern void ct_String_Drop_drop(void *self);
 
 void ct_emit_ct_emit_set_body_hook(int (*)(const char *, void *, int, int, int *, int));
 void ct_emit_EmitCfg_shell_ctx_init(struct emit_WriterContext * ctx, struct emit_Emitter * e, int unit, int header);
@@ -418,8 +419,8 @@ static int ct_emit_Emitter_emit_EmitOps_emit_unit(void *self, int u) {
     _self->fails.failcol = 0;
     _self->gen.gprefix = _self->view.units[u].nsprefix;
     path = ct_source_ct_scratch_fmt("%s/%s.c", (*_self->abi.outdir), _self->view.units[u].base);
-    struct source_Scratch * _ct_tmp786 = ct_source_Scratch_get();
-    f = ct_source_Scratch_product_open(_ct_tmp786, path, "w");
+    struct source_Scratch * _ct_tmp793 = ct_source_Scratch_get();
+    f = ct_source_Scratch_product_open(_ct_tmp793, path, "w");
     if ((!f))     {
         return _self->__emit_emitops_vptr->fail(_self, "cannot write the output file (a symbolic link or non-regular file is in the way)");
     }

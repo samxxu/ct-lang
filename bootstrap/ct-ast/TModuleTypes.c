@@ -32,4 +32,5 @@ struct tir_TirPools;
 struct tir_TirBody;
 struct tir_TirAdt;
 struct tir_TModule;
+extern void ct_String_Drop_drop(void *self);
 

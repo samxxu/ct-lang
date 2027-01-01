@@ -27,6 +27,7 @@ const struct build_TrNamesOps_vtbl ct_build_Tr_names_build_TrNamesOps_vtable;
 const struct build_AmalgamTrimOps_vtbl ct_build_AmalgamTrim_build_AmalgamTrimOps_vtable;
 const struct build_AmalgamTrimVtableOps_vtbl ct_build_AmalgamTrim_build_AmalgamTrimVtableOps_vtable;
 const struct build_AmalgamTrimFileOps_vtbl ct_build_AmalgamTrim_build_AmalgamTrimFileOps_vtable;
+extern void ct_String_Drop_drop(void *self);
 
 void ct_build_ct_amalgam_free(struct build_Amal_merge *);
 int ct_build_ct_amalgam_merge_header_to(struct build_Amal_buf *, const char *, char * *, int, char * *, int, int);

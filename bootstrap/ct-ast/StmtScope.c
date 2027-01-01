@@ -11,6 +11,7 @@ struct symbols_Symbols;
 struct symbols_Scope;
 struct grammar_StmtScope;
 struct grammar_StmtScopeNs;
+extern void ct_String_Drop_drop(void *self);
 
 int ct_grammar_StmtScopeNs_var_scope(struct symbols_Symbols * sym, int vi);
 int ct_grammar_StmtScopeNs_outlives(struct symbols_Symbols * sym, int target, int source);

@@ -6,6 +6,7 @@
 #line 1 "selfhost/ct-ast/ast/StrPool.type.ct"
 #include <stdlib.h>
 struct ast_StrPool;
+extern void ct_String_Drop_drop(void *self);
 
 struct ast_StrPool * ct_ast_StrPool_get(void);
 int ct_ast_StrPool_begin(struct ast_StrPool *);

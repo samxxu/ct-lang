@@ -239,6 +239,7 @@ struct lir_LmodTypes;
 struct lir_LmodBody;
 struct lir_LmodFunc;
 const struct lir_LModulePlanOps_vtbl ct_lir_LModulePlan_lir_LModulePlanOps_vtable;
+extern void ct_String_Drop_drop(void *self);
 
 struct lir_ct_lshellrow {
     int kind;
@@ -680,8 +681,8 @@ static __attribute__((unused)) int ct_lir_LmodBase_lir_add_int(int * * arr, int 
 
 /* selfhost/ct-ast/lir/LModule.type.ct:615 */
 static __attribute__((unused)) const char * ct_lir_LmodBase_lir_tmp_prefix(int kind) {
-    int _ct_match320 __attribute__((unused)) = (kind);
-    switch ((int)_ct_match320) {
+    int _ct_match327 __attribute__((unused)) = (kind);
+    switch ((int)_ct_match327) {
         case 2:
             {
                 return "_ct_recv";

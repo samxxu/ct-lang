@@ -13,6 +13,7 @@ struct symbols_Symbols;
 struct Vec_int;
 struct ast_Arena;
 struct grammar_ParseUtilOps;
+extern void ct_String_Drop_drop(void *self);
 
 const char * ct_grammar_ParseUtilOps_struct_name_text(const char * spell);
 int ct_grammar_ParseUtilOps_pp_is(const char * text, const char * name);

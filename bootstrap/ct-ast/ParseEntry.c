@@ -21,6 +21,7 @@ struct semantics_TypeCheck;
 struct semantics_Memory;
 struct semantics_ParseEntry;
 struct semantics_PeEntry;
+extern void ct_String_Drop_drop(void *self);
 
 static __attribute__((unused)) int ct_sem_own_reserve(void *, int);
 static __attribute__((unused)) int ct_sem_mark_owned(void *, int, int);

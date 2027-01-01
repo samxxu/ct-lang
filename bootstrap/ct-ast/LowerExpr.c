@@ -117,6 +117,7 @@ struct lir_CondText;
 struct lir_LowerExpr;
 struct lir_LwStep;
 const struct lir_LwStepOps_vtbl ct_lir_LwStep_lir_LwStepOps_vtable;
+extern void ct_String_Drop_drop(void *self);
 
 int ct_lir_LowerSession_lw_call_name(struct lir_LowerSession *, struct tir_Texpr * t);
 int ct_lir_LowerSession_lw_chain_value_receiver(struct lir_LowerSession *, int teid, int * chain, int nc);
@@ -1090,8 +1091,8 @@ static int ct_lir_LwStep_lir_LwStepOps_lw_expr_body(void *self, int teid) {
             return e;
         }
     }
-    struct tir_TExprKind _ct_match846 __attribute__((unused)) = ((struct tir_TExprKind){ .tag = t->kind });
-    switch (_ct_match846.tag) {
+    struct tir_TExprKind _ct_match853 __attribute__((unused)) = ((struct tir_TExprKind){ .tag = t->kind });
+    switch (_ct_match853.tag) {
         case 1:
             {
                 return ct_lir_LowerSession_lw_eb_literal(st, t);

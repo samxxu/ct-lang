@@ -17,6 +17,7 @@ struct Vec_program__MapTable;
 struct lex_TokenStream;
 struct ast_Arena;
 struct semantics_TypeCheck;
+extern void ct_String_Drop_drop(void *self);
 
 const char * ct_semantics_TypeCheck_type_key_text(const char * in);
 int ct_semantics_TypeCheck_tc_fail(struct semantics_TypeCheck * self_, const char * msg);

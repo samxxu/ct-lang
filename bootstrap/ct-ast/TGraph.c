@@ -50,6 +50,7 @@ struct tir_TGraph;
 struct Vec_tir__Tnode;
 struct Vec_tir__Tedge;
 struct tir_Layers;
+extern void ct_String_Drop_drop(void *self);
 
 static void Vec_tir__Tnode__elem_retain(struct tir_Tnode *e);
 static void Vec_tir__Tnode__elem_release(struct tir_Tnode *e);
@@ -940,8 +941,8 @@ int ct_tir_Layers_tg_instances(struct tir_Layers *self, struct tir_TGraph * g, s
     struct symbols_StructInst * ins;
     int n;
     int i;
-    struct symbols_AdtTable * _ct_tmp814 = ct_symbols_Symbols_adt(sym);
-    ins = _ct_tmp814->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp814->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp821 = ct_symbols_Symbols_adt(sym);
+    ins = _ct_tmp821->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp821->regs->inst, (&n));
     for (i = 0; ((i < n) && ins); i++)     {
         int owner;
         int from;

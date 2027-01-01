@@ -97,6 +97,7 @@ struct String;
 struct grammar_StmtControlHost;
 struct grammar_StmtControlNs;
 const struct grammar_StmtControl_vtbl ct_grammar_StmtControlHost_grammar_StmtControl_vtable;
+extern void ct_String_Drop_drop(void *self);
 
 struct grammar_StmtControlHost * ct_grammar_StmtControlNs_host(void);
 /* selfhost/ct-ast/grammar/StmtControl.type.ct:132 */

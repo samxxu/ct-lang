@@ -11,6 +11,7 @@ struct grammar_TypeChk;
 struct grammar_ChkPos;
 struct grammar_ChkHost;
 struct grammar_TypeChkNs;
+extern void ct_String_Drop_drop(void *self);
 
 struct grammar_TypeChkNs * ct_grammar_TypeChkNs_get(void);
 void ct_grammar_TypeChkNs_chk_bind(struct grammar_ChkHost * host);

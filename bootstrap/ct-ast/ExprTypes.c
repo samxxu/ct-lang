@@ -116,6 +116,7 @@ struct grammar_Expr;
 struct grammar_ExprTypesHost;
 const struct grammar_ExprTypes_vtbl ct_grammar_ExprTypesHost_grammar_ExprTypes_vtable;
 const struct grammar_ExprTry_vtbl ct_grammar_ExprTypesHost_grammar_ExprTry_vtable;
+extern void ct_String_Drop_drop(void *self);
 
 static __attribute__((unused)) int ct_chk_h_type(void *, int, char *, int, int *);
 static __attribute__((unused)) const char * ct_chk_h_type_text(void *, int, int *);
@@ -333,13 +334,13 @@ static __attribute__((unused)) const char * ct_grammar_ExprTypesHost_grammar_Exp
     if ((!buf))     {
         return (const char *)(0);
     }
-    struct symbols_AdtTable * _ct_tmp125 = ct_symbols_Symbols_adt(_self->e->wire.sym);
-    inst = _ct_tmp125->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp125->regs->inst, buf);
+    struct symbols_AdtTable * _ct_tmp132 = ct_symbols_Symbols_adt(_self->e->wire.sym);
+    inst = _ct_tmp132->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp132->regs->inst, buf);
     if (inst < 0)     {
         return (const char *)(0);
     }
-    struct symbols_AdtTable * _ct_tmp126 = ct_symbols_Symbols_adt(_self->e->wire.sym);
-    ins = _ct_tmp126->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp126->regs->inst, (&ninst));
+    struct symbols_AdtTable * _ct_tmp133 = ct_symbols_Symbols_adt(_self->e->wire.sym);
+    ins = _ct_tmp133->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp133->regs->inst, (&ninst));
     if (((!ins) || (inst >= ninst)))     {
         return (const char *)(0);
     }
@@ -363,8 +364,8 @@ static __attribute__((unused)) const char * ct_grammar_ExprTypesHost_grammar_Exp
     if (err)     {
         (*err) = "";
     }
-    struct symbols_AdtTable * _ct_tmp127 = ct_symbols_Symbols_adt(_self->e->wire.sym);
-    ins = _ct_tmp127->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp127->regs->inst, (&ninst));
+    struct symbols_AdtTable * _ct_tmp134 = ct_symbols_Symbols_adt(_self->e->wire.sym);
+    ins = _ct_tmp134->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp134->regs->inst, (&ninst));
     if ((((!ins) || (inst < 0)) || (inst >= ninst)))     {
         return (const char *)(0);
     }
@@ -994,22 +995,22 @@ int ct_grammar_ExprTypesHost_ck_mcall_args(struct grammar_ExprTypesHost *self, c
     struct Vec_int * arg_lines = (&ct_grammar_ExprCoreNs_expr_call_site(_self->e->slices.call_check)->arg_line);
     struct Vec_int * arg_cols = (&ct_grammar_ExprCoreNs_expr_call_site(_self->e->slices.call_check)->arg_col);
     if (strncmp(ibase, "struct ", 7) != 0)     {
-        int _ct_retval128 = 0;
+        int _ct_retval135 = 0;
         if (bv.h != 0) (void)ct_Vec_char_p_release(&bv);
         if (bn.h != 0) (void)ct_Vec_char_p_release(&bn);
-        return _ct_retval128;
+        return _ct_retval135;
     }
     base = (ibase + 7);
-    struct symbols_AdtTable * _ct_tmp129 = ct_symbols_Symbols_adt(_self->e->wire.sym);
-    inst = _ct_tmp129->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp129->regs->inst, base);
+    struct symbols_AdtTable * _ct_tmp136 = ct_symbols_Symbols_adt(_self->e->wire.sym);
+    inst = _ct_tmp136->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp136->regs->inst, base);
     if (inst < 0)     {
-        int _ct_retval130 = 0;
+        int _ct_retval137 = 0;
         if (bv.h != 0) (void)ct_Vec_char_p_release(&bv);
         if (bn.h != 0) (void)ct_Vec_char_p_release(&bn);
-        return _ct_retval130;
+        return _ct_retval137;
     }
-    struct symbols_AdtTable * _ct_tmp131 = ct_symbols_Symbols_adt(_self->e->wire.sym);
-    im = _ct_tmp131->regs->impl.__symbols_implops_vptr->ct_impls(&_ct_tmp131->regs->impl, (&nimpls));
+    struct symbols_AdtTable * _ct_tmp138 = ct_symbols_Symbols_adt(_self->e->wire.sym);
+    im = _ct_tmp138->regs->impl.__symbols_implops_vptr->ct_impls(&_ct_tmp138->regs->impl, (&nimpls));
     found = (-1);
     foundm = (-1);
     {
@@ -1036,10 +1037,10 @@ int ct_grammar_ExprTypesHost_ck_mcall_args(struct grammar_ExprTypesHost *self, c
         }
     }
     if (found < 0)     {
-        int _ct_retval132 = 0;
+        int _ct_retval139 = 0;
         if (bv.h != 0) (void)ct_Vec_char_p_release(&bv);
         if (bn.h != 0) (void)ct_Vec_char_p_release(&bn);
-        return _ct_retval132;
+        return _ct_retval139;
     }
     {
         int pair_ok = 0;
@@ -1079,18 +1080,18 @@ int ct_grammar_ExprTypesHost_ck_mcall_args(struct grammar_ExprTypesHost *self, c
                 if (((clnode >= 0) && pair_ok))                 {
                     const char * host = (*ct_ast_Arena_node(_self->e->wire.arena, (*ct_ast_Arena_node(_self->e->wire.arena, foundm)).a)).text;
                     if (ct_grammar_Expr_closure_match(_self->e, (int)((*ct_ast_Arena_node(_self->e->wire.arena, clnode)).num), host, 1, 1) != 0)                     {
-                        int _ct_retval133 = (-1);
+                        int _ct_retval140 = (-1);
                         if (bv.h != 0) (void)ct_Vec_char_p_release(&bv);
                         if (bn.h != 0) (void)ct_Vec_char_p_release(&bn);
-                        return _ct_retval133;
+                        return _ct_retval140;
                     }
                     continue;
                 }
                 if ((!ct_symbols_TypeTextNs_is_container(ibase)))                 {
-                    int _ct_retval134 = ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(ct_grammar_TypeChkNs_chk_pos_line((&_self->e->slices.static_type->pos)), ct_grammar_TypeChkNs_chk_pos_col((&_self->e->slices.static_type->pos))), "a closure cannot be passed to a method argument yet (SH-65); pass '(fn, env)' explicitly", ct_grammar_PsUtilNs_path());
+                    int _ct_retval141 = ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(ct_grammar_TypeChkNs_chk_pos_line((&_self->e->slices.static_type->pos)), ct_grammar_TypeChkNs_chk_pos_col((&_self->e->slices.static_type->pos))), "a closure cannot be passed to a method argument yet (SH-65); pass '(fn, env)' explicitly", ct_grammar_PsUtilNs_path());
                     if (bv.h != 0) (void)ct_Vec_char_p_release(&bv);
                     if (bn.h != 0) (void)ct_Vec_char_p_release(&bn);
-                    return _ct_retval134;
+                    return _ct_retval141;
                 }
             }
         }
@@ -1098,13 +1099,13 @@ int ct_grammar_ExprTypesHost_ck_mcall_args(struct grammar_ExprTypesHost *self, c
     bnt = im[found].ntparams;
     if (bnt > 0)     {
         if (((ct_symbols_TypeInstNs_rows_fill((&bn), bnt) != 0) || (ct_symbols_TypeInstNs_rows_fill((&bv), bnt) != 0)))         {
-            int _ct_retval135 = 0;
-            return _ct_retval135;
+            int _ct_retval142 = 0;
+            return _ct_retval142;
         }
     }
     if (ct_symbols_Symbols_adt(_self->e->wire.sym)->regs->impl.__symbols_implops_vptr->ct_method_bind(&ct_symbols_Symbols_adt(_self->e->wire.sym)->regs->impl, found, inst, ct_Vec_char_p_at(&bn, 0), ct_Vec_char_p_at(&bv, 0), bnt) < 0)     {
-        int _ct_retval136 = 0;
-        return _ct_retval136;
+        int _ct_retval143 = 0;
+        return _ct_retval143;
     }
     ai = args;
     k = 0;
@@ -1123,8 +1124,8 @@ int ct_grammar_ExprTypesHost_ck_mcall_args(struct grammar_ExprTypesHost *self, c
                 }
                 ct_grammar_TypeChkNs_chk_pos_set((&_self->e->slices.static_type->pos), ct_source_PosNs_new(pline, pcol), (k + 1));
                 if (ct_grammar_ExprTypesHost_ck_assignable(_self, fty, out, is_zero, 6) != 0)                 {
-                    int _ct_retval137 = (-1);
-                    return _ct_retval137;
+                    int _ct_retval144 = (-1);
+                    return _ct_retval144;
                 }
             }
             ai = (*ct_ast_Arena_node(_self->e->wire.arena, ai)).next;
@@ -1132,8 +1133,8 @@ int ct_grammar_ExprTypesHost_ck_mcall_args(struct grammar_ExprTypesHost *self, c
             k++;
         }
     }
-    int _ct_retval138 = 0;
-    return _ct_retval138;
+    int _ct_retval145 = 0;
+    return _ct_retval145;
 }
 
 /* selfhost/ct-ast/grammar/ExprTypes.h.ct:753 */
@@ -1177,8 +1178,8 @@ static __attribute__((unused)) const char * ct_ck_type_text(struct grammar_ExprT
     {
         int nk;
         nk = (*ct_ast_Arena_node(self->e->wire.arena, n)).kind;
-        struct ast_NodeKind _ct_match139 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = nk });
-        switch (_ct_match139.tag) {
+        struct ast_NodeKind _ct_match146 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = nk });
+        switch (_ct_match146.tag) {
             case 0:
                 {
                     return (const char *)(0);
@@ -1226,8 +1227,8 @@ static __attribute__((unused)) const char * ct_ck_type_text(struct grammar_ExprT
                     if ((*ct_ast_Arena_node(self->e->wire.arena, n)).aux == 2)                     {
                         return "Str";
                     }
-                    struct ast_StrPool * _ct_tmp140 = ct_ast_StrPool_get();
-                    return ((ct_ast_StrPool_at(_ct_tmp140, (int)((*ct_ast_Arena_node(self->e->wire.arena, n)).num))[0] == '\'') ? "int" : "char *");
+                    struct ast_StrPool * _ct_tmp147 = ct_ast_StrPool_get();
+                    return ((ct_ast_StrPool_at(_ct_tmp147, (int)((*ct_ast_Arena_node(self->e->wire.arena, n)).num))[0] == '\'') ? "int" : "char *");
                 }
             case 10:
                 {
@@ -1585,8 +1586,8 @@ static __attribute__((unused)) const char * ct_ck_type_text(struct grammar_ExprT
                             ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), "'?' needs a Result operand", ct_grammar_PsUtilNs_path());
                             return (const char *)(0);
                         }
-                        struct symbols_AdtTable * _ct_tmp141 = ct_symbols_Symbols_adt(self->e->wire.sym);
-                        oi = _ct_tmp141->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp141->regs->inst, otag);
+                        struct symbols_AdtTable * _ct_tmp148 = ct_symbols_Symbols_adt(self->e->wire.sym);
+                        oi = _ct_tmp148->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp148->regs->inst, otag);
                         oval = self->e->slices.types->__grammar_exprtry_vptr->result_cols_text(self->e->slices.types, oi, (&oerr));
                         if ((!oval))                         {
                             ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), "'?' needs a Result operand", ct_grammar_PsUtilNs_path());
@@ -1602,8 +1603,8 @@ static __attribute__((unused)) const char * ct_ck_type_text(struct grammar_ExprT
                                 ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), "postfix '?' needs a function returning Result", ct_grammar_PsUtilNs_path());
                                 return (const char *)(0);
                             }
-                            struct symbols_AdtTable * _ct_tmp142 = ct_symbols_Symbols_adt(self->e->wire.sym);
-                            oi = _ct_tmp142->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp142->regs->inst, rtag);
+                            struct symbols_AdtTable * _ct_tmp149 = ct_symbols_Symbols_adt(self->e->wire.sym);
+                            oi = _ct_tmp149->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp149->regs->inst, rtag);
                             rval = self->e->slices.types->__grammar_exprtry_vptr->result_cols_text(self->e->slices.types, oi, (&rerr));
                             if ((!rval))                             {
                                 ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), "postfix '?' needs a function returning Result", ct_grammar_PsUtilNs_path());

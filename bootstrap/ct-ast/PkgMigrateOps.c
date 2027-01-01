@@ -10,6 +10,7 @@
 #include <string.h>
 struct pkg_Pkg;
 struct pkg_PkgMigrateOps;
+extern void ct_String_Drop_drop(void *self);
 
 int ct_pkg_PkgMigrateOps_migrate_v2_legacy(struct pkg_PkgMigrateOps *, const char * prog);
 /* selfhost/ct-ast/pkg/PkgMigrateOps.type.ct:29 */

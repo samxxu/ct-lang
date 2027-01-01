@@ -119,6 +119,14 @@ methods Str {
         return ct_str_view(p, len);
     }
 
+    /* View equality: the `Str::eq(a, b)` replacement for `strcmp(a, b) == 0`.
+       Both sides are borrowed `Str` views (build them with from_char_str for
+       NUL-terminated C strings); compares the full byte range in unsigned-byte
+       order (D-036 U3) and never calls libc `strcmp`. */
+    pub static int eq(Str a, Str b) {
+        return ct_str_compare_n(a.ptr, a.len, b.ptr, b.len) == 0;
+    }
+
     pub int len() {
         return self->len;
     }

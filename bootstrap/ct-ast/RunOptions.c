@@ -5,4 +5,5 @@
 
 #line 1 "selfhost/ct-ast/program/RunOptions.type.ct"
 struct program_RunOptions;
+extern void ct_String_Drop_drop(void *self);
 

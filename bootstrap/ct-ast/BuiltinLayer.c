@@ -10,6 +10,7 @@ struct U16Str;
 struct U16String;
 struct build_BuiltinLayerNs;
 struct build_BuiltinLayer;
+extern void ct_String_Drop_drop(void *self);
 
 int ct_build_BuiltinLayerNs_builtin_layer_slot_count(void);
 const char * ct_build_BuiltinLayerNs_builtin_layer_file(int slot);

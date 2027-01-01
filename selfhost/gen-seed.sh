@@ -84,7 +84,11 @@ done
 find lib/core -name '*.shim.h' -type f | while IFS= read -r h; do
     base=$(basename "$h")
     unit=${base%.shim.h}
-    [ -f "$out/$unit.c" ] || continue
+    # The emitter already wrote a core shim into `$out` when a built-in method
+    # lands in `ct_runtime.c` (e.g. Str), even though no `<unit>.c` exists.
+    if [ ! -f "$out/$unit.c" ] && ! grep -q "\"$base\"" "$out"/*.c "$out"/*.h 2>/dev/null; then
+        continue
+    fi
     cp "$h" "$out/$base" || die "cannot copy the shim $h"
 done
 

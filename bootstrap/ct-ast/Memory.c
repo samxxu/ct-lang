@@ -27,6 +27,7 @@ struct semantics_OwnTable;
 struct semantics_LeakState;
 struct semantics_Memory;
 const struct semantics_MemoryOps_vtbl ct_semantics_Memory_semantics_MemoryOps_vtable;
+extern void ct_String_Drop_drop(void *self);
 
 int ct_semantics_Memory_expr_alloc(struct semantics_Memory *, int e);
 int ct_semantics_Memory_ret_same_struct(struct semantics_Memory *, const char * ret, int si);
@@ -126,8 +127,8 @@ static int ct_semantics_Memory_semantics_MemoryOps_expr_mentions(void *self, int
         return 0;
     }
     k = (*ct_ast_Arena_node(_self->arena, e)).kind;
-    struct ast_NodeKind _ct_match787 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = k });
-    switch (_ct_match787.tag) {
+    struct ast_NodeKind _ct_match794 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = k });
+    switch (_ct_match794.tag) {
         case 10:
             {
                 return (strcmp((*ct_ast_Arena_node(_self->arena, e)).text2, name) == 0);
@@ -181,8 +182,8 @@ static int ct_semantics_Memory_semantics_MemoryOps_expr_returns(void *self, int 
         return 0;
     }
     k = (*ct_ast_Arena_node(_self->arena, e)).kind;
-    struct ast_NodeKind _ct_match788 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = k });
-    switch (_ct_match788.tag) {
+    struct ast_NodeKind _ct_match795 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = k });
+    switch (_ct_match795.tag) {
         case 10:
             {
                 return (strcmp((*ct_ast_Arena_node(_self->arena, e)).text2, name) == 0);
@@ -336,8 +337,8 @@ static int ct_semantics_Memory_semantics_MemoryOps_leak_assign(void *self, int n
     bv = (-1);
     if (lhs >= 0)     {
         k = (*ct_ast_Arena_node(_self->arena, lhs)).kind;
-        struct ast_NodeKind _ct_match789 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = k });
-        switch (_ct_match789.tag) {
+        struct ast_NodeKind _ct_match796 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = k });
+        switch (_ct_match796.tag) {
             case 10:
                 {
                     struct symbols_ParseCtx * w11_ctx_382 = ct_symbols_Symbols_ctx(_self->sym);
@@ -839,8 +840,8 @@ int ct_semantics_MemoryScanNs_mentions_live(struct semantics_Memory * self, int 
         return 0;
     }
     k = (*ct_ast_Arena_node(self->arena, e)).kind;
-    struct ast_NodeKind _ct_match790 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = k });
-    switch (_ct_match790.tag) {
+    struct ast_NodeKind _ct_match797 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = k });
+    switch (_ct_match797.tag) {
         case 10:
             {
                 return 1;

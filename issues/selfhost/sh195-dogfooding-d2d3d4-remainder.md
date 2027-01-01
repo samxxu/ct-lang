@@ -1854,3 +1854,71 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
   `emitted_after` 137020→137728（含 M4 合并）；`lang73-census` 重 pin（Expr.h.ct 8218→8353 行）；
   `bash tools/check.sh ratchets` 全绿；`dogfood_metrics --print-main` grammar 域
   `switch=0`、`match` 8→50、`synthetic_match_cast` 未增（51）。
+
+## D3S strcmp→Str::eq 池（2027-01-02，D-136 域片；MISC 收口核账）
+
+六片按域分片（`docs/planning/dev-queue.tsv` 行序；每片独立红→绿→独立 commit，
+≤5 条/片禁 sweep；SH-194 libc-ratchet 只降不增）：
+
+| 片 | 域 | 计划站点（行） | 实测 Mode 3 干净行站点 |
+| --- | --- | ---: | ---: |
+| `SH195-D3S-GRAMMAR` | grammar | 454 | 454 |
+| `SH195-D3S-EMIT` | emit 256 + build 101 | 357 | 356（`Emitter.h.ct:1584` 为注释行，计划按 raw grep 计 1） |
+| `SH195-D3S-SYMSEM` | symbols 85 + semantics 80 | 165 | 165 |
+| `SH195-D3S-PKGCLI` | pkg 111 + cli 74 | 185 | 185 |
+| `SH195-D3S-IR` | tir 54 + lir 54 | 108 | 108 |
+| `SH195-D3S-MISC` | source 3 + lib/core 6 | 9 | 9 |
+| **合计** | | **1,278** | **1,277**（selfhost 1,271 + lib/core 6） |
+
+**MISC 片（本席，2027-01-02）**
+
+- 范围：`selfhost/ct-ast/source/Intern.h.ct` 3 处 + `lib/core/Vec.h.ct` 6 处；`lib/core/Str.h.ct`
+  新增 `pub static int eq(Str a, Str b)`（视图字节等值，`ct_str_compare_n == 0`，不调用 libc
+  `strcmp`）。
+- DAG 注记：`Vec.h.ct` 在内置层加载序中先于 `Str.h.ct`，不能反向依赖 `Str::eq`；6 处
+  `Map<char *, V>` 键比较改为同块内联无符号字节比较（行为同 `strcmp(...) == 0`），并把该
+  注释从“按 strcmp”改为“按内容比对”。compiler 源（`source/Intern.h.ct`）走 `Str::eq(Str::from_char_str(...), ...)`。
+- 红证（T-7，baseline 归档复跑）：`baseline: 9bf1a66ee`，夹具 `test/gates/sh195_d3s_misc.sh`
+  - 命令：`sh test/gates/sh195_d3s_misc.sh .`
+  - 原始输出：`FAIL sh195_d3s_misc: source/Intern.h.ct still has 3 clean strcmp calls; lib/core/Vec.h.ct still has 6 clean strcmp calls; lib/core/Str.h.ct is missing \`pub static int eq(Str a, Str b)\`; source/Intern.h.ct does not use Str::eq at the 3 converted sites`
+  - 退出码：1
+- 绿证：`sh test/gates/sh195_d3s_misc.sh .` → `sh195_d3s_misc: OK (source strcmp=0, lib/core strcmp=0, Str::eq in place)`；
+  夹具接入 `selfhost/check-ast.sh` gate 8（与 SH-195 D2/D3 夹具同段）。
+- 行为验证：临时夹具 `Map<char *, int>` put/get/has/remove/from + `Str::eq` 正反例 build+cc 退出码 0；
+  `bash tools/check.sh ratchets` 全绿（charstr 6821、libc `strcmp=1439`、d2 B7/C11、ADT、trait-name）、
+  `bash tools/check.sh fmt-lock`（1962 canonical）、`g0/g1/g2/g4/g6/g7/g8/g9` 全绿。
+- seed：`gen-seed.sh` 重签（含 `+bootstrap/ct-ast/Str.shim.h`；`ct_runtime.c` 新增
+  `ct_Str_eq`/`ct_Str_from_char_str` 与 String drop，编译器单元因 liveness 带
+  `extern ct_String_Drop_drop`；`gen-seed.sh` 的 lib/core shim 复制条件补 `ct_runtime.c`
+  引用分支，否则无 `Str.c` 时 `Str.shim.h` 被删后 seed 构建会缺头）。
+  合并前 baseline 上 `CFLAGS="-Wall -Wextra -std=c99 -O2" bash selfhost/check-seed.sh` →
+  OK（129 .c + 132 .h，两轮逐字节，负例红）；rebase 到 D4A-Expr（`fe765901f`）后与 `Expr.h.ct`
+  重签 seed 组合为 **129 .c + 132 .h / 152,443 行**，独立 round1 重发与 `bootstrap/ct-ast`
+  逐字节一致。
+  **rebase 环境注记**：上游 D4A-Expr 的 seed `bootstrap/ct-ast/Expr.c` 含 27 条
+  `-Wparentheses-equality`（`if ((kind == 0))` 等，来自 W1 域 `grammar/Expr.h.ct` 的 match 降级），
+  使合并后 HEAD 的默认 `check-seed.sh` / `check-warnings.sh` 在「warning-free」步报红；本 MISC
+  片未改 W1 源文件，留 W1/CI-HEAD-FIX 处理，不在本片就地改他域模块。
+- golden 重 pin（新增 `Str::eq` 进入 `Str` 单元使发射序列号 + Str 表项变化，行为不变）：
+  `test/goldens/ast/38_error_try.c`（+5：`ct_Str_eq` 原型/定义）、
+  `test/goldens/ast/sh130/multi/{emit.c,ct_runtime.c}`、`single/emit.c`（序列号 9017→9195）、
+  `test/goldens/codegen/{greeter,match_adt}.c`（同序列号 + match_adt 表项）；
+  `sh test/gates/sh195_d3_named_output.sh <ct> .` → `3 golden corpora byte-identical`；
+  `bash selfhost/check-goldens-ast.sh <wrapped-ct>` → `check-goldens-ast: 33/33`、`check-emit-goldens: 4/4`。
+- `bash tools/check.sh ratchets` 后 libc pin 只改 `source/Intern.h.ct` strcmp 3 → 0 一行
+  （不扫别文件历史收缩）。
+
+**全池收口核账（1,272 vs SH-194 基线 1,442 差额登记）**
+
+- SH-194 基线（Mode 3，注释/字面量剥离后调用点）：**1,442** 个 `strcmp(`。
+- 计划分片口径按**行**计：**1,272** 行（= grammar 454 + emit 256 + build 101 + symbols 85 +
+  semantics 80 + pkg 111 + cli 74 + tir 54 + lir 54 + source 3；不含 `lib/core` 6 行，后者在
+  SH-194 扫描域外，单独计入 MISC 片）。
+- 差额登记：`1,442 − 1,272 = 170`。拆解：
+  - 同一源码行多处 `strcmp`（多为 `||` 链/多分支并列），调用点数 > 行数，贡献 **171**；
+  - 计划行数中 `emit/Emitter.h.ct:1584` 是注释行（raw grep 命中，Mode 3 干净口径不算），
+    计划行数多计 1，故按计划口径差额为 `171 − 1 = 170`；
+  - 按 Mode 3 干净口径实测行站点为 1,271（selfhost）+ 6（lib/core）= 1,277，对应
+    `1,442 − 1,271 = 171`。
+- 收口后 SH-194 域剩余 `strcmp` 应仅剩这 1,442 中的未转换部分（五域片全部合入后归零）；
+  `libc-ratchet-baseline.tsv` 随各片只降不升（MISC 片把 `source/Intern.h.ct` 3 → 0）。

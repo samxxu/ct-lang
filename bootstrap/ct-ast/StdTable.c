@@ -9,6 +9,7 @@
 struct grammar_ParseSupport;
 struct grammar_StdTable;
 struct grammar_StdRow;
+extern void ct_String_Drop_drop(void *self);
 
 struct grammar_StdRow {
     const char * name;

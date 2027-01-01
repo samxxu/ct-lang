@@ -45,6 +45,7 @@ struct lir_LowerWalk;
 struct lir_LowerTables;
 struct lir_LowerSession;
 struct lir_LowerHooks;
+extern void ct_String_Drop_drop(void *self);
 
 struct Vec_lir__HoistRef {
     struct Buf * h;

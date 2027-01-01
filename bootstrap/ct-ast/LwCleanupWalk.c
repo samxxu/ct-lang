@@ -18,6 +18,7 @@
 struct lir_Lexpr;
 struct lir_LModule;
 struct lir_LwCleanupWalk;
+extern void ct_String_Drop_drop(void *self);
 
 int ct_lir_LwCleanupWalk_lw_cleanup_names(struct lir_LModule * l, int eid, const char * name);
 int ct_lir_LwCleanupWalk_lw_cleanup_hands(struct lir_LModule * l, int eid, const char * name);

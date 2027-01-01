@@ -6,6 +6,11 @@
 #include <stdlib.h>
 #include <string.h>
 #line 1 "lib/core/Result.h.ct"
+#line 1 "lib/core/Str.h.ct"
+#include "Str.shim.h"
+#line 1 "lib/core/String.h.ct"
+#define _Atomic(T) T
+#line 50 "lib/core/String.h.ct"
 struct Buf;
 struct Str;
 struct StrHdr;
@@ -588,6 +593,7 @@ struct cli_FmtEmit;
 struct cli_FmtFlow;
 struct cli_Fmt;
 struct MainNs;
+extern void ct_String_Drop_drop(void *self);
 
 static void Vec_char_p__elem_retain(char * *e);
 static void Vec_char_p__elem_release(char * *e);
@@ -603,6 +609,20 @@ static void Result_char_p_int__elem_retain(char * *e);
 static void Result_char_p_int__elem_release(char * *e);
 static void Result_char_p_int__elem2_retain(int *e);
 static void Result_char_p_int__elem2_release(int *e);
+
+struct Str ct_str_view(const char *, int);
+
+struct Str ct_Str_from_char_str(const char * p);
+
+int ct_Str_eq(struct Str a, struct Str b);
+
+void ct_str_live_add(int delta);
+
+struct String ct_str_alloc(const char *, int);
+struct String ct_str_format(const struct Str *);
+
+struct String ct_String_retain(struct String *);
+void ct_String_release(struct String *);
 
 int ct_Vec_char_p_len(void *self) {
     struct Vec_char_p *_self = self;
@@ -1221,4 +1241,181 @@ static void __attribute__((unused)) Result_char_p_int__elem2_retain(int *e) {
 }
 static void __attribute__((unused)) Result_char_p_int__elem2_release(int *e) {
     (void)e;
+}
+struct Str ct_Str_from_char_str(const char * p) {
+    if (p == 0)     {
+        return ct_str_view(0, 0);
+    }
+    return ct_str_view(p, ct_str_len(p));
+}
+
+int ct_Str_eq(struct Str a, struct Str b) {
+    return (ct_str_compare_n(a.ptr, a.len, b.ptr, b.len) == 0);
+}
+
+struct Str ct_str_view(const char * p, int len) {
+    struct Str v;
+    v.ptr = p;
+    v.len = len;
+    return v;
+}
+
+static inline __attribute__((unused)) int _ct_atomic_load_int(_Atomic(int) *p) {
+    return __atomic_load_n((int *)p, __ATOMIC_SEQ_CST);
+}
+static inline __attribute__((unused)) void _ct_atomic_store_int(_Atomic(int) *p, int v) {
+    __atomic_store_n((int *)p, v, __ATOMIC_SEQ_CST);
+}
+static inline __attribute__((unused)) _Bool _ct_atomic_cas_int(_Atomic(int) *p, int *e, int v) {
+    return __atomic_compare_exchange_n((int *)p, e, v, 0,
+                                       __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);
+}
+static inline __attribute__((unused)) long _ct_atomic_load_long(_Atomic(long) *p) {
+    return __atomic_load_n((long *)p, __ATOMIC_SEQ_CST);
+}
+static inline __attribute__((unused)) void _ct_atomic_store_long(_Atomic(long) *p, long v) {
+    __atomic_store_n((long *)p, v, __ATOMIC_SEQ_CST);
+}
+static inline __attribute__((unused)) _Bool _ct_atomic_cas_long(_Atomic(long) *p, long *e, long v) {
+    return __atomic_compare_exchange_n((long *)p, e, v, 0,
+                                       __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);
+}
+static inline __attribute__((unused)) _Bool _ct_atomic_load_bool(_Atomic(_Bool) *p) {
+    return __atomic_load_n((_Bool *)p, __ATOMIC_SEQ_CST);
+}
+static inline __attribute__((unused)) void _ct_atomic_store_bool(_Atomic(_Bool) *p, _Bool v) {
+    __atomic_store_n((_Bool *)p, v, __ATOMIC_SEQ_CST);
+}
+static inline __attribute__((unused)) _Bool _ct_atomic_cas_bool(_Atomic(_Bool) *p, _Bool *e, _Bool v) {
+    return __atomic_compare_exchange_n((_Bool *)p, e, v, 0,
+                                       __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);
+}
+static inline __attribute__((unused)) void *_ct_atomic_load_ptr(_Atomic(void *) *p) {
+    return __atomic_load_n((void **)p, __ATOMIC_SEQ_CST);
+}
+static inline __attribute__((unused)) void _ct_atomic_store_ptr(_Atomic(void *) *p, void *v) {
+    __atomic_store_n((void **)p, v, __ATOMIC_SEQ_CST);
+}
+static inline __attribute__((unused)) _Bool _ct_atomic_cas_ptr(_Atomic(void *) *p, void **e, void *v) {
+    return __atomic_compare_exchange_n((void **)p, e, v, 0,
+                              __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);
+}
+static _Atomic(int) ct_str_live = 0;
+void ct_String_Drop_drop(void *self) {
+    struct String *_self = self;
+    struct StrHdr * h;
+    if (_self->ptr == 0)     {
+        return;
+    }
+    h = (struct StrHdr *)(((char *)(_self->ptr) - sizeof(struct StrHdr)));
+    if (h->refs < 0)     {
+        return;
+    }
+    h->refs = (h->refs - 1);
+    if (h->refs == 0)     {
+        ct_str_live_add((-1));
+        free(h);
+    }
+    _self->ptr = 0;
+    _self->len = 0;
+}
+
+struct String ct_String_retain(struct String *self) {
+    struct String *_self = self;
+    struct String r = { 0 };
+    struct StrHdr * h;
+    r.ptr = _self->ptr;
+    r.len = _self->len;
+    if (r.ptr == 0)     {
+        struct String _ct_retval8 = r;
+        return _ct_retval8;
+    }
+    h = (struct StrHdr *)(((char *)(r.ptr) - sizeof(struct StrHdr)));
+    if (h->refs >= 0)     {
+        h->refs = (h->refs + 1);
+    }
+    struct String _ct_retval9 = r;
+    return _ct_retval9;
+}
+void ct_String_release(struct String *self) {
+    struct String *_self = self;
+    struct StrHdr * h;
+    if (_self->ptr == 0)     {
+        return;
+    }
+    h = (struct StrHdr *)(((char *)(_self->ptr) - sizeof(struct StrHdr)));
+    if (h->refs < 0)     {
+        return;
+    }
+    h->refs = (h->refs - 1);
+    if (h->refs == 0)     {
+        ct_str_live_add((-1));
+        free(h);
+    }
+    _self->ptr = 0;
+    _self->len = 0;
+}
+
+void ct_str_live_add(int delta) {
+    int old = _ct_atomic_load_int((&ct_str_live));
+    while ((!_ct_atomic_cas_int((&ct_str_live), (&old), (old + delta))))     {
+    }
+}
+struct String ct_str_alloc(const char * p, int len) {
+    struct String s = { 0 };
+    struct StrHdr * h;
+    int i;
+    if (len < 0)     {
+        len = 0;
+    }
+    h = (struct StrHdr *)(malloc(((sizeof(struct StrHdr) + (size_t)(len)) + 1)));
+    if (h == 0)     {
+        abort();
+    }
+    h->refs = 1;
+    h->aux = 0;
+    ct_str_live_add(1);
+    s.ptr = (char *)((h + 1));
+    s.len = len;
+    for (i = 0; i < len; i++)     {
+        s.ptr[i] = (p ? p[i] : 0);
+    }
+    s.ptr[len] = 0;
+    struct String _ct_retval10 = s;
+    return _ct_retval10;
+}
+struct String ct_str_format(const struct Str * parts) {
+    struct String s = { 0 };
+    struct StrHdr * h;
+    int i;
+    int total;
+    int off;
+    if (parts == 0)     {
+        struct String _ct_retval11 = ct_str_alloc(0, 0);
+        ct_String_release(&s);
+        return _ct_retval11;
+    }
+    total = 0;
+    for (i = 0; parts[i].len >= 0; i++)     {
+        total += parts[i].len;
+    }
+    h = (struct StrHdr *)(malloc(((sizeof(struct StrHdr) + (size_t)(total)) + 1)));
+    if (h == 0)     {
+        abort();
+    }
+    h->refs = 1;
+    h->aux = 0;
+    ct_str_live_add(1);
+    s.ptr = (char *)((h + 1));
+    s.len = total;
+    off = 0;
+    for (i = 0; ((parts[i].len >= 0) && (off < total)); i++)     {
+        if (((parts[i].len > 0) && (parts[i].ptr != 0)))         {
+            memcpy((s.ptr + off), parts[i].ptr, (size_t)(parts[i].len));
+            off += parts[i].len;
+        }
+    }
+    s.ptr[total] = 0;
+    struct String _ct_retval12 = s;
+    return _ct_retval12;
 }

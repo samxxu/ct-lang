@@ -7,6 +7,7 @@
 struct ast_OutConv;
 struct ast_ArgTemp;
 struct ast_CallTemps;
+extern void ct_String_Drop_drop(void *self);
 
 int ct_ast_CallTemps_nargtemp(struct ast_CallTemps *);
 void ct_ast_CallTemps_set_nargtemp(struct ast_CallTemps *, int v);

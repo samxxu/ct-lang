@@ -14,6 +14,7 @@
 #define CAP_LIMIT 65536
 struct build_Cache;
 const struct build_CacheOps_vtbl ct_build_Cache_build_CacheOps_vtable;
+extern void ct_String_Drop_drop(void *self);
 
 struct build_Cache * ct_build_Cache_get(void);
 /* selfhost/ct-ast/build/Cache.type.ct:51 */

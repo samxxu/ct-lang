@@ -12,6 +12,7 @@
 #define NODE_LIMIT 16777216
 struct ast_Node;
 struct ast_Arena;
+extern void ct_String_Drop_drop(void *self);
 
 struct ast_Arena {
     struct ast_Node * nodes;

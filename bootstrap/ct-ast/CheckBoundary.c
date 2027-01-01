@@ -12,6 +12,7 @@ struct semantics_CheckOpts;
 struct semantics_CheckPoint;
 struct build_CheckBoundaryNs;
 struct build_CheckBoundary;
+extern void ct_String_Drop_drop(void *self);
 
 void ct_build_CheckBoundaryNs_check_boundary_bind(void * ty, void * mem);
 int ct_build_CheckBoundaryNs_check_boundary_reset(struct program_Program * prog, int check_mode, int types_level);

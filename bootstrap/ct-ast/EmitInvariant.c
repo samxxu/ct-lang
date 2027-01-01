@@ -122,6 +122,7 @@
 #define P_INC 1
 struct emit_Emitter;
 const struct emit_EmitInvariant_vtbl ct_emit_Emitter_emit_EmitInvariant_vtable;
+extern void ct_String_Drop_drop(void *self);
 
 /* selfhost/ct-ast/emit/EmitInvariant.type.ct:150 */
 static int ct_emit_Emitter_emit_EmitInvariant_invariant_edge(void *self, int head, int err_exit, int at) {

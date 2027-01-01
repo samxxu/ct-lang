@@ -21,6 +21,7 @@ struct symbols_AdtTable;
 struct grammar_ExprTypeText;
 struct grammar_ExprTypeTextNs;
 struct grammar_ExprTypeTextSubstNs;
+extern void ct_String_Drop_drop(void *self);
 
 int ct_grammar_ExprTypeTextNs_id_char(int c);
 int ct_grammar_ExprTypeTextNs_qual_at(const char * p, int prev_id);
@@ -410,8 +411,8 @@ int ct_grammar_ExprTypeTextSubstNs_inst_impl_score(struct symbols_Symbols * sym,
     int tp;
     struct symbols_StructImpl * im;
     int nimpls;
-    struct symbols_AdtTable * _ct_tmp73 = ct_symbols_Symbols_adt(sym);
-    im = _ct_tmp73->regs->impl.__symbols_implops_vptr->ct_impls(&_ct_tmp73->regs->impl, (&nimpls));
+    struct symbols_AdtTable * _ct_tmp80 = ct_symbols_Symbols_adt(sym);
+    im = _ct_tmp80->regs->impl.__symbols_implops_vptr->ct_impls(&_ct_tmp80->regs->impl, (&nimpls));
     if ((((!im) || (ii < 0)) || (ii >= nimpls)))     {
         return 0;
     }

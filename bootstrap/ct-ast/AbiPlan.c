@@ -10,6 +10,7 @@
 #define ABI_MAX_PARAMS  16
 struct program_AbiMethod;
 struct program_AbiPlan;
+extern void ct_String_Drop_drop(void *self);
 
 struct program_AbiPlan * ct_program_AbiPlan_get(void);
 void ct_program_AbiPlan_abi_plan_reset(struct program_AbiPlan *);

@@ -6,4 +6,5 @@
 #line 1 "selfhost/ct-ast/grammar/CallSite.type.ct"
 struct Vec_int;
 struct grammar_CallSite;
+extern void ct_String_Drop_drop(void *self);
 

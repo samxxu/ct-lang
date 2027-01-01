@@ -17,6 +17,7 @@ struct program_Program;
 struct semantics_CheckEntry;
 struct semantics_CheckOpts;
 struct semantics_CheckPoint;
+extern void ct_String_Drop_drop(void *self);
 
 void ct_semantics_CheckOpts_ct_check_entry_bind(void * ty, void * mem);
 void ct_semantics_CheckOpts_ct_check_entry_set_path(const char * path);

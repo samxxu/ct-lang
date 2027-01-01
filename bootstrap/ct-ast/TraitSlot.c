@@ -17,6 +17,7 @@ struct symbols_MethodSig;
 struct symbols_Symbols;
 struct ast_Arena;
 struct semantics_TraitSlot;
+extern void ct_String_Drop_drop(void *self);
 
 struct semantics_TraitSlot * ct_semantics_TraitSlot_get(void);
 void ct_semantics_TraitSlot_ct_trait_slot_set_sym(struct symbols_Symbols * sym);

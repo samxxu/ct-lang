@@ -23,6 +23,7 @@ struct lex_TokenStream;
 struct ast_Arena;
 struct grammar_ExprPure;
 struct grammar_ExprPureNs;
+extern void ct_String_Drop_drop(void *self);
 
 int ct_grammar_ExprPureNs_arg_count(struct ast_Arena * a, int first);
 int ct_grammar_ExprPureNs_slice_range_ahead(struct lex_TokenStream * ts);
@@ -171,19 +172,19 @@ int ct_grammar_ExprPureNs_expr_is_builtin_Box_type(struct symbols_Symbols * sym,
     if (strncmp(base, "struct ", 7) == 0)     {
         base += 7;
     }
-    struct symbols_AdtTable * _ct_tmp74 = ct_symbols_Symbols_adt(sym);
-    inst = _ct_tmp74->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp74->regs->inst, base);
+    struct symbols_AdtTable * _ct_tmp81 = ct_symbols_Symbols_adt(sym);
+    inst = _ct_tmp81->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp81->regs->inst, base);
     if (inst < 0)     {
         return 0;
     }
-    struct symbols_AdtTable * _ct_tmp75 = ct_symbols_Symbols_adt(sym);
-    ins = _ct_tmp75->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp75->regs->inst, (&tn));
+    struct symbols_AdtTable * _ct_tmp82 = ct_symbols_Symbols_adt(sym);
+    ins = _ct_tmp82->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp82->regs->inst, (&tn));
     if ((!ins))     {
         return 0;
     }
     ti = ins[inst].tmpl_row;
-    struct symbols_AdtTable * _ct_tmp76 = ct_symbols_Symbols_adt(sym);
-    tps = _ct_tmp76->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp76->regs->tmpl, (&tn));
+    struct symbols_AdtTable * _ct_tmp83 = ct_symbols_Symbols_adt(sym);
+    tps = _ct_tmp83->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp83->regs->tmpl, (&tn));
     if (((ti < 0) || (!tps)))     {
         return 0;
     }

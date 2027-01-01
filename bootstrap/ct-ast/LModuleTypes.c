@@ -41,4 +41,5 @@ struct lir_LModulePlan;
 struct lir_LModule;
 struct lir_LMapRow;
 struct lir_LSpellRow;
+extern void ct_String_Drop_drop(void *self);
 

@@ -9,6 +9,7 @@ struct diag_DiagRegistry;
 struct diag_DiagCodeNs;
 struct diag_DiagCodeRow;
 struct diag_DiagWarnCodeRow;
+extern void ct_String_Drop_drop(void *self);
 
 struct diag_DiagCodeRow {
     const char * needle;

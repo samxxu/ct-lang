@@ -6,4 +6,5 @@
 #line 1 "selfhost/ct-ast/program/UnitTable.type.ct"
 struct program_UnitTable;
 struct Vec_program__Unit;
+extern void ct_String_Drop_drop(void *self);
 

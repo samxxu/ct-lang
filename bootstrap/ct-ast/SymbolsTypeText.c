@@ -20,6 +20,7 @@ struct Vec_char_p;
 struct symbols_SymbolsTypeText;
 struct symbols_TypeTextNs;
 struct symbols_TypeInstNs;
+extern void ct_String_Drop_drop(void *self);
 
 const char * ct_symbols_TypeTextNs_adt_strip_text(const char * in);
 const char * ct_symbols_TypeTextNs_generic_subst_text(const char * in, const char * word, const char * repl);
@@ -303,8 +304,8 @@ const char * ct_symbols_TypeTextNs_impl_arg_canon(const char * arg) {
     if (strncmp(s, "struct ", 7) == 0)     {
         s += 7;
     }
-    struct source_Scratch * _ct_tmp25 = ct_source_Scratch_get();
-    out = ct_source_Scratch_scratch_alloc(_ct_tmp25, ((int)(strlen(s)) + 1));
+    struct source_Scratch * _ct_tmp32 = ct_source_Scratch_get();
+    out = ct_source_Scratch_scratch_alloc(_ct_tmp32, ((int)(strlen(s)) + 1));
     while ((*s))     {
         if ((((*s) != ' ') && ((*s) != '\t')))         {
             out[n++] = (*s);

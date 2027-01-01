@@ -21,6 +21,7 @@ struct pkg_LockBuffer;
 struct pkg_RecBuffer;
 struct Vec_pkg__PkgRec;
 struct pkg_Pkg;
+extern void ct_String_Drop_drop(void *self);
 
 static void Vec_pkg__PkgRec__elem_retain(struct pkg_PkgRec *e);
 static void Vec_pkg__PkgRec__elem_release(struct pkg_PkgRec *e);

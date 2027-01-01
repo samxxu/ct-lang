@@ -13,6 +13,7 @@ struct build_EmitBoundaryRun;
 struct build_EmitBoundaryPlan;
 struct build_EmitBoundaryCfg;
 struct build_EmitBoundary;
+extern void ct_String_Drop_drop(void *self);
 
 int ct_build_EmitBoundaryRun_program(int prog);
 int ct_build_EmitBoundaryRun_header(const char * outc);

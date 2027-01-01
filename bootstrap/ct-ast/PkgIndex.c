@@ -15,6 +15,7 @@
 #define INDEX_ERR_MSG_OFF  36
 struct pkg_IndexModelNs;
 struct pkg_PkgIndex;
+extern void ct_String_Drop_drop(void *self);
 
 int ct_pkg_IndexModelNs_index_err_add(char * * errs, int * nerr, int * cerr, int line, const char * kind, const char * msg);
 void ct_pkg_IndexModelNs_index_json_str(const char * s);

@@ -7,6 +7,7 @@
 #include <stdio.h>
 struct program_BuildCtxNs;
 struct program_BuildCtx;
+extern void ct_String_Drop_drop(void *self);
 
 void ct_program_BuildCtxNs_build_ctx_bind(struct program_BuildCtx * ctx, void * arena, void * sym);
 /* selfhost/ct-ast/program/BuildCtx.type.ct:34 */

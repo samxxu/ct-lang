@@ -20,6 +20,7 @@ struct semantics_BndUnit;
 struct semantics_BndScan;
 struct semantics_BndImports;
 struct semantics_BndTables;
+extern void ct_String_Drop_drop(void *self);
 
 int ct_semantics_parse_boundary_visible_aliases(struct program_Program *, int, int (*)(void *, int, int), void *);
 void ct_semantics_BndCfg_init(void);

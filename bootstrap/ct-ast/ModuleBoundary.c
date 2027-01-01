@@ -22,6 +22,7 @@ struct Vec_char;
 struct build_CstdScanNs;
 struct build_ModuleBoundaryNs;
 struct build_ModuleBoundary;
+extern void ct_String_Drop_drop(void *self);
 
 int ct_build_ModuleBoundaryNs_c_manifest_boundary(const char * dir);
 int ct_build_ModuleBoundaryNs_ct_append_flags(char * * buf, int * cap, int init, const char * val);
@@ -653,9 +654,9 @@ int ct_build_CstdScanNs_shim_keyword_macro(FILE * f) {
     int found;
     struct Vec_char line = { 0 };
     if ((!f))     {
-        int _ct_retval791 = 0;
+        int _ct_retval798 = 0;
         if (line.h != 0) (void)ct_Vec_char_release(&line);
-        return _ct_retval791;
+        return _ct_retval798;
     }
     state = 0;
     found = 0;
@@ -792,7 +793,7 @@ int ct_build_CstdScanNs_shim_keyword_macro(FILE * f) {
     }
     ct_Vec_char_push(&line, (char)(0));
     (void)(ct_Vec_char_release(&line));
-    int _ct_retval792 = found;
-    return _ct_retval792;
+    int _ct_retval799 = found;
+    return _ct_retval799;
 }
 

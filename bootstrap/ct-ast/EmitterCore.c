@@ -45,6 +45,7 @@ struct emit_EmitClosure;
 struct emit_EmitMapScratch;
 struct emit_Emitter;
 struct emit_WriterContext;
+extern void ct_String_Drop_drop(void *self);
 
 const char * ct_emit_EmitName_export_name(const char * name);
 const char * ct_emit_EmitName_export_join(const char * a, const char * b, const char * c);
@@ -120,9 +121,9 @@ int ct_emit_Emitter_emit_user_marker(struct emit_Emitter *self, int n) {
     if (((n < _self->view.units[_self->view.cur_unit].node_start) || (n >= _self->view.units[_self->view.cur_unit].node_end)))     {
         return 0;
     }
-    struct source_Scratch * _ct_tmp291 = ct_source_Scratch_get();
-    struct source_Scratch * _ct_tmp292 = ct_source_Scratch_get();
-    cpath = ct_source_Scratch_comment_string(_ct_tmp291, ct_source_Scratch_stable_path(_ct_tmp292, _self->env.path));
+    struct source_Scratch * _ct_tmp298 = ct_source_Scratch_get();
+    struct source_Scratch * _ct_tmp299 = ct_source_Scratch_get();
+    cpath = ct_source_Scratch_comment_string(_ct_tmp298, ct_source_Scratch_stable_path(_ct_tmp299, _self->env.path));
     fprintf(_self->env.out, "/* %s:%d */\n", cpath, (*ct_ast_Arena_node(_self->env.arena, n)).line);
     return 0;
 }

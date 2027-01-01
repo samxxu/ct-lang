@@ -91,4 +91,5 @@
 #define U_NOT 2
 #define U_BNOT 3
 #define CT_EXPR_CLOSURE_HINT "tier 1: trait Op { int call(int x); } struct A { int n; } use Op; impl Op for A { int call(int x) { return x + self->n; } }"
+extern void ct_String_Drop_drop(void *self);
 

@@ -37,6 +37,7 @@ struct grammar_StmtSlices;
 struct grammar_StmtWire;
 struct grammar_StmtJump;
 struct grammar_StmtDecl;
+extern void ct_String_Drop_drop(void *self);
 
 static void Vec_grammar__LabelRow__elem_retain(struct grammar_LabelRow *e);
 static void Vec_grammar__LabelRow__elem_release(struct grammar_LabelRow *e);

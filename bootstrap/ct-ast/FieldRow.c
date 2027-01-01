@@ -6,4 +6,5 @@
 
 #line 1 "selfhost/ct-ast/symbols/FieldRow.trait.ct"
 struct symbols_Field;
+extern void ct_String_Drop_drop(void *self);
 

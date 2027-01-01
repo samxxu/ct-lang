@@ -12,6 +12,7 @@ struct source_Pos;
 struct semantics_DiagApiNs;
 struct semantics_DiagWarnNs;
 struct semantics_DiagApi;
+extern void ct_String_Drop_drop(void *self);
 
 int ct_semantics_DiagWarnNs_diagapi_sem_error(struct source_Pos pos, const char * msg, const char * path);
 int ct_semantics_DiagWarnNs_diagapi_sem_note(struct source_Pos pos, const char * msg, const char * path);

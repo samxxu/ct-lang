@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "Str.shim.h"
 
 struct Buf;
 struct Str;
@@ -595,6 +596,18 @@ struct Buf {
     int cap;
     void * data;
 };
+struct Str {
+    const char * ptr;
+    int len;
+};
+struct StrHdr {
+    int refs;
+    int aux;
+};
+struct String {
+    char * ptr;
+    int len;
+};
 struct Vec_char_p {
     struct Buf * h;
 };
@@ -653,5 +666,17 @@ struct Result_int_int ct_Result_int_int_retain(void *self);
 
 void ct_Result_char_p_int_release(void *self);
 struct Result_char_p_int ct_Result_char_p_int_retain(void *self);
+
+struct Str ct_Str_from_char_str(const char * p);
+
+int ct_Str_eq(struct Str a, struct Str b);
+
+void ct_String_Drop_drop(void *);
+
+struct String ct_str_alloc(const char *, int);
+struct String ct_str_format(const struct Str *);
+
+struct String ct_String_retain(struct String *);
+void ct_String_release(struct String *);
 
 #endif

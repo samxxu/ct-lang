@@ -149,6 +149,7 @@ const struct build_ModuleOptionsOps_vtbl ct_build_ModuleOptions_build_ModuleOpti
 const struct build_ModuleBuildOps_vtbl ct_build_ModuleBuild_build_ModuleBuildOps_vtable;
 const struct build_ModuleLoadOps_vtbl ct_build_ModuleLoad_build_ModuleLoadOps_vtable;
 const struct build_ModuleFinishOps_vtbl ct_build_ModuleFinish_build_ModuleFinishOps_vtable;
+extern void ct_String_Drop_drop(void *self);
 
 static __attribute__((unused)) int ct_mod_visible_alias_reaches(void *, int, int);
 void ct_build_ct_module_free_flags(void);

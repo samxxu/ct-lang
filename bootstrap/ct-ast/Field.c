@@ -7,6 +7,7 @@
 struct Buf;
 struct symbols_Field;
 struct Vec_symbols__Field;
+extern void ct_String_Drop_drop(void *self);
 
 static void Vec_symbols__Field__elem_retain(struct symbols_Field *e);
 static void Vec_symbols__Field__elem_release(struct symbols_Field *e);

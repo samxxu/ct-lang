@@ -247,6 +247,7 @@ struct lir_LowerConfig;
 struct lir_LwHostNs1;
 struct lir_LwHostNs2;
 struct lir_LwSessionFactory;
+extern void ct_String_Drop_drop(void *self);
 
 void ct_lir_ct_lir_set_calltemps(struct ast_CallTemps *);
 static __attribute__((unused)) int ct_lw_cb_block_stmt(struct lir_LowerSession *, int, int, int);

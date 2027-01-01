@@ -28,6 +28,7 @@ struct pkg_PkgShaNsRec;
 struct pkg_PkgStoreNsRec;
 const struct pkg_ct_PkgShaNsRecOps_vtbl ct_pkg_PkgShaNsRec_pkg_ct_PkgShaNsRecOps_vtable;
 const struct pkg_ct_PkgStoreNsRecOps_vtbl ct_pkg_PkgStoreNsRec_pkg_ct_PkgStoreNsRecOps_vtable;
+extern void ct_String_Drop_drop(void *self);
 
 void ct_pkg_PkgShaNs_sha256_init(struct pkg_Sha256 * s);
 void ct_pkg_PkgShaNs_sha256_block(struct pkg_Sha256 * s, const unsigned char * p);

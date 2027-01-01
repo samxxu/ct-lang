@@ -11110,6 +11110,14 @@ else
 fi
 
 echo
+echo "== SH-195 D3S-MISC: source + lib/core strcmp -> Str::eq slice =="
+if bash test/gates/sh195_d3s_misc.sh "$root" >"$work/sh195d3sm.out" 2>"$work/sh195d3sm.err"; then
+    ok "SH-195 D3S-MISC: $(tail -n 1 "$work/sh195d3sm.out")"
+else
+    bad "SH-195 D3S-MISC" "$(tail -n 6 "$work/sh195d3sm.out" "$work/sh195d3sm.err" | tr '\n' ' ')"
+fi
+
+echo
 echo "== SH-195 D3: named output byte-identical (codegen goldens) =="
 if bash test/gates/sh195_d3_named_output.sh "$work/ct-ast" >"$work/sh195d3.out" 2>"$work/sh195d3.err"; then
     ok "SH-195 D3 named output: $(tail -n 1 "$work/sh195d3.out")"

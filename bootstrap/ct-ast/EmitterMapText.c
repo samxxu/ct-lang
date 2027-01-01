@@ -22,6 +22,7 @@
 struct ast_Arena;
 struct emit_EmitMapTextNs;
 struct emit_EmitterMapText;
+extern void ct_String_Drop_drop(void *self);
 
 const char * ct_emit_EmitMapTextNs_bind_key_text(const char * in);
 const char * ct_emit_EmitMapTextNs_clean_type_text(const char * in);

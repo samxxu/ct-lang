@@ -17,6 +17,7 @@
 struct pkg_Pkg;
 struct pkg_PkgGitNs;
 struct pkg_PkgGit;
+extern void ct_String_Drop_drop(void *self);
 
 int ct_pkg_PkgGitNs_pkgo_scrub(struct pkg_Pkg * self_, const char * in, char * * out, int * cap);
 int ct_pkg_PkgGitNs_pkgo_git_diag(struct pkg_Pkg * self_, const char * errfile, const char * cache, const char * spec);
