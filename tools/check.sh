@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # tools/check.sh - governance gate entry (not part of selfhost/check-all.sh).
 #
-# Usage: tools/check.sh g0 | g1 | g2 | g4 | g5 | g6 | g7 | g8 | g9
+# Usage: tools/check.sh g0 | g1 | g2 | g4 | g5 | g6 | g7 | g8 | g9 | ratchets
 #
 # These are the AGENTS 6.4 governance gates.  The project's thirteen hard gates
 # remain in selfhost/check-all.sh; this entry makes every governance gate
@@ -204,6 +204,29 @@ fmt_lock() {
     python3 "$root/tools/gates/fmt_lock_check.py" "$root"
 }
 
+# SH-227-FIX: the ratchet aggregate. One entry runs every shrink-only gate in
+# the family (all second-scale python judges); the PI closeout must run this
+# green before a task is marked done, so a silent pin escape can no longer
+# hide between per-gate invocations.
+ratchets() {
+    charstr_ratchet
+    libc_ratchet
+    adt_signals
+    trait_names
+}
+
+# MULTIWS-1 A2 (D-134): workspace scope gate. Judges changed file paths against
+# docs/planning/workspace-map.tsv; domain comes from $1, else WS_SCOPE_DOMAIN,
+# else DEV_LOOP_DOMAIN. Shared areas (tools/docs/test/issues, selfhost top
+# level) are allowed for every domain; touching another domain's module is red.
+ws_scope() {
+    gate=ws-scope
+    python3 "$root/tools/gates/ws_scope_check.py" --selftest >/dev/null || {
+        fail "ws-scope selftest"; return 1; }
+    python3 "$root/tools/gates/ws_scope_check.py" "$root" \
+        --domain "${1:-${WS_SCOPE_DOMAIN:-${DEV_LOOP_DOMAIN:-}}}" "${@:2}"
+}
+
 battle_selftest() { bash "$root/test/battle/run.sh"; }
 
 case "${1:-}" in
@@ -221,7 +244,9 @@ case "${1:-}" in
   adt-signals) adt_signals ;;
   trait-names) trait_names ;;
   fmt-lock) fmt_lock ;;
+  ratchets) ratchets ;;
+  ws-scope) shift; ws_scope "$@" ;;
   lint) python3 "$root/tools/migrate_lint.py" --selftest && python3 "$root/tools/migrate_lint.py" ;;
   battle-selftest) battle_selftest ;;
-  *) echo "usage: tools/check.sh g0 | g1 | g2 | g4 | g5 | g6 [--ratchet|--write-baseline] | g7 | g8 | g9 | libc-ratchet | charstr-ratchet | adt-signals | trait-names | fmt-lock | lint | battle-selftest" >&2; exit 2 ;;
+  *) echo "usage: tools/check.sh g0 | g1 | g2 | g4 | g5 | g6 [--ratchet|--write-baseline] | g7 | g8 | g9 | ratchets | ws-scope [W1..W7] | libc-ratchet | charstr-ratchet | adt-signals | trait-names | fmt-lock | lint | battle-selftest" >&2; exit 2 ;;
 esac

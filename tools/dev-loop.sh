@@ -7,19 +7,24 @@
 #   - 守护：pgrep 检测 pi 在跑则等待（绝不双驱动）；HALT 文件 = 手动闸刀；
 #   - 停机条件：同一任务连续 MAX_FAILS 次未标记完成 → 停机 + 通知。
 #
-# 环境变量：DEV_LOOP_REPO / DEV_LOOP_MAX_FAILS（默认 3）
+# 环境变量：DEV_LOOP_REPO / DEV_LOOP_MAX_FAILS（默认 3）/ DEV_LOOP_DOMAIN
+#   DEV_LOOP_DOMAIN（MULTIWS-1 A1，D-134）：W1..W7 = 只派发本域片任务（第 8 列
+#   domain 匹配）；不设 = main 全域串行（向后兼容，multi 任务仅由主循环派发）。
 # 启动方式：launchd（com.ctlang.dev-loop，KeepAlive）——见 tools/com.ctlang.dev-loop.plist
 # 手动闸刀：touch .temp/dev-loop-HALTED && launchctl kickstart -k gui/$(id -u)/com.ctlang.dev-loop
 
 set -u
 REPO="${DEV_LOOP_REPO:-/Users/samxx/dsh-ws/ct-lang}"
+DOMAIN="${DEV_LOOP_DOMAIN:-main}"   # main = 全域串行主循环（默认，向后兼容）
 QUEUE="$REPO/docs/planning/dev-queue.tsv"
 PROMPT="$REPO/tools/dev-prompt.md"
 LOG="$REPO/.temp/dev-loop.log"
 HALT="$REPO/.temp/dev-loop-HALTED"
-PIDFILE="$REPO/.temp/dev-loop.pi.pid"
-LOCK="$REPO/.temp/dev-loop.lock"
-IDLE="$REPO/.temp/dev-loop-IDLE"   # 队列空待命信号（对齐 HALT 只读语义，状态翻转时通知一次）
+PIDFILE="$REPO/.temp/dev-loop-$DOMAIN.pi.pid"
+# MULTIWS-1 A3（D-130 按域改造）：锁/pid/待命信号/任务书全部按域独立，
+# 各工作区 dev-loop 实例互不干扰；HALT 仍是全局闸刀。
+LOCK="$REPO/.temp/dev-loop-$DOMAIN.lock"
+IDLE="$REPO/.temp/dev-loop-$DOMAIN-IDLE"   # 本域队列空待命信号（状态翻转时通知一次）
 MAX_FAILS="${DEV_LOOP_MAX_FAILS:-3}"
 PI_BIN="${PI_BIN:-$HOME/.local/bin/pi}"   # pi 不在 launchd 登录 PATH，用全路径
 SLEEP_IDLE=60      # 队列空（等计划线补录；D-131 600→60，补录响应 ≤1min）
@@ -42,8 +47,10 @@ is_pi_busy() {
 }
 
 next_task() {
-    awk -F'\t' '
+    # $1 = 域过滤（空 = main/全域）。multi 与无 domain 列的行仅由主循环派发。
+    awk -F'\t' -v d="$1" '
         $1 ~ /^#/ || NF < 6 {next}
+        d != "" && $8 != d {next}
         $6 == "1" { done[$1] = 1; next }
         {
             dep = $5
@@ -68,7 +75,7 @@ fi
 echo $$ > "$LOCK"
 trap 'rm -f "$LOCK"' EXIT
 
-log "dev-loop start (pid $$, max_fails=$MAX_FAILS)"
+log "dev-loop[$DOMAIN] start (pid $$, max_fails=$MAX_FAILS)"
 fail_count=0
 cur_task=""
 while true; do
@@ -81,24 +88,24 @@ while true; do
         sleep "$SLEEP_BUSY"
         continue
     fi
-    t=$(next_task)
+    t=$(next_task "$DOMAIN")
     if [ -z "$t" ]; then
         if [ ! -f "$IDLE" ]; then
             touch "$IDLE"
-            log "队列空 → 进入待命（.temp/dev-loop-IDLE 在位，等计划线补录；D-128 队列不空窗）"
-            osascript -e 'display notification "dev-loop 队列已空，等待计划线补录（详见 dev-queue.tsv）" with title "ct-lang dev-loop"' >/dev/null 2>&1
+            log "[$DOMAIN] 本域队列空 → 进入待命（等计划线补录；D-128 队列不空窗）"
+            osascript -e "display notification \"dev-loop[$DOMAIN] 本域队列已空，等待计划线补录（详见 dev-queue.tsv）\" with title \"ct-lang dev-loop\"" >/dev/null 2>&1
         fi
         sleep "$SLEEP_IDLE"
         continue
     fi
     if [ -f "$IDLE" ]; then
         rm -f "$IDLE"
-        log "队列补录 → 恢复派发"
+        log "[$DOMAIN] 队列补录 → 恢复派发"
     fi
     if [ "$t" != "$cur_task" ]; then fail_count=0; cur_task="$t"; fi
     think=$(awk -F'\t' -v t="$t" '$1==t{print $7}' "$QUEUE")
     think="${DEV_LOOP_THINK:-${think:-low}}"   # 队列第7列指定推理档位，默认 low
-    log "派发任务: $t (fail_count=$fail_count, thinking=$think)"
+    log "[$DOMAIN] 派发任务: $t (fail_count=$fail_count, thinking=$think)"
     dirty=$(git -C "$REPO" status --porcelain 2>/dev/null | head -3)
     if [ -n "$dirty" ]; then
         log "⚠ 工作树不洁（他席未提交改动在位，任务须只提交自身文件）：$dirty"
@@ -109,7 +116,7 @@ while true; do
         echo ""
         echo "本次任务行: $(grep -F "$t" "$QUEUE" | head -1)"
         echo "完成后把 $QUEUE 中该行 done 列改为 1 并随台账一起 commit+push，然后退出。"
-    } > "$REPO/.temp/dev-loop-task.prompt"
+    } > "$REPO/.temp/dev-loop-$DOMAIN-task.prompt"
     "$PI_BIN" -p --no-session --append-system-prompt "file:$PROMPT" \
        --thinking "$think" \
        -n "dev-loop:$t" \

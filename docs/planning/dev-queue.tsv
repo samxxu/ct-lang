@@ -1,5 +1,5 @@
 # dev-queue.tsv — DEV 队列（D-128）。计划线（REQ/AN）单写维护；DEV/loop 只读消费。
-# 列: task_id	card	kind	window	deps	done	think
+# 列: task_id	card	kind	window	deps	done	think	domain（MULTIWS-1 A1/D-134）
 # 约定:
 #   - deps 指向前置 task_id（"-"= 无前置）；前置未 done=1 则本行不派发；
 #   - "INFLIGHT" 行 = PI 手工会话正在处理的量（loop 会等 pgrep 空闲+该行 done）；
@@ -7,25 +7,27 @@
 #   - PI 在交付提交推送之后方可置 done=1（D-128/D-131 判据；REV 抽查 done=1 而 HEAD 无交付即打回）。
 #   - 第 7 列 think 判档（2026-12-31 USER 定档）：普通任务=low（机械实施/分片迁移/夹具文档/锁形复核/按已裁方案修复）；
 #     分析型任务=high（设计裁定/审计审查/根因分析/射程口径/解析器语法类型系统级/跨域权衡）；判档责任=计划线补录时。
-# 格式必须为真实 TAB 分隔 6 列。
-DG09-INFLIGHT	issues/selfhost/sh209-dg09-stage2.md	捆绑片at..ax（PI 手工会话在途 5 片）	2026-12-30	-	1	low
-DG09-TOZERO	issues/selfhost/sh209-dg09-stage2.md	捆绑片至 b=0（余约 10 片×5 条）	2026-12-30~31	DG09-INFLIGHT	1	low
-DG09-CLOSE	issues/selfhost/sh209-dg09-stage2.md	阶段II收口（REV裁g_pkg例外b=1；整卡verified归REV线待办不占队）	2026-12-31	DG09-TOZERO	1	low
-FMT-MVP	issues/lang/lang-69-dx-tooling.md	fmt MVP 定形（原窗 01-22~28，USER 裁定提前：DG-09 收口后即启）	2026-12-31起	DG09-CLOSE	1	low
-LOCK-SHAPE1	docs/planning/master-schedule.md §5.2	首次锁形（fmt 固化 + seed 两轮逐字节）	原 01-28~02-03	FMT-MVP	1	low
-FMT-CT	issues/lang/lang-69-dx-tooling.md	ct fmt Ct 版子命令（原窗 02-04~08）	02-04前后	LOCK-SHAPE1	1	low
-LANG-75	issues/lang/lang-75*.md	按卡面窗口执行	原 02-09~11	FMT-CT	1	low
-LANG-74	issues/lang/lang-74*.md	按卡面窗口执行	原 02-12~14	LANG-75	1	low
-CI-HEAD-FIX	issues/lang/lang-74*.md	打回重开：LANG-74 methods迁移回归（p86impl诊断/p209探针账/p72subscript/ir树diff/pub-syntax deprecated泄漏），HEAD 94bf8439 三平台红，done前必须HEAD ci全绿+run锚点	2026-12-31	LANG-74	1	high
-LANG-75-BODY	issues/lang/lang-75-charstr-mutable-split.md	LANG-75 主体：CharStr const宿主+MutableCharStr拆分+字段位物化（队列里原LANG-75行只完成了语料前置）	01-02	CI-HEAD-FIX	1	high
-LANG-76	issues/lang/lang-76*.md	按卡面窗口执行	原 02-17~19	CI-HEAD-FIX	1	high
-LANG-80	issues/lang/lang-80-methods-unique-block.md	methods 唯一定义处·规则收紧：同类型任意位置第二 methods 块硬错（A7 分节保留条款作废，D-133）+ 夹具扩展 + spec §4.3 修订	01-02~01-04	LANG-76	1	high
-LANG-80-MERGE	issues/lang/lang-80-methods-unique-block.md	methods 唯一定义处·语料归一：同文件 76 类型约 260 块分片合并（≤5条/片禁sweep）+ 跨文件 3 类型并入宿主文件（口径 A，D-133）	01-05~01-13	LANG-80	1	low
-BOOT-C-B3	docs/planning/master-schedule.md §5.2	BOOT-C B3 + ABI-AUDIT A3（GATE-SEC 已清零前置满足；含 CQ-1；A3 审计=分析型）	02-25~03-01	LANG-80-MERGE	1	high
-LANG-79	issues/lang/lang-79-adt-match-ergonomics-wave0.md	ADT/match 工效 Wave 0：E1+E2+E3+A1/A3/A5/A6（D-78/D-79/D-80/D-104；A6 度量门≥3%；D-132 插 M3 前）	02-25~03-10	BOOT-C-B3	0	high
-M3	issues/lang/lang-77-m3-unsafe-boundary-impl.md	M3/LANG-77 显式 unsafe 边界实施 + D-104 Lstmt.body 旗舰收缩（248→136B；D-132 顺延）	03-11~04-07	LANG-79	0	high
-FMT-LOCK2	docs/planning/master-schedule.md §5.2	ct fmt 最终复核锁形（纯 methods+Wave0/M3 新语法面；源码线独占；seed 两轮逐字节+棘轮重 pin）	04-08~04-21	M3	0	low
-M4	issues/lang/lang-62-lifetime-diagnostics.md	M4/LANG-62 逃逸/生命周期局部诊断实施（与 S7 收口解耦，D-132）	04-22~05-29	FMT-LOCK2	0	high
-M5	issues/lang/lang-78-m5-thread-docs-tsan.md	M5/LANG-78 线程文档 + TSan 夹具	06-01~06-12	M4	0	low
-SH-182	docs/planning/master-schedule.md §5.2	SH-182 方法解析限制修复（方案 A；S4 开工前相对窗，D-132）	06-15~06-19	M5	0	low
-OO-S4	docs/planning/oo-refactor-schedule.md	OO S4–S7 恢复（D-087 程序；D-132 重锚 M5 后；S1-05/06 清账+每批 DDR）	06-22起	SH-182	0	high
+#   - 第 8 列 domain（MULTIWS-1 A1，D-134）：W1..W7=单域片（仅对应工作区循环DEV_LOOP_DOMAIN 派发）；multi=跨域战役/共享面（tools/docs），仅主循环（未设 DEV_LOOP_DOMAIN）派发；域片拆行由计划线到窗时补录。
+# 格式必须为真实 TAB 分隔 8 列。
+DG09-INFLIGHT	issues/selfhost/sh209-dg09-stage2.md	捆绑片at..ax（PI 手工会话在途 5 片）	2026-12-30	-	1	low	W6
+DG09-TOZERO	issues/selfhost/sh209-dg09-stage2.md	捆绑片至 b=0（余约 10 片×5 条）	2026-12-30~31	DG09-INFLIGHT	1	low	W6
+DG09-CLOSE	issues/selfhost/sh209-dg09-stage2.md	阶段II收口（REV裁g_pkg例外b=1；整卡verified归REV线待办不占队）	2026-12-31	DG09-TOZERO	1	low	W6
+FMT-MVP	issues/lang/lang-69-dx-tooling.md	fmt MVP 定形（原窗 01-22~28，USER 裁定提前：DG-09 收口后即启）	2026-12-31起	DG09-CLOSE	1	low	multi
+LOCK-SHAPE1	docs/planning/master-schedule.md §5.2	首次锁形（fmt 固化 + seed 两轮逐字节）	原 01-28~02-03	FMT-MVP	1	low	multi
+FMT-CT	issues/lang/lang-69-dx-tooling.md	ct fmt Ct 版子命令（原窗 02-04~08）	02-04前后	LOCK-SHAPE1	1	low	multi
+LANG-75	issues/lang/lang-75*.md	按卡面窗口执行	原 02-09~11	FMT-CT	1	low	W7
+LANG-74	issues/lang/lang-74*.md	按卡面窗口执行	原 02-12~14	LANG-75	1	low	multi
+CI-HEAD-FIX	issues/lang/lang-74*.md	打回重开：LANG-74 methods迁移回归（p86impl诊断/p209探针账/p72subscript/ir树diff/pub-syntax deprecated泄漏），HEAD 94bf8439 三平台红，done前必须HEAD ci全绿+run锚点	2026-12-31	LANG-74	1	high	multi
+LANG-75-BODY	issues/lang/lang-75-charstr-mutable-split.md	LANG-75 主体：CharStr const宿主+MutableCharStr拆分+字段位物化（队列里原LANG-75行只完成了语料前置）	01-02	CI-HEAD-FIX	1	high	W7
+LANG-76	issues/lang/lang-76*.md	按卡面窗口执行	原 02-17~19	CI-HEAD-FIX	1	high	multi
+LANG-80	issues/lang/lang-80-methods-unique-block.md	methods 唯一定义处·规则收紧：同类型任意位置第二 methods 块硬错（A7 分节保留条款作废，D-133）+ 夹具扩展 + spec §4.3 修订	01-02~01-04	LANG-76	1	high	multi
+LANG-80-MERGE	issues/lang/lang-80-methods-unique-block.md	methods 唯一定义处·语料归一：同文件 76 类型约 260 块分片合并（≤5条/片禁sweep）+ 跨文件 3 类型并入宿主文件（口径 A，D-133）	01-05~01-13	LANG-80	1	low	multi
+BOOT-C-B3	docs/planning/master-schedule.md §5.2	BOOT-C B3 + ABI-AUDIT A3（GATE-SEC 已清零前置满足；含 CQ-1；A3 审计=分析型）	02-25~03-01	LANG-80-MERGE	1	high	multi
+LANG-79	issues/lang/lang-79-adt-match-ergonomics-wave0.md	ADT/match 工效 Wave 0：E1+E2+E3+A1/A3/A5/A6（D-78/D-79/D-80/D-104；A6 度量门≥3%；D-132 插 M3 前）	02-25~03-10	BOOT-C-B3	0	high	multi
+SH-227-FIX	issues/selfhost/sh227-charstr-ratchet.md	charstr 棘轮回归：10 处 char* 清回 pin 不重 pin（ExprInstantiate.type.ct 60>53、Symbols.type.ct 460>457；引入者 LANG-76 ed3a49c58）；收尾必跑 tools/check.sh ratchets 绿（W7 首任务试点）	01-02	LANG-79	0	low	multi
+M3	issues/lang/lang-77-m3-unsafe-boundary-impl.md	M3/LANG-77 显式 unsafe 边界实施 + D-104 Lstmt.body 旗舰收缩（248→136B；D-132 顺延）	03-11~04-07	LANG-79	0	high	multi
+FMT-LOCK2	docs/planning/master-schedule.md §5.2	ct fmt 最终复核锁形（纯 methods+Wave0/M3 新语法面；源码线独占；seed 两轮逐字节+棘轮重 pin）	04-08~04-21	M3	0	low	multi
+M4	issues/lang/lang-62-lifetime-diagnostics.md	M4/LANG-62 逃逸/生命周期局部诊断实施（与 S7 收口解耦，D-132）	04-22~05-29	FMT-LOCK2	0	high	multi
+M5	issues/lang/lang-78-m5-thread-docs-tsan.md	M5/LANG-78 线程文档 + TSan 夹具	06-01~06-12	M4	0	low	W7
+SH-182	docs/planning/master-schedule.md §5.2	SH-182 方法解析限制修复（方案 A；S4 开工前相对窗，D-132）	06-15~06-19	M5	0	low	W2
+OO-S4	docs/planning/oo-refactor-schedule.md	OO S4–S7 恢复（D-087 程序；D-132 重锚 M5 后；S1-05/06 清账+每批 DDR）	06-22起	SH-182	0	high	multi

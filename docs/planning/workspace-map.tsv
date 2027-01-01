@@ -1,0 +1,12 @@
+# workspace-map.tsv — D-134 工作区→模块映射（ws-scope 越界门禁数据源，MULTIWS-1 A2）
+# 列: workspace<TAB>modules（空格分隔；模块 = selfhost/ct-ast 子域名；lib/core 整目录归 W7）
+# 口径：映射外路径 = 共享区，任何工作区可改——selfhost 顶层（main.ct、ct.pkg、*.sh、
+#       types.tsv）、tools/、docs/、test/、issues/、bootstrap/、.temp/；台账/门禁/夹具
+#       是每个任务的收尾义务，不判越界。改他域模块文件 = 越界（门禁红）。
+W1	lex grammar ast
+W2	symbols semantics
+W3	tir lir
+W4	emit build
+W5	diag source program
+W6	pkg cli
+W7	lib/core

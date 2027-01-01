@@ -27,9 +27,41 @@ confirmed-by: USER（2027-01-01 D-134 三裁定：15 模块 / B 定窗 2 天 / �
 - **P2 试点**：M3 为首场域切片战役——W3 主线（D-104 阶梯全落 tir/lir）、
   W1/W2/W4 同步 unsafe 边界各自域面、FMT-LOCK2 主干收口；试点复盘后全面推广。
 
+## 合并窗流程（A5 SOP，D-134 节奏 B）
+
+- **窗长 = 2 天**（`MERGE_WINDOW_DAYS` 语义参数，可调；试点复盘后校准）；
+- **窗开**：计划线在卡面登记窗起止与参战域片清单（战役行 domain=multi 下的
+  W# 切片行）；
+- **窗内**：各域分支独立红→绿→推送，域冻结只限本域路径（A4 口径）；
+- **窗收（按序合并 + 主干统一收）**：
+  1. 按 W1→W7 序（或卡面裁定序）逐域合并绿分支入主干；
+  2. 主干统一跑一轮 CI 五线 + `tools/check.sh ratchets`（收口必跑集）；
+  3. 跨域接口冲突批量梳理统一修（轮次制红轮打法，≤1 轮红为验收线）；
+  4. run 锚点落本卡；战役完成判据 = 全域片 done + 合并窗收。
+- 冲突梳理的接口改动须走 [RFC-CT-001 接口演进协议](interface-evolution-protocol.md)。
+
+## 落地记录（A1–A5 + ratchets，2027-01-01）
+
+- **A1**：`dev-queue.tsv` 加第 8 列 `domain`（22 行补齐；口径：W1..W7=单域片、
+  multi=跨域战役/共享面）；`tools/dev-loop.sh` `next_task` 按 `DEV_LOOP_DOMAIN`
+  过滤（multi 仅主循环派发；不设=全域串行，向后兼容）。
+- **A2**：`tools/gates/ws_scope_check.py`（`--selftest` 6 fixtures OK）+
+  `docs/planning/workspace-map.tsv`（映射外路径=共享区不判越界）+
+  `tools/check.sh ws-scope <域>` 入口。红证：`ed3a49c58`（W1 触 symbols/emit 越
+  界）rc=1；绿证：`8d7419fc9`（纯 lib/core，W7）rc=0；实况红证：LANG-80-MERGE
+  在途 WIP（lib/core+emit+grammar+symbols 未跟踪文件）在 W3/W7 视角全红。
+- **A3**：`dev-loop.sh` 锁/pid/IDLE/任务书按域独立（`dev-loop-<domain>.lock` 等），
+  HALT 保持全局闸刀。
+- **A4**：`tools/dev-prompt.md` 纪律 §2 域冻结口径（冻结只限本域路径，跨域照常）。
+- **A5**：本卡「合并窗流程」节（2 天窗 SOP，窗长为可调参数）。
+- **ratchets**（SH-227-FIX 配套）：`tools/check.sh ratchets` 聚合入口
+  （charstr+libc+adt-signals+trait-names 一次跑）；`dev-prompt.md` 纪律 §5 收尾
+  必跑；队列插 SH-227-FIX 行（deps=LANG-79）。现状 charstr 两文件红
+  （ExprInstantiate 60>53、Symbols 460>457）= SH-227-FIX 任务本身，预期。
+
 ## 验收
 
-- [ ] A1–A5 治理件落地并夹具覆盖（含越界红证）；
+- [x] A1–A5 治理件落地并夹具覆盖（含越界红证）；
 - [ ] 首个合并窗端到端跑通（≥2 域分支 + 主干 CI 绿 + run 锚点）；
 - [ ] M3 试点：域片并行无越界、合并窗冲突批量梳理 ≤1 轮红；
 - [ ] 试点复盘报告（含窗长参数调整建议）。
