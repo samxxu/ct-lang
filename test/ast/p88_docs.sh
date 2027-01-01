@@ -44,7 +44,7 @@ need "$spec" "v1-PH-0"
 need "$sec21" "21. 发射器切片与自举不动点：日常 2 轮，tag 前 3 轮（v0-PH-88，v0.88.0）"
 need "$sec21" "CT_FIXPOINT_ROUNDS=3"
 need "$sec21" "p88-emit-match"
-awk '/^#{2,3} 21\./{f=1} f && /^#{2,3} 2[2-9]\./{exit} f && /^```ct$/{b=1; next} b && /^```$/{exit} b{print}' "$sec21" >"$tmp/snippet.ct"
+awk '/^##[#]? 21\./{f=1} f && /^##[#]? 2[2-9]\./{exit} f && /^```ct$/{b=1; next} b && /^```$/{exit} b{print}' "$sec21" >"$tmp/snippet.ct"
 if [ -s "$tmp/snippet.ct" ]; then
     if CT_C_BOUNDARY=allow "$CT" "$tmp/snippet.ct" -o "$tmp/snippet.c" >"$tmp/snip.out" 2>"$tmp/snip.err" \
        && "${CC:-cc}" -std=c99 "$tmp/snippet.c" -o "$tmp/snippet.bin" >"$tmp/snip.cc" 2>&1 \

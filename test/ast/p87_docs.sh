@@ -42,7 +42,7 @@ need "$spec" "自举不动点"
 need "$sec20" "20. 解析器/检查器的判别式：先切片，再换 \`match\`（v0-PH-87，v0.87.0）"
 need "$sec20" "match does not cover variant 'Shape.Rect'"
 need "$sec20" "PH-88"
-awk '/^#{2,3} 20\./{f=1} f && /^#{2,3} 2[1-9]\./{exit} f && /^```ct$/{b=1; next} b && /^```$/{exit} b{print}' "$sec20" >"$tmp/snippet.ct"
+awk '/^##[#]? 20\./{f=1} f && /^##[#]? 2[1-9]\./{exit} f && /^```ct$/{b=1; next} b && /^```$/{exit} b{print}' "$sec20" >"$tmp/snippet.ct"
 if [ -s "$tmp/snippet.ct" ]; then
     if CT_C_BOUNDARY=allow "$CT" "$tmp/snippet.ct" -o "$tmp/snippet.c" >"$tmp/snip.out" 2>"$tmp/snip.err" \
        && "${CC:-cc}" -std=c99 "$tmp/snippet.c" -o "$tmp/snippet.bin" >"$tmp/snip.cc" 2>&1 \
