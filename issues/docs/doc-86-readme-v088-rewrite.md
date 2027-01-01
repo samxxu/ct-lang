@@ -154,3 +154,23 @@ D3-5 runner/TSV 即刻补。
 
 README 重写到 281 行；§0.1 的 `c.tap(1)->status()` 已按 SH-110 改为“可用，输出 2”；
 tutorial §13.6 与误读段同步；`check-docs` 2775 links 绿。
+
+## 队列行收口（DOC-86，2027-01-01，DEV）
+
+本条已 `verified`（交付 `207896eb7`，复核 `9bbe0873d`）；后续 README 已由
+[DOC-101](doc-101-readme-first-impression.md) 重写并 verified，本条的 §0.1 / §0.5
+范围由 DOC-101 承接。dev-queue 中该行是 D-136 补录的过期行，本轮核对 HEAD 后置
+done=1，不新增文档改动。
+
+核对结果：
+
+```console
+$ python3 test/docs/check-docs.py | grep '^check-docs:'
+check-docs: OK (7812 relative links in 1090 files, 2661 fragment(s) in 2138 Markdown files, v1.9.0, 13 hard gates, ...)
+$ bash tools/check.sh g6 | tail -1
+g6: OK (554 issues; open=34 verified=499 rejected=17 deferred=1 superseded=3)
+$ bash tools/check.sh ws-scope | tail -1
+ws-scope: OK (domain multi, 1 changed, 0 module-owned)
+$ bash tools/check.sh ratchets | tail -5
+charstr-ratchet: OK ... / libc-ratchet: OK ... / d2-tags: OK ... / dogfood-adt: OK ... / trait-name: OK ...
+```
