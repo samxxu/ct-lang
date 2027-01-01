@@ -126,8 +126,8 @@ static int ct_semantics_Memory_semantics_MemoryOps_expr_mentions(void *self, int
         return 0;
     }
     k = (*ct_ast_Arena_node(_self->arena, e)).kind;
-    struct ast_NodeKind _ct_match765 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = k });
-    switch (_ct_match765.tag) {
+    struct ast_NodeKind _ct_match770 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = k });
+    switch (_ct_match770.tag) {
         case 10:
             {
                 return (strcmp((*ct_ast_Arena_node(_self->arena, e)).text2, name) == 0);
@@ -181,8 +181,8 @@ static int ct_semantics_Memory_semantics_MemoryOps_expr_returns(void *self, int 
         return 0;
     }
     k = (*ct_ast_Arena_node(_self->arena, e)).kind;
-    struct ast_NodeKind _ct_match766 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = k });
-    switch (_ct_match766.tag) {
+    struct ast_NodeKind _ct_match771 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = k });
+    switch (_ct_match771.tag) {
         case 10:
             {
                 return (strcmp((*ct_ast_Arena_node(_self->arena, e)).text2, name) == 0);
@@ -336,8 +336,8 @@ static int ct_semantics_Memory_semantics_MemoryOps_leak_assign(void *self, int n
     bv = (-1);
     if (lhs >= 0)     {
         k = (*ct_ast_Arena_node(_self->arena, lhs)).kind;
-        struct ast_NodeKind _ct_match767 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = k });
-        switch (_ct_match767.tag) {
+        struct ast_NodeKind _ct_match772 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = k });
+        switch (_ct_match772.tag) {
             case 10:
                 {
                     struct symbols_ParseCtx * w11_ctx_382 = ct_symbols_Symbols_ctx(_self->sym);
@@ -839,8 +839,8 @@ int ct_semantics_MemoryScanNs_mentions_live(struct semantics_Memory * self, int 
         return 0;
     }
     k = (*ct_ast_Arena_node(self->arena, e)).kind;
-    struct ast_NodeKind _ct_match768 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = k });
-    switch (_ct_match768.tag) {
+    struct ast_NodeKind _ct_match773 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = k });
+    switch (_ct_match773.tag) {
         case 10:
             {
                 return 1;

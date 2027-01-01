@@ -2634,11 +2634,14 @@ impl ExprAtomOps for ExprAtom {
             }
             if (nu > 1 || nl > 2 || sl > 3)
                 return h_expr->wire.sup->ps_fail( "an integer suffix may be U, L or LL");
-            if (nu && nl == 2) (*h_expr->wire.arena->node(n)).text = source::InternNs::intern("ULL");
-            else if (nu && nl == 1) (*h_expr->wire.arena->node(n)).text = source::InternNs::intern("UL");
-            else if (nu) (*h_expr->wire.arena->node(n)).text = source::InternNs::intern("U");
-            else if (nl == 2) (*h_expr->wire.arena->node(n)).text = source::InternNs::intern("LL");
-            else if (nl == 1) (*h_expr->wire.arena->node(n)).text = source::InternNs::intern("L");
+            match (1) {
+                1 if nu && nl == 2 => { (*h_expr->wire.arena->node(n)).text = source::InternNs::intern("ULL"); }
+                1 if nu && nl == 1 => { (*h_expr->wire.arena->node(n)).text = source::InternNs::intern("UL"); }
+                1 if nu => { (*h_expr->wire.arena->node(n)).text = source::InternNs::intern("U"); }
+                1 if nl == 2 => { (*h_expr->wire.arena->node(n)).text = source::InternNs::intern("LL"); }
+                1 if nl == 1 => { (*h_expr->wire.arena->node(n)).text = source::InternNs::intern("L"); }
+                _ => { }
+            }
             if (!(*h_expr->wire.arena->node(n)).text) return h_expr->wire.sup->ps_fail( "out of memory");
         }
         h_expr->wire.sup->ps_lex_next();
@@ -3454,14 +3457,15 @@ impl ExprAtomNameOps for ExprAtom {
                 return diag::DiagBanner::sem_error(source::PosNs::new(id_line, id_col),
                     "the first argument of 'ct_atomic_load' must be the address of an atomic variable",
                     PsUtilNs::path());
-            if (strcmp(base, "int") == 0) asuf = "int";
-            else if (strcmp(base, "long") == 0) asuf = "long";
-            else if (strcmp(base, "_Bool") == 0) asuf = "bool";
-            else if (strcmp(base, "void *") == 0) asuf = "ptr";
-            else
-                return diag::DiagBanner::sem_error(source::PosNs::new(id_line, id_col),
+            match (1) {
+                1 if strcmp(base, "int") == 0 => { asuf = "int"; }
+                1 if strcmp(base, "long") == 0 => { asuf = "long"; }
+                1 if strcmp(base, "_Bool") == 0 => { asuf = "bool"; }
+                1 if strcmp(base, "void *") == 0 => { asuf = "ptr"; }
+                _ => { return diag::DiagBanner::sem_error(source::PosNs::new(id_line, id_col),
                     "the first argument of 'ct_atomic_load' must be the address of an atomic variable",
-                    PsUtilNs::path());
+                    PsUtilNs::path()); }
+            }
             if (strcmp(aop, "store") == 0 || strcmp(aop, "cas") == 0) {
                 int valarg = (strcmp(aop, "store") == 0) ? a2 : a3;
                 const char *vt = "";
@@ -4812,15 +4816,19 @@ impl ExprCallOps for ExprPostfix {
            left-value value receiver goes through `->` (the promoted
            variable is a pointer in both cases). */
         if (!arrow) {
-            if ((*h_expr->wire.arena->node(n)).kind == N_INTO_SELF
-                && (*h_expr->wire.arena->node(n)).aux == 1) {
+            match (1) {
+                1 if (*h_expr->wire.arena->node(n)).kind == N_INTO_SELF
+                && (*h_expr->wire.arena->node(n)).aux == 1 => {
                 int ow = (*h_expr->wire.arena->node(n)).num;
                 if (ow >= 0 && (*h_expr->wire.arena->node(ow)).aux != 3) arrow = 1;
-            } else if ((*h_expr->wire.arena->node(n)).kind == N_INTO
-                       && (*h_expr->wire.arena->node(n)).aux == 1) {
+            }
+                1 if (*h_expr->wire.arena->node(n)).kind == N_INTO
+                       && (*h_expr->wire.arena->node(n)).aux == 1 => {
                 /* §2.8: a pointer receiver keeps its `->` spelling
                    after the block (`f(...) into { … }.close()`). */
                 arrow = 1;
+            }
+                _ => { }
             }
         }
         h_expr->wire.sup->ps_lex_next();
@@ -5144,14 +5152,18 @@ impl ExprCallOps for ExprPostfix {
                                    && strstr(h_expr->wire.sym->adt()->traits[t].m[mi].type_at(1), "void *"));
                     for (ca = args; ca >= 0; ca = (*h_expr->wire.arena->node(ca)).next) {
                         int is_cl = 0, clnode = -1;
-                        if ((*h_expr->wire.arena->node(ca)).kind == N_CLOSURE) {
+                        match (1) {
+                            1 if (*h_expr->wire.arena->node(ca)).kind == N_CLOSURE => {
                             is_cl = 1;
                             clnode = ca;
-                        } else if ((*h_expr->wire.arena->node(ca)).kind == N_VAR) {
+                        }
+                            1 if (*h_expr->wire.arena->node(ca)).kind == N_VAR => {
                         struct ParseCtx *w11_ctx_261 = h_expr->wire.sym->ctx();
                             int cv = w11_ctx_261->find_var((*h_expr->wire.arena->node(ca)).text2);
                             struct Scope *w11_scope_262 = h_expr->wire.sym->scope();
                             if (cv >= 0 && w11_scope_262->var_at(cv)->is_closure) is_cl = 1;
+                        }
+                            _ => { }
                         }
                         if (!is_cl) continue;
                         if (clnode >= 0 && pair_ok
@@ -6910,16 +6922,12 @@ impl ExprIntoOps for Expr {
         len = strlen(type);
         while (len > 0 && (type[len - 1] == ' ' || type[len - 1] == '\t')) len--;
         if (!(len > 0 && type[len - 1] == '*')) {
-            if (kind == N_INTO)
-                /* §2.8: a chained segment re-enters the same object, so it
-                   keeps the inner segment's category (an lvalue stays an
-                   lvalue; only an rvalue segment stays a copy). */
-                cat = (*self->wire.arena->node(recv)).aux;
-            else if (kind == N_VAR || kind == N_MEMBER || kind == N_ARROW
-                || kind == N_INDEX || kind == N_DEREF)
-                cat = 2;                /* lvalue value type */
-            else
-                cat = 3;                /* rvalue value type */
+            match (1) {
+                1 if kind == N_INTO => { cat = (*self->wire.arena->node(recv)).aux; }
+                1 if kind == N_VAR || kind == N_MEMBER || kind == N_ARROW
+                || kind == N_INDEX || kind == N_DEREF => { cat = 2; }
+                _ => { cat = 3; }
+            }                /* rvalue value type */
         }
         n = self->wire.sup->ps_new_node( N_INTO);
         if (n < 0) return -1;
