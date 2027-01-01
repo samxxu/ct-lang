@@ -167,3 +167,34 @@
 2. `692d086dd` 将 `FMT-MVP` 交付与 D-130 dev-loop 修复捆绑同一提交（跨任务、原子性差）——与试行报告 §3 第 8 行 sweep 捆绑同类，按"迁移级禁单提交 sweep"纪律一并约束。
 
 `FMT-CT` 夹具需编译产物参数，经 check-ast gate 8 于 check-all/CI 执行；本核对以接线负例验证其不被掩蔽。
+
+### 最终复核锁形 · FMT-LOCK2（2027-01-01，纯 methods + Wave0/M3 新语法面）
+
+- **覆盖复核**：对全树 1962 个 tracked `.ct` 用 `ct fmt` 逐文件跑两遍：
+  0 个 I/O/解析错误、0 个非幂等；methods 普通/泛型块（`methods<T> Box<T>`）、
+  M3 `unsafe` 函数与空/嵌套块、Wave0 前导点 `.Variant`、`match` `|`/表达式臂、
+  `?` 均可格式化且幂等；来源已无固有 `impl X {`（仅夹具负例保留）。
+- **发现并修复缺陷**（红→绿）：
+  - `Fmt.type.ct::space_rule` 把前导点一律当成员访问贴紧，导致
+    `= .A(1)`→`=.A(1)`、`return .A(v)`→`return.A(v)`、`, .B()`→`,.B()`、
+    `{ .a = 1, .b = 2 }`→`{.a = 1,.b = 2 }`。修复：仅表达式结尾
+    （非关键字标识符/数字/字符串/`)`/`]`）后的 `.` 紧贴，其余补一个空格。
+  - 纯 methods 复核顺带修复 LANG-80-MERGE 窄豁免路径匹配：由 `lib/core/...`
+    前缀改为 `core/...`、`std/...` 片段，重命名层（`CT_CORE_DIR=.../share/ct/core`）
+    的 sh125/f2 由红转绿。
+  - `red: baseline 08aadccd1`（红提交 `6df8750b9 test(ast): FMT-LOCK2 新语法面 fmt 红`）：
+    `bash test/ast/lang69_fmt_ct.sh /tmp/ct-lock2` → `rc=1, 15 passed, 1 failed`
+    （`.temp/FMT-LOCK2/red.out`）。
+  - green 实现提交 `5de51e209`：`lang69_fmt_ct.sh` → `16 passed, 0 failed`
+    （`.temp/FMT-LOCK2/green.out`）；`sh125_f2.sh` → OK（`.temp/FMT-LOCK2/sh125_new.log`）。
+- **锁形/seed/棘轮**：
+  - `bash tools/check.sh fmt-lock` → `fmt-lock: OK (1962 .ct files canonical)`
+    （MVP 层全量已 canonical，锁形检查器全树重推导零漂移，无新增 pin 变动）。
+  - `bash selfhost/check-seed.sh` → OK（129 `.c` + 131 `.h`，两轮逐字节；
+    `.temp/FMT-LOCK2/check-seed-final.log`）；seed 重签 150666 行。
+  - `p88_metrics`：`emitted_after` 137003→137020 已同步，9 passed / 0 failed。
+  - `bash tools/check.sh ratchets` → 全 OK（charstr 6821、libc 各计数与 ADT/
+    trait-name 均未动，无棘轮重 pin 需求）；`g0/g1/g4/g6/g7/g8/g9`、`ws-scope`、
+    `lang69_fmt_wiring` 全 OK。
+  - 说明：HEAD 既有 `check-all` 红（M3 默认 warn 的 p32 legal manifest/p69 fp、
+    LANG-80 DG-09 等）非本任务引入，未代改，已在卡面如实登记。
