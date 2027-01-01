@@ -2201,6 +2201,15 @@ else
     bad "SH-106 Str view escape" "$(sed -n '1,14p' "$work/p106escape.out")"
 fi
 
+# M4 / LANG-62: local lifetime diagnostics (D5 boundary). The `goto`/`own`
+# crossing hard error, its same-block / sibling / zero-own positives, the
+# explicit cross-procedure negative and the borrow return warning.
+if bash test/ast/lang62_lifetime.sh "$work/ct-ast" >"$work/lang62.out" 2>&1; then
+    ok "M4/LANG-62 lifetime diagnostics (goto own hard error, cross-proc negative, borrow)"
+else
+    bad "M4/LANG-62 lifetime diagnostics" "$(sed -n '1,14p' "$work/lang62.out")"
+fi
+
 # Phase 81 / LANG-24: `Box<T>` / `new` (S1) plus the deprecated `box<T>` alias.
 # new's named-struct boundary, static-type release, the borrowed at() view,
 # the author-owned cycle, the negatives and the doc/version sync.
