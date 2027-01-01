@@ -284,10 +284,6 @@ const char * ct_lir_LmodFunc_lmod_temp_name(struct lir_LModule * l, int temp, in
 int ct_lir_LmodFunc_lmod_temp_num(struct lir_LModule * l, int temp, int delta);
 int ct_lir_LmodFunc_lmod_new_rawc(struct lir_LModule * l, int origin, int trusted, const char * text);
 int ct_lir_LmodFunc_lmod_add_header(struct lir_LModule * l, const char * text);
-static int ct_lir_LmodBase_lir_type_kind(const char * s);
-static int ct_lir_LmodBase_lir_add_int(int * * arr, int * n, int * cap, int val);
-static const char * ct_lir_LmodBase_lir_tmp_prefix(int kind);
-
 /* selfhost/ct-ast/lir/LModule.type.ct:972 */
 static __attribute__((unused)) int ct_lir_LModulePlan_lir_LModulePlanOps_shell_add_stage(void *self, int kind, int unit, int node, int aux, int hdr, const char * text) {
     struct lir_LModulePlan *_self = self;

@@ -247,7 +247,6 @@ int ct_emit_Emitter_ensure_reach(struct emit_Emitter *, int need);
 int ct_emit_Emitter_hoist_rvalue(struct emit_Emitter *, int n);
 int ct_emit_Emitter_node_mentions(struct emit_Emitter *, int n, const char * name);
 int (*emit_g_body_hook)(const char *, void *, int, int, int *, int);
-
 /* selfhost/ct-ast/emit/EmitWriters.h.ct:1340 */
 static __attribute__((unused)) int ct_emit_EmitHoist_emit_EmitHoistOps_ensure_hoist_capacity(void *self, int need) {
     struct emit_EmitHoist *_self = self;

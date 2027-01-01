@@ -630,7 +630,6 @@ int ct_grammar_Stmt_pm_arm_cover(struct grammar_Stmt *, int adt, int guarded, in
 int ct_grammar_Stmt_pme_subject(struct grammar_Stmt *, const char * tybuf, int * is_ptr, const char * * tname);
 int ct_grammar_Stmt_pme_arm_value(struct grammar_Stmt *, int pushed, int arm_line, int arm_col, int * body_out, int * yexpr_out, int * ytyped_out, int * block_form_out, int * yline_out, int * ycol_out, const char * * ytype_out);
 int ct_grammar_Stmt_pme_arm_asg(struct grammar_Stmt *, int pushed, int body, int yexpr, int yline, int ycol, const char * ytype, int arm_line, int arm_col, int ytyped, int * have_type_out, const char * * rtype_out, const char * * rkey_out, int * asg_out);
-
 /* selfhost/ct-ast/grammar/StmtMatch.type.ct:1346 */
 static int ct_grammar_StmtMatchHost_grammar_StmtMatchPatternOps_pat_begin(void *self, int adt, const char * subject_type, int is_ptr) {
     struct grammar_StmtMatchHost *_self = self;

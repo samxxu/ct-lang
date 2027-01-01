@@ -99,7 +99,6 @@ int ct_semantics_TypeInferQuery_ctype_member(struct semantics_TypeCheck * h, int
 int ct_semantics_TypeInferBox_tc_mb_addr_ok(struct semantics_TypeCheck * h, int n);
 int ct_semantics_TypeInferBox_tc_mb_iface_array_ok(struct semantics_TypeCheck * h, int n);
 int ct_semantics_TypeInferBox_tc_maybe_box(struct semantics_TypeCheck * h, int n, const char * trait, int addr);
-
 /* selfhost/ct-ast/semantics/TypeInfer.type.ct:541 */
 static int ct_semantics_TypeInferHost_semantics_TypeInferRec_tc_expr_type(void *self, int n, char * out, int cap) {
     struct semantics_TypeInferHost *_self = self;

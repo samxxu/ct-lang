@@ -15,7 +15,6 @@ const struct build_ct_UnitGraphNsRecOps_vtbl ct_build_UnitGraphNsRec_build_ct_Un
 int ct_build_UnitGraph_unitgraph_reaches(struct build_UnitGraph * g, int from, int to);
 int ct_build_UnitGraph_unitgraph_cache_order(struct build_UnitGraph * g, int u, int * state, int * order, int * n);
 struct build_UnitGraphNsRec * ct_build_UnitGraphNsRec_get(void);
-
 /* selfhost/ct-ast/build/UnitGraph.type.ct:104 */
 static int ct_build_UnitGraphNsRec_build_ct_UnitGraphNsRecOps_unitgraph_cache_order_rec(void *self, struct build_UnitGraph * g, int u, int * state, int * order, int * n) {
     struct build_UnitGraphNsRec *_self = self;

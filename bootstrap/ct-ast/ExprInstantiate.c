@@ -125,7 +125,6 @@ const struct grammar_ExprInstantiateCallOps_vtbl ct_grammar_ExprInstantiateHost_
 
 int ct_grammar_Expr_expr_generic_param(struct grammar_Expr *, const char * name);
 struct grammar_ExprInstantiateHost * ct_grammar_ExprInstantiateHost_get(void);
-
 /* selfhost/ct-ast/grammar/ExprInstantiate.type.ct:194 */
 static __attribute__((unused)) int ct_grammar_ExprInstantiateHost_grammar_ExprInstantiate_generic_instance(void *self, int gfi, const char * targ, struct source_Pos srcpos) {
     struct grammar_ExprInstantiateHost *_self = self;
@@ -873,6 +872,9 @@ static __attribute__((unused)) int ct_grammar_ExprInstantiateHost_grammar_ExprIn
                 if ((((*ct_ast_Arena_node(_self->e->wire.arena, m)).d != 1) && (strcmp((*ct_ast_Arena_node(_self->e->wire.arena, ni)).text3, ct_grammar_PsUtilNs_path()) != 0)))                 {
                     return (-2);
                 }
+                if (((ct_symbols_Symbols_ctx(_self->e->wire.sym)->cur_mnode >= 0) && (m > ct_symbols_Symbols_ctx(_self->e->wire.sym)->cur_mnode)))                 {
+                    (*ct_ast_Arena_node(_self->e->wire.arena, m)).sflags |= 8;
+                }
                 return m;
             }
         }
@@ -880,7 +882,7 @@ static __attribute__((unused)) int ct_grammar_ExprInstantiateHost_grammar_ExprIn
     return (-1);
 }
 
-/* selfhost/ct-ast/grammar/ExprInstantiate.type.ct:805 */
+/* selfhost/ct-ast/grammar/ExprInstantiate.type.ct:808 */
 static __attribute__((unused)) int ct_grammar_ExprInstantiateHost_grammar_ExprInstantiateCallOps_inst_static_method(void *self, const char * ibase, const char * fname) {
     struct grammar_ExprInstantiateHost *_self = self;
     int ii;
@@ -945,6 +947,9 @@ static __attribute__((unused)) int ct_grammar_ExprInstantiateHost_grammar_ExprIn
                 if ((((*ct_ast_Arena_node(_self->e->wire.arena, m)).d != 1) && (strcmp((*ct_ast_Arena_node(_self->e->wire.arena, ni)).text3, ct_grammar_PsUtilNs_path()) != 0)))                 {
                     return (-2);
                 }
+                if (((ct_symbols_Symbols_ctx(_self->e->wire.sym)->cur_mnode >= 0) && (m > ct_symbols_Symbols_ctx(_self->e->wire.sym)->cur_mnode)))                 {
+                    (*ct_ast_Arena_node(_self->e->wire.arena, m)).sflags |= 8;
+                }
                 return m;
             }
         }
@@ -952,7 +957,7 @@ static __attribute__((unused)) int ct_grammar_ExprInstantiateHost_grammar_ExprIn
     return (-1);
 }
 
-/* selfhost/ct-ast/grammar/ExprInstantiate.type.ct:863 */
+/* selfhost/ct-ast/grammar/ExprInstantiate.type.ct:869 */
 static __attribute__((unused)) int ct_grammar_ExprInstantiateHost_grammar_ExprInstantiateCallOps_static_call_ahead(void *self) {
     struct grammar_ExprInstantiateHost *_self = self;
     int sp;

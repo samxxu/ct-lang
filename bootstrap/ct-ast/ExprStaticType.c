@@ -137,7 +137,6 @@ const char * ct_grammar_Expr_ctype_slice_range(struct grammar_Expr *, int n, int
 struct grammar_ExprStaticTypeHost * ct_grammar_ExprStaticTypeNs_host(void);
 int ct_grammar_ExprStaticTypeNs_fnptr_sig_parts(const char * t, const char * * ret, const char * * params);
 int ct_grammar_ExprStaticTypeNs_fnptr_param_count(const char * ps);
-
 /* selfhost/ct-ast/grammar/ExprStaticType.type.ct:515 */
 static __attribute__((unused)) int ct_grammar_ExprStaticTypeHost_grammar_ExprStaticType_parse_array_dims(void *self, int n) {
     struct grammar_ExprStaticTypeHost *_self = self;

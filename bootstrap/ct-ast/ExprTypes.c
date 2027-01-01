@@ -135,7 +135,6 @@ int ct_grammar_ExprTypesHost_ck_callptr_args(struct grammar_ExprTypesHost *, con
 int ct_grammar_ExprTypesHost_ck_brace_init(struct grammar_ExprTypesHost *, const char * type, const char * raw, struct source_Pos srcpos);
 int ct_grammar_ExprTypesHost_ck_type(struct grammar_ExprTypesHost *, int n, char * out, int cap, int * is_zero);
 int ct_grammar_ExprTypesHost_ck_mcall_args(struct grammar_ExprTypesHost *, const char * ibase, const char * fname, int args);
-
 /* selfhost/ct-ast/grammar/ExprTypes.h.ct:810 */
 static __attribute__((unused)) int ct_grammar_ExprTypesHost_grammar_ExprTypes_slice_view_from_array(void *self, int n) {
     struct grammar_ExprTypesHost *_self = self;

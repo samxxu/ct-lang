@@ -279,9 +279,6 @@ int ct_tir_TModule_adt_view_add_variant(struct tir_TModule *, int adt, const cha
 int ct_tir_TModule_adt_view_add_field(struct tir_TModule *, int adt, int variant, const char * name, const char * type);
 int ct_tir_TModule_tmod_find_adt(struct tir_TModule *, const char * name);
 int ct_tir_TModule_tmod_add_root(struct tir_TModule *, int kind, int unit, const char * name);
-static int ct_tir_TModule_tir_reserve(void * * slot, int * cap, int need, int row);
-static int ct_tir_TModule_tir_free_param(const char * s);
-static int ct_tir_TModule_tir_type_kind(const char * s, int free_param);
 /* selfhost/ct-ast/tir/TModule.type.ct:256 */
 struct tir_TModule * ct_tir_TModule_get(void) {
     static struct tir_TModule t_module_session;

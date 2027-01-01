@@ -139,7 +139,6 @@ void ct_lir_LwExprNs_lw_conds_init(struct lir_CondText * c);
 const char * ct_lir_LwExprNs_lw_conds_take(struct lir_CondText * c);
 const char * ct_lir_LwExprNs_lw_export_c_name(const char * name);
 struct lir_LwStep * ct_lir_LwStep_lw_step(struct lir_LowerSession * w);
-
 /* selfhost/ct-ast/lir/LowerExpr.type.ct:626 */
 static int ct_lir_LwStep_lir_LwStepOps_lw_eb_adt_ctor(void *self, struct tir_Texpr * t) {
     struct lir_LwStep *_self = self;

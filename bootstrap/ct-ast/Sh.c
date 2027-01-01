@@ -37,10 +37,6 @@ void ct_source_Scratch_comment_text(struct source_Scratch *, const char * s, cha
 const char * ct_source_Scratch_c_string(struct source_Scratch *, const char * s);
 const char * ct_source_Scratch_comment_string(struct source_Scratch *, const char * s);
 const char * ct_source_Scratch_stable_path(struct source_Scratch *, const char * path);
-static int ct_source_TextNs_need(char * * buf, int * cap, int need, int init);
-static void ct_source_Scratch_die(struct source_Scratch *self, const char * what);
-static void ct_source_Scratch_keep(struct source_Scratch *self, char * p);
-static const char * ct_source_Scratch_find_sub(struct source_Scratch *self, const char * hay, const char * needle);
 /* selfhost/ct-ast/source/Sh.h.ct:55 */
 static __attribute__((unused)) int ct_source_TextNs_need(char * * buf, int * cap, int need, int init) {
     int ncap;

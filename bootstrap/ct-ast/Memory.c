@@ -60,7 +60,6 @@ int ct_semantics_Memory_ret_owned(struct semantics_Memory *);
 void ct_semantics_Memory_set_ret_owned(struct semantics_Memory *, int v);
 struct semantics_Memory * ct_semantics_Memory_get(void);
 int ct_semantics_MemoryScanNs_mentions_live(struct semantics_Memory * self, int e);
-
 /* selfhost/ct-ast/semantics/Memory.type.ct:390 */
 static int ct_semantics_Memory_semantics_MemoryOps_own_factory_ok(void *self, int e, int si) {
     struct semantics_Memory *_self = self;

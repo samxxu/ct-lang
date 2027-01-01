@@ -100,7 +100,6 @@ struct grammar_StmtUninitNs;
 const struct grammar_StmtUninit_vtbl ct_grammar_StmtUninitHost_grammar_StmtUninit_vtable;
 
 struct grammar_StmtUninitHost * ct_grammar_StmtUninitNs_host(void);
-
 /* selfhost/ct-ast/grammar/StmtUninit.type.ct:135 */
 static int ct_grammar_StmtUninitHost_grammar_StmtUninit_del_base(void *self, int n, char * out, int cap) {
     struct grammar_StmtUninitHost *_self = self;

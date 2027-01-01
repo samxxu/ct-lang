@@ -23,7 +23,6 @@ const struct emit_EmitterTryOps_vtbl ct_emit_Emitter_emit_EmitterTryOps_vtable;
 
 const char * ct_emit_Emitter_emit_try_result_tag(struct emit_Emitter *, const char * ctype);
 int ct_emit_Emitter_emit_try_result_cols(struct emit_Emitter *, int inst, char * val, int vcap, char * err, int ecap);
-
 /* selfhost/ct-ast/emit/EmitterTry.type.ct:89 */
 static int ct_emit_Emitter_emit_EmitterTryOps_try_cleanup(void *self, int n) {
     struct emit_Emitter *_self = self;

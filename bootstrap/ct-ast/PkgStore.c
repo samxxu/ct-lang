@@ -76,7 +76,6 @@ static const unsigned int pkg_g_sha_k[64] = {
     0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
 };
 static inline unsigned int ct_pkg_PkgShaNsRec_ror32(unsigned int x, unsigned int n);
-
 /* selfhost/ct-ast/pkg/PkgStore.type.ct:443 */
 static int ct_pkg_PkgShaNsRec_pkg_ct_PkgShaNsRecOps_sha_collect_rec(void *self, const char * dir, const char * rel, struct pkg_ShaPaths * sp) {
     struct pkg_PkgShaNsRec *_self = self;

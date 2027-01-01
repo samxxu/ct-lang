@@ -158,7 +158,6 @@ struct build_ModuleSlices * ct_build_ModuleBuild_slices(void);
 int ct_build_Module_br_status_code(int st);
 struct build_Module * ct_build_Module_get(void);
 int ct_build_Module_import_file_exists_cs(const char * path);
-
 /* selfhost/ct-ast/build/Module.h.ct:569 */
 static __attribute__((unused)) int ct_build_Module_build_ModuleOps_fail(void *self, const char * msg) {
     struct build_Module *_self = self;

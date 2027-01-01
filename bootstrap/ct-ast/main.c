@@ -40,8 +40,6 @@ struct MainNs {
     char _ct_pad;
 };
 int main(int, char * *);
-static int ct_MainNs_main_eq(const char * a, const char * b);
-static const char * ct_MainNs_main_last_slash(const char * s);
 /* selfhost/ct-ast/main.ct:48 */
 static __attribute__((unused)) int ct_MainNs_main_eq(const char * a, const char * b) {
     if (((a == 0) || (b == 0)))     {

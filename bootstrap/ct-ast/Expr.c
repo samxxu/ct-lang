@@ -190,7 +190,6 @@ int ct_grammar_ExprNs_cast_trim_lead(const char * t, int begin, int end);
 int ct_grammar_ExprNs_cast_trim_tail(const char * t, int begin, int end);
 int ct_grammar_ExprNs_cast_scalar_spelling(const char * t, int begin, int end);
 int ct_grammar_ExprNs_cast_std_opaque(const char * name);
-
 /* selfhost/ct-ast/grammar/Expr.h.ct:1122 */
 static int ct_grammar_ExprTemplate_grammar_ExprTemplateOps_tmpl_is_carrier(void *self, int n) {
     struct grammar_ExprTemplate *_self = self;

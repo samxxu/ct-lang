@@ -134,7 +134,6 @@ int ct_grammar_Expr_tp_align(struct grammar_Expr *, char * out, int cap, int * n
 int ct_grammar_Expr_tp_qualified(struct grammar_Expr *, char * out, int cap, int * np);
 int ct_grammar_Expr_tp_ident_bare(struct grammar_Expr *, char * out, int cap, int * np);
 static const char * grammar_g_expr_inst_override = 0;
-
 /* selfhost/ct-ast/grammar/ExprTypeParse.type.ct:1067 */
 static int ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_functor_type_ahead(void *self) {
     struct grammar_ExprTypeParseHost *_self = self;

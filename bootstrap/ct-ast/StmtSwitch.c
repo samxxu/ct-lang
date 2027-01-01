@@ -105,8 +105,6 @@ const struct grammar_StmtSwitch_vtbl ct_grammar_StmtSwitchHost_grammar_StmtSwitc
 int ct_grammar_Stmt_ensure_label_capacity(struct grammar_Stmt *, int need);
 int ct_grammar_Stmt_ensure_goto_capacity(struct grammar_Stmt *, int need);
 struct grammar_StmtSwitchHost * ct_grammar_StmtSwitchNs_host(void);
-static int ct_grammar_Stmt_ensure_label_rows(struct Vec_grammar__LabelRow * rows, int need);
-
 /* selfhost/ct-ast/grammar/StmtSwitch.type.ct:171 */
 static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_map_fold_num(void *self, int n, long * out) {
     struct grammar_StmtSwitchHost *_self = self;

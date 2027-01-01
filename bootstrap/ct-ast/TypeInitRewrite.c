@@ -32,8 +32,6 @@ int ct_semantics_TypeInitRewriteNs_tc_type_has_array_init(struct semantics_TypeC
 int ct_semantics_TypeInitRewriteNs_tc_init_item_text(struct semantics_TypeCheck * self_, const char * stype, const char * item, char * out, int cap);
 int ct_semantics_TypeInitRewriteNs_tc_rewrite_init_names(struct semantics_TypeCheck * self_, const char * in, char * out, int cap);
 int ct_semantics_TypeInitRewriteNs_tc_rewrite_init_text(struct semantics_TypeCheck * self_, const char * stype, const char * raw, char * * out, int * ocap);
-static int ct_semantics_TypeInitRewriteNs_init_text_reserve(char * * buf, int * cap, int need);
-
 /* selfhost/ct-ast/semantics/TypeInitRewrite.type.ct:505 */
 static int ct_semantics_TypeInitRewriteNs_semantics_ct_TypeInitRewriteOps_tc_needs_init_rec(void *self, struct semantics_TypeCheck * self_, const char * type) {
     struct semantics_TypeInitRewriteNs *_self = self;

@@ -41,14 +41,6 @@ int ct_pkg_ct_index_verify(int, char * *, const char *, const char *);
 int ct_pkg_ct_index_refresh(int, char * *, const char *, const char *);
 int ct_pkg_PkgCommandNs_pkg_index_refresh(int argc, char * * argv, const char * prog, const char * version);
 int ct_pkg_PkgCommandNs_ct_pkg_lock_roots(const char * prog, int locked, int allow_dev, struct Vec_char_p * roots, int * nroots, struct Vec_char_p * notes, int * nnotes);
-static int ct_pkg_PkgCommandNs_pkg_index_verify(int argc, char * * argv, const char * prog, const char * version);
-static int ct_pkg_PkgCommandNs_pir_parse_args(int argc, char * * argv, const char * prog, const char * version, int * check, char * * list_path, char * * out_path);
-static int ct_pkg_PkgCommandNs_pir_load_rows(const char * list_path, const char * prog, const char * out_path, struct Vec_pkg__IndexRow * rows_out, int * nrows_out, int * seen_out, int * nerr_out, char * * errs_out);
-static void ct_pkg_PkgCommandNs_pir_print_errors(char * errs, int nerr, int seen);
-static void ct_pkg_PkgCommandNs_pir_sort_rows(struct pkg_IndexRow * rows, int nrows);
-static int ct_pkg_PkgCommandNs_pir_format_rows(struct pkg_IndexRow * rows, int nrows, char * * buf_out, size_t * off_out, const char * prog, const char * out_path);
-static int ct_pkg_PkgCommandNs_pir_check_index(const char * out_path, const char * buf, size_t off, int nrows, const char * prog);
-static int ct_pkg_PkgCommandNs_pir_write_index(const char * out_path, const char * buf, size_t off, int nrows, const char * prog);
 /* selfhost/ct-ast/pkg/Pkg.h.ct:213 */
 static __attribute__((unused)) int ct_pkg_PkgCommandNs_pkg_index_verify(int argc, char * * argv, const char * prog, const char * version) {
     const char * path;

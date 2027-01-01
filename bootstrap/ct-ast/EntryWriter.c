@@ -149,7 +149,6 @@ const char * ct_emit_EntryText_layout_base(const char * ctype);
 const char * ct_emit_EntryText_norm_type_text(struct symbols_Symbols * sym, const char * type);
 const char * ct_emit_EntryText_base_type_text(const char * type);
 int ct_emit_EntryText_spell_container_release(struct symbols_Symbols * sym, const char * type);
-
 /* selfhost/ct-ast/emit/EntryWriter.h.ct:433 */
 static int ct_emit_EntryWriter_emit_EntryWriterOps_bind(void *self, struct program_Program * prog, void * sym, void * arena, int * lay_units, int * lay_lives, int nlay, int emit_layout, int lib_root, int abi_n, const int * abi_exports) {
     struct emit_EntryWriter *_self = self;

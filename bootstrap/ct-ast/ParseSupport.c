@@ -212,8 +212,6 @@ const char * ct_grammar_ParseSupport_ps_last_error(struct grammar_ParseSupport *
 void ct_grammar_ParseSupport_ps_map_sig_begin(struct grammar_ParseSupport *, int is_map);
 void ct_grammar_ParseSupport_ps_map_include(struct grammar_ParseSupport *, const char * line);
 static const char * grammar_g_unit_path = "";
-static struct grammar_PsSem * * ct_grammar_PsSem_slot(void);
-
 /* selfhost/ct-ast/grammar/ParseSupport.h.ct:2033 */
 static void ct_grammar_ParseSupport_grammar_SupportOps_note_slice(void *self) {
     struct grammar_ParseSupport *_self = self;

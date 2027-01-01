@@ -21,7 +21,6 @@ const char * ct_emit_InitNs_unqualify(const char * type);
 const char * ct_emit_InitNs_type_key(const char * type, int strip_stars);
 void ct_emit_InitNs_bind(void * sym, void * * out);
 struct emit_Init * ct_emit_Init_get(void);
-
 /* selfhost/ct-ast/emit/Init.type.ct:92 */
 static const char * ct_emit_Init_emit_InitOps_strip_quals(void *self, const char * type) {
     struct emit_Init *_self = self;

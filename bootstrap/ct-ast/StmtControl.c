@@ -99,7 +99,6 @@ struct grammar_StmtControlNs;
 const struct grammar_StmtControl_vtbl ct_grammar_StmtControlHost_grammar_StmtControl_vtable;
 
 struct grammar_StmtControlHost * ct_grammar_StmtControlNs_host(void);
-
 /* selfhost/ct-ast/grammar/StmtControl.type.ct:132 */
 static int ct_grammar_StmtControlHost_grammar_StmtControl_stmt_terminates(void *self, int n) {
     struct grammar_StmtControlHost *_self = self;

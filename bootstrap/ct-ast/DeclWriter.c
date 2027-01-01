@@ -1711,6 +1711,9 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclImplOps_emit_impl
                 }
                 ti = l80_al->__symbols_traitops_vptr->find_trait(l80_al, (*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).text2);
                 for (m = (*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).a; m >= 0; m = (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).next)                 {
+                    if (((*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).sflags & 8) == 0)                     {
+                        continue;
+                    }
                     fprintf(_self->ctx->host->env.out, "static %s %s(void *self", ((*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).text3[0] ? (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).text3 : (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).text), ct_emit_EmitName_export_join3((*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).text, (*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).text2, ((ti >= 0) ? ct_semantics_TraitSlot_ct_trait_impl_slot_text(ti, _self->ctx->host->env.arena, m) : (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).text2)));
                     k = (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).a;
                     while (k > 0)                     {
@@ -1740,6 +1743,9 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclImplOps_emit_impl
                     for (m = (*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).a; m >= 0; m = (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).next)                     {
                         int is_static;
                         if ((*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).d == 1)                         {
+                            continue;
+                        }
+                        if (((*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).sflags & 8) == 0)                         {
                             continue;
                         }
                         is_static = (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).c;
@@ -2034,7 +2040,7 @@ const struct emit_DeclImplOps_vtbl ct_emit_DeclWriter_emit_DeclImplOps_vtable = 
     .emit_impls = ct_emit_DeclWriter_emit_DeclImplOps_emit_impls
 };
 
-/* selfhost/ct-ast/emit/DeclWriter.type.ct:1871 */
+/* selfhost/ct-ast/emit/DeclWriter.type.ct:1873 */
 static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclInstOps_emit_abi_bridges(void *self) {
     struct emit_DeclWriter *_self = self;
     int i;
@@ -2096,7 +2102,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclInstOps_emit_abi_
     return 0;
 }
 
-/* selfhost/ct-ast/emit/DeclWriter.type.ct:1913 */
+/* selfhost/ct-ast/emit/DeclWriter.type.ct:1915 */
 static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclInstOps_adt_emit_instance(void *self, int adi) {
     struct emit_DeclWriter *_self = self;
     int i;
@@ -2141,7 +2147,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclInstOps_adt_emit_
     return _self->__emit_decltypeops_vptr->emit_adt_layout_body(_self, adi, (-1), adts[adi].full, "", 0, 0);
 }
 
-/* selfhost/ct-ast/emit/DeclWriter.type.ct:1936 */
+/* selfhost/ct-ast/emit/DeclWriter.type.ct:1938 */
 static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclInstOps_adt_layout_closure(void *self, int adi, int depth) {
     struct emit_DeclWriter *_self = self;
     int v;
@@ -2177,7 +2183,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclInstOps_adt_layou
     return 0;
 }
 
-/* selfhost/ct-ast/emit/DeclWriter.type.ct:1964 */
+/* selfhost/ct-ast/emit/DeclWriter.type.ct:1966 */
 static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclInstOps_closure_owned(void *self, const char * owner, const char * cname) {
     struct emit_DeclWriter *_self = self;
     int fi;
@@ -2199,7 +2205,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclInstOps_closure_o
     return 0;
 }
 
-/* selfhost/ct-ast/emit/DeclWriter.type.ct:1986 */
+/* selfhost/ct-ast/emit/DeclWriter.type.ct:1988 */
 static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclInstOps_elem_plain_owner(void *self, const char * ctype) {
     struct emit_DeclWriter *_self = self;
     const char * base;
@@ -2237,7 +2243,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclInstOps_elem_plai
     return w11_adt_558->__symbols_structops_vptr->struct_at(w11_adt_558, si)->owner;
 }
 
-/* selfhost/ct-ast/emit/DeclWriter.type.ct:2016 */
+/* selfhost/ct-ast/emit/DeclWriter.type.ct:2018 */
 static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclInstOps_inst_elem_foreign(void *self, int ii) {
     struct emit_DeclWriter *_self = self;
     int n;
@@ -2284,7 +2290,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclInstOps_inst_elem
     return ((o2 >= 0) && (o2 != tps[tmpl].owner));
 }
 
-/* selfhost/ct-ast/emit/DeclWriter.type.ct:2060 */
+/* selfhost/ct-ast/emit/DeclWriter.type.ct:2062 */
 static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclInstOps_inst_emit_one(void *self, int ii) {
     struct emit_DeclWriter *_self = self;
     int ti;
@@ -2382,7 +2388,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclInstOps_inst_emit
     return 0;
 }
 
-/* selfhost/ct-ast/emit/DeclWriter.type.ct:2145 */
+/* selfhost/ct-ast/emit/DeclWriter.type.ct:2147 */
 static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclInstOps_inst_layout_closure(void *self, int ii, int depth) {
     struct emit_DeclWriter *_self = self;
     int ti;
@@ -2418,7 +2424,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclInstOps_inst_layo
     return 0;
 }
 
-/* selfhost/ct-ast/emit/DeclWriter.type.ct:2175 */
+/* selfhost/ct-ast/emit/DeclWriter.type.ct:2177 */
 static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclInstOps_inst_visible_in_unit(void *self, int ii) {
     struct emit_DeclWriter *_self = self;
     int n;
@@ -2485,7 +2491,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclInstOps_inst_visi
     return ct_Vec_int_get(&_self->ctx->host->hoist.reach, owner);
 }
 
-/* selfhost/ct-ast/emit/DeclWriter.type.ct:2224 */
+/* selfhost/ct-ast/emit/DeclWriter.type.ct:2226 */
 static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclInstOps_preemit_adt_payload(void *self, int adi) {
     struct emit_DeclWriter *_self = self;
     int v;
@@ -2535,7 +2541,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclInstOps_preemit_a
     return 0;
 }
 
-/* selfhost/ct-ast/emit/DeclWriter.type.ct:2261 */
+/* selfhost/ct-ast/emit/DeclWriter.type.ct:2263 */
 static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclInstOps_preemit_insts_for(void *self, const char * type) {
     struct emit_DeclWriter *_self = self;
     int i;
@@ -2561,7 +2567,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclInstOps_preemit_i
     return 0;
 }
 
-/* selfhost/ct-ast/emit/DeclWriter.type.ct:2279 */
+/* selfhost/ct-ast/emit/DeclWriter.type.ct:2281 */
 static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclInstOps_shell_owned_here(void *self, int ii) {
     struct emit_DeclWriter *_self = self;
     int tmpl;
@@ -2594,7 +2600,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclInstOps_shell_own
     return (ins[ii].owner == _self->ctx->plan->__lir_lmoduleplanops_vptr->shell_u(_self->ctx->plan));
 }
 
-/* selfhost/ct-ast/emit/DeclWriter.type.ct:2303 */
+/* selfhost/ct-ast/emit/DeclWriter.type.ct:2305 */
 static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclInstOps_shell_preemit(void *self, int ii, int depth) {
     struct emit_DeclWriter *_self = self;
     int ti;
@@ -2640,7 +2646,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclInstOps_shell_pre
     return 0;
 }
 
-/* selfhost/ct-ast/emit/DeclWriter.type.ct:2339 */
+/* selfhost/ct-ast/emit/DeclWriter.type.ct:2341 */
 static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclInstOps_type_layout_closure(void *self, const char * type, int depth) {
     struct emit_DeclWriter *_self = self;
     int ai;
@@ -2660,7 +2666,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclInstOps_type_layo
     return 0;
 }
 
-/* selfhost/ct-ast/emit/DeclWriter.type.ct:2353 */
+/* selfhost/ct-ast/emit/DeclWriter.type.ct:2355 */
 static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclInstOps_sb_end_body(void *self, int ind, int last) {
     struct emit_DeclWriter *_self = self;
     int r;
@@ -2693,7 +2699,7 @@ const struct emit_DeclInstOps_vtbl ct_emit_DeclWriter_emit_DeclInstOps_vtable = 
     .sb_end_body = ct_emit_DeclWriter_emit_DeclInstOps_sb_end_body
 };
 
-/* selfhost/ct-ast/emit/DeclWriter.type.ct:2369 */
+/* selfhost/ct-ast/emit/DeclWriter.type.ct:2371 */
 static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclEmitOps_emit_closures(void *self, const char * owner, int restore_line) {
     struct emit_DeclWriter *_self = self;
     int ci;
@@ -2807,7 +2813,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclEmitOps_emit_clos
     return 0;
 }
 
-/* selfhost/ct-ast/emit/DeclWriter.type.ct:2466 */
+/* selfhost/ct-ast/emit/DeclWriter.type.ct:2468 */
 static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclEmitOps_emit_default_method(void *self, int si, const char * stype, int ti, int mi, int at) {
     struct emit_DeclWriter *_self = self;
     struct symbols_MethodSig * sig;

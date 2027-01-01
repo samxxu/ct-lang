@@ -127,7 +127,6 @@ static const struct lir_ct_lw_own_type lir_g_lw_own_types[] = {
     { "U16String", "U16String" },
     { 0, 0 }
 };
-
 /* selfhost/ct-ast/lir/LowerTypes.type.ct:1085 */
 static int ct_lir_LwTypesStep_lir_LwTypesRec_lw_adt_owns(void *self, const char * tag, int depth) {
     struct lir_LwTypesStep *_self = self;

@@ -42,7 +42,6 @@ int ct_build_EmitBoundaryPlan_plan_model(int prog);
 int ct_build_EmitBoundaryPlan_unit_needs_layer(int unit, int lu);
 int ct_build_EmitBoundaryPlan_unit_dead_builtin(int unit);
 int ct_build_EmitBoundaryPlan_inst_layout_owner(int ii);
-static struct emit_EntryWriter * ct_build_EmitBoundaryRun_entry_writer(void);
 /* selfhost/ct-ast/build/EmitBoundary.type.ct:44 */
 static __attribute__((unused)) struct emit_EntryWriter * ct_build_EmitBoundaryRun_entry_writer(void) {
     static struct emit_EntryWriter entry = { .__emit_entrywriterops_vptr = &ct_emit_EntryWriter_emit_EntryWriterOps_vtable,

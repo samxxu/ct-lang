@@ -43,7 +43,6 @@ struct grammar_ExprAdtCtor;
 const struct grammar_ExprNew_vtbl ct_grammar_ExprAdtCtor_grammar_ExprNew_vtable;
 
 struct grammar_ExprAdtCtor * ct_grammar_ExprAdtCtor_get(void);
-
 /* selfhost/ct-ast/grammar/ExprAdtCtor.h.ct:73 */
 static int ct_grammar_ExprAdtCtor_grammar_ExprNew_Box_member_deref(void *self, int recv, int arrow, const char * fname, struct source_Pos srcpos, int * out) {
     struct grammar_ExprAdtCtor *_self = self;

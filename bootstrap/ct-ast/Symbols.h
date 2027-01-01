@@ -611,6 +611,7 @@ struct symbols_ParseCtx {
     struct symbols_Symbols * owner;
     int self_mode;
     const char * ret_type;
+    int cur_mnode;
     const char * trait_default;
     const struct symbols_DeclOps_vtbl *__symbols_declops_vptr;
 };

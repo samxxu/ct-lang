@@ -58,7 +58,6 @@ int ct_build_AmalgamWriterScanNs_next_item(const char * t, int len, int * pos, i
 int ct_build_AmalgamWriterScanNs_item_copy(const char * t, int start, int nlen, char * * out);
 int ct_build_AmalgamWriterScanNs_tr_is_ident_start(int c);
 int ct_build_AmalgamWriterScanNs_tr_is_ident(int c);
-
 /* selfhost/ct-ast/build/AmalgamWriter.h.ct:547 */
 static void ct_build_Amal_buf_build_AmalgamBufOps_init(void *self) {
     struct build_Amal_buf *_self = self;

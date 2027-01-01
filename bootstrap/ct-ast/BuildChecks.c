@@ -62,19 +62,6 @@ void ct_semantics_BuildChecksNs_build_checks_arena_reset(void * arenap);
 int ct_semantics_BuildChecksAbiNs_build_checks_tag_forward_ptrs(struct program_Program * prog, void * symp);
 int ct_semantics_BuildChecksAbiNs_build_checks_inst_count(void * symp);
 int ct_semantics_BuildChecksAbiNs_build_checks_layout_owner(void * symp, int ii);
-static const char * ct_semantics_BuildChecksNs_bc_cycle_file(struct program_Program * prog, struct symbols_Symbols * sym, const char * path, int si);
-static int ct_semantics_BuildChecksNs_bc_cycle_is_builtin_Box(struct symbols_Symbols * sym, const char * name);
-static int ct_semantics_BuildChecksNs_bc_cycle_Box_target(struct symbols_Symbols * sym, int si, int fi);
-static int ct_semantics_BuildChecksNs_bc_cycle_emit(struct symbols_Symbols * sym, struct program_Program * prog, struct program_RunOptions * opts, const char * path, int a, int b, int c);
-static int ct_semantics_BuildChecksNs_bc_is_builtin_unit(int * bunit, int nbuiltin, int u);
-static int ct_semantics_BuildChecksAbiNs_bc_forward_struct_row(struct program_Program * prog, struct symbols_Symbols * sym, const char * base);
-static const char * ct_semantics_BuildChecksAbiNs_bc_forward_ptr_tag(struct program_Program * prog, struct symbols_Symbols * sym, const char * type);
-static int ct_semantics_BuildChecksAbiNs_bca_needs_prefix(const char * s);
-static const char * ct_semantics_BuildChecksAbiNs_bca_sym(const char * a, const char * b, const char * c);
-static int ct_semantics_BuildChecksAbiNs_bca_name_boundary(const char * s, const char * name);
-static const char * ct_semantics_BuildChecksAbiNs_bca_type_reason(struct symbols_Symbols * sym, const char * tp);
-static int ct_semantics_BuildChecksAbiNs_bca_method_count(struct ast_Arena * arena, int impl_node, const char * name);
-static int ct_semantics_BuildChecksAbiNs_bca_one_method(struct program_Program * prog, struct symbols_Symbols * sym, struct ast_Arena * arena, int u, int impl_node, int m, int si, int ti, const char * tag, const char * trait, int is_static, int is_pub);
 static int ct_semantics_BuildChecksAbiNs_bca_scan_abi(struct program_Program * prog, struct symbols_Symbols * sym, struct ast_Arena * arena, int * bunit, int nbuiltin, int * exports, int nexports);
 /* selfhost/ct-ast/semantics/BuildChecks.type.ct:83 */
 static __attribute__((unused)) const char * ct_semantics_BuildChecksNs_bc_cycle_file(struct program_Program * prog, struct symbols_Symbols * sym, const char * path, int si) {

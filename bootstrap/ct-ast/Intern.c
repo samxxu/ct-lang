@@ -25,9 +25,6 @@ const char * ct_source_InternNs_intern(const char * s);
 const char * ct_source_InternNs_intern_len(const char * s, int len);
 const char * ct_source_InternNs_join(const char * a, const char * b);
 void ct_source_InternNs_reset(void);
-static unsigned long ct_source_InternNs_hash(const char * s, int len);
-static struct Result_int_int ct_source_InternNs_grow(void);
-static struct Result_char_p_int ct_source_InternNs_put(const char * s, int len);
 /* selfhost/ct-ast/source/Intern.h.ct:63 */
 struct source_Intern * ct_source_Intern_get(void) {
     static struct source_Intern c;

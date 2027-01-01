@@ -47,7 +47,6 @@ int ct_grammar_MapBuildNs_mapb_type_word(const char * s);
 int ct_grammar_MapBuildNs_mapb_all_caps(const char * s);
 int ct_grammar_MapBuildNs_mapb_param_index(struct program_MapBind * b, const char * name);
 struct grammar_MapBuild * ct_grammar_MapBuild_get(void);
-
 /* selfhost/ct-ast/grammar/MapBuild.h.ct:166 */
 static int ct_grammar_MapBuild_grammar_MapBuildOps_check_call(void *self, char * b, const char * inst) {
     struct grammar_MapBuild *_self = self;

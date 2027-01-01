@@ -198,8 +198,6 @@ int ct_emit_EmitRun_model(const char * dest, int prog);
 const char * ct_emit_EmitRun_last_error(void);
 int ct_emit_EmitRun_error_line(void);
 int ct_emit_EmitRun_error_col(void);
-static void ct_emit_Emitter_emit_sync_alloc(struct emit_Emitter *self);
-
 /* selfhost/ct-ast/emit/Emitter.h.ct:1087 */
 static int ct_emit_Emitter_emit_EmitOps_emit_program(void *self, int prog) {
     struct emit_Emitter *_self = self;

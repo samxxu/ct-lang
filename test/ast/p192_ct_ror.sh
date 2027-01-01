@@ -84,11 +84,11 @@ if [ "$extract_rc" -ne 0 ] || [ ! -s "$work/helper.inc" ]; then
 else
     ok "emitted helper: $helper"
     n=$(grep -o "$helper(" "$work/gen/PkgStore.c" | wc -l | tr -d ' ')
-    # One definition plus the ten call sites.
-    if [ "$n" -eq 11 ]; then
-        ok "ten call sites use $helper (definition + 10 calls)"
+    # One definition, one forward prototype (LANG-80 merged block order), ten call sites.
+    if [ "$n" -eq 12 ]; then
+        ok "ten call sites use $helper (definition + prototype + 10 calls)"
     else
-        bad "emitted PkgStore.c has $n $helper(...) occurrences, want 11"
+        bad "emitted PkgStore.c has $n $helper(...) occurrences, want 12"
     fi
 fi
 

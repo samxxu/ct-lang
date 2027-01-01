@@ -255,7 +255,6 @@ const struct emit_LirStmtArmOps_vtbl ct_emit_LirStmtArm_emit_LirStmtArmOps_vtabl
 void ct_emit_LirPrinter_init(struct emit_LirPrinter * pp, struct lir_LowerSession * w);
 int ct_emit_LirPrinter_try_body(const char * name, void * out, int ind, int ntmp, int * new_ntmp, int stmts);
 int ct_emit_LirPrinter_emit(FILE * out);
-
 /* selfhost/ct-ast/emit/LirPrint.type.ct:635 */
 static int ct_emit_LirCond_emit_LirCondOps_cond_group(void *self, const char * enc, int gi, const char * * start, const char * * end) {
     struct emit_LirCond *_self = self;

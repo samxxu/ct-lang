@@ -305,7 +305,6 @@ int ct_tir_TirEntry_ct_tir_build_program(struct tir_TirEntry *, int prog, const 
 int ct_tir_TirEntry_ct_tir_shadow_program(struct tir_TirEntry *, int prog, const char * path, const char * base, const char * ns, int is_hdr, int is_map, void * symp);
 int ct_tir_TirEntry_ct_tir_build_unit(struct tir_TirEntry *, void * up, int mod_unit, void * symp);
 int ct_tir_TirEntry_ct_tir_shadow_unit(struct tir_TirEntry *, void * up, int mod_unit, void * symp);
-
 /* selfhost/ct-ast/tir/TBuilder.type.ct:496 */
 static __attribute__((unused)) int ct_tir_TbState_tir_TbStateOps_reserve(void *self, void * * slot, int * cap, int need, int row) {
     struct tir_TbState *_self = self;

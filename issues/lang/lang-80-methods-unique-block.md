@@ -164,3 +164,11 @@ USER 设计裁定（[D-133](../../docs/decisions/D-133.md)）：**`methods X {` 
   `p209_abiplan_instance.sh` OK；`p85_inventory corpus-manifest` 与冻结表逐行一致。
 - seed：`bootstrap/` 由含标记源码重签（129 .c + 131 .h），`check-seed` 结果见终态记录。
 - `p88_metrics` 数字：`emitter_after=1844`（marker 行计入源文件行数）、`emitted_after=133711`。
+
+### 终态复核（2027-01-01）
+
+- `bash selfhost/check-seed.sh` → `check-seed: OK (129 .c + 131 .h, two rebuild rounds byte-identical, hand-edit negative red)`。
+- `bash test/ast/p88_metrics.sh <ct10>` → `p88metrics: 9 passed, 0 failed`（Emitter 1844 行、emitted C 47736 → 133711）。
+- `p192_ct_ror.sh` 期望随 PkgStore 归一后多出 1 个前向原型，改为 12（definition + prototype + 10 calls）。
+- `p88_emit.sh` 3/0、`p209_abiplan_instance.sh` OK、`sh195_d3` OK、`dogfood_metrics --check` OK、
+  `lang74_methods.sh` 13/0、`double_drop` 硬错恢复；`p85_inventory corpus-manifest` 逐行一致。
