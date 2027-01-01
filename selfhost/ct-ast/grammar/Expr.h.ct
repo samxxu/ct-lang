@@ -1951,7 +1951,8 @@ impl ExprConvertOps for ExprConvert {
         int cur, prev, next, k, np, pi, head;
 
         np = 0;
-        if (kind == 0 && a >= 0) {
+        match (1) {
+            1 if kind == 0 && a >= 0 => {
         struct FnRegistry *w11_fns_45 = h_expr->wire.sym->fns();
             np = w11_fns_45->fn_at(a)->nparams;
             for (k = 0; k < np && k < 16; k++) {
@@ -1959,20 +1960,24 @@ impl ExprConvertOps for ExprConvert {
                 fts[k] = w11_fns_46->fn_ptype(a, k);
                 anns[k] = (int)(unsigned char)w11_fns_46->fn_pann(a, k);
             }
-        } else if (kind == 1 && a >= 0 && b >= 0) {
+        }
+            1 if kind == 1 && a >= 0 && b >= 0 => {
             np = h_expr->wire.sym->adt()->traits[a].m[b].nparams;
             for (k = 0; k < np && k < 16; k++) {
                 fts[k] = h_expr->wire.sym->adt()->traits[a].m[b].type_at(k);
                 anns[k] = h_expr->wire.sym->adt()->traits[a].m[b].ann_at(k);
             }
-        } else if (kind == 2) {
+        }
+            1 if kind == 2 => {
             for (pi = a; pi > 0 && np < 16; pi = (*h_expr->wire.arena->node(pi)).next) {
                 fts[np] = (*h_expr->wire.arena->node(pi)).text;
                 anns[np] = (int)(unsigned char)(*h_expr->wire.arena->node(pi)).aux;
                 np++;
             }
-        } else {
+        }
+            _ => {
             return args;
+        }
         }
         if (args <= 0 || np <= 0) return args;
         head = args;
@@ -3427,7 +3432,8 @@ impl ExprAtomNameOps for ExprAtom {
             }
             t = "";
             if (h_expr->wire.sup->ps_expr_type_text( a1, &t) == 0) {
-                if ((*h_expr->wire.arena->node(a1)).kind == N_ADDR) {
+                match (1) {
+                    1 if (*h_expr->wire.arena->node(a1)).kind == N_ADDR => {
                     int ain = (*h_expr->wire.arena->node(a1)).a;
                     const char *vt = "";
                     const char *vbuf;
@@ -3440,10 +3446,13 @@ impl ExprAtomNameOps for ExprAtom {
                         _ => { }
                     }
                     if (!t) return h_expr->wire.sup->ps_fail( "out of memory");
-                } else if ((*h_expr->wire.arena->node(a1)).kind == N_VAR) {
+                }
+                    1 if (*h_expr->wire.arena->node(a1)).kind == N_VAR => {
                 struct ParseCtx *w11_ctx_233 = h_expr->wire.sym->ctx();
                     t = w11_ctx_233->var_type_text((*h_expr->wire.arena->node(a1)).text2);
                     if (!t) return h_expr->wire.sup->ps_fail( "out of memory");
+                }
+                    _ => { }
                 }
             }
             ap = strstr(t, "_Atomic(");
@@ -5067,23 +5076,28 @@ impl ExprCallOps for ExprPostfix {
                 ibase = source::InternNs::intern("struct Str");
                 if (!ibase) return h_expr->wire.sup->ps_fail( "out of memory");
             }
-        if (h_expr->slices.instantiate->in_generic_ntparam > 0 && h_expr->slices.instantiate->in_generic_tparam[0]
+        match (1) {
+            1 if h_expr->slices.instantiate->in_generic_ntparam > 0 && h_expr->slices.instantiate->in_generic_tparam[0]
             && ExprCoreNs::expr_type_spelling(h_expr->slices.type_parse)->in_generic_bound[0]
-            && strcmp(ibase, h_expr->slices.instantiate->in_generic_tparam[0]) == 0) {
+            && strcmp(ibase, h_expr->slices.instantiate->in_generic_tparam[0]) == 0 => {
             if (self->pf_call_generic(m, fname, &args, mline, mcol,
                                 arrow) != 0)
                 return -1;
-        } else if ((inm = h_expr->slices.instantiate->inst_inherent_method(ibase, fname)) == -2) {
+        }
+            1 if (inm = h_expr->slices.instantiate->inst_inherent_method(ibase, fname)) == -2 => {
             return diag::DiagBanner::sem_error(source::PosNs::new(mline, mcol),
                 "method is private to its unit", PsUtilNs::path());
-        } else if (inm >= 0) {
+        }
+            1 if inm >= 0 => {
             if (self->pf_call_inherent(n, m, fname, &args, ibase, inm,
                                  piface, mline, mcol, arrow) != 0)
                 return -1;
-        } else {
+        }
+            _ => {
             if (self->pf_call_trait(m, fname, rtype, ibase, piface,
                               mline, mcol, arrow) != 0)
                 return -1;
+        }
         }
         /* No trait answered: a function-pointer field called directly is the
            callee itself, so `o.add(2, 3)` is a call through `o.add` -- the shape
@@ -5262,8 +5276,9 @@ impl ExprCallOps for ExprPostfix {
         /* LANG-32 S3 / D-035 D3.5: a bounded trait method
            follows the dynamic-trait rule (`self` is also
            the receiver here). */
-        if (h_expr->wire.sym->adt()->traits[bt].m[bmi].variadic
-            && bgot >= h_expr->wire.sym->adt()->traits[bt].m[bmi].nparams) {
+        match (1) {
+            1 if h_expr->wire.sym->adt()->traits[bt].m[bmi].variadic
+            && bgot >= h_expr->wire.sym->adt()->traits[bt].m[bmi].nparams => {
             if (bgot > h_expr->wire.sym->adt()->traits[bt].m[bmi].nparams) {
                 if (self->scan->vararg_closure_tail(args,
                         h_expr->wire.sym->adt()->traits[bt].m[bmi].nparams,
@@ -5284,9 +5299,12 @@ impl ExprCallOps for ExprPostfix {
                                 PsUtilNs::path());
                 self->scan->vararg_warn(fname);
             }
-        } else if (h_expr->slices.call_check->arity_check(source::PosNs::new(mline, mcol), fname, bgot,
-                              h_expr->wire.sym->adt()->traits[bt].m[bmi].nparams) != 0) {
+        }
+            1 if h_expr->slices.call_check->arity_check(source::PosNs::new(mline, mcol), fname, bgot,
+                              h_expr->wire.sym->adt()->traits[bt].m[bmi].nparams) != 0 => {
             return -1;
+        }
+            _ => { }
         }
         /* LANG-26 / D-020 §6.1: the constrained call is
            a binding site too. */
@@ -5830,13 +5848,15 @@ impl ExprMemberOps for ExprPostfix {
                     && h_expr->slices.closure->map_closure_check(source::PosNs::new(mline, mcol), args,
                                                pt, pm) != 0)
                     return -1;
-                if (seen && !afits) {
+                match (1) {
+                    1 if seen && !afits => {
                     if (h_expr->wire.sup->ps_arity_warn( source::PosNs::new(mline, mcol), fname,
                             source::ct_scratch_fmt(
                                 "takes %d argument(s), %d given",
                                 want, got2)) != 0)
                         return h_expr->wire.sup->ps_fail( "too many warnings");
-                } else if (seen && afits && !fits) {
+                }
+                    1 if seen && afits && !fits => {
                     /* SH-60: every arity-fitting candidate
                        disagreed with an actual, so this is
                        a hard error -- see
@@ -5846,6 +5866,8 @@ impl ExprMemberOps for ExprPostfix {
                             "type mismatch: '%s' %s", fname, tmsg),
                         PsUtilNs::path());
                     return -1;
+                }
+                    _ => { }
                 }
                 /* SH-60 / D-60-1: a method that writes
                    its receiver cannot target a literal or

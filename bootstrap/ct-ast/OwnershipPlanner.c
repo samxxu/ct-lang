@@ -1315,20 +1315,20 @@ static const char * ct_semantics_OwnPlanner_semantics_OwnRec_sb_expr_type_text(v
                 if (w11_adt_318->__symbols_structops_vptr->struct_at(w11_adt_318, si)->is_inst)                 {
                     int i2;
                     int nt;
-                    struct symbols_AdtTable * _ct_tmp291 = ct_symbols_Symbols_adt(h->sym);
-                    struct symbols_StructInst * ins2 = _ct_tmp291->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp291->regs->inst, (&nt));
+                    struct symbols_AdtTable * _ct_tmp296 = ct_symbols_Symbols_adt(h->sym);
+                    struct symbols_StructInst * ins2 = _ct_tmp296->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp296->regs->inst, (&nt));
                     int k2 = (-1);
                     struct symbols_AdtTable * w11_adt_320 = ct_symbols_Symbols_adt(h->sym);
                     if (ins2)                     {
-                        struct symbols_AdtTable * _ct_tmp292 = ct_symbols_Symbols_adt(h->sym);
-                        k2 = _ct_tmp292->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp292->regs->inst, w11_adt_320->__symbols_structops_vptr->struct_at(w11_adt_320, si)->name);
+                        struct symbols_AdtTable * _ct_tmp297 = ct_symbols_Symbols_adt(h->sym);
+                        k2 = _ct_tmp297->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp297->regs->inst, w11_adt_320->__symbols_structops_vptr->struct_at(w11_adt_320, si)->name);
                     }
                     if (k2 >= 0)                     {
                         int tm = ins2[k2].tmpl_row;
                         int ntm;
                         int tf;
-                        struct symbols_AdtTable * _ct_tmp293 = ct_symbols_Symbols_adt(h->sym);
-                        struct symbols_StructTmpl * tps2 = _ct_tmp293->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp293->regs->tmpl, (&ntm));
+                        struct symbols_AdtTable * _ct_tmp298 = ct_symbols_Symbols_adt(h->sym);
+                        struct symbols_StructTmpl * tps2 = _ct_tmp298->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp298->regs->tmpl, (&ntm));
                         if (((tm >= 0) && tps2))                         {
                             for (tf = 0; tf < tps2[tm].nfields; tf++)                             {
                                 if (strcmp(tps2[tm].__symbols_fieldrowops_vptr->field_at(&tps2[tm], tf)->name, (*ct_ast_Arena_node(h->arena, n)).text2) == 0)                                 {
@@ -1484,8 +1484,8 @@ static int ct_semantics_OwnPlanner_semantics_OwnRec_adt_owns(void *self, struct 
     int f;
     int n;
     struct symbols_Adt * adts;
-    struct symbols_AdtTable * _ct_tmp294 = ct_symbols_Symbols_adt(h->sym);
-    adts = _ct_tmp294->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp294->regs->adt, (&n));
+    struct symbols_AdtTable * _ct_tmp299 = ct_symbols_Symbols_adt(h->sym);
+    adts = _ct_tmp299->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp299->regs->adt, (&n));
     if (((((!adts) || (adi < 0)) || (adi >= n)) || (depth > 16)))     {
         return 0;
     }
@@ -1779,8 +1779,8 @@ void ct_semantics_OwnRowsPush_sb_field_snap(struct semantics_OwnHost * h, struct
 
 /* selfhost/ct-ast/semantics/OwnershipPlanner.type.ct:560 */
 int ct_semantics_OwnClass_own_ret_place_decide(struct semantics_OwnPlaceKind k, int a, int b) {
-    struct semantics_OwnPlaceKind _ct_match295 __attribute__((unused)) = (k);
-    switch (_ct_match295.tag) {
+    struct semantics_OwnPlaceKind _ct_match300 __attribute__((unused)) = (k);
+    switch (_ct_match300.tag) {
         case 1:
             {
                 return a;
@@ -1946,8 +1946,8 @@ const char * ct_semantics_OwnText_sb_raw_text(struct semantics_OwnHost * h, int 
         return 0;
     }
     if ((*ct_ast_Arena_node(h->arena, n)).aux)     {
-        struct ast_StrPool * _ct_tmp296 = ct_ast_StrPool_get();
-        return ct_ast_StrPool_at(_ct_tmp296, (int)((*ct_ast_Arena_node(h->arena, n)).num));
+        struct ast_StrPool * _ct_tmp301 = ct_ast_StrPool_get();
+        return ct_ast_StrPool_at(_ct_tmp301, (int)((*ct_ast_Arena_node(h->arena, n)).num));
     }
     return (*ct_ast_Arena_node(h->arena, n)).text;
 }
@@ -2000,8 +2000,8 @@ const char * ct_semantics_OwnText_sb_life_prefix_text(struct semantics_OwnHost *
     if (((ai < 0) || (!ct_semantics_OwnRecHost_adt_owns(h, ai, 0))))     {
         return 0;
     }
-    struct symbols_AdtTable * _ct_tmp297 = ct_symbols_Symbols_adt(h->sym);
-    adts = _ct_tmp297->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp297->regs->adt, (&n));
+    struct symbols_AdtTable * _ct_tmp302 = ct_symbols_Symbols_adt(h->sym);
+    adts = _ct_tmp302->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp302->regs->adt, (&n));
     if (((!adts) || (ai >= n)))     {
         return 0;
     }
@@ -2065,8 +2065,8 @@ const char * ct_semantics_OwnText_sb_norm_own_type_text(struct semantics_OwnHost
     if (ai < 0)     {
         return t;
     }
-    struct symbols_AdtTable * _ct_tmp298 = ct_symbols_Symbols_adt(h->sym);
-    adts = _ct_tmp298->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp298->regs->adt, (&n));
+    struct symbols_AdtTable * _ct_tmp303 = ct_symbols_Symbols_adt(h->sym);
+    adts = _ct_tmp303->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp303->regs->adt, (&n));
     if (((!adts) || (ai >= n)))     {
         return t;
     }
@@ -2477,8 +2477,8 @@ void ct_semantics_OwnType_sb_autodrop_arg(struct semantics_OwnHost * h, int expr
     if (ct_semantics_OwnType_sb_expr_scalar_value(h, expr))     {
         return;
     }
-    struct ast_NodeKind _ct_match299 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = k });
-    switch (_ct_match299.tag) {
+    struct ast_NodeKind _ct_match304 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = k });
+    switch (_ct_match304.tag) {
         case 37:
         case 35:
         case 51:
@@ -2726,8 +2726,8 @@ int ct_semantics_OwnRet_sb_ret_mentions(struct semantics_OwnHost * h, int expr, 
         r = (*ct_ast_Arena_node(h->arena, r)).a;
     }
     if (((r >= 0) && ((*ct_ast_Arena_node(h->arena, r)).kind == N_RAW)))     {
-        struct ast_StrPool * _ct_tmp300 = ct_ast_StrPool_get();
-        const char * txt = ct_ast_StrPool_at(_ct_tmp300, (int)((*ct_ast_Arena_node(h->arena, r)).num));
+        struct ast_StrPool * _ct_tmp305 = ct_ast_StrPool_get();
+        const char * txt = ct_ast_StrPool_at(_ct_tmp305, (int)((*ct_ast_Arena_node(h->arena, r)).num));
         if ((txt && h->text_has_word(txt, name)))         {
             return 1;
         }
