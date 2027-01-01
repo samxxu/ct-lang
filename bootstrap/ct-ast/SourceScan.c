@@ -486,8 +486,8 @@ int ct_cli_SourceScanNs_layer_wanted(const char * src, int bi) {
     if (src == 0)     {
         return 1;
     }
-    int _ct_match966 __attribute__((unused)) = (bi);
-    switch ((int)_ct_match966) {
+    int _ct_match971 __attribute__((unused)) = (bi);
+    switch ((int)_ct_match971) {
         case 0:
             {
                 return (((((((((ct_cli_SourceScanNs_src_has_word(src, "Vec") || ct_cli_SourceScanNs_src_has_word(src, "Map")) || ct_cli_SourceScanNs_src_has_word(src, "Str")) || ct_cli_SourceScanNs_src_has_word(src, "String")) || ct_cli_SourceScanNs_src_has_word(src, "U16String")) || ct_cli_SourceScanNs_src_has_word(src, "U16Str")) || ct_cli_SourceScanNs_src_has_prefix(src, "str_")) || ct_cli_SourceScanNs_src_has_prefix(src, "ct_str_")) || ct_cli_SourceScanNs_src_has_prefix(src, "u16_")) || ((ct_cli_SourceScanNs_src_has_str_recv(src) & 2) != 0));

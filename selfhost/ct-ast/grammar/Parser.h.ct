@@ -4481,8 +4481,11 @@ impl ParseFieldOps for ParseBody {
                         struct MapTable *row = &rows[mp];
                         if (!row->is_static || !row->type_host || !row->host_type) continue;
                         if (strncmp(row->trait, tc, TEXT_LIMIT) != 0) continue;
-                        if (!host[0]) host = row->host_type;
-                        else if (strncmp(host, row->host_type, TEXT_LIMIT) != 0) multi = 1;
+                        match (1) {
+                            1 if !host[0] => { host = row->host_type; }
+                            1 if strncmp(host, row->host_type, TEXT_LIMIT) != 0 => { multi = 1; }
+                            _ => { }
+                        }
                     }
                 }
                 if (!host[0])
@@ -4550,36 +4553,40 @@ impl ParseFieldOps for ParseBody {
         count = 0;
         for (;;) {
             int stars = 0;
-            if (ExprCoreNs::expr_type_spelling(h_p->wire.ex->slices.type_parse)->fnptr_state) {
-                name = source::InternNs::intern(ExprCoreNs::expr_type_spelling(h_p->wire.ex->slices.type_parse)->fnptr_name);
-                if (!name) return h_p->wire.sup->ps_fail( "out of memory");
-            } else if (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is(":")) {
-                name = "";
-            } else {
-                if (count > 0) {
-                    const char *t2;
-                    while (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is("*")) {
-                        stars++;
-                        h_p->wire.sup->ps_lex_next();
-                    }
-                    t2 = base;
-                    while (stars > 0) {
-                        t2 = source::ct_internf("%s *", t2);
-                        if (!t2) return h_p->wire.sup->ps_fail( "out of memory");
-                        stars--;
-                    }
-                    typebuf = t2;
+            match (1) {
+                1 if ExprCoreNs::expr_type_spelling(h_p->wire.ex->slices.type_parse)->fnptr_state => {
+                    name = source::InternNs::intern(ExprCoreNs::expr_type_spelling(h_p->wire.ex->slices.type_parse)->fnptr_name);
+                    if (!name) return h_p->wire.sup->ps_fail( "out of memory");
                 }
-                if (h_p->wire.stream.peek() != T_ID) return h_p->wire.sup->ps_fail( "expected a field name");
-                h_p->state.field_col = h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1;
-                /* LANG-51 / D-037: an opaque exported type cannot be embedded
-                   by value in any struct (exported or not). */
-                if (h_p->wire.sup->ps_opaque_value_check( typebuf, source::PosNs::new(h_p->wire.stream.line(), h_p->state.field_col)) != 0) return -1;
-                name = source::InternNs::intern_len(h_p->wire.stream.text_ptr(),
-                                                    h_p->wire.stream.text_len());
-                if (!name) return h_p->wire.sup->ps_fail( "out of memory");
-                if (h_p->wire.sup->ps_decl_name_check( name) != 0) return -1;
-                h_p->wire.sup->ps_lex_next();
+                1 if h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is(":") => {
+                    name = "";
+                }
+                _ => {
+                    if (count > 0) {
+                        const char *t2;
+                        while (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is("*")) {
+                            stars++;
+                            h_p->wire.sup->ps_lex_next();
+                        }
+                        t2 = base;
+                        while (stars > 0) {
+                            t2 = source::ct_internf("%s *", t2);
+                            if (!t2) return h_p->wire.sup->ps_fail( "out of memory");
+                            stars--;
+                        }
+                        typebuf = t2;
+                    }
+                    if (h_p->wire.stream.peek() != T_ID) return h_p->wire.sup->ps_fail( "expected a field name");
+                    h_p->state.field_col = h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1;
+                    /* LANG-51 / D-037: an opaque exported type cannot be embedded
+                       by value in any struct (exported or not). */
+                    if (h_p->wire.sup->ps_opaque_value_check( typebuf, source::PosNs::new(h_p->wire.stream.line(), h_p->state.field_col)) != 0) return -1;
+                    name = source::InternNs::intern_len(h_p->wire.stream.text_ptr(),
+                                                        h_p->wire.stream.text_len());
+                    if (!name) return h_p->wire.sup->ps_fail( "out of memory");
+                    if (h_p->wire.sup->ps_decl_name_check( name) != 0) return -1;
+                    h_p->wire.sup->ps_lex_next();
+                }
             }
             m = h_p->wire.sup->ps_new_node( N_FIELD);
             if (m < 0) return -1;
@@ -4666,24 +4673,28 @@ impl ParseFieldOps for ParseBody {
             }
             /* `Drop` is built in (Phase 5): it carries no vptr or vtable, so it
                never joins the `use` list -- only the flag matters */
-            if (strcmp(tname, "Drop") == 0) {
-            struct AdtTable *w11_adt_286 = h_p->wire.sym->adt();
-                w11_adt_286->struct_at(sindex)->uses_drop = 1;
-            /* `Handback` is built in as well: a borrowed object is handed back
-               to its pool, so it carries no vptr or vtable and never joins the
-               `use` list -- only the flag matters */
-            } else if (strcmp(tname, "Handback") == 0) {
-            struct AdtTable *w11_adt_287 = h_p->wire.sym->adt();
-                w11_adt_287->struct_at(sindex)->uses_handback = 1;
-            } else {
-            struct AdtTable *w11_adt_288 = h_p->wire.sym->adt();
-                if (w11_adt_288->struct_at(sindex)->nuse >= MAX_TRAITS)
-                    return h_p->wire.sup->ps_fail( "too many used traits");
-                w11_adt_288->struct_at(sindex)->use[w11_adt_288->struct_at(sindex)->nuse] =
-                    source::InternNs::intern(tname);
-                if (!w11_adt_288->struct_at(sindex)->use[w11_adt_288->struct_at(sindex)->nuse])
-                    return h_p->wire.sup->ps_fail( "out of memory");
-                w11_adt_288->struct_at(sindex)->nuse++;
+            match (1) {
+                1 if strcmp(tname, "Drop") == 0 => {
+                    struct AdtTable *w11_adt_286 = h_p->wire.sym->adt();
+                    w11_adt_286->struct_at(sindex)->uses_drop = 1;
+                    /* `Handback` is built in as well: a borrowed object is handed back
+                       to its pool, so it carries no vptr or vtable and never joins the
+                       `use` list -- only the flag matters */
+                }
+                1 if strcmp(tname, "Handback") == 0 => {
+                    struct AdtTable *w11_adt_287 = h_p->wire.sym->adt();
+                    w11_adt_287->struct_at(sindex)->uses_handback = 1;
+                }
+                _ => {
+                    struct AdtTable *w11_adt_288 = h_p->wire.sym->adt();
+                    if (w11_adt_288->struct_at(sindex)->nuse >= MAX_TRAITS)
+                        return h_p->wire.sup->ps_fail( "too many used traits");
+                    w11_adt_288->struct_at(sindex)->use[w11_adt_288->struct_at(sindex)->nuse] =
+                        source::InternNs::intern(tname);
+                    if (!w11_adt_288->struct_at(sindex)->use[w11_adt_288->struct_at(sindex)->nuse])
+                        return h_p->wire.sup->ps_fail( "out of memory");
+                    w11_adt_288->struct_at(sindex)->nuse++;
+                }
             }
             if (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is(",")) {
                 h_p->wire.sup->ps_lex_next();
@@ -4722,90 +4733,133 @@ impl ParseOps for Parser {
             int tl = self->wire.stream.line();
             int tc = self->wire.stream.tokstart() - self->wire.stream.lstart() + 1;
 
-            if (self->wire.stream.peek() == T_ID) {
-                if (self->wire.stream.tok_is("_")) *bad = 1;
-                if (!pat_arg_room(n, cap, txl + 1))
-                    return self->wire.sup->ps_fail( "an impl pattern is too long");
-                self->wire.stream.tok_copy(out + n, cap - n);
-                n += txl;
-                self->wire.sup->ps_lex_next();
-            } else if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("<")) {
-                depth++;
-                /* depth counts the `Box` layers below the impl's own template:
-                   depth 4 (five `Box`) stays legal, depth 5 (six) reports
-                   L33-4 at the innermost `<`. */
-                if (base + depth > 4) {
-                    *deep = 1;
-                    *l4line = tl;
-                    *l4col = tc;
-                }
-                if (!pat_arg_room(n, cap, 2))
-                    return self->wire.sup->ps_fail( "an impl pattern is too long");
-                n += source::TextNs::copy_into(out + n, cap - n, "<");
-                self->wire.sup->ps_lex_next();
-            } else if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is(">>")) {
-                /* D29-2: the lexer keeps `>>` as one token. Two open layers
-                   spend both characters; one open layer spends the first and
-                   leaves the rewritten `>` for the caller's own list. */
-                if (depth >= 2) {
-                    depth -= 2;
-                    if (!pat_arg_room(n, cap, 3))
+            match (1) {
+                1 if self->wire.stream.peek() == T_ID => {
+                    if (self->wire.stream.tok_is("_")) *bad = 1;
+                    if (!pat_arg_room(n, cap, txl + 1))
                         return self->wire.sup->ps_fail( "an impl pattern is too long");
-                    n += source::TextNs::copy_into(out + n, cap - n, ">>");
+                    self->wire.stream.tok_copy(out + n, cap - n);
+                    n += txl;
                     self->wire.sup->ps_lex_next();
+                }
+                1 if self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("<") => {
+                    depth++;
+                    /* depth counts the `Box` layers below the impl's own template:
+                       depth 4 (five `Box`) stays legal, depth 5 (six) reports
+                       L33-4 at the innermost `<`. */
+                    if (base + depth > 4) {
+                        *deep = 1;
+                        *l4line = tl;
+                        *l4col = tc;
+                    }
+                    if (!pat_arg_room(n, cap, 2))
+                        return self->wire.sup->ps_fail( "an impl pattern is too long");
+                    n += source::TextNs::copy_into(out + n, cap - n, "<");
+                    self->wire.sup->ps_lex_next();
+                }
+                1 if self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is(">>") => {
+                    /* D29-2: the lexer keeps `>>` as one token. Two open layers
+                       spend both characters; one open layer spends the first and
+                       leaves the rewritten `>` for the caller's own list. */
+                    match (1) {
+                        1 if depth >= 2 => {
+                            depth -= 2;
+                            if (!pat_arg_room(n, cap, 3))
+                                return self->wire.sup->ps_fail( "an impl pattern is too long");
+                            n += source::TextNs::copy_into(out + n, cap - n, ">>");
+                            self->wire.sup->ps_lex_next();
+                            if (depth == 0) break;
+                        }
+                        1 if depth == 1 => {
+                            depth = 0;
+                            if (!pat_arg_room(n, cap, 2))
+                                return self->wire.sup->ps_fail( "an impl pattern is too long");
+                            n += source::TextNs::copy_into(out + n, cap - n, ">");
+                            self->wire.stream.set_tokstr_ptr(self->wire.stream.src() + self->wire.stream.tokstart() + 1);
+                            self->wire.stream.set_tokstr_len(1);
+                            self->wire.stream.set_tokstart(self->wire.stream.tokstart() + 1);
+                            break;
+                        }
+                        _ => {
+                            break;
+                        }
+                    }
+                }
+                1 if self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is(">") => {
                     if (depth == 0) break;
-                } else if (depth == 1) {
-                    depth = 0;
+                    depth--;
                     if (!pat_arg_room(n, cap, 2))
                         return self->wire.sup->ps_fail( "an impl pattern is too long");
                     n += source::TextNs::copy_into(out + n, cap - n, ">");
-                    self->wire.stream.set_tokstr_ptr(self->wire.stream.src() + self->wire.stream.tokstart() + 1);
-                    self->wire.stream.set_tokstr_len(1);
-                    self->wire.stream.set_tokstart(self->wire.stream.tokstart() + 1);
-                    break;
-                } else {
+                    self->wire.sup->ps_lex_next();
+                    if (depth == 0) break;
+                }
+                1 if self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is(",") && depth == 0 => {
                     break;
                 }
-            } else if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is(">")) {
-                if (depth == 0) break;
-                depth--;
-                if (!pat_arg_room(n, cap, 2))
-                    return self->wire.sup->ps_fail( "an impl pattern is too long");
-                n += source::TextNs::copy_into(out + n, cap - n, ">");
-                self->wire.sup->ps_lex_next();
-                if (depth == 0) break;
-            } else if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is(",") && depth == 0) {
-                break;
-            } else if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("*")) {
-                /* A concrete pointer argument (`Map<char *, V>`) stays legal;
-                   the unsupported *suffix on a type parameter* is detected by
-                   the caller once the whole spelling is known (L33-5). */
-                if (!pat_arg_room(n, cap, 2))
-                    return self->wire.sup->ps_fail( "an impl pattern is too long");
-                n += source::TextNs::copy_into(out + n, cap - n, "*");
-                self->wire.sup->ps_lex_next();
-            } else if (self->wire.stream.peek() == T_PUNCT
-                       && (self->wire.stream.tok_is("[") || self->wire.stream.tok_is("]")
-                           || self->wire.stream.tok_is("(") || self->wire.stream.tok_is(")")
-                           || self->wire.stream.tok_is("&"))) {
-                *bad = 1;
-                if (!pat_arg_room(n, cap, txl + 1))
-                    return self->wire.sup->ps_fail( "an impl pattern is too long");
-                self->wire.stream.tok_copy(out + n, cap - n);
-                n += txl;
-                self->wire.sup->ps_lex_next();
-            } else if (self->wire.stream.peek() == T_NUM) {
-                /* An integer literal has no token text; the spelling is rebuilt
-                   from the value and the suffix. */
-                *bad = 1;
-                if (!pat_arg_room(n, cap, 32))
-                    return self->wire.sup->ps_fail( "an impl pattern is too long");
-                n += source::TextNs::copy_into(out + n, cap - n, source::ct_scratch_fmt("%ld%.*s",
-                              self->wire.stream.toknum(), self->wire.stream.suffix_len(),
-                              self->wire.stream.suffix_ptr()));
-                self->wire.sup->ps_lex_next();
-            } else {
-                return self->wire.sup->ps_fail( "expected a type in the impl pattern");
+                1 if self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("*") => {
+                    /* A concrete pointer argument (`Map<char *, V>`) stays legal;
+                       the unsupported *suffix on a type parameter* is detected by
+                       the caller once the whole spelling is known (L33-5). */
+                    if (!pat_arg_room(n, cap, 2))
+                        return self->wire.sup->ps_fail( "an impl pattern is too long");
+                    n += source::TextNs::copy_into(out + n, cap - n, "*");
+                    self->wire.sup->ps_lex_next();
+                }
+                1 if self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("[") => {
+                        *bad = 1;
+                        if (!pat_arg_room(n, cap, txl + 1))
+                            return self->wire.sup->ps_fail( "an impl pattern is too long");
+                        self->wire.stream.tok_copy(out + n, cap - n);
+                        n += txl;
+                        self->wire.sup->ps_lex_next();
+                }
+                1 if self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("]") => {
+                        *bad = 1;
+                        if (!pat_arg_room(n, cap, txl + 1))
+                            return self->wire.sup->ps_fail( "an impl pattern is too long");
+                        self->wire.stream.tok_copy(out + n, cap - n);
+                        n += txl;
+                        self->wire.sup->ps_lex_next();
+                }
+                1 if self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("(") => {
+                        *bad = 1;
+                        if (!pat_arg_room(n, cap, txl + 1))
+                            return self->wire.sup->ps_fail( "an impl pattern is too long");
+                        self->wire.stream.tok_copy(out + n, cap - n);
+                        n += txl;
+                        self->wire.sup->ps_lex_next();
+                }
+                1 if self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is(")") => {
+                        *bad = 1;
+                        if (!pat_arg_room(n, cap, txl + 1))
+                            return self->wire.sup->ps_fail( "an impl pattern is too long");
+                        self->wire.stream.tok_copy(out + n, cap - n);
+                        n += txl;
+                        self->wire.sup->ps_lex_next();
+                }
+                1 if self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("&") => {
+                        *bad = 1;
+                        if (!pat_arg_room(n, cap, txl + 1))
+                            return self->wire.sup->ps_fail( "an impl pattern is too long");
+                        self->wire.stream.tok_copy(out + n, cap - n);
+                        n += txl;
+                        self->wire.sup->ps_lex_next();
+                }
+                1 if self->wire.stream.peek() == T_NUM => {
+                    /* An integer literal has no token text; the spelling is rebuilt
+                       from the value and the suffix. */
+                    *bad = 1;
+                    if (!pat_arg_room(n, cap, 32))
+                        return self->wire.sup->ps_fail( "an impl pattern is too long");
+                    n += source::TextNs::copy_into(out + n, cap - n, source::ct_scratch_fmt("%ld%.*s",
+                                  self->wire.stream.toknum(), self->wire.stream.suffix_len(),
+                                  self->wire.stream.suffix_ptr()));
+                    self->wire.sup->ps_lex_next();
+                }
+                _ => {
+                    return self->wire.sup->ps_fail( "expected a type in the impl pattern");
+                }
             }
         }
         return 0;
