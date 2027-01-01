@@ -748,15 +748,19 @@ impl ParseDeclAheadOps for ParseDecl {
             if (self->p->wire.stream.peek() == T_PUNCT && self->p->wire.stream.tok_is("<")) {
                 int depth = 0;
                 while (self->p->wire.stream.peek() != T_EOF) {
-                    if (self->p->wire.stream.peek() == T_PUNCT && self->p->wire.stream.tok_is("<")) {
-                        depth++;
-                    } else if (self->p->wire.stream.peek() == T_PUNCT
-                               && self->p->wire.stream.tok_is(">")) {
-                        depth--;
-                        if (depth <= 0) {
-                            self->p->wire.sup->ps_lex_next();
-                            break;
+                    match (1) {
+                        1 if self->p->wire.stream.peek() == T_PUNCT && self->p->wire.stream.tok_is("<") => {
+                            depth++;
                         }
+                        1 if self->p->wire.stream.peek() == T_PUNCT
+                               && self->p->wire.stream.tok_is(">") => {
+                            depth--;
+                            if (depth <= 0) {
+                                self->p->wire.sup->ps_lex_next();
+                                break;
+                            }
+                        }
+                        _ => { }
                     }
                     self->p->wire.sup->ps_lex_next();
                 }
@@ -1095,19 +1099,21 @@ impl ParseDeclOps for ParseDecl {
                          last, cn_parent, cn_whole));
                 goto done;
             }
-            if (have_parent) { cn = cn_parent; base = nseg - 2; }
-            else if (have_whole) { cn = cn_whole; base = nseg - 1; }
-            else {
-                source::TextNs::release(&cnp, &pcap);
-                if (!has_as) goto done;      /* a unit with no such type: no alias */
-                if (fns->find_func(cn_parent) >= 0 || fns->find_func(cn_whole) >= 0) {
-                    rc = self->p->wire.sup->ps_fail( source::ct_internf(
-                             "import alias target '%s' is a function, not a type or static trait",
-                             last));
+            match (1) {
+                1 if have_parent => { cn = cn_parent; base = nseg - 2; }
+                1 if have_whole => { cn = cn_whole; base = nseg - 1; }
+                _ => {
+                    source::TextNs::release(&cnp, &pcap);
+                    if (!has_as) goto done;      /* a unit with no such type: no alias */
+                    if (fns->find_func(cn_parent) >= 0 || fns->find_func(cn_whole) >= 0) {
+                        rc = self->p->wire.sup->ps_fail( source::ct_internf(
+                                 "import alias target '%s' is a function, not a type or static trait",
+                                 last));
+                        goto done;
+                    }
+                    rc = self->p->wire.sup->ps_fail( "the imported unit does not export that name");
                     goto done;
                 }
-                rc = self->p->wire.sup->ps_fail( "the imported unit does not export that name");
-                goto done;
             }
             source::TextNs::release(&cnp, &pcap);
             /* Kind: read the trait table first -- a trait is also a TypeRow. */
@@ -1125,13 +1131,17 @@ impl ParseDeclOps for ParseDecl {
                     goto done;
                 }
             }
-            if (tgt && tgt[0]) {
-                if (source::TextNs::cat(&tgt, &tcap, "::") != 0
-                    || source::TextNs::cat(&tgt, &tcap, last) != 0) {
+            match (1) {
+                1 if tgt && tgt[0] => {
+                    if (source::TextNs::cat(&tgt, &tcap, "::") != 0
+                        || source::TextNs::cat(&tgt, &tcap, last) != 0) {
+                        source::TextNs::release(&tgt, &tcap); rc = self->p->wire.sup->ps_fail( "out of memory"); goto done;
+                    }
+                }
+                1 if source::TextNs::cat(&tgt, &tcap, last) != 0 => {
                     source::TextNs::release(&tgt, &tcap); rc = self->p->wire.sup->ps_fail( "out of memory"); goto done;
                 }
-            } else if (source::TextNs::cat(&tgt, &tcap, last) != 0) {
-                source::TextNs::release(&tgt, &tcap); rc = self->p->wire.sup->ps_fail( "out of memory"); goto done;
+                _ => { }
             }
             struct BareTable *w11_bares_38 = self->p->wire.sym->bares();
             if (w11_bares_38->add_alias_kind(alias, cn, tgt, kind) != 0) {
@@ -1284,100 +1294,123 @@ impl ParseDeclOps for ParseDecl {
         if (self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("borrow"))
             return diag::DiagBanner::sem_error(source::PosNs::new(self->p->wire.stream.line(), 1),
                 "'borrow' is only allowed inside a function body", PsUtilNs::path());
-        if (self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("typedef")) {
-            n = self->p->parse_typedef(is_pub);
-        } else if (self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("type")
-                   && self->type_alias_ahead()) {
-            n = self->parse_type_alias(is_pub);
-        } else if (self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("trait")) {
-            n = self->p->parse_trait(is_pub);
-        } else if (self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("impl")) {
-            n = self->p->parse_impl(is_pub, 0);
-        } else if (self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("methods")) {
-            n = self->p->parse_impl(is_pub, 1);
-        } else if (self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("map")) {
-            struct MapBuild *mb = MapBuild::get();
-            n = mb->parse(self->p->scratch.cur_unit);
-        } else if (self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("enum")) {
-            /* `enum Tag { ... }`: the tag is required, and the braces follow the
-               name directly (there is no forward form) (D-2). */
-            n = self->p->parse_enum_def(is_pub, 1);
-            if (n >= 0) self->p->wire.sup->ps_accept( ";");
-        } else if (self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("struct")
-                   && self->struct_def_ahead()) {
-            n = self->p->parse_record_def(0);
-            /* CT writes `struct X { ... }` bare (the old pipeline accepts both) */
-            if (n >= 0) self->p->wire.sup->ps_accept( ";");
-        } else if (self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("union")
-                   && self->struct_def_ahead()) {
-            n = self->p->parse_record_def(1);
-            if (n >= 0) self->p->wire.sup->ps_accept( ";");
-        } else if (self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("static")) {
-            self->p->wire.sup->ps_lex_next();
-            /* `static inline` and `inline static` mean the same thing in C */
-            if (self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("inline")) {
-                int iline = self->p->wire.stream.line(), icol = self->p->wire.stream.tokstart() - self->p->wire.stream.lstart() + 1;
+        match (1) {
+            1 if self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("typedef") => {
+                n = self->p->parse_typedef(is_pub);
+            }
+            1 if self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("type")
+                   && self->type_alias_ahead() => {
+                n = self->parse_type_alias(is_pub);
+            }
+            1 if self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("trait") => {
+                n = self->p->parse_trait(is_pub);
+            }
+            1 if self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("impl") => {
+                n = self->p->parse_impl(is_pub, 0);
+            }
+            1 if self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("methods") => {
+                n = self->p->parse_impl(is_pub, 1);
+            }
+            1 if self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("map") => {
+                struct MapBuild *mb = MapBuild::get();
+                n = mb->parse(self->p->scratch.cur_unit);
+            }
+            1 if self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("enum") => {
+                /* `enum Tag { ... }`: the tag is required, and the braces follow the
+                   name directly (there is no forward form) (D-2). */
+                n = self->p->parse_enum_def(is_pub, 1);
+                if (n >= 0) self->p->wire.sup->ps_accept( ";");
+            }
+            1 if self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("struct")
+                   && self->struct_def_ahead() => {
+                n = self->p->parse_record_def(0);
+                /* CT writes `struct X { ... }` bare (the old pipeline accepts both) */
+                if (n >= 0) self->p->wire.sup->ps_accept( ";");
+            }
+            1 if self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("union")
+                   && self->struct_def_ahead() => {
+                n = self->p->parse_record_def(1);
+                if (n >= 0) self->p->wire.sup->ps_accept( ";");
+            }
+            1 if self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("static") => {
                 self->p->wire.sup->ps_lex_next();
-                n = self->p->parse_func(1, is_pub, 0);
+                /* `static inline` and `inline static` mean the same thing in C */
+                if (self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("inline")) {
+                    int iline = self->p->wire.stream.line(), icol = self->p->wire.stream.tokstart() - self->p->wire.stream.lstart() + 1;
+                    self->p->wire.sup->ps_lex_next();
+                    n = self->p->parse_func(1, is_pub, 0);
+                    if (n > 0 && (*self->p->wire.arena->node(n)).kind != N_FUNC)
+                        return diag::DiagBanner::sem_error(source::PosNs::new(iline, icol),
+                            "'inline' can only declare a function", PsUtilNs::path());
+                    if (n > 0) (*self->p->wire.arena->node(n)).num = 1;
+                } else {
+                    n = self->p->parse_func(1, is_pub, 0);
+                }
+            }
+            1 if self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("inline") => {
+                int iline = self->p->wire.stream.line(), icol = self->p->wire.stream.tokstart() - self->p->wire.stream.lstart() + 1;
+                int in_static = 0;
+                self->p->wire.sup->ps_lex_next();
+                if (self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("static")) {
+                    in_static = 1;
+                    self->p->wire.sup->ps_lex_next();
+                }
+                n = self->p->parse_func(in_static, is_pub, 0);
                 if (n > 0 && (*self->p->wire.arena->node(n)).kind != N_FUNC)
                     return diag::DiagBanner::sem_error(source::PosNs::new(iline, icol),
                         "'inline' can only declare a function", PsUtilNs::path());
                 if (n > 0) (*self->p->wire.arena->node(n)).num = 1;
-            } else {
-                n = self->p->parse_func(1, is_pub, 0);
             }
-        } else if (self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("inline")) {
-            int iline = self->p->wire.stream.line(), icol = self->p->wire.stream.tokstart() - self->p->wire.stream.lstart() + 1;
-            int in_static = 0;
-            self->p->wire.sup->ps_lex_next();
-            if (self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("static")) {
-                in_static = 1;
+            1 if self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("_Static_assert") => {
+                /* a file-scope static assertion is the statement form; the statement
+                   layer owns the grammar and the constant check */
+                n = self->p->wire.st->parse_stmt();
+            }
+            1 if self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("static_assert") => {
+                /* a file-scope static assertion is the statement form; the statement
+                   layer owns the grammar and the constant check */
+                n = self->p->wire.st->parse_stmt();
+            }
+            1 if self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("extern") => {
+                if (self->p->state.c_strict && !self->p->scratch.unit_is_map)
+                    return diag::DiagBanner::sem_error(source::PosNs::new(self->p->wire.stream.line(), self->p->wire.stream.tokstart() - self->p->wire.stream.lstart() + 1),
+                        "a strict C boundary forbids direct C declarations;"
+                        " use <base>.shim.h or a .m.ct mapping",
+                        PsUtilNs::path());
+                /* A declaration only, for a symbol the C library owns. Both forms
+                   are accepted: `extern int flag;` (a variable) and
+                   `extern int fn(int);` (a prototype); neither defines anything.
+                   The position is captured here because parsing consumes the whole
+                   declaration, which would leave the lexer on the next line. */
+                int eline, ecol;
+                eline = self->p->wire.stream.line();
+                ecol = self->p->wire.stream.tokstart() - self->p->wire.stream.lstart() + 1;
                 self->p->wire.sup->ps_lex_next();
+                n = self->p->parse_func(0, is_pub, 1);
+                match (1) {
+                    1 if n == NO_NODE => {
+                        /* a prototype: its row is in the function table, so a `pub`
+                           one reaches the header and every unit's `.c` gets the
+                           declaration it needs to call it */
+                    }
+                    1 if n < 0 => {
+                        return -1;
+                    }
+                    1 if (*self->p->wire.arena->node(n)).kind == N_FUNC => {
+                        return diag::DiagBanner::sem_error(source::PosNs::new(eline, ecol),
+                            "an extern declaration cannot define a function", PsUtilNs::path());
+                    }
+                    _ => {
+                        (*self->p->wire.arena->node(n)).aux = 2;
+                        if ((*self->p->wire.arena->node(n)).a >= 0)
+                            return diag::DiagBanner::sem_error(source::PosNs::new(eline, ecol),
+                                "an extern declaration cannot have an initialiser", PsUtilNs::path());
+                    }
+                }
             }
-            n = self->p->parse_func(in_static, is_pub, 0);
-            if (n > 0 && (*self->p->wire.arena->node(n)).kind != N_FUNC)
-                return diag::DiagBanner::sem_error(source::PosNs::new(iline, icol),
-                    "'inline' can only declare a function", PsUtilNs::path());
-            if (n > 0) (*self->p->wire.arena->node(n)).num = 1;
-        } else if (self->p->wire.stream.peek() == T_ID
-                   && (self->p->wire.stream.tok_is("_Static_assert")
-                       || self->p->wire.stream.tok_is("static_assert"))) {
-            /* a file-scope static assertion is the statement form; the statement
-               layer owns the grammar and the constant check */
-            n = self->p->wire.st->parse_stmt();
-        } else if (self->p->wire.stream.peek() == T_ID && self->p->wire.stream.tok_is("extern")) {
-            if (self->p->state.c_strict && !self->p->scratch.unit_is_map)
-                return diag::DiagBanner::sem_error(source::PosNs::new(self->p->wire.stream.line(), self->p->wire.stream.tokstart() - self->p->wire.stream.lstart() + 1),
-                    "a strict C boundary forbids direct C declarations;"
-                    " use <base>.shim.h or a .m.ct mapping",
-                    PsUtilNs::path());
-            /* A declaration only, for a symbol the C library owns. Both forms
-               are accepted: `extern int flag;` (a variable) and
-               `extern int fn(int);` (a prototype); neither defines anything.
-               The position is captured here because parsing consumes the whole
-               declaration, which would leave the lexer on the next line. */
-            int eline, ecol;
-            eline = self->p->wire.stream.line();
-            ecol = self->p->wire.stream.tokstart() - self->p->wire.stream.lstart() + 1;
-            self->p->wire.sup->ps_lex_next();
-            n = self->p->parse_func(0, is_pub, 1);
-            if (n == NO_NODE) {
-                /* a prototype: its row is in the function table, so a `pub`
-                   one reaches the header and every unit's `.c` gets the
-                   declaration it needs to call it */
-            } else if (n < 0) {
-                return -1;
-            } else if ((*self->p->wire.arena->node(n)).kind == N_FUNC) {
-                return diag::DiagBanner::sem_error(source::PosNs::new(eline, ecol),
-                    "an extern declaration cannot define a function", PsUtilNs::path());
-            } else {
-                (*self->p->wire.arena->node(n)).aux = 2;
-                if ((*self->p->wire.arena->node(n)).a >= 0)
-                    return diag::DiagBanner::sem_error(source::PosNs::new(eline, ecol),
-                        "an extern declaration cannot have an initialiser", PsUtilNs::path());
+            _ => {
+                n = self->p->parse_func(0, is_pub, 0);
             }
-        } else {
-            n = self->p->parse_func(0, is_pub, 0);
         }
         if (n == NO_NODE) return NO_NODE;
         if (n < 0) return -1;

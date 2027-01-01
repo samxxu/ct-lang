@@ -941,8 +941,8 @@ int ct_tir_Layers_tg_instances(struct tir_Layers *self, struct tir_TGraph * g, s
     struct symbols_StructInst * ins;
     int n;
     int i;
-    struct symbols_AdtTable * _ct_tmp821 = ct_symbols_Symbols_adt(sym);
-    ins = _ct_tmp821->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp821->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp826 = ct_symbols_Symbols_adt(sym);
+    ins = _ct_tmp826->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp826->regs->inst, (&n));
     for (i = 0; ((i < n) && ins); i++)     {
         int owner;
         int from;
