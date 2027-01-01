@@ -45,3 +45,44 @@ macOS 专属仅两处：HALT 时 `osascript` 通知（L119）与注释里的 `la
 - 迁移完成后 D-131 Debian 期口径自动生效；`tools/dev-prompt.md` 证据线描述已
   预写两期口径，无需再改；
 - 卡面记录切换日与首个 Debian 期轮次 run 锚点后翻 verified。
+
+## 处置（DEV，2027-01-02）
+
+按 D-131 环境自适应与 D-137 云端席启动口径补齐仓库侧迁移件，并回写切换证据：
+
+- **A1 systemd 单元入库**：新增
+  [`tools/com.ctlang.dev-loop.service`](../../tools/com.ctlang.dev-loop.service)
+  （单趟消费 + `Restart=on-failure`，A5 事件驱动下不空转；崩溃自动拉起等价
+  KeepAlive）与 [`tools/com.ctlang.dev-loop.path`](../../tools/com.ctlang.dev-loop.path)
+  （`PathChanged=`/`PathModified=` 监听 `docs/planning/dev-queue.tsv`）。
+  服务器现役等价单元（云端 W1 席 `ctlang-dev-loop-W1.service` active +
+  heartbeat timer）见 [D-137 附录二](../decisions/D-137.md)。
+- **A2 通知去 macOS 化**：`tools/dev-loop.sh` 移除两处 `osascript`，新增 `notify`：
+  HALT / 队列空 / 全队阻塞写 `.temp/dev-loop.log` 与一行
+  `.temp/dev-loop-<域>-STATUS.txt`（时间 + 摘要）。
+- **A3 环境清单**：落
+  [`docs/planning/devloop-debian12-checklist.md`](../planning/devloop-debian12-checklist.md)
+  （Debian 12 / gcc-12 / build-essential / python3 / bash / git deploy key / pi 认证 /
+  无 podman；Debian 期四线口径）。
+- **A4 切换记录**：切换日 2027-01-02（阿里云上海 Debian 12 云端 W1 席，单实例红线
+  按域静态切分 + 锁文件）；首个 Debian 期影子自检 CLOUD-SHADOW-1 记录见 D-137 附录二；
+  Debian 期 CI 三平台 run 锚点 `53203312722`（success，`efd6f872d`）。
+- **A5 单趟事件驱动**：`tools/dev-loop.sh` 新增 `DEV_LOOP_ONESHOT=1`（默认 0，Mac
+  launchd 轮询形态不变）：取尽就绪队列即 exit 0，队列变化由 path 单元再启，空转态消失。
+
+红证（修复前）：空队列 + `DEV_LOOP_ONESHOT=1` 下脚本不退出（`timeout 2` → `rc=124`），
+且 `grep -c osascript tools/dev-loop.sh` = 2。
+绿证（修复后）：
+
+```console
+$ bash -n tools/dev-loop.sh && bash tools/dev-loop.sh --selftest
+dev-loop selftest: OK (scheduling/role/yield fixtures)
+$ grep -cE 'osascript[[:space:]]+-e' tools/dev-loop.sh   # 0（仅自检断言正则，无通知调用）
+```
+
+门禁复核：g0/g1/g2/g4/g5/g6/g8/g9/ratchets/ws-scope 全绿；g7 中 secret scan 与 seed lock 绿，但既有 `check-warnings` 2 条（`selfhost/ct-ast/grammar/Expr.h.ct:1133`、`Parser.h.ct:1083` `-Wparentheses-equality`）在 HEAD 即红，与本次 tools/docs 改动无关（未触碰 selfhost）。
+
+服务器侧应用 A5 path 单元（若现役单元仍为轮询形态）：按清单
+`systemctl daemon-reload && systemctl enable --now com.ctlang.dev-loop.path`
+重载即可，属运行环境操作，不阻塞本卡仓库交付。
+

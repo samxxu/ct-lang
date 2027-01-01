@@ -1,0 +1,10 @@
+[Unit]
+Description=Restart ct-lang dev-loop when dev-queue.tsv changes (D-131 A5)
+
+[Path]
+PathChanged=/srv/ct-lang/docs/planning/dev-queue.tsv
+PathModified=/srv/ct-lang/docs/planning/dev-queue.tsv
+Unit=com.ctlang.dev-loop.service
+
+[Install]
+WantedBy=multi-user.target

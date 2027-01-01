@@ -1,0 +1,30 @@
+[Unit]
+Description=ct-lang dev-loop queue consumer (D-128/D-131/D-137)
+Documentation=file:///srv/ct-lang/docs/planning/devloop-debian12-checklist.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Debian 12 systemd 常驻单元（DEVLOOP-DEBIAN12 A1/A5）。
+# 实际 clone 路径/席位域/用户按服务器环境改这里或 /etc/default/ctlang-dev-loop：
+#   DEV_LOOP_REPO=/srv/ct-lang
+#   DEV_LOOP_DOMAIN=main        # 云端 W1 席改 W1（D-137 静态域切分）
+#   DEV_LOOP_SKIP_DOMAINS=W1    # 本地 main 席跳过云端席域
+Environment=DEV_LOOP_REPO=/srv/ct-lang
+Environment=DEV_LOOP_DOMAIN=main
+Environment=DEV_LOOP_ONESHOT=1
+Environment=DEV_LOOP_SKIP_DOMAINS=W1
+Environment=HOME=/root
+EnvironmentFile=-/etc/default/ctlang-dev-loop
+WorkingDirectory=/srv/ct-lang
+ExecStart=/bin/bash -lc 'exec "$DEV_LOOP_REPO/tools/dev-loop.sh"'
+# A5 事件驱动：单趟模式取尽队列即 exit 0，不能 Restart=always（会空转）；
+# 队列变化由 com.ctlang.dev-loop.path 的 PathChanged 触发再启。
+# 崩溃/非零退出仍自动拉起（A1 KeepAlive 在失败路径上的等价）。
+Restart=on-failure
+RestartSec=30
+KillMode=process
+
+[Install]
+WantedBy=multi-user.target

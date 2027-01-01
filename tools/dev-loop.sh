@@ -21,9 +21,13 @@
 #       连续失败达 MAX_FAILS 或卡面登记「待裁决:」后跳过，全队不可推进才停机。
 #
 # 环境变量：DEV_LOOP_REPO / DEV_LOOP_MAX_FAILS（默认 3）/ DEV_LOOP_DOMAIN /
-#           DEV_LOOP_SKIP_DOMAINS（默认空；main 模式跳过他席域，D-137）
-# 启动方式：launchd（com.ctlang.dev-loop，KeepAlive）——见 tools/com.ctlang.dev-loop.plist
-# 手动闸刀：touch .temp/dev-loop-HALTED && launchctl kickstart -k gui/$(id -u)/com.ctlang.dev-loop
+#           DEV_LOOP_SKIP_DOMAINS（默认空；main 模式跳过他席域，D-137）/
+#           DEV_LOOP_ONESHOT（默认 0；1 = Debian systemd PathChanged 事件驱动的单趟模式，
+#           取尽就绪队列即退出，D-131/DEVLOOP-DEBIAN12 A5；Mac 期不设）
+# 启动方式：macOS launchd（com.ctlang.dev-loop，KeepAlive）——
+#           tools/com.ctlang.dev-loop.plist；Debian 12 systemd（com.ctlang.dev-loop.service
+#           + com.ctlang.dev-loop.path，A5 单趟 + PathChanged 事件触发）
+# 手动闸刀：touch .temp/dev-loop-HALTED（循环见文件即退，状态写 .temp/dev-loop-<域>-STATUS.txt）
 
 set -u
 REPO="${DEV_LOOP_REPO:-/Users/samxx/dsh-ws/ct-lang}"
@@ -41,6 +45,8 @@ PIDFILE="$REPO/.temp/dev-loop-$DOMAIN.pi.pid"
 LOCK="$REPO/.temp/dev-loop-$DOMAIN.lock"
 IDLE="$REPO/.temp/dev-loop-$DOMAIN-IDLE"   # 本域队列空待命信号（状态翻转时通知一次）
 STATE_FILE="$REPO/.temp/dev-loop-$DOMAIN-state.tsv"  # 每任务失败计数/待裁决状态
+STATUS_FILE="$REPO/.temp/dev-loop-$DOMAIN-STATUS.txt" # 通知面（无桌面环境）：一行状态+时间
+ONESHOT="${DEV_LOOP_ONESHOT:-0}"   # A5: 1=取尽就绪队列即退出（systemd PathChanged 再启）
 MAX_FAILS="${DEV_LOOP_MAX_FAILS:-3}"
 PI_BIN="${PI_BIN:-$HOME/.local/bin/pi}"   # pi 不在 launchd 登录 PATH，用全路径
 SLEEP_IDLE=60      # 队列空（等计划线补录；D-131 600→60，补录响应 ≤1min）
@@ -49,6 +55,16 @@ SLEEP_FAIL=90      # 任务未完成（让位前稍候）
 
 mkdir -p "$REPO/.temp"
 log() { echo "$(date '+%F %T') $*" >> "$LOG"; }
+# notify = 写日志 + 一行状态文件（macOS osascript 在 Debian 无桌面环境不可用；A2）
+notify() {
+    local line
+    line="$(date '+%F %T') $*"
+    echo "$line" >> "$LOG"
+    printf '%s\n' "$line" > "$STATUS_FILE" 2>/dev/null || true
+}
+
+# A2 selftest guard: alert surface must not depend on macOS osascript.
+SELF="${BASH_SOURCE[0]}"
 
 is_pi_busy() {
     # 只认 "dev-loop 自己派出的 pi"（dispatch 时把它的 pid 写进 PIDFILE）。
@@ -197,7 +213,7 @@ run_selftest() {
         printf 'E\t%s\tkind\t-\tA\t0\tlow\tW4\n' "$T/cardE"
     } > "$T/q.tsv"
     QUEUE="$T/q.tsv"; WSMAP="$T/map.tsv"; STATE_FILE="$T/state.tsv"; MAX_FAILS=3
-    MODE=main; SKIP_ROUND=""
+    MODE=main; SKIP_ROUND=""; SKIP_DOMAINS=""   # fixture must not inherit a seat env
 
     got=$(ordered_ready main | tr '\n' ' ' | sed 's/ $//')
     want="B C A D"
@@ -254,6 +270,31 @@ run_selftest() {
     [ -z "$got" ] || { echo "FAIL all blocked: got [$got] want []"; rc=1; }
     [ -n "$(ordered_ready main)" ] || { echo "FAIL ready list empty"; rc=1; }
 
+    # A2: no macOS-only osascript dependency left in the loop body.
+    if grep -qE 'osascript[[:space:]]+-e' "$SELF"; then
+        echo "FAIL A2: osascript notification still referenced in dev-loop.sh"; rc=1
+    fi
+
+    # A5: oneshot exits immediately on a drained queue and writes status file.
+    mkdir -p "$T/repo/docs/planning"
+    head -1 "$T/q.tsv" > "$T/repo/docs/planning/dev-queue.tsv"
+    printf 'W1\tlex grammar ast\n' > "$T/repo/docs/planning/workspace-map.tsv"
+    DEV_LOOP_REPO="$T/repo" DEV_LOOP_ONESHOT=1 DEV_LOOP_DOMAIN=selftest \
+      timeout 5 bash "$SELF" >/dev/null 2>&1
+    orc=$?
+    [ "$orc" -eq 0 ] || { echo "FAIL A5 oneshot exit rc=$orc (want 0)"; rc=1; }
+    [ -f "$T/repo/.temp/dev-loop-selftest-STATUS.txt" ] \
+      || { echo "FAIL A2 status file missing"; rc=1; }
+
+    # A2: HALT writes status + exits 0 in oneshot mode (no desktop notification).
+    : > "$T/repo/.temp/dev-loop-HALTED"
+    DEV_LOOP_REPO="$T/repo" DEV_LOOP_ONESHOT=1 DEV_LOOP_DOMAIN=selftest \
+      timeout 5 bash "$SELF" >/dev/null 2>&1
+    hrc=$?
+    [ "$hrc" -eq 0 ] || { echo "FAIL A2 HALT exit rc=$hrc (want 0)"; rc=1; }
+    grep -q 'HALT' "$T/repo/.temp/dev-loop-selftest-STATUS.txt" 2>/dev/null \
+      || { echo "FAIL A2 HALT status line missing"; rc=1; }
+
     rm -rf "$T"
     if [ "$rc" -eq 0 ]; then
         echo "dev-loop selftest: OK (scheduling/role/yield fixtures)"
@@ -284,7 +325,7 @@ log "dev-loop[$DOMAIN] start (pid $$, mode=$MODE, max_fails=$MAX_FAILS)"
 cur_task=""
 while true; do
     if [ -f "$HALT" ]; then
-        log "HALT 文件在位 → 退出（删除该文件 + 重载 launchd 可恢复）"
+        notify "HALT 文件在位 → 退出（删除该文件 + 重载 systemd/launchd 可恢复）"
         exit 0
     fi
     if is_pi_busy; then
@@ -294,10 +335,13 @@ while true; do
     fi
     ready=$(ordered_ready "$MODE")
     if [ -z "$ready" ]; then
+        if [ "$ONESHOT" = "1" ]; then
+            notify "[$DOMAIN] 队列无就绪任务 → 单趟模式退出（PathChanged 再启；A5）"
+            exit 0
+        fi
         if [ ! -f "$IDLE" ]; then
             touch "$IDLE"
-            log "[$DOMAIN] 队列空/无就绪任务 → 进入待命（等计划线补录；D-128 队列不空窗）"
-            osascript -e "display notification \"dev-loop[$DOMAIN] 队列已空，等待计划线补录（详见 dev-queue.tsv）\" with title \"ct-lang dev-loop\"" >/dev/null 2>&1
+            notify "[$DOMAIN] 队列空/无就绪任务 → 进入待命（等计划线补录；D-128 队列不空窗）"
         fi
         sleep "$SLEEP_IDLE"
         continue
@@ -308,9 +352,8 @@ while true; do
     fi
     t=$(select_next)
     if [ -z "$t" ]; then
-        log "[$DOMAIN] 全队就绪任务均不可推进（失败达上限或待裁决）→ 停机（touch HALT）+ 通知 USER"
         touch "$HALT"
-        osascript -e "display notification \"dev-loop[$DOMAIN] 全队不可推进停机，请查看 dev-loop.log 与 dev-queue.tsv\" with title \"ct-lang dev-loop\"" >/dev/null 2>&1
+        notify "[$DOMAIN] 全队就绪任务均不可推进（失败达上限或待裁决）→ 停机（HALT 已写）；请查 dev-loop.log 与 dev-queue.tsv"
         exit 1
     fi
     if [ "$t" != "$cur_task" ]; then cur_task="$t"; fi
