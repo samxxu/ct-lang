@@ -301,7 +301,7 @@ impl StmtDeferOps for StmtDefer {
         if (is_err && self->e->slices.defer->errdefer_own_refs(body) != 0) return -1;
         (*self->e->wire.arena->node(d)).a = body;
         if (self->e->slices.defer->defer_add(d) != 0) return -1;
-        if (is_err) self->e->slices.defer->defer_block_err[self->e->slices.defer->ndefer_blocks - 1] = 1;
+        if (is_err) self->e->slices.defer->defer_block_err[self->e->slices.defer->ndefer_blocks - 1] = self->e->slices.defer->defer_block_err[self->e->slices.defer->ndefer_blocks - 1] | 1;
         return 0;
     }
 
@@ -320,7 +320,9 @@ impl StmtDeferOps for StmtDefer {
         int b, i, j, id;
         (void)self->e;
         b = self->e->slices.defer->ndefer_blocks - 1;
-        if (b < 0 || self->e->slices.defer->defer_head[b] < 0) return 0;
+        /* bit 1 marks an errdefer; bit 2 marks an `own` block (LANG-62 M4) */
+        if (b < 0 || (self->e->slices.defer->defer_head[b] < 0
+                      && (self->e->slices.defer->defer_block_err[b] & 2) == 0)) return 0;
         id = self->e->slices.defer->defer_ids[b];
         for (i = 0; i < self->e->slices.control->nlabels; i++) {
             struct LabelRow *row = self->e->slices.control->labels.at(i);

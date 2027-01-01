@@ -128,7 +128,7 @@ SIGABRT（rc=134）且 `ct_str_live_count()==0`，并复核不注入时正常路
 4. `break`/`continue`：释放该循环体（含嵌套块）自建立以来登记的 `own`，并跑被退出块的 `defer`。
 5. `?` 错误传播：先物化返回的 `Result`，再按错误出口执行同一条 `defer`/`errdefer` 单栈 LIFO（`errdefer` 条目只在此路径执行），随后才是 `own`/`borrow`/局部句柄。
 
-`Drop` 规则：无显式 `impl Drop for S` 时，编译器按字段**声明顺序**递归释放每个 `uses_drop` 字段和每个 by-value `Vec`/`Map`/owning ADT 字段；指针字段发 `Child_Drop_drop(field)` **不** `free`；值字段发 `Child_Drop_drop(&field)`。写了显式 `impl Drop for S` 即**自负全责**，编译器**不再**生成字段胶水（容器字段也由作者释放）。`drop()` 体只释放自己持有的资源，**不得** `free(self)`；外层负责 `free`。`goto` 跨出/跨入带 `own` 的块**不在安全子集内**：当前编译器不注入释放，属静默泄漏；M4 由 LANG-62 改为硬错 `a goto cannot cross a block with own`；带 `defer`/`errdefer` 的跨块已是硬错。**当前不得**把 `goto` 跨 `own` 当作有保证的清理路径。
+`Drop` 规则：无显式 `impl Drop for S` 时，编译器按字段**声明顺序**递归释放每个 `uses_drop` 字段和每个 by-value `Vec`/`Map`/owning ADT 字段；指针字段发 `Child_Drop_drop(field)` **不** `free`；值字段发 `Child_Drop_drop(&field)`。写了显式 `impl Drop for S` 即**自负全责**，编译器**不再**生成字段胶水（容器字段也由作者释放）。`drop()` 体只释放自己持有的资源，**不得** `free(self)`；外层负责 `free`。`goto` 跨出/跨入带 `own` 的块是硬错 `a goto cannot cross a block with own`（M4 / LANG-62 已落地）；带 `defer`/`errdefer` 的跨块同为硬错。不跨该块的 `goto` 正常，清理仍在块尾 / `return` / `break` / `continue` 前注入。
 
 ## 7 借用视图：`Str` 与 `T[]`
 
@@ -142,7 +142,7 @@ SIGABRT（rc=134）且 `ct_str_live_count()==0`，并复核不注入时正常路
 
 ### 7.3 诊断边界
 
-**已实现**（warning；`ct check` 按 strict 升 error）：返回局部 owning 视图（SH-106）；从临时接收者取视图并返回或绑定局部（SH-106）；非 immortal 视图存入 `Vec`/`Option`/ADT/全局/`static`（LANG-22）；切片返回局部数组/局部 owning 视图。**硬错**：`Str` 字段、`Map<Str,V>` 键、切片位置白名单、`const T[]` 元素写、可判定的切片越界。**不保证**：跨过程、跨单元、字段级 owner 生命周期、容器修改后的失效、interface 值、async/ISR/DMA 生命周期；这些由契约 + ASan + 真板兜底，LANG-62 只补局部诊断，不做 borrow checker。逃生口 `/* ct: allow-escape */` 只抑制 warning，不抑制硬错；`Str` 的 16 字节布局冻结，LANG-62 不改布局。
+**已实现**（warning；`ct check` 按 strict 升 error）：返回局部 owning 视图（SH-106）；从临时接收者取视图并返回或绑定局部（SH-106）；非 immortal 视图存入 `Vec`/`Option`/ADT/全局/`static`（LANG-22）；切片返回局部数组/局部 owning 视图。**硬错**：`Str` 字段、`Map<Str,V>` 键、切片位置白名单、`const T[]` 元素写、可判定的切片越界；`goto` 跨出/跨入带 `own` 的块（M4 / LANG-62）。**不保证**：跨过程、跨单元、字段级 owner 生命周期、容器修改后的失效、interface 值、async/ISR/DMA 生命周期；这些由契约 + ASan + 真板兜底，LANG-62 只补局部诊断，不做 borrow checker。逃生口 `/* ct: allow-escape */` 只抑制 warning，不抑制硬错；`Str` 的 16 字节布局冻结，LANG-62 不改布局。
 
 ## 8 C 边界：`T *` / `void *` / `unsafe`
 
@@ -210,7 +210,7 @@ safe 包装规则：`/* borrow */` 不保存、不释放、不跨线程；`/* tr
 | `Arc<T>`/`Weak<T>` | 未实现 | 仓内 `Arc<`/`Weak<` 零命中；2.0 落地；语义见 §4.6 |
 | `unsafe` 块/函数标记 | 已实现（M3 / LANG-77） | `test/ast/lang71_unsafe.sh`：strict U1–U3 + `--unsafe-level` + 透明区域 + braceless 负例；allow 隐式 unsafe；见 §8.3 |
 | `Send`/`Sync` | 语义已定（按设计不实现） | §9；M5 降为文档标签 |
-| `goto` 跨 `own` 硬错 | 未实现 | 当前静默泄漏（spec §4.9/§4.16）；LANG-62 M4 落地 |
+| `goto` 跨 `own` 硬错 | 已实现（M4 / LANG-62） | 解析期路径判定（与 `defer` 同一 LCA 机制）报 `a goto cannot cross a block with own`；`test/ast/lang62_lifetime.sh` 负例（跨出/跨入/嵌套）+ 正例（同块/sibling/零值 own） |
 
 **状态定义**：已实现 = 当前编译器/core 行为与本节一致且有测试；语义已定 = 规则已定但实现未落地或未统一；未实现 = 无可用实现。**未实现项不得在 1.x 代码中当作可用**；`Rc<T>` 已在 M2 落地；`Arc`/`Weak` 在 1.x 仍是未实现项（`Arc`/`Weak` 报 `E-LANG-005`）；`unsafe` 已随 LANG-77 落地。OOM abort 的代码与注入夹具已落（2026-12-19），并经 SH-155 REV 复核（2026-12-19）。
 
@@ -225,7 +225,7 @@ safe 包装规则：`/* borrow */` 不保存、不释放、不跨线程；`/* tr
 3. 与 spec 的句柄布局一致：`String`/`Str`/`Box` 的字节数与字段偏移不由本文件改动；本文件只引用 §4.51/§4.70/§4.71。
 4. OOM 表与 SH-155 一致（2026-12-19 已补夹具）：`test/memory/sh155_oom/run.sh` 注入 malloc/realloc 失败，7 条 core 构造路径均 SIGABRT（rc=134）且 `ct_str_live_count()==0`；不注入时正常路径通过。
 5. 清理顺序夹具覆盖嵌套 `defer`/`errdefer`/`own`、`return err:`、`break`/`continue`、显式 `impl Drop` 关闭字段胶水；ASan 无 double free/UAF（夹具待补：T1 后新增）。
-6. SH-106 与 LANG-22 既有夹具全绿；新增负例证明跨过程逃逸**不被诊断**（如实标注，不假装覆盖）——负例待补。
+6. SH-106 与 LANG-22 既有夹具全绿；新增负例证明跨过程逃逸**不被诊断**（如实标注，不假装覆盖）——负例已在 `test/ast/lang62_lifetime.sh`（`xproc_helper`）落地。
 7. `unsafe` 的 M3 验收（LANG-77，夹具 `test/ast/lang71_unsafe.sh`）：strict 单元里 safe 代码调用 `.m.ct` 映射（U1）、调用 `unsafe` 声明的 Ct 函数（U2）、`void *`/整数转指针（U3，`0` 除外）负例 red→green；`unsafe` 块/函数正例绿；Ct 自有 `T *` 解引用**不**报；`grep -n unsafe` 能列出全部 unsafe 点；strict 单元 `#ct-raw`/`#include`/`extern`/`malloc` 仍是既有硬错（`unsafe` 不豁免）。
 8. 线程夹具：两线程各持独立 `String` 干净（SH-153 已证）；故意共享同一 `String` 的 TSan race 只作为“契约违反可被 TSan 发现”，**不进入默认绿门禁**（共享句柄 TSan 负例待补）。
 9. `Rc<T>` 与 `Box<T>` 布局/符号一致的正例（M2；`test/ast/lang67_rc_alias.sh`）；`Arc`/`Weak` 在 1.x 报 `E-LANG-005`。
@@ -234,7 +234,7 @@ safe 包装规则：`/* borrow */` 不保存、不释放、不跨线程；`/* tr
 
 ## 13 不承诺与签收项（2026-12-12 已签）
 
-**不承诺**：完整 borrow checker、跨过程/跨单元生命周期分析、字段级 owner 生命周期；`Send`/`Sync` 类型检查、无数据竞争、无锁、acquire/release 内存序；Rust 级安全、GC、线程运行时、语言内 mutex/channel/调度器；`unsafe` 是沙箱或线程安全保证；OOM 在 core 中可恢复；未实现项（`Arc`/`Weak`/`unsafe`/OOM 统一/`goto` 诊断）在落地前享有本节承诺。
+**不承诺**：完整 borrow checker、跨过程/跨单元生命周期分析、字段级 owner 生命周期；`Send`/`Sync` 类型检查、无数据竞争、无锁、acquire/release 内存序；Rust 级安全、GC、线程运行时、语言内 mutex/channel/调度器；`unsafe` 是沙箱或线程安全保证；OOM 在 core 中可恢复；未实现项（`Arc`/`Weak`）在落地前享有本节承诺。
 
 **签收项（EDITOR `judge-p39-2` 2026-12-12 已签；与 [LANG-70 方案](design/lang70-memory-model-plan.md) §7 对应）**：① 本文件整体签收（LANG-70 关闭条件）；② OOM 统一 abort 并据此改判 SH-155 验收；③ 1.x/2.0 不引入 `Send`/`Sync`、M5 标记降为文档标签；④ LANG-71 的 `unsafe` 采用“调用边界”口径（safe 不能调用 C/FFI、不能手工内存操作；Ct 自有 `T *` 解引用仍 safe）；⑤ LANG-62 边界：不做跨过程、容器存储维持 warning、`goto` 跨 `own` 在 M4 改硬错；⑥ LANG-67 的 M2 只加 `Rc` 别名、`Arc`/`Weak` 移到 2.0；`Box` 1.x 不加弃用 warning（USER 已确认 D1–D8，实施时仍需按版本政策落弃用窗）；⑦ 2.0 MAJOR：`Rc<T>` 转正、`Box<T>` 硬切；`Arc`/`Weak` 在 2.0 落地（plan §7-3，USER）。
 

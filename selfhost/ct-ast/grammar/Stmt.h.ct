@@ -2149,7 +2149,7 @@ impl StmtSpecialOps for StmtSpecial {
         if (h_e->slices.defer->errdefer_own_refs(body) != 0) return -1;
         (*h_e->wire.arena->node(s)).a = body;
         if (h_e->slices.defer->defer_add(s) != 0) return -1;
-        h_e->slices.defer->defer_block_err[h_e->slices.defer->ndefer_blocks - 1] = 1;
+        h_e->slices.defer->defer_block_err[h_e->slices.defer->ndefer_blocks - 1] = h_e->slices.defer->defer_block_err[h_e->slices.defer->ndefer_blocks - 1] | 1;
         s = h_e->wire.sup->ps_new_node( N_EMPTY);
         if (s < 0) return -1;
         return s;
@@ -2613,6 +2613,7 @@ impl StmtSpecialOps for StmtSpecial {
         struct Stmt *h_e = self->e;
             int s;
         int own_line = h_e->wire.stream.line();
+        int own_before = PsOwnNs::nowner();
         if (h_e->slices.defer->in_errdefer)
             return diag::DiagBanner::sem_error(source::PosNs::new(own_line, h_e->wire.stream.tokstart() - h_e->wire.stream.lstart() + 1),
                 "an own object cannot be rolled back by errdefer", PsUtilNs::path());
@@ -2622,6 +2623,14 @@ impl StmtSpecialOps for StmtSpecial {
         if (s < 0) return -1;
         if (h_e->wire.sup->ps_expect( ";") != 0) return -1;
         if (h_e->wire.sup->ps_mark_owned( s, own_line) != 0) return -1;
+        /* LANG-62 M4: a `goto` that leaves or enters this block would skip the
+           AutoDrop release (or enter past the declaration), so tag the block
+           with bit 2 of the block flags; `func_end` refuses the crossing.
+           A `= 0` initialiser records no AutoDrop and leaves the block clean. */
+        if (PsOwnNs::nowner() > own_before
+            && h_e->slices.defer->ndefer_blocks > 0)
+            h_e->slices.defer->defer_block_err[h_e->slices.defer->ndefer_blocks - 1] =
+                h_e->slices.defer->defer_block_err[h_e->slices.defer->ndefer_blocks - 1] | 2;
         return s;
     }
 }

@@ -756,7 +756,7 @@ struct Greeter_iface { void *self; struct Greeter_vtbl *vt; };
 - 闭合 `}` 必须位于**行首**；行内形式（`b->n = 1; }`）编译期报错 `error: auto-drop requires the
   closing '}' at the start of a line`，不静默跳过。`return` 无位置要求，分支内与行内的 `return`
   都会在它之前注入（v0.16.0 起，见 §4.40）。
-- `goto` 跳出声明作用域不会触发释放；`break` / `continue` 不是这样：ct-ast 在它们之前释放循环体（含嵌套块）登记的 autodrop 变量，与 `return` 同一套机制（见 §4.45 的 `loop` 说明）。
+- `goto` 跨出/跨入带 `own` 的块是硬错 `a goto cannot cross a block with own`（M4 / LANG-62）；不跨该块的 `goto` 正常，`break` / `continue` 在它们之前释放循环体（含嵌套块）登记的 autodrop 变量，与 `return` 同一套机制（见 §4.45 的 `loop` 说明）。
 - `static` 局部变量不能是 `own`（`a static local cannot be 'own'`）：静态对象的生命期不归作用域管。
 - 逃逸判定是**保守**的：变量以独立值形式出现在赋值右值或 `return` 行上即取消 autodrop；漏放（内存泄漏）
   优于错放（重复释放 / 释放借用对象）。
@@ -1317,7 +1317,7 @@ done:
   `a declaration cannot follow a label; wrap it in a block`，把声明包进块即可。
 - 标签不能直接碰 `}`（C99 要求标签后面必须有一条语句）：`again: }` 报 `a label needs a statement`。
   最省的写法是空语句 `again: ;`（见 §4.21）。
-- `goto` 可以跳入 / 跳出块与循环（C 允许）。`goto` 跳出 `own` 的声明作用域**不会**触发自动释放（§4.9）；释放只在块尾、`return`、`break` / `continue` 前注入。
+- `goto` 可以跳入 / 跳出块与循环（C 允许）。跨出 / 跨入带 `own` 的块是硬错 `a goto cannot cross a block with own`（M4 / LANG-62）；不跨该块时释放仍在块尾、`return`、`break` / `continue` 前注入。
 - 标签与 `goto` 表从初始各 64 行按需倍增到 `CAP_LIMIT`；旧的 64 条功能上限已退役（S1a-0 C4）。
 - 已知边界：`out:` 直接接 `case 2:` 不在子集内——标签链在 `case` / `default` 处终止，链空即按上面
   的「标签需要一条语句」报错。

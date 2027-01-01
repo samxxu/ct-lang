@@ -217,25 +217,37 @@ static int ct_grammar_StmtControlHost_grammar_StmtControl_func_end(void *self) {
         for (j = k; j < gd; j++)         {
             if (ct_Vec_grammar__LabelRow_at(&_self->e->slices.control->gotos, i)->has[j])             {
                 int b;
-                int has_err = 0;
+                int flags = 0;
                 for (b = 0; b < 256; b++)                 {
                     if (_self->e->slices.defer->defer_ids[b] == ct_Vec_grammar__LabelRow_at(&_self->e->slices.control->gotos, i)->path[j])                     {
-                        has_err = _self->e->slices.defer->defer_block_err[b];
+                        flags = _self->e->slices.defer->defer_block_err[b];
                     }
                 }
-                return ct_grammar_ParseSupport_ps_fail_at(_self->e->wire.sup, ct_Vec_grammar__LabelRow_at(&_self->e->slices.control->gotos, i)->line, (has_err ? "a goto cannot cross a block with errdefer" : "a goto cannot cross a block with defer"));
+                if ((flags & 1) != 0)                 {
+                    return ct_grammar_ParseSupport_ps_fail_at(_self->e->wire.sup, ct_Vec_grammar__LabelRow_at(&_self->e->slices.control->gotos, i)->line, "a goto cannot cross a block with errdefer");
+                }
+                if ((flags & 2) != 0)                 {
+                    return ct_grammar_ParseSupport_ps_fail_at(_self->e->wire.sup, ct_Vec_grammar__LabelRow_at(&_self->e->slices.control->gotos, i)->line, "a goto cannot cross a block with own");
+                }
+                return ct_grammar_ParseSupport_ps_fail_at(_self->e->wire.sup, ct_Vec_grammar__LabelRow_at(&_self->e->slices.control->gotos, i)->line, "a goto cannot cross a block with defer");
             }
         }
         for (j = k; j < ld; j++)         {
             if (ct_Vec_grammar__LabelRow_at(&_self->e->slices.control->labels, li)->has[j])             {
                 int b;
-                int has_err = 0;
+                int flags = 0;
                 for (b = 0; b < 256; b++)                 {
                     if (_self->e->slices.defer->defer_ids[b] == ct_Vec_grammar__LabelRow_at(&_self->e->slices.control->labels, li)->path[j])                     {
-                        has_err = _self->e->slices.defer->defer_block_err[b];
+                        flags = _self->e->slices.defer->defer_block_err[b];
                     }
                 }
-                return ct_grammar_ParseSupport_ps_fail_at(_self->e->wire.sup, ct_Vec_grammar__LabelRow_at(&_self->e->slices.control->gotos, i)->line, (has_err ? "a goto cannot cross a block with errdefer" : "a goto cannot cross a block with defer"));
+                if ((flags & 1) != 0)                 {
+                    return ct_grammar_ParseSupport_ps_fail_at(_self->e->wire.sup, ct_Vec_grammar__LabelRow_at(&_self->e->slices.control->gotos, i)->line, "a goto cannot cross a block with errdefer");
+                }
+                if ((flags & 2) != 0)                 {
+                    return ct_grammar_ParseSupport_ps_fail_at(_self->e->wire.sup, ct_Vec_grammar__LabelRow_at(&_self->e->slices.control->gotos, i)->line, "a goto cannot cross a block with own");
+                }
+                return ct_grammar_ParseSupport_ps_fail_at(_self->e->wire.sup, ct_Vec_grammar__LabelRow_at(&_self->e->slices.control->gotos, i)->line, "a goto cannot cross a block with defer");
             }
         }
     }

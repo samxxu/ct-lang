@@ -219,23 +219,33 @@ impl StmtControl for StmtControlHost {
                    && self->e->slices.control->gotos.at(i)->path[k] == self->e->slices.control->labels.at(li)->path[k]) k++;
             for (j = k; j < gd; j++)
                 if (self->e->slices.control->gotos.at(i)->has[j]) {
-                    int b, has_err = 0;
+                    int b, flags = 0;
                     for (b = 0; b < 256; b++)
                         if (self->e->slices.defer->defer_ids[b] == self->e->slices.control->gotos.at(i)->path[j])
-                            has_err = self->e->slices.defer->defer_block_err[b];
+                            flags = self->e->slices.defer->defer_block_err[b];
+                    if ((flags & 1) != 0)
+                        return self->e->wire.sup->ps_fail_at( self->e->slices.control->gotos.at(i)->line,
+                            "a goto cannot cross a block with errdefer");
+                    if ((flags & 2) != 0)
+                        return self->e->wire.sup->ps_fail_at( self->e->slices.control->gotos.at(i)->line,
+                            "a goto cannot cross a block with own");
                     return self->e->wire.sup->ps_fail_at( self->e->slices.control->gotos.at(i)->line,
-                        has_err ? "a goto cannot cross a block with errdefer"
-                                : "a goto cannot cross a block with defer");
+                        "a goto cannot cross a block with defer");
                 }
             for (j = k; j < ld; j++)
                 if (self->e->slices.control->labels.at(li)->has[j]) {
-                    int b, has_err = 0;
+                    int b, flags = 0;
                     for (b = 0; b < 256; b++)
                         if (self->e->slices.defer->defer_ids[b] == self->e->slices.control->labels.at(li)->path[j])
-                            has_err = self->e->slices.defer->defer_block_err[b];
+                            flags = self->e->slices.defer->defer_block_err[b];
+                    if ((flags & 1) != 0)
+                        return self->e->wire.sup->ps_fail_at( self->e->slices.control->gotos.at(i)->line,
+                            "a goto cannot cross a block with errdefer");
+                    if ((flags & 2) != 0)
+                        return self->e->wire.sup->ps_fail_at( self->e->slices.control->gotos.at(i)->line,
+                            "a goto cannot cross a block with own");
                     return self->e->wire.sup->ps_fail_at( self->e->slices.control->gotos.at(i)->line,
-                        has_err ? "a goto cannot cross a block with errdefer"
-                                : "a goto cannot cross a block with defer");
+                        "a goto cannot cross a block with defer");
                 }
         }
         return 0;
