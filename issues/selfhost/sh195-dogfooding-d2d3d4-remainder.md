@@ -1983,3 +1983,21 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
   `bash tools/check.sh ratchets` 全绿（`tag_elseif_chains` 28→25，只降）；
   `dogfood_metrics --check` 绿；`dogfood_metrics --print-main` grammar 域
   `switch=0`、`match` 80→103。
+
+## D3 grammar 域核账（SH195-D3-GRAMMAR，2027-01-02，D-136 批清分片）
+
+- 队列行所写「grammar 簇 snprintf 135 处」是 2026-12-14 分析期旧数；D3 已在切片⑤–⑫
+  （`grammar` 135→0）与 2026-12-27 D3 收口完成（详见上文 D3 切片⑫与 D3 命名输出逐字节夹具）。
+- HEAD 复核：`python3 tools/dogfood_metrics.py --print-main` grammar 域 `snprintf=0`
+  （16 域全 0）；`grep -rn 'snprintf(' selfhost/ct-ast/grammar` 仅命中注释与字符串字面量。
+  **本片无源码改动**。
+- 验证：`sh test/gates/d3_grammar_snprintf{,2,3,4}.sh .` 全 OK（grammar snprintf=0）；
+  `sh test/gates/d3_snprintf_zero.sh .` → `d3_snprintf_zero: OK (all 16 domains snprintf=0)`；
+  `sh test/gates/d3_plain_copy.sh .` / `d3_formatted_copy.sh .` / `d3_dead_wrappers.sh .` /
+  `d3_diag_snprintf.sh .` 全 OK；`sh selfhost/seed-ct.sh build /tmp/ct-ast-sh195` 后
+  `sh test/gates/sh195_d3_named_output.sh /tmp/ct-ast-sh195 .` →
+  `sh195_d3_named_output: OK (3 golden corpora byte-identical)`。
+- 门禁：`bash tools/check.sh ratchets` 绿（charstr/libc/d2-tags/ADT/trait-name；
+  libc `snprintf=0`）；`dogfood_metrics --check` 绿；`g0/g1/g2/g4/g6/g8/g9` 绿；
+  `ws-scope --task SH195-D3-GRAMMAR` → OK（W1，0 changed）。
+- 纯文档 + 台账，未改编译器源码，无需 seed/golden 重签。
