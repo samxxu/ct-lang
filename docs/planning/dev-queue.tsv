@@ -25,7 +25,7 @@ LANG-80-MERGE	issues/lang/lang-80-methods-unique-block.md	methods 唯一定义�
 BOOT-C-B3	docs/planning/master-schedule.md §5.2	BOOT-C B3 + ABI-AUDIT A3（GATE-SEC 已清零前置满足；含 CQ-1；A3 审计=分析型）	02-25~03-01	LANG-80-MERGE	1	high	multi
 LANG-79	issues/lang/lang-79-adt-match-ergonomics-wave0.md	ADT/match 工效 Wave 0：E1+E2+E3+A1/A3/A5/A6（D-78/D-79/D-80/D-104；A6 度量门≥3%；D-132 插 M3 前）	02-25~03-10	BOOT-C-B3	1	high	multi
 SH-227-FIX	issues/selfhost/sh227-charstr-ratchet.md	charstr 棘轮回归：10 处 char* 清回 pin 不重 pin（ExprInstantiate.type.ct 60>53、Symbols.type.ct 460>457；引入者 LANG-76 ed3a49c58）；收尾必跑 tools/check.sh ratchets 绿（W7 首任务试点）	01-02	LANG-79	1	low	multi
-MULTIWS-ROTATE	issues/ci/multi-workspace-parallelism.md	单席跨域轮转（D-135）：loop 调度序①multi 优先②W1→W7 首个就绪，任务完成后自动换域派发；任务书按任务 domain 注入角色头；ws-scope 判定域=任务行 domain（DEV_LOOP_DOMAIN 降级可选）；失败/待裁决让位轮转（全队不可推进才停机）；Agent 不停（仅队列空 IDLE）	LANG-79 收口后	LANG-79	0	low	multi
+MULTIWS-ROTATE	issues/ci/multi-workspace-parallelism.md	单席跨域轮转（D-135）：loop 调度序①multi 优先②W1→W7 首个就绪，任务完成后自动换域派发；任务书按任务 domain 注入角色头；ws-scope 判定域=任务行 domain（DEV_LOOP_DOMAIN 降级可选）；失败/待裁决让位轮转（全队不可推进才停机）；Agent 不停（仅队列空 IDLE）	LANG-79 收口后	LANG-79	1	low	multi
 M3	issues/lang/lang-77-m3-unsafe-boundary-impl.md	M3/LANG-77 显式 unsafe 边界实施 + D-104 Lstmt.body 旗舰收缩（248→136B；D-132 顺延）	03-11~04-07	LANG-79	0	high	multi
 FMT-LOCK2	docs/planning/master-schedule.md §5.2	ct fmt 最终复核锁形（纯 methods+Wave0/M3 新语法面；源码线独占；seed 两轮逐字节+棘轮重 pin）	04-08~04-21	M3	0	low	multi
 M4	issues/lang/lang-62-lifetime-diagnostics.md	M4/LANG-62 逃逸/生命周期局部诊断实施（与 S7 收口解耦，D-132）	04-22~05-29	FMT-LOCK2	0	high	multi
