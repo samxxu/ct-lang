@@ -87,7 +87,7 @@ static int ct_grammar_ExprAdtCtor_grammar_ExprNew_Box_member_deref(void *self, i
         return 0;
     }
     in_layer = ct_grammar_PsProbeNs_in_layer_file("Vec.h.ct");
-    if (((strcmp(fname, "h") == 0) || (strcmp(fname, "ptr") == 0)))     {
+    if ((ct_Str_eq(ct_Str_from_char_str(fname), ct_Str_from_char_str("h")) || ct_Str_eq(ct_Str_from_char_str(fname), ct_Str_from_char_str("ptr"))))     {
         if (in_layer)         {
             return 0;
         }
@@ -250,7 +250,7 @@ static int ct_grammar_ExprAdtCtor_grammar_ExprNew_parse_new_expr(void *self) {
     if ((((((((strncmp(base, "Vec_", 4) == 0) || (strncmp(base, "Map_", 4) == 0)) || (strncmp(base, "MapEntry_", 9) == 0)) || (strncmp(base, "Option_", 7) == 0)) || (strncmp(base, "Result_", 7) == 0)) || (strncmp(base, "U16String", 9) == 0)) || (strncmp(base, "U16Str", 6) == 0)))     {
         return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(nline, ncol), "'new' does not box built-in handles, containers or borrowed views", ct_grammar_PsUtilNs_path());
     }
-    if (((strcmp(base, "String") == 0) || (strcmp(base, "Str") == 0)))     {
+    if ((ct_Str_eq(ct_Str_from_char_str(base), ct_Str_from_char_str("String")) || ct_Str_eq(ct_Str_from_char_str(base), ct_Str_from_char_str("Str"))))     {
         return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(nline, ncol), "'new String' / 'new Str' is not supported; use the literal, 'to_string()' or 'as_str()'", ct_grammar_PsUtilNs_path());
     }
     if (ct_symbols_Symbols_adt(_self->e->wire.sym)->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&ct_symbols_Symbols_adt(_self->e->wire.sym)->regs->tmpl, "Box", _self->e->modes.cur_unit) < 0)     {

@@ -122,16 +122,16 @@ static int ct_grammar_StmtDefer_grammar_StmtDeferOps_errdefer_own_refs(void *sel
 static int ct_grammar_StmtDefer_grammar_StmtDeferOps_trailing_alias(void *self, int n, const char * name) {
     struct grammar_StmtDefer *_self = self;
     for (; n >= 0; n = (*ct_ast_Arena_node(_self->e->wire.arena, n)).next)     {
-        if (((((*ct_ast_Arena_node(_self->e->wire.arena, n)).kind == N_VAR) && (strcmp((*ct_ast_Arena_node(_self->e->wire.arena, n)).text2, "$") == 0)) && (strcmp((*ct_ast_Arena_node(_self->e->wire.arena, n)).text3, "range") != 0)))         {
+        if (((((*ct_ast_Arena_node(_self->e->wire.arena, n)).kind == N_VAR) && ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(_self->e->wire.arena, n)).text2), ct_Str_from_char_str("$"))) && (!ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(_self->e->wire.arena, n)).text3), ct_Str_from_char_str("range")))))         {
             (*ct_ast_Arena_node(_self->e->wire.arena, n)).text2 = ct_source_InternNs_intern(name);
             if ((!(*ct_ast_Arena_node(_self->e->wire.arena, n)).text2))             {
                 return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
             }
         }
-        if ((((*ct_ast_Arena_node(_self->e->wire.arena, n)).kind == N_DECL) && (strcmp((*ct_ast_Arena_node(_self->e->wire.arena, n)).text2, name) == 0)))         {
+        if ((((*ct_ast_Arena_node(_self->e->wire.arena, n)).kind == N_DECL) && ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(_self->e->wire.arena, n)).text2), ct_Str_from_char_str(name))))         {
             return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new((*ct_ast_Arena_node(_self->e->wire.arena, n)).line, 1), "a trailing block cannot shadow the '$' name", ct_grammar_PsUtilNs_path());
         }
-        if ((((((*ct_ast_Arena_node(_self->e->wire.arena, n)).kind == N_ASSIGN) && ((*ct_ast_Arena_node(_self->e->wire.arena, n)).a >= 0)) && ((*ct_ast_Arena_node(_self->e->wire.arena, (*ct_ast_Arena_node(_self->e->wire.arena, n)).a)).kind == N_VAR)) && (strcmp((*ct_ast_Arena_node(_self->e->wire.arena, (*ct_ast_Arena_node(_self->e->wire.arena, n)).a)).text2, "$") == 0)))         {
+        if ((((((*ct_ast_Arena_node(_self->e->wire.arena, n)).kind == N_ASSIGN) && ((*ct_ast_Arena_node(_self->e->wire.arena, n)).a >= 0)) && ((*ct_ast_Arena_node(_self->e->wire.arena, (*ct_ast_Arena_node(_self->e->wire.arena, n)).a)).kind == N_VAR)) && ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(_self->e->wire.arena, (*ct_ast_Arena_node(_self->e->wire.arena, n)).a)).text2), ct_Str_from_char_str("$"))))         {
             return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new((*ct_ast_Arena_node(_self->e->wire.arena, n)).line, 1), "'$' is read-only and only valid in the trailing block", ct_grammar_PsUtilNs_path());
         }
         if (_self->e->slices.defer->__grammar_stmtdeferops_vptr->trailing_alias(_self->e->slices.defer, (*ct_ast_Arena_node(_self->e->wire.arena, n)).a, name) != 0)         {
@@ -170,7 +170,7 @@ static int ct_grammar_StmtDefer_grammar_StmtDeferOps_parse_trailing_defer(void *
     }
     {
         size_t pl = strlen(ct_grammar_PsUtilNs_path());
-        if (((pl >= 5) && (strcmp(((ct_grammar_PsUtilNs_path() + pl) - 5), ".h.ct") == 0)))         {
+        if (((pl >= 5) && ct_Str_eq(ct_Str_from_char_str(((ct_grammar_PsUtilNs_path() + pl) - 5)), ct_Str_from_char_str(".h.ct"))))         {
             return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(ct_lex_TokenStream_line(&_self->e->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->e->wire.stream) - ct_lex_TokenStream_lstart(&_self->e->wire.stream)) + 1)), (is_err ? "errdefer is not allowed here" : "defer is not allowed in a .h.ct unit"), ct_grammar_PsUtilNs_path());
         }
     }

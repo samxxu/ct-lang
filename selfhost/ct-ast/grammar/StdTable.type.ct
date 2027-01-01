@@ -132,9 +132,9 @@ pub int map_std_typedef( const char *name){
     int i, h;
 
     for (i = 0; g_std_rows[i].name; i++) {
-        if (strcmp(g_std_rows[i].name, name) != 0) continue;
+        if (!Str::eq(Str::from_char_str(g_std_rows[i].name), Str::from_char_str(name))) continue;
         for (h = 0; h < self->flags.map_headers.len(); h++)
-            if (strcmp(self->flags.map_headers.get(h), g_std_rows[i].header) == 0) return 1;
+            if (Str::eq(Str::from_char_str(self->flags.map_headers.get(h)), Str::from_char_str(g_std_rows[i].header))) return 1;
     }
     return 0;
 }

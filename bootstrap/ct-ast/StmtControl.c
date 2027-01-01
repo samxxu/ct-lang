@@ -165,7 +165,7 @@ static int ct_grammar_StmtControlHost_grammar_StmtControl_missing_return_check(v
     if (((!_self->e->wire.ex->modes.check_mode) || ((*_self->e->wire.ex->modes.check_mode) != 2)))     {
         return 0;
     }
-    if (((((!ret) || (!ret[0])) || (strcmp(ret, "void") == 0)) || (body < 0)))     {
+    if (((((!ret) || (!ret[0])) || ct_Str_eq(ct_Str_from_char_str(ret), ct_Str_from_char_str("void"))) || (body < 0)))     {
         return 0;
     }
     if (_self->e->slices.control->__grammar_stmtcontrol_vptr->body_has_jump(_self->e->slices.control, body))     {

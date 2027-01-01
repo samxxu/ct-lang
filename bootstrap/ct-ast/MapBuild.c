@@ -232,11 +232,11 @@ static int ct_grammar_MapBuild_grammar_MapBuildOps_check_call(void *self, char *
                 continue;
             }
             ok = 0;
-            if (strcmp(root, inst) == 0)             {
+            if (ct_Str_eq(ct_Str_from_char_str(root), ct_Str_from_char_str(inst)))             {
                 ok = 1;
             }
             for (k = 0; ((!ok) && (k < bb->nparams)); k++)             {
-                if (strcmp(root, ct_Vec_char_p_get(&bb->params, k)) == 0)                 {
+                if (ct_Str_eq(ct_Str_from_char_str(root), ct_Str_from_char_str(ct_Vec_char_p_get(&bb->params, k))))                 {
                     ok = 1;
                 }
             }
@@ -533,10 +533,10 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_parse_binding(void *self
         if (ct_Vec_program__MapTable_at(_self->maps, k)->unit != unit)         {
             continue;
         }
-        if (strcmp(ct_Vec_program__MapTable_at(_self->maps, k)->host_type, src) != 0)         {
+        if ((!ct_Str_eq(ct_Str_from_char_str(ct_Vec_program__MapTable_at(_self->maps, k)->host_type), ct_Str_from_char_str(src))))         {
             continue;
         }
-        if (strcmp(ct_Vec_program__MapTable_at(_self->maps, k)->bind_dst, dst) != 0)         {
+        if ((!ct_Str_eq(ct_Str_from_char_str(ct_Vec_program__MapTable_at(_self->maps, k)->bind_dst), ct_Str_from_char_str(dst))))         {
             continue;
         }
         return ct_diag_DiagBanner_sem_error(srcpos, ct_source_ct_scratch_fmt("duplicate map binding for '%s' -> '%s' (first at %s:%d)", src, dst, ct_Vec_program__MapTable_at(_self->maps, k)->path, ct_Vec_program__MapTable_at(_self->maps, k)->line), ct_grammar_PsUtilNs_path());
@@ -646,7 +646,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_parse(void *self, int un
         }
     }
     for (k2 = 0; ((!is_static) && (k2 < (*_self->nmaps))); k2++)     {
-        if (strcmp(ct_Vec_program__MapTable_at(_self->maps, k2)->prefix, prefix) == 0)         {
+        if (ct_Str_eq(ct_Str_from_char_str(ct_Vec_program__MapTable_at(_self->maps, k2)->prefix), ct_Str_from_char_str(prefix)))         {
             ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), ct_source_ct_scratch_fmt("duplicate map of trait '%s' for instance '%s' (first at %s:%d)", tname, inst, ct_Vec_program__MapTable_at(_self->maps, k2)->path, ct_Vec_program__MapTable_at(_self->maps, k2)->line), ct_grammar_PsUtilNs_path());
             if (ct_grammar_ParseSupport_ps_skip_body(_self->sup) != 0)             {
                 return (-1);
@@ -714,7 +714,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_parse(void *self, int un
         }
         mi = (-1);
         for (k = 0; k < ct_symbols_Symbols_adt(_self->sym)->traits[ti].nm; k++)         {
-            if (strcmp(ct_symbols_Symbols_adt(_self->sym)->traits[ti].m[k].name, b->method) == 0)             {
+            if (ct_Str_eq(ct_Str_from_char_str(ct_symbols_Symbols_adt(_self->sym)->traits[ti].m[k].name), ct_Str_from_char_str(b->method)))             {
                 mi = k;
                 break;
             }
@@ -1043,10 +1043,10 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_check_static_call(void *
                 p++;
             }
             tok = ct_source_ct_scratch_fmt("%.*s", (int)((p - tstart)), tstart);
-            member = ((strcmp(prev, ".") == 0) || (strcmp(prev, "->") == 0));
+            member = (ct_Str_eq(ct_Str_from_char_str(prev), ct_Str_from_char_str(".")) || ct_Str_eq(ct_Str_from_char_str(prev), ct_Str_from_char_str("->")));
             after_type = ct_grammar_MapBuildNs_mapb_type_word(prev);
-            after_sizeof = (strcmp(prev, "sizeof") == 0);
-            after_inc = ((strcmp(prev, "++") == 0) || (strcmp(prev, "--") == 0));
+            after_sizeof = ct_Str_eq(ct_Str_from_char_str(prev), ct_Str_from_char_str("sizeof"));
+            after_inc = (ct_Str_eq(ct_Str_from_char_str(prev), ct_Str_from_char_str("++")) || ct_Str_eq(ct_Str_from_char_str(prev), ct_Str_from_char_str("--")));
             i = ct_grammar_MapBuildNs_mapb_param_index(b, tok);
             if (i >= 0)             {
                 if ((after_inc || after_sizeof))                 {
@@ -1083,8 +1083,8 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_check_static_call(void *
                 }
             }
             else             {
-                if (((strcmp(tok, "sizeof") == 0) || ct_grammar_MapBuildNs_mapb_type_word(tok)))                 {
-                    if (strcmp(tok, "sizeof") == 0)                     {
+                if ((ct_Str_eq(ct_Str_from_char_str(tok), ct_Str_from_char_str("sizeof")) || ct_grammar_MapBuildNs_mapb_type_word(tok)))                 {
+                    if (ct_Str_eq(ct_Str_from_char_str(tok), ct_Str_from_char_str("sizeof")))                     {
                         const char * r = p;
                         while ((((((*r) == ' ') || ((*r) == '\t')) || ((*r) == '\n')) || ((*r) == '\r')))                         {
                             r++;
@@ -1287,7 +1287,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_host(void *self, int ti,
             }
             inst = hostpath;
             icn = hostcn;
-            if ((is_static && (strcmp(ct_symbols_Symbols_adt(_self->sym)->traits[ti].ns, icn) != 0)))             {
+            if ((is_static && (!ct_Str_eq(ct_Str_from_char_str(ct_symbols_Symbols_adt(_self->sym)->traits[ti].ns), ct_Str_from_char_str(icn)))))             {
                 return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), "a static trait for a namespace host must be declared in that namespace", ct_grammar_PsUtilNs_path());
             }
         }
@@ -1337,7 +1337,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_cover(void *self, struct
     int bound;
     for (i = 0; i < m->nb; i++)     {
         for (j = (i + 1); j < m->nb; j++)         {
-            if (strcmp(ct_Vec_program__MapBind_at(&m->b, i)->method, ct_Vec_program__MapBind_at(&m->b, j)->method) == 0)             {
+            if (ct_Str_eq(ct_Str_from_char_str(ct_Vec_program__MapBind_at(&m->b, i)->method), ct_Str_from_char_str(ct_Vec_program__MapBind_at(&m->b, j)->method)))             {
                 return ct_grammar_ParseSupport_ps_fail(_self->sup, ct_source_ct_scratch_fmt("duplicate binding for method '%s'", ct_Vec_program__MapBind_at(&m->b, i)->method));
             }
         }
@@ -1345,7 +1345,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_cover(void *self, struct
     for (k = 0; k < ct_symbols_Symbols_adt(_self->sym)->traits[ti].nm; k++)     {
         bound = 0;
         for (i = 0; i < m->nb; i++)         {
-            if (strcmp(ct_Vec_program__MapBind_at(&m->b, i)->method, ct_symbols_Symbols_adt(_self->sym)->traits[ti].m[k].name) == 0)             {
+            if (ct_Str_eq(ct_Str_from_char_str(ct_Vec_program__MapBind_at(&m->b, i)->method), ct_Str_from_char_str(ct_symbols_Symbols_adt(_self->sym)->traits[ti].m[k].name)))             {
                 bound = 1;
                 break;
             }
@@ -1382,7 +1382,7 @@ int ct_grammar_MapBuildNs_mapb_type_word(const char * s) {
         };
     int i;
     for (i = 0; i < 15; i++)     {
-        if (strcmp(s, words[i]) == 0)         {
+        if (ct_Str_eq(ct_Str_from_char_str(s), ct_Str_from_char_str(words[i])))         {
             return 1;
         }
     }
@@ -1408,7 +1408,7 @@ int ct_grammar_MapBuildNs_mapb_all_caps(const char * s) {
 int ct_grammar_MapBuildNs_mapb_param_index(struct program_MapBind * b, const char * name) {
     int i;
     for (i = 0; i < b->nparams; i++)     {
-        if (strcmp(ct_Vec_char_p_get(&b->params, i), name) == 0)         {
+        if (ct_Str_eq(ct_Str_from_char_str(ct_Vec_char_p_get(&b->params, i)), ct_Str_from_char_str(name)))         {
             return i;
         }
     }

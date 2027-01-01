@@ -501,7 +501,7 @@ static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_label_find(void *self, c
     int i;
     (void)(_self->e);
     for (i = 0; i < _self->e->slices.control->nlabels; i++)     {
-        if (strcmp(ct_Vec_grammar__LabelRow_at(&_self->e->slices.control->labels, i)->name, name) == 0)         {
+        if (ct_Str_eq(ct_Str_from_char_str(ct_Vec_grammar__LabelRow_at(&_self->e->slices.control->labels, i)->name), ct_Str_from_char_str(name)))         {
             return i;
         }
     }

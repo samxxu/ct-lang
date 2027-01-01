@@ -132,22 +132,22 @@ methods ExprTypeTextNs {
 
     pub static int tscalar(const char *w)
     {
-        return strcmp(w, "void") == 0 || strcmp(w, "char") == 0
-            || strcmp(w, "short") == 0 || strcmp(w, "int") == 0
-            || strcmp(w, "long") == 0 || strcmp(w, "float") == 0
-            || strcmp(w, "double") == 0 || strcmp(w, "signed") == 0
-            || strcmp(w, "unsigned") == 0 || strcmp(w, "_Bool") == 0
-            || strcmp(w, "bool") == 0 || strcmp(w, "size_t") == 0
-            || strcmp(w, "ssize_t") == 0 || strcmp(w, "ptrdiff_t") == 0
-            || strcmp(w, "wchar_t") == 0 || strcmp(w, "va_list") == 0
-            || strcmp(w, "int8_t") == 0 || strcmp(w, "int16_t") == 0
-            || strcmp(w, "int32_t") == 0 || strcmp(w, "int64_t") == 0
-            || strcmp(w, "uint8_t") == 0 || strcmp(w, "uint16_t") == 0
-            || strcmp(w, "uint32_t") == 0 || strcmp(w, "uint64_t") == 0
-            || strcmp(w, "FILE") == 0 || strcmp(w, "DIR") == 0
-            || strcmp(w, "const") == 0 || strcmp(w, "volatile") == 0
-            || strcmp(w, "restrict") == 0 || strcmp(w, "__restrict") == 0
-            || strcmp(w, "__restrict__") == 0;
+        return Str::eq(Str::from_char_str(w), Str::from_char_str("void")) || Str::eq(Str::from_char_str(w), Str::from_char_str("char"))
+            || Str::eq(Str::from_char_str(w), Str::from_char_str("short")) || Str::eq(Str::from_char_str(w), Str::from_char_str("int"))
+            || Str::eq(Str::from_char_str(w), Str::from_char_str("long")) || Str::eq(Str::from_char_str(w), Str::from_char_str("float"))
+            || Str::eq(Str::from_char_str(w), Str::from_char_str("double")) || Str::eq(Str::from_char_str(w), Str::from_char_str("signed"))
+            || Str::eq(Str::from_char_str(w), Str::from_char_str("unsigned")) || Str::eq(Str::from_char_str(w), Str::from_char_str("_Bool"))
+            || Str::eq(Str::from_char_str(w), Str::from_char_str("bool")) || Str::eq(Str::from_char_str(w), Str::from_char_str("size_t"))
+            || Str::eq(Str::from_char_str(w), Str::from_char_str("ssize_t")) || Str::eq(Str::from_char_str(w), Str::from_char_str("ptrdiff_t"))
+            || Str::eq(Str::from_char_str(w), Str::from_char_str("wchar_t")) || Str::eq(Str::from_char_str(w), Str::from_char_str("va_list"))
+            || Str::eq(Str::from_char_str(w), Str::from_char_str("int8_t")) || Str::eq(Str::from_char_str(w), Str::from_char_str("int16_t"))
+            || Str::eq(Str::from_char_str(w), Str::from_char_str("int32_t")) || Str::eq(Str::from_char_str(w), Str::from_char_str("int64_t"))
+            || Str::eq(Str::from_char_str(w), Str::from_char_str("uint8_t")) || Str::eq(Str::from_char_str(w), Str::from_char_str("uint16_t"))
+            || Str::eq(Str::from_char_str(w), Str::from_char_str("uint32_t")) || Str::eq(Str::from_char_str(w), Str::from_char_str("uint64_t"))
+            || Str::eq(Str::from_char_str(w), Str::from_char_str("FILE")) || Str::eq(Str::from_char_str(w), Str::from_char_str("DIR"))
+            || Str::eq(Str::from_char_str(w), Str::from_char_str("const")) || Str::eq(Str::from_char_str(w), Str::from_char_str("volatile"))
+            || Str::eq(Str::from_char_str(w), Str::from_char_str("restrict")) || Str::eq(Str::from_char_str(w), Str::from_char_str("__restrict"))
+            || Str::eq(Str::from_char_str(w), Str::from_char_str("__restrict__"));
     }
 
     pub static int tnumeric(const char *in)
@@ -169,7 +169,7 @@ methods ExprTypeTextNs {
 
     pub static int tclass(const char *raw, const char *base)
     {
-        if (strcmp(base, "void") == 0) return 3;
+        if (Str::eq(Str::from_char_str(base), Str::from_char_str("void"))) return 3;
         while (*raw == ' ') raw++;
         if (strncmp(raw, "struct ", 7) == 0) return 1;
         if (strncmp(raw, "union ", 6) == 0) return 2;
@@ -198,7 +198,7 @@ methods ExprTypeTextNs {
         fk = ExprTypeTextNs::tnorm_text(formal);
         ak = ExprTypeTextNs::tnorm_text(actual);
         if (!fk || !ak || !fk[0] || !ak[0]) return -1;
-        if (strcmp(fk, ak) == 0) return 0;
+        if (Str::eq(Str::from_char_str(fk), Str::from_char_str(ak))) return 0;
         if (strchr(fk, '(') || strchr(ak, '(')) return -1;    /* a function pointer */
         if (fb) *fb = ExprTypeTextNs::tbase_text(fk);
         if (ab) *ab = ExprTypeTextNs::tbase_text(ak);
@@ -329,10 +329,10 @@ methods ExprTypeTextSubstNs {
             const char *vv = vals && vals[i] ? vals[i] : "";
             const char *p;
             if (!nv[0]) continue;
-            if (strcmp(k, nv) == 0) return vv;
+            if (Str::eq(Str::from_char_str(k), Str::from_char_str(nv))) return vv;
             p = source::ct_internf("%s*", nv);
             if (!p) return (const char *)0;
-            if (strcmp(k, p) == 0) return source::ct_internf("%s *", vv);
+            if (Str::eq(Str::from_char_str(k), Str::from_char_str(p))) return source::ct_internf("%s *", vv);
         }
         for (i = 0; i < n; i++) {
             const char *nv = names && names[i] ? names[i] : "";
@@ -373,7 +373,7 @@ methods ExprTypeTextSubstNs {
         for (i = 0; i < im[ii].nargs; i++) {
             tp = 0;
             for (j = 0; j < im[ii].ntparams; j++)
-                if (im[ii].tparam.get(j) && strcmp(im[ii].pat.get(i), im[ii].tparam.get(j)) == 0) tp = 1;
+                if (im[ii].tparam.get(j) && Str::eq(Str::from_char_str(im[ii].pat.get(i)), Str::from_char_str(im[ii].tparam.get(j)))) tp = 1;
             if (!tp) s++;
         }
         return s;

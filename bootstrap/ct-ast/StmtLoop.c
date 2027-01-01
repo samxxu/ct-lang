@@ -353,12 +353,12 @@ static int ct_grammar_StmtLoopHost_grammar_StmtLoop_parse_foreach(void *self) {
     if (inst >= 0)     {
         struct symbols_AdtTable * _ct_tmp418 = ct_symbols_Symbols_adt(_self->e->wire.sym);
         struct symbols_StructInst * ins = _ct_tmp418->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp418->regs->inst, (&nargs));
-        if (strcmp(ins[inst].tmpl, "Vec") == 0)         {
+        if (ct_Str_eq(ct_Str_from_char_str(ins[inst].tmpl), ct_Str_from_char_str("Vec")))         {
             aux = 1;
             elem = ct_Vec_char_p_get(&ins[inst].ctype, 0);
         }
         else         {
-            if (strcmp(ins[inst].tmpl, "Map") == 0)             {
+            if (ct_Str_eq(ct_Str_from_char_str(ins[inst].tmpl), ct_Str_from_char_str("Map")))             {
                 aux = 2;
             }
         }
@@ -455,15 +455,15 @@ static int ct_grammar_StmtLoopHost_grammar_StmtLoop_parse_foreach(void *self) {
     }
     for (nd = body; nd < ct_ast_Arena_nnode(_self->e->wire.arena); nd++)     {
         int k0 = (*ct_ast_Arena_node(_self->e->wire.arena, nd)).kind;
-        if (((k0 == N_DECL) && ((strcmp((*ct_ast_Arena_node(_self->e->wire.arena, nd)).text2, "item") == 0) || (strcmp((*ct_ast_Arena_node(_self->e->wire.arena, nd)).text2, "i") == 0))))         {
+        if (((k0 == N_DECL) && (ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(_self->e->wire.arena, nd)).text2), ct_Str_from_char_str("item")) || ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(_self->e->wire.arena, nd)).text2), ct_Str_from_char_str("i")))))         {
             msg = ct_source_ct_scratch_fmt("cannot redeclare the foreach binding '%s'", (*ct_ast_Arena_node(_self->e->wire.arena, nd)).text2);
         }
         else         {
-            if ((((aux == 2) && (k0 == N_VAR)) && (strcmp((*ct_ast_Arena_node(_self->e->wire.arena, nd)).text2, "i") == 0)))             {
+            if ((((aux == 2) && (k0 == N_VAR)) && ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(_self->e->wire.arena, nd)).text2), ct_Str_from_char_str("i"))))             {
                 msg = "'i' has no meaning in a Map foreach; use item.key / item.value";
             }
             else             {
-                if ((((((aux != 2) && ((((k0 == N_ASSIGN) || (k0 == N_POST)) || (k0 == N_PRE)) || (k0 == N_ADDR))) && ((*ct_ast_Arena_node(_self->e->wire.arena, nd)).a >= 0)) && ((*ct_ast_Arena_node(_self->e->wire.arena, (*ct_ast_Arena_node(_self->e->wire.arena, nd)).a)).kind == N_VAR)) && (strcmp((*ct_ast_Arena_node(_self->e->wire.arena, (*ct_ast_Arena_node(_self->e->wire.arena, nd)).a)).text2, "i") == 0)))                 {
+                if ((((((aux != 2) && ((((k0 == N_ASSIGN) || (k0 == N_POST)) || (k0 == N_PRE)) || (k0 == N_ADDR))) && ((*ct_ast_Arena_node(_self->e->wire.arena, nd)).a >= 0)) && ((*ct_ast_Arena_node(_self->e->wire.arena, (*ct_ast_Arena_node(_self->e->wire.arena, nd)).a)).kind == N_VAR)) && ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(_self->e->wire.arena, (*ct_ast_Arena_node(_self->e->wire.arena, nd)).a)).text2), ct_Str_from_char_str("i"))))                 {
                     msg = "the foreach index 'i' is read-only";
                 }
                 else                 {
@@ -849,7 +849,7 @@ int ct_grammar_Stmt_pf_foreach_container_elem(struct grammar_Stmt *self, int aux
             struct symbols_AdtTable * _ct_tmp420 = ct_symbols_Symbols_adt(_self->wire.sym);
             mt = _ct_tmp420->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp420->regs->inst, tag);
         }
-        if (((mt >= 0) && (strcmp(ct_symbols_Symbols_adt(_self->wire.sym)->regs->inst.__symbols_instops_vptr->ct_insts(&ct_symbols_Symbols_adt(_self->wire.sym)->regs->inst, (&nd))[mt].tmpl, "MapEntry") == 0)))         {
+        if (((mt >= 0) && ct_Str_eq(ct_Str_from_char_str(ct_symbols_Symbols_adt(_self->wire.sym)->regs->inst.__symbols_instops_vptr->ct_insts(&ct_symbols_Symbols_adt(_self->wire.sym)->regs->inst, (&nd))[mt].tmpl), ct_Str_from_char_str("MapEntry"))))         {
             return ct_diag_DiagBanner_sem_error(srcpos, ct_source_ct_scratch_fmt("foreach cannot iterate a container of '%s' (interface, vptr-bearing or container element)", ct_Vec_char_p_get(&ins[inst].ctype, kk)), ct_grammar_PsUtilNs_path());
         }
     }

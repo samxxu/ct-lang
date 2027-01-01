@@ -169,7 +169,7 @@ impl StmtControl for StmtControlHost {
     int missing_return_check(int body, const char *ret, int line)
     {
         if (!self->e->wire.ex->modes.check_mode || *self->e->wire.ex->modes.check_mode != 2) return 0;
-        if (!ret || !ret[0] || strcmp(ret, "void") == 0 || body < 0) return 0;
+        if (!ret || !ret[0] || Str::eq(Str::from_char_str(ret), Str::from_char_str("void")) || body < 0) return 0;
         if (self->e->slices.control->body_has_jump(body)) return 0;
         return diag::DiagBanner::sem_error(source::PosNs::new(line, 0),
             "non-void function may not return a value", PsUtilNs::path());

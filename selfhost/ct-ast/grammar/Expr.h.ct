@@ -605,8 +605,8 @@ pub int expr_borrow_root( int n){
         }
         if (k == N_MCALL
             && ((*self->wire.arena->node(n)).aux == 9 || (*self->wire.arena->node(n)).aux == 10)
-            && (strcmp((*self->wire.arena->node(n)).text2, "get") == 0
-                || strcmp((*self->wire.arena->node(n)).text2, "entry") == 0)) {
+            && (Str::eq(Str::from_char_str((*self->wire.arena->node(n)).text2), Str::from_char_str("get"))
+                || Str::eq(Str::from_char_str((*self->wire.arena->node(n)).text2), Str::from_char_str("entry")))) {
             const char *ty = (*self->wire.arena->node(n)).text;
             /* SH-102: the receiver is spelled as the template (`Vec<String>`)
                while the method body still sees the type, and as the encoded
@@ -860,7 +860,7 @@ methods ExprNs {
         int i;
 
         for (i = 0; opaque[i]; i++)
-            if (strcmp(opaque[i], name) == 0) return 1;
+            if (Str::eq(Str::from_char_str(opaque[i]), Str::from_char_str(name))) return 1;
         return 0;
     }
 }
@@ -1127,8 +1127,8 @@ impl ExprTemplateOps for ExprTemplate {
         struct Expr *h_expr = self->e;
         if (n < 0 || (*h_expr->wire.arena->node(n)).kind != N_BLOCK) return 0;
         if (!(*h_expr->wire.arena->node(n)).text4) return 0;
-        if (strcmp((*h_expr->wire.arena->node(n)).text4, "_ct_template_print") == 0) return 1;
-        return strcmp((*h_expr->wire.arena->node(n)).text4, "_ct_template_format") == 0;
+        if (Str::eq(Str::from_char_str((*h_expr->wire.arena->node(n)).text4), Str::from_char_str("_ct_template_print"))) return 1;
+        return Str::eq(Str::from_char_str((*h_expr->wire.arena->node(n)).text4), Str::from_char_str("_ct_template_format"));
     }
     int tmpl_bad(struct Pos srcpos, const char *detail)
     {
@@ -1405,11 +1405,11 @@ impl ExprTemplateOps for ExprTemplate {
         key = ExprNs::tmpl_type_key(tp);
         if (!key) return h_expr->wire.sup->ps_fail( "out of memory");
         match (1) {
-            1 if strcmp(key, "Str") == 0 => {
+            1 if Str::eq(Str::from_char_str(key), Str::from_char_str("Str")) => {
             if (fmt) return self->tmpl_fmt_item(blk, tail, e, -1, TMPL_FMT_STR, srcpos);
             r = self->tmpl_placeholder_raw(e, srcpos);
         }
-            1 if strcmp(key, "String") == 0 => {
+            1 if Str::eq(Str::from_char_str(key), Str::from_char_str("String")) => {
         struct AdtTable *w11_adt_70 = h_expr->wire.sym->adt();
             if (w11_adt_70->find_struct("String") < 0) {
                 diag::DiagBanner::sem_error(srcpos,
@@ -1420,19 +1420,19 @@ impl ExprTemplateOps for ExprTemplate {
             if (fmt) return self->tmpl_fmt_item(blk, tail, e, -1, TMPL_FMT_STG, srcpos);
             r = self->tmpl_placeholder_raw(e, srcpos);
         }
-            1 if strcmp(key, "char*") == 0 => {
+            1 if Str::eq(Str::from_char_str(key), Str::from_char_str("char*")) => {
             if (fmt) return self->tmpl_fmt_item(blk, tail, e, -1, TMPL_FMT_CSTR, srcpos);
             r = self->tmpl_printf(e, "%s", "char *", srcpos);
         }
-            1 if strcmp(key, "int") == 0 => {
+            1 if Str::eq(Str::from_char_str(key), Str::from_char_str("int")) => {
             if (fmt) return self->tmpl_fmt_item(blk, tail, e, -1, TMPL_FMT_INT, srcpos);
             r = self->tmpl_printf(e, "%d", "int", srcpos);
         }
-            1 if strcmp(key, "long") == 0 => {
+            1 if Str::eq(Str::from_char_str(key), Str::from_char_str("long")) => {
             if (fmt) return self->tmpl_fmt_item(blk, tail, e, -1, TMPL_FMT_LONG, srcpos);
             r = self->tmpl_printf(e, "%ld", "long", srcpos);
         }
-            1 if strcmp(key, "bool") == 0 || strcmp(key, "_Bool") == 0 => {
+            1 if Str::eq(Str::from_char_str(key), Str::from_char_str("bool")) || Str::eq(Str::from_char_str(key), Str::from_char_str("_Bool")) => {
             if (fmt) return self->tmpl_fmt_item(blk, tail, e, -1, TMPL_FMT_BOOL, srcpos);
             r = self->tmpl_printf(e, "%d", "int", srcpos);
         }
@@ -1485,7 +1485,7 @@ impl ExprConvertOps for ExprConvert {
         sk = ExprPureNs::bind_conv_key_text(st);
         tk = ExprPureNs::bind_conv_key_text(target);
         if (!sk || !tk) return h_expr->wire.sup->ps_fail( "out of memory");
-        if (strcmp(sk, tk) == 0) return recv;
+        if (Str::eq(Str::from_char_str(sk), Str::from_char_str(tk))) return recv;
         ret = "";
         mm = h_expr->bind_conv_inherent_text( st, "as", &ret, &ptr);
         if (mm == -2)
@@ -1497,7 +1497,7 @@ impl ExprConvertOps for ExprConvert {
         if (mm >= 0) {
             const char *rk = ExprPureNs::bind_conv_key_text(ret);
             if (!rk) return h_expr->wire.sup->ps_fail( "out of memory");
-            if (strcmp(rk, tk) != 0)
+            if (!Str::eq(Str::from_char_str(rk), Str::from_char_str(tk)))
                 return diag::DiagBanner::sem_error(srcpos, source::ct_scratch_fmt(
                     "no conversion from '%s' to '%s': inherent 'as' answers '%s'",
                     st, target, ret), PsUtilNs::path());
@@ -1560,7 +1560,7 @@ impl ExprConvertOps for ExprConvert {
         if (mm >= 0) {
             rk = ExprPureNs::bind_conv_key_text(ret);
             if (!rk) return h_expr->wire.sup->ps_fail( "out of memory");
-            if (strcmp(rk, ek) != 0)
+            if (!Str::eq(Str::from_char_str(rk), Str::from_char_str(ek)))
                 return diag::DiagBanner::sem_error(srcpos, source::ct_scratch_fmt(
                     "no strict conversion from '%s' to '%s': 'to' answers '%s', expected '%s'",
                     st, target, ret, expect), PsUtilNs::path());
@@ -1647,8 +1647,8 @@ impl ExprConvertOps for ExprConvert {
             NodeKind.NK_MCALL() => { return 1; }
             NodeKind.NK_BLOCK() => {
                 return (*h_expr->wire.arena->node(n)).text4
-                       && strcmp((*h_expr->wire.arena->node(n)).text4,
-                                 "_ct_template_format") == 0;
+                       && Str::eq(Str::from_char_str((*h_expr->wire.arena->node(n)).text4), Str::from_char_str(
+                                 "_ct_template_format"));
             }
             NodeKind.NK_ADTCTOR() => { return 1; }
             NodeKind.NK_TRY() => { return 1; }
@@ -1788,7 +1788,7 @@ impl ExprConvertOps for ExprConvert {
                     anns[np] = (int)(unsigned char)(*h_expr->wire.arena->node(pi)).aux;
                     if (ibase && ftr && ftr[0]) {
                         const char *sub = h_expr->slices.instantiate->inst_subst_type_text(ibase, ftr);
-                        if (sub && sub[0] && strcmp(sub, ftr) != 0) {
+                        if (sub && sub[0] && !Str::eq(Str::from_char_str(sub), Str::from_char_str(ftr))) {
                             ftr = sub;
                             /* bit 8: the formal was a substituted type
                                parameter (SH-151); bits 0-7 keep `aux`. */
@@ -1822,7 +1822,7 @@ impl ExprConvertOps for ExprConvert {
 
             /* only `out`; a pointer spelling, an interface target and the owning
                string / container / Box families keep their existing diagnostics */
-            if (ann == 3 && ft && ft[0] && strcmp(ft, "void") != 0 && !strchr(ft, '*')
+            if (ann == 3 && ft && ft[0] && !Str::eq(Str::from_char_str(ft), Str::from_char_str("void")) && !strchr(ft, '*')
                 && h_expr->wire.sup->ps_expr_type_text( cur, &at) == 0 && at[0]
                 && !strchr(at, '*')) {
                 int ip = 0;
@@ -1832,7 +1832,7 @@ impl ExprConvertOps for ExprConvert {
                 if (!ak || !fk) return h_expr->wire.sup->ps_fail( "out of memory");
                 struct AliasTable *w11_aliases_74 = h_expr->wire.sym->aliases()->table;
 
-                if (strcmp(ak, fk) != 0
+                if (!Str::eq(Str::from_char_str(ak), Str::from_char_str(fk))
                     && !(h_expr->wire.sup->ps_iface_ref_type_text( ft, &itr, &ip)
                          && w11_aliases_74->find_trait(itr) >= 0)
                     && !symbols::TypeTextNs::is_string_value(at)
@@ -2168,8 +2168,8 @@ impl ExprScanOps for ExprScan {
         if ((*h_expr->wire.arena->node(n)).aux != 9 && (*h_expr->wire.arena->node(n)).aux != 10) return 0;
         /* an explicit `v.get(i)` has no `[` position; only the sugar carries one */
         if ((*h_expr->wire.arena->node(n)).line <= 0 || (*h_expr->wire.arena->node(n)).num <= 0) return 0;
-        if (strcmp((*h_expr->wire.arena->node(n)).text2, "get") != 0
-            && strcmp((*h_expr->wire.arena->node(n)).text2, "at") != 0) return 0;
+        if (!Str::eq(Str::from_char_str((*h_expr->wire.arena->node(n)).text2), Str::from_char_str("get"))
+            && !Str::eq(Str::from_char_str((*h_expr->wire.arena->node(n)).text2), Str::from_char_str("at"))) return 0;
         if (strncmp((*h_expr->wire.arena->node(n)).text, "struct Vec_", 11) == 0
             || strncmp((*h_expr->wire.arena->node(n)).text, "Vec_", 4) == 0) return 1;
         if (strncmp((*h_expr->wire.arena->node(n)).text, "struct Map_", 11) == 0
@@ -2200,8 +2200,8 @@ impl ExprScanOps for ExprScan {
         si = w11_adt_63->find_struct(base);
         if (si < 0) return 0;
         for (fi = 0; fi < w11_adt_63->struct_at(si)->nfields; fi++)
-            if (strcmp(w11_adt_63->struct_field_at(si, fi)->name,
-                       (*h_expr->wire.arena->node(n)).text2) == 0) {
+            if (Str::eq(Str::from_char_str(w11_adt_63->struct_field_at(si, fi)->name), Str::from_char_str(
+                       (*h_expr->wire.arena->node(n)).text2))) {
                        struct AdtTable *w11_adt_65 = h_expr->wire.sym->adt();
                 *is_bit = w11_adt_65->struct_field_at(si, fi)->is_bitfield;
                 *is_const = ExprTypeTextSubstNs::ref_type_is_const_value(w11_adt_65->struct_field_at(si, fi)->type);
@@ -2275,7 +2275,7 @@ impl ExprScanOps for ExprScan {
         int si;
 
         if (!type || !type[0]) return 0;
-        if (strcmp(type, "String") == 0 || strcmp(type, "Str") == 0) return 1;
+        if (Str::eq(Str::from_char_str(type), Str::from_char_str("String")) || Str::eq(Str::from_char_str(type), Str::from_char_str("Str"))) return 1;
         if (strncmp(type, "Box<", 4) == 0) return 1;
         if (strncmp(type, "Vec<", 4) == 0 || strncmp(type, "struct Vec_", 11) == 0
             || strncmp(type, "Vec_", 4) == 0) return 1;
@@ -2325,8 +2325,8 @@ impl ExprScanOps for ExprScan {
         if (n < 0) return 0;
         if ((*h_expr->wire.arena->node(n)).kind == N_MCALL
             && ((*h_expr->wire.arena->node(n)).aux == 9 || (*h_expr->wire.arena->node(n)).aux == 10)
-            && (strcmp((*h_expr->wire.arena->node(n)).text2, "get") == 0
-                || strcmp((*h_expr->wire.arena->node(n)).text2, "entry") == 0)) {
+            && (Str::eq(Str::from_char_str((*h_expr->wire.arena->node(n)).text2), Str::from_char_str("get"))
+                || Str::eq(Str::from_char_str((*h_expr->wire.arena->node(n)).text2), Str::from_char_str("entry")))) {
             const char *ty = (*h_expr->wire.arena->node(n)).text;
             if (!(strncmp(ty, "struct Vec_", 11) == 0 || strncmp(ty, "Vec_", 4) == 0
                   || strncmp(ty, "struct Map_", 11) == 0 || strncmp(ty, "Map_", 4) == 0))
@@ -2381,7 +2381,7 @@ impl ExprScanOps for ExprScan {
         int i;
 
         for (i = 0; i < h_expr->slices.subscript->niter; i++)
-            if (strcmp(h_expr->slices.subscript->iter[i], name) == 0) return 1;
+            if (Str::eq(Str::from_char_str(h_expr->slices.subscript->iter[i]), Str::from_char_str(name))) return 1;
         return 0;
     }
     int record_io_call(const char *callee, int known, int line)
@@ -2391,7 +2391,7 @@ impl ExprScanOps for ExprScan {
 
         if (callee == 0 || callee[0] == 0) return 0;
         for (i = 0; i < ExprCoreNs::expr_call_site(h_expr->slices.call_check)->nio; i++)
-            if (strcmp(ExprCoreNs::expr_call_site(h_expr->slices.call_check)->io_names[i], callee) == 0) return 0;
+            if (Str::eq(Str::from_char_str(ExprCoreNs::expr_call_site(h_expr->slices.call_check)->io_names[i]), Str::from_char_str(callee))) return 0;
         if (ExprCoreNs::expr_call_site(h_expr->slices.call_check)->nio >= 4096) {
             struct CNameTable *w11_cnames_211 = h_expr->wire.sym->cnames();
             const char *msg = source::ct_scratch_fmt(
@@ -2429,9 +2429,9 @@ impl ExprScanOps for ExprScan {
             if (!hm[mi].is_static || !hm[mi].type_host) continue;
             tk = symbols::TypeInstNs::type_key_low(hm[mi].host_type);
             if (!tk) continue;
-            if (strcmp(tk, "char*") != 0) continue;
+            if (!Str::eq(Str::from_char_str(tk), Str::from_char_str("char*"))) continue;
             for (bj = 0; bj < hm[mi].nb; bj++)
-                if (strcmp(hm[mi].b.at(bj)->method, method) == 0) return 1;
+                if (Str::eq(Str::from_char_str(hm[mi].b.at(bj)->method), Str::from_char_str(method))) return 1;
         }
         return 0;
     }
@@ -2441,7 +2441,7 @@ impl ExprScanOps for ExprScan {
         int i;
         (void)h_expr;
         for (i = 0; i < self->nvararg_warned; i++)
-            if (strcmp(self->vararg_warned[i], callee) == 0) return;
+            if (Str::eq(Str::from_char_str(self->vararg_warned[i]), Str::from_char_str(callee))) return;
         if (self->nvararg_warned >= 64) return;
         self->vararg_warned[self->nvararg_warned] = source::InternNs::intern(callee);
         if (!self->vararg_warned[self->nvararg_warned]) return;
@@ -2473,7 +2473,7 @@ impl ExprScanOps for ExprScan {
         int ifp = 0;
         int self_recv = recv >= 0
                         && (*h_expr->wire.arena->node(recv)).kind == N_VAR
-                        && strcmp((*h_expr->wire.arena->node(recv)).text2, "self") == 0;
+                        && Str::eq(Str::from_char_str((*h_expr->wire.arena->node(recv)).text2), Str::from_char_str("self"));
 
         if (self_recv) return 0;
         if (h_expr->wire.sup->ps_expr_type_text( recv, &frty) != 0) return 0;
@@ -2483,7 +2483,7 @@ impl ExprScanOps for ExprScan {
            interface element), so the suffix alone is not an interface value; and
            an interface value keeps one real field, `.self`. */
         if (!symbols::TypeTextNs::is_container(frty)
-            && strcmp(fname, "self") != 0
+            && !Str::eq(Str::from_char_str(fname), Str::from_char_str("self"))
             && h_expr->wire.sup->ps_iface_ref_type_text( frty, &ifn, &ifp)
             && w11_aliases_69->find_trait(ifn) >= 0)
             return diag::DiagBanner::sem_error(srcpos,
@@ -2540,7 +2540,7 @@ impl ExprScanOps for ExprScan {
                author's job). */
             for (i = 0; i < h_expr->slices.instantiate->in_generic_ntparam; i++)
                 if (h_expr->slices.instantiate->in_generic_tparam[i]
-                    && strcmp(h_expr->slices.instantiate->in_generic_tparam[i], core) == 0)
+                    && Str::eq(Str::from_char_str(h_expr->slices.instantiate->in_generic_tparam[i]), Str::from_char_str(core)))
                     return 0;
                     struct TypeTable *w11_types_21 = h_expr->wire.sym->types();
             ti = w11_types_21->find_type(core);
@@ -2608,8 +2608,8 @@ impl ExprAtomOps for ExprAtom {
                `enum T` is a tag, not the parameter, so it stays legal. */
             if (h_expr->slices.instantiate->in_generic && h_expr->expr_generic_param( tbuf) && !prev_tag)
                 return h_expr->wire.sup->ps_fail( "type parameter cannot be used inside _Generic");
-            prev_tag = strcmp(tbuf, "struct") == 0 || strcmp(tbuf, "union") == 0
-                       || strcmp(tbuf, "enum") == 0;
+            prev_tag = Str::eq(Str::from_char_str(tbuf), Str::from_char_str("struct")) || Str::eq(Str::from_char_str(tbuf), Str::from_char_str("union"))
+                       || Str::eq(Str::from_char_str(tbuf), Str::from_char_str("enum"));
             for (m = 0; tbuf[m]; m++)
                 if (ast::StrPool::get()->put( tbuf[m]) != 0)
                     return h_expr->wire.sup->ps_fail( "string pool is full");
@@ -2757,7 +2757,7 @@ impl ExprAtomOps for ExprAtom {
         /* a forward declaration has no field list yet: leave it to C */
         known = !w11_adt_85->struct_at(si)->defined;
         for (fi = 0; fi < w11_adt_85->struct_at(si)->nfields; fi++)
-            if (strcmp(w11_adt_85->struct_field_at(si, fi)->name, fname) == 0) known = 1;
+            if (Str::eq(Str::from_char_str(w11_adt_85->struct_field_at(si, fi)->name), Str::from_char_str(fname))) known = 1;
         if (!known) {
             return h_expr->wire.sup->ps_fail( source::ct_internf(
                 "%s '%s' has no field '%s'", kw, bp, fname));
@@ -3033,10 +3033,10 @@ impl ExprAtomNameOps for ExprAtom {
         for (mp = 0; mp < *h_expr->tables.nmaps; mp++) {
             struct MapTable *row = h_expr->tables.maps->at(mp);
             if (!row->is_static || !row->ns_host) continue;
-            if (strcmp(row->trait, trait_c) != 0) continue;
+            if (!Str::eq(Str::from_char_str(row->trait), Str::from_char_str(trait_c))) continue;
             has_host = 1;
             for (bi = 0; bi < row->nb; bi++) {
-                if (strcmp(row->b.at(bi)->method, method) != 0) continue;
+                if (!Str::eq(Str::from_char_str(row->b.at(bi)->method), Str::from_char_str(method))) continue;
                 if (hits == 0) qv = row->inst;
                 hits++;
                 break;
@@ -3132,7 +3132,7 @@ impl ExprAtomNameOps for ExprAtom {
             ti3 = w11_aliases_94->find_trait((*h_expr->wire.arena->node(n)).text2);
             if (ti3 >= 0) {
                 for (mi3 = 0; mi3 < h_expr->wire.sym->adt()->traits[ti3].nm; mi3++)
-                    if (strcmp(h_expr->wire.sym->adt()->traits[ti3].m[mi3].name, mname) == 0) break;
+                    if (Str::eq(Str::from_char_str(h_expr->wire.sym->adt()->traits[ti3].m[mi3].name), Str::from_char_str(mname))) break;
                 if (mi3 < h_expr->wire.sym->adt()->traits[ti3].nm) {
                     if (h_expr->slices.closure->map_closure_check(source::PosNs::new(id_line, id_col), args,
                                                 ti3, mi3) != 0)
@@ -3197,7 +3197,7 @@ impl ExprAtomNameOps for ExprAtom {
             ti3 = w11_aliases_95->find_trait((*h_expr->wire.arena->node(n)).text2);
             if (ti3 >= 0) {
                 for (mi3 = 0; mi3 < h_expr->wire.sym->adt()->traits[ti3].nm; mi3++)
-                    if (strcmp(h_expr->wire.sym->adt()->traits[ti3].m[mi3].name, qc) == 0) break;
+                    if (Str::eq(Str::from_char_str(h_expr->wire.sym->adt()->traits[ti3].m[mi3].name), Str::from_char_str(qc))) break;
                 if (mi3 < h_expr->wire.sym->adt()->traits[ti3].nm) {
                     if (h_expr->slices.closure->map_closure_check(source::PosNs::new(id_line, id_col), args,
                                                 ti3, mi3) != 0)
@@ -3278,7 +3278,7 @@ impl ExprAtomNameOps for ExprAtom {
             ti3 = w11_aliases_96->find_trait((*h_expr->wire.arena->node(n)).text2);
             if (ti3 >= 0) {
                 for (mi3 = 0; mi3 < h_expr->wire.sym->adt()->traits[ti3].nm; mi3++)
-                    if (strcmp(h_expr->wire.sym->adt()->traits[ti3].m[mi3].name, qc) == 0) break;
+                    if (Str::eq(Str::from_char_str(h_expr->wire.sym->adt()->traits[ti3].m[mi3].name), Str::from_char_str(qc))) break;
                 if (mi3 < h_expr->wire.sym->adt()->traits[ti3].nm) {
                     if (!(h_expr->wire.sym->adt()->traits[ti3].m[mi3].variadic
                           && got >= h_expr->wire.sym->adt()->traits[ti3].m[mi3].nparams)
@@ -3326,11 +3326,11 @@ impl ExprAtomNameOps for ExprAtom {
                 const char *hk3;
                 if (!hm3->is_static || !hm3->type_host) continue;
                 if (!hm3->is_builtin && !hm3->shadowed) continue;
-                if (strcmp(hm3->trait, nbuf) != 0) continue;
+                if (!Str::eq(Str::from_char_str(hm3->trait), Str::from_char_str(nbuf))) continue;
                 hk3 = symbols::TypeInstNs::type_key_low(hm3->host_type);
-                if (!hk3 || strcmp(hk3, rk3) != 0) continue;
+                if (!hk3 || !Str::eq(Str::from_char_str(hk3), Str::from_char_str(rk3))) continue;
                 for (bi = 0; bi < hm3->nb; bi++)
-                    if (strcmp(hm3->b.at(bi)->method, qc) == 0) {
+                    if (Str::eq(Str::from_char_str(hm3->b.at(bi)->method), Str::from_char_str(qc))) {
                         if (hm3->is_builtin)
                             h_expr->wire.sup->ps_set_builtin_map_used( 1);
                         if (hm3->shadowed) hm3->used = 1;
@@ -3409,9 +3409,9 @@ impl ExprAtomNameOps for ExprAtom {
     {
         struct Expr *h_expr = self->e;
         const char *an = (*h_expr->wire.arena->node(n)).text2;
-        if (strcmp(an, "ct_atomic_load") == 0
-            || strcmp(an, "ct_atomic_store") == 0
-            || strcmp(an, "ct_atomic_cas") == 0) {
+        if (Str::eq(Str::from_char_str(an), Str::from_char_str("ct_atomic_load"))
+            || Str::eq(Str::from_char_str(an), Str::from_char_str("ct_atomic_store"))
+            || Str::eq(Str::from_char_str(an), Str::from_char_str("ct_atomic_cas"))) {
             const char *aop;
             const char *asuf;
             const char *t = "";
@@ -3431,13 +3431,13 @@ impl ExprAtomNameOps for ExprAtom {
             a2 = a1 >= 0 ? (*h_expr->wire.arena->node(a1)).next : -1;
             a3 = a2 >= 0 ? (*h_expr->wire.arena->node(a2)).next : -1;
             match (1) {
-                1 if strcmp(an, "ct_atomic_load") == 0 => {
+                1 if Str::eq(Str::from_char_str(an), Str::from_char_str("ct_atomic_load")) => {
                 if (got != 1)
                     return diag::DiagBanner::sem_error(source::PosNs::new(id_line, id_col),
                         "ct_atomic_load takes one argument", PsUtilNs::path());
                 aop = "load";
             }
-                1 if strcmp(an, "ct_atomic_store") == 0 => {
+                1 if Str::eq(Str::from_char_str(an), Str::from_char_str("ct_atomic_store")) => {
                 if (got != 2)
                     return diag::DiagBanner::sem_error(source::PosNs::new(id_line, id_col),
                         "ct_atomic_store takes two arguments", PsUtilNs::path());
@@ -3495,16 +3495,16 @@ impl ExprAtomNameOps for ExprAtom {
                     "the first argument of 'ct_atomic_load' must be the address of an atomic variable",
                     PsUtilNs::path());
             match (1) {
-                1 if strcmp(base, "int") == 0 => { asuf = "int"; }
-                1 if strcmp(base, "long") == 0 => { asuf = "long"; }
-                1 if strcmp(base, "_Bool") == 0 => { asuf = "bool"; }
-                1 if strcmp(base, "void *") == 0 => { asuf = "ptr"; }
+                1 if Str::eq(Str::from_char_str(base), Str::from_char_str("int")) => { asuf = "int"; }
+                1 if Str::eq(Str::from_char_str(base), Str::from_char_str("long")) => { asuf = "long"; }
+                1 if Str::eq(Str::from_char_str(base), Str::from_char_str("_Bool")) => { asuf = "bool"; }
+                1 if Str::eq(Str::from_char_str(base), Str::from_char_str("void *")) => { asuf = "ptr"; }
                 _ => { return diag::DiagBanner::sem_error(source::PosNs::new(id_line, id_col),
                     "the first argument of 'ct_atomic_load' must be the address of an atomic variable",
                     PsUtilNs::path()); }
             }
-            if (strcmp(aop, "store") == 0 || strcmp(aop, "cas") == 0) {
-                int valarg = (strcmp(aop, "store") == 0) ? a2 : a3;
+            if (Str::eq(Str::from_char_str(aop), Str::from_char_str("store")) || Str::eq(Str::from_char_str(aop), Str::from_char_str("cas"))) {
+                int valarg = (Str::eq(Str::from_char_str(aop), Str::from_char_str("store"))) ? a2 : a3;
                 const char *vt = "";
                 int ok = 0, vi;
                 vt = "";
@@ -3513,8 +3513,8 @@ impl ExprAtomNameOps for ExprAtom {
                     match (1) {
                         1 if vk == N_NUM => {
                         const char *s = (*h_expr->wire.arena->node(valarg)).text;
-                        vt = source::InternNs::intern(strcmp(s, "L") == 0 ? "long"
-                                 : strcmp(s, "U") == 0 ? "unsigned" : "int");
+                        vt = source::InternNs::intern(Str::eq(Str::from_char_str(s), Str::from_char_str("L")) ? "long"
+                                 : Str::eq(Str::from_char_str(s), Str::from_char_str("U")) ? "unsigned" : "int");
                     }
                         1 if vk == N_FNUM => {
                         vt = source::InternNs::intern("double");
@@ -3530,19 +3530,19 @@ impl ExprAtomNameOps for ExprAtom {
                     if (!vt) return h_expr->wire.sup->ps_fail( "out of memory");
                 }
                 if (vt[0]) {
-                    ok = strcmp(vt, base) == 0;
-                    if (!ok && strcmp(base, "void *") == 0 && strchr(vt, '*')) ok = 1;
-                    if (!ok && (strcmp(base, "int") == 0
-                                || strcmp(base, "long") == 0
-                                || strcmp(base, "_Bool") == 0))
+                    ok = Str::eq(Str::from_char_str(vt), Str::from_char_str(base));
+                    if (!ok && Str::eq(Str::from_char_str(base), Str::from_char_str("void *")) && strchr(vt, '*')) ok = 1;
+                    if (!ok && (Str::eq(Str::from_char_str(base), Str::from_char_str("int"))
+                                || Str::eq(Str::from_char_str(base), Str::from_char_str("long"))
+                                || Str::eq(Str::from_char_str(base), Str::from_char_str("_Bool"))))
                         for (vi = 0; at_ints[vi]; vi++)
-                            if (strcmp(vt, at_ints[vi]) == 0) { ok = 1; break; }
+                            if (Str::eq(Str::from_char_str(vt), Str::from_char_str(at_ints[vi]))) { ok = 1; break; }
                 } else ok = 1;
                 if (!ok)
                     return diag::DiagBanner::sem_error(source::PosNs::new(id_line, id_col),
                         "atomic value type mismatch", PsUtilNs::path());
             }
-            if (strcmp(aop, "cas") == 0) {
+            if (Str::eq(Str::from_char_str(aop), Str::from_char_str("cas"))) {
                 const char *et = "";
                 int has_ptr = 0;
                 size_t bl;
@@ -3559,7 +3559,7 @@ impl ExprAtomNameOps for ExprAtom {
                 }
                 if (et[0]) {
                     bl = strlen(base);
-                    has_ptr = strcmp(et, base) != 0
+                    has_ptr = !Str::eq(Str::from_char_str(et), Str::from_char_str(base))
                               && strncmp(et, base, bl) == 0
                               && (et[bl] == ' ' || et[bl] == '*')
                               && strchr(et, '*') != 0;
@@ -3680,7 +3680,7 @@ impl ExprAtomPathOps for ExprAtom {
             const char *un = (*h_expr->wire.arena->node(n)).text2;
             int ui, seen = 0;
             for (ui = 0; ui < h_expr->modes.ucalls.len(); ui++)
-                if (strcmp(h_expr->modes.ucalls.get(ui), un) == 0) { seen = 1; break; }
+                if (Str::eq(Str::from_char_str(h_expr->modes.ucalls.get(ui)), Str::from_char_str(un))) { seen = 1; break; }
             if (!seen) {
                 if (h_expr->modes.ucalls.push((char *)un) == 0)
                     return h_expr->wire.sup->ps_fail( "out of memory");
@@ -3707,9 +3707,9 @@ impl ExprAtomPathOps for ExprAtom {
                    receiver (`Str` / `String` / `U16*`) is legal here.
                    Every other handle actual keeps the SH-117 rule. */
                 self_anchor = hidx == 1
-                    && strcmp((*h_expr->wire.arena->node(n)).text2, "va_start") == 0
+                    && Str::eq(Str::from_char_str((*h_expr->wire.arena->node(n)).text2), Str::from_char_str("va_start"))
                     && (*h_expr->wire.arena->node(hcur)).kind == N_VAR
-                    && strcmp((*h_expr->wire.arena->node(hcur)).text2, "self") == 0;
+                    && Str::eq(Str::from_char_str((*h_expr->wire.arena->node(hcur)).text2), Str::from_char_str("self"));
                 hb = self_anchor ? (const char *)0
                                  : h_expr->str_handle_value_text( hcur);
                 if (hb)
@@ -3779,7 +3779,7 @@ impl ExprAtomPathOps for ExprAtom {
                         ak = ExprPureNs::bind_conv_key_text(at);
                         fk = ExprPureNs::bind_conv_key_text(w11_fns_55->fn_ptype(fi, pk3));
                         if (!ak || !fk) return h_expr->wire.sup->ps_fail( "out of memory");
-                        if (strcmp(ak, fk) != 0) {
+                        if (!Str::eq(Str::from_char_str(ak), Str::from_char_str(fk))) {
                             return diag::DiagBanner::sem_error(source::PosNs::new(aline2, acol2),
                                 source::ct_internf(
                                     "conversion is only allowed at a binding site (declaration/assignment/out/return); argument %d of '%s' is not one",
@@ -3862,7 +3862,7 @@ impl ExprAtomPathOps for ExprAtom {
             while (cur > 0 && k < w11_fns_55->fn_at(fi)->nparams) {
                 int is_cl = h_expr->slices.closure->arg_is_closure(cur);
                 if (!is_cl
-                    && strcmp(w11_fns_55->fn_ptype(fi, k), "struct _ct_slice") == 0) {
+                    && Str::eq(Str::from_char_str(w11_fns_55->fn_ptype(fi, k)), Str::from_char_str("struct _ct_slice"))) {
                     int view = h_expr->slices.types->slice_view_from_array(cur);
                     if (view < 0) return -1;
                     if (view != cur) {
@@ -3899,7 +3899,7 @@ impl ExprAtomPathOps for ExprAtom {
                     "variable '%s' is exported by more than one namespace; use a qualified name", nm));
             }
             cn = w11_ctx_240->var_cname_text(nm);
-            if (cn && strcmp(cn, nm) != 0) {
+            if (cn && !Str::eq(Str::from_char_str(cn), Str::from_char_str(nm))) {
                     (*h_expr->wire.arena->node(n)).text3 = source::InternNs::intern(cn);
                     if (!(*h_expr->wire.arena->node(n)).text3) return h_expr->wire.sup->ps_fail( "out of memory");
             }
@@ -4036,16 +4036,16 @@ impl ExprAtomPathOps for ExprAtom {
                                              && gtp1 - gtp0 == (int)strlen(gtp)
                                              && strncmp(gsrc + gtp0, gtp,
                                                         (size_t)(gtp1 - gtp0)) == 0)
-                                            || strcmp(gtp, "void") == 0
-                                            || strcmp(gtp, "char") == 0
-                                            || strcmp(gtp, "short") == 0
-                                            || strcmp(gtp, "int") == 0
-                                            || strcmp(gtp, "long") == 0
-                                            || strcmp(gtp, "float") == 0
-                                            || strcmp(gtp, "double") == 0
-                                            || strcmp(gtp, "signed") == 0
-                                            || strcmp(gtp, "unsigned") == 0
-                                            || strcmp(gtp, "_Bool") == 0
+                                            || Str::eq(Str::from_char_str(gtp), Str::from_char_str("void"))
+                                            || Str::eq(Str::from_char_str(gtp), Str::from_char_str("char"))
+                                            || Str::eq(Str::from_char_str(gtp), Str::from_char_str("short"))
+                                            || Str::eq(Str::from_char_str(gtp), Str::from_char_str("int"))
+                                            || Str::eq(Str::from_char_str(gtp), Str::from_char_str("long"))
+                                            || Str::eq(Str::from_char_str(gtp), Str::from_char_str("float"))
+                                            || Str::eq(Str::from_char_str(gtp), Str::from_char_str("double"))
+                                            || Str::eq(Str::from_char_str(gtp), Str::from_char_str("signed"))
+                                            || Str::eq(Str::from_char_str(gtp), Str::from_char_str("unsigned"))
+                                            || Str::eq(Str::from_char_str(gtp), Str::from_char_str("_Bool"))
                                             || w11_types_30->find_type(gtp) >= 0
                                             || w11_adt_97->find_struct(gtp) >= 0
                                             || w11_aliases_98->find_trait(gtp) >= 0
@@ -4090,8 +4090,8 @@ impl ExprAtomPathOps for ExprAtom {
                     break;
                 }
             }
-            if (all_caps || strcmp(nm, "stderr") == 0
-                || strcmp(nm, "stdout") == 0 || strcmp(nm, "stdin") == 0) {
+            if (all_caps || Str::eq(Str::from_char_str(nm), Str::from_char_str("stderr"))
+                || Str::eq(Str::from_char_str(nm), Str::from_char_str("stdout")) || Str::eq(Str::from_char_str(nm), Str::from_char_str("stdin"))) {
                 (*h_expr->wire.arena->node(n)).kind = N_RAW;
                 (*h_expr->wire.arena->node(n)).text = source::InternNs::intern(nm);
                 if (!(*h_expr->wire.arena->node(n)).text) return h_expr->wire.sup->ps_fail( "out of memory");
@@ -4318,8 +4318,8 @@ impl ExprAtomQualOps for ExprAtom {
                 h_expr->wire.sup->ps_lex_next();
                 if (h_expr->slices.type_parse->parse_type_text(&targ) != 0) return -1;
                 struct FnRegistry *w11_fns_74 = h_expr->wire.sym->fns();
-                if (ExprCoreNs::expr_type_spelling(h_expr->slices.type_parse)->fnptr_state || strcmp(targ, "void") == 0
-                    || strcmp(targ, w11_fns_74->fn_at(gfi)->tparam) == 0) {
+                if (ExprCoreNs::expr_type_spelling(h_expr->slices.type_parse)->fnptr_state || Str::eq(Str::from_char_str(targ), Str::from_char_str("void"))
+                    || Str::eq(Str::from_char_str(targ), Str::from_char_str(w11_fns_74->fn_at(gfi)->tparam))) {
                     return h_expr->wire.sup->ps_fail( source::ct_internf(
                              "'%s' cannot be a generic type argument", targ));
                 }
@@ -4569,8 +4569,8 @@ impl ExprPostfixOps for ExprPostfix {
             && (*h_expr->wire.arena->node(n)).kind == N_MCALL
             && (*h_expr->wire.arena->node(n)).line > 0
             && (*h_expr->wire.arena->node(n)).num > 0
-            && (strcmp((*h_expr->wire.arena->node(n)).text2, "get") == 0
-                || strcmp((*h_expr->wire.arena->node(n)).text2, "at") == 0))
+            && (Str::eq(Str::from_char_str((*h_expr->wire.arena->node(n)).text2), Str::from_char_str("get"))
+                || Str::eq(Str::from_char_str((*h_expr->wire.arena->node(n)).text2), Str::from_char_str("at"))))
             return self->pf_subscript_nested(n, bty);
         if (known && bd == 0 && strchr(bty, '*') == 0
             && h_expr->wire.sup->ps_is_iface_type_text( bty, &trname))
@@ -4888,7 +4888,7 @@ impl ExprCallOps for ExprPostfix {
            type argument is the target the lookup must answer; the
            call takes no arguments. `as` only, no other method name
            changes meaning. */
-        if ((strcmp(fname, "as") == 0 || strcmp(fname, "to") == 0)
+        if ((Str::eq(Str::from_char_str(fname), Str::from_char_str("as")) || Str::eq(Str::from_char_str(fname), Str::from_char_str("to")))
             && h_expr->wire.stream.peek() == T_PUNCT && h_expr->wire.stream.tok_is("<")) {
             const char *targ;
             h_expr->wire.sup->ps_lex_next();
@@ -4898,7 +4898,7 @@ impl ExprCallOps for ExprPostfix {
             if (!(h_expr->wire.stream.peek() == T_PUNCT && h_expr->wire.stream.tok_is(")")))
                 return h_expr->wire.sup->ps_fail( "a conversion call takes no arguments");
             h_expr->wire.sup->ps_lex_next();
-            if (strcmp(fname, "to") == 0)
+            if (Str::eq(Str::from_char_str(fname), Str::from_char_str("to")))
                 m = self->conv->bind_conv_explicit_to(n, targ, source::PosNs::new(mline, mcol));
             else
                 m = self->conv->bind_conv_explicit(n, targ, source::PosNs::new(mline, mcol));
@@ -4922,7 +4922,7 @@ impl ExprCallOps for ExprPostfix {
         /* P-7.2: `s.get(i)` is the slice's soft access (out of
            range answers 0) and is resolved before trait-method
            dispatch; a slice has no vtable. */
-        if (!arrow && strcmp(fname, "get") == 0
+        if (!arrow && Str::eq(Str::from_char_str(fname), Str::from_char_str("get"))
             && n >= 0 && (*h_expr->wire.arena->node(n)).kind == N_VAR) {
             struct ParseCtx *w11_ctx_256 = h_expr->wire.sym->ctx();
             int gvi = w11_ctx_256->find_var((*h_expr->wire.arena->node(n)).text2);
@@ -4967,7 +4967,7 @@ impl ExprCallOps for ExprPostfix {
            are plain pass-through and never enter this path. Extra
            arguments are refused: `format` takes none. */
         if (!arrow && self->scan->r2_plain_literal(n)
-            && strcmp(fname, "format") == 0) {
+            && Str::eq(Str::from_char_str(fname), Str::from_char_str("format"))) {
             int tn;
             int tline = (*h_expr->wire.arena->node(n)).line;
             int tcol = (*h_expr->wire.arena->node(n)).attr > 0
@@ -5069,7 +5069,7 @@ impl ExprCallOps for ExprPostfix {
         match (1) {
             1 if h_expr->wire.sym->ctx()->trait_default[0]
             && (*h_expr->wire.arena->node(n)).kind == N_VAR
-            && strcmp((*h_expr->wire.arena->node(n)).text2, "self") == 0 => {
+            && Str::eq(Str::from_char_str((*h_expr->wire.arena->node(n)).text2), Str::from_char_str("self")) => {
             /* a forward sibling call (`a` calling a later `b`) is
                legal, so the trait name is recorded without looking
                the method up; the cycle check runs after the whole
@@ -5101,7 +5101,7 @@ impl ExprCallOps for ExprPostfix {
         match (1) {
             1 if h_expr->slices.instantiate->in_generic_ntparam > 0 && h_expr->slices.instantiate->in_generic_tparam[0]
             && ExprCoreNs::expr_type_spelling(h_expr->slices.type_parse)->in_generic_bound[0]
-            && strcmp(ibase, h_expr->slices.instantiate->in_generic_tparam[0]) == 0 => {
+            && Str::eq(Str::from_char_str(ibase), Str::from_char_str(h_expr->slices.instantiate->in_generic_tparam[0])) => {
             if (self->pf_call_generic(m, fname, &args, mline, mcol,
                                 arrow) != 0)
                 return -1;
@@ -5155,7 +5155,7 @@ impl ExprCallOps for ExprPostfix {
             if (t >= 0) {
                 int mi;
                 for (mi = 0; mi < h_expr->wire.sym->adt()->traits[t].nm; mi++)
-                    if (strcmp(h_expr->wire.sym->adt()->traits[t].m[mi].name, fname) == 0) break;
+                    if (Str::eq(Str::from_char_str(h_expr->wire.sym->adt()->traits[t].m[mi].name), Str::from_char_str(fname))) break;
                 /* LANG-32 S3 / D-035 D3.5: a dynamic variadic method's
                    tail is unchecked; D035-8 refuses a closure there,
                    D035-W1 announces the tail once per callee. A
@@ -5286,7 +5286,7 @@ impl ExprCallOps for ExprPostfix {
 
         bt = w11_aliases_103->find_trait(ExprCoreNs::expr_type_spelling(h_expr->slices.type_parse)->in_generic_bound);
         for (bi2 = 0; bt >= 0 && bi2 < h_expr->wire.sym->adt()->traits[bt].nm; bi2++)
-            if (strcmp(h_expr->wire.sym->adt()->traits[bt].m[bi2].name, fname) == 0) {
+            if (Str::eq(Str::from_char_str(h_expr->wire.sym->adt()->traits[bt].m[bi2].name), Str::from_char_str(fname))) {
                 bmi = bi2;
                 break;
             }
@@ -5417,11 +5417,11 @@ impl ExprMemberOps for ExprPostfix {
                         }
                         /* Phase 31 S23b (L31-22): the loop reads the very
                            container the body would mutate. */
-                        if ((strcmp(fname, "clear") == 0
-                             || strcmp(fname, "remove") == 0
-                             || strcmp(fname, "set") == 0
-                             || strcmp(fname, "put") == 0
-                             || strcmp(fname, "push") == 0)
+                        if ((Str::eq(Str::from_char_str(fname), Str::from_char_str("clear"))
+                             || Str::eq(Str::from_char_str(fname), Str::from_char_str("remove"))
+                             || Str::eq(Str::from_char_str(fname), Str::from_char_str("set"))
+                             || Str::eq(Str::from_char_str(fname), Str::from_char_str("put"))
+                             || Str::eq(Str::from_char_str(fname), Str::from_char_str("push")))
                             && (*h_expr->wire.arena->node(n)).kind == N_VAR
                             && self->scan->iter_hit((*h_expr->wire.arena->node(n)).text2))
                             return diag::DiagBanner::sem_error(source::PosNs::new(mline, mcol),
@@ -5429,10 +5429,10 @@ impl ExprMemberOps for ExprPostfix {
                                 PsUtilNs::path());
         /* Phase 31 S23b (L31-23): the mutation moves the stored values, so
            every view of this container taken earlier is stale from here. */
-        if ((strcmp(fname, "put") == 0
-             || strcmp(fname, "remove") == 0
-             || strcmp(fname, "clear") == 0
-             || strcmp(fname, "release") == 0)
+        if ((Str::eq(Str::from_char_str(fname), Str::from_char_str("put"))
+             || Str::eq(Str::from_char_str(fname), Str::from_char_str("remove"))
+             || Str::eq(Str::from_char_str(fname), Str::from_char_str("clear"))
+             || Str::eq(Str::from_char_str(fname), Str::from_char_str("release")))
             && (*h_expr->wire.arena->node(n)).kind == N_VAR)
             self->scan->view_mark((*h_expr->wire.arena->node(n)).text2);
                         /* Phase 31 S23a (L31-13 / L31-14): a borrow carries
@@ -5441,7 +5441,7 @@ impl ExprMemberOps for ExprPostfix {
                            the receiver itself (`g.get(0).release()`,
                            `item.release()`) or a local bound earlier
                            (`x = g.get(0); x.release();`). */
-                        if (strcmp(fname, "release") == 0
+                        if (Str::eq(Str::from_char_str(fname), Str::from_char_str("release"))
                             && h_expr->expr_borrow_root( n))
                             return diag::DiagBanner::sem_error(source::PosNs::new(mline, mcol),
                                 "cannot release a borrowed container view; call retain() first",
@@ -5452,8 +5452,8 @@ impl ExprMemberOps for ExprPostfix {
                            alias would free the caller's handle a second
                            time. `out` may still release: the caller hands
                            the old value over. */
-                        if ((strcmp(fname, "release") == 0
-                             || strcmp(fname, "drop") == 0)
+                        if ((Str::eq(Str::from_char_str(fname), Str::from_char_str("release"))
+                             || Str::eq(Str::from_char_str(fname), Str::from_char_str("drop")))
                             && (*h_expr->wire.arena->node(n)).kind == N_VAR
                             && (*h_expr->wire.arena->node(n)).aux == 2)
                             return diag::DiagBanner::sem_error(source::PosNs::new(mline, mcol),
@@ -5543,9 +5543,9 @@ impl ExprMemberOps for ExprPostfix {
                                    would create an argument temporary and release
                                    the payload the setter now owns. */
                                 const char *subbase = ibase;
-                                if (fname && (strcmp(fname, "set") == 0
-                                              || strcmp(fname, "set_ok") == 0
-                                              || strcmp(fname, "set_err") == 0))
+                                if (fname && (Str::eq(Str::from_char_str(fname), Str::from_char_str("set"))
+                                              || Str::eq(Str::from_char_str(fname), Str::from_char_str("set_ok"))
+                                              || Str::eq(Str::from_char_str(fname), Str::from_char_str("set_err"))))
                                     subbase = (const char *)0;
                                 int na = self->conv->bind_outconv_rewrite(m, args, 2,
                                             (*h_expr->wire.arena->node(inm)).a, -1,
@@ -5567,9 +5567,9 @@ impl ExprMemberOps for ExprPostfix {
                         /* L29-10 / L29-11: a container never stores an
                            `own` / `borrow` value, nor another container. */
                         if (symbols::TypeTextNs::is_container(ibase)
-                            && (strcmp(fname, "push") == 0
-                                || strcmp(fname, "set") == 0
-                                || strcmp(fname, "put") == 0)) {
+                            && (Str::eq(Str::from_char_str(fname), Str::from_char_str("push"))
+                                || Str::eq(Str::from_char_str(fname), Str::from_char_str("set"))
+                                || Str::eq(Str::from_char_str(fname), Str::from_char_str("put")))) {
                             int ai, vi;
                             for (ai = args; ai > 0; ai = (*h_expr->wire.arena->node(ai)).next) {
                                 if ((*h_expr->wire.arena->node(ai)).kind != N_VAR) continue;
@@ -5605,9 +5605,9 @@ impl ExprMemberOps for ExprPostfix {
                                        outlive its owner. `index_of`-style
                                        readers take a `Str` too, so only the
                                        writers are judged. */
-                                    if ((strcmp(fname, "push") == 0
-                                         || strcmp(fname, "set") == 0
-                                         || strcmp(fname, "put") == 0)
+                                    if ((Str::eq(Str::from_char_str(fname), Str::from_char_str("push"))
+                                         || Str::eq(Str::from_char_str(fname), Str::from_char_str("set"))
+                                         || Str::eq(Str::from_char_str(fname), Str::from_char_str("put")))
                                         && h_expr->wire.sup->ps_str_store_warn( ai, fty,
                                                source::PosNs::new((ExprCoreNs::expr_call_site(h_expr->slices.call_check)->arg_base + aidx < arg_lines->len())
                                                    ? arg_lines->get(ExprCoreNs::expr_call_site(h_expr->slices.call_check)->arg_base + aidx) : mline, (ExprCoreNs::expr_call_site(h_expr->slices.call_check)->arg_base + aidx < arg_lines->len())
@@ -5651,7 +5651,7 @@ impl ExprMemberOps for ExprPostfix {
             int mi, ok = 0;
             if (t >= 0) {
                 for (mi = 0; mi < h_expr->wire.sym->adt()->traits[t].nm; mi++)
-                    if (strcmp(h_expr->wire.sym->adt()->traits[t].m[mi].name, fname) == 0) ok = 1;
+                    if (Str::eq(Str::from_char_str(h_expr->wire.sym->adt()->traits[t].m[mi].name), Str::from_char_str(fname))) ok = 1;
             }
             if (ok) {
                 (*h_expr->wire.arena->node(m)).aux = piface ? 4 : 3;
@@ -5789,10 +5789,10 @@ impl ExprMemberOps for ExprPostfix {
                     tk = symbols::TypeInstNs::type_key_low(
                             hm[mi2].host_type);
                     if (!tk) return h_expr->wire.sup->ps_fail( "out of memory");
-                    if (strcmp(tk, rk) != 0) continue;
+                    if (!Str::eq(Str::from_char_str(tk), Str::from_char_str(rk))) continue;
                     for (bi2 = 0; bi2 < hm[mi2].nb; bi2++)
-                        if (strcmp(hm[mi2].b.at(bi2)->method,
-                                   fname) == 0) {
+                        if (Str::eq(Str::from_char_str(hm[mi2].b.at(bi2)->method), Str::from_char_str(
+                                   fname))) {
                             hb = 1;
                             break;
                         }
@@ -5804,12 +5804,12 @@ impl ExprMemberOps for ExprPostfix {
                         || !hm[mi2].type_host) continue;
                     tk = symbols::TypeInstNs::type_key_low(hm[mi2].host_type);
                     if (!tk) return h_expr->wire.sup->ps_fail( "out of memory");
-                    if (strcmp(tk, rk) != 0) continue;
+                    if (!Str::eq(Str::from_char_str(tk), Str::from_char_str(rk))) continue;
                     if (hb && !hm[mi2].is_builtin) continue;
                     for (bi2 = 0; bi2 < hm[mi2].nb; bi2++) {
                         int want2, tail2, tt, tm, arity_ok;
-                        if (strcmp(hm[mi2].b.at(bi2)->method,
-                                   fname) != 0) continue;
+                        if (!Str::eq(Str::from_char_str(hm[mi2].b.at(bi2)->method), Str::from_char_str(
+                                   fname))) continue;
                         /* D-036 D4.6: an unqualified call
                            skips only the binding the
                            built-in layer shadows; a
@@ -5847,8 +5847,8 @@ impl ExprMemberOps for ExprPostfix {
                         tm = -1;
                         if (tt >= 0) {
                             for (tm = 0; tm < h_expr->wire.sym->adt()->traits[tt].nm; tm++)
-                                if (strcmp(h_expr->wire.sym->adt()->traits[tt].m[tm].name,
-                                           fname) == 0) break;
+                                if (Str::eq(Str::from_char_str(h_expr->wire.sym->adt()->traits[tt].m[tm].name), Str::from_char_str(
+                                           fname))) break;
                             if (tm >= h_expr->wire.sym->adt()->traits[tt].nm) tm = -1;
                         }
                         if (tt >= 0 && tm >= 0 && pt < 0) {
@@ -5954,7 +5954,7 @@ impl ExprPostfixTailOps for ExprPostfix {
            diagnostic instead of a silent escape hatch. SH-125 F2:
            the string units are named by leaf, not by a path
            prefix. */
-        if (strcmp(fname, "ptr") == 0
+        if (Str::eq(Str::from_char_str(fname), Str::from_char_str("ptr"))
             && !(PsProbeNs::in_layer_file("Str.h.ct")
                  || PsProbeNs::in_layer_file("String.h.ct")
                  || PsProbeNs::in_layer_file("U16Str.h.ct")
@@ -5973,9 +5973,9 @@ impl ExprPostfixTailOps for ExprPostfix {
                     && memchr(rp, '*', rn) == 0) {
                     memcpy(rb, rp, rn);
                     rb[rn] = 0;
-                    if (strcmp(rb, "String") == 0 || strcmp(rb, "Str") == 0
-                        || strcmp(rb, "U16String") == 0
-                        || strcmp(rb, "U16Str") == 0)
+                    if (Str::eq(Str::from_char_str(rb), Str::from_char_str("String")) || Str::eq(Str::from_char_str(rb), Str::from_char_str("Str"))
+                        || Str::eq(Str::from_char_str(rb), Str::from_char_str("U16String"))
+                        || Str::eq(Str::from_char_str(rb), Str::from_char_str("U16Str")))
                         return diag::DiagBanner::sem_error(source::PosNs::new(mline, mcol),
                             "'.ptr' is a raw implementation field; use s[i] / .data[i] or to_char_str(buf, cap)",
                             PsUtilNs::path());
@@ -5996,7 +5996,7 @@ impl ExprPostfixTailOps for ExprPostfix {
             const char *dbase;
             const char *dp;
             size_t dn;
-            if (strcmp(fname, "data") == 0
+            if (Str::eq(Str::from_char_str(fname), Str::from_char_str("data"))
                 && h_expr->wire.sup->ps_expr_type_text( n, &dty) == 0) {
                 dp = dty;
                 while (*dp == ' ' || *dp == '\t') dp++;
@@ -6010,10 +6010,10 @@ impl ExprPostfixTailOps for ExprPostfix {
                     if (!dbase) return h_expr->wire.sup->ps_fail( "out of memory");
                     if (strchr(dbase, '*') == 0) {
                         match (1) {
-                            1 if strcmp(dbase, "String") == 0
-                            || strcmp(dbase, "Str") == 0 => { aux = 9; }
-                            1 if strcmp(dbase, "U16String") == 0
-                                 || strcmp(dbase, "U16Str") == 0 => { aux = 11; }
+                            1 if Str::eq(Str::from_char_str(dbase), Str::from_char_str("String"))
+                            || Str::eq(Str::from_char_str(dbase), Str::from_char_str("Str")) => { aux = 9; }
+                            1 if Str::eq(Str::from_char_str(dbase), Str::from_char_str("U16String"))
+                                 || Str::eq(Str::from_char_str(dbase), Str::from_char_str("U16Str")) => { aux = 11; }
                             _ => { }
                         }
                     }
@@ -6532,7 +6532,7 @@ impl ExprTemplateExpandOps for Expr {
         if (!err && fmt) {
             if (self->slices.tmpl->tmpl_expand_fmt_finish(blk, source::PosNs::new(line, col)) != 0) err = 1;
         }
-        if (!err && !fmt && strcmp(method, "println") == 0) {
+        if (!err && !fmt && Str::eq(Str::from_char_str(method), Str::from_char_str("println"))) {
             /* LANG-32 F1: `println` appends the kernel's newline bit, not a
                format string. */
             if (self->slices.tmpl->tmpl_flush_newline(blk, &tail, source::PosNs::new(line, col)) != 0)
@@ -6868,8 +6868,8 @@ impl ExprParseOps for Expr {
                 struct Scope *w11_scope_226 = self->wire.sym->scope();
                 if (vi >= 0 && vj >= 0 && !w11_scope_226->var_at(vj)->cview
                     && symbols::TypeTextNs::is_container(w11_scope_226->var_at(vi)->type)
-                    && strcmp(w11_scope_226->var_at(vi)->type,
-                              w11_scope_226->var_at(vj)->type) == 0)
+                    && Str::eq(Str::from_char_str(w11_scope_226->var_at(vi)->type), Str::from_char_str(
+                              w11_scope_226->var_at(vj)->type)))
                     return diag::DiagBanner::sem_error(source::PosNs::new(aline, acol),
                         "a container is moved, not copied; use retain() or a function result",
                         PsUtilNs::path());
@@ -7049,7 +7049,7 @@ impl ExprIntoOps for Expr {
         si = w11_adt_76->find_struct(st);
         if (si < 0 || !w11_adt_76->struct_at(si)->defined) return 0;
         for (fi = 0; fi < w11_adt_76->struct_at(si)->nfields; fi++)
-            if (strcmp(w11_adt_76->struct_field_at(si, fi)->name, fname) == 0)
+            if (Str::eq(Str::from_char_str(w11_adt_76->struct_field_at(si, fi)->name), Str::from_char_str(fname)))
                 return 0;
         diag::DiagBanner::sem_error(srcpos, source::ct_scratch_fmt(
             "no member '%s' on the 'into' receiver", fname), PsUtilNs::path());
@@ -7837,7 +7837,7 @@ impl ExprQualArgsOps for Expr {
                 if (st >= 0 && self->wire.sym->adt()->traits[st].is_static) {
                     int mi2, okm = 0;
                     for (mi2 = 0; mi2 < self->wire.sym->adt()->traits[st].nm; mi2++)
-                        if (strcmp(self->wire.sym->adt()->traits[st].m[mi2].name, seg->get(nseg - 1)) == 0)
+                        if (Str::eq(Str::from_char_str(self->wire.sym->adt()->traits[st].m[mi2].name), Str::from_char_str(seg->get(nseg - 1))))
                             okm = 1;
                     if (okm) {
                         int nsh = 0, mp2, bi2;
@@ -7878,12 +7878,12 @@ impl ExprQualArgsOps for Expr {
                         for (mp2 = 0; mp2 < *self->tables.nmaps; mp2++) {
                             struct MapTable *row = self->tables.maps->at(mp2);
                             if (!row->is_static || !row->ns_host) continue;
-                            if (strcmp(row->trait,
-                                       self->wire.sym->adt()->traits[st].name) != 0) continue;
-                            if (strcmp(row->inst, cand) != 0) continue;
+                            if (!Str::eq(Str::from_char_str(row->trait), Str::from_char_str(
+                                       self->wire.sym->adt()->traits[st].name))) continue;
+                            if (!Str::eq(Str::from_char_str(row->inst), Str::from_char_str(cand))) continue;
                             for (bi2 = 0; bi2 < row->nb; bi2++)
-                                if (strcmp(row->b.at(bi2)->method,
-                                           seg->get(nseg - 1)) == 0) nsh = 1;
+                                if (Str::eq(Str::from_char_str(row->b.at(bi2)->method), Str::from_char_str(
+                                           seg->get(nseg - 1)))) nsh = 1;
                             if (nsh) break;
                         }
                         /* form 3's `text3` is the namespace path, so the host
@@ -7935,9 +7935,9 @@ impl ExprQualArgsOps for Expr {
                 for (mp = 0; mp < *self->tables.nmaps; mp++) {
                     struct MapTable *row = self->tables.maps->at(mp);
                     if (!row->is_static || !row->ns_host) continue;
-                    if (strcmp(row->inst, cand) != 0) continue;
+                    if (!Str::eq(Str::from_char_str(row->inst), Str::from_char_str(cand))) continue;
                     for (bi = 0; bi < row->nb; bi++) {
-                        if (strcmp(row->b.at(bi)->method, seg->get(nseg - 1)) != 0) continue;
+                        if (!Str::eq(Str::from_char_str(row->b.at(bi)->method), Str::from_char_str(seg->get(nseg - 1)))) continue;
                         if (hits < 2) only[hits] = row->trait;
                         hits++;
                     }

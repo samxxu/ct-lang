@@ -96,7 +96,7 @@ methods ExprPureNs {
 
     pub static int is_range_index(struct Arena *a, int n)
     {
-        return n >= 0 && (*a->node(n)).kind == N_VAR && strcmp((*a->node(n)).text2, "$") == 0;
+        return n >= 0 && (*a->node(n)).kind == N_VAR && Str::eq(Str::from_char_str((*a->node(n)).text2), Str::from_char_str("$"));
     }
 
     pub static int closure_capture_index(struct Closure *c, const char *name)
@@ -104,7 +104,7 @@ methods ExprPureNs {
         int i;
 
         for (i = 0; i < c->ncap; i++)
-            if (strcmp(c->cap_name[i], name) == 0) return i;
+            if (Str::eq(Str::from_char_str(c->cap_name[i]), Str::from_char_str(name))) return i;
         return -1;
     }
 
@@ -123,7 +123,7 @@ methods ExprPureNs {
     pub static int bind_conv_on(void)
     {
         const char *v = getenv("CT_BINDING_CONVERSION");
-        return !(v && strcmp(v, "0") == 0);
+        return !(v && Str::eq(Str::from_char_str(v), Str::from_char_str("0")));
     }
 
     pub static int expr_is_builtin_Box_type(struct Symbols *sym, const char *type)
@@ -149,7 +149,7 @@ methods ExprPureNs {
            the predicate about `Box` itself: other layer templates are built-in too
            but are not this handle. */
         return ti < sym->adt()->builtin_tmpl_hi
-            && tps[ti].name != 0 && strcmp(tps[ti].name, "Box") == 0;
+            && tps[ti].name != 0 && Str::eq(Str::from_char_str(tps[ti].name), Str::from_char_str("Box"));
     }
 
     pub static int bplus_space(int c)

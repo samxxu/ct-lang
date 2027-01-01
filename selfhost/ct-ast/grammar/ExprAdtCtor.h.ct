@@ -98,7 +98,7 @@ impl ExprNew for ExprAdtCtor {
         /* SH-125 F2: the layer's own bodies belong to the Vec unit, recognized
            by provenance and leaf name rather than a `lib/core/` prefix. */
         in_layer = PsProbeNs::in_layer_file("Vec.h.ct");
-        if (strcmp(fname, "h") == 0 || strcmp(fname, "ptr") == 0) {
+        if (Str::eq(Str::from_char_str(fname), Str::from_char_str("h")) || Str::eq(Str::from_char_str(fname), Str::from_char_str("ptr"))) {
             if (in_layer) return 0;         /* the built-in layer's own bodies */
             return diag::DiagBanner::sem_error(srcpos,
                 "'.h' / '.ptr' are raw implementation fields; use the Box's methods or at()",
@@ -237,7 +237,7 @@ impl ExprNew for ExprAdtCtor {
             return diag::DiagBanner::sem_error(source::PosNs::new(nline, ncol),
                 "'new' does not box built-in handles, containers or borrowed views",
                 PsUtilNs::path());
-        if (strcmp(base, "String") == 0 || strcmp(base, "Str") == 0)
+        if (Str::eq(Str::from_char_str(base), Str::from_char_str("String")) || Str::eq(Str::from_char_str(base), Str::from_char_str("Str")))
             return diag::DiagBanner::sem_error(source::PosNs::new(nline, ncol),
                 "'new String' / 'new Str' is not supported; use the literal, 'to_string()' or 'as_str()'",
                 PsUtilNs::path());

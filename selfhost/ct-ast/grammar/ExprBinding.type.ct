@@ -211,12 +211,12 @@ pub int bind_conv_maps_text( const char *stype, const char *method, const char *
         if (!row->is_static || !row->type_host) continue;
         hk = ExprPureNs::bind_conv_key_text(row->host_type);
         if (!hk) return -1;
-        if (strcmp(hk, sk) != 0) continue;
+        if (!Str::eq(Str::from_char_str(hk), Str::from_char_str(sk))) continue;
         for (j = 0; j < row->nb; j++) {
             struct MapBind *bind = row->b.at(j);
             int ti = bind->ti;
             int mi = bind->mi;
-            if (strcmp(bind->method, method) != 0) continue;
+            if (!Str::eq(Str::from_char_str(bind->method), Str::from_char_str(method))) continue;
             /* D-036 D4.6: a conversion site has no qualified spelling, so it
                skips only the binding the built-in layer shadows. */
             if (bind->shadowed) continue;
@@ -254,10 +254,10 @@ pub int bind_conv_binding( const char *stype, const char *target){
         if (!row->is_binding) continue;
         hk = ExprPureNs::bind_conv_key_text(row->host_type);
         if (!hk) return -1;
-        if (strcmp(hk, sk) != 0) continue;
+        if (!Str::eq(Str::from_char_str(hk), Str::from_char_str(sk))) continue;
         dk = ExprPureNs::bind_conv_key_text(row->bind_dst);
         if (!dk) return -1;
-        if (strcmp(dk, tk) != 0) continue;
+        if (!Str::eq(Str::from_char_str(dk), Str::from_char_str(tk))) continue;
         seen++;
     }
     return seen;
@@ -350,14 +350,14 @@ pub int bind_conv_site( int expr, const char *target, struct Pos srcpos){
     /* D-020 §6.3: off means v1.0 -- no implicit conversion at any binding site */
     if (!ExprPureNs::bind_conv_on()) return expr;
     if (expr < 0 || !target || !target[0]) return expr;
-    if (strcmp(target, "void") == 0) return expr;
+    if (Str::eq(Str::from_char_str(target), Str::from_char_str("void"))) return expr;
     if (strchr(target, '*')) return expr;
     if (self->wire.sup->ps_expr_type_text( expr, &st) != 0 || !st[0]) return expr;
     if (strchr(st, '*')) return expr;
     sk = ExprPureNs::bind_conv_key_text(st);
     tk = ExprPureNs::bind_conv_key_text(target);
     if (!sk || !tk) return expr;
-    if (strcmp(sk, tk) == 0) return expr;
+    if (Str::eq(Str::from_char_str(sk), Str::from_char_str(tk))) return expr;
     struct AliasTable *w11_aliases_168 = self->wire.sym->aliases()->table;
 
     /* an interface target is filled by the boxing pass, not by a conversion */
@@ -368,7 +368,7 @@ pub int bind_conv_site( int expr, const char *target, struct Pos srcpos){
     if (mm >= 0) {
         const char *rk = ExprPureNs::bind_conv_key_text(ret);
         if (!rk) return expr;
-        if (strcmp(rk, tk) == 0)
+        if (Str::eq(Str::from_char_str(rk), Str::from_char_str(tk)))
             return self->bind_conv_call( expr, st, "as", target, srcpos);
         return diag::DiagBanner::sem_error(srcpos,
             source::ct_scratch_fmt(

@@ -107,11 +107,11 @@ int ct_grammar_ParseSupport_map_std_typedef(struct grammar_ParseSupport *self, c
     int i;
     int h;
     for (i = 0; grammar_g_std_rows[i].name; i++)     {
-        if (strcmp(grammar_g_std_rows[i].name, name) != 0)         {
+        if ((!ct_Str_eq(ct_Str_from_char_str(grammar_g_std_rows[i].name), ct_Str_from_char_str(name))))         {
             continue;
         }
         for (h = 0; h < ct_Vec_char_p_len(&_self->flags.map_headers); h++)         {
-            if (strcmp(ct_Vec_char_p_get(&_self->flags.map_headers, h), grammar_g_std_rows[i].header) == 0)             {
+            if (ct_Str_eq(ct_Str_from_char_str(ct_Vec_char_p_get(&_self->flags.map_headers, h)), ct_Str_from_char_str(grammar_g_std_rows[i].header)))             {
                 return 1;
             }
         }

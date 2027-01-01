@@ -239,7 +239,7 @@ impl ExprOptional for ExprOptionalHost {
            result is `V **` and `->field` would be one level off. */
         if ((*self->e->wire.arena->node(recv)).kind == N_MCALL
             && (*self->e->wire.arena->node(recv)).aux == 9
-            && strcmp((*self->e->wire.arena->node(recv)).text2, "get") == 0
+            && Str::eq(Str::from_char_str((*self->e->wire.arena->node(recv)).text2), Str::from_char_str("get"))
             && strncmp((*self->e->wire.arena->node(recv)).text, "struct Map_", 11) == 0) {
             inst = self->e->wire.sym->adt()->regs->inst.ct_inst_find((*self->e->wire.arena->node(recv)).text + 7);
             ins = self->e->wire.sym->adt()->regs->inst.ct_insts(&nins);
@@ -276,7 +276,7 @@ impl ExprOptional for ExprOptionalHost {
         if (si < 0) return self->e->wire.sup->ps_fail( "the '?.' receiver is not a struct pointer");
         fi = -1;
         for (i = 0; i < w11_adt_36->struct_at(si)->nfields; i++)
-            if (strcmp(w11_adt_36->struct_field_at(si, i)->name, fname) == 0) {
+            if (Str::eq(Str::from_char_str(w11_adt_36->struct_field_at(si, i)->name), Str::from_char_str(fname))) {
                 fi = i;
                 break;
             }
@@ -429,7 +429,7 @@ impl ExprTraitInst for ExprOptionalHost {
                         PsUtilNs::path());
                 return self->e->wire.sup->ps_fail( "expected '>' after the type arguments");
             }
-            if (!abuf[0] || strcmp(abuf, "void") == 0 || strchr(abuf, '[')
+            if (!abuf[0] || Str::eq(Str::from_char_str(abuf), Str::from_char_str("void")) || strchr(abuf, '[')
                 || strchr(abuf, '(') || strchr(abuf, ')')
                 || strncmp(abuf, "const ", 6) == 0
                 || strncmp(abuf, "volatile ", 9) == 0) {
@@ -442,7 +442,7 @@ impl ExprTraitInst for ExprOptionalHost {
                 sym = symbols::TypeTextNs::generic_subst_text(abuf,
                                                            self->e->slices.instantiate->in_generic_tparam[gpi], "");
                 if (!sym) return self->e->wire.sup->ps_fail( "out of memory");
-                if (strcmp(sym, abuf) != 0)
+                if (!Str::eq(Str::from_char_str(sym), Str::from_char_str(abuf)))
                     return self->e->wire.sup->ps_fail( "symbolic trait type arguments are not supported yet");
             }
             if (symbols::TypeInstNs::row_set(&ctype, nargs, abuf) != 0)

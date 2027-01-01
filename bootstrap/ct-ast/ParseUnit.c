@@ -166,7 +166,7 @@ const char * ct_grammar_PuCfg_cname_for(const char * type) {
         return (const char *)(0);
     }
     for (i = 0; i < pucfg->cname_rows; i++)     {
-        if (strcmp(pucfg->ct_cnames[i].type, type) == 0)         {
+        if (ct_Str_eq(ct_Str_from_char_str(pucfg->ct_cnames[i].type), ct_Str_from_char_str(type)))         {
             return pucfg->ct_cnames[i].cname;
         }
     }
@@ -617,7 +617,7 @@ int ct_grammar_PuUnit_scan_forward_aliases(const char * path, int owner) {
                 }
             }
         }
-        if ((((((depth == 0) && (ct_lex_TokenStream_peek(&pucfg->pe_stream) == T_PUNCT)) && ct_lex_TokenStream_tok_is(&pucfg->pe_stream, "=")) && (strcmp(prev2, "type") == 0)) && ((((prev[0] >= 'a') && (prev[0] <= 'z')) || ((prev[0] >= 'A') && (prev[0] <= 'Z'))) || (prev[0] == '_'))))         {
+        if ((((((depth == 0) && (ct_lex_TokenStream_peek(&pucfg->pe_stream) == T_PUNCT)) && ct_lex_TokenStream_tok_is(&pucfg->pe_stream, "=")) && ct_Str_eq(ct_Str_from_char_str(prev2), ct_Str_from_char_str("type"))) && ((((prev[0] >= 'a') && (prev[0] <= 'z')) || ((prev[0] >= 'A') && (prev[0] <= 'Z'))) || (prev[0] == '_'))))         {
             struct symbols_CNameTable * w11_cnames_199 = ct_symbols_Symbols_cnames(pucfg->pe_sym);
             struct symbols_AliasExport * w11_alias_export_7 = ct_symbols_Symbols_aliases(pucfg->pe_sym);
             if (w11_alias_export_7->__symbols_typealiasops_vptr->add_forward_type_alias(w11_alias_export_7, prev, path, prev2_line, owner) != 0)             {

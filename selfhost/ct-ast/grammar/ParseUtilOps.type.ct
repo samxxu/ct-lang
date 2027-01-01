@@ -84,9 +84,9 @@ methods ParseUtilOps {
         while (todo.len() > 0) {
             n = todo.pop();
             if ((*arena->node(n)).kind == N_MCALL
-                && strcmp((*arena->node(n)).text, sym->adt()->traits[ti].name) == 0) {
+                && Str::eq(Str::from_char_str((*arena->node(n)).text), Str::from_char_str(sym->adt()->traits[ti].name))) {
                 for (mi = 0; mi < sym->adt()->traits[ti].nm; mi++)
-                    if (strcmp(sym->adt()->traits[ti].m[mi].name, (*arena->node(n)).text2) == 0) {
+                    if (Str::eq(Str::from_char_str(sym->adt()->traits[ti].m[mi].name), Str::from_char_str((*arena->node(n)).text2))) {
                         edge[from * stride + mi] = 1;
                         break;
                     }

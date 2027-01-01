@@ -266,14 +266,14 @@ int ct_grammar_Expr_bind_conv_maps_text(struct grammar_Expr *self, const char * 
         if ((!hk))         {
             return (-1);
         }
-        if (strcmp(hk, sk) != 0)         {
+        if ((!ct_Str_eq(ct_Str_from_char_str(hk), ct_Str_from_char_str(sk))))         {
             continue;
         }
         for (j = 0; j < row->nb; j++)         {
             struct program_MapBind * bind = ct_Vec_program__MapBind_at(&row->b, j);
             int ti = bind->ti;
             int mi = bind->mi;
-            if (strcmp(bind->method, method) != 0)             {
+            if ((!ct_Str_eq(ct_Str_from_char_str(bind->method), ct_Str_from_char_str(method))))             {
                 continue;
             }
             if (bind->shadowed)             {
@@ -335,14 +335,14 @@ int ct_grammar_Expr_bind_conv_binding(struct grammar_Expr *self, const char * st
         if ((!hk))         {
             return (-1);
         }
-        if (strcmp(hk, sk) != 0)         {
+        if ((!ct_Str_eq(ct_Str_from_char_str(hk), ct_Str_from_char_str(sk))))         {
             continue;
         }
         dk = ct_grammar_ExprPureNs_bind_conv_key_text(row->bind_dst);
         if ((!dk))         {
             return (-1);
         }
-        if (strcmp(dk, tk) != 0)         {
+        if ((!ct_Str_eq(ct_Str_from_char_str(dk), ct_Str_from_char_str(tk))))         {
             continue;
         }
         seen++;
@@ -474,7 +474,7 @@ int ct_grammar_Expr_bind_conv_site(struct grammar_Expr *self, int expr, const ch
     if ((((expr < 0) || (!target)) || (!target[0])))     {
         return expr;
     }
-    if (strcmp(target, "void") == 0)     {
+    if (ct_Str_eq(ct_Str_from_char_str(target), ct_Str_from_char_str("void")))     {
         return expr;
     }
     if (strchr(target, '*'))     {
@@ -491,7 +491,7 @@ int ct_grammar_Expr_bind_conv_site(struct grammar_Expr *self, int expr, const ch
     if (((!sk) || (!tk)))     {
         return expr;
     }
-    if (strcmp(sk, tk) == 0)     {
+    if (ct_Str_eq(ct_Str_from_char_str(sk), ct_Str_from_char_str(tk)))     {
         return expr;
     }
     struct symbols_AliasTable * w11_aliases_168 = ct_symbols_Symbols_aliases(_self->wire.sym)->table;
@@ -504,7 +504,7 @@ int ct_grammar_Expr_bind_conv_site(struct grammar_Expr *self, int expr, const ch
         if ((!rk))         {
             return expr;
         }
-        if (strcmp(rk, tk) == 0)         {
+        if (ct_Str_eq(ct_Str_from_char_str(rk), ct_Str_from_char_str(tk)))         {
             return ct_grammar_Expr_bind_conv_call(_self, expr, st, "as", target, srcpos);
         }
         return ct_diag_DiagBanner_sem_error(srcpos, ct_source_ct_scratch_fmt("no conversion from '%s' to '%s': inherent 'as' answers '%s'", st, target, ret), ct_grammar_PsUtilNs_path());

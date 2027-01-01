@@ -104,7 +104,7 @@ methods StmtRangeTextNs {
         ins = sym->adt()->regs->inst.ct_insts(0);
         ii = sym->adt()->regs->inst.ct_inst_find(base);
         if (!ins || ii < 0) return 0;
-        if (strcmp(ins[ii].tmpl, "Map") != 0 || ins[ii].nargs != 2) return 0;
+        if (!Str::eq(Str::from_char_str(ins[ii].tmpl), Str::from_char_str("Map")) || ins[ii].nargs != 2) return 0;
         if (strncmp(ins[ii].name, "Map_", 4) != 0) return 0;
         if (entry) *entry = source::ct_internf("struct MapEntry_%s",
                                                       ins[ii].name + 4);
@@ -171,7 +171,7 @@ methods StmtRangeTextNs {
         ins = sym->adt()->regs->inst.ct_insts(0);
         ii = sym->adt()->regs->inst.ct_inst_find(base);
         if (!ins || ii < 0) return 0;
-        if (strcmp(ins[ii].tmpl, "Vec") != 0 || ins[ii].nargs != 1) return 0;
+        if (!Str::eq(Str::from_char_str(ins[ii].tmpl), Str::from_char_str("Vec")) || ins[ii].nargs != 1) return 0;
         if (elem) *elem = ins[ii].ctype.get(0);
         if (iname) *iname = ins[ii].name;
         return 1;

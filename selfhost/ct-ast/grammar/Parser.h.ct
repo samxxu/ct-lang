@@ -135,7 +135,7 @@ namespace grammar;
 static int ps_unit_is_trait_ct(const char *path) /* ct-free: pure -- suffix predicate shared by the whitelist and the one-trait counter */
 {
     size_t ul = strlen(path);
-    return ul > 9 && strcmp(path + ul - 9, ".trait.ct") == 0;
+    return ul > 9 && Str::eq(Str::from_char_str(path + ul - 9), Str::from_char_str(".trait.ct"));
 }
 
 
@@ -1089,7 +1089,7 @@ impl ParseDeclOps for ParseDecl {
             if (!cn_whole) { source::TextNs::release(&cnp, &pcap); rc = self->p->wire.sup->ps_fail( "out of memory"); goto done; }
             have_parent = tt->find_type(cn_parent) >= 0 || at->find_trait(cn_parent) >= 0
                           || adt->find_struct(cn_parent) >= 0;
-            have_whole = strcmp(cn_parent, cn_whole) != 0
+            have_whole = !Str::eq(Str::from_char_str(cn_parent), Str::from_char_str(cn_whole))
                          && (tt->find_type(cn_whole) >= 0 || at->find_trait(cn_whole) >= 0
                              || adt->find_struct(cn_whole) >= 0);
             if (has_as && have_parent && have_whole) {
@@ -1506,7 +1506,7 @@ impl ParseDeclDropOps for ParseDecl {
                 && self->drop_release_walk((*self->p->wire.arena->node(n)).a, seen, nseen) != 0)
                 return -1;
             if ((*self->p->wire.arena->node(n)).kind != N_MCALL) continue;
-            if (strcmp((*self->p->wire.arena->node(n)).text2, "release") != 0) continue;
+            if (!Str::eq(Str::from_char_str((*self->p->wire.arena->node(n)).text2), Str::from_char_str("release"))) continue;
             {
                 int recv = (*self->p->wire.arena->node(n)).a;
                 int rkind;
@@ -1517,12 +1517,12 @@ impl ParseDeclDropOps for ParseDecl {
                 if ((*self->p->wire.arena->node(recv)).a < 0) continue;
                 if ((*self->p->wire.arena->node((*self->p->wire.arena->node(recv)).a)).kind != N_VAR)
                     continue;
-                if (strcmp((*self->p->wire.arena->node((*self->p->wire.arena->node(recv)).a)).text2,
-                           "self") != 0)
+                if (!Str::eq(Str::from_char_str((*self->p->wire.arena->node((*self->p->wire.arena->node(recv)).a)).text2), Str::from_char_str(
+                           "self")))
                     continue;
                 field = (*self->p->wire.arena->node(recv)).text2;
                 for (k = 0; k < *nseen; k++)
-                    if (strcmp(seen + k * MAX_TEXT, field) == 0)
+                    if (Str::eq(Str::from_char_str(seen + k * MAX_TEXT), Str::from_char_str(field)))
                         return diag::DiagBanner::sem_error(
                             source::PosNs::new((*self->p->wire.arena->node(n)).line, (int)(*self->p->wire.arena->node(n)).num),
                             source::ct_scratch_fmt(
@@ -1768,7 +1768,7 @@ impl ParseTraitOps for ParseTrait {
             {
                 const char *tk = symbols::TypeInstNs::type_key_low(pt);
                 if (!tk) return 0;
-                if (strcmp(ik, tk) != 0) return 0;
+                if (!Str::eq(Str::from_char_str(ik), Str::from_char_str(tk))) return 0;
             }
         }
         return 1;
@@ -1784,7 +1784,7 @@ impl ParseTraitOps for ParseTrait {
         for (j = 0; j < mi; j++) {
             struct MethodSig *mprev = &h_p->wire.sym->adt()->traits[ti].m[j];
             struct MethodSig *mcur = &h_p->wire.sym->adt()->traits[ti].m[mi];
-            if (strcmp(mprev->name, mname) != 0) continue;
+            if (!Str::eq(Str::from_char_str(mprev->name), Str::from_char_str(mname))) continue;
             if (mprev->nparams != mcur->nparams) continue;
             same = 1;
             for (k = 0; k < mcur->nparams; k++) {
@@ -1795,7 +1795,7 @@ impl ParseTraitOps for ParseTrait {
                 a = symbols::TypeInstNs::type_key_low(pa);
                 b = symbols::TypeInstNs::type_key_low(pb);
                 if (!a || !b) return h_p->wire.sup->ps_fail( "out of memory");
-                if (strcmp(a, b) != 0) { same = 0; break; }
+                if (!Str::eq(Str::from_char_str(a), Str::from_char_str(b))) { same = 0; break; }
             }
             if (!same) continue;
             if (mprev->is_index && mcur->is_index) continue; /* D034-5 */
@@ -1831,8 +1831,8 @@ impl ParseTraitOps for ParseTrait {
                 "the 'index' marker goes after the parameter list and before ';'",
                 PsUtilNs::path());
         /* D034-6: the write slot must return void (`o[k] = v` is a statement). */
-        if (strcmp(m->name, "set") == 0
-            && !(m->ret && strcmp(m->ret, "void") == 0)) {
+        if (Str::eq(Str::from_char_str(m->name), Str::from_char_str("set"))
+            && !(m->ret && Str::eq(Str::from_char_str(m->ret), Str::from_char_str("void")))) {
             const char *sig = self->trait_sig_text(ti, mi);
             if (!sig) return h_p->wire.sup->ps_fail( "out of memory");
             msg = source::ct_scratch_fmt(
@@ -1841,8 +1841,8 @@ impl ParseTraitOps for ParseTrait {
         }
         /* D034-5: one indexed get / set per key type in a trait. A key type is the
            first parameter's `type_key`; the return type is not part of it. */
-        want = strcmp(m->name, "get") == 0 ? 1
-               : (strcmp(m->name, "set") == 0 ? 2 : -1);
+        want = Str::eq(Str::from_char_str(m->name), Str::from_char_str("get")) ? 1
+               : (Str::eq(Str::from_char_str(m->name), Str::from_char_str("set")) ? 2 : -1);
         if (want > 0 && m->nparams == want && m->has_params()) {
             key = symbols::TypeInstNs::type_key_low(m->type_at(0));
             if (!key) return h_p->wire.sup->ps_fail( "out of memory");
@@ -1850,10 +1850,10 @@ impl ParseTraitOps for ParseTrait {
                 const char *pk;
                 prev = &h_p->wire.sym->adt()->traits[ti].m[j];
                 if (!prev->is_index || prev->nparams != want || !prev->has_params()) continue;
-                if (strcmp(prev->name, m->name) != 0) continue;
+                if (!Str::eq(Str::from_char_str(prev->name), Str::from_char_str(m->name))) continue;
                 pk = symbols::TypeInstNs::type_key_low(prev->type_at(0));
                 if (!pk) return h_p->wire.sup->ps_fail( "out of memory");
-                if (strcmp(pk, key) != 0) continue;
+                if (!Str::eq(Str::from_char_str(pk), Str::from_char_str(key))) continue;
                 /* The duplicate test is by `type_key`; the message quotes the
                    declared spelling, the same way D034-2 lists its key types. */
                 msg = source::ct_scratch_fmt(
@@ -2221,7 +2221,7 @@ impl ParseGenericOps for ParseGeneric {
         for (i = 0; i < h_p->wire.arena->nnode(); i++)
             if ((*h_p->wire.arena->node(i)).kind == N_IMPL
                 && (*h_p->wire.arena->node(i)).aux == si
-                && strcmp((*h_p->wire.arena->node(i)).text2, trait) == 0)
+                && Str::eq(Str::from_char_str((*h_p->wire.arena->node(i)).text2), Str::from_char_str(trait)))
                 return 1;
         return 0;
     }
@@ -2266,7 +2266,7 @@ impl ParseGenericOps for ParseGeneric {
             ok = self->impl_declares(si, w11_fns_90->fn_at(f)->bound);
 
             for (k = 0; !ok && k < w11_adt_181->struct_at(si)->nuse; k++)
-                if (strcmp(w11_adt_181->struct_at(si)->use[k], w11_fns_90->fn_at(f)->bound) == 0)
+                if (Str::eq(Str::from_char_str(w11_adt_181->struct_at(si)->use[k]), Str::from_char_str(w11_fns_90->fn_at(f)->bound)))
                     ok = 1;
             if (!ok) {
             struct FnRegistry *w11_fns_94 = h_p->wire.sym->fns();
@@ -2318,7 +2318,7 @@ impl ParseGenericOps for ParseGeneric {
                     ok = self->impl_declares(si, tp[ti].bound.get(k));
                     struct AdtTable *w11_adt_186 = h_p->wire.sym->adt();
                     for (k2 = 0; !ok && k2 < w11_adt_186->struct_at(si)->nuse; k2++)
-                        if (strcmp(w11_adt_186->struct_at(si)->use[k2], tp[ti].bound.get(k)) == 0)
+                        if (Str::eq(Str::from_char_str(w11_adt_186->struct_at(si)->use[k2]), Str::from_char_str(tp[ti].bound.get(k))))
                             ok = 1;
                     /* An `impl Trait for Box` written against the template tag
                        covers every `Box<…>` instance for the type system; the
@@ -2374,8 +2374,8 @@ impl ParseGenericOps for ParseGeneric {
                     ok = self->impl_declares(si, h_p->wire.sym->adt()->traits[ti].bound.get(k));
                     struct AdtTable *w11_adt_190 = h_p->wire.sym->adt();
                     for (k2 = 0; !ok && k2 < w11_adt_190->struct_at(si)->nuse; k2++)
-                        if (strcmp(w11_adt_190->struct_at(si)->use[k2],
-                                   h_p->wire.sym->adt()->traits[ti].bound.get(k)) == 0)
+                        if (Str::eq(Str::from_char_str(w11_adt_190->struct_at(si)->use[k2]), Str::from_char_str(
+                                   h_p->wire.sym->adt()->traits[ti].bound.get(k))))
                             ok = 1;
                 }
                 if (!ok) {
@@ -2599,7 +2599,7 @@ impl ParseGenericOps for ParseGeneric {
             int k = (*h_p->wire.arena->node(i)).kind;
             match (1) {
                 1 if k == N_BLOCK && (*h_p->wire.arena->node(i)).text4
-                    && strcmp((*h_p->wire.arena->node(i)).text4, "_ct_template_print") == 0
+                    && Str::eq(Str::from_char_str((*h_p->wire.arena->node(i)).text4), Str::from_char_str("_ct_template_print"))
                     && ((*h_p->wire.arena->node(i)).sflags & 16) == 0 => {
                     diag::DiagBanner::sem_error(source::PosNs::new((*h_p->wire.arena->node(i)).line, (int)(*h_p->wire.arena->node(i)).num),
                         "a template print is a statement and does not produce a value",
@@ -2757,8 +2757,8 @@ impl ParseEnumOps for ParseEnum {
         tbx_e = h_p->wire.sym->adt()->regs->tmpl.ct_tmpl_find(name, h_p->scratch.cur_unit);
         tps_e = h_p->wire.sym->adt()->regs->tmpl.ct_tmpls(&tn_e);
         shadowable_e = tbx_e >= 0 && tbx_e < h_p->wire.sym->adt()->builtin_tmpl_hi
-                       && (strcmp(name, "Option") == 0
-                           || strcmp(name, "Result") == 0);
+                       && (Str::eq(Str::from_char_str(name), Str::from_char_str("Option"))
+                           || Str::eq(Str::from_char_str(name), Str::from_char_str("Result")));
         if (tbx_e >= 0
             && (!tps_e
                 || (tps_e[tbx_e].owner == h_p->scratch.cur_unit
@@ -2819,7 +2819,7 @@ impl ParseEnumOps for ParseEnum {
 
                 bi = w11_aliases_192->find_trait(raw);
                 if ((bi >= 0 && h_p->wire.sym->adt()->traits[bi].is_static)
-                    || strcmp(raw, "Drop") == 0 || strcmp(raw, "Handback") == 0)
+                    || Str::eq(Str::from_char_str(raw), Str::from_char_str("Drop")) || Str::eq(Str::from_char_str(raw), Str::from_char_str("Handback")))
                     return diag::DiagBanner::sem_error(source::PosNs::new(h_p->wire.stream.line(), h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1),
                         source::ct_scratch_fmt(
                             "trait '%s' cannot bound a type parameter", raw),
@@ -2866,7 +2866,7 @@ impl ParseEnumOps for ParseEnum {
             if (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is("["))
                 return diag::DiagBanner::sem_error(source::PosNs::new(fline, fcol),
                     "an ADT payload field cannot be an array", PsUtilNs::path());
-            if (strcmp(ftype, "void") == 0)
+            if (Str::eq(Str::from_char_str(ftype), Str::from_char_str("void")))
                 return diag::DiagBanner::sem_error(source::PosNs::new(fline, fcol),
                     "an ADT payload field cannot have type 'void'", PsUtilNs::path());
             fld = h_p->wire.sup->ps_new_node( N_ADTFIELD);
@@ -2908,8 +2908,8 @@ impl ParseEnumOps for ParseEnum {
             for (fld = (*h_p->wire.arena->node(tn)).a; fld >= 0;
                  fld = (*h_p->wire.arena->node(fld)).next) {
                 for (seen = 0; seen < adts[adt].variants[v].nfields; seen++)
-                    if (strcmp(adts[adt].variants[v].fields[seen].name,
-                               (*h_p->wire.arena->node(fld)).text2) == 0)
+                    if (Str::eq(Str::from_char_str(adts[adt].variants[v].fields[seen].name), Str::from_char_str(
+                               (*h_p->wire.arena->node(fld)).text2)))
                         return diag::DiagBanner::sem_error(source::PosNs::new((*h_p->wire.arena->node(fld)).line, (*h_p->wire.arena->node(fld)).num),
                             source::ct_scratch_fmt(
                                 "duplicate payload field '%s'",
@@ -2959,8 +2959,8 @@ impl ParseEnumOps for ParseEnum {
             struct StructTmpl *tps_l = h_p->wire.sym->adt()->regs->tmpl.ct_tmpls(&tn_l);
             int shadowable_l = tbx_l >= 0
                 && tbx_l < h_p->wire.sym->adt()->builtin_tmpl_hi
-                && (strcmp(name, "Option") == 0
-                    || strcmp(name, "Result") == 0);
+                && (Str::eq(Str::from_char_str(name), Str::from_char_str("Option"))
+                    || Str::eq(Str::from_char_str(name), Str::from_char_str("Result")));
             if (tbx_l >= 0
                 && (!tps_l
                     || (tps_l[tbx_l].owner == h_p->scratch.cur_unit
@@ -3044,7 +3044,7 @@ impl ParseImplOps for ParseImpl {
             int first = -1, pick = -1, cand;
             tm_i = h_p->wire.sym->adt()->traits[ti].nm;
             for (cand = 0; cand < h_p->wire.sym->adt()->traits[ti].nm; cand++) {
-                if (strcmp(h_p->wire.sym->adt()->traits[ti].m[cand].name, mname) != 0)
+                if (!Str::eq(Str::from_char_str(h_p->wire.sym->adt()->traits[ti].m[cand].name), Str::from_char_str(mname)))
                     continue;
                 if (first < 0) first = cand;
                 if (pick < 0
@@ -3072,7 +3072,7 @@ impl ParseImplOps for ParseImpl {
         if (ti >= 0 && tm_i < h_p->wire.sym->adt()->traits[ti].nm) {
             const char *wmsg;
             match (1) {
-                1 if ret[0] && strcmp(ret, h_p->wire.sym->adt()->traits[ti].m[tm_i].ret) != 0 => {
+                1 if ret[0] && !Str::eq(Str::from_char_str(ret), Str::from_char_str(h_p->wire.sym->adt()->traits[ti].m[tm_i].ret)) => {
                     wmsg = source::ct_internf(
                              "return type '%s' does not match the trait's '%s'",
                              ret, h_p->wire.sym->adt()->traits[ti].m[tm_i].ret);
@@ -3236,7 +3236,7 @@ impl ParseImplOps for ParseImpl {
             if (h_p->wire.sym->adt()->traits[ti].m[tm_i].body >= 0) continue;
             found = 0;
             for (k2 = (*h_p->wire.arena->node(node)).a; k2 >= 0; k2 = (*h_p->wire.arena->node(k2)).next)
-                if (strcmp((*h_p->wire.arena->node(k2)).text2, h_p->wire.sym->adt()->traits[ti].m[tm_i].name) == 0) {
+                if (Str::eq(Str::from_char_str((*h_p->wire.arena->node(k2)).text2), Str::from_char_str(h_p->wire.sym->adt()->traits[ti].m[tm_i].name))) {
                     found = 1;
                     break;
                 }
@@ -3257,10 +3257,10 @@ impl ParseImplOps for ParseImpl {
         struct Parser *h_p = self->p;
         int mi;
 
-        if (strcmp(rtrait, "Drop") != 0) return 0;
+        if (!Str::eq(Str::from_char_str(rtrait), Str::from_char_str("Drop"))) return 0;
         for (mi = (*h_p->wire.arena->node(node)).a; mi >= 0;
              mi = (*h_p->wire.arena->node(mi)).next) {
-            if (strcmp((*h_p->wire.arena->node(mi)).text2, "drop") != 0) continue;
+            if (!Str::eq(Str::from_char_str((*h_p->wire.arena->node(mi)).text2), Str::from_char_str("drop"))) continue;
             if (h_p->decl->drop_release_scan((*h_p->wire.arena->node(mi)).b) != 0)
                 return -1;
             break;
@@ -3306,7 +3306,7 @@ impl ParseImplOps for ParseImpl {
 
         for (dup_i = 0; dup_i < h_p->wire.arena->nnode(); dup_i++)
             if ((*h_p->wire.arena->node(dup_i)).kind == N_IMPL && (*h_p->wire.arena->node(dup_i)).aux == si
-                && strcmp((*h_p->wire.arena->node(dup_i)).text2, rtrait) == 0) {
+                && Str::eq(Str::from_char_str((*h_p->wire.arena->node(dup_i)).text2), Str::from_char_str(rtrait))) {
                 const char *dmsg = source::ct_internf(
                          "duplicate impl of trait '%s' for struct '%s' (first at %s:%d)",
                          tname, sname, (*h_p->wire.arena->node(dup_i)).text3, (*h_p->wire.arena->node(dup_i)).line);
@@ -3413,7 +3413,7 @@ impl ParseImplOps for ParseImpl {
                 struct AliasTable *w11_aliases_194 = h_p->wire.sym->aliases()->table;
 
                 bi = w11_aliases_194->find_trait(bound);
-                if (bi < 0 && strcmp(bound, "Drop") != 0 && strcmp(bound, "Handback") != 0)
+                if (bi < 0 && !Str::eq(Str::from_char_str(bound), Str::from_char_str("Drop")) && !Str::eq(Str::from_char_str(bound), Str::from_char_str("Handback")))
                     return diag::DiagBanner::sem_error(source::PosNs::new(bline, bcol),
                         source::ct_scratch_fmt(
                             "unknown trait '%s' in a generic bound", raw),
@@ -3422,7 +3422,7 @@ impl ParseImplOps for ParseImpl {
                    built-in traits have no vtable at all; a bound would emit a
                    symbol nobody defines. */
                 if ((bi >= 0 && h_p->wire.sym->adt()->traits[bi].is_static)
-                    || strcmp(bound, "Drop") == 0 || strcmp(bound, "Handback") == 0)
+                    || Str::eq(Str::from_char_str(bound), Str::from_char_str("Drop")) || Str::eq(Str::from_char_str(bound), Str::from_char_str("Handback")))
                     return diag::DiagBanner::sem_error(source::PosNs::new(bline, bcol),
                         source::ct_scratch_fmt(
                             "trait '%s' cannot bound a type parameter", raw),
@@ -3457,7 +3457,7 @@ impl ParseImplOps for ParseImpl {
                 int ll = (int)strlen(ExprCoreNs::expr_type_spelling(h_p->wire.ex->slices.type_parse)->last_bare_tag);
                 int tl = (int)strlen(tparam);
                 if (ll > tl && ExprCoreNs::expr_type_spelling(h_p->wire.ex->slices.type_parse)->last_bare_tag[ll - tl - 1] == ' '
-                    && strcmp(ExprCoreNs::expr_type_spelling(h_p->wire.ex->slices.type_parse)->last_bare_tag + ll - tl, tparam) == 0
+                    && Str::eq(Str::from_char_str(ExprCoreNs::expr_type_spelling(h_p->wire.ex->slices.type_parse)->last_bare_tag + ll - tl), Str::from_char_str(tparam))
                     && strncmp(ret, ExprCoreNs::expr_type_spelling(h_p->wire.ex->slices.type_parse)->last_bare_tag, (size_t)ll) == 0) {
                     ret = source::ct_internf("%s%s", tparam, ret + ll);
                     if (!ret) return h_p->wire.sup->ps_fail( "out of memory");
@@ -3768,7 +3768,7 @@ impl ParseFuncOps for ParseImpl {
                 struct AliasTable *w11_aliases_195 = h_p->wire.sym->aliases()->table;
 
                 *ti = w11_aliases_195->find_trait((*use));
-                if (*ti < 0 && strcmp((*use), "Drop") != 0 && strcmp((*use), "Handback") != 0)
+                if (*ti < 0 && !Str::eq(Str::from_char_str((*use)), Str::from_char_str("Drop")) && !Str::eq(Str::from_char_str((*use)), Str::from_char_str("Handback")))
                     return h_p->wire.sup->ps_fail( "impl of an unknown trait");
                 h_p->wire.sup->ps_lex_next();
                 /* Phase 35 S5b (D35-6): a template impl may adopt a generic trait
@@ -3788,7 +3788,7 @@ impl ParseFuncOps for ParseImpl {
                         targ = source::InternNs::intern_len(h_p->wire.stream.text_ptr(),
                                                             h_p->wire.stream.text_len());
                         if (!targ) return h_p->wire.sup->ps_fail( "out of memory");
-                        if (na >= nt || strcmp(targ, tn[na]) != 0) bad = 1;
+                        if (na >= nt || !Str::eq(Str::from_char_str(targ), Str::from_char_str(tn[na]))) bad = 1;
                         na++;
                         h_p->wire.sup->ps_lex_next();
                         if (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is(",")) {
@@ -3888,7 +3888,7 @@ impl ParseFuncOps for ParseImpl {
                                                 h_p->wire.stream.text_len());
             if (!tmpl) return h_p->wire.sup->ps_fail( "out of memory");
             h_p->wire.sup->ps_lex_next();
-            if (strcmp(tname, "Drop") == 0 || strcmp(tname, "Handback") == 0) {
+            if (Str::eq(Str::from_char_str(tname), Str::from_char_str("Drop")) || Str::eq(Str::from_char_str(tname), Str::from_char_str("Handback"))) {
                 ti = -1;
             } else {
             struct AliasTable *w11_aliases_196 = h_p->wire.sym->aliases()->table;
@@ -3917,7 +3917,7 @@ impl ParseFuncOps for ParseImpl {
         (void)tbn;
         if (tbi >= 0 && tps && tps[tbi].ntparams > 0 && tn[0][0]) {
             for (kb = 0; kb < nargs; kb++)
-                if (strcmp(pat[kb], tn[0]) == 0) {
+                if (Str::eq(Str::from_char_str(pat[kb]), Str::from_char_str(tn[0]))) {
                     ExprCoreNs::expr_type_spelling(h_p->wire.ex->slices.type_parse)->in_generic_bound =
                         source::InternNs::intern(tps[tbi].bound.get(kb));
                     if (!ExprCoreNs::expr_type_spelling(h_p->wire.ex->slices.type_parse)->in_generic_bound)
@@ -3983,14 +3983,14 @@ impl ParseFuncOps for ParseImpl {
            list the vptr field, the initialiser and the dispatch read.
            P36 S2a: the built-in `Drop`/`Handback` have no vptr, so instead
            of adopting them we mark the matched instance rows. */
-        int is_builtin = (strcmp(use, "Drop") == 0 || strcmp(use, "Handback") == 0)
+        int is_builtin = (Str::eq(Str::from_char_str(use), Str::from_char_str("Drop")) || Str::eq(Str::from_char_str(use), Str::from_char_str("Handback")))
                          && w11_aliases_197->find_trait(use) < 0;
         int ii2, nins2;
         struct StructInst *ins2 = h_p->wire.sym->adt()->regs->inst.ct_insts(&nins2);
         for (ii2 = 0; ii2 < nins2; ii2++)
             if (h_p->wire.sym->adt()->regs->impl.ct_impl_matches((*h_p->wire.arena->node(node)).num, ii2)) {
                 if (is_builtin) {
-                    if (strcmp(use, "Drop") == 0) {
+                    if (Str::eq(Str::from_char_str(use), Str::from_char_str("Drop"))) {
                     struct AdtTable *w11_adt_198 = h_p->wire.sym->adt();
                         int si_d = w11_adt_198->find_struct(ins2[ii2].name);
                         if (si_d >= 0)
@@ -4130,7 +4130,7 @@ impl ParseBodyOps for ParseBody {
         struct Parser *h_p = self->p;
         int i;
         for (i = 0; i < h_p->scratch.nout; i++)
-            if (strcmp(h_p->state.out_names[i], nm) == 0) return i;
+            if (Str::eq(Str::from_char_str(h_p->state.out_names[i]), Str::from_char_str(nm))) return i;
         return -1;
     }
     int parser_out_report(int mask, int line)
@@ -4355,7 +4355,7 @@ impl ParseBodyOps for ParseBody {
             si = w11_adt_271->find_struct(h_p->state.cur_record);
             if (si < 0) return 0;
             for (i = 0; i < w11_adt_271->struct_at(si)->nfields; i++)
-                if (strcmp(w11_adt_271->struct_field_at(si, i)->name, nm) == 0)
+                if (Str::eq(Str::from_char_str(w11_adt_271->struct_field_at(si, i)->name), Str::from_char_str(nm)))
                     return h_p->wire.sup->ps_fail_at( (*h_p->wire.arena->node(m)).line,
                         source::ct_scratch_fmt("duplicate member '%s'", nm));
             if (w11_adt_271->ensure_struct_field_capacity(si,
@@ -4387,7 +4387,7 @@ impl ParseBodyOps for ParseBody {
             return 0;
         }
         for (i = 0; i < h_p->scratch.npend; i++)
-            if (strcmp(h_p->scratch.pend_fields.at(i)->name, nm) == 0)
+            if (Str::eq(Str::from_char_str(h_p->scratch.pend_fields.at(i)->name), Str::from_char_str(nm)))
                 return h_p->wire.sup->ps_fail_at( (*h_p->wire.arena->node(m)).line,
                     source::ct_scratch_fmt("duplicate member '%s'", nm));
         if (self->parser_ensure_pend_fields(h_p->scratch.npend + 1) != 0) return -1;
@@ -4530,7 +4530,7 @@ impl ParseFieldOps for ParseBody {
                    declaration layer `Box<Bad>` relies on. */
                 if (strncmp(fb, "struct ", 7) == 0) fb += 7;
                 while (*fb == ' ' || *fb == '\t') fb++;
-                if (strcmp(fb, "Str") == 0 || strcmp(fb, "U16Str") == 0)
+                if (Str::eq(Str::from_char_str(fb), Str::from_char_str("Str")) || Str::eq(Str::from_char_str(fb), Str::from_char_str("U16Str")))
                     return diag::DiagBanner::sem_error(source::PosNs::new(h_p->wire.stream.line(), h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1),
                         "a borrowed 'Str' view cannot be a struct field; store an owning 'String' and call as_str() at the use site",
                         PsUtilNs::path());
@@ -4674,14 +4674,14 @@ impl ParseFieldOps for ParseBody {
             /* `Drop` is built in (Phase 5): it carries no vptr or vtable, so it
                never joins the `use` list -- only the flag matters */
             match (1) {
-                1 if strcmp(tname, "Drop") == 0 => {
+                1 if Str::eq(Str::from_char_str(tname), Str::from_char_str("Drop")) => {
                     struct AdtTable *w11_adt_286 = h_p->wire.sym->adt();
                     w11_adt_286->struct_at(sindex)->uses_drop = 1;
                     /* `Handback` is built in as well: a borrowed object is handed back
                        to its pool, so it carries no vptr or vtable and never joins the
                        `use` list -- only the flag matters */
                 }
-                1 if strcmp(tname, "Handback") == 0 => {
+                1 if Str::eq(Str::from_char_str(tname), Str::from_char_str("Handback")) => {
                     struct AdtTable *w11_adt_287 = h_p->wire.sym->adt();
                     w11_adt_287->struct_at(sindex)->uses_handback = 1;
                 }
@@ -4889,7 +4889,7 @@ impl ParseOps for Parser {
         match (1) {
             1 if self->state.c_strict => {
                 match (1) {
-                    1 if strcmp(kw, "include") == 0 => {
+                    1 if Str::eq(Str::from_char_str(kw), Str::from_char_str("include")) => {
                         const char *want;
                         if (PsUtilNs::pp_include_span(t, len, &hs, &he) != 0)
                             return diag::DiagBanner::sem_error(p,
@@ -4902,7 +4902,7 @@ impl ParseOps for Parser {
                                 "a strict C boundary forbids '#include'; use .m.ct or <base>.shim.h",
                                 PsUtilNs::path());
                     }
-                    1 if strcmp(kw, "define") == 0 => {
+                    1 if Str::eq(Str::from_char_str(kw), Str::from_char_str("define")) => {
                         cls = PsUtilNs::pp_define_class(t, len, 1);
                         if (cls == 1)
                             return diag::DiagBanner::sem_error(p,
@@ -4919,11 +4919,11 @@ impl ParseOps for Parser {
                                 "a strict C boundary allows only object-like constant '#define'",
                                 PsUtilNs::path());
                     }
-                    1 if strcmp(kw, "ct-raw") == 0 => {
+                    1 if Str::eq(Str::from_char_str(kw), Str::from_char_str("ct-raw")) => {
                         return diag::DiagBanner::sem_error(p,
                             "a strict C boundary forbids #ct-raw", PsUtilNs::path());
                     }
-                    1 if strcmp(kw, "ct-endraw") == 0 => {
+                    1 if Str::eq(Str::from_char_str(kw), Str::from_char_str("ct-endraw")) => {
                         return self->wire.sup->ps_fail_at( ln, "#ct-endraw without #ct-raw");
                     }
                     _ => {
@@ -4935,10 +4935,10 @@ impl ParseOps for Parser {
             }
             1 if self->scratch.unit_is_map => {
                 match (1) {
-                    1 if strcmp(kw, "include") == 0 => {
+                    1 if Str::eq(Str::from_char_str(kw), Str::from_char_str("include")) => {
                         /* the mapping unit is the C boundary: any header is fine */
                     }
-                    1 if strcmp(kw, "define") == 0 => {
+                    1 if Str::eq(Str::from_char_str(kw), Str::from_char_str("define")) => {
                         cls = PsUtilNs::pp_define_class(t, len, 0);
                         if (cls == 1)
                             return diag::DiagBanner::sem_error(p,
@@ -4967,7 +4967,7 @@ impl ParseOps for Parser {
         /* SH-124: the include set is evidence for a cast naming a standard
            header typedef, so every mode records it (now through the same
            normalised reader). */
-        if (strcmp(kw, "include") == 0)
+        if (Str::eq(Str::from_char_str(kw), Str::from_char_str("include")))
             self->wire.sup->ps_map_include(self->wire.stream.tok_cstr());
         return 0;
     }
@@ -5069,13 +5069,13 @@ impl ParseOps for Parser {
                 if (self->pp_line_check() != 0) return -1;
                 ppkw = PsUtilNs::pp_keyword(self->wire.stream.text_ptr(),
                                                self->wire.stream.text_len());
-                if (ppkw && strcmp(ppkw, "ct-raw") == 0) {
+                if (ppkw && Str::eq(Str::from_char_str(ppkw), Str::from_char_str("ct-raw"))) {
                     n = self->slices.body->raw_text_node();
                     if (n < 0) return -1;
                     if (self->decl->append_node(prog, n) != 0) return -1;
                     continue;
                 }
-                if (ppkw && strcmp(ppkw, "ct-endraw") == 0)
+                if (ppkw && Str::eq(Str::from_char_str(ppkw), Str::from_char_str("ct-endraw")))
                     return self->wire.sup->ps_fail_at( self->wire.stream.line(), "#ct-endraw without #ct-raw");
                 n = self->wire.sup->ps_new_node( N_PP);
                 if (n < 0) return -1;
@@ -5412,7 +5412,7 @@ impl ParseOps for Parser {
            prototype returned above; globals went to `pfun_global_var`. */
         {
             size_t ul = strlen(PsUtilNs::path());
-            if (ul > 8 && strcmp(PsUtilNs::path() + ul - 8, ".type.ct") == 0)
+            if (ul > 8 && Str::eq(Str::from_char_str(PsUtilNs::path() + ul - 8), Str::from_char_str(".type.ct")))
                 return diag::DiagBanner::sem_error(
                     source::PosNs::new(func_line, func_col),
                     "a .type.ct unit cannot define a function", PsUtilNs::path());
@@ -5647,7 +5647,7 @@ impl ParseParamsOps for Parser {
                 name = ExprCoreNs::expr_type_spelling(self->wire.ex->slices.type_parse)->fnptr_name;
             } else {
                 if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is(")") &&
-                    strcmp(typebuf, "void") == 0) {
+                    Str::eq(Str::from_char_str(typebuf), Str::from_char_str("void"))) {
                     self->wire.sup->ps_lex_next();
                     return 0;
                 }
@@ -5890,8 +5890,8 @@ impl ParseRecordDeclOps for Parser {
                layer, so a user unit may not declare them again (L29-7).
                SH-125 F2: provenance decides, not the directory name. */
             if (!PsProbeNs::in_builtin_layer()
-                && (strcmp(name, "Vec") == 0 || strcmp(name, "Map") == 0
-                    || strcmp(name, "MapEntry") == 0)) {
+                && (Str::eq(Str::from_char_str(name), Str::from_char_str("Vec")) || Str::eq(Str::from_char_str(name), Str::from_char_str("Map"))
+                    || Str::eq(Str::from_char_str(name), Str::from_char_str("MapEntry")))) {
                 const char *msg = "";
                 msg = source::ct_scratch_fmt(
                          "'%s' is a built-in type and cannot be redeclared", name);
@@ -5938,7 +5938,7 @@ impl ParseRecordDeclOps for Parser {
                        declared a same-named trait. */
                     bi = w11_aliases_200->find_trait(raw);
                     if ((bi >= 0 && self->wire.sym->adt()->traits[bi].is_static)
-                        || strcmp(raw, "Drop") == 0 || strcmp(raw, "Handback") == 0)
+                        || Str::eq(Str::from_char_str(raw), Str::from_char_str("Drop")) || Str::eq(Str::from_char_str(raw), Str::from_char_str("Handback")))
                         return diag::DiagBanner::sem_error(source::PosNs::new(bline, bcol),
                             source::ct_scratch_fmt(
                                 "trait '%s' cannot bound a type parameter", raw),
@@ -6587,7 +6587,7 @@ impl ParseTypedefOps for Parser {
            `find_trait` keeps returning <0 so every name-based built-in path
            stays in charge). Any other unit is refused, matching L2. */
         discard = 0;
-        if (strcmp(name, "Drop") == 0 || strcmp(name, "Handback") == 0) {
+        if (Str::eq(Str::from_char_str(name), Str::from_char_str("Drop")) || Str::eq(Str::from_char_str(name), Str::from_char_str("Handback"))) {
             /* SH-125 F2: the layer's Vec unit is named by leaf name, not by a
                `lib/core/` path prefix. */
             if (PsProbeNs::in_layer_file("Vec.h.ct")) {
@@ -6817,7 +6817,7 @@ impl ParseImplDeclOps for Parser {
         }
         /* `Drop` is built in: no `trait Drop` declaration exists, but
            `impl Drop for S` is legal and emits `S_Drop_drop` */
-        if (ti < 0 && strcmp(rtrait, "Drop") != 0 && strcmp(rtrait, "Handback") != 0)
+        if (ti < 0 && !Str::eq(Str::from_char_str(rtrait), Str::from_char_str("Drop")) && !Str::eq(Str::from_char_str(rtrait), Str::from_char_str("Handback")))
             return self->wire.sup->ps_fail( "impl of an unknown trait");
         if (self->wire.stream.peek() != T_ID || !self->wire.stream.tok_is("for"))
             return self->wire.sup->ps_fail( "expected 'for' after the trait name");
@@ -6860,13 +6860,13 @@ impl ParseImplDeclOps for Parser {
         struct AdtTable *w11_adt_263 = self->wire.sym->adt();
         /* the borrow declaration needs to know that this unit wrote the handback
            body: `use Handback` alone would hand back to nothing */
-        if (strcmp(rtrait, "Handback") == 0) w11_adt_263->struct_at(si)->has_handback_impl = 1;
+        if (Str::eq(Str::from_char_str(rtrait), Str::from_char_str("Handback"))) w11_adt_263->struct_at(si)->has_handback_impl = 1;
         /* PH-48 D48-2: the concrete impl Drop marks the struct row too. The
            generic template path already does this when an instance is created;
            without it a consumer unit could not distinguish no impl at all (the
            owner emits the recursive glue) from an impl in a different unit
            (L48-2). */
-        if (strcmp(rtrait, "Drop") == 0) w11_adt_263->struct_at(si)->has_drop_impl = 1;
+        if (Str::eq(Str::from_char_str(rtrait), Str::from_char_str("Drop"))) w11_adt_263->struct_at(si)->has_drop_impl = 1;
         brace_line = self->wire.stream.line();
         brace_col = self->wire.stream.tokstart() - self->wire.stream.lstart() + 1;
         if (self->wire.sup->ps_expect( "{") != 0) return -1;
@@ -6891,7 +6891,7 @@ impl ParseImplDeclOps for Parser {
                 if (self->slices.imp->pim_abi_marker_ahead())
                     return diag::DiagBanner::sem_error(source::PosNs::new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
                         "duplicate 'ABI' on one method", PsUtilNs::path());
-                if (strcmp(rtrait, "Drop") == 0 || strcmp(rtrait, "Handback") == 0)
+                if (Str::eq(Str::from_char_str(rtrait), Str::from_char_str("Drop")) || Str::eq(Str::from_char_str(rtrait), Str::from_char_str("Handback")))
                     return diag::DiagBanner::sem_error(source::PosNs::new(mline, 1),
                         "an ABI marker is not allowed on this method", PsUtilNs::path());
             }
@@ -7592,11 +7592,11 @@ impl ParseImplInstOps for Parser {
         if (self->wire.sup->ps_expect( "}") != 0) return -1;
         /* L36-1 (S1b): a `drop` body may not `release()` the same `self` field
            twice. Walk the `drop` method's body and report the first duplicate. */
-        if (strcmp(use, "Drop") == 0) {
+        if (Str::eq(Str::from_char_str(use), Str::from_char_str("Drop"))) {
             int mi;
             for (mi = (*self->wire.arena->node(node)).a; mi >= 0;
                  mi = (*self->wire.arena->node(mi)).next) {
-                if (strcmp((*self->wire.arena->node(mi)).text2, "drop") != 0) continue;
+                if (!Str::eq(Str::from_char_str((*self->wire.arena->node(mi)).text2), Str::from_char_str("drop"))) continue;
                 if (self->decl->drop_release_scan((*self->wire.arena->node(mi)).b) != 0)
                     return -1;
                 break;

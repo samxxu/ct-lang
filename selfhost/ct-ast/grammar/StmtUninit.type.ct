@@ -154,7 +154,7 @@ impl StmtUninit for StmtUninitHost {
         int i;
 
         for (i = 0; i < self->e->slices.uninit->ndel; i++)
-            if (strcmp(self->e->slices.uninit->del_names[i], name) == 0) return 1;
+            if (Str::eq(Str::from_char_str(self->e->slices.uninit->del_names[i]), Str::from_char_str(name))) return 1;
         if (self->e->slices.uninit->ndel < 64) {
             self->e->slices.uninit->del_names[self->e->slices.uninit->ndel] = source::InternNs::intern(name);
             if (!self->e->slices.uninit->del_names[self->e->slices.uninit->ndel]) return self->e->wire.sup->ps_fail( "out of memory");
@@ -187,7 +187,7 @@ impl StmtUninit for StmtUninitHost {
         else { names = self->e->slices.uninit->u_addr; count = &self->e->slices.uninit->nx; }
         if (!s || !s[0]) return 0;
         for (i = 0; i < *count; i++)
-            if (strcmp(names[i], s) == 0) return 0;
+            if (Str::eq(Str::from_char_str(names[i]), Str::from_char_str(s))) return 0;
         if (*count < 48) {
             names[*count] = source::InternNs::intern(s);
             if (!names[*count]) return self->e->wire.sup->ps_fail( "out of memory");
@@ -272,12 +272,12 @@ impl StmtUninit for StmtUninitHost {
         for (i = 0; i < self->e->slices.uninit->nu; i++) {
             int j, seen = 0, defd = 0;
             for (j = 0; j < self->e->slices.uninit->nr; j++)
-                if (strcmp(self->e->slices.uninit->u_rd[j], self->e->slices.uninit->u_decl[i]) == 0) { seen = 1; break; }
+                if (Str::eq(Str::from_char_str(self->e->slices.uninit->u_rd[j]), Str::from_char_str(self->e->slices.uninit->u_decl[i]))) { seen = 1; break; }
             if (!seen) continue;
             for (j = 0; j < self->e->slices.uninit->na; j++)
-                if (strcmp(self->e->slices.uninit->u_asg[j], self->e->slices.uninit->u_decl[i]) == 0) { defd = 1; break; }
+                if (Str::eq(Str::from_char_str(self->e->slices.uninit->u_asg[j]), Str::from_char_str(self->e->slices.uninit->u_decl[i]))) { defd = 1; break; }
             for (j = 0; j < self->e->slices.uninit->nx; j++)
-                if (strcmp(self->e->slices.uninit->u_addr[j], self->e->slices.uninit->u_decl[i]) == 0) { defd = 1; break; }
+                if (Str::eq(Str::from_char_str(self->e->slices.uninit->u_addr[j]), Str::from_char_str(self->e->slices.uninit->u_decl[i]))) { defd = 1; break; }
             if (defd) continue;
             return diag::DiagBanner::sem_error(source::PosNs::new(line, 0),
                 "read of uninitialized variable", PsUtilNs::path());

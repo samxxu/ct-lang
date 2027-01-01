@@ -189,7 +189,7 @@ pub int closure_capture_add( int ci, int vi, int line){
 
         if (vi >= self->slices.closure->cl_pstart[k]) continue;
         for (j = 0; j < oc->ncap; j++)
-            if (strcmp(oc->cap_name[j], name) == 0) dup = 1;
+            if (Str::eq(Str::from_char_str(oc->cap_name[j]), Str::from_char_str(name))) dup = 1;
         if (dup) continue;
         if (oc->ncap >= 16)
             return self->wire.sup->ps_fail( "a closure takes too many captures (limit 16)");
@@ -266,7 +266,7 @@ pub int closure_walk_shadow( int ci, int n){
         if (nd->kind == N_CLOSURE) continue;
         if (nd->kind == N_DECL) {
             for (k = 0; k < c->ncap; k++) {
-                if (strcmp(c->cap_name[k], nd->text2) == 0) {
+                if (Str::eq(Str::from_char_str(c->cap_name[k]), Str::from_char_str(nd->text2))) {
                     msg = source::ct_scratch_fmt(
                              "a local cannot shadow the captured '%s'", nd->text2);
                     todo.release();

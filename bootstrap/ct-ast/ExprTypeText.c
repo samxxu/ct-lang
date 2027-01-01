@@ -133,7 +133,7 @@ const char * ct_grammar_ExprTypeTextNs_tbase_text(const char * k) {
 
 /* selfhost/ct-ast/grammar/ExprTypeText.type.ct:133 */
 int ct_grammar_ExprTypeTextNs_tscalar(const char * w) {
-    return (((((((((((((((((((((((((((((((strcmp(w, "void") == 0) || (strcmp(w, "char") == 0)) || (strcmp(w, "short") == 0)) || (strcmp(w, "int") == 0)) || (strcmp(w, "long") == 0)) || (strcmp(w, "float") == 0)) || (strcmp(w, "double") == 0)) || (strcmp(w, "signed") == 0)) || (strcmp(w, "unsigned") == 0)) || (strcmp(w, "_Bool") == 0)) || (strcmp(w, "bool") == 0)) || (strcmp(w, "size_t") == 0)) || (strcmp(w, "ssize_t") == 0)) || (strcmp(w, "ptrdiff_t") == 0)) || (strcmp(w, "wchar_t") == 0)) || (strcmp(w, "va_list") == 0)) || (strcmp(w, "int8_t") == 0)) || (strcmp(w, "int16_t") == 0)) || (strcmp(w, "int32_t") == 0)) || (strcmp(w, "int64_t") == 0)) || (strcmp(w, "uint8_t") == 0)) || (strcmp(w, "uint16_t") == 0)) || (strcmp(w, "uint32_t") == 0)) || (strcmp(w, "uint64_t") == 0)) || (strcmp(w, "FILE") == 0)) || (strcmp(w, "DIR") == 0)) || (strcmp(w, "const") == 0)) || (strcmp(w, "volatile") == 0)) || (strcmp(w, "restrict") == 0)) || (strcmp(w, "__restrict") == 0)) || (strcmp(w, "__restrict__") == 0));
+    return ((((((((((((((((((((((((((((((ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("void")) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("char"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("short"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("int"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("long"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("float"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("double"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("signed"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("unsigned"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("_Bool"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("bool"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("size_t"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("ssize_t"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("ptrdiff_t"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("wchar_t"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("va_list"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("int8_t"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("int16_t"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("int32_t"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("int64_t"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("uint8_t"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("uint16_t"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("uint32_t"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("uint64_t"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("FILE"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("DIR"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("const"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("volatile"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("restrict"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("__restrict"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("__restrict__")));
 }
 
 /* selfhost/ct-ast/grammar/ExprTypeText.type.ct:153 */
@@ -163,7 +163,7 @@ int ct_grammar_ExprTypeTextNs_tnumeric(const char * in) {
 
 /* selfhost/ct-ast/grammar/ExprTypeText.type.ct:170 */
 int ct_grammar_ExprTypeTextNs_tclass(const char * raw, const char * base) {
-    if (strcmp(base, "void") == 0)     {
+    if (ct_Str_eq(ct_Str_from_char_str(base), ct_Str_from_char_str("void")))     {
         return 3;
     }
     while ((*raw) == ' ')     {
@@ -215,7 +215,7 @@ int ct_grammar_ExprTypeTextNs_arg_class_text(const char * formal, const char * a
     if (((((!fk) || (!ak)) || (!fk[0])) || (!ak[0])))     {
         return (-1);
     }
-    if (strcmp(fk, ak) == 0)     {
+    if (ct_Str_eq(ct_Str_from_char_str(fk), ct_Str_from_char_str(ak)))     {
         return 0;
     }
     if ((strchr(fk, '(') || strchr(ak, '(')))     {
@@ -354,14 +354,14 @@ const char * ct_grammar_ExprTypeTextSubstNs_subst_tparam_text(const char * spell
         if ((!nv[0]))         {
             continue;
         }
-        if (strcmp(k, nv) == 0)         {
+        if (ct_Str_eq(ct_Str_from_char_str(k), ct_Str_from_char_str(nv)))         {
             return vv;
         }
         p = ct_source_ct_internf("%s*", nv);
         if ((!p))         {
             return (const char *)(0);
         }
-        if (strcmp(k, p) == 0)         {
+        if (ct_Str_eq(ct_Str_from_char_str(k), ct_Str_from_char_str(p)))         {
             return ct_source_ct_internf("%s *", vv);
         }
     }
@@ -420,7 +420,7 @@ int ct_grammar_ExprTypeTextSubstNs_inst_impl_score(struct symbols_Symbols * sym,
     for (i = 0; i < im[ii].nargs; i++)     {
         tp = 0;
         for (j = 0; j < im[ii].ntparams; j++)         {
-            if ((ct_Vec_char_p_get(&im[ii].tparam, j) && (strcmp(ct_Vec_char_p_get(&im[ii].pat, i), ct_Vec_char_p_get(&im[ii].tparam, j)) == 0)))             {
+            if ((ct_Vec_char_p_get(&im[ii].tparam, j) && ct_Str_eq(ct_Str_from_char_str(ct_Vec_char_p_get(&im[ii].pat, i)), ct_Str_from_char_str(ct_Vec_char_p_get(&im[ii].tparam, j)))))             {
                 tp = 1;
             }
         }

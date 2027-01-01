@@ -240,7 +240,7 @@ methods Stmt {
             mt = self->wire.sym->adt()->regs->inst.ct_inst_find(tag);
         }
         if (mt >= 0
-            && strcmp(self->wire.sym->adt()->regs->inst.ct_insts(&nd)[mt].tmpl, "MapEntry") == 0) {
+            && Str::eq(Str::from_char_str(self->wire.sym->adt()->regs->inst.ct_insts(&nd)[mt].tmpl), Str::from_char_str("MapEntry"))) {
             return diag::DiagBanner::sem_error(srcpos,
                 source::ct_scratch_fmt(
                      "foreach cannot iterate a container of '%s' (interface, vptr-bearing or container element)",
@@ -547,10 +547,10 @@ impl StmtLoop for StmtLoopHost {
         inst = self->e->wire.sym->adt()->regs->inst.ct_inst_find(iname);
         if (inst >= 0) {
             struct StructInst *ins = self->e->wire.sym->adt()->regs->inst.ct_insts(&nargs);
-            if (strcmp(ins[inst].tmpl, "Vec") == 0) {
+            if (Str::eq(Str::from_char_str(ins[inst].tmpl), Str::from_char_str("Vec"))) {
                 aux = 1;
                 elem = ins[inst].ctype.get(0);
-            } else if (strcmp(ins[inst].tmpl, "Map") == 0) {
+            } else if (Str::eq(Str::from_char_str(ins[inst].tmpl), Str::from_char_str("Map"))) {
                 aux = 2;
             }
         }
@@ -683,21 +683,21 @@ impl StmtLoop for StmtLoopHost {
         for (nd = body; nd < self->e->wire.arena->nnode(); nd++) {
             int k0 = (*self->e->wire.arena->node(nd)).kind;
             if (k0 == N_DECL
-                && (strcmp((*self->e->wire.arena->node(nd)).text2, "item") == 0
-                    || strcmp((*self->e->wire.arena->node(nd)).text2, "i") == 0)) {
+                && (Str::eq(Str::from_char_str((*self->e->wire.arena->node(nd)).text2), Str::from_char_str("item"))
+                    || Str::eq(Str::from_char_str((*self->e->wire.arena->node(nd)).text2), Str::from_char_str("i")))) {
                 msg = source::ct_scratch_fmt(
                     "cannot redeclare the foreach binding '%s'",
                     (*self->e->wire.arena->node(nd)).text2);
             } else if (aux == 2 && k0 == N_VAR
-                       && strcmp((*self->e->wire.arena->node(nd)).text2, "i") == 0) {
+                       && Str::eq(Str::from_char_str((*self->e->wire.arena->node(nd)).text2), Str::from_char_str("i"))) {
                 msg = "'i' has no meaning in a Map foreach; use item.key / item.value";
             } else if (aux != 2
                        && (k0 == N_ASSIGN || k0 == N_POST || k0 == N_PRE
                            || k0 == N_ADDR)
                        && (*self->e->wire.arena->node(nd)).a >= 0
                        && (*self->e->wire.arena->node((*self->e->wire.arena->node(nd)).a)).kind == N_VAR
-                       && strcmp((*self->e->wire.arena->node((*self->e->wire.arena->node(nd)).a)).text2,
-                                 "i") == 0) {
+                       && Str::eq(Str::from_char_str((*self->e->wire.arena->node((*self->e->wire.arena->node(nd)).a)).text2), Str::from_char_str(
+                                 "i"))) {
                 msg = "the foreach index 'i' is read-only";
             } else {
                 continue;

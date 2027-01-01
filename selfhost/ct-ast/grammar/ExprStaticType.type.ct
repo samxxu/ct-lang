@@ -257,8 +257,8 @@ pub const char *ctype_member_or_arrow( int n, int *array_depth, int depth){
     if (si < 0) return (const char *)0;
     for (i = 0; i < w11_adt_23->struct_at(si)->nfields; i++) {
     struct AdtTable *w11_adt_25 = self->wire.sym->adt();
-        if (strcmp(w11_adt_25->struct_field_at(si, i)->name,
-                   (*self->wire.arena->node(n)).text2) != 0) continue;
+        if (!Str::eq(Str::from_char_str(w11_adt_25->struct_field_at(si, i)->name), Str::from_char_str(
+                   (*self->wire.arena->node(n)).text2))) continue;
         f = self->slices.static_type->ctype_expand_text(w11_adt_25->struct_field_at(si, i)->type, 0);
         if (!f) return (const char *)0;
         for (ty = w11_adt_25->struct_field_at(si, i)->dims; *ty; ty++)
@@ -296,7 +296,7 @@ pub const char *ctype_call( int n, int *array_depth, int depth){
     i = w11_fns_22->resolve_func((*self->wire.arena->node(n)).text2);
     if (i >= 0) {
     struct FnRegistry *w11_fns_23 = self->wire.sym->fns();
-        if (!w11_fns_23->fn_at(i)->ret[0] || strcmp(w11_fns_23->fn_at(i)->ret, "void") == 0)
+        if (!w11_fns_23->fn_at(i)->ret[0] || Str::eq(Str::from_char_str(w11_fns_23->fn_at(i)->ret), Str::from_char_str("void")))
             return (const char *)0;
         return self->slices.static_type->ctype_expand_text(w11_fns_23->fn_at(i)->ret, 0);
     }
@@ -354,10 +354,10 @@ pub const char *ctype_mcall( int n, int *array_depth, int depth){
     si = w11_aliases_28->find_trait((*self->wire.arena->node(n)).text);
     if (si < 0) return (const char *)0;
     for (i = 0; i < self->wire.sym->adt()->traits[si].nm; i++) {
-        if (strcmp(self->wire.sym->adt()->traits[si].m[i].name,
-                   (*self->wire.arena->node(n)).text2) != 0) continue;
+        if (!Str::eq(Str::from_char_str(self->wire.sym->adt()->traits[si].m[i].name), Str::from_char_str(
+                   (*self->wire.arena->node(n)).text2))) continue;
         if (!self->wire.sym->adt()->traits[si].m[i].ret[0]
-            || strcmp(self->wire.sym->adt()->traits[si].m[i].ret, "void") == 0) return (const char *)0;
+            || Str::eq(Str::from_char_str(self->wire.sym->adt()->traits[si].m[i].ret), Str::from_char_str("void"))) return (const char *)0;
         return self->slices.static_type->ctype_expand_text(self->wire.sym->adt()->traits[si].m[i].ret, 0);
     }
     return (const char *)0;
@@ -499,7 +499,7 @@ methods ExprStaticTypeNs {
         if (!ps || !ps[0]) return 0;
         p = ps;
         while (*p == ' ' || *p == '\t') p++;
-        if (strcmp(p, "void") == 0) return 0;
+        if (Str::eq(Str::from_char_str(p), Str::from_char_str("void"))) return 0;
         n = 1; depth = 0; seen = 0;
         for (; *p; p++) {
             if (*p == '(' || *p == '[' || *p == '<') depth++;
@@ -894,7 +894,7 @@ impl ExprStaticType for ExprStaticTypeHost {
         if (s < 0) return 0;
         for (fi = 0; fi < w11_adt_29->struct_at(s)->nfields; fi++) {
         struct AdtTable *w11_adt_31 = self->e->wire.sym->adt();
-            if (strcmp(w11_adt_31->struct_field_at(s, fi)->name, field) != 0) continue;
+            if (!Str::eq(Str::from_char_str(w11_adt_31->struct_field_at(s, fi)->name), Str::from_char_str(field))) continue;
             if (strstr(w11_adt_31->struct_field_at(s, fi)->type, "(*")) return 1;
             struct TypeTable *w11_types_6 = self->e->wire.sym->types();
             ti = w11_types_6->find_type(w11_adt_31->struct_field_at(s, fi)->type);
@@ -1039,8 +1039,8 @@ impl ExprStaticTypeCtypeOps for ExprStaticTypeHost {
         k = (*self->e->wire.arena->node(n)).kind;
         /* LANG-37: a `.format()` sink is an owning `String` value. */
         if (k == N_BLOCK && (*self->e->wire.arena->node(n)).text4
-            && strcmp((*self->e->wire.arena->node(n)).text4,
-                      "_ct_template_format") == 0)
+            && Str::eq(Str::from_char_str((*self->e->wire.arena->node(n)).text4), Str::from_char_str(
+                      "_ct_template_format")))
             return source::InternNs::intern("struct String");
         if (k == N_ADTCTOR) return self->e->ctype_adtctor( n, array_depth, depth);
         if (k == N_VAR) return self->e->ctype_var( n, array_depth, depth);
@@ -1102,8 +1102,8 @@ impl ExprStaticTypeCtypeOps for ExprStaticTypeHost {
                        trait vtable call (aux 3) and only the position marks it
                        as a write target. */
                     || (*self->e->wire.arena->node(n)).aux == 3)
-                && (strcmp((*self->e->wire.arena->node(n)).text2, "get") == 0
-                    || strcmp((*self->e->wire.arena->node(n)).text2, "at") == 0)) {
+                && (Str::eq(Str::from_char_str((*self->e->wire.arena->node(n)).text2), Str::from_char_str("get"))
+                    || Str::eq(Str::from_char_str((*self->e->wire.arena->node(n)).text2), Str::from_char_str("at")))) {
                 if (strncmp((*self->e->wire.arena->node(n)).text, "struct Vec_", 11) == 0
                     || strncmp((*self->e->wire.arena->node(n)).text, "Vec_", 4) == 0)
                     return 1;
@@ -1297,7 +1297,7 @@ impl ExprStaticTypeFnptrOps for ExprStaticTypeHost {
         fk = symbols::TypeInstNs::type_key_low(fret);
         ak = symbols::TypeInstNs::type_key_low(aret);
         if (!fk || !ak) return 0;
-        if (strcmp(fk, ak) != 0)
+        if (!Str::eq(Str::from_char_str(fk), Str::from_char_str(ak)))
             return diag::DiagBanner::sem_error(srcpos,
                 source::ct_internf(
                     "function pointer type mismatch: expected '%s', got '%s': return type differs",

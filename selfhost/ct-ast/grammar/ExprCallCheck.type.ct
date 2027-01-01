@@ -257,7 +257,7 @@ impl ExprBinding for ExprCallCheck {
         ti = w11_aliases_19->find_trait(trait);
         if (ti < 0) return 0;
         for (mi = 0; mi < self->e->wire.sym->adt()->traits[ti].nm; mi++)
-            if (strcmp(self->e->wire.sym->adt()->traits[ti].m[mi].name, method) == 0) break;
+            if (Str::eq(Str::from_char_str(self->e->wire.sym->adt()->traits[ti].m[mi].name), Str::from_char_str(method))) break;
         if (mi >= self->e->wire.sym->adt()->traits[ti].nm) return 0;
         want = self->e->wire.sym->adt()->traits[ti].m[mi].nparams;
         if (self->e->wire.sym->adt()->traits[ti].m[mi].variadic && got >= want) return 0;

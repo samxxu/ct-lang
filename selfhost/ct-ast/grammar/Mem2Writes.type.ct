@@ -159,7 +159,7 @@ methods Mem2WritesNs {
         p = params;
         i = 0;
         while (p > 0) {
-            if (strcmp((*ar->node(p)).text2, name) == 0) return i;
+            if (Str::eq(Str::from_char_str((*ar->node(p)).text2), Str::from_char_str(name))) return i;
             p = (*ar->node(p)).next;
             i++;
         }
@@ -184,9 +184,9 @@ methods Mem2WritesNs {
 
     pub static int mem2_container_method(const char *name)
     {
-        return strcmp(name, "push") == 0 || strcmp(name, "set") == 0
-            || strcmp(name, "put") == 0 || strcmp(name, "insert") == 0
-            || strcmp(name, "append") == 0 || strcmp(name, "add") == 0;
+        return Str::eq(Str::from_char_str(name), Str::from_char_str("push")) || Str::eq(Str::from_char_str(name), Str::from_char_str("set"))
+            || Str::eq(Str::from_char_str(name), Str::from_char_str("put")) || Str::eq(Str::from_char_str(name), Str::from_char_str("insert"))
+            || Str::eq(Str::from_char_str(name), Str::from_char_str("append")) || Str::eq(Str::from_char_str(name), Str::from_char_str("add"));
     }
 
     pub static int mem2_receiver_is_container(struct Arena *ar, struct Symbols *sym, int recv)
@@ -351,9 +351,9 @@ methods Mem2WritesNs {
                 /* Opaque C pointers and C strings are the boundary / registry
                    forms this stage does not own (the compiler's own
                    `ct_scratch_keep(char *)` is the in-tree instance). */
-                if (strcmp(ptype, "void *") == 0) continue;
-                if (strcmp(ptype, "char *") == 0) continue;
-                if (strcmp(ptype, "const char *") == 0) continue;
+                if (Str::eq(Str::from_char_str(ptype), Str::from_char_str("void *"))) continue;
+                if (Str::eq(Str::from_char_str(ptype), Str::from_char_str("char *"))) continue;
+                if (Str::eq(Str::from_char_str(ptype), Str::from_char_str("const char *"))) continue;
                 pname = (*ar->node(p)).text2;
                 wline = (*ar->node(p)).num;
                 if (wline == 0) wline = (*ar->node(p)).sflags;

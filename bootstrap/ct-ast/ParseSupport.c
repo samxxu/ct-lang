@@ -339,7 +339,7 @@ static int ct_grammar_ParseSupport_grammar_SupportOps_ps_str_escape_class_at(voi
     }
     if (k == N_MCALL)     {
         const char * mn = (*ct_ast_Arena_node(_self->wire.arena, e)).text2;
-        if ((!((((((strcmp(mn, "as_str") == 0) || (strcmp(mn, "get") == 0)) || (strcmp(mn, "at") == 0)) || (strcmp(mn, "char_at") == 0)) || (strcmp(mn, "byte_slice") == 0)) || (strcmp(mn, "slice") == 0))))         {
+        if ((!(((((ct_Str_eq(ct_Str_from_char_str(mn), ct_Str_from_char_str("as_str")) || ct_Str_eq(ct_Str_from_char_str(mn), ct_Str_from_char_str("get"))) || ct_Str_eq(ct_Str_from_char_str(mn), ct_Str_from_char_str("at"))) || ct_Str_eq(ct_Str_from_char_str(mn), ct_Str_from_char_str("char_at"))) || ct_Str_eq(ct_Str_from_char_str(mn), ct_Str_from_char_str("byte_slice"))) || ct_Str_eq(ct_Str_from_char_str(mn), ct_Str_from_char_str("slice")))))         {
             return 0;
         }
         r = (*ct_ast_Arena_node(_self->wire.arena, e)).a;
@@ -360,7 +360,7 @@ static int ct_grammar_ParseSupport_grammar_SupportOps_ps_str_escape_class_at(voi
             return 0;
         }
         if ((*ct_ast_Arena_node(_self->wire.arena, r)).kind == N_VAR)         {
-            if (strcmp((*ct_ast_Arena_node(_self->wire.arena, r)).text2, "self") == 0)             {
+            if (ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(_self->wire.arena, r)).text2), ct_Str_from_char_str("self")))             {
                 return 0;
             }
             struct symbols_ParseCtx * w11_ctx_279 = ct_symbols_Symbols_ctx(_self->wire.sym);
@@ -385,7 +385,7 @@ static int ct_grammar_ParseSupport_grammar_SupportOps_ps_str_escape_class_at(voi
         }
         return 2;
     }
-    if (((k == N_CALL) && (strcmp((*ct_ast_Arena_node(_self->wire.arena, e)).text2, "str_slice") == 0)))     {
+    if (((k == N_CALL) && ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(_self->wire.arena, e)).text2), ct_Str_from_char_str("str_slice"))))     {
         return _self->__grammar_supportops_vptr->ps_str_escape_class_at(_self, (*ct_ast_Arena_node(_self->wire.arena, e)).a, (depth + 1));
     }
     return 0;
@@ -704,7 +704,7 @@ int ct_grammar_PsUtilNs_pp_builtin_io(const char * name) {
         };
     int i;
     for (i = 0; i < 21; i++)     {
-        if (strcmp(names[i], name) == 0)         {
+        if (ct_Str_eq(ct_Str_from_char_str(names[i]), ct_Str_from_char_str(name)))         {
             return 1;
         }
     }
@@ -723,7 +723,7 @@ int ct_grammar_PsUtilNs_name_c_reserved(const char * s) {
     };
     int i;
     for (i = 0; bad[i]; i++)     {
-        if (strcmp(s, bad[i]) == 0)         {
+        if (ct_Str_eq(ct_Str_from_char_str(s), ct_Str_from_char_str(bad[i])))         {
             return 1;
         }
     }
@@ -1128,7 +1128,7 @@ int ct_grammar_ParseSupport_ps_opaque_value_check(struct grammar_ParseSupport *s
 /* selfhost/ct-ast/grammar/ParseSupport.h.ct:936 */
 int ct_grammar_ParseSupport_ps_fail(struct grammar_ParseSupport *self, const char * msg) {
     struct grammar_ParseSupport *_self = self;
-    if (((strcmp(msg, "unexpected token") == 0) && (ct_lex_TokenStream_peek(&_self->wire.stream) == T_ID)))     {
+    if ((ct_Str_eq(ct_Str_from_char_str(msg), ct_Str_from_char_str("unexpected token")) && (ct_lex_TokenStream_peek(&_self->wire.stream) == T_ID)))     {
         const char * src = ct_lex_TokenStream_src(&_self->wire.stream);
         int n = ct_lex_TokenStream_tokstart(&_self->wire.stream);
         int d = (-1);
@@ -1257,7 +1257,7 @@ int ct_grammar_ParseSupport_ps_expr_is_slice(struct grammar_ParseSupport *self, 
         return 1;
     }
     if ((*ct_ast_Arena_node(_self->wire.arena, n)).kind == N_CALL)     {
-        if (((ct_grammar_PsTyNs_expr_type_text(n, (&rt)) == 0) && (strcmp(rt, "struct _ct_slice") == 0)))         {
+        if (((ct_grammar_PsTyNs_expr_type_text(n, (&rt)) == 0) && ct_Str_eq(ct_Str_from_char_str(rt), ct_Str_from_char_str("struct _ct_slice"))))         {
             return 1;
         }
     }
@@ -1845,7 +1845,7 @@ int ct_grammar_ParseSupport_ps_attr_pool(struct grammar_ParseSupport *self, int 
             if (((!first) && prev[0]))             {
                 int pc = (unsigned char)(prev[(strlen(prev) - 1)]);
                 int cc = (unsigned char)(tbuf[0]);
-                if (((strcmp(tbuf, "__attribute__") == 0) && (pc == ')')))                 {
+                if ((ct_Str_eq(ct_Str_from_char_str(tbuf), ct_Str_from_char_str("__attribute__")) && (pc == ')')))                 {
                     sep = 1;
                 }
                 else                 {
@@ -2078,7 +2078,7 @@ int ct_grammar_ParseSupport_ps_adopt_use(struct grammar_ParseSupport *self, cons
         return 0;
     }
     for (k = 0; k < w11_adt_147->__symbols_structops_vptr->struct_at(w11_adt_147, si)->nuse; k++)     {
-        if (strcmp(w11_adt_147->__symbols_structops_vptr->struct_at(w11_adt_147, si)->use[k], trait) == 0)         {
+        if (ct_Str_eq(ct_Str_from_char_str(w11_adt_147->__symbols_structops_vptr->struct_at(w11_adt_147, si)->use[k]), ct_Str_from_char_str(trait)))         {
             return 0;
         }
     }
@@ -2474,7 +2474,7 @@ void ct_grammar_ParseSupport_ps_map_include(struct grammar_ParseSupport *self, c
     memcpy(hdr, ((line + hs) + 1), (size_t)(n));
     hdr[n] = 0;
     for (i = 0; i < ct_Vec_char_p_len(&_self->flags.map_headers); i++)     {
-        if (strcmp(ct_Vec_char_p_get(&_self->flags.map_headers, i), hdr) == 0)         {
+        if (ct_Str_eq(ct_Str_from_char_str(ct_Vec_char_p_get(&_self->flags.map_headers, i)), ct_Str_from_char_str(hdr)))         {
             return;
         }
     }

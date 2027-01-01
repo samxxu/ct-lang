@@ -114,7 +114,7 @@ int ct_grammar_StmtRangeTextNs_map_brace_target_text(struct symbols_Symbols * sy
     if (((!ins) || (ii < 0)))     {
         return 0;
     }
-    if (((strcmp(ins[ii].tmpl, "Map") != 0) || (ins[ii].nargs != 2)))     {
+    if (((!ct_Str_eq(ct_Str_from_char_str(ins[ii].tmpl), ct_Str_from_char_str("Map"))) || (ins[ii].nargs != 2)))     {
         return 0;
     }
     if (strncmp(ins[ii].name, "Map_", 4) != 0)     {
@@ -233,7 +233,7 @@ int ct_grammar_StmtRangeTextNs_range_vec_target_text(struct symbols_Symbols * sy
     if (((!ins) || (ii < 0)))     {
         return 0;
     }
-    if (((strcmp(ins[ii].tmpl, "Vec") != 0) || (ins[ii].nargs != 1)))     {
+    if (((!ct_Str_eq(ct_Str_from_char_str(ins[ii].tmpl), ct_Str_from_char_str("Vec"))) || (ins[ii].nargs != 1)))     {
         return 0;
     }
     if (elem)     {

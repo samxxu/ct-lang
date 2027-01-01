@@ -124,7 +124,7 @@ static int ct_grammar_StmtUninitHost_grammar_StmtUninit_del_take(void *self, con
     struct grammar_StmtUninitHost *_self = self;
     int i;
     for (i = 0; i < _self->e->slices.uninit->ndel; i++)     {
-        if (strcmp(_self->e->slices.uninit->del_names[i], name) == 0)         {
+        if (ct_Str_eq(ct_Str_from_char_str(_self->e->slices.uninit->del_names[i]), ct_Str_from_char_str(name)))         {
             return 1;
         }
     }
@@ -178,7 +178,7 @@ static int ct_grammar_StmtUninitHost_grammar_StmtUninit_u_add(void *self, int wh
         return 0;
     }
     for (i = 0; i < (*count); i++)     {
-        if (strcmp(names[i], s) == 0)         {
+        if (ct_Str_eq(ct_Str_from_char_str(names[i]), ct_Str_from_char_str(s)))         {
             return 0;
         }
     }
@@ -285,7 +285,7 @@ static int ct_grammar_StmtUninitHost_grammar_StmtUninit_uninit_check(void *self,
         int seen = 0;
         int defd = 0;
         for (j = 0; j < _self->e->slices.uninit->nr; j++)         {
-            if (strcmp(_self->e->slices.uninit->u_rd[j], _self->e->slices.uninit->u_decl[i]) == 0)             {
+            if (ct_Str_eq(ct_Str_from_char_str(_self->e->slices.uninit->u_rd[j]), ct_Str_from_char_str(_self->e->slices.uninit->u_decl[i])))             {
                 seen = 1;
                 break;
             }
@@ -294,13 +294,13 @@ static int ct_grammar_StmtUninitHost_grammar_StmtUninit_uninit_check(void *self,
             continue;
         }
         for (j = 0; j < _self->e->slices.uninit->na; j++)         {
-            if (strcmp(_self->e->slices.uninit->u_asg[j], _self->e->slices.uninit->u_decl[i]) == 0)             {
+            if (ct_Str_eq(ct_Str_from_char_str(_self->e->slices.uninit->u_asg[j]), ct_Str_from_char_str(_self->e->slices.uninit->u_decl[i])))             {
                 defd = 1;
                 break;
             }
         }
         for (j = 0; j < _self->e->slices.uninit->nx; j++)         {
-            if (strcmp(_self->e->slices.uninit->u_addr[j], _self->e->slices.uninit->u_decl[i]) == 0)             {
+            if (ct_Str_eq(ct_Str_from_char_str(_self->e->slices.uninit->u_addr[j]), ct_Str_from_char_str(_self->e->slices.uninit->u_decl[i])))             {
                 defd = 1;
                 break;
             }

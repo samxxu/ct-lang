@@ -192,7 +192,7 @@ static int ct_grammar_StmtAgg_grammar_StmtAggOps_agg_struct_index(void *self, co
     if ((!base))     {
         return (-1);
     }
-    if ((((strcmp(base, "String") == 0) || (strncmp(base, "Vec_", 4) == 0)) || (strncmp(base, "Map_", 4) == 0)))     {
+    if (((ct_Str_eq(ct_Str_from_char_str(base), ct_Str_from_char_str("String")) || (strncmp(base, "Vec_", 4) == 0)) || (strncmp(base, "Map_", 4) == 0)))     {
         return (-1);
     }
     struct symbols_AdtTable * w11_adt_41 = ct_symbols_Symbols_adt(h_e->wire.sym);
@@ -219,7 +219,7 @@ static int ct_grammar_StmtAgg_grammar_StmtAggOps_agg_struct_index(void *self, co
         if (ct_symbols_TypeTextNs_is_string_value(ft))         {
             continue;
         }
-        if (((strcmp(ft, "Str") == 0) || (strcmp(ft, "U16Str") == 0)))         {
+        if ((ct_Str_eq(ct_Str_from_char_str(ft), ct_Str_from_char_str("Str")) || ct_Str_eq(ct_Str_from_char_str(ft), ct_Str_from_char_str("U16Str"))))         {
             return (-1);
         }
         if (ct_grammar_ParseSupport_ps_is_iface_type_text(h_e->wire.sup, ft, (&iface)))         {
@@ -758,7 +758,7 @@ static int ct_grammar_StmtOwn_grammar_StmtOwnOps_mark_borrow(void *self, int n, 
                 if ((!eb))                 {
                     return ct_grammar_ParseSupport_ps_fail(h_e->wire.sup, "out of memory");
                 }
-                if (strcmp(eb, base) != 0)                 {
+                if ((!ct_Str_eq(ct_Str_from_char_str(eb), ct_Str_from_char_str(base))))                 {
                     return ct_diag_DiagBanner_sem_error(srcpos, "'borrow' requires an initialiser of struct pointer type", ct_grammar_PsUtilNs_path());
                 }
             }
@@ -1343,7 +1343,7 @@ static int ct_grammar_StmtBrace_grammar_StmtBraceOps_map_dup_key(void *self, int
                 _ct_matched430 = 1;
                                 {
                     const char * pb;
-                    if ((_self->__grammar_stmtbraceops_vptr->map_decode_str_text(_self, keys[j], (&pb)) && (strcmp(pb, sbuf) == 0)))                     {
+                    if ((_self->__grammar_stmtbraceops_vptr->map_decode_str_text(_self, keys[j], (&pb)) && ct_Str_eq(ct_Str_from_char_str(pb), ct_Str_from_char_str(sbuf))))                     {
                         (*first) = (*ct_ast_Arena_node(h_e->wire.arena, keys[j])).line;
                         return 1;
                     }
@@ -1355,7 +1355,7 @@ static int ct_grammar_StmtBrace_grammar_StmtBraceOps_map_dup_key(void *self, int
                         {
                 const char * pb;
                 struct symbols_ParseCtx * w11_ctx_131 = ct_symbols_Symbols_ctx(h_e->wire.sym);
-                if (((((*ct_ast_Arena_node(h_e->wire.arena, keys[j])).kind == N_VAR) && ((pb = w11_ctx_131->__symbols_declops_vptr->var_cname_text(w11_ctx_131, (*ct_ast_Arena_node(h_e->wire.arena, keys[j])).text2)) != 0)) && (strcmp(pb, sbuf) == 0)))                 {
+                if (((((*ct_ast_Arena_node(h_e->wire.arena, keys[j])).kind == N_VAR) && ((pb = w11_ctx_131->__symbols_declops_vptr->var_cname_text(w11_ctx_131, (*ct_ast_Arena_node(h_e->wire.arena, keys[j])).text2)) != 0)) && ct_Str_eq(ct_Str_from_char_str(pb), ct_Str_from_char_str(sbuf))))                 {
                     (*first) = (*ct_ast_Arena_node(h_e->wire.arena, keys[j])).line;
                     return 1;
                 }
@@ -1502,7 +1502,7 @@ static int ct_grammar_StmtAssign_grammar_StmtAssignOps_pdn_bind_local(void *self
         struct symbols_ParseCtx * w11_ctx_132 = ct_symbols_Symbols_ctx(h_e->wire.sym);
         int vi = w11_ctx_132->__symbols_declops_vptr->find_var(w11_ctx_132, (*ct_ast_Arena_node(h_e->wire.arena, (*ct_ast_Arena_node(h_e->wire.arena, n)).a)).text2);
         struct symbols_Scope * w11_scope_133 = ct_symbols_Symbols_scope(h_e->wire.sym);
-        if ((((vi >= 0) && (!w11_scope_133->__symbols_scopecoreops_vptr->var_at(w11_scope_133, vi)->cview)) && (strcmp(w11_scope_133->__symbols_scopecoreops_vptr->var_at(w11_scope_133, vi)->type, typebuf) == 0)))         {
+        if ((((vi >= 0) && (!w11_scope_133->__symbols_scopecoreops_vptr->var_at(w11_scope_133, vi)->cview)) && ct_Str_eq(ct_Str_from_char_str(w11_scope_133->__symbols_scopecoreops_vptr->var_at(w11_scope_133, vi)->type), ct_Str_from_char_str(typebuf))))         {
             return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(dline, dcol), "a container is moved, not copied; use retain() or a function result", ct_grammar_PsUtilNs_path());
         }
     }
@@ -1722,7 +1722,7 @@ static int ct_grammar_StmtAssign_grammar_StmtAssignOps_pdn_slice_init(void *self
                         _ct_matched436 = 1;
                                                 {
                             struct symbols_Scope * w11_scope_139 = ct_symbols_Symbols_scope(h_e->wire.sym);
-                            if (strcmp(w11_scope_139->__symbols_scopecoreops_vptr->var_at(w11_scope_139, svi)->slice_elem, slice_elem) != 0)                             {
+                            if ((!ct_Str_eq(ct_Str_from_char_str(w11_scope_139->__symbols_scopecoreops_vptr->var_at(w11_scope_139, svi)->slice_elem), ct_Str_from_char_str(slice_elem))))                             {
                                 return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(dline, dcol), "slice element type does not match the declaration", ct_grammar_PsUtilNs_path());
                             }
                             sroot = w11_scope_139->__symbols_scopecoreops_vptr->var_at(w11_scope_139, svi)->slice_escape;
@@ -1734,7 +1734,7 @@ static int ct_grammar_StmtAssign_grammar_StmtAssignOps_pdn_slice_init(void *self
                         _ct_matched436 = 1;
                                                 {
                             struct symbols_Scope * w11_scope_142 = ct_symbols_Symbols_scope(h_e->wire.sym);
-                            if (strcmp(w11_scope_142->__symbols_scopecoreops_vptr->var_at(w11_scope_142, svi)->type, slice_elem) != 0)                             {
+                            if ((!ct_Str_eq(ct_Str_from_char_str(w11_scope_142->__symbols_scopecoreops_vptr->var_at(w11_scope_142, svi)->type), ct_Str_from_char_str(slice_elem))))                             {
                                 return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(dline, dcol), "slice element type does not match the array", ct_grammar_PsUtilNs_path());
                             }
                             if (strchr(w11_scope_142->__symbols_scopecoreops_vptr->var_at(w11_scope_142, svi)->dims, '('))                             {
@@ -1775,7 +1775,7 @@ static int ct_grammar_StmtAssign_grammar_StmtAssignOps_pdn_slice_init(void *self
         case 7:
             {
                 const char * rt = "";
-                if (((ct_grammar_ParseSupport_ps_expr_type_text(h_e->wire.sup, e, (&rt)) != 0) || (strcmp(rt, "struct _ct_slice") != 0)))                 {
+                if (((ct_grammar_ParseSupport_ps_expr_type_text(h_e->wire.sup, e, (&rt)) != 0) || (!ct_Str_eq(ct_Str_from_char_str(rt), ct_Str_from_char_str("struct _ct_slice")))))                 {
                     return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(dline, dcol), "a slice can only be initialized from an array, a slice or a slice-returning call", ct_grammar_PsUtilNs_path());
                 }
                 sroot = 0;
@@ -1784,7 +1784,7 @@ static int ct_grammar_StmtAssign_grammar_StmtAssignOps_pdn_slice_init(void *self
         case 75:
             {
                 struct symbols_Scope * w11_scope_148 = ct_symbols_Symbols_scope(h_e->wire.sym);
-                if (strcmp((*ct_ast_Arena_node(h_e->wire.arena, e)).text, slice_elem) != 0)                 {
+                if ((!ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(h_e->wire.arena, e)).text), ct_Str_from_char_str(slice_elem))))                 {
                     return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(dline, dcol), "subslice element type does not match the declaration", ct_grammar_PsUtilNs_path());
                 }
                 svi = (-1);
@@ -2420,10 +2420,10 @@ static int ct_grammar_StmtSpecial_grammar_StmtSpecialOps_stmt_ps_return(void *se
     }
     if (((ct_lex_TokenStream_peek(&h_e->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&h_e->wire.stream, ";")))     {
         ct_grammar_ParseSupport_ps_lex_next(h_e->wire.sup);
-        if (((is_err && ct_symbols_Symbols_ctx(h_e->wire.sym)->ret_type[0]) && (strcmp(ct_symbols_Symbols_ctx(h_e->wire.sym)->ret_type, "void") != 0)))         {
+        if (((is_err && ct_symbols_Symbols_ctx(h_e->wire.sym)->ret_type[0]) && (!ct_Str_eq(ct_Str_from_char_str(ct_symbols_Symbols_ctx(h_e->wire.sym)->ret_type), ct_Str_from_char_str("void")))))         {
             return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(rline, rcol), "an error return needs a value", ct_grammar_PsUtilNs_path());
         }
-        if ((((((h_e->wire.ex->modes.types_mode && (*h_e->wire.ex->modes.types_mode)) || ct_diag_DiagCfg_class_return()) && (h_e->wire.ex->slices.closure->ncl_stack == 0)) && ct_symbols_Symbols_ctx(h_e->wire.sym)->ret_type[0]) && (strcmp(ct_symbols_Symbols_ctx(h_e->wire.sym)->ret_type, "void") != 0)))         {
+        if ((((((h_e->wire.ex->modes.types_mode && (*h_e->wire.ex->modes.types_mode)) || ct_diag_DiagCfg_class_return()) && (h_e->wire.ex->slices.closure->ncl_stack == 0)) && ct_symbols_Symbols_ctx(h_e->wire.sym)->ret_type[0]) && (!ct_Str_eq(ct_Str_from_char_str(ct_symbols_Symbols_ctx(h_e->wire.sym)->ret_type), ct_Str_from_char_str("void")))))         {
             if (ct_diag_DiagWarn_type_class_warn(ct_source_PosNs_new(rline, rcol), "", ct_source_ct_scratch_fmt("return: missing a value (function returns '%s')", ct_symbols_Symbols_ctx(h_e->wire.sym)->ret_type), ct_grammar_PsUtilNs_path()) != 0)             {
                 return (-1);
             }
@@ -2451,7 +2451,7 @@ static int ct_grammar_StmtSpecial_grammar_StmtSpecialOps_stmt_ps_return(void *se
         }
         return s;
     }
-    if (((is_err && ct_symbols_Symbols_ctx(h_e->wire.sym)->ret_type[0]) && (strcmp(ct_symbols_Symbols_ctx(h_e->wire.sym)->ret_type, "void") == 0)))     {
+    if (((is_err && ct_symbols_Symbols_ctx(h_e->wire.sym)->ret_type[0]) && ct_Str_eq(ct_Str_from_char_str(ct_symbols_Symbols_ctx(h_e->wire.sym)->ret_type), ct_Str_from_char_str("void"))))     {
         return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(rline, rcol), "a void function cannot return a value", ct_grammar_PsUtilNs_path());
     }
     h_e->wire.ex->slices.closure->into_ok = 1;
@@ -2465,7 +2465,7 @@ static int ct_grammar_StmtSpecial_grammar_StmtSpecialOps_stmt_ps_return(void *se
     if (h_e->wire.ex->slices.types->__grammar_exprtypes_vptr->lit_coerce(h_e->wire.ex->slices.types, ct_symbols_Symbols_ctx(h_e->wire.sym)->ret_type, e) != 0)     {
         return (-1);
     }
-    if ((((!is_err) && ct_symbols_Symbols_ctx(h_e->wire.sym)->ret_type[0]) && (strcmp(ct_symbols_Symbols_ctx(h_e->wire.sym)->ret_type, "void") != 0)))     {
+    if ((((!is_err) && ct_symbols_Symbols_ctx(h_e->wire.sym)->ret_type[0]) && (!ct_Str_eq(ct_Str_from_char_str(ct_symbols_Symbols_ctx(h_e->wire.sym)->ret_type), ct_Str_from_char_str("void")))))     {
         e = h_e->wire.ex->slices.call_check->__grammar_exprbinding_vptr->binding_convert(h_e->wire.ex->slices.call_check, e, ct_symbols_Symbols_ctx(h_e->wire.sym)->ret_type, ct_source_PosNs_new(eline, ecol));
         if (e < 0)         {
             return (-1);
@@ -2513,7 +2513,7 @@ static int ct_grammar_StmtSpecial_grammar_StmtSpecialOps_stmt_ps_return(void *se
             }
         }
         if (!_ct_matched444 && (_ct_match444.tag == 10)) {
-            if ((((((((lvi >= 0) && ct_symbols_Symbols_ctx(h_e->wire.sym)->ret_type[0]) && (strcmp(ct_symbols_Symbols_ctx(h_e->wire.sym)->ret_type, "struct _ct_slice") == 0)) && w11_scope_181->__symbols_scopecoreops_vptr->var_at(w11_scope_181, lvi)->is_array) && (!w11_scope_181->__symbols_scopecoreops_vptr->var_at(w11_scope_181, lvi)->is_fnparam)) && (!w11_scope_181->__symbols_scopecoreops_vptr->var_at(w11_scope_181, lvi)->is_global)) && (!w11_scope_181->__symbols_scopecoreops_vptr->var_at(w11_scope_181, lvi)->is_static))) {
+            if ((((((((lvi >= 0) && ct_symbols_Symbols_ctx(h_e->wire.sym)->ret_type[0]) && ct_Str_eq(ct_Str_from_char_str(ct_symbols_Symbols_ctx(h_e->wire.sym)->ret_type), ct_Str_from_char_str("struct _ct_slice"))) && w11_scope_181->__symbols_scopecoreops_vptr->var_at(w11_scope_181, lvi)->is_array) && (!w11_scope_181->__symbols_scopecoreops_vptr->var_at(w11_scope_181, lvi)->is_fnparam)) && (!w11_scope_181->__symbols_scopecoreops_vptr->var_at(w11_scope_181, lvi)->is_global)) && (!w11_scope_181->__symbols_scopecoreops_vptr->var_at(w11_scope_181, lvi)->is_static))) {
                 _ct_matched444 = 1;
                                 {
                     if (ct_diag_DiagWarn_slice_warn(ct_source_PosNs_new(eline, ecol), "slice escape: 'return' hands back a view of a local array", ct_grammar_PsUtilNs_path()) != 0)                     {
@@ -2544,14 +2544,14 @@ static int ct_grammar_StmtSpecial_grammar_StmtSpecialOps_stmt_ps_return(void *se
             return (-1);
         }
     }
-    if ((ct_symbols_Symbols_ctx(h_e->wire.sym)->ret_type[0] && (strcmp(ct_symbols_Symbols_ctx(h_e->wire.sym)->ret_type, "struct _ct_slice") == 0)))     {
+    if ((ct_symbols_Symbols_ctx(h_e->wire.sym)->ret_type[0] && ct_Str_eq(ct_Str_from_char_str(ct_symbols_Symbols_ctx(h_e->wire.sym)->ret_type), ct_Str_from_char_str("struct _ct_slice"))))     {
         e = h_e->wire.ex->slices.types->__grammar_exprtypes_vptr->slice_view_from_array(h_e->wire.ex->slices.types, e);
         if (e < 0)         {
             return (-1);
         }
     }
     if ((((h_e->wire.ex->slices.closure->ncl_stack == 0) && ct_symbols_Symbols_ctx(h_e->wire.sym)->ret_type[0]) && ((is_err || (h_e->wire.ex->modes.types_mode && (*h_e->wire.ex->modes.types_mode))) || ct_diag_DiagCfg_class_return())))     {
-        if (strcmp(ct_symbols_Symbols_ctx(h_e->wire.sym)->ret_type, "void") == 0)         {
+        if (ct_Str_eq(ct_Str_from_char_str(ct_symbols_Symbols_ctx(h_e->wire.sym)->ret_type), ct_Str_from_char_str("void")))         {
             if (ct_diag_DiagWarn_type_class_warn(ct_source_PosNs_new(eline, ecol), "", "return: a value is not allowed in a void function", ct_grammar_PsUtilNs_path()) != 0)             {
                 return (-1);
             }
@@ -2601,7 +2601,7 @@ static int ct_grammar_StmtSpecial_grammar_StmtSpecialOps_stmt_ps_return(void *se
             if (e < 0)             {
                 return (-1);
             }
-            if (((((((e != src) && (*ct_ast_Arena_node(h_e->wire.arena, e)).text2[0]) && (((*ct_ast_Arena_node(h_e->wire.arena, e)).aux & 7) == 0)) && (src >= 0)) && ((*ct_ast_Arena_node(h_e->wire.arena, src)).kind == N_VAR)) && (strcmp((*ct_ast_Arena_node(h_e->wire.arena, src)).text2, "self") != 0)))             {
+            if (((((((e != src) && (*ct_ast_Arena_node(h_e->wire.arena, e)).text2[0]) && (((*ct_ast_Arena_node(h_e->wire.arena, e)).aux & 7) == 0)) && (src >= 0)) && ((*ct_ast_Arena_node(h_e->wire.arena, src)).kind == N_VAR)) && (!ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(h_e->wire.arena, src)).text2), ct_Str_from_char_str("self")))))             {
                 struct symbols_ParseCtx * w11_ctx_182 = ct_symbols_Symbols_ctx(h_e->wire.sym);
                 int vi = w11_ctx_182->__symbols_declops_vptr->find_var(w11_ctx_182, (*ct_ast_Arena_node(h_e->wire.arena, src)).text2);
                 struct symbols_Scope * w11_scope_183 = ct_symbols_Symbols_scope(h_e->wire.sym);
@@ -2638,7 +2638,7 @@ static int ct_grammar_StmtSpecial_grammar_StmtSpecialOps_stmt_ps_return(void *se
         }
     }
     if (h_e->slices.defer->__grammar_stmtdeferops_vptr->defer_active_depth(h_e->slices.defer) > 0)     {
-        if (((((*ct_ast_Arena_node(h_e->wire.arena, s)).a >= 0) && ct_symbols_Symbols_ctx(h_e->wire.sym)->ret_type[0]) && (strcmp(ct_symbols_Symbols_ctx(h_e->wire.sym)->ret_type, "void") != 0)))         {
+        if (((((*ct_ast_Arena_node(h_e->wire.arena, s)).a >= 0) && ct_symbols_Symbols_ctx(h_e->wire.sym)->ret_type[0]) && (!ct_Str_eq(ct_Str_from_char_str(ct_symbols_Symbols_ctx(h_e->wire.sym)->ret_type), ct_Str_from_char_str("void")))))         {
             (*ct_ast_Arena_node(h_e->wire.arena, s)).aux = 1;
             (*ct_ast_Arena_node(h_e->wire.arena, s)).text = ct_source_InternNs_intern(ct_symbols_Symbols_ctx(h_e->wire.sym)->ret_type);
             if ((!(*ct_ast_Arena_node(h_e->wire.arena, s)).text))             {
@@ -3184,7 +3184,7 @@ static int ct_grammar_Stmt_grammar_StmtOps_is_decl_start(void *self) {
                     p++;
                 }
             }
-            if ((((*p) == '<') && ((ct_symbols_Symbols_adt(_self->wire.sym)->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&ct_symbols_Symbols_adt(_self->wire.sym)->regs->tmpl, qn, (-1)) >= 0) || ((strncmp(qn, "core_", 5) == 0) && (((ct_symbols_Symbols_adt(_self->wire.sym)->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&ct_symbols_Symbols_adt(_self->wire.sym)->regs->tmpl, (qn + 5), (-1)) >= 0) || (strcmp((qn + 5), "box") == 0)) || (((qn[5] == 'R') && (qn[6] == 'c')) && (qn[7] == 0)))))))             {
+            if ((((*p) == '<') && ((ct_symbols_Symbols_adt(_self->wire.sym)->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&ct_symbols_Symbols_adt(_self->wire.sym)->regs->tmpl, qn, (-1)) >= 0) || ((strncmp(qn, "core_", 5) == 0) && (((ct_symbols_Symbols_adt(_self->wire.sym)->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&ct_symbols_Symbols_adt(_self->wire.sym)->regs->tmpl, (qn + 5), (-1)) >= 0) || ct_Str_eq(ct_Str_from_char_str((qn + 5)), ct_Str_from_char_str("box"))) || (((qn[5] == 'R') && (qn[6] == 'c')) && (qn[7] == 0)))))))             {
                 return 1;
             }
             if ((!((((((*p) >= 'a') && ((*p) <= 'z')) || (((*p) >= 'A') && ((*p) <= 'Z'))) || ((*p) == '_')) || ((*p) == '*'))))             {
@@ -4052,14 +4052,14 @@ static const char * ct_grammar_Stmt_grammar_StmtDeclNodeOps_stmt_type_class_host
         if (((!row->is_static) || (!row->type_host)))         {
             continue;
         }
-        if (strcmp(row->trait, tcout) != 0)         {
+        if ((!ct_Str_eq(ct_Str_from_char_str(row->trait), ct_Str_from_char_str(tcout))))         {
             continue;
         }
         n++;
         if (n == 1)         {
             first = row->host_type;
         }
-        if ((((ity && ity[0]) && row->host_type) && (strcmp(row->host_type, ity) == 0)))         {
+        if ((((ity && ity[0]) && row->host_type) && ct_Str_eq(ct_Str_from_char_str(row->host_type), ct_Str_from_char_str(ity))))         {
             (*nhosts) = n;
             return row->host_type;
         }
@@ -4483,7 +4483,7 @@ static int ct_grammar_Stmt_grammar_StmtDeclNodeOps_parse_decl_node(void *self) {
                         if (out)                         {
                             int array_lit_ok;
                             ct_grammar_TypeChkNs_chk_pos_set((&_self->wire.ex->slices.static_type->pos), ct_source_PosNs_new(eline, ecol), 0);
-                            array_lit_ok = ((((*ct_ast_Arena_node(_self->wire.arena, n)).text3[0] != 0) && (strcmp(typebuf, "char") == 0)) && ((strcmp(out, "char *") == 0) || (strcmp(out, "const char *") == 0)));
+                            array_lit_ok = ((((*ct_ast_Arena_node(_self->wire.arena, n)).text3[0] != 0) && ct_Str_eq(ct_Str_from_char_str(typebuf), ct_Str_from_char_str("char"))) && (ct_Str_eq(ct_Str_from_char_str(out), ct_Str_from_char_str("char *")) || ct_Str_eq(ct_Str_from_char_str(out), ct_Str_from_char_str("const char *"))));
                             if (((!array_lit_ok) && (ct_grammar_TypeChkNs_chk_assignable(typebuf, out, is_zero, 1) != 0)))                             {
                                 return (-1);
                             }
@@ -4543,7 +4543,7 @@ static int ct_grammar_Stmt_grammar_StmtDeclNodeOps_string_raw_write_check(void *
         if ((k == N_MEMBER)) {
             _ct_matched451 = 1;
                         {
-                if (strcmp((*ct_ast_Arena_node(_self->wire.arena, e)).text2, "ptr") != 0)                 {
+                if ((!ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(_self->wire.arena, e)).text2), ct_Str_from_char_str("ptr"))))                 {
                     return 0;
                 }
                 b = (*ct_ast_Arena_node(_self->wire.arena, e)).a;
@@ -4558,7 +4558,7 @@ static int ct_grammar_Stmt_grammar_StmtDeclNodeOps_string_raw_write_check(void *
                 if (((b < 0) || ((*ct_ast_Arena_node(_self->wire.arena, b)).kind != N_MEMBER)))                 {
                     return 0;
                 }
-                if (strcmp((*ct_ast_Arena_node(_self->wire.arena, b)).text2, "ptr") != 0)                 {
+                if ((!ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(_self->wire.arena, b)).text2), ct_Str_from_char_str("ptr"))))                 {
                     return 0;
                 }
                 b = (*ct_ast_Arena_node(_self->wire.arena, b)).a;
@@ -4596,7 +4596,7 @@ static int ct_grammar_Stmt_grammar_StmtDeclNodeOps_string_raw_write_check(void *
     if ((!base))     {
         return 0;
     }
-    if (((strchr(base, '*') == 0) && ((strcmp(base, "String") == 0) || (strcmp(base, "Str") == 0))))     {
+    if (((strchr(base, '*') == 0) && (ct_Str_eq(ct_Str_from_char_str(base), ct_Str_from_char_str("String")) || ct_Str_eq(ct_Str_from_char_str(base), ct_Str_from_char_str("Str")))))     {
         return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new((*ct_ast_Arena_node(_self->wire.arena, e)).line, (*ct_ast_Arena_node(_self->wire.arena, e)).num), "String/Str is immutable: '.ptr' is a raw implementation field; use s[i] (read-only Str) or to_char_str(buf, cap)", ct_grammar_PsUtilNs_path());
     }
     return 0;
@@ -4629,7 +4629,7 @@ static int ct_grammar_Stmt_grammar_StmtDeclNodeOps_parse_expr_stmt_node(void *se
             return (-1);
         }
     }
-    if ((((*ct_ast_Arena_node(_self->wire.arena, e)).kind == N_BLOCK) && (strcmp((*ct_ast_Arena_node(_self->wire.arena, e)).text4, "_ct_template_print") == 0)))     {
+    if ((((*ct_ast_Arena_node(_self->wire.arena, e)).kind == N_BLOCK) && ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(_self->wire.arena, e)).text4), ct_Str_from_char_str("_ct_template_print"))))     {
         int tb;
         (*ct_ast_Arena_node(_self->wire.arena, e)).sflags |= 16;
         tb = _self->wire.ex->__grammar_exprtemplateexpandops_vptr->template_expand(_self->wire.ex, e);
@@ -4672,7 +4672,7 @@ static int ct_grammar_Stmt_grammar_StmtDeclNodeOps_parse_expr_stmt_node(void *se
                         int cl = (*ct_ast_Arena_node(_self->wire.arena, e)).line;
                         int cc = (*ct_ast_Arena_node(_self->wire.arena, e)).num;
                         int recv = (*ct_ast_Arena_node(_self->wire.arena, e)).a;
-                        while (((recv >= 0) && ((((*ct_ast_Arena_node(_self->wire.arena, recv)).kind == N_MEMBER) || ((*ct_ast_Arena_node(_self->wire.arena, recv)).kind == N_ARROW)) || ((((*ct_ast_Arena_node(_self->wire.arena, recv)).kind == N_MCALL) && ((strcmp((*ct_ast_Arena_node(_self->wire.arena, recv)).text2, "data") == 0) || (strcmp((*ct_ast_Arena_node(_self->wire.arena, recv)).text2, "get") == 0))) && ((strncmp((*ct_ast_Arena_node(_self->wire.arena, recv)).text, "struct String", 13) == 0) || (strncmp((*ct_ast_Arena_node(_self->wire.arena, recv)).text, "struct Str", 10) == 0))))))                         {
+                        while (((recv >= 0) && ((((*ct_ast_Arena_node(_self->wire.arena, recv)).kind == N_MEMBER) || ((*ct_ast_Arena_node(_self->wire.arena, recv)).kind == N_ARROW)) || ((((*ct_ast_Arena_node(_self->wire.arena, recv)).kind == N_MCALL) && (ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(_self->wire.arena, recv)).text2), ct_Str_from_char_str("data")) || ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(_self->wire.arena, recv)).text2), ct_Str_from_char_str("get")))) && ((strncmp((*ct_ast_Arena_node(_self->wire.arena, recv)).text, "struct String", 13) == 0) || (strncmp((*ct_ast_Arena_node(_self->wire.arena, recv)).text, "struct Str", 10) == 0))))))                         {
                             recv = (*ct_ast_Arena_node(_self->wire.arena, recv)).a;
                         }
                         if (((recv < 0) || ((*ct_ast_Arena_node(_self->wire.arena, recv)).kind != N_VAR)))                         {

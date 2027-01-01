@@ -207,7 +207,7 @@ static int ct_grammar_ExprOptionalHost_grammar_ExprOptional_opt_field(void *self
     int inst;
     int nins;
     struct symbols_StructInst * ins;
-    if ((((((*ct_ast_Arena_node(_self->e->wire.arena, recv)).kind == N_MCALL) && ((*ct_ast_Arena_node(_self->e->wire.arena, recv)).aux == 9)) && (strcmp((*ct_ast_Arena_node(_self->e->wire.arena, recv)).text2, "get") == 0)) && (strncmp((*ct_ast_Arena_node(_self->e->wire.arena, recv)).text, "struct Map_", 11) == 0)))     {
+    if ((((((*ct_ast_Arena_node(_self->e->wire.arena, recv)).kind == N_MCALL) && ((*ct_ast_Arena_node(_self->e->wire.arena, recv)).aux == 9)) && ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(_self->e->wire.arena, recv)).text2), ct_Str_from_char_str("get"))) && (strncmp((*ct_ast_Arena_node(_self->e->wire.arena, recv)).text, "struct Map_", 11) == 0)))     {
         struct symbols_AdtTable * _ct_tmp102 = ct_symbols_Symbols_adt(_self->e->wire.sym);
         inst = _ct_tmp102->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp102->regs->inst, ((*ct_ast_Arena_node(_self->e->wire.arena, recv)).text + 7));
         struct symbols_AdtTable * _ct_tmp103 = ct_symbols_Symbols_adt(_self->e->wire.sym);
@@ -252,7 +252,7 @@ static int ct_grammar_ExprOptionalHost_grammar_ExprOptional_opt_field(void *self
     }
     fi = (-1);
     for (i = 0; i < w11_adt_36->__symbols_structops_vptr->struct_at(w11_adt_36, si)->nfields; i++)     {
-        if (strcmp(w11_adt_36->__symbols_structops_vptr->struct_field_at(w11_adt_36, si, i)->name, fname) == 0)         {
+        if (ct_Str_eq(ct_Str_from_char_str(w11_adt_36->__symbols_structops_vptr->struct_field_at(w11_adt_36, si, i)->name), ct_Str_from_char_str(fname)))         {
             fi = i;
             break;
         }
@@ -451,7 +451,7 @@ static int ct_grammar_ExprOptionalHost_grammar_ExprTraitInst_parse_trait_inst_ty
             int _ct_retval113 = ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "expected '>' after the type arguments");
             return _ct_retval113;
         }
-        if ((((((((!abuf[0]) || (strcmp(abuf, "void") == 0)) || strchr(abuf, '[')) || strchr(abuf, '(')) || strchr(abuf, ')')) || (strncmp(abuf, "const ", 6) == 0)) || (strncmp(abuf, "volatile ", 9) == 0)))         {
+        if ((((((((!abuf[0]) || ct_Str_eq(ct_Str_from_char_str(abuf), ct_Str_from_char_str("void"))) || strchr(abuf, '[')) || strchr(abuf, '(')) || strchr(abuf, ')')) || (strncmp(abuf, "const ", 6) == 0)) || (strncmp(abuf, "volatile ", 9) == 0)))         {
             int _ct_retval114 = ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, ct_source_ct_internf("type argument '%s' cannot instantiate a generic trait", abuf));
             return _ct_retval114;
         }
@@ -465,7 +465,7 @@ static int ct_grammar_ExprOptionalHost_grammar_ExprTraitInst_parse_trait_inst_ty
                 int _ct_retval115 = ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "out of memory");
                 return _ct_retval115;
             }
-            if (strcmp(sym, abuf) != 0)             {
+            if ((!ct_Str_eq(ct_Str_from_char_str(sym), ct_Str_from_char_str(abuf))))             {
                 int _ct_retval116 = ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "symbolic trait type arguments are not supported yet");
                 return _ct_retval116;
             }

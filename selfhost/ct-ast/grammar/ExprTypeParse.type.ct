@@ -309,7 +309,7 @@ pub int functor_params( const char **plist_out){
         const char *joiner;
 
         if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("...")) {
-            if (pn == 0 || strcmp(plist, "void") == 0)
+            if (pn == 0 || Str::eq(Str::from_char_str(plist), Str::from_char_str("void")))
                 return self->wire.sup->ps_fail( "a variadic functor type needs a parameter before '...'");
             plist = source::InternNs::join(plist, ", ...");
             if (!plist) return self->wire.sup->ps_fail( "out of memory");
@@ -319,7 +319,7 @@ pub int functor_params( const char **plist_out){
         if (self->slices.type_parse->parse_type_text(&pt) != 0) return -1;
         if (ExprCoreNs::expr_type_spelling(self->slices.type_parse)->fnptr_state || strstr(pt, "(*)"))
             return self->wire.sup->ps_fail( "nested function pointers are not supported");
-        if (strcmp(pt, "void") == 0) {
+        if (Str::eq(Str::from_char_str(pt), Str::from_char_str("void"))) {
             if (self->wire.stream.peek() != T_PUNCT
                 || !(self->wire.stream.tok_is(",") || self->wire.stream.tok_is(")")))
                 return self->wire.sup->ps_fail( "a 'void' functor parameter must be the only parameter");
@@ -538,7 +538,7 @@ pub int tp_fnptr( char *out, int cap, int *n){
                            it is copied into the spelling; C requires a named
                            parameter before it, and it closes the list. */
                         if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("...")) {
-                            if (pn == 0 || strcmp(plist, "void") == 0)
+                            if (pn == 0 || Str::eq(Str::from_char_str(plist), Str::from_char_str("void")))
                                 return self->wire.sup->ps_fail( "a variadic function pointer needs a named parameter before '...'");
                             plist = source::InternNs::join(plist, ", ...");
                             if (!plist) return self->wire.sup->ps_fail( "out of memory");
@@ -675,7 +675,7 @@ pub int tp_qualified( char *out, int cap, int *np){
                     resq = qn + 5;
                     /* LANG-24 Stage A: `core::box<T>` is the same
                        deprecated alias as the root spelling. */
-                    if (strcmp(resq, "box") == 0)
+                    if (Str::eq(Str::from_char_str(resq), Str::from_char_str("box")))
                         return self->wire.sup->ps_fail( "'box<T>' is no longer supported; write 'Box<T>'");
                     /* LANG-67 M2: `core::Rc<T>` is the 1.x spelling alias of
                        `Box<T>`; a same-unit user `struct Rc` still wins below
@@ -1078,23 +1078,23 @@ impl ExprTypeParse for ExprTypeParseHost {
     int is_type_word(const char *w)
     {
         (void)self->e;
-        return strcmp(w, "void") == 0 || strcmp(w, "char") == 0
-            || strcmp(w, "short") == 0 || strcmp(w, "int") == 0
-            || strcmp(w, "long") == 0 || strcmp(w, "float") == 0
-            || strcmp(w, "double") == 0 || strcmp(w, "signed") == 0
-            || strcmp(w, "unsigned") == 0 || strcmp(w, "_Bool") == 0
-            || strcmp(w, "bool") == 0 || strcmp(w, "const") == 0
-            || strcmp(w, "volatile") == 0 || strcmp(w, "restrict") == 0
-            || strcmp(w, "__restrict") == 0 || strcmp(w, "__restrict__") == 0
-            || strcmp(w, "struct") == 0 || strcmp(w, "union") == 0
-            || strcmp(w, "enum") == 0 || strcmp(w, "size_t") == 0
-            || strcmp(w, "ssize_t") == 0 || strcmp(w, "ptrdiff_t") == 0
-            || strcmp(w, "wchar_t") == 0 || strcmp(w, "va_list") == 0
-            || strcmp(w, "int8_t") == 0 || strcmp(w, "int16_t") == 0
-            || strcmp(w, "int32_t") == 0 || strcmp(w, "int64_t") == 0
-            || strcmp(w, "uint8_t") == 0 || strcmp(w, "uint16_t") == 0
-            || strcmp(w, "uint32_t") == 0 || strcmp(w, "uint64_t") == 0
-            || strcmp(w, "FILE") == 0 || strcmp(w, "DIR") == 0;
+        return Str::eq(Str::from_char_str(w), Str::from_char_str("void")) || Str::eq(Str::from_char_str(w), Str::from_char_str("char"))
+            || Str::eq(Str::from_char_str(w), Str::from_char_str("short")) || Str::eq(Str::from_char_str(w), Str::from_char_str("int"))
+            || Str::eq(Str::from_char_str(w), Str::from_char_str("long")) || Str::eq(Str::from_char_str(w), Str::from_char_str("float"))
+            || Str::eq(Str::from_char_str(w), Str::from_char_str("double")) || Str::eq(Str::from_char_str(w), Str::from_char_str("signed"))
+            || Str::eq(Str::from_char_str(w), Str::from_char_str("unsigned")) || Str::eq(Str::from_char_str(w), Str::from_char_str("_Bool"))
+            || Str::eq(Str::from_char_str(w), Str::from_char_str("bool")) || Str::eq(Str::from_char_str(w), Str::from_char_str("const"))
+            || Str::eq(Str::from_char_str(w), Str::from_char_str("volatile")) || Str::eq(Str::from_char_str(w), Str::from_char_str("restrict"))
+            || Str::eq(Str::from_char_str(w), Str::from_char_str("__restrict")) || Str::eq(Str::from_char_str(w), Str::from_char_str("__restrict__"))
+            || Str::eq(Str::from_char_str(w), Str::from_char_str("struct")) || Str::eq(Str::from_char_str(w), Str::from_char_str("union"))
+            || Str::eq(Str::from_char_str(w), Str::from_char_str("enum")) || Str::eq(Str::from_char_str(w), Str::from_char_str("size_t"))
+            || Str::eq(Str::from_char_str(w), Str::from_char_str("ssize_t")) || Str::eq(Str::from_char_str(w), Str::from_char_str("ptrdiff_t"))
+            || Str::eq(Str::from_char_str(w), Str::from_char_str("wchar_t")) || Str::eq(Str::from_char_str(w), Str::from_char_str("va_list"))
+            || Str::eq(Str::from_char_str(w), Str::from_char_str("int8_t")) || Str::eq(Str::from_char_str(w), Str::from_char_str("int16_t"))
+            || Str::eq(Str::from_char_str(w), Str::from_char_str("int32_t")) || Str::eq(Str::from_char_str(w), Str::from_char_str("int64_t"))
+            || Str::eq(Str::from_char_str(w), Str::from_char_str("uint8_t")) || Str::eq(Str::from_char_str(w), Str::from_char_str("uint16_t"))
+            || Str::eq(Str::from_char_str(w), Str::from_char_str("uint32_t")) || Str::eq(Str::from_char_str(w), Str::from_char_str("uint64_t"))
+            || Str::eq(Str::from_char_str(w), Str::from_char_str("FILE")) || Str::eq(Str::from_char_str(w), Str::from_char_str("DIR"));
     }
 
     int type_append(char *out, int cap, int *n, const char *tok)
@@ -1266,7 +1266,7 @@ impl ExprTypeParse for ExprTypeParseHost {
                 tname = source::InternNs::intern("Box");
         }
         if (!tname[0]) return self->e->wire.sup->ps_fail( "expected a generic type name");
-        if (strcmp(tname, "box") == 0)
+        if (Str::eq(Str::from_char_str(tname), Str::from_char_str("box")))
             return self->e->wire.sup->ps_fail( "'box<T>' is no longer supported; write 'Box<T>'");
         ti2 = self->e->wire.sym->adt()->regs->tmpl.ct_tmpl_find(tname, self->e->modes.cur_unit);
         tp = self->e->wire.sym->adt()->regs->tmpl.ct_tmpls(&tn);
@@ -1313,13 +1313,13 @@ impl ExprTypeParse for ExprTypeParseHost {
                 self->e->wire.sup->ps_lex_next();
                 if (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("]"))
                     return diag::DiagBanner::sem_error(source::PosNs::new(gl, gc),
-                        strcmp(tname, "Box") == 0
+                        Str::eq(Str::from_char_str(tname), Str::from_char_str("Box"))
                             ? "a slice 'T[]' cannot be stored in Box<T>; it is a non-owning view"
                             : "a slice 'T[]' cannot be a generic type argument; it is a non-owning view",
                         PsUtilNs::path());
                 return self->e->wire.sup->ps_fail( "expected '>' after the type arguments");
             }
-            if (!abuf[0] || strcmp(abuf, "void") == 0 || strchr(abuf, '[')
+            if (!abuf[0] || Str::eq(Str::from_char_str(abuf), Str::from_char_str("void")) || strchr(abuf, '[')
                 || strchr(abuf, '(') || strchr(abuf, ')')
                 || strncmp(abuf, "const ", 6) == 0
                 || strncmp(abuf, "volatile ", 9) == 0) {
@@ -1404,14 +1404,14 @@ impl ExprTypeParse for ExprTypeParseHost {
         /* PH-80 (D-013): the owning key type is `String`. The borrowed `Str` is a
            storage position and is refused before the generic check so the
            message names the migration, not a generic whitelist. */
-        if (strcmp(tname, "Map") == 0 && nargs >= 1
-            && strcmp(carg.get(0), "struct Str") == 0) {
+        if (Str::eq(Str::from_char_str(tname), Str::from_char_str("Map")) && nargs >= 1
+            && Str::eq(Str::from_char_str(carg.get(0)), Str::from_char_str("struct Str"))) {
             return self->e->wire.sup->ps_fail(
                 "Map key type 'Str' is a borrowed view; use 'String' (owning)");
         }
-        if (strcmp(tname, "Map") == 0 && nargs >= 1
-            && strcmp(carg.get(0), "int") != 0 && strcmp(carg.get(0), "long") != 0
-            && strcmp(carg.get(0), "char*") != 0 && strcmp(carg.get(0), "struct String") != 0) {
+        if (Str::eq(Str::from_char_str(tname), Str::from_char_str("Map")) && nargs >= 1
+            && !Str::eq(Str::from_char_str(carg.get(0)), Str::from_char_str("int")) && !Str::eq(Str::from_char_str(carg.get(0)), Str::from_char_str("long"))
+            && !Str::eq(Str::from_char_str(carg.get(0)), Str::from_char_str("char*")) && !Str::eq(Str::from_char_str(carg.get(0)), Str::from_char_str("struct String"))) {
             return self->e->wire.sup->ps_fail( source::ct_internf(
                      "Map does not support key type '%s' (key types: int, long, char *, String)",
                      carg.get(0)));

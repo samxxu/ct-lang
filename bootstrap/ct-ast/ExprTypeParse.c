@@ -151,7 +151,7 @@ static int ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_functor_type_ahead
 static int ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_is_type_word(void *self, const char * w) {
     struct grammar_ExprTypeParseHost *_self = self;
     (void)(_self->e);
-    return ((((((((((((((((((((((((((((((((((strcmp(w, "void") == 0) || (strcmp(w, "char") == 0)) || (strcmp(w, "short") == 0)) || (strcmp(w, "int") == 0)) || (strcmp(w, "long") == 0)) || (strcmp(w, "float") == 0)) || (strcmp(w, "double") == 0)) || (strcmp(w, "signed") == 0)) || (strcmp(w, "unsigned") == 0)) || (strcmp(w, "_Bool") == 0)) || (strcmp(w, "bool") == 0)) || (strcmp(w, "const") == 0)) || (strcmp(w, "volatile") == 0)) || (strcmp(w, "restrict") == 0)) || (strcmp(w, "__restrict") == 0)) || (strcmp(w, "__restrict__") == 0)) || (strcmp(w, "struct") == 0)) || (strcmp(w, "union") == 0)) || (strcmp(w, "enum") == 0)) || (strcmp(w, "size_t") == 0)) || (strcmp(w, "ssize_t") == 0)) || (strcmp(w, "ptrdiff_t") == 0)) || (strcmp(w, "wchar_t") == 0)) || (strcmp(w, "va_list") == 0)) || (strcmp(w, "int8_t") == 0)) || (strcmp(w, "int16_t") == 0)) || (strcmp(w, "int32_t") == 0)) || (strcmp(w, "int64_t") == 0)) || (strcmp(w, "uint8_t") == 0)) || (strcmp(w, "uint16_t") == 0)) || (strcmp(w, "uint32_t") == 0)) || (strcmp(w, "uint64_t") == 0)) || (strcmp(w, "FILE") == 0)) || (strcmp(w, "DIR") == 0));
+    return (((((((((((((((((((((((((((((((((ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("void")) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("char"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("short"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("int"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("long"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("float"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("double"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("signed"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("unsigned"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("_Bool"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("bool"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("const"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("volatile"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("restrict"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("__restrict"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("__restrict__"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("struct"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("union"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("enum"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("size_t"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("ssize_t"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("ptrdiff_t"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("wchar_t"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("va_list"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("int8_t"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("int16_t"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("int32_t"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("int64_t"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("uint8_t"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("uint16_t"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("uint32_t"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("uint64_t"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("FILE"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("DIR")));
 }
 
 /* selfhost/ct-ast/grammar/ExprTypeParse.type.ct:1100 */
@@ -332,7 +332,7 @@ static int ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_parse_inst_type(vo
         if (carg.h != 0) (void)ct_Vec_char_p_release(&carg);
         return _ct_retval198;
     }
-    if (strcmp(tname, "box") == 0)     {
+    if (ct_Str_eq(ct_Str_from_char_str(tname), ct_Str_from_char_str("box")))     {
         int _ct_retval199 = ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "'box<T>' is no longer supported; write 'Box<T>'");
         if (ctype.h != 0) (void)ct_Vec_char_p_release(&ctype);
         if (carg.h != 0) (void)ct_Vec_char_p_release(&carg);
@@ -386,13 +386,13 @@ static int ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_parse_inst_type(vo
             int gc = ((ct_lex_TokenStream_tokstart(&_self->e->wire.stream) - ct_lex_TokenStream_lstart(&_self->e->wire.stream)) + 1);
             ct_grammar_ParseSupport_ps_lex_next(_self->e->wire.sup);
             if (((ct_lex_TokenStream_peek(&_self->e->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "]")))             {
-                int _ct_retval207 = ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(gl, gc), ((strcmp(tname, "Box") == 0) ? "a slice 'T[]' cannot be stored in Box<T>; it is a non-owning view" : "a slice 'T[]' cannot be a generic type argument; it is a non-owning view"), ct_grammar_PsUtilNs_path());
+                int _ct_retval207 = ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(gl, gc), (ct_Str_eq(ct_Str_from_char_str(tname), ct_Str_from_char_str("Box")) ? "a slice 'T[]' cannot be stored in Box<T>; it is a non-owning view" : "a slice 'T[]' cannot be a generic type argument; it is a non-owning view"), ct_grammar_PsUtilNs_path());
                 return _ct_retval207;
             }
             int _ct_retval208 = ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "expected '>' after the type arguments");
             return _ct_retval208;
         }
-        if ((((((((!abuf[0]) || (strcmp(abuf, "void") == 0)) || strchr(abuf, '[')) || strchr(abuf, '(')) || strchr(abuf, ')')) || (strncmp(abuf, "const ", 6) == 0)) || (strncmp(abuf, "volatile ", 9) == 0)))         {
+        if ((((((((!abuf[0]) || ct_Str_eq(ct_Str_from_char_str(abuf), ct_Str_from_char_str("void"))) || strchr(abuf, '[')) || strchr(abuf, '(')) || strchr(abuf, ')')) || (strncmp(abuf, "const ", 6) == 0)) || (strncmp(abuf, "volatile ", 9) == 0)))         {
             int _ct_retval209 = ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, ct_source_ct_internf("type argument '%s' cannot instantiate a generic struct", abuf));
             return _ct_retval209;
         }
@@ -463,11 +463,11 @@ static int ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_parse_inst_type(vo
             return _ct_retval218;
         }
     }
-    if ((((strcmp(tname, "Map") == 0) && (nargs >= 1)) && (strcmp(ct_Vec_char_p_get(&carg, 0), "struct Str") == 0)))     {
+    if (((ct_Str_eq(ct_Str_from_char_str(tname), ct_Str_from_char_str("Map")) && (nargs >= 1)) && ct_Str_eq(ct_Str_from_char_str(ct_Vec_char_p_get(&carg, 0)), ct_Str_from_char_str("struct Str"))))     {
         int _ct_retval219 = ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "Map key type 'Str' is a borrowed view; use 'String' (owning)");
         return _ct_retval219;
     }
-    if (((((((strcmp(tname, "Map") == 0) && (nargs >= 1)) && (strcmp(ct_Vec_char_p_get(&carg, 0), "int") != 0)) && (strcmp(ct_Vec_char_p_get(&carg, 0), "long") != 0)) && (strcmp(ct_Vec_char_p_get(&carg, 0), "char*") != 0)) && (strcmp(ct_Vec_char_p_get(&carg, 0), "struct String") != 0)))     {
+    if ((((((ct_Str_eq(ct_Str_from_char_str(tname), ct_Str_from_char_str("Map")) && (nargs >= 1)) && (!ct_Str_eq(ct_Str_from_char_str(ct_Vec_char_p_get(&carg, 0)), ct_Str_from_char_str("int")))) && (!ct_Str_eq(ct_Str_from_char_str(ct_Vec_char_p_get(&carg, 0)), ct_Str_from_char_str("long")))) && (!ct_Str_eq(ct_Str_from_char_str(ct_Vec_char_p_get(&carg, 0)), ct_Str_from_char_str("char*")))) && (!ct_Str_eq(ct_Str_from_char_str(ct_Vec_char_p_get(&carg, 0)), ct_Str_from_char_str("struct String")))))     {
         int _ct_retval220 = ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, ct_source_ct_internf("Map does not support key type '%s' (key types: int, long, char *, String)", ct_Vec_char_p_get(&carg, 0)));
         return _ct_retval220;
     }
@@ -759,7 +759,7 @@ int ct_grammar_Expr_functor_params(struct grammar_Expr *self, const char * * pli
         const char * pt;
         const char * joiner;
         if (((ct_lex_TokenStream_peek(&_self->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&_self->wire.stream, "...")))         {
-            if (((pn == 0) || (strcmp(plist, "void") == 0)))             {
+            if (((pn == 0) || ct_Str_eq(ct_Str_from_char_str(plist), ct_Str_from_char_str("void"))))             {
                 return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "a variadic functor type needs a parameter before '...'");
             }
             plist = ct_source_InternNs_join(plist, ", ...");
@@ -775,7 +775,7 @@ int ct_grammar_Expr_functor_params(struct grammar_Expr *self, const char * * pli
         if ((ct_grammar_ExprCoreNs_expr_type_spelling(_self->slices.type_parse)->fnptr_state || strstr(pt, "(*)")))         {
             return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "nested function pointers are not supported");
         }
-        if (strcmp(pt, "void") == 0)         {
+        if (ct_Str_eq(ct_Str_from_char_str(pt), ct_Str_from_char_str("void")))         {
             if (((ct_lex_TokenStream_peek(&_self->wire.stream) != T_PUNCT) || (!(ct_lex_TokenStream_tok_is(&_self->wire.stream, ",") || ct_lex_TokenStream_tok_is(&_self->wire.stream, ")")))))             {
                 return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "a 'void' functor parameter must be the only parameter");
             }
@@ -1062,7 +1062,7 @@ int ct_grammar_Expr_tp_fnptr(struct grammar_Expr *self, char * out, int cap, int
                     const char * pt;
                     const char * joiner;
                     if (((ct_lex_TokenStream_peek(&_self->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&_self->wire.stream, "...")))                     {
-                        if (((pn == 0) || (strcmp(plist, "void") == 0)))                         {
+                        if (((pn == 0) || ct_Str_eq(ct_Str_from_char_str(plist), ct_Str_from_char_str("void"))))                         {
                             return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "a variadic function pointer needs a named parameter before '...'");
                         }
                         plist = ct_source_InternNs_join(plist, ", ...");
@@ -1227,7 +1227,7 @@ int ct_grammar_Expr_tp_qualified(struct grammar_Expr *self, char * out, int cap,
                 else                 {
                     if (strncmp(qn, "core_", 5) == 0)                     {
                         resq = (qn + 5);
-                        if (strcmp(resq, "box") == 0)                         {
+                        if (ct_Str_eq(ct_Str_from_char_str(resq), ct_Str_from_char_str("box")))                         {
                             return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "'box<T>' is no longer supported; write 'Box<T>'");
                         }
                         if ((((((resq[0] == 'R') && (resq[1] == 'c')) && (resq[2] == 0)) && (ct_symbols_Symbols_adt(_self->wire.sym)->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&ct_symbols_Symbols_adt(_self->wire.sym)->regs->tmpl, "Rc", _self->modes.cur_unit) < 0)) && (ct_symbols_Symbols_adt(_self->wire.sym)->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&ct_symbols_Symbols_adt(_self->wire.sym)->regs->tmpl, "Box", (-1)) >= 0)))                         {

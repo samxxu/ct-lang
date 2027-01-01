@@ -600,7 +600,7 @@ int ct_grammar_Mem2WritesNs_mem2_param_index(struct ast_Arena * ar, int params, 
     p = params;
     i = 0;
     while (p > 0)     {
-        if (strcmp((*ct_ast_Arena_node(ar, p)).text2, name) == 0)         {
+        if (ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(ar, p)).text2), ct_Str_from_char_str(name)))         {
             return i;
         }
         p = (*ct_ast_Arena_node(ar, p)).next;
@@ -631,7 +631,7 @@ int ct_grammar_Mem2WritesNs_mem2_lhs_escapes(struct ast_Arena * ar, struct symbo
 
 /* selfhost/ct-ast/grammar/Mem2Writes.type.ct:185 */
 int ct_grammar_Mem2WritesNs_mem2_container_method(const char * name) {
-    return ((((((strcmp(name, "push") == 0) || (strcmp(name, "set") == 0)) || (strcmp(name, "put") == 0)) || (strcmp(name, "insert") == 0)) || (strcmp(name, "append") == 0)) || (strcmp(name, "add") == 0));
+    return (((((ct_Str_eq(ct_Str_from_char_str(name), ct_Str_from_char_str("push")) || ct_Str_eq(ct_Str_from_char_str(name), ct_Str_from_char_str("set"))) || ct_Str_eq(ct_Str_from_char_str(name), ct_Str_from_char_str("put"))) || ct_Str_eq(ct_Str_from_char_str(name), ct_Str_from_char_str("insert"))) || ct_Str_eq(ct_Str_from_char_str(name), ct_Str_from_char_str("append"))) || ct_Str_eq(ct_Str_from_char_str(name), ct_Str_from_char_str("add")));
 }
 
 /* selfhost/ct-ast/grammar/Mem2Writes.type.ct:192 */
@@ -850,13 +850,13 @@ int ct_grammar_Mem2WritesNs_mem2_finish_unit(struct ast_Arena * ar, struct symbo
             if (strstr(ptype, "(*)") != 0)             {
                 continue;
             }
-            if (strcmp(ptype, "void *") == 0)             {
+            if (ct_Str_eq(ct_Str_from_char_str(ptype), ct_Str_from_char_str("void *")))             {
                 continue;
             }
-            if (strcmp(ptype, "char *") == 0)             {
+            if (ct_Str_eq(ct_Str_from_char_str(ptype), ct_Str_from_char_str("char *")))             {
                 continue;
             }
-            if (strcmp(ptype, "const char *") == 0)             {
+            if (ct_Str_eq(ct_Str_from_char_str(ptype), ct_Str_from_char_str("const char *")))             {
                 continue;
             }
             pname = (*ct_ast_Arena_node(ar, p)).text2;

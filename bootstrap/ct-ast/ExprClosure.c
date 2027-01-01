@@ -581,7 +581,7 @@ int ct_grammar_Expr_closure_capture_add(struct grammar_Expr *self, int ci, int v
             continue;
         }
         for (j = 0; j < oc->ncap; j++)         {
-            if (strcmp(oc->cap_name[j], name) == 0)             {
+            if (ct_Str_eq(ct_Str_from_char_str(oc->cap_name[j]), ct_Str_from_char_str(name)))             {
                 dup = 1;
             }
         }
@@ -689,7 +689,7 @@ int ct_grammar_Expr_closure_walk_shadow(struct grammar_Expr *self, int ci, int n
         }
         if (nd->kind == N_DECL)         {
             for (k = 0; k < c->ncap; k++)             {
-                if (strcmp(c->cap_name[k], nd->text2) == 0)                 {
+                if (ct_Str_eq(ct_Str_from_char_str(c->cap_name[k]), ct_Str_from_char_str(nd->text2)))                 {
                     msg = ct_source_ct_scratch_fmt("a local cannot shadow the captured '%s'", nd->text2);
                     ct_Vec_int_release(&todo);
                     int _ct_retval152 = ct_grammar_Expr_closure_capture_error(_self, nd->line, msg);

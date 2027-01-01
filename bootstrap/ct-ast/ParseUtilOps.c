@@ -98,9 +98,9 @@ void ct_grammar_ParseUtilOps_trait_default_edges(struct ast_Arena * arena, int n
     }
     while (ct_Vec_int_len(&todo) > 0)     {
         n = ct_Vec_int_pop(&todo);
-        if ((((*ct_ast_Arena_node(arena, n)).kind == N_MCALL) && (strcmp((*ct_ast_Arena_node(arena, n)).text, ct_symbols_Symbols_adt(sym)->traits[ti].name) == 0)))         {
+        if ((((*ct_ast_Arena_node(arena, n)).kind == N_MCALL) && ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(arena, n)).text), ct_Str_from_char_str(ct_symbols_Symbols_adt(sym)->traits[ti].name))))         {
             for (mi = 0; mi < ct_symbols_Symbols_adt(sym)->traits[ti].nm; mi++)             {
-                if (strcmp(ct_symbols_Symbols_adt(sym)->traits[ti].m[mi].name, (*ct_ast_Arena_node(arena, n)).text2) == 0)                 {
+                if (ct_Str_eq(ct_Str_from_char_str(ct_symbols_Symbols_adt(sym)->traits[ti].m[mi].name), ct_Str_from_char_str((*ct_ast_Arena_node(arena, n)).text2)))                 {
                     edge[((from * stride) + mi)] = 1;
                     break;
                 }

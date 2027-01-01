@@ -142,7 +142,7 @@ static __attribute__((unused)) int ct_grammar_ExprCallCheck_grammar_ExprBinding_
         return 0;
     }
     for (mi = 0; mi < ct_symbols_Symbols_adt(_self->e->wire.sym)->traits[ti].nm; mi++)     {
-        if (strcmp(ct_symbols_Symbols_adt(_self->e->wire.sym)->traits[ti].m[mi].name, method) == 0)         {
+        if (ct_Str_eq(ct_Str_from_char_str(ct_symbols_Symbols_adt(_self->e->wire.sym)->traits[ti].m[mi].name), ct_Str_from_char_str(method)))         {
             break;
         }
     }

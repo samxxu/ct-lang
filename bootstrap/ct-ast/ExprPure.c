@@ -119,14 +119,14 @@ int ct_grammar_ExprPureNs_slice_range_ahead(struct lex_TokenStream * ts) {
 
 /* selfhost/ct-ast/grammar/ExprPure.type.ct:97 */
 int ct_grammar_ExprPureNs_is_range_index(struct ast_Arena * a, int n) {
-    return (((n >= 0) && ((*ct_ast_Arena_node(a, n)).kind == N_VAR)) && (strcmp((*ct_ast_Arena_node(a, n)).text2, "$") == 0));
+    return (((n >= 0) && ((*ct_ast_Arena_node(a, n)).kind == N_VAR)) && ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(a, n)).text2), ct_Str_from_char_str("$")));
 }
 
 /* selfhost/ct-ast/grammar/ExprPure.type.ct:102 */
 int ct_grammar_ExprPureNs_closure_capture_index(struct symbols_Closure * c, const char * name) {
     int i;
     for (i = 0; i < c->ncap; i++)     {
-        if (strcmp(c->cap_name[i], name) == 0)         {
+        if (ct_Str_eq(ct_Str_from_char_str(c->cap_name[i]), ct_Str_from_char_str(name)))         {
             return i;
         }
     }
@@ -154,7 +154,7 @@ const char * ct_grammar_ExprPureNs_bind_conv_key_text(const char * in) {
 /* selfhost/ct-ast/grammar/ExprPure.type.ct:123 */
 int ct_grammar_ExprPureNs_bind_conv_on(void) {
     const char * v = getenv("CT_BINDING_CONVERSION");
-    return (!(v && (strcmp(v, "0") == 0)));
+    return (!(v && ct_Str_eq(ct_Str_from_char_str(v), ct_Str_from_char_str("0"))));
 }
 
 /* selfhost/ct-ast/grammar/ExprPure.type.ct:129 */
@@ -188,7 +188,7 @@ int ct_grammar_ExprPureNs_expr_is_builtin_Box_type(struct symbols_Symbols * sym,
     if (((ti < 0) || (!tps)))     {
         return 0;
     }
-    return (((ti < ct_symbols_Symbols_adt(sym)->builtin_tmpl_hi) && (tps[ti].name != 0)) && (strcmp(tps[ti].name, "Box") == 0));
+    return (((ti < ct_symbols_Symbols_adt(sym)->builtin_tmpl_hi) && (tps[ti].name != 0)) && ct_Str_eq(ct_Str_from_char_str(tps[ti].name), ct_Str_from_char_str("Box")));
 }
 
 /* selfhost/ct-ast/grammar/ExprPure.type.ct:155 */

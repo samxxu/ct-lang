@@ -190,19 +190,19 @@ impl StmtDeferOps for StmtDefer {
     {
         for (; n >= 0; n = (*self->e->wire.arena->node(n)).next) {
             if ((*self->e->wire.arena->node(n)).kind == N_VAR
-                && strcmp((*self->e->wire.arena->node(n)).text2, "$") == 0
-                && strcmp((*self->e->wire.arena->node(n)).text3, "range") != 0) {
+                && Str::eq(Str::from_char_str((*self->e->wire.arena->node(n)).text2), Str::from_char_str("$"))
+                && !Str::eq(Str::from_char_str((*self->e->wire.arena->node(n)).text3), Str::from_char_str("range"))) {
                 (*self->e->wire.arena->node(n)).text2 = source::InternNs::intern(name);
                 if (!(*self->e->wire.arena->node(n)).text2) return self->e->wire.sup->ps_fail( "out of memory");
             }
             if ((*self->e->wire.arena->node(n)).kind == N_DECL
-                && strcmp((*self->e->wire.arena->node(n)).text2, name) == 0)
+                && Str::eq(Str::from_char_str((*self->e->wire.arena->node(n)).text2), Str::from_char_str(name)))
                 return diag::DiagBanner::sem_error(source::PosNs::new((*self->e->wire.arena->node(n)).line, 1),
                     "a trailing block cannot shadow the '$' name", PsUtilNs::path());
             if ((*self->e->wire.arena->node(n)).kind == N_ASSIGN
                 && (*self->e->wire.arena->node(n)).a >= 0
                 && (*self->e->wire.arena->node((*self->e->wire.arena->node(n)).a)).kind == N_VAR
-                && strcmp((*self->e->wire.arena->node((*self->e->wire.arena->node(n)).a)).text2, "$") == 0)
+                && Str::eq(Str::from_char_str((*self->e->wire.arena->node((*self->e->wire.arena->node(n)).a)).text2), Str::from_char_str("$")))
                 return diag::DiagBanner::sem_error(source::PosNs::new((*self->e->wire.arena->node(n)).line, 1),
                     "'$' is read-only and only valid in the trailing block",
                     PsUtilNs::path());
@@ -231,7 +231,7 @@ impl StmtDeferOps for StmtDefer {
                        : "defer is not allowed inside a switch", PsUtilNs::path());
         {
             size_t pl = strlen(PsUtilNs::path());
-            if (pl >= 5 && strcmp(PsUtilNs::path() + pl - 5, ".h.ct") == 0)
+            if (pl >= 5 && Str::eq(Str::from_char_str(PsUtilNs::path() + pl - 5), Str::from_char_str(".h.ct")))
                 return diag::DiagBanner::sem_error(source::PosNs::new(self->e->wire.stream.line(), self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1),
                     is_err ? "errdefer is not allowed here"
                            : "defer is not allowed in a .h.ct unit", PsUtilNs::path());

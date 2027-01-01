@@ -174,7 +174,7 @@ methods ExprSubscriptNs {
     for (j = 0; j < im[row].ntparams; j++) {
         if (!im[row].tparam.get(j)) continue;
         for (k = 0; k < im[row].nargs && k < ins[inst].nargs; k++) {
-            if (!im[row].pat.get(k) || strcmp(im[row].pat.get(k), im[row].tparam.get(j)) != 0)
+            if (!im[row].pat.get(k) || !Str::eq(Str::from_char_str(im[row].pat.get(k)), Str::from_char_str(im[row].tparam.get(j))))
                 continue;
             if (ins[inst].ctype.get(k)) {
                 const char *nx = symbols::TypeTextNs::generic_subst_text(
@@ -209,7 +209,7 @@ methods ExprSubscriptNs {
     if ((*host->wire.arena->node(m)).d == 1) return 0;
     owner = (*host->wire.arena->node(inode)).text3;
     if (!owner || !owner[0]) return 1;
-    return strcmp(owner, PsUtilNs::path()) != 0;
+    return !Str::eq(Str::from_char_str(owner), Str::from_char_str(PsUtilNs::path()));
     }
 
     pub static int ci_collect(struct Expr *host,  const char *bty, const char *name,
@@ -233,7 +233,7 @@ methods ExprSubscriptNs {
                  m = (*host->wire.arena->node(m)).next)
                 if ((*host->wire.arena->node(m)).kind == N_METHOD
                     && (*host->wire.arena->node(m)).text2
-                    && strcmp((*host->wire.arena->node(m)).text2, name) == 0) {
+                    && Str::eq(Str::from_char_str((*host->wire.arena->node(m)).text2), Str::from_char_str(name))) {
                     declares = 1;
                     break;
                 }
@@ -248,7 +248,7 @@ methods ExprSubscriptNs {
                  m = (*host->wire.arena->node(m)).next) {
                 if ((*host->wire.arena->node(m)).kind != N_METHOD) continue;
                 if (!(*host->wire.arena->node(m)).text2
-                    || strcmp((*host->wire.arena->node(m)).text2, name) != 0)
+                    || !Str::eq(Str::from_char_str((*host->wire.arena->node(m)).text2), Str::from_char_str(name)))
                     continue;
                 if (n < cap) {
                     om[n] = m;
@@ -265,11 +265,11 @@ methods ExprSubscriptNs {
         if ((*host->wire.arena->node(ni)).aux == -1) continue;   /* template impl */
         if ((*host->wire.arena->node(ni)).text2[0]) continue;    /* trait impl */
         if (!(*host->wire.arena->node(ni)).text
-            || strcmp((*host->wire.arena->node(ni)).text, bty) != 0) continue;
+            || !Str::eq(Str::from_char_str((*host->wire.arena->node(ni)).text), Str::from_char_str(bty))) continue;
         for (m = (*host->wire.arena->node(ni)).a; m >= 0; m = (*host->wire.arena->node(m)).next) {
             if ((*host->wire.arena->node(m)).kind != N_METHOD) continue;
             if (!(*host->wire.arena->node(m)).text2
-                || strcmp((*host->wire.arena->node(m)).text2, name) != 0)
+                || !Str::eq(Str::from_char_str((*host->wire.arena->node(m)).text2), Str::from_char_str(name)))
                 continue;
             if (n < cap) {
                 om[n] = m;
@@ -342,7 +342,7 @@ methods ExprSubscriptNs {
             pt = ExprSubscriptNs::ci_param_type(host,  bty, om[i], orow[i], 0);
             if (!pt || !pt[0]) continue;
             pk = symbols::TypeInstNs::type_key_low(pt);
-            if (!pk || strcmp(pk, ak) != 0) continue;
+            if (!pk || !Str::eq(Str::from_char_str(pk), Str::from_char_str(ak))) continue;
         }
         sig = ExprSubscriptNs::ci_signature_text(host,  bty, om[i], orow[i]);
         if (!sig) goto fail;
@@ -474,7 +474,7 @@ methods ExprSubscriptNs {
         const char *pk;
         if (!pt || !pt[0]) continue;
         pk = symbols::TypeInstNs::type_key_low(pt);
-        if (!pk || strcmp(pk, ak) != 0) continue;
+        if (!pk || !Str::eq(Str::from_char_str(pk), Str::from_char_str(ak))) continue;
         *out_m = om[cand[i]];
         *out_row = orow[cand[i]];
         *out_node = onode[cand[i]];
@@ -493,9 +493,9 @@ pub struct ExprSubscriptLookupNs {
 methods ExprSubscriptLookupNs {
     pub static int ckf_builtin_base(const char *base)
     {
-    if (strcmp(base, "Str") == 0 || strcmp(base, "String") == 0
-        || strcmp(base, "U16Str") == 0 || strcmp(base, "U16String") == 0
-        || strcmp(base, "Buf") == 0 || strcmp(base, "BoxHdr") == 0)
+    if (Str::eq(Str::from_char_str(base), Str::from_char_str("Str")) || Str::eq(Str::from_char_str(base), Str::from_char_str("String"))
+        || Str::eq(Str::from_char_str(base), Str::from_char_str("U16Str")) || Str::eq(Str::from_char_str(base), Str::from_char_str("U16String"))
+        || Str::eq(Str::from_char_str(base), Str::from_char_str("Buf")) || Str::eq(Str::from_char_str(base), Str::from_char_str("BoxHdr")))
         return 1;
     if (strncmp(base, "Vec_", 4) == 0 || strncmp(base, "Map_", 4) == 0
         || strncmp(base, "Box_", 4) == 0 || strncmp(base, "Option_", 7) == 0
@@ -720,7 +720,7 @@ impl ExprSubscript for ExprSubscriptHost {
             for (j = 0; j < self->e->wire.sym->adt()->traits[ti].nm; j++) {
                 struct MethodSig *m =
                     &self->e->wire.sym->adt()->traits[ti].m[j];
-                if (!m->is_index || !m->name || strcmp(m->name, name) != 0)
+                if (!m->is_index || !m->name || !Str::eq(Str::from_char_str(m->name), Str::from_char_str(name)))
                     continue;
                 nidx++;
                 if (m->nparams == want) nfit++;
@@ -761,12 +761,12 @@ impl ExprSubscript for ExprSubscriptHost {
             struct MethodSig *m =
                 &self->e->wire.sym->adt()->traits[ti].m[j];
             const char *pk;
-            if (!m->is_index || !m->name || strcmp(m->name, name) != 0)
+            if (!m->is_index || !m->name || !Str::eq(Str::from_char_str(m->name), Str::from_char_str(name)))
                 continue;
             if (m->nparams != want || !m->has_params()) continue;
             pk = symbols::TypeInstNs::type_key_low(m->type_at(0));
             if (!pk) return self->e->wire.sup->ps_fail( "out of memory");
-            if (strcmp(pk, ak) != 0) continue;
+            if (!Str::eq(Str::from_char_str(pk), Str::from_char_str(ak))) continue;
             match = j;
             nmatch++;
         }
@@ -777,7 +777,7 @@ impl ExprSubscript for ExprSubscriptHost {
             for (j = 0; j < self->e->wire.sym->adt()->traits[ti].nm; j++) {
                 struct MethodSig *m =
                     &self->e->wire.sym->adt()->traits[ti].m[j];
-                if (!m->is_index || !m->name || strcmp(m->name, name) != 0)
+                if (!m->is_index || !m->name || !Str::eq(Str::from_char_str(m->name), Str::from_char_str(name)))
                     continue;
                 if (m->nparams != want || !m->has_params()) continue;
                 if (ncand > 0 && source::TextNs::cat(&buf, &cap, ", ") != 0)
@@ -937,7 +937,7 @@ fail:
         if (ExprSubscriptLookupNs::ckf_is_adt(self->e,  base)) return 0;
         fi = -1;
         for (i = 0; i < w11_adt_172->struct_at(si)->nfields; i++)
-            if (strcmp(w11_adt_172->struct_field_at(si, i)->name, fname) == 0) {
+            if (Str::eq(Str::from_char_str(w11_adt_172->struct_field_at(si, i)->name), Str::from_char_str(fname))) {
                 fi = i;
                 break;
             }
