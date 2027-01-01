@@ -1670,7 +1670,8 @@ impl ExprConvertOps for ExprConvert {
         /* SH-151: a static generic call may substitute `T` with a container /
            Option / Result spelling. The temporary is a struct value, so the
            declaration needs the concrete C tag, not the template spelling. */
-        if (strchr(ft, '<')) {
+        match (1) {
+            1 if strchr(ft, '<') => {
             char *res = (char *)malloc(TEXT_LIMIT);
             if (res) {
                 if (h_expr->wire.sym->adt()->regs->inst.ct_inst_resolve(ft, res, TEXT_LIMIT) == 0) {
@@ -1681,12 +1682,15 @@ impl ExprConvertOps for ExprConvert {
                     free(res);
                 }
             }
-        } else if (strncmp(ft, "struct ", 7) != 0) {
+        }
+            1 if strncmp(ft, "struct ", 7) != 0 => {
             const char *b = ft;
             if (strncmp(b, "Vec_", 4) == 0 || strncmp(b, "Map_", 4) == 0
                 || strncmp(b, "Option_", 7) == 0 || strncmp(b, "Result_", 7) == 0
                 || strncmp(b, "Box_", 4) == 0)
                 return source::ct_internf("struct %s", ft);
+        }
+            _ => { }
         }
         return source::InternNs::intern(ft);
     }
@@ -3401,21 +3405,25 @@ impl ExprAtomNameOps for ExprAtom {
             a1 = args;
             a2 = a1 >= 0 ? (*h_expr->wire.arena->node(a1)).next : -1;
             a3 = a2 >= 0 ? (*h_expr->wire.arena->node(a2)).next : -1;
-            if (strcmp(an, "ct_atomic_load") == 0) {
+            match (1) {
+                1 if strcmp(an, "ct_atomic_load") == 0 => {
                 if (got != 1)
                     return diag::DiagBanner::sem_error(source::PosNs::new(id_line, id_col),
                         "ct_atomic_load takes one argument", PsUtilNs::path());
                 aop = "load";
-            } else if (strcmp(an, "ct_atomic_store") == 0) {
+            }
+                1 if strcmp(an, "ct_atomic_store") == 0 => {
                 if (got != 2)
                     return diag::DiagBanner::sem_error(source::PosNs::new(id_line, id_col),
                         "ct_atomic_store takes two arguments", PsUtilNs::path());
                 aop = "store";
-            } else {
+            }
+                _ => {
                 if (got != 3)
                     return diag::DiagBanner::sem_error(source::PosNs::new(id_line, id_col),
                         "ct_atomic_cas takes three arguments", PsUtilNs::path());
                 aop = "cas";
+            }
             }
             t = "";
             if (h_expr->wire.sup->ps_expr_type_text( a1, &t) == 0) {
@@ -3473,17 +3481,22 @@ impl ExprAtomNameOps for ExprAtom {
                 vt = "";
                 if (h_expr->wire.sup->ps_expr_type_text( valarg, &vt) == 0) {
                     int vk = (*h_expr->wire.arena->node(valarg)).kind;
-                    if (vk == N_NUM) {
+                    match (1) {
+                        1 if vk == N_NUM => {
                         const char *s = (*h_expr->wire.arena->node(valarg)).text;
                         vt = source::InternNs::intern(strcmp(s, "L") == 0 ? "long"
                                  : strcmp(s, "U") == 0 ? "unsigned" : "int");
-                    } else if (vk == N_FNUM) {
+                    }
+                        1 if vk == N_FNUM => {
                         vt = source::InternNs::intern("double");
-                    } else if (vk == N_ADDR
-                               && (*h_expr->wire.arena->node((*h_expr->wire.arena->node(valarg)).a)).kind == N_VAR) {
+                    }
+                        1 if vk == N_ADDR
+                               && (*h_expr->wire.arena->node((*h_expr->wire.arena->node(valarg)).a)).kind == N_VAR => {
                                struct ParseCtx *w11_ctx_234 = h_expr->wire.sym->ctx();
                         const char *it = w11_ctx_234->var_type_text((*h_expr->wire.arena->node((*h_expr->wire.arena->node(valarg)).a)).text2);
                         if (it) vt = source::ct_internf("%s *", it);
+                    }
+                        _ => { }
                     }
                     if (!vt) return h_expr->wire.sup->ps_fail( "out of memory");
                 }
@@ -6009,9 +6022,11 @@ impl ExprPostfixTailOps for ExprPostfix {
                 int pad = 0;
                 int typed = 0;
                 ppt = h_expr->slices.static_type->static_ctype_text(n, &pad, 0);
-                if (ppt && pad == 0) {
+                match (1) {
+                    1 if ppt && pad == 0 => {
                     typed = 1;
-                } else if ((*h_expr->wire.arena->node(n)).kind == N_DEREF) {
+                }
+                    1 if (*h_expr->wire.arena->node(n)).kind == N_DEREF => {
                     /* `(*p)` where `p` already *is* the function
                        pointer: dereferencing a function pointer
                        yields the same function pointer, so its
@@ -6024,6 +6039,8 @@ impl ExprPostfixTailOps for ExprPostfix {
                         ppt = dty;
                         typed = 1;
                     }
+                }
+                    _ => { }
                 }
                 if (typed) {
                     lbl = "function pointer";
@@ -7744,7 +7761,8 @@ impl ExprQualArgsOps for Expr {
                    function of a similar name is not hijacked. */
                 char *tq = 0;
                 int tqcap = 0, st = -1;
-                if (nseg == 2) {
+                match (1) {
+                    1 if nseg == 2 => {
                 struct BareTable *w11_bares_24 = self->wire.sym->bares();
                     const char *tn = w11_bares_24->resolve_type_text(seg->get(0));
                     struct AliasTable *w11_aliases_80 = self->wire.sym->aliases()->table;
@@ -7753,11 +7771,14 @@ impl ExprQualArgsOps for Expr {
                     struct AliasTable *w11_aliases_81 = self->wire.sym->aliases()->table;
 
                     if (st < 0) st = w11_aliases_81->find_trait(seg->get(0));
-                } else if (source::ct_text_fmt(&tq, 64, "%s", qpath) == 0) {
+                }
+                    1 if source::ct_text_fmt(&tq, 64, "%s", qpath) == 0 => {
                 struct AliasTable *w11_aliases_82 = self->wire.sym->aliases()->table;
 
                     st = w11_aliases_82->find_trait(tq);
                     source::TextNs::release(&tq, &tqcap);
+                }
+                    _ => { }
                 }
                 if (st >= 0 && self->wire.sym->adt()->traits[st].is_static) {
                     int mi2, okm = 0;

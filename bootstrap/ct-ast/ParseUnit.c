@@ -500,8 +500,8 @@ int ct_grammar_PuUnit_dep_exports(struct program_Program * prog, int u) {
                 struct symbols_Adt * adts;
                 int nadts;
                 int adi;
-                struct symbols_AdtTable * _ct_tmp791 = ct_symbols_Symbols_adt(pucfg->pe_sym);
-                adts = _ct_tmp791->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp791->regs->adt, (&nadts));
+                struct symbols_AdtTable * _ct_tmp796 = ct_symbols_Symbols_adt(pucfg->pe_sym);
+                adts = _ct_tmp796->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp796->regs->adt, (&nadts));
                 adi = ((int)((*ct_ast_Arena_node(pucfg->pe_arena, gn)).num) - 1);
                 struct symbols_BareTable * w11_bares_19 = ct_symbols_Symbols_bares(pucfg->pe_sym);
                 struct symbols_CNameTable * w11_cnames_196 = ct_symbols_Symbols_cnames(pucfg->pe_sym);
@@ -662,10 +662,10 @@ int ct_grammar_PuUnit_parse_unit(const char * path, const struct grammar_ParseUn
     un = ct_Vec_program__Unit_at(out_program->unit_table.units, opts->unit);
     un->atomic_used = 0;
     un->node_start = ct_ast_Arena_nnode(pucfg->pe_arena);
-    struct ast_CallTemps * _ct_tmp792 = ct_grammar_ct_parser_calltemps();
-    oc0 = ct_ast_CallTemps_noutconv(_ct_tmp792);
-    struct ast_CallTemps * _ct_tmp793 = ct_grammar_ct_parser_calltemps();
-    at0 = ct_ast_CallTemps_nargtemp(_ct_tmp793);
+    struct ast_CallTemps * _ct_tmp797 = ct_grammar_ct_parser_calltemps();
+    oc0 = ct_ast_CallTemps_noutconv(_ct_tmp797);
+    struct ast_CallTemps * _ct_tmp798 = ct_grammar_ct_parser_calltemps();
+    at0 = ct_ast_CallTemps_nargtemp(_ct_tmp798);
     ct_grammar_ParseSupport_ps_set_builtin_map_used(pucfg->pe_sup, 0);
     ct_grammar_ParseSupport_ps_set_has_stmt_expr(pucfg->pe_sup, 0);
     ct_grammar_ParseSupport_ps_set_has_agginit(pucfg->pe_sup, 0);
@@ -680,10 +680,10 @@ int ct_grammar_PuUnit_parse_unit(const char * path, const struct grammar_ParseUn
     un->builtin_map_used = ct_grammar_ParseSupport_ps_builtin_map_used(pucfg->pe_sup);
     un->has_stmt_expr = ct_grammar_ParseSupport_ps_has_stmt_expr(pucfg->pe_sup);
     un->has_agginit = ct_grammar_ParseSupport_ps_has_agginit(pucfg->pe_sup);
-    struct ast_CallTemps * _ct_tmp794 = ct_grammar_ct_parser_calltemps();
-    un->has_outconv = ((ct_ast_CallTemps_noutconv(_ct_tmp794) > oc0) ? 1 : 0);
-    struct ast_CallTemps * _ct_tmp795 = ct_grammar_ct_parser_calltemps();
-    un->has_argtemp = ((ct_ast_CallTemps_nargtemp(_ct_tmp795) > at0) ? 1 : 0);
+    struct ast_CallTemps * _ct_tmp799 = ct_grammar_ct_parser_calltemps();
+    un->has_outconv = ((ct_ast_CallTemps_noutconv(_ct_tmp799) > oc0) ? 1 : 0);
+    struct ast_CallTemps * _ct_tmp800 = ct_grammar_ct_parser_calltemps();
+    un->has_argtemp = ((ct_ast_CallTemps_nargtemp(_ct_tmp800) > at0) ? 1 : 0);
     for (nn = un->node_start; nn < ct_ast_Arena_nnode(pucfg->pe_arena); nn++)     {
         if (((((*ct_ast_Arena_node(pucfg->pe_arena, nn)).kind == N_STRUCT) && ((*ct_ast_Arena_node(pucfg->pe_arena, nn)).aux != 0)) && ((!(*ct_ast_Arena_node(pucfg->pe_arena, nn)).text) || (!(*ct_ast_Arena_node(pucfg->pe_arena, nn)).text[0]))))         {
             un->has_anon_typedef = 1;
@@ -758,8 +758,8 @@ int ct_grammar_PuUnit_builtin_tmpl_hi(void) {
     struct grammar_PuCfg * pucfg = ct_grammar_PuCfg_get();
     int n;
     ct_grammar_PuCfg_init();
-    struct symbols_AdtTable * _ct_tmp796 = ct_symbols_Symbols_adt(pucfg->pe_sym);
-    _ct_tmp796->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp796->regs->tmpl, (&n));
+    struct symbols_AdtTable * _ct_tmp801 = ct_symbols_Symbols_adt(pucfg->pe_sym);
+    _ct_tmp801->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp801->regs->tmpl, (&n));
     return n;
 }
 

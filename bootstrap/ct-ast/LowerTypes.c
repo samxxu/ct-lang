@@ -163,8 +163,8 @@ static int ct_lir_LwTypesStep_lir_LwTypesRec_lw_ret_is_fresh(void *self, int tei
         return 0;
     }
     t = (&ct_tir_TModule_pools_view(_self->s->cursor.m)->exprs[(teid - 1)]);
-    struct tir_TExprKind _ct_match814 __attribute__((unused)) = ((struct tir_TExprKind){ .tag = t->kind });
-    switch (_ct_match814.tag) {
+    struct tir_TExprKind _ct_match819 __attribute__((unused)) = ((struct tir_TExprKind){ .tag = t->kind });
+    switch (_ct_match819.tag) {
         case 11:
         case 12:
         case 13:
@@ -223,8 +223,8 @@ static int ct_lir_LwTypesStep_lir_LwTypesRec_lw_ret_unsafe_place(void *self, int
     if ((((t->kind == TK_BINARY) && (t->op == LB_COMMA)) && (t->nkids >= 2)))     {
         return ct_semantics_OwnClass_own_ret_place_decide(((struct semantics_OwnPlaceKind){ .tag = 3 }), lwtypes->__lir_lwtypesrec_vptr->lw_tir_rhs_place(lwtypes, (&ct_tir_TModule_pools_view(_self->s->cursor.m)->exprs[(t->kids[(t->nkids - 1)] - 1)])), 0);
     }
-    struct tir_TExprKind _ct_match815 __attribute__((unused)) = ((struct tir_TExprKind){ .tag = t->kind });
-    switch (_ct_match815.tag) {
+    struct tir_TExprKind _ct_match820 __attribute__((unused)) = ((struct tir_TExprKind){ .tag = t->kind });
+    switch (_ct_match820.tag) {
         case 2:
             {
                 if (ct_lir_LwTypesNs1_lw_internal_name(t->text))                 {
@@ -333,8 +333,8 @@ static int ct_lir_LwTypesStep_lir_LwTypesRec_lw_tir_rhs_place(void *self, struct
     if ((!t))     {
         return 0;
     }
-    struct tir_TExprKind _ct_match816 __attribute__((unused)) = ((struct tir_TExprKind){ .tag = t->kind });
-    switch (_ct_match816.tag) {
+    struct tir_TExprKind _ct_match821 __attribute__((unused)) = ((struct tir_TExprKind){ .tag = t->kind });
+    switch (_ct_match821.tag) {
         case 8:
             {
                 if (t->nkids < 1)                 {
@@ -1790,8 +1790,8 @@ int ct_lir_LwTypesNs2_lw_tir_is_place(struct tir_Texpr * t) {
     if ((!t))     {
         return 0;
     }
-    struct tir_TExprKind _ct_match817 __attribute__((unused)) = ((struct tir_TExprKind){ .tag = t->kind });
-    switch (_ct_match817.tag) {
+    struct tir_TExprKind _ct_match822 __attribute__((unused)) = ((struct tir_TExprKind){ .tag = t->kind });
+    switch (_ct_match822.tag) {
         case 2:
         case 3:
         case 4:
