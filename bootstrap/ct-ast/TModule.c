@@ -1039,8 +1039,8 @@ void ct_tir_TModule_tmod_report(struct tir_TModule *self, const char * unit, dou
     tvar = 0;
     tun = 0;
     for (i = 0; i < _self->pools.nexprs; i++)     {
-        int _ct_match788 __attribute__((unused)) = (_self->pools.exprs[i].target_kind);
-        switch ((int)_ct_match788) {
+        int _ct_match793 __attribute__((unused)) = (_self->pools.exprs[i].target_kind);
+        switch ((int)_ct_match793) {
             case 0:
                 {
                     tun++;

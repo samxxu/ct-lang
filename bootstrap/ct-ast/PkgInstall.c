@@ -1299,9 +1299,9 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallFetchOps_install(void *self, const ch
     iline = 0;
     ilinecap = 0;
     if (((!dname) || (!imp)))     {
-        int _ct_retval935 = 1;
+        int _ct_retval940 = 1;
         if (lrows.h != 0) (void)ct_Vec_pkg__LockRow_release(&lrows);
-        return _ct_retval935;
+        return _ct_retval940;
     }
     memset((&pdeps), 0, sizeof(pdeps));
     nlock = 0;
@@ -1319,20 +1319,20 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallFetchOps_install(void *self, const ch
     f = fopen("./ct.pkg", "r");
     if ((!f))     {
         fprintf(stderr, "ctc: cannot open './ct.pkg'\n");
-        int _ct_retval936 = 1;
+        int _ct_retval941 = 1;
         if (lrows.h != 0) (void)ct_Vec_pkg__LockRow_release(&lrows);
-        return _ct_retval936;
+        return _ct_retval941;
     }
     fclose(f);
     if (ct_pkg_PkgMetaIndexNs_pkgo_read_manifest(arena, ".", (&pname), (&pver), (&pdeps)) != 0)     {
         fprintf(stderr, "ctc: cannot read './ct.pkg'\n");
-        int _ct_retval937 = 1;
+        int _ct_retval942 = 1;
         if (lrows.h != 0) (void)ct_Vec_pkg__LockRow_release(&lrows);
-        return _ct_retval937;
+        return _ct_retval942;
     }
     if (ct_pkg_PkgLockNs_pkg_verify_lock(prog, 0, (&lrows), (&nlock)) != 0)     {
-        int _ct_retval938 = 1;
-        return _ct_retval938;
+        int _ct_retval943 = 1;
+        return _ct_retval943;
     }
     for (i = 0; i < pdeps.n; i++)     {
         char * spec;
@@ -1356,8 +1356,8 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallFetchOps_install(void *self, const ch
     }
     ct_pkg_PkgMetaNs_pkg_deps_free((&pdeps));
     if (rc != 0)     {
-        int _ct_retval939 = 1;
-        return _ct_retval939;
+        int _ct_retval944 = 1;
+        return _ct_retval944;
     }
     for (i = 0; i < nlock; i++)     {
         struct pkg_LockRow * lrow = ct_Vec_pkg__LockRow_at(&lrows, i);
@@ -1366,8 +1366,8 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallFetchOps_install(void *self, const ch
         }
         vdir = ct_pkg_PkgStoreNs_pkg_store_pkgdir(ct_Vec_pkg__LockRow_at(&lrows, i)->name, ct_Vec_pkg__LockRow_at(&lrows, i)->ver);
         if ((!vdir))         {
-            int _ct_retval940 = 1;
-            return _ct_retval940;
+            int _ct_retval945 = 1;
+            return _ct_retval945;
         }
         if (strcmp(ct_Vec_pkg__LockRow_at(&lrows, i)->ns, ".") == 0)         {
             lrow->ipath = ct_pkg_PkgTextBufNs_pkgo_text_dup(arena, vdir);
@@ -1376,26 +1376,26 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallFetchOps_install(void *self, const ch
             lrow->ipath = ct_pkg_pkg_pathf(arena, "%s/%s", vdir, ct_Vec_pkg__LockRow_at(&lrows, i)->ns);
         }
         if ((!ct_Vec_pkg__LockRow_at(&lrows, i)->ipath))         {
-            int _ct_retval941 = 1;
-            return _ct_retval941;
+            int _ct_retval946 = 1;
+            return _ct_retval946;
         }
         if (ct_pkg_PkgMetaNs_pkg_read_meta(vdir, (&cf), (&lf), (&rq)) != 0)         {
             fprintf(stderr, "ctc: package '%s' has metadata that does not fit\n", ct_Vec_pkg__LockRow_at(&lrows, i)->name);
-            int _ct_retval942 = 1;
-            return _ct_retval942;
+            int _ct_retval947 = 1;
+            return _ct_retval947;
         }
         if (ct_pkg_PkgMetaNs_pkg_check_requires(ct_Vec_pkg__LockRow_at(&lrows, i)->name, rq) != 0)         {
             if ((!_self->force))             {
                 fprintf(stderr, "ctc: use --force to install anyway\n");
-                int _ct_retval943 = 1;
-                return _ct_retval943;
+                int _ct_retval948 = 1;
+                return _ct_retval948;
             }
             fprintf(stderr, "ctc: continuing despite the requires mismatch (--force)\n");
         }
         if (((ct_pkg_PkgTextNs_pkgo_append_words(arena, (&allcf), (&allcfcap), cf) != 0) || (ct_pkg_PkgTextNs_pkgo_append_words(arena, (&alldf), (&alldfcap), lf) != 0)))         {
             fprintf(stderr, "ctc: package flags are too long\n");
-            int _ct_retval944 = 1;
-            return _ct_retval944;
+            int _ct_retval949 = 1;
+            return _ct_retval949;
         }
     }
     d = opendir(".");
@@ -1490,31 +1490,31 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallFetchOps_install(void *self, const ch
         closedir(d);
     }
     if (rc != 0)     {
-        int _ct_retval945 = 1;
-        return _ct_retval945;
+        int _ct_retval950 = 1;
+        return _ct_retval950;
     }
     if (((allcf != 0) && allcf[0]))     {
         rc = ct_pkg_PkgGitNs_pkgo_sh_quote_flags(arena, allcf, (&qcf), (&qcfcap));
         if (rc == (-2))         {
             fprintf(stderr, "ctc: package cflags contain a shell metacharacter; refusing to print a build command\n");
-            int _ct_retval946 = 1;
-            return _ct_retval946;
+            int _ct_retval951 = 1;
+            return _ct_retval951;
         }
         if (rc != 0)         {
-            int _ct_retval947 = 1;
-            return _ct_retval947;
+            int _ct_retval952 = 1;
+            return _ct_retval952;
         }
     }
     if (((alldf != 0) && alldf[0]))     {
         rc = ct_pkg_PkgGitNs_pkgo_sh_quote_flags(arena, alldf, (&qlf), (&qlfcap));
         if (rc == (-2))         {
             fprintf(stderr, "ctc: package ldflags contain a shell metacharacter; refusing to print a build command\n");
-            int _ct_retval948 = 1;
-            return _ct_retval948;
+            int _ct_retval953 = 1;
+            return _ct_retval953;
         }
         if (rc != 0)         {
-            int _ct_retval949 = 1;
-            return _ct_retval949;
+            int _ct_retval954 = 1;
+            return _ct_retval954;
         }
     }
     printf("%s build", prog);
@@ -1551,8 +1551,8 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallFetchOps_install(void *self, const ch
     }
     printf(" -o build\n");
     printf("# lock-format: v2\n");
-    int _ct_retval950 = 0;
-    return _ct_retval950;
+    int _ct_retval955 = 0;
+    return _ct_retval955;
 }
 
 const struct pkg_PkgInstallFetchOps_vtbl ct_pkg_PkgInstall_pkg_PkgInstallFetchOps_vtable = {
@@ -1659,9 +1659,9 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallMainOps_install_main(void *self, int 
     cline = 0;
     clinecap = 0;
     if (((((((!cname) || (!cpub)) || (!cver)) || (!cns)) || (!ckey)) || (!cval)))     {
-        int _ct_retval951 = 1;
+        int _ct_retval956 = 1;
         if (cqueue.h != 0) (void)ct_Vec_char_p_release(&cqueue);
-        return _ct_retval951;
+        return _ct_retval956;
     }
     if (((argc > 1) && (strcmp(argv[0], "check") == 0)))     {
         for (ai = 2; ai < argc; ai++)         {
@@ -1669,41 +1669,41 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallMainOps_install_main(void *self, int 
                 printf("usage: %s pkg check <dir>\n", arena->prog);
                 printf("  read-only: PK-1 ct.pkg, PK-2 name/publisher/version/ns-root,\n");
                 printf("  PK-5 ns-root shape, PK-8 no absolute -I in the package tree\n");
-                int _ct_retval952 = 0;
+                int _ct_retval957 = 0;
                 if (cqueue.h != 0) (void)ct_Vec_char_p_release(&cqueue);
-                return _ct_retval952;
+                return _ct_retval957;
             }
             if (((strcmp(argv[ai], "-v") == 0) || (strcmp(argv[ai], "--version") == 0)))             {
                 printf("%s v%s\n", arena->prog, arena->version);
-                int _ct_retval953 = 0;
+                int _ct_retval958 = 0;
                 if (cqueue.h != 0) (void)ct_Vec_char_p_release(&cqueue);
-                return _ct_retval953;
+                return _ct_retval958;
             }
             if (argv[ai][0] == '-')             {
                 fprintf(stderr, "ctc: unknown option '%s'\n", argv[ai]);
-                int _ct_retval954 = 1;
+                int _ct_retval959 = 1;
                 if (cqueue.h != 0) (void)ct_Vec_char_p_release(&cqueue);
-                return _ct_retval954;
+                return _ct_retval959;
             }
         }
         if (argc != 2)         {
             fprintf(stderr, "usage: %s pkg check <dir>\n", arena->prog);
-            int _ct_retval955 = 1;
+            int _ct_retval960 = 1;
             if (cqueue.h != 0) (void)ct_Vec_char_p_release(&cqueue);
-            return _ct_retval955;
+            return _ct_retval960;
         }
         cpath = ct_pkg_pkg_pathf(arena, "%s/ct.pkg", argv[1]);
         if ((!cpath))         {
-            int _ct_retval956 = 1;
+            int _ct_retval961 = 1;
             if (cqueue.h != 0) (void)ct_Vec_char_p_release(&cqueue);
-            return _ct_retval956;
+            return _ct_retval961;
         }
         cf = fopen(cpath, "r");
         if (cf == NULL)         {
             fprintf(stderr, "ctc: cannot read '%s'\n", cpath);
-            int _ct_retval957 = 1;
+            int _ct_retval962 = 1;
             if (cqueue.h != 0) (void)ct_Vec_char_p_release(&cqueue);
-            return _ct_retval957;
+            return _ct_retval962;
         }
         cname[0] = 0;
         cpub[0] = 0;
@@ -1778,36 +1778,36 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallMainOps_install_main(void *self, int 
             cbads = 1;
         }
         if (cbads)         {
-            int _ct_retval958 = 1;
+            int _ct_retval963 = 1;
             if (cqueue.h != 0) (void)ct_Vec_char_p_release(&cqueue);
-            return _ct_retval958;
+            return _ct_retval963;
         }
         if (((cns[0] == '/') || (strstr(cns, "..") != NULL)))         {
             fprintf(stderr, "ctc: ns-root '%s' must be a relative path without '..'\n", cns);
-            int _ct_retval959 = 1;
+            int _ct_retval964 = 1;
             if (cqueue.h != 0) (void)ct_Vec_char_p_release(&cqueue);
-            return _ct_retval959;
+            return _ct_retval964;
         }
         cdir = ct_pkg_pkg_pathf(arena, "%s/%s", argv[1], cns);
         if ((!cdir))         {
-            int _ct_retval960 = 1;
+            int _ct_retval965 = 1;
             if (cqueue.h != 0) (void)ct_Vec_char_p_release(&cqueue);
-            return _ct_retval960;
+            return _ct_retval965;
         }
         if (((stat(cdir, (&cst)) != 0) || (!S_ISDIR(cst.st_mode))))         {
             fprintf(stderr, "ctc: ns-root '%s' of '%s/%s' is not a directory\n", cdir, cpub, cname);
-            int _ct_retval961 = 1;
+            int _ct_retval966 = 1;
             if (cqueue.h != 0) (void)ct_Vec_char_p_release(&cqueue);
-            return _ct_retval961;
+            return _ct_retval966;
         }
         cfound = 0;
         cqh = 0;
         cqt = 0;
         ct_Vec_char_p_set(&cqueue, cqt, ct_pkg_PkgTextBufNs_pkgo_text_dup(arena, argv[1]));
         if ((!ct_Vec_char_p_get(&cqueue, cqt)))         {
-            int _ct_retval962 = 1;
+            int _ct_retval967 = 1;
             if (cqueue.h != 0) (void)ct_Vec_char_p_release(&cqueue);
-            return _ct_retval962;
+            return _ct_retval967;
         }
         cqt++;
         while (((cqh < cqt) && (!cfound)))         {
@@ -1830,9 +1830,9 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallMainOps_install_main(void *self, int 
                     if (S_ISDIR(cst.st_mode))                     {
                         ct_Vec_char_p_set(&cqueue, cqt, ct_pkg_PkgTextBufNs_pkgo_text_dup(arena, cpath));
                         if ((!ct_Vec_char_p_get(&cqueue, cqt)))                         {
-                            int _ct_retval963 = 1;
+                            int _ct_retval968 = 1;
                             if (cqueue.h != 0) (void)ct_Vec_char_p_release(&cqueue);
-                            return _ct_retval963;
+                            return _ct_retval968;
                         }
                         cqt++;
                         continue;
@@ -1876,23 +1876,23 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallMainOps_install_main(void *self, int 
         }
         if (cfound)         {
             fprintf(stderr, "ctc: '%s' contains an absolute -I\n", cpath);
-            int _ct_retval964 = 1;
+            int _ct_retval969 = 1;
             if (cqueue.h != 0) (void)ct_Vec_char_p_release(&cqueue);
-            return _ct_retval964;
+            return _ct_retval969;
         }
         printf("ok: 4 criteria\n");
-        int _ct_retval965 = 0;
+        int _ct_retval970 = 0;
         if (cqueue.h != 0) (void)ct_Vec_char_p_release(&cqueue);
-        return _ct_retval965;
+        return _ct_retval970;
     }
     for (ai = 0; ai < argc; ai++)     {
         if (((strcmp(argv[ai], "-h") == 0) || (strcmp(argv[ai], "--help") == 0)))         {
             printf("usage: %s install [--force]\n", arena->prog);
             printf("  verify the store against ct.lock and print the suggested build command\n");
             printf("  --force  install even when a package 'requires' this compiler version\n");
-            int _ct_retval966 = 0;
+            int _ct_retval971 = 0;
             if (cqueue.h != 0) (void)ct_Vec_char_p_release(&cqueue);
-            return _ct_retval966;
+            return _ct_retval971;
         }
         if (strcmp(argv[ai], "--force") == 0)         {
             _self->force = 1;
@@ -1900,24 +1900,24 @@ static int ct_pkg_PkgInstall_pkg_PkgInstallMainOps_install_main(void *self, int 
         }
         if (((strcmp(argv[ai], "-v") == 0) || (strcmp(argv[ai], "--version") == 0)))         {
             printf("%s v%s\n", arena->prog, arena->version);
-            int _ct_retval967 = 0;
+            int _ct_retval972 = 0;
             if (cqueue.h != 0) (void)ct_Vec_char_p_release(&cqueue);
-            return _ct_retval967;
+            return _ct_retval972;
         }
         if (argv[ai][0] == '-')         {
             fprintf(stderr, "ctc: unknown option '%s'\n", argv[ai]);
-            int _ct_retval968 = 1;
+            int _ct_retval973 = 1;
             if (cqueue.h != 0) (void)ct_Vec_char_p_release(&cqueue);
-            return _ct_retval968;
+            return _ct_retval973;
         }
         fprintf(stderr, "ctc: unexpected argument '%s'\n", argv[ai]);
-        int _ct_retval969 = 1;
+        int _ct_retval974 = 1;
         if (cqueue.h != 0) (void)ct_Vec_char_p_release(&cqueue);
-        return _ct_retval969;
+        return _ct_retval974;
     }
-    int _ct_retval970 = _self->__pkg_pkginstallfetchops_vptr->install(_self, arena->prog);
+    int _ct_retval975 = _self->__pkg_pkginstallfetchops_vptr->install(_self, arena->prog);
     if (cqueue.h != 0) (void)ct_Vec_char_p_release(&cqueue);
-    return _ct_retval970;
+    return _ct_retval975;
 }
 
 /* selfhost/ct-ast/pkg/PkgInstall.type.ct:1775 */

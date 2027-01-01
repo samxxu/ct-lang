@@ -3421,12 +3421,13 @@ impl ExprAtomNameOps for ExprAtom {
                     const char *vt = "";
                     const char *vbuf;
                     struct ParseCtx *w11_ctx_232 = h_expr->wire.sym->ctx();
-                    if (h_expr->wire.sup->ps_expr_type_text( ain, &vt) == 0
+                    match (1) {
+                        1 if h_expr->wire.sup->ps_expr_type_text( ain, &vt) == 0
                         && (*h_expr->wire.arena->node(ain)).kind == N_VAR
-                        && (vbuf = w11_ctx_232->var_type_text((*h_expr->wire.arena->node(ain)).text2)) != 0)
-                        t = source::ct_internf("%s *", vbuf);
-                    else if (vt[0])
-                        t = source::ct_internf("%s *", vt);
+                        && (vbuf = w11_ctx_232->var_type_text((*h_expr->wire.arena->node(ain)).text2)) != 0 => { t = source::ct_internf("%s *", vbuf); }
+                        1 if vt[0] => { t = source::ct_internf("%s *", vt); }
+                        _ => { }
+                    }
                     if (!t) return h_expr->wire.sup->ps_fail( "out of memory");
                 } else if ((*h_expr->wire.arena->node(a1)).kind == N_VAR) {
                 struct ParseCtx *w11_ctx_233 = h_expr->wire.sym->ctx();
@@ -6014,12 +6015,13 @@ impl ExprPostfixTailOps for ExprPostfix {
                 }
                 if (typed) {
                     lbl = "function pointer";
-                    if ((*h_expr->wire.arena->node(n)).kind == N_VAR)
-                        lbl = (*h_expr->wire.arena->node(n)).text2;
-                    else if ((*h_expr->wire.arena->node(n)).kind == N_DEREF
+                    match (1) {
+                        1 if (*h_expr->wire.arena->node(n)).kind == N_VAR => { lbl = (*h_expr->wire.arena->node(n)).text2; }
+                        1 if (*h_expr->wire.arena->node(n)).kind == N_DEREF
                              && (*h_expr->wire.arena->node((*h_expr->wire.arena->node(n)).a)).kind
-                                == N_VAR)
-                        lbl = (*h_expr->wire.arena->node((*h_expr->wire.arena->node(n)).a)).text2;
+                                == N_VAR => { lbl = (*h_expr->wire.arena->node((*h_expr->wire.arena->node(n)).a)).text2; }
+                        _ => { }
+                    }
                     if (grammar::TypeChkNs::chk_callptr_args(ppt, lbl, args, source::PosNs::new(pcl, pcc)) != 0)
                         return -1;
                 }
@@ -6104,12 +6106,15 @@ impl ExprChainOps for ExprChain {
         if (left < 0) return -1;
         while (h_expr->wire.stream.peek() == T_PUNCT) {
             op = 0;
-            if (h_expr->wire.stream.tok_is("<")) op = B_LT;
-            else if (h_expr->wire.stream.tok_is(">")) op = B_GT;
-            else if (h_expr->wire.stream.tok_is("<=")) op = B_LE;
-            else if (h_expr->wire.stream.tok_is(">=")) op = B_GE;
-            else if (h_expr->wire.stream.tok_is("==")) op = B_EQ;
-            else if (h_expr->wire.stream.tok_is("!=")) op = B_NE;
+            match (1) {
+                1 if h_expr->wire.stream.tok_is("<") => { op = B_LT; }
+                1 if h_expr->wire.stream.tok_is(">") => { op = B_GT; }
+                1 if h_expr->wire.stream.tok_is("<=") => { op = B_LE; }
+                1 if h_expr->wire.stream.tok_is(">=") => { op = B_GE; }
+                1 if h_expr->wire.stream.tok_is("==") => { op = B_EQ; }
+                1 if h_expr->wire.stream.tok_is("!=") => { op = B_NE; }
+                _ => { }
+            }
             if (op == 0) break;
             h_expr->wire.sup->ps_lex_next();
             right = self->expr_parse_shift();
@@ -6742,16 +6747,19 @@ impl ExprParseOps for Expr {
                 if (vi >= 0 && w11_scope_222->var_at(vi)->autodrop)
                     return self->wire.sup->ps_fail( "an 'own' variable can only be assigned in a statement");
             }
-            if (oc == '+') op = 1;
-            else if (oc == '-') op = 2;
-            else if (oc == '*') op = 3;
-            else if (oc == '/') op = 4;
-            else if (oc == '%') op = 5;
-            else if (oc == '&') op = 6;
-            else if (oc == '|') op = 7;
-            else if (oc == '^') op = 8;
-            else if (oc == '<') op = 9;
-            else if (oc == '>') op = 10;
+            match (1) {
+                1 if oc == '+' => { op = 1; }
+                1 if oc == '-' => { op = 2; }
+                1 if oc == '*' => { op = 3; }
+                1 if oc == '/' => { op = 4; }
+                1 if oc == '%' => { op = 5; }
+                1 if oc == '&' => { op = 6; }
+                1 if oc == '|' => { op = 7; }
+                1 if oc == '^' => { op = 8; }
+                1 if oc == '<' => { op = 9; }
+                1 if oc == '>' => { op = 10; }
+                _ => { }
+            }
             self->wire.sup->ps_lex_next();
             /* the right side of an assignment is one of the value positions,
                so it may carry an `into` block (Phase 30 S3) */
@@ -7157,14 +7165,18 @@ impl ExprPostfixParseOps for Expr {
                     int is_void = 0, is_int = 0;
                     if (self->wire.sup->ps_expr_type_text(e, &cs) != 0 || !cs)
                         cs = "";
-                    if (cs[0] && strchr(cs, '*')) {
+                    match (1) {
+                        1 if cs[0] && strchr(cs, '*') => {
                         if (strstr(cs, "void") != 0) is_void = 1;
-                    } else if (cs[0] && strstr(cs, "struct ") == 0
+                    }
+                        1 if cs[0] && strstr(cs, "struct ") == 0
                                && strstr(cs, "union ") == 0
                                && strchr(cs, '[') == 0
                                && strstr(cs, "double") == 0
-                               && strstr(cs, "float") == 0) {
+                               && strstr(cs, "float") == 0 => {
                         is_int = 1;
+                    }
+                        _ => { }
                     }
                     if (is_void || is_int) {
                         if (diag::DiagWarn::unsafe_warn(source::PosNs::new(cline, ccol), 21,

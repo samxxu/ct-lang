@@ -106,10 +106,10 @@ int ct_grammar_StmtRangeTextNs_map_brace_target_text(struct symbols_Symbols * sy
     if (strpbrk(base, " *[("))     {
         return 0;
     }
-    struct symbols_AdtTable * _ct_tmp332 = ct_symbols_Symbols_adt(sym);
-    ins = _ct_tmp332->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp332->regs->inst, 0);
-    struct symbols_AdtTable * _ct_tmp333 = ct_symbols_Symbols_adt(sym);
-    ii = _ct_tmp333->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp333->regs->inst, base);
+    struct symbols_AdtTable * _ct_tmp337 = ct_symbols_Symbols_adt(sym);
+    ins = _ct_tmp337->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp337->regs->inst, 0);
+    struct symbols_AdtTable * _ct_tmp338 = ct_symbols_Symbols_adt(sym);
+    ii = _ct_tmp338->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp338->regs->inst, base);
     if (((!ins) || (ii < 0)))     {
         return 0;
     }
@@ -225,10 +225,10 @@ int ct_grammar_StmtRangeTextNs_range_vec_target_text(struct symbols_Symbols * sy
     if (strpbrk(base, " *[("))     {
         return 0;
     }
-    struct symbols_AdtTable * _ct_tmp334 = ct_symbols_Symbols_adt(sym);
-    ins = _ct_tmp334->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp334->regs->inst, 0);
-    struct symbols_AdtTable * _ct_tmp335 = ct_symbols_Symbols_adt(sym);
-    ii = _ct_tmp335->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp335->regs->inst, base);
+    struct symbols_AdtTable * _ct_tmp339 = ct_symbols_Symbols_adt(sym);
+    ins = _ct_tmp339->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp339->regs->inst, 0);
+    struct symbols_AdtTable * _ct_tmp340 = ct_symbols_Symbols_adt(sym);
+    ii = _ct_tmp340->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp340->regs->inst, base);
     if (((!ins) || (ii < 0)))     {
         return 0;
     }
