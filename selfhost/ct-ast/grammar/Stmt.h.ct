@@ -1366,17 +1366,22 @@ impl StmtBraceOps for StmtBrace {
         const char *sbuf = "";
         int j, kind = 0;
 
-        if ((*h_e->wire.arena->node(n)).kind == N_STR) {
-            if (!self->map_decode_str_text(n, &sbuf)) return 0;
-            kind = 2;
-        } else if ((*h_e->wire.arena->node(n)).kind == N_VAR
-                   && w11_ctx_129->is_const_name((*h_e->wire.arena->node(n)).text2)) {
+        match (1) {
+            1 if (*h_e->wire.arena->node(n)).kind == N_STR => {
+                if (!self->map_decode_str_text(n, &sbuf)) return 0;
+                kind = 2;
+            }
+            1 if (*h_e->wire.arena->node(n)).kind == N_VAR
+                   && w11_ctx_129->is_const_name((*h_e->wire.arena->node(n)).text2) => {
                    struct ParseCtx *w11_ctx_130 = h_e->wire.sym->ctx();
-            sbuf = w11_ctx_130->var_cname_text((*h_e->wire.arena->node(n)).text2);
-            if (!sbuf) return 0;
-            kind = 3;
-        } else if (h_e->slices.switch_->map_fold_num( n, &nv)) {
-            kind = 1;
+                sbuf = w11_ctx_130->var_cname_text((*h_e->wire.arena->node(n)).text2);
+                if (!sbuf) return 0;
+                kind = 3;
+            }
+            1 if h_e->slices.switch_->map_fold_num( n, &nv) => {
+                kind = 1;
+            }
+            _ => { }
         }
         if (kind == 0) return 0;
         if (kind == 1) {
@@ -1386,26 +1391,30 @@ impl StmtBraceOps for StmtBrace {
             *disp = sbuf;
         }
         for (j = 0; j < count; j++) {
-            if (kind == 1) {
-                if (h_e->slices.switch_->map_fold_num( keys[j], &pv) && pv == nv) {
-                    *first = (*h_e->wire.arena->node(keys[j])).line;
-                    return 1;
+            match (1) {
+                1 if kind == 1 => {
+                    if (h_e->slices.switch_->map_fold_num( keys[j], &pv) && pv == nv) {
+                        *first = (*h_e->wire.arena->node(keys[j])).line;
+                        return 1;
+                    }
                 }
-            } else if (kind == 2) {
-                const char *pb;
-                if (self->map_decode_str_text(keys[j], &pb)
-                    && strcmp(pb, sbuf) == 0) {
-                    *first = (*h_e->wire.arena->node(keys[j])).line;
-                    return 1;
+                1 if kind == 2 => {
+                    const char *pb;
+                    if (self->map_decode_str_text(keys[j], &pb)
+                        && strcmp(pb, sbuf) == 0) {
+                        *first = (*h_e->wire.arena->node(keys[j])).line;
+                        return 1;
+                    }
                 }
-            } else {
-                const char *pb;
-                struct ParseCtx *w11_ctx_131 = h_e->wire.sym->ctx();
-                if ((*h_e->wire.arena->node(keys[j])).kind == N_VAR
-                    && (pb = w11_ctx_131->var_cname_text((*h_e->wire.arena->node(keys[j])).text2)) != 0
-                    && strcmp(pb, sbuf) == 0) {
-                    *first = (*h_e->wire.arena->node(keys[j])).line;
-                    return 1;
+                _ => {
+                    const char *pb;
+                    struct ParseCtx *w11_ctx_131 = h_e->wire.sym->ctx();
+                    if ((*h_e->wire.arena->node(keys[j])).kind == N_VAR
+                        && (pb = w11_ctx_131->var_cname_text((*h_e->wire.arena->node(keys[j])).text2)) != 0
+                        && strcmp(pb, sbuf) == 0) {
+                        *first = (*h_e->wire.arena->node(keys[j])).line;
+                        return 1;
+                    }
                 }
             }
         }
@@ -1579,13 +1588,17 @@ impl StmtAssignOps for StmtAssign {
                    it stays valid. */
                 if ((*h_e->wire.arena->node(n)).text3[0] == 0) {
                     int hk = h_e->wire.sup->ps_str_handle_kind( typebuf);
-                    if (hk == 3 || hk == 4) {
-                        if (self->own->str_escape_op(2, (*h_e->wire.arena->node(n)).a, name,
-                                          hk, source::PosNs::new(iline, icol), dline, 0) != 0)
-                            return -1;
-                    } else if (hk == 1 || hk == 2) {
-                        self->own->str_escape_op(3, (*h_e->wire.arena->node(n)).a, name,
-                                      hk, source::PosNs::new(0, 0), 0, 0);
+                    match (1) {
+                        1 if hk == 3 || hk == 4 => {
+                            if (self->own->str_escape_op(2, (*h_e->wire.arena->node(n)).a, name,
+                                              hk, source::PosNs::new(iline, icol), dline, 0) != 0)
+                                return -1;
+                        }
+                        1 if hk == 1 || hk == 2 => {
+                            self->own->str_escape_op(3, (*h_e->wire.arena->node(n)).a, name,
+                                          hk, source::PosNs::new(0, 0), 0, 0);
+                        }
+                        _ => { }
                     }
                 }
                 /* Phase 31 S23b (L31-23): a view binding (a container, a `V *` or a
@@ -1645,42 +1658,46 @@ impl StmtAssignOps for StmtAssign {
                         char *raw;
                         char *fixed;
                         int off, k, fixedcap;
-                        if (StmtRangeTextNs::range_vec_target_text(h_e->wire.sym, typebuf, &elemtype, &iname)) {
-                            /* Phase 31 S11a: `Vec<T> v = {…}` lowers to `from(…, n)`.
-                               Handled before the raw capture so the element list
-                               stays a structured expression chain. A `static`
-                               local cannot call the constructor during C static
-                               initialization, so it is refused with the global
-                               text (L31-10). */
-                            if (h_e->decl.static_decl)
-                                return diag::DiagBanner::sem_error(source::PosNs::new(h_e->wire.stream.line(), h_e->wire.stream.tokstart() - h_e->wire.stream.lstart() + 1),
-                                    "a Vec brace initializer is only supported in a local declaration",
-                                    PsUtilNs::path());
-                            e = self->brace->parse_vec_brace_init(elemtype, iname);
-                            if (e < 0) return -1;
-                        } else if (StmtRangeTextNs::map_brace_target_text(h_e->wire.sym, typebuf, &entrytype, &mapname,
-                                                         &ktype, &vtype)) {
-                            /* Phase 31 S14a: `Map<K, V> m = {k: v, …}` lowers to
-                               `Map_<enc>_from((MapEntry_<enc>[]){ … }, n)`. A
-                               `static` local cannot call the constructor during C
-                               static initialization (the global refusal lands in
-                               its own slice). */
-                            if (h_e->decl.static_decl)
-                                return diag::DiagBanner::sem_error(source::PosNs::new(h_e->wire.stream.line(), h_e->wire.stream.tokstart() - h_e->wire.stream.lstart() + 1),
-                                    "a Map brace initializer is only supported in a local declaration",
-                                    PsUtilNs::path());
-                            e = self->brace->parse_map_brace_init(entrytype, mapname,
-                                                     ktype, vtype);
-                            if (e < 0) return -1;
-                        } else if (!h_e->decl.static_decl && !h_e->decl.for_init
+                        match (1) {
+                            1 if StmtRangeTextNs::range_vec_target_text(h_e->wire.sym, typebuf, &elemtype, &iname) => {
+                                /* Phase 31 S11a: `Vec<T> v = {…}` lowers to `from(…, n)`.
+                                   Handled before the raw capture so the element list
+                                   stays a structured expression chain. A `static`
+                                   local cannot call the constructor during C static
+                                   initialization, so it is refused with the global
+                                   text (L31-10). */
+                                if (h_e->decl.static_decl)
+                                    return diag::DiagBanner::sem_error(source::PosNs::new(h_e->wire.stream.line(), h_e->wire.stream.tokstart() - h_e->wire.stream.lstart() + 1),
+                                        "a Vec brace initializer is only supported in a local declaration",
+                                        PsUtilNs::path());
+                                e = self->brace->parse_vec_brace_init(elemtype, iname);
+                                if (e < 0) return -1;
+                            }
+                            1 if StmtRangeTextNs::map_brace_target_text(h_e->wire.sym, typebuf, &entrytype, &mapname,
+                                                             &ktype, &vtype) => {
+                                /* Phase 31 S14a: `Map<K, V> m = {k: v, …}` lowers to
+                                   `Map_<enc>_from((MapEntry_<enc>[]){ … }, n)`. A
+                                   `static` local cannot call the constructor during C
+                                   static initialization (the global refusal lands in
+                                   its own slice). */
+                                if (h_e->decl.static_decl)
+                                    return diag::DiagBanner::sem_error(source::PosNs::new(h_e->wire.stream.line(), h_e->wire.stream.tokstart() - h_e->wire.stream.lstart() + 1),
+                                        "a Map brace initializer is only supported in a local declaration",
+                                        PsUtilNs::path());
+                                e = self->brace->parse_map_brace_init(entrytype, mapname,
+                                                         ktype, vtype);
+                                if (e < 0) return -1;
+                            }
+                            1 if !h_e->decl.static_decl && !h_e->decl.for_init
                                    && (*h_e->wire.arena->node(n)).text3[0] == 0
                                    && self->agg->agg_lookahead_has_method()
-                                   && (asi = self->agg->agg_struct_index(typebuf)) >= 0) {
-                            /* LANG-45 S1b: a flat positional list with a method
-                               call becomes structured field writes. */
-                            e = self->agg->parse_struct_agg_init(n, asi);
-                            if (e < 0) return -1;
-                        } else {
+                                   && (asi = self->agg->agg_struct_index(typebuf)) >= 0 => {
+                                /* LANG-45 S1b: a flat positional list with a method
+                                   call becomes structured field writes. */
+                                e = self->agg->parse_struct_agg_init(n, asi);
+                                if (e < 0) return -1;
+                            }
+                            _ => {
                         /* V29-4: a Map has no C aggregate initializer; the cursor
                            still sits on `{`, so the refusal is positioned. */
                         if (h_e->wire.ex->slices.static_type->container_init_check(typebuf) != 0) return -1;
@@ -1718,6 +1735,7 @@ impl StmtAssignOps for StmtAssign {
                         source::TextNs::release(&fixed, &fixedcap);
                         (*h_e->wire.arena->node(e)).num = off;
                         (*h_e->wire.arena->node(e)).aux = 1;
+                            }
                         }
         return e;
     }
@@ -1749,44 +1767,48 @@ impl StmtAssignOps for StmtAssign {
                                 svi = w11_ctx_137->find_var((*h_e->wire.arena->node(e)).text2);
                                 if (svi < 0)
                                     return h_e->wire.sup->ps_fail( "slice initializer is not a declared value");
-                                if (w11_scope_141->var_at(svi)->is_slice) {
-                                struct Scope *w11_scope_139 = h_e->wire.sym->scope();
-                                    if (strcmp(w11_scope_139->var_at(svi)->slice_elem, slice_elem) != 0)
-                                        return diag::DiagBanner::sem_error(source::PosNs::new(dline, dcol),
-                                            "slice element type does not match the declaration",
-                                            PsUtilNs::path());
-                                    sroot = w11_scope_139->var_at(svi)->slice_escape;
-                                } else if (w11_scope_141->var_at(svi)->is_array
-                                           && !w11_scope_141->var_at(svi)->is_fnparam) {
+                                match (1) {
+                                    1 if w11_scope_141->var_at(svi)->is_slice => {
+                                    struct Scope *w11_scope_139 = h_e->wire.sym->scope();
+                                        if (strcmp(w11_scope_139->var_at(svi)->slice_elem, slice_elem) != 0)
+                                            return diag::DiagBanner::sem_error(source::PosNs::new(dline, dcol),
+                                                "slice element type does not match the declaration",
+                                                PsUtilNs::path());
+                                        sroot = w11_scope_139->var_at(svi)->slice_escape;
+                                    }
+                                    1 if w11_scope_141->var_at(svi)->is_array
+                                           && !w11_scope_141->var_at(svi)->is_fnparam => {
                                            struct Scope *w11_scope_142 = h_e->wire.sym->scope();
-                                    if (strcmp(w11_scope_142->var_at(svi)->type, slice_elem) != 0)
+                                        if (strcmp(w11_scope_142->var_at(svi)->type, slice_elem) != 0)
+                                            return diag::DiagBanner::sem_error(source::PosNs::new(dline, dcol),
+                                                "slice element type does not match the array",
+                                                PsUtilNs::path());
+                                        if (strchr(w11_scope_142->var_at(svi)->dims, '('))
+                                            return diag::DiagBanner::sem_error(source::PosNs::new(dline, dcol),
+                                                "slice element type does not match the array declarator",
+                                                PsUtilNs::path());
+                                        cname2 = w11_scope_142->var_at(svi)->cname;
+                                        raw2 = source::ct_internf(
+                                                 "(struct _ct_slice){ (void *)(%s), (int)(sizeof(%s) / sizeof((%s)[0])) }",
+                                                 cname2, cname2, cname2);
+                                        if (!raw2) return h_e->wire.sup->ps_fail( "out of memory");
+                                        e = h_e->wire.sup->ps_new_node( N_RAW);
+                                        if (e < 0) return -1;
+                                        off2 = ast::StrPool::get()->begin();
+                                        for (k2 = 0; raw2[k2]; k2++)
+                                            if (ast::StrPool::get()->put( raw2[k2]) != 0)
+                                                return h_e->wire.sup->ps_fail( "initializer is too long");
+                                        ast::StrPool::get()->end();
+                                        (*h_e->wire.arena->node(e)).num = off2;
+                                        (*h_e->wire.arena->node(e)).aux = 1;
+                                        sroot = !w11_scope_142->var_at(svi)->is_global
+                                                && !w11_scope_142->var_at(svi)->is_static;
+                                    }
+                                    _ => {
                                         return diag::DiagBanner::sem_error(source::PosNs::new(dline, dcol),
-                                            "slice element type does not match the array",
+                                            "a slice can only be initialized from an array or another slice",
                                             PsUtilNs::path());
-                                    if (strchr(w11_scope_142->var_at(svi)->dims, '('))
-                                        return diag::DiagBanner::sem_error(source::PosNs::new(dline, dcol),
-                                            "slice element type does not match the array declarator",
-                                            PsUtilNs::path());
-                                    cname2 = w11_scope_142->var_at(svi)->cname;
-                                    raw2 = source::ct_internf(
-                                             "(struct _ct_slice){ (void *)(%s), (int)(sizeof(%s) / sizeof((%s)[0])) }",
-                                             cname2, cname2, cname2);
-                                    if (!raw2) return h_e->wire.sup->ps_fail( "out of memory");
-                                    e = h_e->wire.sup->ps_new_node( N_RAW);
-                                    if (e < 0) return -1;
-                                    off2 = ast::StrPool::get()->begin();
-                                    for (k2 = 0; raw2[k2]; k2++)
-                                        if (ast::StrPool::get()->put( raw2[k2]) != 0)
-                                            return h_e->wire.sup->ps_fail( "initializer is too long");
-                                    ast::StrPool::get()->end();
-                                    (*h_e->wire.arena->node(e)).num = off2;
-                                    (*h_e->wire.arena->node(e)).aux = 1;
-                                    sroot = !w11_scope_142->var_at(svi)->is_global
-                                            && !w11_scope_142->var_at(svi)->is_static;
-                                } else {
-                                    return diag::DiagBanner::sem_error(source::PosNs::new(dline, dcol),
-                                        "a slice can only be initialized from an array or another slice",
-                                        PsUtilNs::path());
+                                    }
                                 }
                             }
                             NodeKind.NK_CALL() => {
