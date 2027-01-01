@@ -1,0 +1,46 @@
+/* LANG-79 E1: built-in Option<T> / Result<T, E> are matchable as a
+   two-variant virtual ADT (Option.Some/None, Result.Ok/Err), in statement
+   and expression form, with `?` untouched and the struct layout unchanged. */
+#include <stdio.h>
+
+Result<int, char *> load(int n)
+{
+    if (n < 0) return err: (Result<int, char *>){ 0, 0, "bad" };
+    return (Result<int, char *>){ 1, n * 2, 0 };
+}
+
+int value_or(Result<int, char *> r, int dflt)
+{
+    match (r) {
+        Result.Ok(v) => { return v; }
+        Result.Err(_) => { return dflt; }
+    }
+    return dflt;
+}
+
+int opt_val(Option<int> o)
+{
+    return match (o) {
+        Option.Some(v) => v * 3,
+        Option.None() => -1,
+    };
+}
+
+Result<int, char *> via_try(int n)
+{
+    int v = load(n)?;
+    return (Result<int, char *>){ 1, v + 1, 0 };
+}
+
+int main(void)
+{
+    Result<int, char *> a = load(5);
+    Result<int, char *> b = load(-1);
+    Result<int, char *> c = via_try(7);
+    Option<int> s = { 1, 4 };
+    Option<int> n = { 0, 0 };
+    printf("%d %d %d %d %d %d\n",
+           value_or(a, 0), value_or(b, 99), opt_val(s), opt_val(n),
+           value_or(c, -1), value_or(via_try(-2), 77));
+    return 0;
+}

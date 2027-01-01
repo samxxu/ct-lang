@@ -148,15 +148,16 @@ if [ -f "$tmp/adt.c" ]; then
     else
         bad "an ADT product mentions a vtable / vptr"
     fi
-    # no fallthrough: the arms are an if / else-if / else chain
-    if has "$c" "_ct_match0" && has "$c" "_ct_match0.tag == 0" \
-       && has "$c" "else " && no "$c" "switch ("; then
+    # LANG-79 E2: a pure tag match emits a C switch; break-bearing arms keep
+    # the if/else form (loopbreak below), and the exhaustive tail aborts.
+    if has "$c" "switch (" && has "$c" "default: { extern void abort(void); abort(); }" \
+       && no "$c" "if (1 &&"; then
         ok
     else
-        bad "the match is not emitted as an if / else chain"
+        bad "the pure-tag match is not emitted as a switch"
     fi
     # a pointer subject reads through `->`, a value subject through `.`
-    if has "$c" "->tag == 0" && has "$c" "->u.Circle.r"; then
+    if grep -Eq 'switch \(_ct_match[0-9]+->tag\)' "$c" && has "$c" "->u.Circle.r"; then
         ok
     else
         bad "a pointer subject is not read through '->'"
@@ -280,10 +281,10 @@ else
     else
         bad "the cross-unit ADT product did not build and run: $(cat "$tmp/o" 2>/dev/null)"
     fi
-    if has "$tmp/x/out/prog.c" "_ct_match0.tag == 0"; then
+    if has "$tmp/x/out/prog.c" "switch (_ct_match0.tag)"; then
         ok
     else
-        bad "the consumer did not emit the match chain"
+        bad "the consumer did not emit the match switch"
     fi
 fi
 

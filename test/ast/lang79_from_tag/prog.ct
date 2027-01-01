@@ -1,0 +1,23 @@
+/* LANG-79 A1: checked view conversion T::from_tag(int) returns a T value;
+   an out-of-range tag traps at run time (the probe checks the message). */
+#include <stdio.h>
+#include <stdlib.h>
+
+enum Shape {
+    Circle(int r),
+    Rect(int w, int h),
+    Empty(),
+}
+
+int main(void)
+{
+    Shape s = Shape::from_tag(1);
+    int r = 0;
+    match (s) {
+        Shape.Circle(v) => { r = v; }
+        Shape.Rect(w, h) => { r = w + h; }
+        Shape.Empty() => { r = -1; }
+    }
+    printf("%d %d\n", s.tag, r);
+    return 0;
+}

@@ -1,0 +1,71 @@
+/* LANG-79 E3: leading-dot variants, zero-payload variants without `()`,
+   method-call subject inference and compound-literal `self` inside an impl. */
+#include <stdio.h>
+
+enum Kind {
+    A(),
+    B(),
+    C(int n),
+}
+
+struct Node {
+    Kind k;
+}
+
+struct Arena {
+    struct Node nodes[4];
+}
+
+methods Arena {
+    struct Node *node(int i)
+    {
+        return &self->nodes[i];
+    }
+}
+
+struct Pair {
+    int a;
+    int b;
+}
+
+trait Maker {
+    Pair make();
+}
+
+struct Holder {
+    Pair p;
+}
+
+use Maker;
+
+impl Maker for Holder {
+    Pair make()
+    {
+        return (Pair){ .a = self->p.a, .b = self->p.b + 1 };
+    }
+}
+
+int kind_of(Arena *ar, int i)
+{
+    int r = 0;
+    match (ar->node(i)->k) {
+        .A => { r = 1; }
+        .B => { r = 2; }
+        .C(n) => { r = n; }
+    }
+    return r;
+}
+
+int main(void)
+{
+    Arena a;
+    Holder h;
+    Pair q;
+    a.nodes[0].k = Kind.B();
+    a.nodes[1].k = Kind.C(7);
+    h.p.a = 3;
+    h.p.b = 4;
+    q = h.make();
+    printf("%d %d %d %d\n", kind_of(&a, 0), kind_of(&a, 1), q.a, q.b);
+    return 0;
+}

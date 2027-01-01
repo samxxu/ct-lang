@@ -1514,6 +1514,14 @@ else
     bad "lang79 A3 arm types" "$(cat "$work/lang79a3.out" "$work/lang79a3.err" | head -8)"
 fi
 
+# LANG-79 Wave 0: E1 built-in Option/Result match, E2 switch emission, E3
+# shorthand/subject, A1 from_tag, A5 wildcard lint.
+if bash test/ast/lang79_wave0.sh "$work/ct-ast" >"$work/lang79w.out" 2>"$work/lang79w.err"; then
+    ok "lang79 wave0 ($(tail -1 "$work/lang79w.out"))"
+else
+    bad "lang79 wave0" "$(cat "$work/lang79w.out" "$work/lang79w.err" | head -12)"
+fi
+
 # LANG-74: `methods`/`impl` syntax split -- dual form, deprecation warning,
 # own-method priority/hint, and the duplicate-block hard errors.
 if bash test/ast/lang74_methods.sh "$work/ct-ast" >"$work/lang74.out" 2>"$work/lang74.err"; then
