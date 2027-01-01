@@ -57,7 +57,7 @@ SH-226	issues/selfhost/sh226-ct-str-stdout-boundary.md	ct_str stdout 边界加�
 SH-220	issues/selfhost/sh220-trait-ops-naming.md	160 个 trait XxxOps 命名批改（战役：按域分片随批，首批 W7；与 SH-219/218 verified 口径衔接）	01-02起（随批）	FMT-LOCK2	0	low	multi
 SH-223	issues/selfhost/sh223-features-fid-join.md	features↔F-ID 关联修复	01-02起	FMT-LOCK2	1	low	multi
 DOC-86	docs/planning/master-schedule.md §5.2	README 0.8.8 重写（文档线并行）	01-02起	FMT-LOCK2	1	low	multi
-DEVLOOP-DEBIAN12	issues/ci/devloop-debian12-migration.md	pi 上云 Debian 12 迁移：验证线五线→四线（多席并行前置，D-131 环境自适应）	01-02起	FMT-LOCK2	0	low	multi
+DEVLOOP-DEBIAN12	issues/ci/devloop-debian12-migration.md	pi 上云 Debian 12 迁移：验证线五线→四线（多席并行前置，D-131 环境自适应）	01-02起	FMT-LOCK2	1	low	multi
 M5	issues/lang/lang-78-m5-thread-docs-tsan.md	M5/LANG-78 线程文档 + TSan 夹具	02-07~02-20	M4	0	low	W7
 SH-182	docs/planning/master-schedule.md §5.2	SH-182 方法解析限制修复（方案 A；S4 开工前相对窗，D-132）	02-21~02-27	M5	0	low	W2
 OO-S4	docs/planning/oo-refactor-schedule.md	OO S4–S7 恢复（D-087 程序；D-132 重锚 M5 后；S1-05/06 清账+每批 DDR）	02-28起	SH-182	0	high	multi
