@@ -157,3 +157,5 @@ pub void abi_plan_free(void)
     self->n = 0;
 }
 }
+
+// LANG-80-MERGE: methods normalized to one block per type

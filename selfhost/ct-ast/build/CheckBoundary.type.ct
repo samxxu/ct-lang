@@ -90,3 +90,5 @@ pub static int check_boundary_type_has_array_init(const char *type)
         return semantics::CheckOpts::ct_check_entry_type_key_text(in);
     }
 }
+
+// LANG-80-MERGE: methods normalized to one block per type

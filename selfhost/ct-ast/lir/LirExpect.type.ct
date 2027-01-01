@@ -799,3 +799,5 @@ pub struct LirExpect {
     int kind;
     int origin;
 }
+
+// LANG-80-MERGE: methods normalized to one block per type

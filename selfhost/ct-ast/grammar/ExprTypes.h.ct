@@ -1260,3 +1260,5 @@ static const char *ck_type_text(struct ExprTypesHost *self, int n, int *is_zero)
                 }
             }
     }
+
+// LANG-80-MERGE: methods normalized to one block per type

@@ -411,3 +411,5 @@ methods LwCleanupOps {
         return CleanupPlanner::lw_cleanup_ops(w);
     }
 }
+
+// LANG-80-MERGE: methods normalized to one block per type

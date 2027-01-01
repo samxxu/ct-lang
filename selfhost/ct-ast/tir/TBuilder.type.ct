@@ -3095,3 +3095,5 @@ pub static struct TirEntry *get()
                        u->is_map, mod_unit, u->ndep, u->dep, symp);
 }
 }
+
+// LANG-80-MERGE: methods normalized to one block per type

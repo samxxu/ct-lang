@@ -83,3 +83,5 @@ pub struct Limits {
 #define MAX_ERRORS                   20
 #define MAX_LAYOUT_DEPTH             32
 #define MAX_PKG_DEPTH                8
+
+// LANG-80-MERGE: methods normalized to one block per type

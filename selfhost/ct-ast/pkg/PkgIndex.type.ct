@@ -165,3 +165,5 @@ pub static int index_version_ok(const char *s)
     return (digits > 0 && parts == 2);
 }
 }
+
+// LANG-80-MERGE: methods normalized to one block per type

@@ -90,3 +90,5 @@ methods StmtRangeScanNs {
     }
 
 }
+
+// LANG-80-MERGE: methods normalized to one block per type

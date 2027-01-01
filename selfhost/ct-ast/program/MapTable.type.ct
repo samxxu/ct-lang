@@ -87,3 +87,5 @@ methods MapTableNs {
         return row->b.at(j);
     }
 }
+
+// LANG-80-MERGE: methods normalized to one block per type

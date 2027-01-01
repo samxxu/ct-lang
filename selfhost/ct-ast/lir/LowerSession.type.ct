@@ -460,3 +460,5 @@ methods LowerSession {
     return (struct HoistSlotTable *)calloc(1, sizeof(struct HoistSlotTable));
 }
 }
+
+// LANG-80-MERGE: methods normalized to one block per type

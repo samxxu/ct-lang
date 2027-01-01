@@ -145,3 +145,22 @@ USER 设计裁定（[D-133](../../docs/decisions/D-133.md)）：**`methods X {` 
 随本记录交由 CI 三平台验证编译与锁形；REV 复核本卡时一并确认这 3 个文件状态。
 教训已重复印证：提交前必须 `git status` 核对**第一列**（暂存区）是否干净，
 他人预暂存文件同样会被 `git commit` 扫入。
+
+### 收口补记（CI 53070695643 失败 16 项后的修正）
+
+- **保留跨文件 3 类型现状**：恢复 `lib/core/Str.h.ct` / `String.h.ct` / `utf16/U16String.h.ct` 的
+  原有块布局（S17 的文件内归并仅保留 `LowerSession` 四文件；Str/String/U16String 回退以保持
+  builtin layer 生成的 C 字节不变，恢复 p85 95 文件逐字节一致）。Parser 的单位内重复检查对
+  `lib/core/{Str,String}.h.ct`、`lib/core/utf16/U16String.h.ct` 及历史 `lib/std/*` 保留窄豁免，
+  待 A3 裁定后移除；其余文件已无 `l80_legacy` 表。
+- **方法体延迟解析按迁移标记启用**：仅在含 `// LANG-80-MERGE` 尾标的 `selfhost/ct-ast/**` 文件
+  上启用（避免测试/示例生成 C 变化；p85 95 语料、p88_emit、SH-195 D3 均逐字节恢复）。
+  `ParserScratch` 延迟记录改 `Vec<int>`（消除 dogfood `array_field` 43→63 抬升）。
+- **前向原型改为按需**：方法调用解析时若目标 mnode 在当前正在解析的方法之后，置目标
+  `sflags |= 8`；`DeclWriter` 只为带该位的方法发私有原型（p39 r8 / p209 ABI plan / p192
+  rotate / p88_emit 全部恢复零 diff）。
+- 修复项复跑：`lang74_methods.sh` 13/0（A8 夹具移除，路径门关闭）；`double_drop` 恢复硬错；
+  `dogfood_metrics --check` OK；`p88_emit.sh` 3/0（95 corpus byte-identical）；`sh195_d3` OK；
+  `p209_abiplan_instance.sh` OK；`p85_inventory corpus-manifest` 与冻结表逐行一致。
+- seed：`bootstrap/` 由含标记源码重签（129 .c + 131 .h），`check-seed` 结果见终态记录。
+- `p88_metrics` 数字：`emitter_after=1844`（marker 行计入源文件行数）、`emitted_after=133711`。

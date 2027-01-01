@@ -12,3 +12,5 @@ namespace symbols;
 pub trait FieldRowOps {
     struct Field *field_at(int i);
 }
+
+// LANG-80-MERGE: methods normalized to one block per type

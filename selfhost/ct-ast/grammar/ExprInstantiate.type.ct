@@ -796,6 +796,9 @@ impl ExprInstantiateCallOps for ExprInstantiateHost {
                         && strcmp((*self->e->wire.arena->node(ni)).text3,
                                   PsUtilNs::path()) != 0)
                         return -2;
+                    if (self->e->wire.sym->ctx()->cur_mnode >= 0
+                        && m > self->e->wire.sym->ctx()->cur_mnode)
+                        (*self->e->wire.arena->node(m)).sflags |= 8;
                     return m;
                 }
         }
@@ -854,6 +857,9 @@ impl ExprInstantiateCallOps for ExprInstantiateHost {
                         && strcmp((*self->e->wire.arena->node(ni)).text3,
                                   PsUtilNs::path()) != 0)
                         return -2;
+                    if (self->e->wire.sym->ctx()->cur_mnode >= 0
+                        && m > self->e->wire.sym->ctx()->cur_mnode)
+                        (*self->e->wire.arena->node(m)).sflags |= 8;
                     return m;
                 }
         }
@@ -953,3 +959,5 @@ impl ExprInstantiateCallOps for ExprInstantiateHost {
         return r;
     }
 }
+
+// LANG-80-MERGE: methods normalized to one block per type

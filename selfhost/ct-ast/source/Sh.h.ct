@@ -501,3 +501,5 @@ char *ct_scratch_fmt(const char *fmt, ...)
     Scratch::get()->keep(buf);
     return buf;
 }
+
+// LANG-80-MERGE: methods normalized to one block per type

@@ -446,3 +446,5 @@ pub int bind_conv_site( int expr, const char *target, struct Pos srcpos){
 
 
 /* Does any conversion (inherent or mapped) exist for this source spelling? */
+
+// LANG-80-MERGE: methods normalized to one block per type

@@ -1840,3 +1840,5 @@ void ct_emit_set_body_hook((const char *, void *, int, int, int *, int) => int f
 
 
 /* The source column beside `ct_emit_error_line`; 0 means "not known". */
+
+// LANG-80-MERGE: methods normalized to one block per type

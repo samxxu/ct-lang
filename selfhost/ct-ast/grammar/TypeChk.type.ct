@@ -154,3 +154,5 @@ methods TypeChkNs {
         return tcns->chk->brace_init(tcns->chk->ctx, type, raw, srcpos);
     }
 }
+
+// LANG-80-MERGE: methods normalized to one block per type

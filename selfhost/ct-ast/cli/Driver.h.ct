@@ -1624,3 +1624,5 @@ int ct_driver_run(int argc, char **argv)
 {
     return driver_session()->run(argc, argv);
 }
+
+// LANG-80-MERGE: methods normalized to one block per type

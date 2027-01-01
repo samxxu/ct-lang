@@ -1118,3 +1118,5 @@ int abi_export(int i)
     return self->abi_exports[i];
 }
 }
+
+// LANG-80-MERGE: methods normalized to one block per type

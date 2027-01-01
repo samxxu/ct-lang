@@ -71,3 +71,5 @@ pub struct TypeSpelling {
        stops before `*`, which belongs to the surrounding multiplication. */
     int  type_no_ptr;
 }
+
+// LANG-80-MERGE: methods normalized to one block per type

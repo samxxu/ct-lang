@@ -220,3 +220,5 @@ methods StmtRangeTextNs {
    in blanks. The instance row and the expression tables spell a pointer as
    `int *` in one place and `int*` in the other, so the comparison normalises
    whitespace instead of requiring one spelling. */
+
+// LANG-80-MERGE: methods normalized to one block per type

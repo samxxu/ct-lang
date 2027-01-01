@@ -271,3 +271,5 @@ methods EmitTextNs {
    NULL is OOM or an over-long spelling. The substitution and resolve helpers
    keep their own formal cap, so the two working rows below are exactly as
    long as those helpers can answer. */
+
+// LANG-80-MERGE: methods normalized to one block per type

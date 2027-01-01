@@ -20,3 +20,5 @@ pub struct UnitTable {
     Vec<Unit> *units;
     int  nunits;
 }
+
+// LANG-80-MERGE: methods normalized to one block per type

@@ -759,3 +759,5 @@ impl MemoryOps for Memory {
 /* The arena / symbol tables are opaque here: the unit-name rule keeps a unit
    to one main type, and these two rows are handles a consumer passes on, never
    dereferences. The setters keep their spelling. */
+
+// LANG-80-MERGE: methods normalized to one block per type

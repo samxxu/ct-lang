@@ -241,3 +241,5 @@ impl StmtControl for StmtControlHost {
         return 0;
     }
 }
+
+// LANG-80-MERGE: methods normalized to one block per type

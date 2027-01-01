@@ -117,3 +117,5 @@ pub static void diagapi_set_types_level(int on)
     diag::DiagCfg::types_level(on);
 }
 }
+
+// LANG-80-MERGE: methods normalized to one block per type

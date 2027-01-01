@@ -1130,3 +1130,5 @@ int parse_entry_visible_aliases(struct Program *prog, int u,
 
 
 /* -- I/O call registry --------------------------------------------------- */
+
+// LANG-80-MERGE: methods normalized to one block per type

@@ -157,3 +157,5 @@ methods LwEntryNs2 {
     return tir::Verifier::error_count();
 }
 }
+
+// LANG-80-MERGE: methods normalized to one block per type

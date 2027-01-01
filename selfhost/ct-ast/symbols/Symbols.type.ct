@@ -1299,6 +1299,7 @@ pub struct ParseCtx {
     /* S1a-0 C2p-4: an interned text, so a 2000-byte return type is kept whole
        for the return-statement checks and the emitter's drop spelling. */
     const char *ret_type;       /* return type of the function being parsed */
+    int  cur_mnode;             /* LANG-80: method node whose body is being parsed, or -1 */
     /* Inside a trait method's default body: the trait `self->m(...)` dispatches
        through. Empty everywhere else. The adopting struct is unknown at parse
        time, so the receiver resolves to the enclosing trait by construction. */
@@ -4570,3 +4571,5 @@ impl AdtOps for AdtReg {
 
 
 /* SH-126 B3: sym_adt_* entry bodies; each forwards to the owning method. */
+
+// LANG-80-MERGE: methods normalized to one block per type

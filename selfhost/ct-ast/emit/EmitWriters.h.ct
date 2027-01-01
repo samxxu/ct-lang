@@ -8967,3 +8967,5 @@ impl EmitBufOps for EmitBuf {
         return self->eb_put( s, (int)strlen(s));
     }
 }
+
+// LANG-80-MERGE: methods normalized to one block per type

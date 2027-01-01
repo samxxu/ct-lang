@@ -303,3 +303,5 @@ const char *ct_internf(const char *fmt, ...)
     free(buf);
     return v;
 }
+
+// LANG-80-MERGE: methods normalized to one block per type

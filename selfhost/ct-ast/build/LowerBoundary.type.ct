@@ -120,3 +120,5 @@ pub static void lower_boundary_plan_set_abi(int root, int *exports, int n)
 /* -- the TIR shadow seam (R6-2c S5) -------------------------------------- */
 
 struct LowerBoundaryNs;
+
+// LANG-80-MERGE: methods normalized to one block per type

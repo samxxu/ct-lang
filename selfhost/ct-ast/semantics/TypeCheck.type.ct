@@ -96,3 +96,5 @@ pub static struct TypeCheck *type_get(void)
 
 /* The one session instance; `main` wires the fields it needs.  Held as a
    function-local static by `type_get()` (D-117 stage II), not at file scope. */
+
+// LANG-80-MERGE: methods normalized to one block per type

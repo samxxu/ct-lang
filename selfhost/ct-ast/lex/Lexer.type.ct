@@ -635,3 +635,5 @@ methods Lexer {
     return &lexer_session;
 }
 }
+
+// LANG-80-MERGE: methods normalized to one block per type

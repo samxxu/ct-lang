@@ -414,3 +414,5 @@ methods PeEntry {
     PsSem::bind(&sem_session);
 }
 }
+
+// LANG-80-MERGE: methods normalized to one block per type

@@ -2404,3 +2404,5 @@ impl ShellGlueOps for ShellWriter {
     }
 
 }
+
+// LANG-80-MERGE: methods normalized to one block per type

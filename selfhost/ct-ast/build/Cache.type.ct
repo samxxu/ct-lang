@@ -280,3 +280,5 @@ methods Cache {
         return &cache_session;
     }
 }
+
+// LANG-80-MERGE: methods normalized to one block per type

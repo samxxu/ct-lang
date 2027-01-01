@@ -138,3 +138,5 @@ pub static const char *ct_check_entry_type_key_text(const char *in)
 
 
 /* -- the type queries the build plan makes --------------------------------- */
+
+// LANG-80-MERGE: methods normalized to one block per type

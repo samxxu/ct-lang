@@ -41,3 +41,5 @@ methods PosNs {
         return a.line == b.line && a.col == b.col;
     }
 }
+
+// LANG-80-MERGE: methods normalized to one block per type

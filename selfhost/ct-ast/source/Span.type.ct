@@ -46,3 +46,5 @@ methods SpanNs {
         return s.end.col - s.start.col;
     }
 }
+
+// LANG-80-MERGE: methods normalized to one block per type

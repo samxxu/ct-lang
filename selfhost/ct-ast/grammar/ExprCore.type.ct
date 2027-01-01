@@ -683,3 +683,5 @@ methods ExprCoreNs {
         return &host->site;
     }
 }
+
+// LANG-80-MERGE: methods normalized to one block per type

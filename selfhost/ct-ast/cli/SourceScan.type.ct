@@ -427,3 +427,5 @@ pub static int layer_wanted(const char *src, int bi)
     }
 }
 }
+
+// LANG-80-MERGE: methods normalized to one block per type

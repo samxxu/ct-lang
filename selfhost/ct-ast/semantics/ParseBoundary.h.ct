@@ -319,3 +319,5 @@ methods BndTables {
 
 
 /* -- I/O call registry --------------------------------------------------- */
+
+// LANG-80-MERGE: methods normalized to one block per type

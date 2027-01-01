@@ -139,3 +139,5 @@ pub int map_std_typedef( const char *name){
     return 0;
 }
 }
+
+// LANG-80-MERGE: methods normalized to one block per type

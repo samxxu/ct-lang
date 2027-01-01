@@ -8014,3 +8014,5 @@ void ct_expr_bind(void *arena, void *lex, void *sym, void *sup, void *cur_func, 
 /* Phase 31 S23a: the borrowed-view provenance of an expression root. A chain
    of fields / derefs is followed to the value underneath, because a view of a
    view is still borrowed. */
+
+// LANG-80-MERGE: methods normalized to one block per type

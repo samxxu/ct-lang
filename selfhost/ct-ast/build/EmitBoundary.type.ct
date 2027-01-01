@@ -261,3 +261,5 @@ methods EmitBoundaryPlan {
 
 
 /* -- emission primitives -------------------------------------------------- */
+
+// LANG-80-MERGE: methods normalized to one block per type

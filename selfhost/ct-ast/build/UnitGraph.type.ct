@@ -118,3 +118,5 @@ int unitgraph_cache_order_rec(struct UnitGraph *g, int u, int *state, int *order
     return 0;
 }
 }
+
+// LANG-80-MERGE: methods normalized to one block per type

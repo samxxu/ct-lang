@@ -543,3 +543,5 @@ methods Layers {
 /* The static entry: reachability decides which built-in layer
    units a build can reach. It builds a local graph, so it is a
    static rather than an instance method. */
+
+// LANG-80-MERGE: methods normalized to one block per type

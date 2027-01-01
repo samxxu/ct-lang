@@ -100,3 +100,5 @@ methods ParseUtilOps {
         if (todo.len() > 0) todo.release();
     }
 }
+
+// LANG-80-MERGE: methods normalized to one block per type

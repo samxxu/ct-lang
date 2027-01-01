@@ -456,3 +456,5 @@ methods Init {
 
 
 /* REF-3b T1: the factory is a static method, not a free `init_get`. */
+
+// LANG-80-MERGE: methods normalized to one block per type

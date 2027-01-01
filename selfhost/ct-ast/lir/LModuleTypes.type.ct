@@ -345,3 +345,5 @@ pub struct LSpellRow {
     const char *t2;
     const char *t3;
 }
+
+// LANG-80-MERGE: methods normalized to one block per type

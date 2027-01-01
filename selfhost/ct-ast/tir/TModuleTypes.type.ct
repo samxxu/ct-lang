@@ -430,3 +430,5 @@ pub struct TModule {
     int verifier_errors;
     int verifier_quiet;
 }
+
+// LANG-80-MERGE: methods normalized to one block per type

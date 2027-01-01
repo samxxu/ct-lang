@@ -400,3 +400,5 @@ methods Mem2WritesNs {
 /* The call-site judgement. A parameter is reportable when its direct write or
    its one-level mark is set, it is not `borrow` (pann 1), and its declared type
    is a pointer (a by-value struct parameter copies; §5 P3). */
+
+// LANG-80-MERGE: methods normalized to one block per type

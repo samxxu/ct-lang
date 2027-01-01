@@ -402,3 +402,5 @@ pub struct Stmt {
     /* R3-3: the six family hosts; the field count stays at the cap. */
     struct StmtSlices slices;
 } use StmtOps, StmtFormOps, StmtDeclNodeOps;
+
+// LANG-80-MERGE: methods normalized to one block per type

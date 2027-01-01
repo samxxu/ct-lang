@@ -20,3 +20,5 @@ pub struct Field {
        `ref`/`out` place. The parser records the N_FIELD marker here. */
     int  is_bitfield;
 }
+
+// LANG-80-MERGE: methods normalized to one block per type

@@ -40,3 +40,5 @@ pub struct Program {
     char *model_path;
     int  have_model;
 }
+
+// LANG-80-MERGE: methods normalized to one block per type

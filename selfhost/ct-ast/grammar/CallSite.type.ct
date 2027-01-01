@@ -43,3 +43,5 @@ pub struct CallSite {
        emitted verbatim instead of being rejected. */
     int  fnval_ok;
 }
+
+// LANG-80-MERGE: methods normalized to one block per type

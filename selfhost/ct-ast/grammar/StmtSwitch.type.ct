@@ -529,3 +529,5 @@ impl StmtSwitch for StmtSwitchHost {
         return s;
     }
 }
+
+// LANG-80-MERGE: methods normalized to one block per type

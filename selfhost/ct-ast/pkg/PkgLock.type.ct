@@ -566,3 +566,5 @@ pub static int manifest_strict_default(void)
     return 0;
 }
 }
+
+// LANG-80-MERGE: methods normalized to one block per type

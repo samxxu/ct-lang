@@ -37,3 +37,5 @@ pub static void build_ctx_bind(struct BuildCtx *ctx, void *arena, void *sym)
     ctx->sym = sym;
 }
 }
+
+// LANG-80-MERGE: methods normalized to one block per type

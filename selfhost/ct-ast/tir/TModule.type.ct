@@ -1259,3 +1259,5 @@ pub int tmod_type(const char *spelling, int in_template)
 /* Generic-instance and member rows. */
 
 /* Struct / ADT / root rows (the ADT half of the model). */
+
+// LANG-80-MERGE: methods normalized to one block per type

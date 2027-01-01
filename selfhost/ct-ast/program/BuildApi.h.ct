@@ -226,3 +226,5 @@ pub int prog_text_printf(char **buf, int *cap, const char *fmt, ...)
     free(tmp);
     return rc;
 }
+
+// LANG-80-MERGE: methods normalized to one block per type

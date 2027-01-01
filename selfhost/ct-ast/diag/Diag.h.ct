@@ -1285,3 +1285,5 @@ methods DiagCfg {
    `Diag` methods: `Diag::new` is the static factory, `release` frees one
    session, and the readers/recorders are the same methods the default
    `g_diag` session uses. A session handle stays opaque outside this unit. */
+
+// LANG-80-MERGE: methods normalized to one block per type

@@ -1303,3 +1303,5 @@ int ct_index_refresh(int argc, char **argv, const char *prog, const char *versio
     PkgTextNs::pkgo_owned_free(&g_pkg);
     return rc;
 }
+
+// LANG-80-MERGE: methods normalized to one block per type

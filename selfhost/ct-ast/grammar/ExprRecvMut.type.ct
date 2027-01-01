@@ -114,3 +114,5 @@ namespace grammar;
 pub struct ExprRecvMut {
     int unused;
 }
+
+// LANG-80-MERGE: methods normalized to one block per type

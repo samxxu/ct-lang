@@ -865,3 +865,5 @@ impl StmtLoop for StmtLoopHost {
         return e;
     }
 }
+
+// LANG-80-MERGE: methods normalized to one block per type

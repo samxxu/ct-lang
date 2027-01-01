@@ -670,3 +670,5 @@ impl ExprClosure for ExprClosureHost {
         return n;
     }
 }
+
+// LANG-80-MERGE: methods normalized to one block per type

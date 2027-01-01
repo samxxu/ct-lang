@@ -103,3 +103,5 @@ methods LineIndexNs {
         return start + cl - 1;
     }
 }
+
+// LANG-80-MERGE: methods normalized to one block per type

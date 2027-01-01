@@ -83,3 +83,5 @@ pub struct RunOptions {
     char *ldflags;
     int  ldflagscap;
 }
+
+// LANG-80-MERGE: methods normalized to one block per type

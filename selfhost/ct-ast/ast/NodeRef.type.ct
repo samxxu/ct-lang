@@ -45,3 +45,5 @@ pub static int noderef_kind(struct NodeRef r)
     return n->kind;
 }
 }
+
+// LANG-80-MERGE: methods normalized to one block per type

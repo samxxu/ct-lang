@@ -648,3 +648,5 @@ struct ModuleBoundaryNs;
    per-unit headers into the one `.c` and removes them, and the caller scans
    the `.c` instead. */
 struct CstdScanNs;
+
+// LANG-80-MERGE: methods normalized to one block per type

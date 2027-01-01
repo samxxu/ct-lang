@@ -1232,3 +1232,5 @@ methods Fmt {
         return FmtFlow::run(self->w, mode);
     }
 }
+
+// LANG-80-MERGE: methods normalized to one block per type

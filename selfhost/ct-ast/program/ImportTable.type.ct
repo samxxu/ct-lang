@@ -20,3 +20,5 @@ pub struct ImportTable {
     int  ninc;
     const char *nsroot;
 }
+
+// LANG-80-MERGE: methods normalized to one block per type

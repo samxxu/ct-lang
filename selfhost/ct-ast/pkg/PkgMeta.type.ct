@@ -915,3 +915,5 @@ struct PkgMetaNs;
 struct PkgMetaIndexNs;
 struct PkgMetaNs;
 struct PkgMetaIndexNs;
+
+// LANG-80-MERGE: methods normalized to one block per type

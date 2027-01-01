@@ -254,3 +254,5 @@ pub static const char *ct_trait_impl_slot_text(int ti, struct Arena *ar, int mno
    it declares. A unique trait name answers the bare spelling, exactly the
    pre-D-034 symbol. The first same-named row is the fallback, so an impl whose
    signature the trait does not match still lands on the slot it did before. */
+
+// LANG-80-MERGE: methods normalized to one block per type

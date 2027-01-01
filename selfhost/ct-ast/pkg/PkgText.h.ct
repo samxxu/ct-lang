@@ -400,3 +400,5 @@ struct PkgTextNs;
     /* Append `s` single-quoted. Worst case is 4*strlen+2 characters plus the NUL,
        so the buffer is sized for that before a byte is written. */
 struct PkgTextBufNs;
+
+// LANG-80-MERGE: methods normalized to one block per type

@@ -3020,3 +3020,5 @@ pub int ct_amalgam_strip_tags(const char *path)
     t.dispose();
     return rc;
 }
+
+// LANG-80-MERGE: methods normalized to one block per type

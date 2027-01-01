@@ -851,3 +851,5 @@ impl ct_PkgStoreNsRecOps for PkgStoreNsRec {
     }
 }
 struct PkgStoreNs;
+
+// LANG-80-MERGE: methods normalized to one block per type

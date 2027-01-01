@@ -76,3 +76,5 @@ pub struct Unit {
        every product carrying it just because the built-in layer was parsed. */
     int  atomic_used;
 }
+
+// LANG-80-MERGE: methods normalized to one block per type

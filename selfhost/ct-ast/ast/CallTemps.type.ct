@@ -94,3 +94,5 @@ methods CallTemps {
         self->nargtemp = 0;
     }
 }
+
+// LANG-80-MERGE: methods normalized to one block per type

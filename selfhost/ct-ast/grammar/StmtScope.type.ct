@@ -46,3 +46,5 @@ methods StmtScopeNs {
         return StmtScopeNs::var_scope(sym, target) < StmtScopeNs::var_scope(sym, source);
     }
 }
+
+// LANG-80-MERGE: methods normalized to one block per type

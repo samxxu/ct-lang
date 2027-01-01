@@ -1542,6 +1542,7 @@ impl DeclImplOps for DeclWriter {
                         ti = l80_al->find_trait((*self->ctx->host->env.arena->node(n)).text2);
                         for (m = (*self->ctx->host->env.arena->node(n)).a; m >= 0;
                              m = (*self->ctx->host->env.arena->node(m)).next) {
+                            if (((*self->ctx->host->env.arena->node(m)).sflags & 8) == 0) continue;
                             fprintf(self->ctx->host->env.out, "static %s %s(void *self",
                                     (*self->ctx->host->env.arena->node(m)).text3[0]
                                         ? (*self->ctx->host->env.arena->node(m)).text3
@@ -1578,6 +1579,7 @@ impl DeclImplOps for DeclWriter {
                              m = (*self->ctx->host->env.arena->node(m)).next) {
                             int is_static;
                             if ((*self->ctx->host->env.arena->node(m)).d == 1) continue;
+                            if (((*self->ctx->host->env.arena->node(m)).sflags & 8) == 0) continue;
                             is_static = (*self->ctx->host->env.arena->node(m)).c;
                             if (tadt >= 0) {
                                 struct Adt *l80_adts;
@@ -2562,3 +2564,5 @@ impl DeclEmitOps for DeclWriter {
         return 0;
     }
 }
+
+// LANG-80-MERGE: methods normalized to one block per type
