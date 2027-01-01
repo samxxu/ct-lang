@@ -2001,3 +2001,24 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
   libc `snprintf=0`）；`dogfood_metrics --check` 绿；`g0/g1/g2/g4/g6/g8/g9` 绿；
   `ws-scope --task SH195-D3-GRAMMAR` → OK（W1，0 changed）。
 - 纯文档 + 台账，未改编译器源码，无需 seed/golden 重签。
+
+## D3 StmtMatch/Parser 域核账（SH195-D3-PM，2027-01-02，D-136 批清分片）
+
+- 队列行所写「D3：StmtMatch 43 + Parser 29 处」是 2026-12-14 分析期旧数；D3 的
+  `StmtMatch`（切片⑥ 39 处消息缓冲 + 后续 22 处本地缓冲）与 `Parser`（切片④ 10+处）
+  的 `snprintf` 均已在 D3 切片④–⑫ 清零，且 2026-12-27 D3 收口已完成（见上文 D3
+  切片⑫与命名输出逐字节夹具）。
+- HEAD 复核：`python3 tools/dogfood_metrics.py --print-main` 16 域 `snprintf=0`
+  （grammar 域亦 0）；`grep -c 'snprintf('` 对
+  `selfhost/ct-ast/grammar/StmtMatch.type.ct` 与 `selfhost/ct-ast/grammar/Parser.h.ct`
+  均为 0（raw grep 仅命中两处注释：`StmtMatch.type.ct:1789`、`Parser.h.ct:4709`）。
+  **本片无源码改动**。
+- 验证：`sh test/gates/d3_grammar_snprintf{,2,3,4}.sh .` 全 OK（grammar snprintf=0）；
+  `sh test/gates/d3_snprintf_zero.sh .` → `d3_snprintf_zero: OK (all 16 domains snprintf=0)`；
+  `sh test/gates/d3_plain_copy.sh .` / `d3_formatted_copy.sh .` / `d3_dead_wrappers.sh .` /
+  `d3_diag_snprintf.sh .` 全 OK。
+- 门禁：`bash tools/check.sh ratchets` 绿（charstr/libc/d2-tags/ADT/trait-name；
+  libc `snprintf=0`、`realloc=17`、`d2-tags: OK (B=7 C=10)`）；`dogfood_metrics --check` 绿；
+  `fmt-lock` OK（1962 .ct canonical）；`g0/g1/g2/g4/g6/g8/g9` 绿；
+  `DEV_LOOP_TASK_ID=SH195-D3-PM bash tools/check.sh ws-scope` → OK（W1，0 changed）。
+- 纯文档 + 台账，未改编译器源码，无需 seed/golden 重签。
