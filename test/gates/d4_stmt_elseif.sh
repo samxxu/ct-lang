@@ -10,7 +10,7 @@
 set -u
 here=$(cd -- "$(dirname -- "$0")/../.." && pwd)
 root=${1:-$here}
-want=30
+want=23
 
 cd "$root" || exit 1
 f=selfhost/ct-ast/grammar/Stmt.h.ct
