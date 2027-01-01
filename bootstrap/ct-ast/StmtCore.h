@@ -292,6 +292,7 @@ struct grammar_StmtJump {
     int nbreak;
     int cont_base[256];
     int ncont;
+    char const * branch_kw;
 };
 struct grammar_StmtDecl {
     int static_decl;

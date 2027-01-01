@@ -154,9 +154,11 @@ SIGABRT（rc=134）且 `ct_str_live_count()==0`，并复核不注入时正常路
 
 默认 `c-boundary = strict`：`.ct`/`.h.ct` 的 `#include`、`extern` 原型、裸 C 声明、函数式宏、`#ct-raw` 都是硬错；出口是 `.m.ct`、`<base>.shim.h`/`<base>.shim.c`。`.m.ct` 是编译期映射单元：**不得**定义函数、不得分配、不得创建 `own`；每个映射的 C 声明来源必须是可审计的 shim 头（姊妹 `<base>.shim.h` 或它显式 `#include` 的 shim，如 `CharStr.m.ct` 用 `Str.shim.h`），并写明 `/* borrow */`/`/* transfer-in */`/`/* transfer-out */` 与 `/* ctx: isr|task */`。字符串跨边界只用 `const char * + len`（N-7）；shim 头不得出现 `Str`/`String`/切片/`Box`/容器/`own`（N-6）。`c-boundary = allow` 的包（`selfhost/ct-ast`、`lib/core`）是**审计面**，不是新语义：它们仍受本文件约束。
 
-### 8.3 `unsafe`（M3，未实现的目标语义）
+### 8.3 `unsafe`（M3，已实现：LANG-77）
 
-**当前 1.x 没有 `unsafe` 关键字**；本节只定义 M3 的目标，落地前以下规则不成立。`unsafe` 是**调用边界标记**，不是指针 provenance 检查器。**强制面只有 strict 单元**（默认 `c-boundary = strict`）：`c-boundary = allow` 的包（`selfhost/ct-ast`、`lib/core` 与显式 allow 的宿主 mock）按 §8.2 的**单元级审计面（隐式 unsafe）**处理，不要求逐点标记。
+**1.x 已实现**（LANG-77 / M3）：strict 单元默认 `--unsafe-level=warn` 报 `W-LANG-002/003/004`，
+`--unsafe-level=error` 升为 `E-LANG-002/003/004`；`ct check` 不升级本族，2.0 默认硬错。
+`unsafe` 是**调用边界标记**，不是指针 provenance 检查器。**强制面只有 strict 单元**（默认 `c-boundary = strict`）：`c-boundary = allow` 的包（`selfhost/ct-ast`、`lib/core` 与显式 allow 的宿主 mock）按 §8.2 的**单元级审计面（隐式 unsafe）**处理，不要求逐点标记。
 
 **形态**：`unsafe { … }` 块语句 + 函数/方法定义处的 `unsafe` 修饰；只在语句位置后接 `{`、或声明位置修饰函数头时是上下文关键字，其余位置仍是普通标识符。`unsafe` 只能作为**块语句**：braceless 的 `if`/`else`/`for`/`while`/`do`/`loop` body 一律不接受（硬错；编译器不得替它补 `{}`，也不得因此改变 AutoDrop）。区域是**透明标记，不是作用域**：不开符号表帧、不新增清理层——`own`/`defer`/`errdefer` 仍在外层块登记并按原顺序执行，`own` 仍在外层块出口释放；区域不改变生成的 C。trait 声明与 trait impl 方法上的 `unsafe` 不在 M3 范围。
 
@@ -206,11 +208,11 @@ safe 包装规则：`/* borrow */` 不保存、不释放、不跨线程；`/* tr
 | OOM 统一 abort | 已实现并复核（SH-155 verified，2026-12-19） | 2026-12-19 core 分配失败分支统一 `abort()`；`test/memory/sh155_oom/run.sh` 覆盖 7 条路径 |
 | `Rc<T>` 别名 | 已实现（M2） | `test/ast/lang67_rc_alias.sh`；语义见 §4.5 |
 | `Arc<T>`/`Weak<T>` | 未实现 | 仓内 `Arc<`/`Weak<` 零命中；2.0 落地；语义见 §4.6 |
-| `unsafe` 块/函数标记 | 语义已定 | 无 `unsafe` 关键字；当前只有 strict C 边界；M3 落地（U1–U3，强制面 strict-only，见 §8.3） |
+| `unsafe` 块/函数标记 | 已实现（M3 / LANG-77） | `test/ast/lang71_unsafe.sh`：strict U1–U3 + `--unsafe-level` + 透明区域 + braceless 负例；allow 隐式 unsafe；见 §8.3 |
 | `Send`/`Sync` | 语义已定（按设计不实现） | §9；M5 降为文档标签 |
 | `goto` 跨 `own` 硬错 | 未实现 | 当前静默泄漏（spec §4.9/§4.16）；LANG-62 M4 落地 |
 
-**状态定义**：已实现 = 当前编译器/core 行为与本节一致且有测试；语义已定 = 规则已定但实现未落地或未统一；未实现 = 无可用实现。**未实现项不得在 1.x 代码中当作可用**；`Rc<T>` 已在 M2 落地；`Arc`/`Weak`/`unsafe` 在 1.x 仍是未实现项（`Arc`/`Weak` 报 `E-LANG-005`）。OOM abort 的代码与注入夹具已落（2026-12-19），并经 SH-155 REV 复核（2026-12-19）。
+**状态定义**：已实现 = 当前编译器/core 行为与本节一致且有测试；语义已定 = 规则已定但实现未落地或未统一；未实现 = 无可用实现。**未实现项不得在 1.x 代码中当作可用**；`Rc<T>` 已在 M2 落地；`Arc`/`Weak` 在 1.x 仍是未实现项（`Arc`/`Weak` 报 `E-LANG-005`）；`unsafe` 已随 LANG-77 落地。OOM abort 的代码与注入夹具已落（2026-12-19），并经 SH-155 REV 复核（2026-12-19）。
 
 ## 12 签收与验收
 
@@ -224,7 +226,7 @@ safe 包装规则：`/* borrow */` 不保存、不释放、不跨线程；`/* tr
 4. OOM 表与 SH-155 一致（2026-12-19 已补夹具）：`test/memory/sh155_oom/run.sh` 注入 malloc/realloc 失败，7 条 core 构造路径均 SIGABRT（rc=134）且 `ct_str_live_count()==0`；不注入时正常路径通过。
 5. 清理顺序夹具覆盖嵌套 `defer`/`errdefer`/`own`、`return err:`、`break`/`continue`、显式 `impl Drop` 关闭字段胶水；ASan 无 double free/UAF（夹具待补：T1 后新增）。
 6. SH-106 与 LANG-22 既有夹具全绿；新增负例证明跨过程逃逸**不被诊断**（如实标注，不假装覆盖）——负例待补。
-7. `unsafe` 的 M3 验收（落地后；夹具待补）：strict 单元里 safe 代码调用 `.m.ct` 映射、调用 `unsafe` 声明的 Ct 构造器、`void *`/整数转指针（`0` 除外）负例红；`unsafe` 块/函数正例绿；Ct 自有 `T *` 解引用**不**报；`grep -n unsafe` 能列出全部 unsafe 点；strict 单元 `#ct-raw`/`#include`/`extern`/`malloc` 仍是既有硬错（`unsafe` 不豁免）。
+7. `unsafe` 的 M3 验收（LANG-77，夹具 `test/ast/lang71_unsafe.sh`）：strict 单元里 safe 代码调用 `.m.ct` 映射（U1）、调用 `unsafe` 声明的 Ct 函数（U2）、`void *`/整数转指针（U3，`0` 除外）负例 red→green；`unsafe` 块/函数正例绿；Ct 自有 `T *` 解引用**不**报；`grep -n unsafe` 能列出全部 unsafe 点；strict 单元 `#ct-raw`/`#include`/`extern`/`malloc` 仍是既有硬错（`unsafe` 不豁免）。
 8. 线程夹具：两线程各持独立 `String` 干净（SH-153 已证）；故意共享同一 `String` 的 TSan race 只作为“契约违反可被 TSan 发现”，**不进入默认绿门禁**（共享句柄 TSan 负例待补）。
 9. `Rc<T>` 与 `Box<T>` 布局/符号一致的正例（M2；`test/ast/lang67_rc_alias.sh`）；`Arc`/`Weak` 在 1.x 报 `E-LANG-005`。
 

@@ -76,6 +76,8 @@ struct ast_Arena;
 struct ast_ArgTemp;
 struct ast_CallTemps;
 struct lir_Lexpr;
+struct lir_LDropData;
+struct lir_LRunData;
 struct lir_Lstmt;
 struct lir_Lblock;
 struct lir_Ltemp;
@@ -113,19 +115,19 @@ int ct_lir_LverNs2_lver_v8_set(struct lir_LverNs2 *, struct lir_LModule * l, str
 void ct_lir_LverNs2_lver_block(struct lir_LverNs2 *, struct lir_LModule * l, struct lir_Lfunc * f, int bid);
 int ct_lir_LverNs2_lver_v9(struct lir_LverNs2 *, struct lir_LModule * l);
 int ct_lir_LverNs2_ct_lir_verify(struct lir_LverNs2 *, struct lir_LModule * l, struct ast_CallTemps * ct);
-/* selfhost/ct-ast/lir/LirExpect.type.ct:47 */
+/* selfhost/ct-ast/lir/LirExpect.type.ct:48 */
 struct lir_LverNs1 * ct_lir_LverNs1_get(void) {
     static struct lir_LverNs1 lver1_session;
     return (&lver1_session);
 }
 
-/* selfhost/ct-ast/lir/LirExpect.type.ct:53 */
+/* selfhost/ct-ast/lir/LirExpect.type.ct:54 */
 void ct_lir_LverNs1_ct_lir_verify_set_quiet(struct lir_LverNs1 *self, int quiet) {
     struct lir_LverNs1 *_self = self;
     _self->quiet = (quiet ? 1 : 0);
 }
 
-/* selfhost/ct-ast/lir/LirExpect.type.ct:58 */
+/* selfhost/ct-ast/lir/LirExpect.type.ct:59 */
 void ct_lir_LverNs1_lfail(struct lir_LverNs1 *self, struct lir_LModule * l, int file, struct source_Pos srcpos, const char * code, const char * msg) {
     struct lir_LverNs1 *_self = self;
     struct tir_TModule * m;
@@ -142,7 +144,7 @@ void ct_lir_LverNs1_lfail(struct lir_LverNs1 *self, struct lir_LModule * l, int 
     _self->errors++;
 }
 
-/* selfhost/ct-ast/lir/LirExpect.type.ct:72 */
+/* selfhost/ct-ast/lir/LirExpect.type.ct:73 */
 int ct_lir_LverNs1_lver_active(struct lir_LverNs1 *self, struct lir_Lcleanup * c, struct source_Pos srcpos, int all) {
     struct lir_LverNs1 *_self = self;
     (void)_self;
@@ -158,7 +160,7 @@ int ct_lir_LverNs1_lver_active(struct lir_LverNs1 *self, struct lir_Lcleanup * c
     return 0;
 }
 
-/* selfhost/ct-ast/lir/LirExpect.type.ct:85 */
+/* selfhost/ct-ast/lir/LirExpect.type.ct:86 */
 int ct_lir_LverNs1_lver_argtemp(struct lir_LverNs1 *self, struct ast_CallTemps * ct) {
     struct lir_LverNs1 *_self = self;
     struct ast_Arena * ar = ct_ast_Arena_get();
@@ -207,7 +209,7 @@ int ct_lir_LverNs1_lver_argtemp(struct lir_LverNs1 *self, struct ast_CallTemps *
     return 0;
 }
 
-/* selfhost/ct-ast/lir/LirExpect.type.ct:142 */
+/* selfhost/ct-ast/lir/LirExpect.type.ct:143 */
 int ct_lir_LverNs1_lver_cmp(struct lir_LverNs1 *self, struct lir_LModule * l, struct lir_LirExpect * exp, int nexp, int * ids, int nids, int file, struct source_Pos srcpos) {
     struct lir_LverNs1 *_self = self;
     int i;
@@ -219,16 +221,44 @@ int ct_lir_LverNs1_lver_cmp(struct lir_LverNs1 *self, struct lir_LModule * l, st
             return 1;
         }
         s = (&l->stmts[(ids[i] - 1)]);
-        if ((((s->kind != LS_DEFER_RUN) && (s->kind != LS_ERRDEFER_RUN)) && (s->kind != LS_DROP)))         {
+        if ((((s->body.tag != LS_DEFER_RUN) && (s->body.tag != LS_ERRDEFER_RUN)) && (s->body.tag != LS_DROP)))         {
             continue;
         }
         if (j >= nexp)         {
             ct_lir_LverNs1_lfail(_self, l, file, srcpos, "E-IR-106", "a cleanup statement is not in the recomputed exit set");
             return 1;
         }
-        if (((exp[j].kind != s->kind) || (exp[j].origin != s->origin)))         {
-            ct_lir_LverNs1_lfail(_self, l, file, srcpos, "E-IR-106", "the cleanup set does not match the recomputed exit order");
-            return 1;
+        {
+            int sorigin = 0;
+            struct lir_LStmtBody *_ct_match831 __attribute__((unused)) = ((&s->body));
+            switch (_ct_match831->tag) {
+                case 5:
+                    {
+                        struct lir_LRunData r __attribute__((unused)) = _ct_match831->u.DeferRun.r;
+                        sorigin = r.origin;
+                    }
+                    break;
+                case 6:
+                    {
+                        struct lir_LRunData r __attribute__((unused)) = _ct_match831->u.ErrDeferRun.r;
+                        sorigin = r.origin;
+                    }
+                    break;
+                case 4:
+                    {
+                        struct lir_LDropData d __attribute__((unused)) = _ct_match831->u.Drop.d;
+                        sorigin = d.origin;
+                    }
+                    break;
+                default:
+                    {
+                        sorigin = 0;
+                    }
+            }
+            if (((exp[j].kind != s->body.tag) || (exp[j].origin != sorigin)))             {
+                ct_lir_LverNs1_lfail(_self, l, file, srcpos, "E-IR-106", "the cleanup set does not match the recomputed exit order");
+                return 1;
+            }
         }
         j++;
     }
@@ -239,7 +269,7 @@ int ct_lir_LverNs1_lver_cmp(struct lir_LverNs1 *self, struct lir_LModule * l, st
     return 0;
 }
 
-/* selfhost/ct-ast/lir/LirExpect.type.ct:176 */
+/* selfhost/ct-ast/lir/LirExpect.type.ct:186 */
 int ct_lir_LverNs1_lver_declared(struct lir_LverNs1 *self, struct lir_LModule * l, struct lir_Lfunc * f, const char * name) {
     struct lir_LverNs1 *_self = self;
     (void)_self;
@@ -265,7 +295,7 @@ int ct_lir_LverNs1_lver_declared(struct lir_LverNs1 *self, struct lir_LModule * 
                 continue;
             }
             s = (&l->stmts[(b->stmts[j] - 1)]);
-            if ((((s->kind == LS_DECL) && s->name) && (strcmp(s->name, name) == 0)))             {
+            if ((((s->body.tag == LS_DECL) && s->body.u.Decl.d.name) && (strcmp(s->body.u.Decl.d.name, name) == 0)))             {
                 return 1;
             }
         }
@@ -273,22 +303,25 @@ int ct_lir_LverNs1_lver_declared(struct lir_LverNs1 *self, struct lir_LModule * 
     return 0;
 }
 
-/* selfhost/ct-ast/lir/LirExpect.type.ct:201 */
+/* selfhost/ct-ast/lir/LirExpect.type.ct:212 */
 const char * ct_lir_LverNs1_lver_drop_object(struct lir_LverNs1 *self, struct lir_LModule * l, struct lir_Lstmt * s) {
     struct lir_LverNs1 *_self = self;
     (void)_self;
     struct lir_Lexpr * e;
-    if (((s->expr <= 0) || (s->expr > l->nexprs)))     {
+    if (s->body.tag != LS_DROP)     {
         return "";
     }
-    e = (&l->exprs[(s->expr - 1)]);
+    if (((s->body.u.Drop.d.expr <= 0) || (s->body.u.Drop.d.expr > l->nexprs)))     {
+        return "";
+    }
+    e = (&l->exprs[(s->body.u.Drop.d.expr - 1)]);
     if (e->kind != LE_NAME)     {
         return "";
     }
     return (e->text ? e->text : "");
 }
 
-/* selfhost/ct-ast/lir/LirExpect.type.ct:215 */
+/* selfhost/ct-ast/lir/LirExpect.type.ct:227 */
 int ct_lir_LverNs1_lver_expect(struct lir_LverNs1 *self, struct lir_LModule * l, int * chain, int nchain, int edge, int all, struct source_Pos srcpos, struct lir_LirExpect * out, int * nout) {
     struct lir_LverNs1 *_self = self;
     int n = 0;
@@ -337,7 +370,7 @@ int ct_lir_LverNs1_lver_expect(struct lir_LverNs1 *self, struct lir_LModule * l,
     return 0;
 }
 
-/* selfhost/ct-ast/lir/LirExpect.type.ct:251 */
+/* selfhost/ct-ast/lir/LirExpect.type.ct:263 */
 void ct_lir_LverNs1_lver_fault(struct lir_LverNs1 *self, struct lir_LModule * l, const char * key) {
     struct lir_LverNs1 *_self = self;
     (void)_self;
@@ -386,8 +419,8 @@ void ct_lir_LverNs1_lver_fault(struct lir_LverNs1 *self, struct lir_LModule * l,
             if (((blk <= 0) || (sid <= 0)))             {
                 return;
             }
-            l->stmts[(sid - 1)].body_blk = blk;
-            l->stmts[(sid - 1)].origin = c->id;
+            l->stmts[(sid - 1)].body.u.ErrDeferRun.r.body_blk = blk;
+            l->stmts[(sid - 1)].body.u.ErrDeferRun.r.origin = c->id;
             if (b->ntail > 0)             {
                 ct_lir_LmodBody_lmod_block_add_tail(l, (i + 1), sid);
             }
@@ -419,10 +452,10 @@ void ct_lir_LverNs1_lver_fault(struct lir_LverNs1 *self, struct lir_LModule * l,
                         continue;
                     }
                     s2 = (&l->stmts[(b->stmts[k2] - 1)]);
-                    if (s2->kind != LS_JUMP)                     {
+                    if (s2->body.tag != LS_JUMP)                     {
                         continue;
                     }
-                    s2->target = (l->nblocks + 4096);
+                    s2->body.u.Jump.j.target = (l->nblocks + 4096);
                     return;
                 }
             }
@@ -468,8 +501,8 @@ void ct_lir_LverNs1_lver_fault(struct lir_LverNs1 *self, struct lir_LModule * l,
                             continue;
                         }
                         s = (&l->stmts[(b->stmts[k] - 1)]);
-                        if (((s->kind == LS_DECL) && s->name))                         {
-                            name = s->name;
+                        if (((s->body.tag == LS_DECL) && s->body.u.Decl.d.name))                         {
+                            name = s->body.u.Decl.d.name;
                             break;
                         }
                     }
@@ -483,7 +516,7 @@ void ct_lir_LverNs1_lver_fault(struct lir_LverNs1 *self, struct lir_LModule * l,
                 if (sid <= 0)                 {
                     return;
                 }
-                l->stmts[(sid - 1)].name = name;
+                l->stmts[(sid - 1)].body.u.Drop.d.name = name;
                 ct_lir_LmodBody_lmod_block_add_tail(l, f->root, sid);
             }
             return;
@@ -492,14 +525,14 @@ void ct_lir_LverNs1_lver_fault(struct lir_LverNs1 *self, struct lir_LModule * l,
     }
 }
 
-/* selfhost/ct-ast/lir/LirExpect.type.ct:358 */
+/* selfhost/ct-ast/lir/LirExpect.type.ct:373 */
 int ct_lir_LverNs1_lver_loop_kind(struct lir_LverNs1 *self, int kind) {
     struct lir_LverNs1 *_self = self;
     (void)_self;
     return (((kind == LB_WHILE_BODY) || (kind == LB_FOR_BODY)) || (kind == LB_DO_BODY));
 }
 
-/* selfhost/ct-ast/lir/LirExpect.type.ct:363 */
+/* selfhost/ct-ast/lir/LirExpect.type.ct:378 */
 int ct_lir_LverNs1_lver_scope_kind(struct lir_LverNs1 *self, struct lir_LModule * l, int scope) {
     struct lir_LverNs1 *_self = self;
     (void)_self;
@@ -509,7 +542,7 @@ int ct_lir_LverNs1_lver_scope_kind(struct lir_LverNs1 *self, struct lir_LModule 
     return l->scopes[(scope - 1)].kind;
 }
 
-/* selfhost/ct-ast/lir/LirExpect.type.ct:369 */
+/* selfhost/ct-ast/lir/LirExpect.type.ct:384 */
 int ct_lir_LverNs1_lver_scope_parent(struct lir_LverNs1 *self, struct lir_LModule * l, int scope) {
     struct lir_LverNs1 *_self = self;
     (void)_self;
@@ -519,14 +552,14 @@ int ct_lir_LverNs1_lver_scope_parent(struct lir_LverNs1 *self, struct lir_LModul
     return l->scopes[(scope - 1)].parent;
 }
 
-/* selfhost/ct-ast/lir/LirExpect.type.ct:377 */
+/* selfhost/ct-ast/lir/LirExpect.type.ct:392 */
 struct lir_LverNs2 * ct_lir_LverNs2_get(void) {
     static struct lir_LverNs2 lver2_session;
     lver2_session.owner = ct_lir_LverNs1_get();
     return (&lver2_session);
 }
 
-/* selfhost/ct-ast/lir/LirExpect.type.ct:384 */
+/* selfhost/ct-ast/lir/LirExpect.type.ct:399 */
 int ct_lir_LverNs2_lver_chain(struct lir_LverNs2 *self, struct lir_LModule * l, int scope, int stop_scope, int stop_kind, int * out, int * nout) {
     struct lir_LverNs2 *_self = self;
     int n = 0;
@@ -551,7 +584,7 @@ int ct_lir_LverNs2_lver_chain(struct lir_LverNs2 *self, struct lir_LModule * l, 
     return 0;
 }
 
-/* selfhost/ct-ast/lir/LirExpect.type.ct:405 */
+/* selfhost/ct-ast/lir/LirExpect.type.ct:420 */
 int ct_lir_LverNs2_lver_temp_func(struct lir_LverNs2 *self, struct lir_LModule * l, int block) {
     struct lir_LverNs2 *_self = self;
     (void)_self;
@@ -571,7 +604,7 @@ int ct_lir_LverNs2_lver_temp_func(struct lir_LverNs2 *self, struct lir_LModule *
     return (-1);
 }
 
-/* selfhost/ct-ast/lir/LirExpect.type.ct:421 */
+/* selfhost/ct-ast/lir/LirExpect.type.ct:436 */
 int ct_lir_LverNs2_lver_tmp_prefix_ok(struct lir_LverNs2 *self, const char * nm) {
     struct lir_LverNs2 *_self = self;
     (void)_self;
@@ -646,7 +679,7 @@ int ct_lir_LverNs2_lver_tmp_prefix_ok(struct lir_LverNs2 *self, const char * nm)
     return 1;
 }
 
-/* selfhost/ct-ast/lir/LirExpect.type.ct:450 */
+/* selfhost/ct-ast/lir/LirExpect.type.ct:465 */
 int ct_lir_LverNs2_lver_v10(struct lir_LverNs2 *self, struct lir_LModule * l) {
     struct lir_LverNs2 *_self = self;
     int i;
@@ -667,7 +700,7 @@ int ct_lir_LverNs2_lver_v10(struct lir_LverNs2 *self, struct lir_LModule * l) {
     return 0;
 }
 
-/* selfhost/ct-ast/lir/LirExpect.type.ct:475 */
+/* selfhost/ct-ast/lir/LirExpect.type.ct:490 */
 int ct_lir_LverNs2_lver_v5(struct lir_LverNs2 *self, struct lir_LModule * l) {
     struct lir_LverNs2 *_self = self;
     int i;
@@ -718,7 +751,7 @@ int ct_lir_LverNs2_lver_v5(struct lir_LverNs2 *self, struct lir_LModule * l) {
     return 0;
 }
 
-/* selfhost/ct-ast/lir/LirExpect.type.ct:526 */
+/* selfhost/ct-ast/lir/LirExpect.type.ct:541 */
 int ct_lir_LverNs2_lver_v7_set(struct lir_LverNs2 *self, struct lir_LModule * l, int * ids, int nids, int error_edge, int file, struct source_Pos srcpos) {
     struct lir_LverNs2 *_self = self;
     int i;
@@ -729,19 +762,73 @@ int ct_lir_LverNs2_lver_v7_set(struct lir_LverNs2 *self, struct lir_LModule * l,
             continue;
         }
         s = (&l->stmts[(ids[i] - 1)]);
-        if (((s->kind == LS_ERRDEFER_RUN) && (!error_edge)))         {
+        if (((s->body.tag == LS_ERRDEFER_RUN) && (!error_edge)))         {
             ct_lir_LverNs1_lfail(_self->owner, l, file, srcpos, "E-IR-107", "an errdefer runs on a normal exit");
         }
-        if ((((s->kind != LS_DEFER_RUN) && (s->kind != LS_ERRDEFER_RUN)) && (s->kind != LS_DROP)))         {
+        if ((((s->body.tag != LS_DEFER_RUN) && (s->body.tag != LS_ERRDEFER_RUN)) && (s->body.tag != LS_DROP)))         {
             continue;
         }
         for (j = 0; j < i; j++)         {
             struct lir_Lstmt * p;
+            int sorigin = 0;
+            int porigin = 0;
             if (((ids[j] <= 0) || (ids[j] > l->nstmts)))             {
                 continue;
             }
             p = (&l->stmts[(ids[j] - 1)]);
-            if (((p->kind == s->kind) && (p->origin == s->origin)))             {
+            if (p->body.tag == s->body.tag)             {
+                struct lir_LStmtBody *_ct_match832 __attribute__((unused)) = ((&s->body));
+                switch (_ct_match832->tag) {
+                    case 5:
+                        {
+                            struct lir_LRunData r __attribute__((unused)) = _ct_match832->u.DeferRun.r;
+                            sorigin = r.origin;
+                        }
+                        break;
+                    case 6:
+                        {
+                            struct lir_LRunData r __attribute__((unused)) = _ct_match832->u.ErrDeferRun.r;
+                            sorigin = r.origin;
+                        }
+                        break;
+                    case 4:
+                        {
+                            struct lir_LDropData d __attribute__((unused)) = _ct_match832->u.Drop.d;
+                            sorigin = d.origin;
+                        }
+                        break;
+                    default:
+                        {
+                            sorigin = 0;
+                        }
+                }
+                struct lir_LStmtBody *_ct_match833 __attribute__((unused)) = ((&p->body));
+                switch (_ct_match833->tag) {
+                    case 5:
+                        {
+                            struct lir_LRunData r __attribute__((unused)) = _ct_match833->u.DeferRun.r;
+                            porigin = r.origin;
+                        }
+                        break;
+                    case 6:
+                        {
+                            struct lir_LRunData r __attribute__((unused)) = _ct_match833->u.ErrDeferRun.r;
+                            porigin = r.origin;
+                        }
+                        break;
+                    case 4:
+                        {
+                            struct lir_LDropData d __attribute__((unused)) = _ct_match833->u.Drop.d;
+                            porigin = d.origin;
+                        }
+                        break;
+                    default:
+                        {
+                            porigin = 0;
+                        }
+                }
+            }
+            if (((p->body.tag == s->body.tag) && (porigin == sorigin)))             {
                 ct_lir_LverNs1_lfail(_self->owner, l, file, srcpos, "E-IR-107", "the exit repeats a cleanup entry");
                 break;
             }
@@ -750,7 +837,7 @@ int ct_lir_LverNs2_lver_v7_set(struct lir_LverNs2 *self, struct lir_LModule * l,
     return 0;
 }
 
-/* selfhost/ct-ast/lir/LirExpect.type.ct:556 */
+/* selfhost/ct-ast/lir/LirExpect.type.ct:586 */
 int ct_lir_LverNs2_lver_v8_set(struct lir_LverNs2 *self, struct lir_LModule * l, struct lir_Lfunc * f, int * ids, int nids, int file, struct source_Pos srcpos) {
     struct lir_LverNs2 *_self = self;
     int i;
@@ -761,7 +848,7 @@ int ct_lir_LverNs2_lver_v8_set(struct lir_LverNs2 *self, struct lir_LModule * l,
             continue;
         }
         s = (&l->stmts[(ids[i] - 1)]);
-        if (s->kind != LS_DROP)         {
+        if (s->body.tag != LS_DROP)         {
             continue;
         }
         if ((!ct_lir_LverNs1_lver_declared(_self->owner, l, f, ct_lir_LverNs1_lver_drop_object(_self->owner, l, s))))         {
@@ -773,7 +860,7 @@ int ct_lir_LverNs2_lver_v8_set(struct lir_LverNs2 *self, struct lir_LModule * l,
                 continue;
             }
             p = (&l->stmts[(ids[j] - 1)]);
-            if (((p->kind == LS_DROP) && (strcmp(ct_lir_LverNs1_lver_drop_object(_self->owner, l, p), ct_lir_LverNs1_lver_drop_object(_self->owner, l, s)) == 0)))             {
+            if (((p->body.tag == LS_DROP) && (strcmp(ct_lir_LverNs1_lver_drop_object(_self->owner, l, p), ct_lir_LverNs1_lver_drop_object(_self->owner, l, s)) == 0)))             {
                 ct_lir_LverNs1_lfail(_self->owner, l, file, srcpos, "E-IR-108", "the exit drops the same object twice");
                 break;
             }
@@ -782,7 +869,7 @@ int ct_lir_LverNs2_lver_v8_set(struct lir_LverNs2 *self, struct lir_LModule * l,
     return 0;
 }
 
-/* selfhost/ct-ast/lir/LirExpect.type.ct:584 */
+/* selfhost/ct-ast/lir/LirExpect.type.ct:614 */
 void ct_lir_LverNs2_lver_block(struct lir_LverNs2 *self, struct lir_LModule * l, struct lir_Lfunc * f, int bid) {
     struct lir_LverNs2 *_self = self;
     struct lir_Lblock * b;
@@ -822,14 +909,14 @@ void ct_lir_LverNs2_lver_block(struct lir_LverNs2 *self, struct lir_LModule * l,
             continue;
         }
         s = (&l->stmts[(b->stmts[i] - 1)]);
-        if (s->kind != LS_JUMP)         {
+        if (s->body.tag != LS_JUMP)         {
             continue;
         }
         stop_scope = 0;
-        if (((s->target > 0) && (s->target <= l->nblocks)))         {
-            stop_scope = l->blocks[(s->target - 1)].scope;
+        if (((s->body.u.Jump.j.target > 0) && (s->body.u.Jump.j.target <= l->nblocks)))         {
+            stop_scope = l->blocks[(s->body.u.Jump.j.target - 1)].scope;
         }
-        target_scope = ((s->scope > 0) ? s->scope : b->scope);
+        target_scope = ((s->body.u.Jump.j.scope > 0) ? s->body.u.Jump.j.scope : b->scope);
         nchain = 0;
         if (stop_scope > 0)         {
             ct_lir_LverNs2_lver_chain(_self, l, target_scope, stop_scope, 0, chain, (&nchain));
@@ -838,15 +925,15 @@ void ct_lir_LverNs2_lver_block(struct lir_LverNs2 *self, struct lir_LModule * l,
             ct_lir_LverNs2_lver_chain(_self, l, target_scope, 0, SC_FUNC, chain, (&nchain));
         }
         nexp = 0;
-        if (ct_lir_LverNs1_lver_expect(_self->owner, l, chain, nchain, s->err_edge, 0, ct_source_PosNs_new(s->span.line, s->span.col), exp, (&nexp)) == 0)         {
+        if (ct_lir_LverNs1_lver_expect(_self->owner, l, chain, nchain, s->body.u.Jump.j.err_edge, 0, ct_source_PosNs_new(s->span.line, s->span.col), exp, (&nexp)) == 0)         {
             ct_lir_LverNs1_lver_cmp(_self->owner, l, exp, nexp, s->cleanups, s->ncleanups, s->span.file, ct_source_PosNs_new(s->span.line, s->span.col));
-            ct_lir_LverNs2_lver_v7_set(_self, l, s->cleanups, s->ncleanups, s->err_edge, s->span.file, ct_source_PosNs_new(s->span.line, s->span.col));
+            ct_lir_LverNs2_lver_v7_set(_self, l, s->cleanups, s->ncleanups, s->body.u.Jump.j.err_edge, s->span.file, ct_source_PosNs_new(s->span.line, s->span.col));
             ct_lir_LverNs2_lver_v8_set(_self, l, f, s->cleanups, s->ncleanups, s->span.file, ct_source_PosNs_new(s->span.line, s->span.col));
         }
     }
 }
 
-/* selfhost/ct-ast/lir/LirExpect.type.ct:647 */
+/* selfhost/ct-ast/lir/LirExpect.type.ct:677 */
 int ct_lir_LverNs2_lver_v9(struct lir_LverNs2 *self, struct lir_LModule * l) {
     struct lir_LverNs2 *_self = self;
     int i;
@@ -883,14 +970,14 @@ int ct_lir_LverNs2_lver_v9(struct lir_LverNs2 *self, struct lir_LModule * l) {
                     continue;
                 }
                 s = (&l->stmts[(b->stmts[k] - 1)]);
-                if (s->kind != LS_JUMP)                 {
+                if (s->body.tag != LS_JUMP)                 {
                     continue;
                 }
-                if (((s->target <= 0) || (s->target > l->nblocks)))                 {
+                if (((s->body.u.Jump.j.target <= 0) || (s->body.u.Jump.j.target > l->nblocks)))                 {
                     ct_lir_LverNs1_lfail(_self->owner, l, s->span.file, ct_source_PosNs_new(s->span.line, s->span.col), "E-IR-109", "jump target block does not exist");
                 }
                 else                 {
-                    if (((!ct_lir_LverNs1_lver_loop_kind(_self->owner, l->blocks[(s->target - 1)].kind)) && (!((l->blocks[(s->target - 1)].kind == LB_SWITCH) && (s->aux == LJ_BREAK)))))                     {
+                    if (((!ct_lir_LverNs1_lver_loop_kind(_self->owner, l->blocks[(s->body.u.Jump.j.target - 1)].kind)) && (!((l->blocks[(s->body.u.Jump.j.target - 1)].kind == LB_SWITCH) && (s->body.u.Jump.j.aux == LJ_BREAK)))))                     {
                         ct_lir_LverNs1_lfail(_self->owner, l, s->span.file, ct_source_PosNs_new(s->span.line, s->span.col), "E-IR-109", "break/continue targets a non-loop block");
                     }
                 }
@@ -900,7 +987,7 @@ int ct_lir_LverNs2_lver_v9(struct lir_LverNs2 *self, struct lir_LModule * l) {
     return 0;
 }
 
-/* selfhost/ct-ast/lir/LirExpect.type.ct:701 */
+/* selfhost/ct-ast/lir/LirExpect.type.ct:731 */
 int ct_lir_LverNs2_ct_lir_verify(struct lir_LverNs2 *self, struct lir_LModule * l, struct ast_CallTemps * ct) {
     struct lir_LverNs2 *_self = self;
     const char * fault;

@@ -229,6 +229,9 @@ pub struct Fn {
        mangled, never prefixed and never made static; the emitter reads this
        instead of guessing from the symbol shape. */
     int  is_extern;
+    /* LANG-77: the declaration carries `unsafe`; strict callers outside an
+       unsafe region get W/E-LANG-003. */
+    int  is_unsafe;
     int  variadic;      /* `int f(int n, ...)`: the prototype needs the `...` */
     /* Phase 26: a generic function carries exactly one type parameter. The
        template itself is never emitted; every call site that names a concrete

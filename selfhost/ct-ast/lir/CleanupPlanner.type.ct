@@ -238,9 +238,15 @@ methods LwCleanupOps {
                                                              : LS_DEFER_RUN,
                                 c->span.file, source::PosNs::new(c->span.line, c->span.col));
             if (sid <= 0) { self->s->flags.hard = 1; return -1; }
-            self->s->cursor.l->stmts[sid - 1].body_blk = body;
-            self->s->cursor.l->stmts[sid - 1].aux = c->body_stmt;
-            self->s->cursor.l->stmts[sid - 1].origin = c->id;
+            if (c->kind == CL_ERRDEFER) {
+                self->s->cursor.l->stmts[sid - 1].body.u.ErrDeferRun.r.body_blk = body;
+                self->s->cursor.l->stmts[sid - 1].body.u.ErrDeferRun.r.aux = c->body_stmt;
+                self->s->cursor.l->stmts[sid - 1].body.u.ErrDeferRun.r.origin = c->id;
+            } else {
+                self->s->cursor.l->stmts[sid - 1].body.u.DeferRun.r.body_blk = body;
+                self->s->cursor.l->stmts[sid - 1].body.u.DeferRun.r.aux = c->body_stmt;
+                self->s->cursor.l->stmts[sid - 1].body.u.DeferRun.r.origin = c->id;
+            }
             if (out->push(sid) == 0) return -1;
         }
     }
@@ -264,14 +270,14 @@ methods LwCleanupOps {
             ty = self->s->lw_type( self->s->cursor.m->pools_view()->exprs[c->body_stmt - 1].type);
             sid = LmodBody::lmod_new_stmt(self->s->cursor.l, LS_DROP, c->span.file, source::PosNs::new(c->span.line, c->span.col));
             if (sid <= 0) { self->s->flags.hard = 1; return -1; }
-            self->s->cursor.l->stmts[sid - 1].expr = ex;
-            self->s->cursor.l->stmts[sid - 1].type = ty;
-            self->s->cursor.l->stmts[sid - 1].name = base;
-            self->s->cursor.l->stmts[sid - 1].aux = c->kind == CL_HANDBACK ? 1
+            self->s->cursor.l->stmts[sid - 1].body.u.Drop.d.expr = ex;
+            self->s->cursor.l->stmts[sid - 1].body.u.Drop.d.type = ty;
+            self->s->cursor.l->stmts[sid - 1].body.u.Drop.d.name = base;
+            self->s->cursor.l->stmts[sid - 1].body.u.Drop.d.aux = c->kind == CL_HANDBACK ? 1
                                      : (c->kind == CL_DROP ? 2 : 3);
-            self->s->cursor.l->stmts[sid - 1].origin = c->id;
-            self->s->cursor.l->stmts[sid - 1].err_edge = c->on_error;
-            self->s->cursor.l->stmts[sid - 1].assignable = 1;
+            self->s->cursor.l->stmts[sid - 1].body.u.Drop.d.origin = c->id;
+            self->s->cursor.l->stmts[sid - 1].body.u.Drop.d.err_edge = c->on_error;
+            self->s->cursor.l->stmts[sid - 1].body.u.Drop.d.assignable = 1;
             if (out->push(sid) == 0) return -1;
         }
     }
@@ -317,8 +323,8 @@ methods LwCleanupOps {
     self->s->cursor.l->exprs[e - 1].type = LmodTypes::lmod_type(self->s->cursor.l, "void");
     sid = LmodBody::lmod_new_stmt(self->s->cursor.l, LS_RELEASE, 0, source::PosNs::new(0, 0));
     if (sid <= 0) { self->s->flags.hard = 1; return -1; }
-    self->s->cursor.l->stmts[sid - 1].expr = e;
-    self->s->cursor.l->stmts[sid - 1].name = self->s->lw_own_at( i)->prefix;
+    self->s->cursor.l->stmts[sid - 1].body.u.Release.r.expr = e;
+    self->s->cursor.l->stmts[sid - 1].body.u.Release.r.name = self->s->lw_own_at( i)->prefix;
     return sid;
 }
 
@@ -362,7 +368,7 @@ methods LwCleanupOps {
     if (skip_owned) {
         int i;
         for (i = 0; i < ids.len(); i++)
-            if (self->s->cursor.l->stmts[ids.get(i) - 1].kind != LS_DROP)
+            if (self->s->cursor.l->stmts[ids.get(i) - 1].body.tag != LS_DROP)
                 keep.push(ids.get(i));
         n = CleanupPlanner::lw_add_tail_to_block(self->s,  blk, &keep);
         if (keep.len() > 0) keep.release();

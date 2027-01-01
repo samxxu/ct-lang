@@ -146,6 +146,7 @@ Chinese is normative. This is the informative English mirror of the Chinese orig
 - [4.82 Template Literals: the only entry is `.format()` (LANG-32 / LANG-37 / D-035, ct-ast Only)](#482-template-literals-the-only-entry-is-format-lang-32--lang-37--d-035-ct-ast-only)
 - [4.83 Variadic Methods (LANG-32 / D-035, ct-ast Only)](#483-variadic-methods-lang-32--d-035-ct-ast-only)
 - [4.84 Static type class: local inference for `CharStr` (LANG-60 / D-058 / v1.6.0)](#484-static-type-class-local-inference-for-charstr-lang-60--d-058--v160)
+- [4.85 Explicit `unsafe` Boundary (LANG-77 / M3, ct-ast only)](#485-explicit-unsafe-boundary-lang-77--m3-ct-ast-only)
 - [Appendix A: Historical Compiler Generations (Retired, for Reference Only)](#appendix-a-historical-compiler-generations-retired-for-reference-only)
 - [A.1 Three-Generation Model and Difference Table](#a1-three-generation-model-and-difference-table)
 - [A.2 Historical Limits of Interface Polymorphism](#a2-historical-limits-of-interface-polymorphism)
@@ -5964,6 +5965,37 @@ Fixed diagnostics:
 **Not done.** Dynamic interface values, fat pointers, heterogeneous `Vec<CharStr>`, uninitialized
 inference, implicit generic parameters, and generic materialisation for parameters / returns /
 fields (a later card).
+
+## 4.85 Explicit `unsafe` Boundary (LANG-77 / M3, ct-ast only)
+
+`unsafe` is a **call-boundary marker**, not a provenance checker ([memory-model（中文）](memory-model.md) §8.3).
+It is a **contextual keyword**: `unsafe { … }` in statement position followed by `{` opens a region;
+`unsafe` before a function/inherent-method declaration (`pub` first, then `unsafe`, before
+`static`/the return type) marks the function; elsewhere it remains an ordinary identifier
+(`int unsafe = 3;` is legal). Audit by `grep -n unsafe`.
+
+- **Transparent region**: `unsafe { … }` opens no scope, adds no cleanup layer and emits no C;
+  `own`/`defer`/`errdefer` still belong to the enclosing block and run at its exit. Empty and
+  nested regions are legal.
+- **Function modifier**: the body is one unsafe region; callers must be inside an unsafe region or
+  function.
+- **Brace-less hard error**: an unsafe block is valid only in a statement list; as the brace-less
+  body of `if`/`else`/`for`/`while`/`do`/`loop` it reports `E-PARSE-024` (never inserts braces and
+  never changes AutoDrop).
+- **Enforcement only in strict units** (default `c-boundary = strict`): a `c-boundary = allow`
+  package is unit-level implicit unsafe and needs no per-site marker.
+- **U1–U3 (strict units, must be inside an unsafe block/function)**: U1 calls to a `.m.ct` static
+  mapping method; U2 calls to an `unsafe`-declared Ct function/inherent method; U3 casts from
+  `void *` or an integer to a pointer type (literal `0`/`0L`/`0x0` excepted; `T *` → `void *` is
+  the safe direction).
+- **Still safe**: Ct-owned `T *` dereference/index/field access, `own`/`delete`, container APIs,
+  ordinary `*`/`&` pointer operations and `printf` family.
+- **Existing strict hard errors are not exempt**: `#include`, `extern`/bare C declarations,
+  function-like macros, `#ct-raw`, and calls to undeclared C functions remain hard errors even
+  inside unsafe regions.
+- **Diagnostics**: the default `--unsafe-level=warn` reports `W-LANG-002`/`003`/`004` for
+  U1/U2/U3; `--unsafe-level=error` promotes them to `E-LANG-002/003/004`; `ct check` does not
+  escalate this family; 2.0 defaults to hard errors.
 
 ## Appendix A: Historical Compiler Generations (Retired, for Reference Only)
 

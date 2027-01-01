@@ -73,6 +73,7 @@ $ ct-ast --diagnostics=json prog.ct -o /tmp/x.c
 | E-PARSE-021 | error | A declaration name is a C keyword, standard macro or GNU spelling (SEC-22/F19a) | v1.2.0+ (unreleased) | `error: identifier is a C keyword or standard macro; rename it` | test/ast/p_sec19a.sh, test/ast/p_sec22.sh |
 | E-PARSE-022 | error | Two source names generate one C name (SEC-22/F19a) | v1.2.0+ (unreleased) | `error: 'a::b::c' and 'a_b_c' both generate the C name 'a_b_c' (first at x.ct:1); rename one` | test/ast/p_sec22.sh |
 | E-PARSE-023 | error | A range bound is out of range (SEC-21/F19a) | v1.2.0+ (unreleased) | `error: a range bound is out of range` | test/ast/p_sec19a.sh |
+| E-PARSE-024 | error | An explicit `unsafe` block cannot be the body of a brace-less control structure (LANG-71 S1b) | v1.9.0+ (unreleased) | `error: an unsafe block cannot be the body of a brace-less 'if'; add braces around the body` | test/ast/lang71_unsafe.sh |
 | E-TYPE-001 | error | A `use Drop` handle is forged with an aggregate literal (SEC-17/F06) | v1.2.0+ (unreleased) | `error: a handle cannot be initialized by a brace list` | test/security/cases/agg_string.ct |
 | E-TYPE-002 | error | An aggregate initializer contains a method call: a flat positional local is supported (LANG-45 S1b); unsupported forms are refused here (S1a) | v1.2.0+ (unreleased) | `error: an aggregate initializer with a method call is not supported yet; assign each field after the declaration` | test/ast/lang45_agginit_call.sh, test/ast/p_lang45.sh |
 | E-TYPE-003 | error | LANG-57: an exported function return/parameter, or an exported `pub struct` field, uses a non-`pub` ADT/struct by value (directly or through a by-value generic instance such as `Vec` / `Map`); declare it `pub` or move the use off the exported surface | v1.3.6+ (unreleased) | `error: exported function 'make_vals' uses non-pub type 'Val'; declare 'Val' pub or move this use off the exported surface` | test/ast/lang57_export_diag.sh |
@@ -104,6 +105,9 @@ $ ct-ast --diagnostics=json prog.ct -o /tmp/x.c
 | W-TYPE-001 | warning | The argument count does not match the signature; `ct check` raises it to error | v0.88.3+ (unreleased) | `warning: arity mismatch: 'f' takes 2 argument(s), 1 given` | test/ast/p_lang25.sh |
 | W-TYPE-002 | warning | The argument type does not match the signature; `ct check` raises it to error | v0.88.3+ (unreleased) | `warning: type mismatch: 'f' argument 1: ...` | test/ast/p_lang25.sh |
 | E-LANG-005 | error | LANG-67 M2: Ct 1.x does not provide `Arc<T>` / `Weak<T>` (those land in 2.0); `Rc<T>` is a silent alias | v1.8.1+ (unreleased) | `error: 'Arc<T>' is not available in Ct 1.x; it lands in 2.0` (`Weak` likewise) | test/ast/lang67_rc_alias.sh |
+| E-LANG-002 | error | LANG-77 / LANG-71 U1: a strict unit calling a `.m.ct` mapping method must be inside an `unsafe` block/function (the error form under `--unsafe-level=error`) | v1.9.0+ (unreleased) | `error: a call to the C mapping 'len' must be inside an unsafe block or an unsafe function` | test/ast/lang71_unsafe.sh |
+| E-LANG-003 | error | LANG-77 / LANG-71 U2: a strict unit calling an `unsafe`-declared Ct function must be inside an `unsafe` block/function (the error form under `--unsafe-level=error`) | v1.9.0+ (unreleased) | `error: a call to the unsafe function 'danger' must be inside an unsafe block or an unsafe function` | test/ast/lang71_unsafe.sh |
+| E-LANG-004 | error | LANG-77 / LANG-71 U3: a strict unit cast from `void *`/integer to a pointer must be inside an `unsafe` block/function (literal `0` excepted; the error form under `--unsafe-level=error`) | v1.9.0+ (unreleased) | `error: a cast from 'void *' to 'struct S *' must be inside an unsafe block or an unsafe function` | test/ast/lang71_unsafe.sh |
 | W-TYPE-003 | warning | An interface value borrows an automatic-storage local and is stored in a longer-lived container (LANG-46); `ct check` raises it to error | v1.2.0+ (unreleased) | `warning: interface value of the local 'l' is stored where it outlives this frame ...` | test/ast/lang46_iface_escape.sh |
 | W-TRAIT-001 | warning | Two traits declare a method with the same name; the first in `use` order wins | v0.88.3+ (unreleased) | `warning: ambiguous method: 'f' declared by 'A' and 'B'` | test/ast/p_lang25.sh |
 | W-TRAIT-002 | warning | The impl method signature disagrees with the trait | v0.88.3+ (unreleased) | `warning: signature mismatch: ...` | test/ast/p_lang25.sh |
@@ -119,6 +123,9 @@ $ ct-ast --diagnostics=json prog.ct -o /tmp/x.c
 | W-MEM-006 | warning | A borrowed `Str` / `U16Str` view escapes | v0.88.3+ (unreleased) | `warning: borrowed 'Str' view escapes ...` | test/ast/p_lang25.sh |
 | W-MEM-007 | warning | The direct-cycle analysis hit its 64-`Box<X>`-edges-per-struct window, so the result is incomplete (SH-128 FR-13); the row count no longer has a window (the graph is dynamic), and `ct check` / `leaks = error` raise it to error | v1.2.5+ | `warning: the direct-cycle analysis keeps at most 64 Box<X> edges per struct ...` | test/ast/p128_capacity.sh |
 | W-LANG-001 | warning | `box<T>` deprecated alias (LANG-24); since LANG-24 Stage B it is a hard error and the warning path is unreachable (TEST-33 records it as dead) | v0.88.3+ (unreleased) | `warning: 'box<T>' is deprecated; write 'Box<T>'` | test/ast/p81_box/alias.ct |
+| W-LANG-002 | warning | LANG-77 / LANG-71 U1: a strict unit calls a `.m.ct` mapping method; `--unsafe-level=error` turns it into `E-LANG-002`, and `ct check` does not escalate this family | v1.9.0+ (unreleased) | `warning: a call to the C mapping 'len' must be inside an unsafe block or an unsafe function` | test/ast/lang71_unsafe.sh |
+| W-LANG-003 | warning | LANG-77 / LANG-71 U2: a strict unit calls an `unsafe`-declared Ct function; `--unsafe-level=error` turns it into `E-LANG-003`, and `ct check` does not escalate this family | v1.9.0+ (unreleased) | `warning: a call to the unsafe function 'danger' must be inside an unsafe block or an unsafe function` | test/ast/lang71_unsafe.sh |
+| W-LANG-004 | warning | LANG-77 / LANG-71 U3: a strict unit casts `void *`/an integer to a pointer (literal `0` excepted); `--unsafe-level=error` turns it into `E-LANG-004`, and `ct check` does not escalate this family | v1.9.0+ (unreleased) | `warning: a cast from 'void *' to 'struct S *' must be inside an unsafe block or an unsafe function` | test/ast/lang71_unsafe.sh |
 
 ## 4 Extension and duplicate-check rules
 
@@ -131,9 +138,8 @@ $ ct-ast --diagnostics=json prog.ct -o /tmp/x.c
 3. **No reuse**: when a code's meaning changes, add a new code; keep the old code and mark it
    `retired` in this table (a `retired` row is not deleted, but the source must no longer
    reference it).
-4. **One batch at a time**: this table registers **67** wired-in codes across 9 domains
-   (`E` 50 + `W` 17: PARSE 22, DRIVER 5, LOWER 7, IR 10, TYPE 7, LANG 3, MEM 8, NAME 2,
-   TRAIT 3); existing diagnostics that are not mapped fall back to each domain's `999`, and new
+4. **One batch at a time**: this table registers **74** wired-in codes across 9 domains
+   (`E` 54 + `W` 20: PARSE 23, DRIVER 5, LOWER 7, IR 10, TYPE 7, LANG 9, MEM 8, NAME 2, TRAIT 3); existing diagnostics that are not mapped fall back to each domain's `999`, and new
    domains must not be invented.
 5. **Tests**: every code has at least one re-runnable command (the last column of the table
    above); adding a code must add a positive or negative case in the same change, not just edit

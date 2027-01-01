@@ -380,6 +380,10 @@ pub struct StmtJump {
     int  nbreak;
     int  cont_base[256];
     int  ncont;
+    /* LANG-77: the brace-less control keyword currently asking for a body
+       (`if`/`else`/`for`/`while`/`do`); an `unsafe` block there is a hard
+       parse error that names it. */
+    char const *branch_kw;
 }
 
 pub struct StmtDecl {

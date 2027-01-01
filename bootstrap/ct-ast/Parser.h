@@ -137,7 +137,7 @@ struct grammar_ParseImplOps_vtbl {
     int (*pim_dup_check)(void *, const char *, const char *, const char *, int, int);
     int (*ptr_tparams)(void *, struct Vec_char_p *, struct Vec_char_p *, int *);
     int (*pfun_tparams)(void *, char * *, const char * *, int *, const char * *);
-    int (*pfun_proto)(void *, int, const char *, const char *, int, int, int, int, int, int);
+    int (*pfun_proto)(void *, int, const char *, const char *, int, int, int, int, int, int, int);
 };
 struct grammar_ParseImplOps_iface {
     void *self;
@@ -380,6 +380,9 @@ struct grammar_ParseState {
     int slice_used;
     int recv_declared;
     int fn_base;
+    int unsafe_depth;
+    int unsafe_fn;
+    int decl_unsafe;
 };
 struct grammar_ParserWire {
     struct ast_Arena * arena;

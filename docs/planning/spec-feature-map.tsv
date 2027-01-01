@@ -93,3 +93,4 @@ section	title	fid	kind	note
 4.82	模板字面量：唯一入口 `.format()`（LANG-32 / LANG-37 / D-035，仅 ct-ast）	F-55	adopt	
 4.83	方法可变参数（LANG-32 / D-035，仅 ct-ast）	F-56	adopt	
 4.84	静态 type class：`CharStr` 的局部推断（LANG-60 / D-058 / v1.6.0）	F-57	adopt	
+4.85	显式 unsafe 边界（LANG-77 / M3，仅 ct-ast）	F-58	adopt	

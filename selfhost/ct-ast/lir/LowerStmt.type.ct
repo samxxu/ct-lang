@@ -190,10 +190,10 @@ methods LowerSession {
                 if (cs > 0 && stmts[cs - 1] == '\n') cs--;
             }
             (void)cn;
-            self->cursor.l->stmts[sid - 1].count = source::InternNs::intern(cnt);
-            self->cursor.l->stmts[sid - 1].vptr =
+            self->cursor.l->stmts[sid - 1].body.u.Decl.d.count = source::InternNs::intern(cnt);
+            self->cursor.l->stmts[sid - 1].body.u.Decl.d.vptr =
                 source::InternNs::intern_len(stmts, cs);
-            self->cursor.l->stmts[sid - 1].vptr_loop = 1;
+            self->cursor.l->stmts[sid - 1].body.u.Decl.d.flags |= 4;
     return 1;
 }
 
@@ -233,9 +233,9 @@ methods LowerSession {
                 }
                 if (cs > 0 && stmts[cs - 1] == '\n') cs--;
                 if (cs > 0) {
-                    self->cursor.l->stmts[sid - 1].vptr =
+                    self->cursor.l->stmts[sid - 1].body.u.Decl.d.vptr =
                         source::InternNs::intern_len(stmts, cs);
-                    self->cursor.l->stmts[sid - 1].vptr_loop = 0;
+                    self->cursor.l->stmts[sid - 1].body.u.Decl.d.flags &= ~4;
                 }
             }
         }
@@ -266,16 +266,16 @@ methods LowerSession {
 
     sid = LmodBody::lmod_new_stmt(self->cursor.l, LS_MATCHBIND, 0, source::PosNs::new(0, 0));
     if (sid <= 0) { self->flags.hard = 1; return -1; }
-    self->cursor.l->stmts[sid - 1].spelling = source::InternNs::intern(type ? type : "");
-    self->cursor.l->stmts[sid - 1].name = source::InternNs::intern(name ? name : "");
+    self->cursor.l->stmts[sid - 1].body.u.MatchBind.b.spelling = source::InternNs::intern(type ? type : "");
+    self->cursor.l->stmts[sid - 1].body.u.MatchBind.b.name = source::InternNs::intern(name ? name : "");
     /* v1-PH-2 S4: the full accessor after the match temporary (`.` / `->`,
        or `*` for a pointer subject bound whole). */
-    self->cursor.l->stmts[sid - 1].member = source::InternNs::intern(path ? path : "");
-    self->cursor.l->stmts[sid - 1].text = source::InternNs::intern(conds ? conds : "");
+    self->cursor.l->stmts[sid - 1].body.u.MatchBind.b.member = source::InternNs::intern(path ? path : "");
+    self->cursor.l->stmts[sid - 1].body.u.MatchBind.b.text = source::InternNs::intern(conds ? conds : "");
     k = self->lw_own_kind( type);
-    self->cursor.l->stmts[sid - 1].fname = k ? self->lw_own_prefix( type, k) : "";
-    self->cursor.l->stmts[sid - 1].target = match_temp;
-    self->cursor.l->stmts[sid - 1].aux = k;
+    self->cursor.l->stmts[sid - 1].body.u.MatchBind.b.fname = k ? self->lw_own_prefix( type, k) : "";
+    self->cursor.l->stmts[sid - 1].body.u.MatchBind.b.target = match_temp;
+    self->cursor.l->stmts[sid - 1].body.u.MatchBind.b.aux = k;
     return sid;
 }
 
@@ -310,11 +310,11 @@ methods LowerSession {
     base = b;
     sid = LmodBody::lmod_new_stmt(self->cursor.l, LS_DROP, s->span.file, source::PosNs::new(s->span.line, s->span.col));
     if (sid <= 0) { self->flags.hard = 1; return 0; }
-    self->cursor.l->stmts[sid - 1].expr = e;
-    self->cursor.l->stmts[sid - 1].type = self->lw_type( te->type);
-    self->cursor.l->stmts[sid - 1].name = base;
-    self->cursor.l->stmts[sid - 1].aux = s->aux == 1 ? 1 : 2;
-    self->cursor.l->stmts[sid - 1].assignable =
+    self->cursor.l->stmts[sid - 1].body.u.Drop.d.expr = e;
+    self->cursor.l->stmts[sid - 1].body.u.Drop.d.type = self->lw_type( te->type);
+    self->cursor.l->stmts[sid - 1].body.u.Drop.d.name = base;
+    self->cursor.l->stmts[sid - 1].body.u.Drop.d.aux = s->aux == 1 ? 1 : 2;
+    self->cursor.l->stmts[sid - 1].body.u.Drop.d.assignable =
         (te->kind == TK_NAME_LOCAL || te->kind == TK_NAME_GLOBAL
          || te->kind == TK_FIELD || te->kind == TK_INDEX
          || te->kind == TK_DEREF);
@@ -332,7 +332,7 @@ methods LowerSession {
     if (!s->text || !s->text[0]) { self->lw_abort( "L899"); return 0; }
     sid = LmodBody::lmod_new_stmt(self->cursor.l, LS_GOTO, s->span.file, source::PosNs::new(s->span.line, s->span.col));
     if (sid <= 0) { self->flags.hard = 1; return 0; }
-    self->cursor.l->stmts[sid - 1].name = s->text;
+    self->cursor.l->stmts[sid - 1].body.u.Goto.name = s->text;
     *out = sid;
     return 0;
 }
@@ -348,11 +348,11 @@ methods LowerSession {
     if (s->nkids != 0) { self->lw_abort( "L885"); return 0; }
     sid = LmodBody::lmod_new_stmt(self->cursor.l, LS_JUMP, s->span.file, source::PosNs::new(s->span.line, s->span.col));
     if (sid <= 0) { self->flags.hard = 1; return 0; }
-    self->cursor.l->stmts[sid - 1].aux = s->kind == TS_BREAK ? LJ_BREAK : LJ_CONTINUE;
-    self->cursor.l->stmts[sid - 1].err_edge = s->err_edge;
-    self->cursor.l->stmts[sid - 1].target = s->kind == TS_BREAK
+    self->cursor.l->stmts[sid - 1].body.u.Jump.j.aux = s->kind == TS_BREAK ? LJ_BREAK : LJ_CONTINUE;
+    self->cursor.l->stmts[sid - 1].body.u.Jump.j.err_edge = s->err_edge;
+    self->cursor.l->stmts[sid - 1].body.u.Jump.j.target = s->kind == TS_BREAK
                                     ? CleanupPlanner::lw_break_id(self) : CleanupPlanner::lw_loop_id(self);
-    self->cursor.l->stmts[sid - 1].scope = s->scope;
+    self->cursor.l->stmts[sid - 1].body.u.Jump.j.scope = s->scope;
     if (cl->lw_jump_cleanups( block, s->err_edge,
                          s->kind == TS_CONT, source::PosNs::new(s->span.line, s->span.col), &ids) != 0) return 0;
     if (cl->lw_add_cleanups_to_stmt( sid, &ids) != 0) return 0;
@@ -364,7 +364,7 @@ methods LowerSession {
         struct Lblock *b = &self->cursor.l->blocks[block - 1];
         if (b->term == LT_NONE) {
             b->term = LT_JUMP;
-            b->term_target = self->cursor.l->stmts[sid - 1].target;
+            b->term_target = self->cursor.l->stmts[sid - 1].body.u.Jump.j.target;
         }
     }
     /* SH-102: the jump skips the closing brace of every block it
@@ -373,7 +373,7 @@ methods LowerSession {
        jump -- the emitter's `sb_jump_release`). */
     {
         int q;
-        int target = self->cursor.l->stmts[sid - 1].target;
+        int target = self->cursor.l->stmts[sid - 1].body.u.Jump.j.target;
         for (q = self->lw_own_count() - 1; q >= 0; q--) {
             int rsid;
             if (!self->lw_own_at( q)->own || self->lw_own_at( q)->notail) continue;
@@ -498,8 +498,8 @@ methods LowerSession {
                 if (re <= 0) return 0;
                 sid = LmodBody::lmod_new_stmt(self->cursor.l, LS_MATCHYIELD, 0, source::PosNs::new(0, 0));
                 if (sid <= 0) { self->flags.hard = 1; return 0; }
-                self->cursor.l->stmts[sid - 1].expr = re;
-                self->cursor.l->stmts[sid - 1].target = match_temp;
+                self->cursor.l->stmts[sid - 1].body.u.MatchYield.y.expr = re;
+                self->cursor.l->stmts[sid - 1].body.u.MatchYield.y.target = match_temp;
             } else if (lwstmt->lw_one_stmt( body->kids[i], inner, &sid) != 0) {
                 return 0;
             }
@@ -517,11 +517,11 @@ methods LowerSession {
             if (arm->guard > 0) {
                 int ge = lwstep->lw_expr( arm->guard);
                 if (ge <= 0) return 0;
-                self->cursor.l->stmts[wid - 1].expr = ge;
+                self->cursor.l->stmts[wid - 1].body.u.MatchWrap.w.expr = ge;
             }
-            self->cursor.l->stmts[wid - 1].body_blk = inner;
-            self->cursor.l->stmts[wid - 1].target = match_temp;
-            self->cursor.l->stmts[wid - 1].aux = set_matched;
+            self->cursor.l->stmts[wid - 1].body.u.MatchWrap.w.body_blk = inner;
+            self->cursor.l->stmts[wid - 1].body.u.MatchWrap.w.target = match_temp;
+            self->cursor.l->stmts[wid - 1].body.u.MatchWrap.w.aux = set_matched;
             if (LmodBody::lmod_block_add_stmt(self->cursor.l, blk, wid) != 0) {
                 self->flags.hard = 1;
                 return 0;
@@ -558,11 +558,11 @@ methods LowerSession {
     if (sid <= 0) { self->flags.hard = 1; return 0; }
     e = lwstep->lw_expr( s->kids[0]);
     if (e <= 0) return 0;
-    self->cursor.l->stmts[sid - 1].expr = e;
-    self->cursor.l->stmts[sid - 1].name = nonadt
+    self->cursor.l->stmts[sid - 1].body.u.Match.m.expr = e;
+    self->cursor.l->stmts[sid - 1].body.u.Match.m.name = nonadt
         ? (s->text2 ? s->text2 : "") : a->full;
-    self->cursor.l->stmts[sid - 1].origin = temp;
-    self->cursor.l->stmts[sid - 1].aux = s->aux | (ext ? 8 : 0);
+    self->cursor.l->stmts[sid - 1].body.u.Match.m.origin = temp;
+    self->cursor.l->stmts[sid - 1].body.u.Match.m.aux = s->aux | (ext ? 8 : 0);
     LwExprNs::lw_conds_init(&cacc);
     for (j = 1; j < s->nkids; j++) {
         struct Tstmt *arm = &self->cursor.m->pools_view()->stmts[s->kids[j] - 1];
@@ -586,7 +586,7 @@ methods LowerSession {
             return 0;
         }
     }
-    self->cursor.l->stmts[sid - 1].spelling = LwExprNs::lw_conds_take(&cacc);
+    self->cursor.l->stmts[sid - 1].body.u.Match.m.spelling = LwExprNs::lw_conds_take(&cacc);
     *out = sid;
     return 0;
 }
@@ -712,11 +712,11 @@ impl LwStmtRec for LwStmtStep {
             }
             sid = LmodBody::lmod_new_stmt(self->s->cursor.l, LS_TEMPDECL, 0, source::PosNs::new(0, 0));
             if (sid <= 0) { self->s->flags.hard = 1; return -1; }
-            self->s->cursor.l->stmts[sid - 1].origin = hs.temp;
-            self->s->cursor.l->stmts[sid - 1].expr = init_le;
-            self->s->cursor.l->stmts[sid - 1].type = hs.type;
-            self->s->cursor.l->stmts[sid - 1].aux = hs.cat;
-            self->s->cursor.l->stmts[sid - 1].kind = LS_TEMPDECL;
+            self->s->cursor.l->stmts[sid - 1].body.u.TempDecl.t.origin = hs.temp;
+            self->s->cursor.l->stmts[sid - 1].body.u.TempDecl.t.expr = init_le;
+            self->s->cursor.l->stmts[sid - 1].body.u.TempDecl.t.type = hs.type;
+            self->s->cursor.l->stmts[sid - 1].body.u.TempDecl.t.aux = hs.cat;
+            self->s->cursor.l->stmts[sid - 1].body.tag = LS_TEMPDECL;
             if (LmodBody::lmod_block_add_stmt(self->s->cursor.l, block, sid) != 0) {
                 self->s->flags.hard = 1;
                 return -1;
@@ -850,7 +850,7 @@ impl LwStmtRec for LwStmtStep {
             if (blk <= 0) return 0;
             sid = LmodBody::lmod_new_stmt(self->s->cursor.l, LS_BLOCK, s->span.file, source::PosNs::new(s->span.line, s->span.col));
             if (sid <= 0) { self->s->flags.hard = 1; return 0; }
-            self->s->cursor.l->stmts[sid - 1].body_blk = blk;
+            self->s->cursor.l->stmts[sid - 1].body.u.Block.body_blk = blk;
             *out = sid;
             return 0;
         }
@@ -887,9 +887,9 @@ impl LwStmtRec for LwStmtStep {
     }
     sid = LmodBody::lmod_new_stmt(self->s->cursor.l, LS_CASE, s->span.file, source::PosNs::new(s->span.line, s->span.col));
     if (sid <= 0) { self->s->flags.hard = 1; return 0; }
-    self->s->cursor.l->stmts[sid - 1].aux = s->aux;
-    self->s->cursor.l->stmts[sid - 1].expr = v1;
-    self->s->cursor.l->stmts[sid - 1].rhs = v2;
+    self->s->cursor.l->stmts[sid - 1].body.u.Case.c.aux = s->aux;
+    self->s->cursor.l->stmts[sid - 1].body.u.Case.c.expr = v1;
+    self->s->cursor.l->stmts[sid - 1].body.u.Case.c.rhs = v2;
     cblk = LmodBody::lmod_new_block(self->s->cursor.l, LB_BLOCK, s->scope, block);
     if (cblk <= 0) { self->s->flags.hard = 1; return 0; }
     for (i = nval; i < s->nkids; i++) {
@@ -901,7 +901,7 @@ impl LwStmtRec for LwStmtStep {
         }
     }
     if (cl->lw_tail_cleanups( cblk, s->scope, 0) != 0) return 0;
-    self->s->cursor.l->stmts[sid - 1].body_blk = cblk;
+    self->s->cursor.l->stmts[sid - 1].body.u.Case.c.body_blk = cblk;
     if (LmodBody::lmod_block_add_stmt(self->s->cursor.l, block, sid) != 0) {
         self->s->flags.hard = 1;
         return 0;
@@ -928,14 +928,13 @@ impl LwStmtRec for LwStmtStep {
     if (v->is_ref) { self->s->lw_abort( "L740"); return 0; }
     sid = LmodBody::lmod_new_stmt(self->s->cursor.l, LS_DECL, s->span.file, source::PosNs::new(s->span.line, s->span.col));
     if (sid <= 0) { self->s->flags.hard = 1; return 0; }
-    self->s->cursor.l->stmts[sid - 1].type = self->s->lw_type( v->type);
-    self->s->cursor.l->stmts[sid - 1].name = v->name;
-    self->s->cursor.l->stmts[sid - 1].dims = v->dims ? v->dims : "";
-    self->s->cursor.l->stmts[sid - 1].spelling = v->spelling;
-    self->s->cursor.l->stmts[sid - 1].attr = v->attr;
-    self->s->cursor.l->stmts[sid - 1].aux = v->is_static ? 1 : 0;
-    self->s->cursor.l->stmts[sid - 1].err_edge = v->is_unused ? 1 : 0;
-    self->s->cursor.l->stmts[sid - 1].scope = s->scope;
+    self->s->cursor.l->stmts[sid - 1].body.u.Decl.d.type = self->s->lw_type( v->type);
+    self->s->cursor.l->stmts[sid - 1].body.u.Decl.d.name = v->name;
+    self->s->cursor.l->stmts[sid - 1].body.u.Decl.d.dims = v->dims ? v->dims : "";
+    self->s->cursor.l->stmts[sid - 1].body.u.Decl.d.spelling = v->spelling;
+    self->s->cursor.l->stmts[sid - 1].body.u.Decl.d.attr = v->attr;
+    self->s->cursor.l->stmts[sid - 1].body.u.Decl.d.flags = (v->is_static ? 1 : 0);
+    if (v->is_unused) self->s->cursor.l->stmts[sid - 1].body.u.Decl.d.flags |= 2;
     if (s->nkids > 1) { self->s->lw_abort( "L746"); return 0; }
     if (s->nkids == 1
         && self->lw_hoist_for( block, s->kids[0], 1, 1) != 0)
@@ -953,9 +952,9 @@ impl LwStmtRec for LwStmtStep {
                 self->s->lw_abort( "Lclosurebind");
                 return 0;
             }
-            self->s->cursor.l->stmts[sid - 1].kind = LS_CLOSURE_DECL;
-            self->s->cursor.l->stmts[sid - 1].origin = (int)ct->num;
-            self->s->cursor.l->stmts[sid - 1].name = ct->text;
+            self->s->cursor.l->stmts[sid - 1].body.tag = LS_CLOSURE_DECL;
+            self->s->cursor.l->stmts[sid - 1].body.u.ClosureDecl.c.origin = (int)ct->num;
+            self->s->cursor.l->stmts[sid - 1].body.u.ClosureDecl.c.name = ct->text;
             *out = sid;
             return 0;
         }
@@ -1103,7 +1102,7 @@ impl LwStmtRec for LwStmtStep {
                 if (e <= 0) { self->s->flags.hard = 1; return 0; }
                 self->s->cursor.l->exprs[e - 1].text = source::InternNs::intern_len(buf, m);
                 self->s->cursor.l->exprs[e - 1].type = self->s->lw_type( v->type);
-                self->s->cursor.l->stmts[sid - 1].expr = e;
+                self->s->cursor.l->stmts[sid - 1].body.u.Decl.d.expr = e;
                 *out = sid;
                 return 0;
             }
@@ -1121,7 +1120,7 @@ impl LwStmtRec for LwStmtStep {
                 self->s->flags.hard = 1;
                 return 0;
             }
-            if (s->nkids == 0) self->s->cursor.l->stmts[sid - 1].zero_init = 1;
+            if (s->nkids == 0) self->s->cursor.l->stmts[sid - 1].body.u.Decl.d.flags |= 8;
         }
     }
     if (s->nkids == 1) {
@@ -1135,7 +1134,7 @@ impl LwStmtRec for LwStmtStep {
             e = lwstep->lw_expr( s->kids[0]);
             if (e <= 0) return 0;
         }
-        self->s->cursor.l->stmts[sid - 1].expr = e;
+        self->s->cursor.l->stmts[sid - 1].body.u.Decl.d.expr = e;
         /* D-013 §3: a local handle initialised from a place keeps its
            own reference (`String b = a;` -> `String_retain(&(a))`). */
         {
@@ -1143,8 +1142,8 @@ impl LwStmtRec for LwStmtStep {
             if (sk && !v->is_static && !v->is_borrow
                 && !(v->dims && v->dims[0])
                 && LwTypesNs2::lw_tir_is_place(&self->s->cursor.m->pools_view()->exprs[s->kids[0] - 1])) {
-                self->s->cursor.l->stmts[sid - 1].retain_rhs = 1;
-                self->s->cursor.l->stmts[sid - 1].retain_pfx =
+                self->s->cursor.l->stmts[sid - 1].body.u.Decl.d.flags |= 16;
+                self->s->cursor.l->stmts[sid - 1].body.u.Decl.d.retain_pfx =
                     self->s->lw_own_prefix( sp, sk);
             }
         }
@@ -1192,8 +1191,8 @@ impl LwStmtRec for LwStmtStep {
     if (cond <= 0) return 0;
     sid = LmodBody::lmod_new_stmt(self->s->cursor.l, LS_DO, s->span.file, source::PosNs::new(s->span.line, s->span.col));
     if (sid <= 0) { self->s->flags.hard = 1; return 0; }
-    self->s->cursor.l->stmts[sid - 1].cond = cond;
-    self->s->cursor.l->stmts[sid - 1].body_blk = body;
+    self->s->cursor.l->stmts[sid - 1].body.u.Do.c.cond = cond;
+    self->s->cursor.l->stmts[sid - 1].body.u.Do.c.body_blk = body;
     *out = sid;
     return 0;
 }
@@ -1261,14 +1260,14 @@ impl LwStmtRec for LwStmtStep {
         }
         sid = LmodBody::lmod_new_stmt(self->s->cursor.l, LS_ASSIGN, s->span.file, source::PosNs::new(s->span.line, s->span.col));
         if (sid <= 0) { self->s->flags.hard = 1; return 0; }
-        self->s->cursor.l->stmts[sid - 1].aux = t->op;
+        self->s->cursor.l->stmts[sid - 1].body.u.Assign.a.aux = t->op;
         /* D-013 §3 / sb_assign: an owning-handle write is always
            wrapped in `{ … }`, even when the old value is borrowed and
            nothing is retained or released. The writer's brace is part
            of the shape, so reproduce it here. */
         if (t->op == 0 && t->nkids >= 2
             && self->s->lw_assign_brace( t->kids[0]) != 0)
-            self->s->cursor.l->stmts[sid - 1].brace = 1;
+            self->s->cursor.l->stmts[sid - 1].body.u.Assign.a.brace = 1;
         /* D-013 §3: rebinding a tracked owning local holds the old
            value, retains (or borrows) the new one, then releases the
            old -- the same shape the emitter's `sb_assign` writes. */
@@ -1285,12 +1284,12 @@ impl LwStmtRec for LwStmtStep {
             stmp = LmodFunc::lmod_new_temp(self->s->cursor.l, LTK_SOLD,
                                  self->s->cursor.m->body_view()->vars[ta - 1].type, block);
             if (stmp <= 0) { self->s->flags.hard = 1; return 0; }
-            self->s->cursor.l->stmts[sid - 1].sold_temp = stmp;
-            self->s->cursor.l->stmts[sid - 1].value_type =
+            self->s->cursor.l->stmts[sid - 1].body.u.Assign.a.sold_temp = stmp;
+            self->s->cursor.l->stmts[sid - 1].body.u.Assign.a.value_type =
                 LmodTypes::lmod_cspell(self->s->cursor.l, self->s->lw_type( self->s->cursor.m->body_view()->vars[ta - 1].type));
-            self->s->cursor.l->stmts[sid - 1].retain_pfx = self->s->lw_own_at( tracked)->prefix;
+            self->s->cursor.l->stmts[sid - 1].body.u.Assign.a.retain_pfx = self->s->lw_own_at( tracked)->prefix;
             if (LwTypesNs2::lw_tir_is_place(&self->s->cursor.m->pools_view()->exprs[t->kids[1] - 1]))
-                self->s->cursor.l->stmts[sid - 1].retain_rhs = 1;
+                self->s->cursor.l->stmts[sid - 1].body.u.Assign.a.retain_rhs = 1;
         } else if (tracked >= 0 && s->is_borrow) {
             /* a borrowed right-hand side: the target owns nothing */
             self->s->lw_own_set_borrow( tracked);
@@ -1315,27 +1314,27 @@ impl LwStmtRec for LwStmtStep {
                 if (dk != 0) {
                     int stmp = LmodFunc::lmod_new_temp(self->s->cursor.l, LTK_SOLD, dlt->type, block);
                     if (stmp <= 0) { self->s->flags.hard = 1; return 0; }
-                    self->s->cursor.l->stmts[sid - 1].sold_temp = stmp;
-                    self->s->cursor.l->stmts[sid - 1].value_type =
+                    self->s->cursor.l->stmts[sid - 1].body.u.Assign.a.sold_temp = stmp;
+                    self->s->cursor.l->stmts[sid - 1].body.u.Assign.a.value_type =
                         LmodTypes::lmod_cspell(self->s->cursor.l, self->s->lw_type( dlt->type));
-                    self->s->cursor.l->stmts[sid - 1].retain_pfx = self->s->lw_own_prefix( dsp, dk);
+                    self->s->cursor.l->stmts[sid - 1].body.u.Assign.a.retain_pfx = self->s->lw_own_prefix( dsp, dk);
                     if (LwTypesNs2::lw_tir_is_place(&self->s->cursor.m->pools_view()->exprs[t->kids[1] - 1]))
-                        self->s->cursor.l->stmts[sid - 1].retain_rhs = 1;
+                        self->s->cursor.l->stmts[sid - 1].body.u.Assign.a.retain_rhs = 1;
                 }
             }
         }
         e = lwstep->lw_expr( t->kids[0]);
         if (e <= 0) return 0;
-        self->s->cursor.l->stmts[sid - 1].expr = e;
+        self->s->cursor.l->stmts[sid - 1].body.u.Assign.a.expr = e;
         e = lwstep->lw_expr( t->kids[1]);
         if (e <= 0) return 0;
-        self->s->cursor.l->stmts[sid - 1].rhs = e;
+        self->s->cursor.l->stmts[sid - 1].body.u.Assign.a.rhs = e;
     } else {
         sid = LmodBody::lmod_new_stmt(self->s->cursor.l, LS_EXPR, s->span.file, source::PosNs::new(s->span.line, s->span.col));
         if (sid <= 0) { self->s->flags.hard = 1; return 0; }
         e = lwstep->lw_expr( s->kids[0]);
         if (e <= 0) return 0;
-        self->s->cursor.l->stmts[sid - 1].expr = e;
+        self->s->cursor.l->stmts[sid - 1].body.u.Expr.expr = e;
     }
     *out = sid;
     return 0;
@@ -1387,13 +1386,13 @@ impl LwStmtRec for LwStmtStep {
     }
     sid = LmodBody::lmod_new_stmt(self->s->cursor.l, LS_FOR, s->span.file, source::PosNs::new(s->span.line, s->span.col));
     if (sid <= 0) { self->s->flags.hard = 1; return 0; }
-    self->s->cursor.l->stmts[sid - 1].init_stmt = init;
-    self->s->cursor.l->stmts[sid - 1].cond = cond;
-    self->s->cursor.l->stmts[sid - 1].step = step;
-    self->s->cursor.l->stmts[sid - 1].body_blk = body_blk;
+    self->s->cursor.l->stmts[sid - 1].body.u.For.f.init_stmt = init;
+    self->s->cursor.l->stmts[sid - 1].body.u.For.f.cond = cond;
+    self->s->cursor.l->stmts[sid - 1].body.u.For.f.step = step;
+    self->s->cursor.l->stmts[sid - 1].body.u.For.f.body_blk = body_blk;
     /* aux 1 tells the printer to wrap the declaration and the
        `for (; …)` in a block, the AST writer's static-for shape. */
-    self->s->cursor.l->stmts[sid - 1].aux = static_init ? 1 : 0;
+    self->s->cursor.l->stmts[sid - 1].body.u.For.f.aux = static_init ? 1 : 0;
     *out = sid;
     return 0;
 }
@@ -1414,19 +1413,19 @@ impl LwStmtRec for LwStmtStep {
     }
     sid = LmodBody::lmod_new_stmt(self->s->cursor.l, LS_FOREACH, s->span.file, source::PosNs::new(s->span.line, s->span.col));
     if (sid <= 0) { self->s->flags.hard = 1; return 0; }
-    self->s->cursor.l->stmts[sid - 1].aux = s->aux;      /* 0 array, 1 Vec, 2 Map, 3 slice */
-    self->s->cursor.l->stmts[sid - 1].item_type = s->text;
-    self->s->cursor.l->stmts[sid - 1].fname = s->text2;
+    self->s->cursor.l->stmts[sid - 1].body.u.Foreach.f.aux = s->aux;      /* 0 array, 1 Vec, 2 Map, 3 slice */
+    self->s->cursor.l->stmts[sid - 1].body.u.Foreach.f.item_type = s->text;
+    self->s->cursor.l->stmts[sid - 1].body.u.Foreach.f.fname = s->text2;
     e = lwstep->lw_expr( s->kids[0]);
     if (e <= 0) return 0;
-    self->s->cursor.l->stmts[sid - 1].expr = e;
+    self->s->cursor.l->stmts[sid - 1].body.u.Foreach.f.expr = e;
     k = self->s->cursor.l->tmp_next;
     self->s->cursor.l->tmp_next++;
-    self->s->cursor.l->stmts[sid - 1].loop_k = k;
+    self->s->cursor.l->stmts[sid - 1].body.u.Foreach.f.loop_k = k;
     if (body > 0) {
         blk = self->lw_block_stmt( body, LB_FOR_BODY, block);
         if (blk <= 0) return 0;
-        self->s->cursor.l->stmts[sid - 1].body_blk = blk;
+        self->s->cursor.l->stmts[sid - 1].body.u.Foreach.f.body_blk = blk;
     }
     *out = sid;
     return 0;
@@ -1458,9 +1457,9 @@ impl LwStmtRec for LwStmtStep {
     }
     sid = LmodBody::lmod_new_stmt(self->s->cursor.l, LS_IF, s->span.file, source::PosNs::new(s->span.line, s->span.col));
     if (sid <= 0) { self->s->flags.hard = 1; return 0; }
-    self->s->cursor.l->stmts[sid - 1].cond = cond;
-    self->s->cursor.l->stmts[sid - 1].then_blk = then_blk;
-    self->s->cursor.l->stmts[sid - 1].else_blk = else_blk;
+    self->s->cursor.l->stmts[sid - 1].body.u.If.f.cond = cond;
+    self->s->cursor.l->stmts[sid - 1].body.u.If.f.then_blk = then_blk;
+    self->s->cursor.l->stmts[sid - 1].body.u.If.f.else_blk = else_blk;
     *out = sid;
     return 0;
 }
@@ -1474,7 +1473,7 @@ impl LwStmtRec for LwStmtStep {
     if (!s->text || !s->text[0]) { self->s->lw_abort( "L907"); return 0; }
     sid = LmodBody::lmod_new_stmt(self->s->cursor.l, LS_LABEL, s->span.file, source::PosNs::new(s->span.line, s->span.col));
     if (sid <= 0) { self->s->flags.hard = 1; return 0; }
-    self->s->cursor.l->stmts[sid - 1].name = s->text;
+    self->s->cursor.l->stmts[sid - 1].body.u.Label.l.name = s->text;
     /* The statements a label owns print one indentation level deeper
        (C99 forbids a declaration directly after a label, so the
        emitter writes an empty statement first). They live in a
@@ -1490,7 +1489,7 @@ impl LwStmtRec for LwStmtStep {
                 return 0;
             }
         }
-        self->s->cursor.l->stmts[sid - 1].body_blk = lk;
+        self->s->cursor.l->stmts[sid - 1].body.u.Label.l.body_blk = lk;
     }
     *out = sid;
     return 0;
@@ -1517,22 +1516,22 @@ impl LwStmtRec for LwStmtStep {
     if (n < 1 || n > 2) { self->s->lw_abort( "L901"); return 0; }
     sid = LmodBody::lmod_new_stmt(self->s->cursor.l, LS_LOOP, s->span.file, source::PosNs::new(s->span.line, s->span.col));
     if (sid <= 0) { self->s->flags.hard = 1; return 0; }
-    self->s->cursor.l->stmts[sid - 1].aux = has_range;
+    self->s->cursor.l->stmts[sid - 1].body.u.Loop.l.aux = has_range;
     e = lwstep->lw_expr( s->kids[0]);
     if (e <= 0) return 0;
-    self->s->cursor.l->stmts[sid - 1].expr = e;
+    self->s->cursor.l->stmts[sid - 1].body.u.Loop.l.expr = e;
     if (has_range) {
         e = lwstep->lw_expr( s->kids[1]);
         if (e <= 0) return 0;
-        self->s->cursor.l->stmts[sid - 1].rhs = e;
+        self->s->cursor.l->stmts[sid - 1].body.u.Loop.l.rhs = e;
     }
     k = self->s->cursor.l->tmp_next;
     self->s->cursor.l->tmp_next++;
-    self->s->cursor.l->stmts[sid - 1].loop_k = k;
+    self->s->cursor.l->stmts[sid - 1].body.u.Loop.l.loop_k = k;
     if (body > 0) {
         blk = self->lw_block_stmt( body, LB_FOR_BODY, block);
         if (blk <= 0) return 0;
-        self->s->cursor.l->stmts[sid - 1].body_blk = blk;
+        self->s->cursor.l->stmts[sid - 1].body.u.Loop.l.body_blk = blk;
     }
     *out = sid;
     return 0;
@@ -1722,7 +1721,7 @@ impl LwStmtRec for LwStmtStep {
         sid = LmodBody::lmod_new_stmt(self->s->cursor.l, LS_RETBLOCK, s->span.file,
                             source::PosNs::new(s->span.line, s->span.col));
         if (sid <= 0) { self->s->flags.hard = 1; return 0; }
-        self->s->cursor.l->stmts[sid - 1].body_blk = (int)(b - self->s->cursor.l->blocks) + 1;
+        self->s->cursor.l->stmts[sid - 1].body.u.RetBlock.body_blk = (int)(b - self->s->cursor.l->blocks) + 1;
         *out = sid;
         return 0;
     }
@@ -1745,8 +1744,8 @@ impl LwStmtRec for LwStmtStep {
     if (swblk <= 0) return 0;
     sid = LmodBody::lmod_new_stmt(self->s->cursor.l, LS_SWITCH, s->span.file, source::PosNs::new(s->span.line, s->span.col));
     if (sid <= 0) { self->s->flags.hard = 1; return 0; }
-    self->s->cursor.l->stmts[sid - 1].cond = cond;
-    self->s->cursor.l->stmts[sid - 1].body_blk = swblk;
+    self->s->cursor.l->stmts[sid - 1].body.u.Switch.c.cond = cond;
+    self->s->cursor.l->stmts[sid - 1].body.u.Switch.c.body_blk = swblk;
     *out = sid;
     return 0;
 }
@@ -1767,8 +1766,8 @@ impl LwStmtRec for LwStmtStep {
     if (body_blk <= 0) return 0;
     sid = LmodBody::lmod_new_stmt(self->s->cursor.l, LS_WHILE, s->span.file, source::PosNs::new(s->span.line, s->span.col));
     if (sid <= 0) { self->s->flags.hard = 1; return 0; }
-    self->s->cursor.l->stmts[sid - 1].cond = cond;
-    self->s->cursor.l->stmts[sid - 1].body_blk = body_blk;
+    self->s->cursor.l->stmts[sid - 1].body.u.While.c.cond = cond;
+    self->s->cursor.l->stmts[sid - 1].body.u.While.c.body_blk = body_blk;
     *out = sid;
     return 0;
 }

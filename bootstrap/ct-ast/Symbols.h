@@ -349,6 +349,7 @@ struct symbols_Fn {
     int is_static;
     int is_pub;
     int is_extern;
+    int is_unsafe;
     int variadic;
     int ntparams;
     const char * tparam;

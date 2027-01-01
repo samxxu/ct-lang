@@ -50,6 +50,8 @@ int ct_Vec_diag__Warn_release(void *self);
 struct diag_Diag * ct_diag_DiagStats_get(void);
 int ct_diag_DiagStats_nsem(void);
 int ct_diag_DiagStats_nwarn(void);
+void ct_diag_DiagStats_unsafe_level(int on);
+int ct_diag_DiagStats_warn_count_fatal(void);
 int ct_diag_Diag_sem_error(struct diag_Diag *, struct source_Pos srcpos, const char * msg, const char * path);
 int ct_diag_Diag_sem_count(struct diag_Diag *);
 int ct_diag_Diag_warn_count(struct diag_Diag *);
@@ -69,6 +71,7 @@ int ct_diag_DiagWarn_slice_warn(struct source_Pos srcpos, const char * msg, cons
 int ct_diag_DiagWarn_name_warn(struct source_Pos srcpos, const char * msg, const char * path);
 int ct_diag_DiagWarn_str_warn(struct source_Pos srcpos, const char * msg, const char * path);
 int ct_diag_DiagWarn_iface_warn(struct source_Pos srcpos, const char * msg, const char * path);
+int ct_diag_DiagWarn_unsafe_warn(struct source_Pos srcpos, int kind, char const * msg, char const * path);
 int ct_diag_DiagWarn_deprecated_warn(struct source_Pos srcpos, const char * msg, const char * path);
 int ct_diag_DiagWarn_std_shadow_warn(struct source_Pos srcpos, const char * msg, const char * path);
 int ct_diag_DiagWarn_cycle_warn(struct source_Pos srcpos, const char * msg, const char * path);

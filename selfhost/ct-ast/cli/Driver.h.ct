@@ -496,6 +496,7 @@ impl DriverOps for Driver {
            sets the default before it parses the flag, so `--check-level=off`
            remains the silent escape hatch and restores the pre-SH-115 build. */
         self->m->opts.types_level = 0;
+        self->m->opts.unsafe_level = 1;
         /* S7 REQ-TYPE-1: the default-path class gate is per run. `build` and
            `check --types` leave it at 0 and keep their own severity; the
            compile branch below raises it. */
@@ -522,6 +523,7 @@ impl DriverOps for Driver {
            untouched. */
         if (self->m->opts.check_mode == 0)
             diag::DiagCfg::types_class(7, 2);
+        diag::DiagStats::unsafe_level(self->m->opts.unsafe_level);
         self->m->program.build_mode = 0;
         self->m->opts.line_mode = 0;
         self->m->opts.line_force = -1;
@@ -642,9 +644,12 @@ impl DriverOps for Driver {
                 char *hargv[256];
                 int hi = 0;
                 hargv[hi++] = (char *)"build";
-                for (ai = 2; ai < argc && hi < 255; ai++)
-                    if (strcmp(argv[ai], "--deny-deprecated") != 0)
-                        hargv[hi++] = argv[ai];
+                for (ai = 2; ai < argc && hi < 255; ai++) {
+                    if (strcmp(argv[ai], "--deny-deprecated") == 0) continue;
+                    if (strncmp(argv[ai], "--unsafe-level", 15) == 0) { ai++; continue; }
+                    if (strncmp(argv[ai], "--unsafe-level=", 15) == 0) continue;
+                    hargv[hi++] = argv[ai];
+                }
                 hargv[hi] = 0;
                 return self->m->build_main(hi, hargv);
             }
@@ -667,6 +672,29 @@ impl DriverOps for Driver {
                 if (strcmp(argv[ai], "--locked") == 0) continue;
                 if (strcmp(argv[ai], "--allow-dev-override") == 0) continue;
                 if (strcmp(argv[ai], "--deny-deprecated") == 0) continue;
+                if (strncmp(argv[ai], "--unsafe-level=", 15) == 0
+                    || strncmp(argv[ai], "--unsafe-level", 15) == 0) {
+                    char const *v;
+                    int lv;
+                    if (strncmp(argv[ai], "--unsafe-level", 15) == 0) {
+                        if (ai + 1 >= argc) {
+                            fprintf(stderr, "ctc: --unsafe-level needs an argument\n");
+                            return 1;
+                        }
+                        ai++;
+                        v = argv[ai];
+                    } else {
+                        v = argv[ai] + 15;
+                    }
+                    if (strncmp(v, "warn", 5) == 0) lv = 1;
+                    else if (strncmp(v, "error", 6) == 0) lv = 2;
+                    else {
+                        fprintf(stderr, "ctc: --unsafe-level takes warn or error, not '%s'\n", v);
+                        return 1;
+                    }
+                    self->m->opts.unsafe_level = lv;
+                    continue;
+                }
                 if (strncmp(argv[ai], "--check-level=", 14) == 0
                     || strcmp(argv[ai], "--check-level") == 0) {
                     const char *v;
@@ -711,8 +739,15 @@ impl DriverOps for Driver {
 {
                 int ai = 2;
                 const char *inp = NULL;
-                for (ai = 2; ai < argc; ai++)
+                for (ai = 2; ai < argc; ai++) {
                     if (strcmp(argv[ai], "--diag-codes") == 0) self->m->opts.diag_codes = 1;
+                    if (strncmp(argv[ai], "--unsafe-level=error", 21) == 0) self->m->opts.unsafe_level = 2;
+                    if (strncmp(argv[ai], "--unsafe-level=warn", 20) == 0) self->m->opts.unsafe_level = 1;
+                    if (strncmp(argv[ai], "--unsafe-level", 15) == 0 && ai + 1 < argc) {
+                        if (strncmp(argv[ai + 1], "error", 6) == 0) self->m->opts.unsafe_level = 2;
+                        else if (strncmp(argv[ai + 1], "warn", 5) == 0) self->m->opts.unsafe_level = 1;
+                    }
+                }
                 ai = 2;
                 self->m->opts.check_mode = 1;
                 diag::DiagCfg::strict(1);
@@ -720,7 +755,7 @@ impl DriverOps for Driver {
                 if (ai < argc) inp = argv[ai];
                 if (inp && SourceScanNs::file_has_import(inp)) {
                     char *dir = (char *)0;
-                    char *barg[10];
+                    char *barg[16];
                     int bi = 0;
                     if (self->m->path_dir(inp, &dir) != 0) dir = (char *)0;
                     barg[bi++] = (char *)"build";
@@ -740,7 +775,7 @@ impl DriverOps for Driver {
                         /* `ct check`: every finding is a failure, even when the
                            build path only counted it as a warning. */
                         if (rc == 0 && (diag::DiagStats::nsem() > 0
-                                        || diag::DiagStats::nwarn() > 0))
+                                        || diag::DiagStats::warn_count_fatal() > 0))
                             return 1;
                         return rc;
                     }
@@ -756,7 +791,7 @@ impl DriverOps for Driver {
             if (strcmp(argv[i], "-h") == 0 || strcmp(argv[i], "--help") == 0) {
                 printf("usage: %s <input.ct> [-o <output.c>] [--emit-c[=single]] [--line|--no-line]\n"
                        "              [--emit-map <file|->] [--emit-model <file|->] [--diagnostics=text|json] [--diag-codes] [--std=c99|gnu99|c11]\n"
-                       "              [--check-level=off|warn|error] [--deny-deprecated]\n"
+                       "              [--check-level=off|warn|error] [--unsafe-level=warn|error] [--deny-deprecated]\n"
                        "       %s check <input.ct> [--types] [--diagnostics=text|json] [--diag-codes] [--std=c99|gnu99|c11]\n"
                        "       %s build <input.ct>... [-o <exe>] [-I <dir>] [--ns-root <dir>] [--locked]\n"
                        "                 [--allow-dev-override]\n"
@@ -914,6 +949,28 @@ impl DriverOps for Driver {
                unknown option in the loop; the flag itself is already set. */
             if (strcmp(argv[i], "--types") == 0) {
                 self->p->state.types_mode = 1;
+                continue;
+            }
+            if (strncmp(argv[i], "--unsafe-level", 15) == 0
+                || strncmp(argv[i], "--unsafe-level=", 15) == 0) {
+                char const *v;
+                if (strncmp(argv[i], "--unsafe-level", 15) == 0) {
+                    if (i + 1 >= argc) {
+                        fprintf(stderr, "ctc: --unsafe-level needs an argument\n");
+                        return 1;
+                    }
+                    i++;
+                    v = argv[i];
+                } else {
+                    v = argv[i] + 15;
+                }
+                if (strncmp(v, "warn", 5) == 0) self->m->opts.unsafe_level = 1;
+                else if (strncmp(v, "error", 6) == 0) self->m->opts.unsafe_level = 2;
+                else {
+                    fprintf(stderr, "ctc: --unsafe-level takes warn or error, not '%s'\n", v);
+                    return 1;
+                }
+                diag::DiagStats::unsafe_level(self->m->opts.unsafe_level);
                 continue;
             }
             /* S7 REQ-TYPE-1: the compile path's severity knob, same spellings
@@ -1392,7 +1449,7 @@ impl DriverOps for Driver {
            emitted, so compile and build artifacts cannot change. */
         if (self->m->opts.check_mode) {
             if (diag::DiagCfg::emit_all(self->m->opts.diag_json, 0) != 0) return 1;
-            if (diag::DiagStats::nwarn() > 0) return 1;
+            if (diag::DiagStats::warn_count_fatal() > 0) return 1;
             return 2;
         }
         cmd->prog = prog;

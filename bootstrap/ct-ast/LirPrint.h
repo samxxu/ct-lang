@@ -31,6 +31,7 @@ struct Str;
 struct String;
 struct U16String;
 struct lir_Lexpr;
+struct lir_LRunData;
 struct lir_Lstmt;
 struct lir_Lblock;
 struct lir_Ltemp;

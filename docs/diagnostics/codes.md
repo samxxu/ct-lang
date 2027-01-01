@@ -68,6 +68,7 @@ $ ct-ast --diagnostics=json prog.ct -o /tmp/x.c
 | E-PARSE-021 | error | 声明名是 C 关键字、标准宏或 GNU 拼写（SEC-22/F19a） | v1.2.0+（未发版） | `error: identifier is a C keyword or standard macro; rename it` | test/ast/p_sec19a.sh、test/ast/p_sec22.sh |
 | E-PARSE-022 | error | 两个源名生成同一个 C 名（SEC-22/F19a） | v1.2.0+（未发版） | `error: 'a::b::c' and 'a_b_c' both generate the C name 'a_b_c' (first at x.ct:1); rename one` | test/ast/p_sec22.sh |
 | E-PARSE-023 | error | 范围上界越界（SEC-21/F19a） | v1.2.0+（未发版） | `error: a range bound is out of range` | test/ast/p_sec19a.sh |
+| E-PARSE-024 | error | 显式 `unsafe` 块不能作为无花括号控制结构的 body（LANG-71 S1b） | v1.9.0+（未发版） | `error: an unsafe block cannot be the body of a brace-less 'if'; add braces around the body` | test/ast/lang71_unsafe.sh |
 | E-TYPE-001 | error | 用聚合字面量伪造 `use Drop` 句柄（SEC-17/F06） | v1.2.0+（未发版） | `error: a handle cannot be initialized by a brace list` | test/security/cases/agg_string.ct |
 | E-TYPE-002 | error | 聚合初始化含方法调用：扁平位置局部已支持（LANG-45 S1b），不支持形态在此拒绝（S1a） | v1.2.0+（未发版） | `error: an aggregate initializer with a method call is not supported yet; assign each field after the declaration` | test/ast/lang45_agginit_call.sh、test/ast/p_lang45.sh |
 | E-TYPE-003 | error | LANG-57：导出函数的返回/参数或导出 `pub struct` 字段按值使用非 `pub` 的 ADT/struct（直接或经 `Vec` / `Map` 等按值泛型实例）；要求声明 `pub` 或改非导出面 | v1.3.6+（未发版） | `error: exported function 'make_vals' uses non-pub type 'Val'; declare 'Val' pub or move this use off the exported surface` | test/ast/lang57_export_diag.sh |
@@ -86,6 +87,9 @@ $ ct-ast --diagnostics=json prog.ct -o /tmp/x.c
 | E-LOWER-007 | error | SH-111 I4：接收者临时缺失或重名 | v0.88.3+（未发版） | `error: lowering invariant I4: ...` | test/ast/p111_invariants.sh |
 | E-LANG-001 | error | LANG-36：整结构拷贝会浅拷贝 owning `String` 字段——赋值（局部 / 全局 / 成员 / 解引用 / 下标目标）、声明初始化（含 `for`）与从形参 / 全局 / 字段 / 解引用 / 下标 place 的非局部 `return`；右值 place 递归判定：条件表达式取两臂、逗号表达式取末项；局部变量 `return` 是 move，不报（条件 / 逗号的臂不享受该 move）；内置 `Vec` / `Map` 的实例方法体是容器 glue 协议，除外（按方法作用域，不外溢到同单元 / 后续单元） | v1.2.0+（未发版） | `error: whole-struct assignment would shallow-copy its owning String field; copy each owning field explicitly (for example dst.s = src.s.copy())`；return 形态为 `whole-struct return would shallow-copy …` | test/ast/lang36_s2.sh |
 | E-LANG-005 | error | LANG-67 M2：1.x 不提供 `Arc<T>` / `Weak<T>`（2.0 才实现）；`Rc<T>` 别名静默 | v1.8.1+（未发版） | `error: 'Arc<T>' is not available in Ct 1.x; it lands in 2.0`（`Weak` 同式） | test/ast/lang67_rc_alias.sh |
+| E-LANG-002 | error | LANG-77 / LANG-71 U1：strict 单元里调用 `.m.ct` 映射方法必须在 `unsafe` 块/函数内（`--unsafe-level=error` 时的硬错形态） | v1.9.0+（未发版） | `error: a call to the C mapping 'len' must be inside an unsafe block or an unsafe function` | test/ast/lang71_unsafe.sh |
+| E-LANG-003 | error | LANG-77 / LANG-71 U2：strict 单元里调用 `unsafe` 声明的 Ct 函数必须在 `unsafe` 块/函数内（`--unsafe-level=error` 时的硬错形态） | v1.9.0+（未发版） | `error: a call to the unsafe function 'danger' must be inside an unsafe block or an unsafe function` | test/ast/lang71_unsafe.sh |
+| E-LANG-004 | error | LANG-77 / LANG-71 U3：strict 单元里 `void *`/整数到指针的 cast 必须在 `unsafe` 块/函数内（字面量 `0` 除外；`--unsafe-level=error` 时的硬错形态） | v1.9.0+（未发版） | `error: a cast from 'void *' to 'struct S *' must be inside an unsafe block or an unsafe function` | test/ast/lang71_unsafe.sh |
 | E-MEM-001 | error | REQ-MEM-2：未标 `borrow` 的形参被写入全局/字段/容器（调用点） | v1.2.0+（未发版） | `error: call to 'put': parameter 'c' is stored outside the call (write at line 4); declare the parameter 'borrow'` | test/ast/errors/mem2_n1_write_global.ct |
 | E-IR-101 | error | TIR V1：表达式/声明缺 `TypeId`，或类型参数逃出模板体（`v1.2.0+` 未发版） | v1.2.0+（未发版） | `error: TIR expression has no type id` | test/ir/run.sh |
 | E-IR-102 | error | TIR V2：值类别不合法（赋值目标 / `++`/`--` / 取址要求 place） | v1.2.0+（未发版） | `error: assignment target is not a place` | test/ir/run.sh |
@@ -114,13 +118,16 @@ $ ct-ast --diagnostics=json prog.ct -o /tmp/x.c
 | W-MEM-006 | warning | 借用 `Str` / `U16Str` 视图逃逸 | v0.88.3+（未发版） | `warning: borrowed 'Str' view escapes ...` | test/ast/p_lang25.sh |
 | W-MEM-007 | warning | 直接成环分析触到每 struct 64 条出边的窗口，结果不完整（SH-128 FR-13）；行数不再有窗口（动态图），`ct check` / `leaks = error` 升为 error | v1.2.5+ | `warning: the direct-cycle analysis keeps at most 64 Box<X> edges per struct ...` | test/ast/p128_capacity.sh |
 | W-LANG-001 | warning | `box<T>` 弃用别名（LANG-24）；LANG-24 Stage B 起为硬错误，警告路径已不可达（TEST-33 记为 dead） | v0.88.3+（未发版） | `warning: 'box<T>' is deprecated; write 'Box<T>'` | test/ast/p81_box/alias.ct |
+| W-LANG-002 | warning | LANG-77 / LANG-71 U1：strict 单元里调用 `.m.ct` 映射方法；`--unsafe-level=error` 升为 `E-LANG-002`，`ct check` 不升级本族 | v1.9.0+（未发版） | `warning: a call to the C mapping 'len' must be inside an unsafe block or an unsafe function` | test/ast/lang71_unsafe.sh |
+| W-LANG-003 | warning | LANG-77 / LANG-71 U2：strict 单元里调用 `unsafe` 声明的 Ct 函数；`--unsafe-level=error` 升为 `E-LANG-003`，`ct check` 不升级本族 | v1.9.0+（未发版） | `warning: a call to the unsafe function 'danger' must be inside an unsafe block or an unsafe function` | test/ast/lang71_unsafe.sh |
+| W-LANG-004 | warning | LANG-77 / LANG-71 U3：strict 单元里 `void *`/整数到指针的 cast（字面量 `0` 除外）；`--unsafe-level=error` 升为 `E-LANG-004`，`ct check` 不升级本族 | v1.9.0+（未发版） | `warning: a cast from 'void *' to 'struct S *' must be inside an unsafe block or an unsafe function` | test/ast/lang71_unsafe.sh |
 
 ## 4 扩展与查重规则
 
 1. **先登记后实现**：新码先加本表一行，再在 `tool/diag/Diag.h.ct` 的两个映射函数里落字符串；两边集合必须相等。
 2. **查重是门禁**：`test/docs/check-docs.py` 断言本表无重复 code、格式合法、级别前缀一致、每格非空、行数 ≥ 20，并扫描 `selfhost/ct-ast/**/*.ct` 的码字面量集合与本文逐项相等。少一行、多一行、拼错大小写都红。
 3. **不得复用**：一个 code 的语义变了就新增 code；旧码保留并在本表标注 `retired`（`retired` 不删除行，但源码不得再引用）。
-4. **一批只做一批**：本表登记 9 个域共 **67** 个已接入的码（`E` 50 + `W` 17：PARSE 22、DRIVER 5、LOWER 7、IR 10、TYPE 7、LANG 3、MEM 8、NAME 2、TRAIT 3）；未映射的既有诊断走各域 `999` 兜底，不得自行发明新域。
+4. **一批只做一批**：本表登记 9 个域共 **74** 个已接入的码（`E` 54 + `W` 20：PARSE 23, DRIVER 5, LOWER 7, IR 10, TYPE 7, LANG 9, MEM 8, NAME 2, TRAIT 3）；未映射的既有诊断走各域 `999` 兜底，不得自行发明新域。
 5. **测试**：每个 code 至少一个可复跑命令（上表最后一列）；新增码必须同时加正例或负例，不能只改文档。
 
 ## 5 边界与非目标

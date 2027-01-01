@@ -256,8 +256,38 @@ impl StmtSwitch for StmtSwitchHost {
         long case_lo[64];
         long case_hi[64];
         int ncase = 0;
+        int unsafe_here = 0;
         while (self->e->wire.stream.peek() != T_EOF
-               && !(self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("}"))) {
+               && !(unsafe_here == 0
+                    && self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("}"))) {
+            if (unsafe_here > 0 && self->e->wire.stream.peek() == T_PUNCT
+                && self->e->wire.stream.tok_is("}")) {
+                self->e->wire.sup->ps_lex_next();
+                unsafe_here--;
+                self->e->wire.ex->modes.unsafe_depth[0] = self->e->wire.ex->modes.unsafe_depth[0] - 1;
+                continue;
+            }
+            /* LANG-77: an `unsafe { ... }` region inside a switch body joins
+               the same statement chain (transparent, no new scope). */
+            if (self->e->wire.stream.peek() == T_ID && self->e->wire.stream.tok_is("unsafe")) {
+                int is_ub = 0;
+                self->e->wire.stream.mark();
+                self->e->wire.sup->ps_lex_next();
+                if (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("{")) is_ub = 1;
+                self->e->wire.stream.reset();
+                if (is_ub) {
+                    self->e->wire.sup->ps_lex_next();
+                    if (self->e->wire.sup->ps_expect( "{") != 0) {
+                        self->e->slices.switch_->switch_depth = self->e->slices.switch_->switch_depth - 1;
+                        self->e->jump_pop(0);
+                        self->e->wire.sup->ps_pop_scope();
+                        return -1;
+                    }
+                    unsafe_here++;
+                    self->e->wire.ex->modes.unsafe_depth[0] = self->e->wire.ex->modes.unsafe_depth[0] + 1;
+                    continue;
+                }
+            }
             if (self->e->wire.stream.peek() == T_ID
                 && (self->e->wire.stream.tok_is("case") || self->e->wire.stream.tok_is("default"))) {
                 {

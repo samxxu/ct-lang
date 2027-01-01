@@ -719,7 +719,8 @@ methods LmodBody {
     slot = l->nstmts;
     id = slot + 1;
     l->stmts[slot].id = id;
-    l->stmts[slot].kind = kind;
+    memset(&l->stmts[slot].body, 0, (size_t)sizeof(l->stmts[slot].body));
+    l->stmts[slot].body.tag = kind;
     l->stmts[slot].span.file = file;
     l->stmts[slot].span.line = srcpos.line;
     l->stmts[slot].span.col = srcpos.col;

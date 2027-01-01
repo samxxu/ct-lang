@@ -282,9 +282,16 @@ int ct_lir_LwCleanupOps_lw_materialise(struct lir_LwCleanupOps *self, struct Vec
                 _self->s->flags.hard = 1;
                 return (-1);
             }
-            _self->s->cursor.l->stmts[(sid - 1)].body_blk = body;
-            _self->s->cursor.l->stmts[(sid - 1)].aux = c->body_stmt;
-            _self->s->cursor.l->stmts[(sid - 1)].origin = c->id;
+            if (c->kind == CL_ERRDEFER)             {
+                _self->s->cursor.l->stmts[(sid - 1)].body.u.ErrDeferRun.r.body_blk = body;
+                _self->s->cursor.l->stmts[(sid - 1)].body.u.ErrDeferRun.r.aux = c->body_stmt;
+                _self->s->cursor.l->stmts[(sid - 1)].body.u.ErrDeferRun.r.origin = c->id;
+            }
+            else             {
+                _self->s->cursor.l->stmts[(sid - 1)].body.u.DeferRun.r.body_blk = body;
+                _self->s->cursor.l->stmts[(sid - 1)].body.u.DeferRun.r.aux = c->body_stmt;
+                _self->s->cursor.l->stmts[(sid - 1)].body.u.DeferRun.r.origin = c->id;
+            }
             if (ct_Vec_int_push(out, sid) == 0)             {
                 return (-1);
             }
@@ -318,13 +325,13 @@ int ct_lir_LwCleanupOps_lw_materialise(struct lir_LwCleanupOps *self, struct Vec
                 _self->s->flags.hard = 1;
                 return (-1);
             }
-            _self->s->cursor.l->stmts[(sid - 1)].expr = ex;
-            _self->s->cursor.l->stmts[(sid - 1)].type = ty;
-            _self->s->cursor.l->stmts[(sid - 1)].name = base;
-            _self->s->cursor.l->stmts[(sid - 1)].aux = ((c->kind == CL_HANDBACK) ? 1 : ((c->kind == CL_DROP) ? 2 : 3));
-            _self->s->cursor.l->stmts[(sid - 1)].origin = c->id;
-            _self->s->cursor.l->stmts[(sid - 1)].err_edge = c->on_error;
-            _self->s->cursor.l->stmts[(sid - 1)].assignable = 1;
+            _self->s->cursor.l->stmts[(sid - 1)].body.u.Drop.d.expr = ex;
+            _self->s->cursor.l->stmts[(sid - 1)].body.u.Drop.d.type = ty;
+            _self->s->cursor.l->stmts[(sid - 1)].body.u.Drop.d.name = base;
+            _self->s->cursor.l->stmts[(sid - 1)].body.u.Drop.d.aux = ((c->kind == CL_HANDBACK) ? 1 : ((c->kind == CL_DROP) ? 2 : 3));
+            _self->s->cursor.l->stmts[(sid - 1)].body.u.Drop.d.origin = c->id;
+            _self->s->cursor.l->stmts[(sid - 1)].body.u.Drop.d.err_edge = c->on_error;
+            _self->s->cursor.l->stmts[(sid - 1)].body.u.Drop.d.assignable = 1;
             if (ct_Vec_int_push(out, sid) == 0)             {
                 return (-1);
             }
@@ -333,7 +340,7 @@ int ct_lir_LwCleanupOps_lw_materialise(struct lir_LwCleanupOps *self, struct Vec
     return 0;
 }
 
-/* selfhost/ct-ast/lir/CleanupPlanner.type.ct:281 */
+/* selfhost/ct-ast/lir/CleanupPlanner.type.ct:287 */
 int ct_lir_LwCleanupOps_lw_jump_cleanups(struct lir_LwCleanupOps *self, int block, int edge, int is_cont, struct source_Pos srcpos, struct Vec_int * ids) {
     struct lir_LwCleanupOps *_self = self;
     struct Vec_int chain = { 0 };
@@ -341,41 +348,41 @@ int ct_lir_LwCleanupOps_lw_jump_cleanups(struct lir_LwCleanupOps *self, int bloc
     int stop_scope;
     int n;
     if (loop <= 0)     {
-        int _ct_retval792 = (-1);
+        int _ct_retval793 = (-1);
         if (chain.h != 0) (void)ct_Vec_int_release(&chain);
-        return _ct_retval792;
+        return _ct_retval793;
     }
     stop_scope = _self->s->cursor.l->blocks[(loop - 1)].scope;
     if (ct_lir_CleanupPlanner_lw_chain(_self->s, _self->s->cursor.l->blocks[(block - 1)].scope, stop_scope, 0, (&chain)) != 0)     {
-        int _ct_retval793 = (-1);
-        return _ct_retval793;
+        int _ct_retval794 = (-1);
+        return _ct_retval794;
     }
     n = ct_lir_LwCleanupOps_lw_materialise(_self, (&chain), edge, srcpos, 0, block, ids);
     if (ct_Vec_int_len(&chain) > 0)     {
         ct_Vec_int_release(&chain);
     }
-    int _ct_retval794 = n;
-    return _ct_retval794;
+    int _ct_retval795 = n;
+    return _ct_retval795;
 }
 
-/* selfhost/ct-ast/lir/CleanupPlanner.type.ct:296 */
+/* selfhost/ct-ast/lir/CleanupPlanner.type.ct:302 */
 int ct_lir_LwCleanupOps_lw_return_cleanups(struct lir_LwCleanupOps *self, int block, int edge, struct source_Pos srcpos, struct Vec_int * ids) {
     struct lir_LwCleanupOps *_self = self;
     struct Vec_int chain = { 0 };
     int n;
     if (ct_lir_CleanupPlanner_lw_chain(_self->s, _self->s->cursor.l->blocks[(block - 1)].scope, 0, SC_FUNC, (&chain)) != 0)     {
-        int _ct_retval795 = (-1);
-        return _ct_retval795;
+        int _ct_retval796 = (-1);
+        return _ct_retval796;
     }
     n = ct_lir_LwCleanupOps_lw_materialise(_self, (&chain), edge, srcpos, 0, block, ids);
     if (ct_Vec_int_len(&chain) > 0)     {
         ct_Vec_int_release(&chain);
     }
-    int _ct_retval796 = n;
-    return _ct_retval796;
+    int _ct_retval797 = n;
+    return _ct_retval797;
 }
 
-/* selfhost/ct-ast/lir/CleanupPlanner.type.ct:309 */
+/* selfhost/ct-ast/lir/CleanupPlanner.type.ct:315 */
 int ct_lir_LwCleanupOps_lw_sb_release_stmt(struct lir_LwCleanupOps *self, int i, int kind, int ind_span) {
     struct lir_LwCleanupOps *_self = self;
     int e;
@@ -394,12 +401,12 @@ int ct_lir_LwCleanupOps_lw_sb_release_stmt(struct lir_LwCleanupOps *self, int i,
         _self->s->flags.hard = 1;
         return (-1);
     }
-    _self->s->cursor.l->stmts[(sid - 1)].expr = e;
-    _self->s->cursor.l->stmts[(sid - 1)].name = ct_lir_LowerSession_lw_own_at(_self->s, i)->prefix;
+    _self->s->cursor.l->stmts[(sid - 1)].body.u.Release.r.expr = e;
+    _self->s->cursor.l->stmts[(sid - 1)].body.u.Release.r.name = ct_lir_LowerSession_lw_own_at(_self->s, i)->prefix;
     return sid;
 }
 
-/* selfhost/ct-ast/lir/CleanupPlanner.type.ct:327 */
+/* selfhost/ct-ast/lir/CleanupPlanner.type.ct:333 */
 int ct_lir_LwCleanupOps_lw_sb_tail(struct lir_LwCleanupOps *self, int blk) {
     struct lir_LwCleanupOps *_self = self;
     int q;
@@ -423,7 +430,7 @@ int ct_lir_LwCleanupOps_lw_sb_tail(struct lir_LwCleanupOps *self, int blk) {
     return 0;
 }
 
-/* selfhost/ct-ast/lir/CleanupPlanner.type.ct:351 */
+/* selfhost/ct-ast/lir/CleanupPlanner.type.ct:357 */
 int ct_lir_LwCleanupOps_lw_tail_cleanups(struct lir_LwCleanupOps *self, int blk, int scope, int skip_owned) {
     struct lir_LwCleanupOps *_self = self;
     struct Vec_int chain = { 0 };
@@ -432,25 +439,25 @@ int ct_lir_LwCleanupOps_lw_tail_cleanups(struct lir_LwCleanupOps *self, int blk,
     int n;
     if (ct_Vec_int_push(&chain, scope) == 0)     {
         _self->s->flags.hard = 1;
-        int _ct_retval797 = (-1);
+        int _ct_retval798 = (-1);
         if (keep.h != 0) (void)ct_Vec_int_release(&keep);
         if (ids.h != 0) (void)ct_Vec_int_release(&ids);
         if (chain.h != 0) (void)ct_Vec_int_release(&chain);
-        return _ct_retval797;
+        return _ct_retval798;
     }
     n = ct_lir_LwCleanupOps_lw_materialise(_self, (&chain), 0, ct_source_PosNs_new(0, 0), 1, blk, (&ids));
     if (ct_Vec_int_len(&chain) > 0)     {
         ct_Vec_int_release(&chain);
     }
     if (n != 0)     {
-        int _ct_retval798 = (-1);
+        int _ct_retval799 = (-1);
         if (keep.h != 0) (void)ct_Vec_int_release(&keep);
-        return _ct_retval798;
+        return _ct_retval799;
     }
     if (skip_owned)     {
         int i;
         for (i = 0; i < ct_Vec_int_len(&ids); i++)         {
-            if (_self->s->cursor.l->stmts[(ct_Vec_int_get(&ids, i) - 1)].kind != LS_DROP)             {
+            if (_self->s->cursor.l->stmts[(ct_Vec_int_get(&ids, i) - 1)].body.tag != LS_DROP)             {
                 ct_Vec_int_push(&keep, ct_Vec_int_get(&ids, i));
             }
         }
@@ -461,18 +468,18 @@ int ct_lir_LwCleanupOps_lw_tail_cleanups(struct lir_LwCleanupOps *self, int blk,
         if (ct_Vec_int_len(&ids) > 0)         {
             ct_Vec_int_release(&ids);
         }
-        int _ct_retval799 = n;
-        return _ct_retval799;
+        int _ct_retval800 = n;
+        return _ct_retval800;
     }
     n = ct_lir_CleanupPlanner_lw_add_tail_to_block(_self->s, blk, (&ids));
     if (ct_Vec_int_len(&ids) > 0)     {
         ct_Vec_int_release(&ids);
     }
-    int _ct_retval800 = n;
-    return _ct_retval800;
+    int _ct_retval801 = n;
+    return _ct_retval801;
 }
 
-/* selfhost/ct-ast/lir/CleanupPlanner.type.ct:377 */
+/* selfhost/ct-ast/lir/CleanupPlanner.type.ct:383 */
 int ct_lir_LwCleanupOps_lw_active_for_return(struct lir_LwCleanupOps *self, int block, int ret_expr, struct source_Pos srcpos) {
     struct lir_LwCleanupOps *_self = self;
     struct Vec_int chain = { 0 };
@@ -480,8 +487,8 @@ int ct_lir_LwCleanupOps_lw_active_for_return(struct lir_LwCleanupOps *self, int 
     int k;
     int hit = 0;
     if (ct_lir_CleanupPlanner_lw_chain(_self->s, _self->s->cursor.l->blocks[(block - 1)].scope, 0, SC_FUNC, (&chain)) != 0)     {
-        int _ct_retval801 = 0;
-        return _ct_retval801;
+        int _ct_retval802 = 0;
+        return _ct_retval802;
     }
     for (ci = 0; ci < ct_Vec_int_len(&chain); ci++)     {
         struct lir_Lscope * sc = (&_self->s->cursor.l->scopes[(ct_Vec_int_get(&chain, ci) - 1)]);
@@ -517,11 +524,11 @@ int ct_lir_LwCleanupOps_lw_active_for_return(struct lir_LwCleanupOps *self, int 
     if (ct_Vec_int_len(&chain) > 0)     {
         ct_Vec_int_release(&chain);
     }
-    int _ct_retval802 = hit;
-    return _ct_retval802;
+    int _ct_retval803 = hit;
+    return _ct_retval803;
 }
 
-/* selfhost/ct-ast/lir/CleanupPlanner.type.ct:409 */
+/* selfhost/ct-ast/lir/CleanupPlanner.type.ct:415 */
 struct lir_LwCleanupOps * ct_lir_LwCleanupOps_lw_cleanup_ops(struct lir_LowerSession * w) {
     return ct_lir_CleanupPlanner_lw_cleanup_ops(w);
 }

@@ -44,12 +44,12 @@ extern const struct lir_LModulePlanOps_vtbl ct_lir_LModulePlan_lir_LModulePlanOp
 struct lir_LExprKind {
     int tag;
 };
-typedef char _ct_sassert3[
+typedef char _ct_sassert7[
     (offsetof(struct lir_LExprKind, tag) == 0) ? 1 : -1] __attribute__((unused)); /* lir_LExprKind: the tag must come first */
 struct lir_LStmtKind {
     int tag;
 };
-typedef char _ct_sassert4[
+typedef char _ct_sassert8[
     (offsetof(struct lir_LStmtKind, tag) == 0) ? 1 : -1] __attribute__((unused)); /* lir_LStmtKind: the tag must come first */
 struct lir_LmodBase {
     char _ct_pad;

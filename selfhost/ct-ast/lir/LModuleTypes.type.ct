@@ -51,49 +51,205 @@ pub struct Lexpr {
     struct Lspan span;
 }
 
-pub struct Lstmt {
-    int id;
-    int kind;
-    int *kids;
-    int nkids;
-    int kcap;
-    int aux;            /* assignment op / jump kind / drop kind */
-    int type;           /* declared type for LS_DECL, pointee for LS_DROP */
-    const char *name;   /* declared name (LS_DECL), label (LS_GOTO/LS_LABEL) */
-    const char *dims;   /* LS_DECL array dimensions as spelled, else "" */
-    const char *spelling; /* LS_DECL: the source type spelling, verbatim */
-    const char *attr;     /* LS_DECL: the explicit GNU attribute, verbatim */
-    const char *member;   /* LS_MATCHBIND: the payload field name */
-    const char *text;     /* LS_MATCHBIND / LS_MATCH: the arm's cond encoding */
-    const char *count;  /* LS_DECL: the array's element count for a vptr loop */
-    const char *vptr;   /* LS_DECL: generated vptr statements, one per line */
-    int vptr_loop;      /* LS_DECL: 1 = the vptr lines sit inside a for loop */
-    int zero_init;      /* LS_DECL: an owning string local starts `= { 0 }` */
-    int retain_rhs;     /* LS_DECL/LS_ASSIGN: wrap the value in `<pfx>_retain(&(...))` */
-    const char *retain_pfx; /* LS_DECL/LS_ASSIGN: retain/release prefix */
-    int sold_temp;      /* LS_ASSIGN: `_ct_soldN` materialisation, 0 = none */
-    const char *value_type; /* LS_ASSIGN: the owning C type for `_ct_sold` */
-    int brace;          /* LS_ASSIGN: wrap in `{ … }` like the owning-handle writer */
-    int expr;           /* init / lhs / value / condition / subject */
-    int rhs;            /* assignment rhs */
+/* D-104 (b)/(c) M3: the Lstmt payload ADT. The common header carries only
+   traversal / source-position fields; each statement kind owns its own
+   payload variant. Large variants (>4 fields) use a named struct so callers
+   can assemble fields by name. Variant order matches the historical LS_*
+   numbers (with Unused0() at 0), so lmod_new_stmt's kind integer still sets
+   body.tag directly. */
+pub struct LDeclData {
+    int type;
+    int expr;
+    int flags;          /* LDF_*: static / unused / vptr_loop / zero_init / retain_rhs */
+    char const *name;
+    char const *dims;
+    char const *spelling;
+    char const *attr;
+    char const *count;
+    char const *vptr;
+    char const *retain_pfx;
+}
+
+pub struct LAssignData {
+    int expr;
+    int rhs;
+    int aux;
+    int brace;
+    int sold_temp;
+    int retain_rhs;
+    char const *value_type;
+    char const *retain_pfx;
+}
+
+pub struct LDropData {
+    int expr;
+    int type;
+    int aux;
+    int origin;
+    int err_edge;
+    int assignable;
+    char const *name;
+}
+
+pub struct LRunData {
+    int body_blk;
+    int aux;
+    int origin;
+}
+
+pub struct LIfData {
     int cond;
     int then_blk;
     int else_blk;
+}
+
+pub struct LCondBody {
+    int cond;
     int body_blk;
+}
+
+pub struct LForData {
     int init_stmt;
+    int cond;
     int step;
-    int target;         /* jump target block id / foreach container kind */
-    int loop_k;         /* LS_LOOP / LS_FOREACH: the `_ct_*_<k>` counter */
-    const char *item_type; /* LS_FOREACH: the bound item's C spelling */
-    const char *fname;  /* LS_FOREACH: container unit (Vec_<T> / Map_…) */
-    int *cleanups;      /* explicit cleanup set at an exit */
+    int body_blk;
+    int aux;
+}
+
+pub struct LJumpData {
+    int aux;
+    int err_edge;
+    int target;
+    int scope;
+}
+
+pub struct LLabelData {
+    char const *name;
+    int body_blk;
+}
+
+pub struct LCaseData {
+    int aux;
+    int expr;
+    int rhs;
+    int body_blk;
+}
+
+pub struct LLoopData {
+    int expr;
+    int rhs;
+    int aux;
+    int loop_k;
+    int body_blk;
+}
+
+pub struct LForeachData {
+    int expr;
+    int body_blk;
+    int target;
+    int loop_k;
+    int aux;
+    char const *item_type;
+    char const *fname;
+}
+
+pub struct LTempDeclData {
+    int origin;
+    int expr;
+    int type;
+    int aux;
+    int body_blk;
+}
+
+pub struct LClosureDeclData {
+    int origin;
+    char const *name;
+}
+
+pub struct LReleaseData {
+    int expr;
+    char const *name;
+}
+
+pub struct LMatchData {
+    int expr;
+    int origin;
+    int aux;
+    char const *name;
+    char const *spelling;
+}
+
+pub struct LMatchBindData {
+    int target;
+    int aux;
+    char const *spelling;
+    char const *name;
+    char const *member;
+    char const *text;
+    char const *fname;
+}
+
+pub struct LMatchYieldData {
+    int expr;
+    int target;
+}
+
+pub struct LMatchWrapData {
+    int expr;
+    int body_blk;
+    int target;
+    int aux;
+}
+
+pub struct LRetainParamData {
+    char const *name;
+    char const *retain_pfx;
+}
+
+pub enum LStmtBody {
+    Unused0(),
+    Decl(struct LDeclData d),
+    Assign(struct LAssignData a),
+    Expr(int expr),
+    Drop(struct LDropData d),
+    DeferRun(struct LRunData r),
+    ErrDeferRun(struct LRunData r),
+    Rawc(),
+    Block(int body_blk),
+    If(struct LIfData f),
+    While(struct LCondBody c),
+    For(struct LForData f),
+    Jump(struct LJumpData j),
+    Goto(char const *name),
+    Label(struct LLabelData l),
+    Switch(struct LCondBody c),
+    Case(struct LCaseData c),
+    Empty(),
+    Decls(),
+    Loop(struct LLoopData l),
+    Foreach(struct LForeachData f),
+    TempDecl(struct LTempDeclData t),
+    ClosureDecl(struct LClosureDeclData c),
+    Release(struct LReleaseData r),
+    Match(struct LMatchData m),
+    MatchBind(struct LMatchBindData b),
+    MatchYield(struct LMatchYieldData y),
+    RetBlock(int body_blk),
+    Do(struct LCondBody c),
+    RetainParam(struct LRetainParamData r),
+    MatchWrap(struct LMatchWrapData w),
+}
+
+pub struct Lstmt {
+    int id;
+    int *kids;
+    int nkids;
+    int kcap;
+    int *cleanups;
     int ncleanups;
     int ccap;
-    int scope;          /* TScope id of the enclosing block */
-    int origin;         /* cleanup entry id (LModule.cleanups) this statement came from */
-    int assignable;     /* LS_DROP: the operand may be nulled (`x = 0`) */
-    int err_edge;       /* the exit is the `err:` form */
     struct Lspan span;
+    LStmtBody body;
 }
 
 pub struct Lblock {

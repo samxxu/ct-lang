@@ -141,6 +141,7 @@
 - [4.82 模板字面量：唯一入口 `.format()`（LANG-32 / LANG-37 / D-035，仅 ct-ast）](#482-模板字面量唯一入口-formatlang-32--lang-37--d-035仅-ct-ast)
 - [4.83 方法可变参数（LANG-32 / D-035，仅 ct-ast）](#483-方法可变参数lang-32--d-035仅-ct-ast)
 - [4.84 静态 type class：`CharStr` 的局部推断（LANG-60 / D-058 / v1.6.0）](#484-静态-type-classcharstr-的局部推断lang-60--d-058--v160)
+- [4.85 显式 `unsafe` 边界（LANG-77 / M3，仅 ct-ast）](#485-显式-unsafe-边界lang-77--m3仅-ct-ast)
 - [附录 A：历史编译器代际（已退役，仅追溯）](#附录-a历史编译器代际已退役仅追溯)
 - [A.1 三代模型与差异表](#a1-三代模型与差异表)
 - [A.2 接口多态的历史限制](#a2-接口多态的历史限制)
@@ -4977,6 +4978,35 @@ int main(void)
 
 **不做。** 动态接口值、fat pointer、异构 `Vec<CharStr>`、未初始化推断、隐式泛型参数、
 参数 / 返回值的泛型物化（另立卡）。
+
+## 4.85 显式 `unsafe` 边界（LANG-77 / M3，仅 ct-ast）
+
+`unsafe` 是**调用边界标记**，不是 provenance 检查器（[memory-model](memory-model.md) §8.3）。
+**关键字是上下文关键字**：`unsafe { … }` 在语句位置后接 `{` 时为区域；`unsafe` 写在函数/固有方法
+定义声明位（`pub` 之后、`static`/返回类型之前）时修饰函数；其余位置仍是普通标识符
+（`int unsafe = 3;` 合法）。`unsafe` 符号用于审计：`grep -n unsafe` 列出全部标记点。
+
+- **区域透明**：`unsafe { … }` 不开新作用域，不新增清理层，不改变生成的 C；`own`/`defer`/
+  `errdefer` 仍归外层块并在外层出口执行。空区域与嵌套合法。
+- **函数修饰**：函数体整体是 unsafe 区域；调用方必须在 unsafe 区域/函数内调用它。
+- **braceless 硬错**：`unsafe` 块只能出现在语句列表；`if`/`else`/`for`/`while`/`do`/`loop`
+  的无花括号 body 直接报 `E-PARSE-024`（`an unsafe block cannot be the body of a brace-less
+  '<kw>'; add braces around the body`），不补 `{}` 也不改 AutoDrop。
+- **强制面只在 strict 单元**（默认 `c-boundary = strict`）：`c-boundary = allow` 的包是单元级
+  隐式 unsafe，不要求逐点标记。
+- **U1–U3（strict 单元，必须在 unsafe 块/函数内）**：
+  - U1 调用 `.m.ct` 静态映射方法（如 `char *p; p.len()`）；
+  - U2 调用声明为 `unsafe` 的 Ct 函数/固有方法；
+  - U3 `void *` 或整数 → 指针类型的 cast（字面量 `0`/`0L`/`0x0` 是空指针常量，除外）；
+    `T *` → `void *` 是安全方向，不算 U3。
+- **safe 仍 safe**：Ct 自有 `T *` 解引用/下标/取字段、`own`/`delete`、容器 API、`*`/`&` 普通
+  指针操作、`printf` 族；`T *` 解引用不要求 `unsafe`。
+- **strict 既有硬错不豁免**：`#include`（本单元 shim 除外）、`extern`/裸 C 声明、函数式宏、
+  `#ct-raw`、调用未声明 C 函数（含 shim 与 `malloc`/`calloc`/`realloc`/`free`）在
+  unsafe 区域里仍是硬错。
+- **诊断与迁移窗**：默认 `--unsafe-level=warn` 报 `W-LANG-002`（U1）/`W-LANG-003`（U2）/
+  `W-LANG-004`（U3）；`--unsafe-level=error` 把同一诊断升为 `E-LANG-002/003/004`；
+  `ct check` 不升级本族（显式例外）。2.0 默认硬错。
 
 ## 附录 A：历史编译器代际（已退役，仅追溯）
 

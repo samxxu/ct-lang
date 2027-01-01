@@ -187,6 +187,18 @@ static int ct_grammar_StmtLoopHost_grammar_StmtLoop_parse_loop(void *self) {
         return (-1);
     }
     if ((!((ct_lex_TokenStream_peek(&_self->e->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "{"))))     {
+        if (((ct_lex_TokenStream_peek(&_self->e->wire.stream) == T_ID) && ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "unsafe")))         {
+            int is_ub = 0;
+            ct_lex_TokenStream_mark(&_self->e->wire.stream);
+            ct_grammar_ParseSupport_ps_lex_next(_self->e->wire.sup);
+            if (((ct_lex_TokenStream_peek(&_self->e->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "{")))             {
+                is_ub = 1;
+            }
+            ct_lex_TokenStream_reset(&_self->e->wire.stream);
+            if (is_ub)             {
+                return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(ct_lex_TokenStream_line(&_self->e->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->e->wire.stream) - ct_lex_TokenStream_lstart(&_self->e->wire.stream)) + 1)), "an unsafe block cannot be the body of a brace-less 'loop'; add braces around the body", ct_grammar_PsUtilNs_path());
+            }
+        }
         return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(ct_lex_TokenStream_line(&_self->e->wire.stream), ((ct_lex_TokenStream_tokstart(&_self->e->wire.stream) - ct_lex_TokenStream_lstart(&_self->e->wire.stream)) + 1)), "loop body must be a block", ct_grammar_PsUtilNs_path());
     }
     bounds[0] = cnt;
@@ -266,7 +278,7 @@ static int ct_grammar_StmtLoopHost_grammar_StmtLoop_parse_loop(void *self) {
     return s;
 }
 
-/* selfhost/ct-ast/grammar/StmtLoop.type.ct:472 */
+/* selfhost/ct-ast/grammar/StmtLoop.type.ct:484 */
 static int ct_grammar_StmtLoopHost_grammar_StmtLoop_parse_foreach(void *self) {
     struct grammar_StmtLoopHost *_self = self;
     int s;
@@ -485,7 +497,7 @@ static int ct_grammar_StmtLoopHost_grammar_StmtLoop_parse_foreach(void *self) {
     return s;
 }
 
-/* selfhost/ct-ast/grammar/StmtLoop.type.ct:717 */
+/* selfhost/ct-ast/grammar/StmtLoop.type.ct:729 */
 static int ct_grammar_StmtLoopHost_grammar_StmtLoop_range_init_ahead(void *self) {
     struct grammar_StmtLoopHost *_self = self;
     int sp;
@@ -564,7 +576,7 @@ static int ct_grammar_StmtLoopHost_grammar_StmtLoop_range_init_ahead(void *self)
     return r;
 }
 
-/* selfhost/ct-ast/grammar/StmtLoop.type.ct:771 */
+/* selfhost/ct-ast/grammar/StmtLoop.type.ct:783 */
 static int ct_grammar_StmtLoopHost_grammar_StmtLoop_parse_range_init(void *self, int n, const char * type) {
     struct grammar_StmtLoopHost *_self = self;
     long start;

@@ -1409,6 +1409,7 @@ pub int ps_add_func( const char *name, const char *ret, int is_static, int is_pu
         if (!fn->bound) return self->ps_fail( "out of memory");
         fn->is_pub = 0;
         fn->is_extern = 0;
+        fn->is_unsafe = 0;
         fn->ret_owned = 0;   /* fresh row: no ownership fact yet */
         fn->attr = -1;       /* fresh row: no attribute yet */
         fn->body = -1;       /* Phase 26: no definition node yet */

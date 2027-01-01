@@ -40,6 +40,10 @@ static const struct diag_DiagCodeRow diag_g_diag_codes[] = {
     { "unterminated string or character literal", "E-PARSE-019" },
     { "integer literal is too large", "E-PARSE-020" },
     { "a range bound is out of range", "E-PARSE-023" },
+    { "an unsafe block cannot be the body", "E-PARSE-024" },
+    { "a call to the C mapping", "E-LANG-002" },
+    { "a call to the unsafe function", "E-LANG-003" },
+    { "a cast from", "E-LANG-004" },
     { "C keyword or standard macro", "E-PARSE-021" },
     { "both generate the C name", "E-PARSE-022" },
     { "a handle cannot be initialized by a brace list", "E-TYPE-001" },
@@ -87,9 +91,12 @@ static const struct diag_DiagWarnCodeRow diag_g_diag_warn_codes[] = {
     { 16, "W-MEM-007" },
     { 17, "W-DEPRECATED" },
     { 18, "W-TRAIT-003" },
+    { 19, "W-LANG-002" },
+    { 20, "W-LANG-003" },
+    { 21, "W-LANG-004" },
     { -1, 0 }
 };
-/* selfhost/ct-ast/diag/DiagRegistry.type.ct:118 */
+/* selfhost/ct-ast/diag/DiagRegistry.type.ct:125 */
 const char * ct_diag_DiagCodeNs_code_for_error(const char * msg) {
     int i;
     for (i = 0; diag_g_diag_codes[i].needle; i++)     {
@@ -100,7 +107,7 @@ const char * ct_diag_DiagCodeNs_code_for_error(const char * msg) {
     return "E-PARSE-999";
 }
 
-/* selfhost/ct-ast/diag/DiagRegistry.type.ct:127 */
+/* selfhost/ct-ast/diag/DiagRegistry.type.ct:134 */
 const char * ct_diag_DiagCodeNs_warn_code(int kind) {
     int i;
     for (i = 0; diag_g_diag_warn_codes[i].code; i++)     {

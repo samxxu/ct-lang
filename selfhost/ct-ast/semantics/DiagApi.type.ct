@@ -116,6 +116,16 @@ pub static void diagapi_set_types_level(int on)
 {
     diag::DiagCfg::types_level(on);
 }
+
+pub static void diagapi_set_unsafe_level(int on)
+{
+    diag::DiagStats::unsafe_level(on);
+}
+
+pub static int diagapi_nwarn_fatal(void)
+{
+    return diag::DiagStats::warn_count_fatal();
+}
 }
 
 // LANG-80-MERGE: methods normalized to one block per type

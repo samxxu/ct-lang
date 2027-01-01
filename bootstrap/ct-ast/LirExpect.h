@@ -24,6 +24,8 @@ struct ast_Arena;
 struct ast_ArgTemp;
 struct ast_CallTemps;
 struct lir_Lexpr;
+struct lir_LDropData;
+struct lir_LRunData;
 struct lir_Lstmt;
 struct lir_Lblock;
 struct lir_Ltemp;

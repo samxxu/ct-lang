@@ -17,6 +17,7 @@ struct program_RunOptions {
     int diag_emitted;
     int check_mode;
     int types_level;
+    int unsafe_level;
     const char * std_flag;
     int std_explicit;
     const char * version;

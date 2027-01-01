@@ -76,6 +76,7 @@
 | F-55 | 模板字面量 `.format()` | 4.82 | report:format | R |
 | F-56 | 方法可变参数 | 4.83 | report:variadic | R |
 | F-57 | 静态 type class `CharStr` | 4.84 | report:typeclass | R |
+| F-58 | 显式 `unsafe` 边界 | 4.85 | unsafe boundary W | W |
 
 ## 4 C 兼容项（不强制使用，仍要有夹具）
 

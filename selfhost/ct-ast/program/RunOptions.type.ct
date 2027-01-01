@@ -37,6 +37,10 @@ pub struct RunOptions {
        `warn` (1) was the CLI default; v1-PH-1 S3 makes `error` (2) the CLI
        default, so only an explicit 0 keeps the build path silent. */
     int  types_level;
+    /* LANG-77 / LANG-71 §5.2: `--unsafe-level=warn|error`. 1 (the default)
+       reports W-LANG-002/003/004; 2 turns the same findings into errors.
+       `ct check` keeps them warnings in both modes (explicit exception). */
+    int  unsafe_level;
     const char *std_flag;       /* --std=c99 | --std=gnu99 */
     /* PKG-26 A1/A2: 1 only when `--std` was given on the command line. The
        default also spells `-std=c99`, so the build cannot tell "no choice"

@@ -2572,6 +2572,7 @@ impl StmtSpecialOps for StmtSpecial {
         if (s < 0) return -1;
         h_e->wire.sup->ps_lex_next();
         if (h_e->jump_push(PsOwnNs::nowner(), PsOwnNs::nowner()) != 0) return -1;
+        h_e->jump.branch_kw = "do";
         e = h_e->parse_branch();
         h_e->jump_pop(1);
         if (e < 0) return -1;
@@ -2915,6 +2916,7 @@ impl StmtOps for Stmt {
     {
         int blk, tail, s, base;
         int arm_here, save_in_match_arm, save_yield_depth;
+        int unsafe_here = 0;
         (void)self;
 
         /* LANG-29 S4 / B5: only the direct block of an expression-match arm
@@ -2957,7 +2959,38 @@ impl StmtOps for Stmt {
         tail = -1;
         {
         int prev_jump = 0;
-        while (self->wire.stream.peek() != T_EOF && !(self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("}"))) {
+        while (self->wire.stream.peek() != T_EOF
+               && !(unsafe_here == 0
+                    && self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("}"))) {
+            /* LANG-77 / LANG-71 S1: `unsafe { ... }` is a transparent marking
+               region in a statement list. It opens no scope: the statements
+               join this block's chain and the parser's unsafe depth gates
+               U1-U3 while they are read. `unsafe_here` closes the region at
+               its own `}` (nested regions work by the same counter). */
+            if (unsafe_here > 0 && self->wire.stream.peek() == T_PUNCT
+                && self->wire.stream.tok_is("}")) {
+                self->wire.sup->ps_lex_next();
+                unsafe_here--;
+                self->wire.ex->modes.unsafe_depth[0] = self->wire.ex->modes.unsafe_depth[0] - 1;
+                continue;
+            }
+            if (self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("unsafe")) {
+                int is_ub = 0;
+                self->wire.stream.mark();
+                self->wire.sup->ps_lex_next();
+                if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("{")) is_ub = 1;
+                self->wire.stream.reset();
+                if (is_ub) {
+                    self->wire.sup->ps_lex_next();
+                    if (self->wire.sup->ps_expect( "{") != 0) {
+                        self->wire.sup->ps_pop_scope();
+                        return -1;
+                    }
+                    unsafe_here++;
+                    self->wire.ex->modes.unsafe_depth[0] = self->wire.ex->modes.unsafe_depth[0] + 1;
+                    continue;
+                }
+            }
             /* LANG-29 S4 / B5: `yield <expr>;` is the normal exit of an
                expression-match arm. It is a contextual keyword: only the
                direct block of an arm reads it, so `yield` stays an ordinary
@@ -3254,11 +3287,13 @@ impl StmtFormOps for Stmt {
         if (c < 0) return -1;
         if (self->wire.sup->ps_expect( ")") != 0) return -1;
         (*self->wire.arena->node(s)).a = c;
+        self->jump.branch_kw = "if";
         e = self->parse_branch();
         if (e < 0) return -1;
         (*self->wire.arena->node(s)).b = e;
         if (self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("else")) {
             self->wire.sup->ps_lex_next();
+            self->jump.branch_kw = "else";
             e = self->parse_branch();
             if (e < 0) return -1;
             (*self->wire.arena->node(s)).c = e;
@@ -3282,6 +3317,7 @@ impl StmtFormOps for Stmt {
         if (self->wire.sup->ps_expect( ")") != 0) return -1;
         (*self->wire.arena->node(s)).a = c;
         if (self->jump_push(PsOwnNs::nowner(), PsOwnNs::nowner()) != 0) return -1;
+        self->jump.branch_kw = "while";
         e = self->parse_branch();
         self->jump_pop(1);
         if (e < 0) return -1;
@@ -3385,6 +3421,7 @@ impl StmtFormOps for Stmt {
             self->wire.sup->ps_pop_scope();
             return -1;
         }
+        self->jump.branch_kw = "for";
         e = self->parse_branch();
         self->jump_pop(1);
         if (e < 0) {
@@ -3431,6 +3468,23 @@ impl StmtFormOps for Stmt {
         (void)self;
 
         if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("{")) return self->parse_block();
+        /* LANG-77 / LANG-71 S1b: an unsafe region is a statement-list form
+           only; as a brace-less control body it is a hard syntax error. */
+        if (self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("unsafe")) {
+            int is_ub = 0;
+            self->wire.stream.mark();
+            self->wire.sup->ps_lex_next();
+            if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("{")) is_ub = 1;
+            self->wire.stream.reset();
+            if (is_ub) {
+                char const *kw = self->jump.branch_kw ? self->jump.branch_kw : "if";
+                return diag::DiagBanner::sem_error(source::PosNs::new(self->wire.stream.line(),
+                        self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
+                    source::ct_scratch_fmt(
+                        "an unsafe block cannot be the body of a brace-less '%s'; add braces around the body",
+                        kw), PsUtilNs::path());
+            }
+        }
         if (self->wire.sup->ps_push_scope() != 0) return -1;
         if (self->slices.defer->ndefer_blocks >= 256) {
             self->wire.sup->ps_pop_scope();

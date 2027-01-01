@@ -32,6 +32,12 @@ namespace diag;
    two queries to its `DiagCodeNs` namespace (REF-3c O7.6). */
 
 
+/* LANG-77: `--unsafe-level=warn|error` (2 = error). Run policy shared by the
+   parser/diagnostic paths; a process-wide flag, reset per invocation.
+   ct-audit: allow H3 -- LANG-77 single diag-session run policy; no type owns it
+   and the flag is re-assigned from opts before each run */
+static int g_diag_unsafe_level = 1;
+
 /* One collected warning (10.2 signature mismatch, 10.3 leak, 19.1 arity,
    19.2 argument type, 19.3 ambiguity, 22 nested `loop` shadowing). */
 struct Warn {
@@ -156,6 +162,23 @@ methods DiagStats {
     {
         struct Diag *dgs = DiagStats::get();
         return dgs->warn_count();
+    }
+
+    pub static void unsafe_level(int on)
+    {
+        g_diag_unsafe_level = on;
+    }
+
+    pub static int warn_count_fatal(void)
+    {
+        struct Diag *dgs = DiagStats::get();
+        int i, n = 0;
+        for (i = 0; i < dgs->nwarns; i++) {
+            int k = dgs->warns.at(i)->kind;
+            if (k == 19 || k == 20 || k == 21) continue;
+            n++;
+        }
+        return n;
     }
 }
 
@@ -806,6 +829,33 @@ methods Diag {
                         self->put_json(jf, w->msg);
                         fputs("\"}", jf);
                     }
+                    19 => {
+                        fputs("\"type\":\"unsafe_boundary\",\"file\":\"", jf);
+                        self->put_json(jf, w->file);
+                        fprintf(jf, "\",\"line\":%d,", w->line);
+                        if (self->strict && w->col > 0) fprintf(jf, "\"col\":%d,", w->col);
+                        fputs("\"message\":\"", jf);
+                        self->put_json(jf, w->msg);
+                        fputs("\"}", jf);
+                    }
+                    20 => {
+                        fputs("\"type\":\"unsafe_boundary\",\"file\":\"", jf);
+                        self->put_json(jf, w->file);
+                        fprintf(jf, "\",\"line\":%d,", w->line);
+                        if (self->strict && w->col > 0) fprintf(jf, "\"col\":%d,", w->col);
+                        fputs("\"message\":\"", jf);
+                        self->put_json(jf, w->msg);
+                        fputs("\"}", jf);
+                    }
+                    21 => {
+                        fputs("\"type\":\"unsafe_boundary\",\"file\":\"", jf);
+                        self->put_json(jf, w->file);
+                        fprintf(jf, "\",\"line\":%d,", w->line);
+                        if (self->strict && w->col > 0) fprintf(jf, "\"col\":%d,", w->col);
+                        fputs("\"message\":\"", jf);
+                        self->put_json(jf, w->msg);
+                        fputs("\"}", jf);
+                    }
                     17 => {
                         /* LANG-63: the fixed deprecation record. */
                         fputs("\"type\":\"deprecated\",\"file\":\"", jf);
@@ -949,6 +999,15 @@ methods Diag {
                     }
                     18 => {
                         fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
+                    }
+                    19 => {
+                        fprintf(tf, " warning: %s%s\n", w->msg, csuf);
+                    }
+                    20 => {
+                        fprintf(tf, " warning: %s%s\n", w->msg, csuf);
+                    }
+                    21 => {
+                        fprintf(tf, " warning: %s%s\n", w->msg, csuf);
                     }
                     17 => {
                         /* LANG-63: the deny-only error form; the original
@@ -1142,6 +1201,30 @@ methods DiagWarn {
         return dgs->record_iface_warn(srcpos, msg, path);
     }
 
+    pub static int unsafe_warn(struct Pos srcpos, int kind, char const *msg, char const *path)
+    {
+        struct Diag *dgs = DiagStats::get();
+        struct Warn *w;
+        if (g_diag_unsafe_level == 2) {
+            (void)dgs->sem_error(srcpos, msg, path);
+            return -1;
+        }
+        if (dgs->grow_warns() != 0) return -1;
+        w = dgs->warns.at(dgs->nwarns);
+        w->kind = kind;
+        w->line = srcpos.line;
+        w->col = srcpos.col;
+        w->path_line = 0;
+        w->file = DiagStats::dup(path);
+        if (!w->file) return -1;
+        w->var = "";
+        w->tname = "";
+        w->stype = "";
+        w->msg = DiagStats::intern(msg);
+        dgs->nwarns++;
+        return 0;
+    }
+
     pub static int deprecated_warn(struct Pos srcpos, const char *msg, const char *path)
     {
         struct Diag *dgs = DiagStats::get();
@@ -1209,6 +1292,7 @@ methods DiagCfg {
         struct Diag *dgs = DiagStats::get();
         dgs->set_types_level(on);
     }
+
 
     pub static void types_class(int mask, int level)
     {

@@ -56,3 +56,4 @@ F-54	内置层宿主映射/CharStr	manual	false	semantic	-	test/ast/lang33_chars
 F-55	模板字面量 `.format()`	manual	false	semantic	-	test/ast/lang37_format.sh	-		模板字面量 .format()：facts 无
 F-56	方法可变参数	manual	false	semantic	-	test/ast/lang32_v.sh	-		方法可变参数：facts 无变参标记
 F-57	静态 type class `CharStr`	manual	false	semantic	-	test/ast/p160_charstr.sh	-		静态 type class CharStr：facts 无
+F-58	显式 `unsafe` 边界	manual	false	semantic	-	test/ast/lang71_unsafe.sh	-		显式 unsafe 边界：facts 无

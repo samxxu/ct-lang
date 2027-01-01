@@ -823,8 +823,8 @@ int ct_lir_LowerSession_lw_lower_func(struct lir_LowerSession *self, int decl) {
                 return 0;
             }
             ct_lir_LowerSession_lw_own_set_param(_self, (ct_lir_LowerSession_lw_own_count(_self) - 1));
-            _self->cursor.l->stmts[(rsid - 1)].name = ct_lir_LowerSession_lw_own_at(_self, (ct_lir_LowerSession_lw_own_count(_self) - 1))->name;
-            _self->cursor.l->stmts[(rsid - 1)].retain_pfx = ct_lir_LowerSession_lw_param_at(_self, i)->prefix;
+            _self->cursor.l->stmts[(rsid - 1)].body.u.RetainParam.r.name = ct_lir_LowerSession_lw_own_at(_self, (ct_lir_LowerSession_lw_own_count(_self) - 1))->name;
+            _self->cursor.l->stmts[(rsid - 1)].body.u.RetainParam.r.retain_pfx = ct_lir_LowerSession_lw_param_at(_self, i)->prefix;
             if (((!d->is_method) && (ct_lir_LmodBody_lmod_block_add_stmt(_self->cursor.l, root, rsid) != 0)))             {
                 _self->flags.hard = 1;
                 return 0;

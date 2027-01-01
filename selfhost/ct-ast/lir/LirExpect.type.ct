@@ -23,6 +23,7 @@ import tir::TModuleTypes::TModule as TModule;
 import lir::LModule;
 import lir::LModuleTypes::Lblock as Lblock;
 import lir::LModuleTypes::Lstmt as Lstmt;
+import lir::LModuleTypes::LStmtBody as LStmtBody;
 import lir::LModuleTypes::Lfunc as Lfunc;
 import lir::LModuleTypes::Ltemp as Ltemp;
 import lir::LModuleTypes::Lcleanup as Lcleanup;
@@ -151,17 +152,26 @@ methods LverNs1 {
             return 1;
         }
         s = &l->stmts[ids[i] - 1];
-        if (s->kind != LS_DEFER_RUN && s->kind != LS_ERRDEFER_RUN
-            && s->kind != LS_DROP) continue;
+        if (s->body.tag != LS_DEFER_RUN && s->body.tag != LS_ERRDEFER_RUN
+            && s->body.tag != LS_DROP) continue;
         if (j >= nexp) {
             self->lfail(l, file, srcpos, "E-IR-106",
                   "a cleanup statement is not in the recomputed exit set");
             return 1;
         }
-        if (exp[j].kind != s->kind || exp[j].origin != s->origin) {
-            self->lfail(l, file, srcpos, "E-IR-106",
-                  "the cleanup set does not match the recomputed exit order");
-            return 1;
+        {
+            int sorigin = 0;
+            match (&s->body) {
+                LStmtBody.DeferRun(r) => { sorigin = r.origin; }
+                LStmtBody.ErrDeferRun(r) => { sorigin = r.origin; }
+                LStmtBody.Drop(d) => { sorigin = d.origin; }
+                _ => { sorigin = 0; }
+            }
+            if (exp[j].kind != s->body.tag || exp[j].origin != sorigin) {
+                self->lfail(l, file, srcpos, "E-IR-106",
+                      "the cleanup set does not match the recomputed exit order");
+                return 1;
+            }
         }
         j++;
     }
@@ -188,7 +198,8 @@ methods LverNs1 {
             struct Lstmt *s;
             if (b->stmts[j] <= 0 || b->stmts[j] > l->nstmts) continue;
             s = &l->stmts[b->stmts[j] - 1];
-            if (s->kind == LS_DECL && s->name && strcmp(s->name, name) == 0)
+            if (s->body.tag == LS_DECL && s->body.u.Decl.d.name
+                && strcmp(s->body.u.Decl.d.name, name) == 0)
                 return 1;
         }
     }
@@ -202,8 +213,9 @@ methods LverNs1 {
 {
     struct Lexpr *e;
 
-    if (s->expr <= 0 || s->expr > l->nexprs) return "";
-    e = &l->exprs[s->expr - 1];
+    if (s->body.tag != LS_DROP) return "";
+    if (s->body.u.Drop.d.expr <= 0 || s->body.u.Drop.d.expr > l->nexprs) return "";
+    e = &l->exprs[s->body.u.Drop.d.expr - 1];
     if (e->kind != LE_NAME) return "";
     return e->text ? e->text : "";
 }
@@ -276,8 +288,8 @@ methods LverNs1 {
             blk = lir::LmodBody::lmod_new_block(l, LB_DEFER_BODY, c->scope, 0);
             sid = lir::LmodBody::lmod_new_stmt(l, LS_ERRDEFER_RUN, 0, source::PosNs::new(0, 0));
             if (blk <= 0 || sid <= 0) return;
-            l->stmts[sid - 1].body_blk = blk;
-            l->stmts[sid - 1].origin = c->id;
+            l->stmts[sid - 1].body.u.ErrDeferRun.r.body_blk = blk;
+            l->stmts[sid - 1].body.u.ErrDeferRun.r.origin = c->id;
             if (b->ntail > 0) lir::LmodBody::lmod_block_add_tail(l, i + 1, sid);
             else lir::LmodBody::lmod_block_add_cleanup(l, i + 1, sid);
             return;
@@ -298,8 +310,8 @@ methods LverNs1 {
                     struct Lstmt *s2;
                     if (b->stmts[k2] <= 0 || b->stmts[k2] > l->nstmts) continue;
                     s2 = &l->stmts[b->stmts[k2] - 1];
-                    if (s2->kind != LS_JUMP) continue;
-                    s2->target = l->nblocks + 4096;
+                    if (s2->body.tag != LS_JUMP) continue;
+                    s2->body.u.Jump.j.target = l->nblocks + 4096;
                     return;
                 }
             }
@@ -336,14 +348,17 @@ methods LverNs1 {
                         struct Lstmt *s;
                         if (b->stmts[k] <= 0 || b->stmts[k] > l->nstmts) continue;
                         s = &l->stmts[b->stmts[k] - 1];
-                        if (s->kind == LS_DECL && s->name) { name = s->name; break; }
+                        if (s->body.tag == LS_DECL && s->body.u.Decl.d.name) {
+                            name = s->body.u.Decl.d.name;
+                            break;
+                        }
                     }
                 }
             if (!name) continue;
             for (j = 0; j < 2; j++) {
                 int sid = lir::LmodBody::lmod_new_stmt(l, LS_DROP, 0, source::PosNs::new(0, 0));
                 if (sid <= 0) return;
-                l->stmts[sid - 1].name = name;
+                l->stmts[sid - 1].body.u.Drop.d.name = name;
                 lir::LmodBody::lmod_block_add_tail(l, f->root, sid);
             }
             return;
@@ -531,17 +546,32 @@ methods LverNs2 {
         struct Lstmt *s;
         if (ids[i] <= 0 || ids[i] > l->nstmts) continue;
         s = &l->stmts[ids[i] - 1];
-        if (s->kind == LS_ERRDEFER_RUN && !error_edge) {
+        if (s->body.tag == LS_ERRDEFER_RUN && !error_edge) {
             self->owner->lfail(l, file, srcpos, "E-IR-107",
                   "an errdefer runs on a normal exit");
         }
-        if (s->kind != LS_DEFER_RUN && s->kind != LS_ERRDEFER_RUN
-            && s->kind != LS_DROP) continue;
+        if (s->body.tag != LS_DEFER_RUN && s->body.tag != LS_ERRDEFER_RUN
+            && s->body.tag != LS_DROP) continue;
         for (j = 0; j < i; j++) {
             struct Lstmt *p;
+            int sorigin = 0, porigin = 0;
             if (ids[j] <= 0 || ids[j] > l->nstmts) continue;
             p = &l->stmts[ids[j] - 1];
-            if (p->kind == s->kind && p->origin == s->origin) {
+            if (p->body.tag == s->body.tag) {
+                match (&s->body) {
+                    LStmtBody.DeferRun(r) => { sorigin = r.origin; }
+                    LStmtBody.ErrDeferRun(r) => { sorigin = r.origin; }
+                    LStmtBody.Drop(d) => { sorigin = d.origin; }
+                    _ => { sorigin = 0; }
+                }
+                match (&p->body) {
+                    LStmtBody.DeferRun(r) => { porigin = r.origin; }
+                    LStmtBody.ErrDeferRun(r) => { porigin = r.origin; }
+                    LStmtBody.Drop(d) => { porigin = d.origin; }
+                    _ => { porigin = 0; }
+                }
+            }
+            if (p->body.tag == s->body.tag && porigin == sorigin) {
                 self->owner->lfail(l, file, srcpos, "E-IR-107",
                       "the exit repeats a cleanup entry");
                 break;
@@ -561,7 +591,7 @@ methods LverNs2 {
         struct Lstmt *s;
         if (ids[i] <= 0 || ids[i] > l->nstmts) continue;
         s = &l->stmts[ids[i] - 1];
-        if (s->kind != LS_DROP) continue;
+        if (s->body.tag != LS_DROP) continue;
         if (!self->owner->lver_declared(l, f, self->owner->lver_drop_object(l, s))) {
             self->owner->lfail(l, file, srcpos, "E-IR-108",
                   "a drop names an object that is not declared here");
@@ -570,7 +600,7 @@ methods LverNs2 {
             struct Lstmt *p;
             if (ids[j] <= 0 || ids[j] > l->nstmts) continue;
             p = &l->stmts[ids[j] - 1];
-            if (p->kind == LS_DROP
+            if (p->body.tag == LS_DROP
                 && strcmp(self->owner->lver_drop_object(l, p), self->owner->lver_drop_object(l, s)) == 0) {
                 self->owner->lfail(l, file, srcpos, "E-IR-108",
                       "the exit drops the same object twice");
@@ -622,21 +652,21 @@ methods LverNs2 {
         int target_scope, stop_scope;
         if (b->stmts[i] <= 0 || b->stmts[i] > l->nstmts) continue;
         s = &l->stmts[b->stmts[i] - 1];
-        if (s->kind != LS_JUMP) continue;
+        if (s->body.tag != LS_JUMP) continue;
         stop_scope = 0;
-        if (s->target > 0 && s->target <= l->nblocks)
-            stop_scope = l->blocks[s->target - 1].scope;
-        target_scope = s->scope > 0 ? s->scope : b->scope;
+        if (s->body.u.Jump.j.target > 0 && s->body.u.Jump.j.target <= l->nblocks)
+            stop_scope = l->blocks[s->body.u.Jump.j.target - 1].scope;
+        target_scope = s->body.u.Jump.j.scope > 0 ? s->body.u.Jump.j.scope : b->scope;
         nchain = 0;
         if (stop_scope > 0)
             self->lver_chain(l, target_scope, stop_scope, 0, chain, &nchain);
         else
             self->lver_chain(l, target_scope, 0, SC_FUNC, chain, &nchain);
         nexp = 0;
-        if (self->owner->lver_expect(l, chain, nchain, s->err_edge, 0, source::PosNs::new(s->span.line, s->span.col), exp, &nexp) == 0) {
+        if (self->owner->lver_expect(l, chain, nchain, s->body.u.Jump.j.err_edge, 0, source::PosNs::new(s->span.line, s->span.col), exp, &nexp) == 0) {
             self->owner->lver_cmp(l, exp, nexp, s->cleanups, s->ncleanups,
                      s->span.file, source::PosNs::new(s->span.line, s->span.col));
-            self->lver_v7_set(l, s->cleanups, s->ncleanups, s->err_edge,
+            self->lver_v7_set(l, s->cleanups, s->ncleanups, s->body.u.Jump.j.err_edge,
                         s->span.file, source::PosNs::new(s->span.line, s->span.col));
             self->lver_v8_set(l, f, s->cleanups, s->ncleanups,
                         s->span.file, source::PosNs::new(s->span.line, s->span.col));
@@ -681,13 +711,13 @@ methods LverNs2 {
                 struct Lstmt *s;
                 if (b->stmts[k] <= 0 || b->stmts[k] > l->nstmts) continue;
                 s = &l->stmts[b->stmts[k] - 1];
-                if (s->kind != LS_JUMP) continue;
-                if (s->target <= 0 || s->target > l->nblocks) {
+                if (s->body.tag != LS_JUMP) continue;
+                if (s->body.u.Jump.j.target <= 0 || s->body.u.Jump.j.target > l->nblocks) {
                     self->owner->lfail(l, s->span.file, source::PosNs::new(s->span.line, s->span.col),
                           "E-IR-109", "jump target block does not exist");
-                } else if (!self->owner->lver_loop_kind(l->blocks[s->target - 1].kind)
-                           && !(l->blocks[s->target - 1].kind == LB_SWITCH
-                                && s->aux == LJ_BREAK)) {
+                } else if (!self->owner->lver_loop_kind(l->blocks[s->body.u.Jump.j.target - 1].kind)
+                           && !(l->blocks[s->body.u.Jump.j.target - 1].kind == LB_SWITCH
+                                && s->body.u.Jump.j.aux == LJ_BREAK)) {
                     self->owner->lfail(l, s->span.file, source::PosNs::new(s->span.line, s->span.col),
                           "E-IR-109", "break/continue targets a non-loop block");
                 }

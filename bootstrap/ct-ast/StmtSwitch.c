@@ -268,7 +268,35 @@ static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_parse_switch_body(void *
         long case_lo[64];
         long case_hi[64];
         int ncase = 0;
-        while (((ct_lex_TokenStream_peek(&_self->e->wire.stream) != T_EOF) && (!((ct_lex_TokenStream_peek(&_self->e->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "}")))))         {
+        int unsafe_here = 0;
+        while (((ct_lex_TokenStream_peek(&_self->e->wire.stream) != T_EOF) && (!(((unsafe_here == 0) && (ct_lex_TokenStream_peek(&_self->e->wire.stream) == T_PUNCT)) && ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "}")))))         {
+            if ((((unsafe_here > 0) && (ct_lex_TokenStream_peek(&_self->e->wire.stream) == T_PUNCT)) && ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "}")))             {
+                ct_grammar_ParseSupport_ps_lex_next(_self->e->wire.sup);
+                unsafe_here--;
+                _self->e->wire.ex->modes.unsafe_depth[0] = (_self->e->wire.ex->modes.unsafe_depth[0] - 1);
+                continue;
+            }
+            if (((ct_lex_TokenStream_peek(&_self->e->wire.stream) == T_ID) && ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "unsafe")))             {
+                int is_ub = 0;
+                ct_lex_TokenStream_mark(&_self->e->wire.stream);
+                ct_grammar_ParseSupport_ps_lex_next(_self->e->wire.sup);
+                if (((ct_lex_TokenStream_peek(&_self->e->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "{")))                 {
+                    is_ub = 1;
+                }
+                ct_lex_TokenStream_reset(&_self->e->wire.stream);
+                if (is_ub)                 {
+                    ct_grammar_ParseSupport_ps_lex_next(_self->e->wire.sup);
+                    if (ct_grammar_ParseSupport_ps_expect(_self->e->wire.sup, "{") != 0)                     {
+                        _self->e->slices.switch_->switch_depth = (_self->e->slices.switch_->switch_depth - 1);
+                        ct_grammar_Stmt_jump_pop(_self->e, 0);
+                        ct_grammar_ParseSupport_ps_pop_scope(_self->e->wire.sup);
+                        return (-1);
+                    }
+                    unsafe_here++;
+                    _self->e->wire.ex->modes.unsafe_depth[0] = (_self->e->wire.ex->modes.unsafe_depth[0] + 1);
+                    continue;
+                }
+            }
             if (((ct_lex_TokenStream_peek(&_self->e->wire.stream) == T_ID) && (ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "case") || ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "default"))))             {
                 {
                     int lab_line = ct_lex_TokenStream_line(&_self->e->wire.stream);
@@ -335,7 +363,7 @@ static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_parse_switch_body(void *
     return blk;
 }
 
-/* selfhost/ct-ast/grammar/StmtSwitch.type.ct:326 */
+/* selfhost/ct-ast/grammar/StmtSwitch.type.ct:356 */
 static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_parse_label(void *self) {
     struct grammar_StmtSwitchHost *_self = self;
     int s;
@@ -391,7 +419,7 @@ static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_parse_label(void *self) 
     return s;
 }
 
-/* selfhost/ct-ast/grammar/StmtSwitch.type.ct:369 */
+/* selfhost/ct-ast/grammar/StmtSwitch.type.ct:399 */
 static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_parse_case_value(void *self) {
     struct grammar_StmtSwitchHost *_self = self;
     int e;
@@ -420,7 +448,7 @@ static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_parse_case_value(void *s
     return e;
 }
 
-/* selfhost/ct-ast/grammar/StmtSwitch.type.ct:393 */
+/* selfhost/ct-ast/grammar/StmtSwitch.type.ct:423 */
 static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_label_ahead(void *self) {
     struct grammar_StmtSwitchHost *_self = self;
     int sp;
@@ -466,7 +494,7 @@ static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_label_ahead(void *self) 
     return r;
 }
 
-/* selfhost/ct-ast/grammar/StmtSwitch.type.ct:425 */
+/* selfhost/ct-ast/grammar/StmtSwitch.type.ct:455 */
 static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_label_find(void *self, const char * name) {
     struct grammar_StmtSwitchHost *_self = self;
     int i;
@@ -479,7 +507,7 @@ static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_label_find(void *self, c
     return (-1);
 }
 
-/* selfhost/ct-ast/grammar/StmtSwitch.type.ct:435 */
+/* selfhost/ct-ast/grammar/StmtSwitch.type.ct:465 */
 static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_parse_named_label(void *self) {
     struct grammar_StmtSwitchHost *_self = self;
     int s;
@@ -552,7 +580,7 @@ static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_parse_named_label(void *
     return s;
 }
 
-/* selfhost/ct-ast/grammar/StmtSwitch.type.ct:493 */
+/* selfhost/ct-ast/grammar/StmtSwitch.type.ct:523 */
 static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_parse_goto(void *self) {
     struct grammar_StmtSwitchHost *_self = self;
     int s;

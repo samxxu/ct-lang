@@ -357,9 +357,21 @@ impl StmtLoop for StmtLoopHost {
                                             "loop takes exactly one count; use a native for to name the counter",
                                             PsUtilNs::path());
         if (self->e->wire.sup->ps_expect( ")") != 0) return -1;
-        if (!(self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("{")))
+        if (!(self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("{"))) {
+            if (self->e->wire.stream.peek() == T_ID && self->e->wire.stream.tok_is("unsafe")) {
+                int is_ub = 0;
+                self->e->wire.stream.mark();
+                self->e->wire.sup->ps_lex_next();
+                if (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("{")) is_ub = 1;
+                self->e->wire.stream.reset();
+                if (is_ub)
+                    return diag::DiagBanner::sem_error(source::PosNs::new(self->e->wire.stream.line(), self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1),
+                                            "an unsafe block cannot be the body of a brace-less 'loop'; add braces around the body",
+                                            PsUtilNs::path());
+            }
             return diag::DiagBanner::sem_error(source::PosNs::new(self->e->wire.stream.line(), self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1),
                                             "loop body must be a block", PsUtilNs::path());
+        }
         /* Both bounds go through the same two checks. D23-8: a pointer, an
            array, a struct/union value or a function pointer is a hard error --
            comparing an address with the implicit `int i` is never intended, and

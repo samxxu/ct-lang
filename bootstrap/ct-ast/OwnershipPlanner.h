@@ -110,12 +110,12 @@ struct semantics_FldSnap {
 struct semantics_OwnDecision {
     int tag;
 };
-typedef char _ct_sassert1[
+typedef char _ct_sassert5[
     (offsetof(struct semantics_OwnDecision, tag) == 0) ? 1 : -1] __attribute__((unused)); /* semantics_OwnDecision: the tag must come first */
 struct semantics_OwnPlaceKind {
     int tag;
 };
-typedef char _ct_sassert2[
+typedef char _ct_sassert6[
     (offsetof(struct semantics_OwnPlaceKind, tag) == 0) ? 1 : -1] __attribute__((unused)); /* semantics_OwnPlaceKind: the tag must come first */
 struct semantics_OwnPlanner {
     void * rows;

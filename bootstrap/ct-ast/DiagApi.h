@@ -40,5 +40,7 @@ void ct_semantics_DiagApiNs_diagapi_set_codes(int on);
 void ct_semantics_DiagApiNs_diagapi_set_leaks_error(int on);
 void ct_semantics_DiagApiNs_diagapi_set_strict(int on);
 void ct_semantics_DiagApiNs_diagapi_set_types_level(int on);
+void ct_semantics_DiagApiNs_diagapi_set_unsafe_level(int on);
+int ct_semantics_DiagApiNs_diagapi_nwarn_fatal(void);
 
 #endif

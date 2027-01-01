@@ -394,6 +394,8 @@ struct grammar_ExprModes {
     int * check_mode;
     int cur_unit;
     int c_strict;
+    int * unsafe_depth;
+    int * unsafe_fn;
     struct Vec_char_p ucalls;
     struct Vec_int ucall_lines;
 };

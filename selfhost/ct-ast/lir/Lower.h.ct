@@ -904,9 +904,9 @@ methods LowerSession {
                 return 0;
             }
             self->lw_own_set_param( self->lw_own_count() - 1);
-            self->cursor.l->stmts[rsid - 1].name =
+            self->cursor.l->stmts[rsid - 1].body.u.RetainParam.r.name =
                 self->lw_own_at( self->lw_own_count() - 1)->name;
-            self->cursor.l->stmts[rsid - 1].retain_pfx = self->lw_param_at( i)->prefix;
+            self->cursor.l->stmts[rsid - 1].body.u.RetainParam.r.retain_pfx = self->lw_param_at( i)->prefix;
             /* An impl method's prologue is printed by the emitter, which
                writes its own `sb_retain_params`; only a plain function body
                owes the entry retains. The scope tracking is the same. */
