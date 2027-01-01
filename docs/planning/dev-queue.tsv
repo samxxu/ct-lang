@@ -31,6 +31,7 @@ FMT-LOCK2	docs/planning/master-schedule.md §5.2	ct fmt 最终复核锁形（纯
 MULTIWS-SEATSPLIT	issues/ci/multi-workspace-parallelism.md	跨机席位切分（D-137）：dev-loop.sh next_task 支持 DEV_LOOP_SKIP_DOMAINS（main 模式跳过分配给他席的域，默认空=不跳，向后兼容）+ 重启 loop 生效；本席=main 跳 W1	01-01晚	FMT-LOCK2	1	low	multi
 M4	issues/lang/lang-62-lifetime-diagnostics.md	M4/LANG-62 逃逸/生命周期局部诊断实施（与 S7 收口解耦，D-132）	01-02~02-06	FMT-LOCK2	1	high	multi
 MAWK-FIX	issues/ci/mawk-portability-fix.md	p87/p88_docs.sh awk 区间量词在 Debian mawk 下红（云端影子自检发现，BSD awk 不复现）：探针改 POSIX 兼容写法 + 红→绿 + 云端 check-all 复绿	01-02	FMT-LOCK2	1	low	multi
+SH-209	issues/selfhost/sh209-arch-hygiene-backlog.md	架构卫生四子项分片随批（DG-09 有状态伪命名空间 + 99.4% 单实现 trait 塌缩[USER 2027-01-02 裁定：单实现 trait 删除、methods 直接定义；ctc 固有方法递归前置若缺则按纪律待裁决] + DG-10 未声明依赖 + DG-11 内部 void* 阶梯 + DG-14 伪 ffi/entry；每子项独立红→绿，与 SH-195 定序协调避免同文件双线改；收口后 ARCH/规划线随批出角色名表）	01-02起（卡面原窗 01-19~23，随批提前）	FMT-LOCK2	0	low	multi
 SH195-D4A-EMIT	issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md	D4a 判定核心 else-if→match：EmitWriters 簇 113 处（源码形态：行为不变、seed 两轮逐字节、check-all 绿；≤5条/片禁sweep）	01-02起（随批）	FMT-LOCK2	0	low	W4
 CLOUD-SHADOW-1	docs/decisions/D-137.md	云端席（阿里云上海）影子自检：只读跑 tools/check.sh ws-scope/gates/夹具 + 环境清单核对（pi 认证/push 凭证/systemd/日志心跳/Debian 四线），不交付源码；通过后按行序领 W1 片	01-02	FMT-LOCK2	1	low	W1
 SH195-D4A-EXPR	issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md	D4a：Expr 簇 65 处（同上口径）	01-02起（随批）	FMT-LOCK2	1	low	W1
@@ -54,7 +55,7 @@ SH-190	issues/selfhost/sh190-scratch-unbounded-growth.md	结论处置：复现�
 SH-167	issues/selfhost/sh167-mct-macro-abi-hash.md	.m.ct 宏 ABI hash（D-57 右移项提前）	01-02起	FMT-LOCK2	1	low	multi
 SH-154	issues/selfhost/sh154-shell-command-injection-audit.md	shell 命令注入加固（D-57 右移项提前）	01-02起	FMT-LOCK2	0	low	W6
 SH-226	issues/selfhost/sh226-ct-str-stdout-boundary.md	ct_str stdout 边界加固	01-02起	FMT-LOCK2	0	low	W7
-SH-220	issues/selfhost/sh220-trait-ops-naming.md	160 个 trait XxxOps 命名批改（战役：按域分片随批，首批 W7；与 SH-219/218 verified 口径衔接）	01-02起（随批）	FMT-LOCK2	0	low	multi
+SH-220	issues/selfhost/sh220-trait-ops-naming.md	触发式（D-107 维持，USER 2027-01-02 裁定）：159 个单实现 Ops 随 SH-209 DG-09 塌缩删除不单独改名；FieldRowOps 及届时存活 Ops 按 ARCH 角色名表改名，随折叠批同批执行 + seed 一次重签（前置：角色名表由 ARCH/规划线随 SH-209 收口交付）	折叠批（随 SH-209）	SH-209	0	low	multi
 SH-223	issues/selfhost/sh223-features-fid-join.md	features↔F-ID 关联修复	01-02起	FMT-LOCK2	1	low	multi
 DOC-86	docs/planning/master-schedule.md §5.2	README 0.8.8 重写（文档线并行）	01-02起	FMT-LOCK2	1	low	multi
 DEVLOOP-DEBIAN12	issues/ci/devloop-debian12-migration.md	pi 上云 Debian 12 迁移：验证线五线→四线（多席并行前置，D-131 环境自适应）	01-02起	FMT-LOCK2	1	low	multi
