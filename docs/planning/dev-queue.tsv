@@ -23,7 +23,7 @@ LANG-76	issues/lang/lang-76*.md	按卡面窗口执行	原 02-17~19	CI-HEAD-FIX	1
 LANG-80	issues/lang/lang-80-methods-unique-block.md	methods 唯一定义处·规则收紧：同类型任意位置第二 methods 块硬错（A7 分节保留条款作废，D-133）+ 夹具扩展 + spec §4.3 修订	01-02~01-04	LANG-76	1	high	multi
 LANG-80-MERGE	issues/lang/lang-80-methods-unique-block.md	methods 唯一定义处·语料归一：同文件 76 类型约 260 块分片合并（≤5条/片禁sweep）+ 跨文件 3 类型并入宿主文件（口径 A，D-133）	01-05~01-13	LANG-80	1	low	multi
 BOOT-C-B3	docs/planning/master-schedule.md §5.2	BOOT-C B3 + ABI-AUDIT A3（GATE-SEC 已清零前置满足；含 CQ-1；A3 审计=分析型）	02-25~03-01	LANG-80-MERGE	1	high	multi
-LANG-79	issues/lang/lang-79-adt-match-ergonomics-wave0.md	ADT/match 工效 Wave 0：E1+E2+E3+A1/A3/A5/A6（D-78/D-79/D-80/D-104；A6 度量门≥3%；D-132 插 M3 前）	02-25~03-10	BOOT-C-B3	0	high	multi
+LANG-79	issues/lang/lang-79-adt-match-ergonomics-wave0.md	ADT/match 工效 Wave 0：E1+E2+E3+A1/A3/A5/A6（D-78/D-79/D-80/D-104；A6 度量门≥3%；D-132 插 M3 前）	02-25~03-10	BOOT-C-B3	1	high	multi
 SH-227-FIX	issues/selfhost/sh227-charstr-ratchet.md	charstr 棘轮回归：10 处 char* 清回 pin 不重 pin（ExprInstantiate.type.ct 60>53、Symbols.type.ct 460>457；引入者 LANG-76 ed3a49c58）；收尾必跑 tools/check.sh ratchets 绿（W7 首任务试点）	01-02	LANG-79	0	low	multi
 MULTIWS-ROTATE	issues/ci/multi-workspace-parallelism.md	单席跨域轮转（D-135）：loop 调度序①multi 优先②W1→W7 首个就绪，任务完成后自动换域派发；任务书按任务 domain 注入角色头；ws-scope 判定域=任务行 domain（DEV_LOOP_DOMAIN 降级可选）；失败/待裁决让位轮转（全队不可推进才停机）；Agent 不停（仅队列空 IDLE）	LANG-79 收口后	LANG-79	0	low	multi
 M3	issues/lang/lang-77-m3-unsafe-boundary-impl.md	M3/LANG-77 显式 unsafe 边界实施 + D-104 Lstmt.body 旗舰收缩（248→136B；D-132 顺延）	03-11~04-07	LANG-79	0	high	multi
