@@ -11118,6 +11118,14 @@ else
 fi
 
 echo
+echo "== SH-195 D3S-GRAMMAR: grammar strcmp -> Str::eq slice =="
+if bash test/gates/sh195_d3s_grammar.sh "$root" >"$work/sh195d3sg.out" 2>"$work/sh195d3sg.err"; then
+    ok "SH-195 D3S-GRAMMAR: $(tail -n 1 "$work/sh195d3sg.out")"
+else
+    bad "SH-195 D3S-GRAMMAR" "$(tail -n 6 "$work/sh195d3sg.out" "$work/sh195d3sg.err" | tr '\n' ' ')"
+fi
+
+echo
 echo "== SH-195 D3: named output byte-identical (codegen goldens) =="
 if bash test/gates/sh195_d3_named_output.sh "$work/ct-ast" >"$work/sh195d3.out" 2>"$work/sh195d3.err"; then
     ok "SH-195 D3 named output: $(tail -n 1 "$work/sh195d3.out")"
