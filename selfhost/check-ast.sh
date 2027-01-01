@@ -1490,6 +1490,19 @@ else
     bad "SH-225 C8 conversion" "$(cat "$work/sh225c8.out" "$work/sh225c8.err" | tail -n 12)"
 fi
 
+# LANG-77 / LANG-71: explicit `unsafe` call boundary (M3) + D-104 Lstmt.body
+# payload-ADT size pin.
+if bash test/ast/lang71_unsafe.sh "$work/ct-ast" >"$work/lang71u.out" 2>"$work/lang71u.err"; then
+    ok "lang77/unsafe ($(tail -1 "$work/lang71u.out"))"
+else
+    bad "lang77/unsafe" "$(cat "$work/lang71u.out" "$work/lang71u.err" | head -10)"
+fi
+if bash test/ast/lang77_m3_lstmt_size.sh >"$work/lang77s.out" 2>"$work/lang77s.err"; then
+    ok "$(tail -1 "$work/lang77s.out")"
+else
+    bad "lang77/lstmt-size" "$(cat "$work/lang77s.out" "$work/lang77s.err" | head -4)"
+fi
+
 # LANG-75: CharStr const host + MutableCharStr split + type-class field
 # materialisation + find_byte const return.
 if bash test/ast/lang75_charstr.sh "$work/ct-ast" >"$work/lang75.out" 2>"$work/lang75.err"; then
