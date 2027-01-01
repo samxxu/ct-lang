@@ -6136,27 +6136,31 @@ impl ParseRecordDeclOps for Parser {
         tline = self->wire.stream.line();
         tcol = self->wire.stream.tokstart() - self->wire.stream.lstart() + 1;
         self->wire.sup->ps_lex_next();                       /* consume `enum` */
-        if (self->wire.stream.peek() == T_ID) {
-            name = source::InternNs::intern_len(self->wire.stream.text_ptr(),
-                                                self->wire.stream.text_len());
-            if (!name) return self->wire.sup->ps_fail( "out of memory");
-            if (self->wire.sup->ps_decl_name_check( name) != 0) return -1;
-            qname = self->wire.sup->ps_ns_decl_text( name);
-            if (!qname) return self->wire.sup->ps_fail( "out of memory");
-            if (self->wire.sup->ps_claim_type_name( name, qname, 1) != 0) return -1;
-            struct TypeTable *w11_types_42 = self->wire.sym->types();
-            ti = w11_types_42->find_type(qname);
-            if (ti >= 0 && self->wire.sym->types()->types[ti].kind == 5)
-                return diag::DiagBanner::sem_error(source::PosNs::new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
-                    source::ct_scratch_fmt("duplicate enum '%s'", name),
-                    PsUtilNs::path());
-            if (ti >= 0 && self->wire.sym->types()->types[ti].kind == 7)
-                return diag::DiagBanner::sem_error(source::PosNs::new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
-                    source::ct_scratch_fmt("duplicate ADT '%s'", name),
-                    PsUtilNs::path());
-            self->wire.sup->ps_lex_next();
-        } else if (tag_required) {
-            return self->wire.sup->ps_fail( "expected an enum name");
+        match (1) {
+            1 if self->wire.stream.peek() == T_ID => {
+                name = source::InternNs::intern_len(self->wire.stream.text_ptr(),
+                                                    self->wire.stream.text_len());
+                if (!name) return self->wire.sup->ps_fail( "out of memory");
+                if (self->wire.sup->ps_decl_name_check( name) != 0) return -1;
+                qname = self->wire.sup->ps_ns_decl_text( name);
+                if (!qname) return self->wire.sup->ps_fail( "out of memory");
+                if (self->wire.sup->ps_claim_type_name( name, qname, 1) != 0) return -1;
+                struct TypeTable *w11_types_42 = self->wire.sym->types();
+                ti = w11_types_42->find_type(qname);
+                if (ti >= 0 && self->wire.sym->types()->types[ti].kind == 5)
+                    return diag::DiagBanner::sem_error(source::PosNs::new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
+                        source::ct_scratch_fmt("duplicate enum '%s'", name),
+                        PsUtilNs::path());
+                if (ti >= 0 && self->wire.sym->types()->types[ti].kind == 7)
+                    return diag::DiagBanner::sem_error(source::PosNs::new(self->wire.stream.line(), self->wire.stream.tokstart() - self->wire.stream.lstart() + 1),
+                        source::ct_scratch_fmt("duplicate ADT '%s'", name),
+                        PsUtilNs::path());
+                self->wire.sup->ps_lex_next();
+            }
+            1 if tag_required => {
+                return self->wire.sup->ps_fail( "expected an enum name");
+            }
+            _ => { }
         }
         /* v1-PH-2 S6: `enum Opt<T[, U]>` declares a generic ADT template. The
            members still decide whether the declaration is an ADT at all; a
@@ -6200,31 +6204,35 @@ impl ParseRecordDeclOps for Parser {
             (*self->wire.arena->node(tn)).num = self->wire.stream.tokstart() - self->wire.stream.lstart() + 1;
             (*self->wire.arena->node(tn)).aux = 0;         /* 1 = payload list */
             self->wire.sup->ps_lex_next();
-            if (self->wire.sup->ps_accept( "(")) {
-                if (self->slices.en->ped_payload(tn, &has_payload) != 0) return -1;
-            } else if (self->wire.sup->ps_accept( "=")) {
-                int vline, vcol;
-                vline = self->wire.stream.line();
-                vcol = self->wire.stream.tokstart() - self->wire.stream.lstart() + 1;
-                e = self->wire.ex->parse_expr();
-                if (e < 0) return -1;
-                if (!self->wire.ex->slices.static_type->const_ok(e))
-                    return diag::DiagBanner::sem_error(source::PosNs::new(vline, vcol),
-                        "an enum value must be an integer constant", PsUtilNs::path());
-                (*self->wire.arena->node(tn)).a = e;
-                (*self->wire.arena->node(tn)).d = vline;
-                (*self->wire.arena->node(tn)).c = vcol;
-                if (!has_value) {
-                    has_value = 1;
-                    first_val_line = vline;
-                    first_val_col = vcol;
+            match (1) {
+                1 if self->wire.sup->ps_accept( "(") => {
+                    if (self->slices.en->ped_payload(tn, &has_payload) != 0) return -1;
                 }
-                all_payload = 0;
-            } else {
-                all_payload = 0;
-                if (first_nopay_line == 0) {
-                    first_nopay_line = (*self->wire.arena->node(tn)).line;
-                    first_nopay_col = (*self->wire.arena->node(tn)).num;
+                1 if self->wire.sup->ps_accept( "=") => {
+                    int vline, vcol;
+                    vline = self->wire.stream.line();
+                    vcol = self->wire.stream.tokstart() - self->wire.stream.lstart() + 1;
+                    e = self->wire.ex->parse_expr();
+                    if (e < 0) return -1;
+                    if (!self->wire.ex->slices.static_type->const_ok(e))
+                        return diag::DiagBanner::sem_error(source::PosNs::new(vline, vcol),
+                            "an enum value must be an integer constant", PsUtilNs::path());
+                    (*self->wire.arena->node(tn)).a = e;
+                    (*self->wire.arena->node(tn)).d = vline;
+                    (*self->wire.arena->node(tn)).c = vcol;
+                    if (!has_value) {
+                        has_value = 1;
+                        first_val_line = vline;
+                        first_val_col = vcol;
+                    }
+                    all_payload = 0;
+                }
+                _ => {
+                    all_payload = 0;
+                    if (first_nopay_line == 0) {
+                        first_nopay_line = (*self->wire.arena->node(tn)).line;
+                        first_nopay_col = (*self->wire.arena->node(tn)).num;
+                    }
                 }
             }
             if (mem_first < 0) mem_first = tn;
@@ -6425,58 +6433,62 @@ impl ParseTypedefOps for Parser {
                 struct AdtTable *w11_adt_232 = self->wire.sym->adt();
                 if ((*self->wire.arena->node(t)).text[0]) tagi = w11_adt_232->find_struct((*self->wire.arena->node(t)).text);
                 ai = w11_adt_232->find_struct(qname);
-                if (tagi >= 0 && ai >= 0 && tagi != ai) {
-                struct AdtTable *w11_adt_234 = self->wire.sym->adt();
-                    w11_adt_234->struct_at(ai)->nuse = w11_adt_234->struct_at(tagi)->nuse;
-                    w11_adt_234->struct_at(ai)->uses_drop = w11_adt_234->struct_at(tagi)->uses_drop;
-                    w11_adt_234->struct_at(ai)->uses_handback = w11_adt_234->struct_at(tagi)->uses_handback;
-                    w11_adt_234->struct_at(ai)->has_handback_impl = w11_adt_234->struct_at(tagi)->has_handback_impl;
-                    for (ui = 0; ui < w11_adt_234->struct_at(tagi)->nuse; ui++)
-                        w11_adt_234->struct_at(ai)->use[ui] = w11_adt_234->struct_at(tagi)->use[ui];
-                    if (w11_adt_234->ensure_struct_field_capacity(ai,
-                            w11_adt_234->struct_at(tagi)->nfields) != 0) return -1;
-                    w11_adt_234->struct_at(ai)->nfields = w11_adt_234->struct_at(tagi)->nfields;
-                    for (ui = 0; ui < w11_adt_234->struct_at(tagi)->nfields; ui++) {
-                    struct AdtTable *w11_adt_242 = self->wire.sym->adt();
-                        w11_adt_242->struct_field_at(ai, ui)->name =
-                            w11_adt_242->struct_field_at(tagi, ui)->name;
-                        w11_adt_242->struct_field_at(ai, ui)->type =
-                            w11_adt_242->struct_field_at(tagi, ui)->type;
-                        /* `dims` makes an array field an array; without it the
-                           alias emits a scalar and the vptr initialiser targets
-                           `.items.__t_vptr` on a struct array, which no C
-                           compiler accepts */
-                        w11_adt_242->struct_field_at(ai, ui)->dims =
-                            w11_adt_242->struct_field_at(tagi, ui)->dims;
-                        w11_adt_242->struct_field_at(ai, ui)->line =
-                            w11_adt_242->struct_field_at(tagi, ui)->line;
-                        w11_adt_242->struct_field_at(ai, ui)->col =
-                            w11_adt_242->struct_field_at(tagi, ui)->col;
-                        w11_adt_242->struct_field_at(ai, ui)->is_pub =
-                            w11_adt_242->struct_field_at(tagi, ui)->is_pub;
-                        w11_adt_242->struct_field_at(ai, ui)->is_bitfield =
-                            w11_adt_242->struct_field_at(tagi, ui)->is_bitfield;
+                match (1) {
+                    1 if tagi >= 0 && ai >= 0 && tagi != ai => {
+                        struct AdtTable *w11_adt_234 = self->wire.sym->adt();
+                        w11_adt_234->struct_at(ai)->nuse = w11_adt_234->struct_at(tagi)->nuse;
+                        w11_adt_234->struct_at(ai)->uses_drop = w11_adt_234->struct_at(tagi)->uses_drop;
+                        w11_adt_234->struct_at(ai)->uses_handback = w11_adt_234->struct_at(tagi)->uses_handback;
+                        w11_adt_234->struct_at(ai)->has_handback_impl = w11_adt_234->struct_at(tagi)->has_handback_impl;
+                        for (ui = 0; ui < w11_adt_234->struct_at(tagi)->nuse; ui++)
+                            w11_adt_234->struct_at(ai)->use[ui] = w11_adt_234->struct_at(tagi)->use[ui];
+                        if (w11_adt_234->ensure_struct_field_capacity(ai,
+                                w11_adt_234->struct_at(tagi)->nfields) != 0) return -1;
+                        w11_adt_234->struct_at(ai)->nfields = w11_adt_234->struct_at(tagi)->nfields;
+                        for (ui = 0; ui < w11_adt_234->struct_at(tagi)->nfields; ui++) {
+                        struct AdtTable *w11_adt_242 = self->wire.sym->adt();
+                            w11_adt_242->struct_field_at(ai, ui)->name =
+                                w11_adt_242->struct_field_at(tagi, ui)->name;
+                            w11_adt_242->struct_field_at(ai, ui)->type =
+                                w11_adt_242->struct_field_at(tagi, ui)->type;
+                            /* `dims` makes an array field an array; without it the
+                               alias emits a scalar and the vptr initialiser targets
+                               `.items.__t_vptr` on a struct array, which no C
+                               compiler accepts */
+                            w11_adt_242->struct_field_at(ai, ui)->dims =
+                                w11_adt_242->struct_field_at(tagi, ui)->dims;
+                            w11_adt_242->struct_field_at(ai, ui)->line =
+                                w11_adt_242->struct_field_at(tagi, ui)->line;
+                            w11_adt_242->struct_field_at(ai, ui)->col =
+                                w11_adt_242->struct_field_at(tagi, ui)->col;
+                            w11_adt_242->struct_field_at(ai, ui)->is_pub =
+                                w11_adt_242->struct_field_at(tagi, ui)->is_pub;
+                            w11_adt_242->struct_field_at(ai, ui)->is_bitfield =
+                                w11_adt_242->struct_field_at(tagi, ui)->is_bitfield;
+                        }
                     }
-                } else if (ai >= 0 && !(*self->wire.arena->node(t)).text[0]) {
-                struct AdtTable *w11_adt_249 = self->wire.sym->adt();
-                    /* an untagged body: the pending list belongs to this alias */
-                    if (w11_adt_249->ensure_struct_field_capacity(ai, self->scratch.npend) != 0)
-                        return -1;
-                    w11_adt_249->struct_at(ai)->nfields = self->scratch.npend;
-                    for (ui = 0; ui < self->scratch.npend; ui++) {
-                    struct AdtTable *w11_adt_251 = self->wire.sym->adt();
-                        w11_adt_251->struct_field_at(ai, ui)->name =
-                            self->scratch.pend_fields.at(ui)->name;
-                        w11_adt_251->struct_field_at(ai, ui)->type =
-                            self->scratch.pend_fields.at(ui)->type;
-                        w11_adt_251->struct_field_at(ai, ui)->dims =
-                            self->scratch.pend_fields.at(ui)->dims;
-                        w11_adt_251->struct_field_at(ai, ui)->line = self->scratch.pend_fields.at(ui)->line;
-                        w11_adt_251->struct_field_at(ai, ui)->col = self->scratch.pend_fields.at(ui)->col;
-                        w11_adt_251->struct_field_at(ai, ui)->is_pub = self->scratch.pend_fields.at(ui)->is_pub;
-                        w11_adt_251->struct_field_at(ai, ui)->is_bitfield =
-                            self->scratch.pend_fields.at(ui)->is_bitfield;
+                    1 if ai >= 0 && (*self->wire.arena->node(t)).text[0] == 0 => {
+                        struct AdtTable *w11_adt_249 = self->wire.sym->adt();
+                        /* an untagged body: the pending list belongs to this alias */
+                        if (w11_adt_249->ensure_struct_field_capacity(ai, self->scratch.npend) != 0)
+                            return -1;
+                        w11_adt_249->struct_at(ai)->nfields = self->scratch.npend;
+                        for (ui = 0; ui < self->scratch.npend; ui++) {
+                        struct AdtTable *w11_adt_251 = self->wire.sym->adt();
+                            w11_adt_251->struct_field_at(ai, ui)->name =
+                                self->scratch.pend_fields.at(ui)->name;
+                            w11_adt_251->struct_field_at(ai, ui)->type =
+                                self->scratch.pend_fields.at(ui)->type;
+                            w11_adt_251->struct_field_at(ai, ui)->dims =
+                                self->scratch.pend_fields.at(ui)->dims;
+                            w11_adt_251->struct_field_at(ai, ui)->line = self->scratch.pend_fields.at(ui)->line;
+                            w11_adt_251->struct_field_at(ai, ui)->col = self->scratch.pend_fields.at(ui)->col;
+                            w11_adt_251->struct_field_at(ai, ui)->is_pub = self->scratch.pend_fields.at(ui)->is_pub;
+                            w11_adt_251->struct_field_at(ai, ui)->is_bitfield =
+                                self->scratch.pend_fields.at(ui)->is_bitfield;
+                        }
                     }
+                    _ => { }
                 }
             }
             return t;
@@ -7138,16 +7150,20 @@ impl ParseImplDeclOps for Parser {
                 is_unsafe = 1;
                 self->wire.sup->ps_lex_next();
             }
-            if (self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("static")) {
-                is_static = 1;
-                self->wire.sup->ps_lex_next();
-                if (self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("pub")) {
-                    if (is_pub) return self->wire.sup->ps_fail( "duplicate pub on one method");
-                    is_pub = 1;
+            match (1) {
+                1 if self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("static") => {
+                    is_static = 1;
                     self->wire.sup->ps_lex_next();
+                    if (self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("pub")) {
+                        if (is_pub) return self->wire.sup->ps_fail( "duplicate pub on one method");
+                        is_pub = 1;
+                        self->wire.sup->ps_lex_next();
+                    }
                 }
-            } else if (self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("pub")) {
-                return self->wire.sup->ps_fail( "duplicate pub on one method");
+                1 if self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("pub") => {
+                    return self->wire.sup->ps_fail( "duplicate pub on one method");
+                }
+                _ => { }
             }
             /* v1-PH-5 S1b: a non-pub struct in a .h.ct unit may publish
                `pub` methods; the pointer-only rule on their signatures is
@@ -7402,18 +7418,22 @@ impl ParseImplInstOps for Parser {
                 is_unsafe = 1;
                 self->wire.sup->ps_lex_next();
             }
-            if (self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("static")) {
-                if (use[0])
-                    return self->wire.sup->ps_fail( "a static method cannot implement a trait");
-                is_static = 1;
-                self->wire.sup->ps_lex_next();
-                if (self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("pub")) {
-                    if (is_pub) return self->wire.sup->ps_fail( "duplicate pub on one method");
-                    is_pub = 1;
+            match (1) {
+                1 if self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("static") => {
+                    if (use[0])
+                        return self->wire.sup->ps_fail( "a static method cannot implement a trait");
+                    is_static = 1;
                     self->wire.sup->ps_lex_next();
+                    if (self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("pub")) {
+                        if (is_pub) return self->wire.sup->ps_fail( "duplicate pub on one method");
+                        is_pub = 1;
+                        self->wire.sup->ps_lex_next();
+                    }
                 }
-            } else if (self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("pub")) {
-                return self->wire.sup->ps_fail( "duplicate pub on one method");
+                1 if self->wire.stream.peek() == T_ID && self->wire.stream.tok_is("pub") => {
+                    return self->wire.sup->ps_fail( "duplicate pub on one method");
+                }
+                _ => { }
             }
             /* D-034 D3: the marker belongs to the trait declaration; a trait
                impl (including a template one) writing it is the same hard
