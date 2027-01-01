@@ -869,220 +869,259 @@ static __attribute__((unused)) void ct_diag_Diag_emit_json(struct diag_Diag *sel
             fputs("\"severity\":\"error\",", jf);
         }
         int _ct_match65 __attribute__((unused)) = (wk);
-        if (1 && (_ct_match65 == 1))         {
-            fputs("\"type\":\"signature_mismatch\",\"file\":\"", jf);
-            ct_diag_Diag_put_json(_self, jf, w->file);
-            fprintf(jf, "\",\"line\":%d,", w->line);
-            if ((_self->strict && (w->col > 0)))             {
-                fprintf(jf, "\"col\":%d,", w->col);
-            }
-            fputs("\"method\":\"", jf);
-            ct_diag_Diag_put_json(_self, jf, w->var);
-            fputs("\",\"trait\":\"", jf);
-            ct_diag_Diag_put_json(_self, jf, w->tname);
-            fputs("\",\"struct\":\"", jf);
-            ct_diag_Diag_put_json(_self, jf, w->stype);
-            fputs("\",\"message\":\"", jf);
-            ct_diag_Diag_put_json(_self, jf, w->msg);
-            fputs("\"}", jf);
-        }
-        else if (1 && (_ct_match65 == 2))         {
-            fputs("\"type\":\"potential_leak\",\"file\":\"", jf);
-            ct_diag_Diag_put_json(_self, jf, w->file);
-            fprintf(jf, "\",\"line\":%d,\"variable\":\"", w->line);
-            ct_diag_Diag_put_json(_self, jf, w->var);
-            fputs("\",\"type_name\":\"", jf);
-            ct_diag_Diag_put_json(_self, jf, w->tname);
-            fprintf(jf, "*\",\"message\":\"may leak on a return path\",""\"path_line\":%d}", w->path_line);
-        }
-        else if (1 && (_ct_match65 == 3))         {
-            fputs("\"type\":\"borrow_escape\",\"file\":\"", jf);
-            ct_diag_Diag_put_json(_self, jf, w->file);
-            fprintf(jf, "\",\"line\":%d,\"variable\":\"", w->line);
-            ct_diag_Diag_put_json(_self, jf, w->var);
-            fputs("\",\"message\":\"a borrowed pointer escapes through 'return'\"}", jf);
-        }
-        else if (1 && (_ct_match65 == 4))         {
-            fputs("\"type\":\"arity_mismatch\",\"file\":\"", jf);
-            ct_diag_Diag_put_json(_self, jf, w->file);
-            fprintf(jf, "\",\"line\":%d,", w->line);
-            if ((_self->strict && (w->col > 0)))             {
-                fprintf(jf, "\"col\":%d,", w->col);
-            }
-            fputs("\"callee\":\"", jf);
-            ct_diag_Diag_put_json(_self, jf, w->var);
-            fputs("\",\"message\":\"", jf);
-            ct_diag_Diag_put_json(_self, jf, w->msg);
-            fputs("\"}", jf);
-        }
-        else if (1 && (_ct_match65 == 5))         {
-            fputs("\"type\":\"type_mismatch\",\"file\":\"", jf);
-            ct_diag_Diag_put_json(_self, jf, w->file);
-            fprintf(jf, "\",\"line\":%d,", w->line);
-            if ((_self->strict && (w->col > 0)))             {
-                fprintf(jf, "\"col\":%d,", w->col);
-            }
-            fputs("\"callee\":\"", jf);
-            ct_diag_Diag_put_json(_self, jf, w->var);
-            fputs("\",\"message\":\"", jf);
-            ct_diag_Diag_put_json(_self, jf, w->msg);
-            fputs("\"}", jf);
-        }
-        else if (1 && (_ct_match65 == 6))         {
-            fputs("\"type\":\"ambiguous_method\",\"file\":\"", jf);
-            ct_diag_Diag_put_json(_self, jf, w->file);
-            fprintf(jf, "\",\"line\":%d,", w->line);
-            if ((_self->strict && (w->col > 0)))             {
-                fprintf(jf, "\"col\":%d,", w->col);
-            }
-            fputs("\"method\":\"", jf);
-            ct_diag_Diag_put_json(_self, jf, w->var);
-            fputs("\",\"message\":\"", jf);
-            ct_diag_Diag_put_json(_self, jf, w->msg);
-            fputs("\"}", jf);
-        }
-        else if (1 && (_ct_match65 == 7))         {
-            fputs("\"type\":\"loop_shadow\",\"file\":\"", jf);
-            ct_diag_Diag_put_json(_self, jf, w->file);
-            fprintf(jf, "\",\"line\":%d,", w->line);
-            if ((_self->strict && (w->col > 0)))             {
-                fprintf(jf, "\"col\":%d,", w->col);
-            }
-            fputs("\"message\":\"", jf);
-            ct_diag_Diag_put_json(_self, jf, w->msg);
-            fputs("\"}", jf);
-        }
-        else if (1 && (_ct_match65 == 8))         {
-            fputs("\"type\":\"std_shadow\",\"file\":\"", jf);
-            ct_diag_Diag_put_json(_self, jf, w->file);
-            fprintf(jf, "\",\"line\":%d,", w->line);
-            if ((_self->strict && (w->col > 0)))             {
-                fprintf(jf, "\"col\":%d,", w->col);
-            }
-            fputs("\"message\":\"", jf);
-            ct_diag_Diag_put_json(_self, jf, w->msg);
-            fputs("\"}", jf);
-        }
-        else if (1 && (_ct_match65 == 9))         {
-            fputs("\"type\":\"slice_escape\",\"file\":\"", jf);
-            ct_diag_Diag_put_json(_self, jf, w->file);
-            fprintf(jf, "\",\"line\":%d,", w->line);
-            if ((_self->strict && (w->col > 0)))             {
-                fprintf(jf, "\"col\":%d,", w->col);
-            }
-            fputs("\"message\":\"", jf);
-            ct_diag_Diag_put_json(_self, jf, w->msg);
-            fputs("\"}", jf);
-        }
-        else if (1 && (_ct_match65 == 14))         {
-            fputs("\"type\":\"iface_escape\",\"file\":\"", jf);
-            ct_diag_Diag_put_json(_self, jf, w->file);
-            fprintf(jf, "\",\"line\":%d,", w->line);
-            if ((_self->strict && (w->col > 0)))             {
-                fprintf(jf, "\"col\":%d,", w->col);
-            }
-            fputs("\"message\":\"", jf);
-            ct_diag_Diag_put_json(_self, jf, w->msg);
-            fputs("\"}", jf);
-        }
-        else if (1 && (_ct_match65 == 15))         {
-            fputs("\"type\":\"reserved_name\",\"file\":\"", jf);
-            ct_diag_Diag_put_json(_self, jf, w->file);
-            fprintf(jf, "\",\"line\":%d,", w->line);
-            if ((_self->strict && (w->col > 0)))             {
-                fprintf(jf, "\"col\":%d,", w->col);
-            }
-            fputs("\"message\":\"", jf);
-            ct_diag_Diag_put_json(_self, jf, w->msg);
-            fputs("\"}", jf);
-        }
-        else if (1 && (_ct_match65 == 11))         {
-            fputs("\"type\":\"str_escape\",\"file\":\"", jf);
-            ct_diag_Diag_put_json(_self, jf, w->file);
-            fprintf(jf, "\",\"line\":%d,", w->line);
-            if ((_self->strict && (w->col > 0)))             {
-                fprintf(jf, "\"col\":%d,", w->col);
-            }
-            fputs("\"message\":\"", jf);
-            ct_diag_Diag_put_json(_self, jf, w->msg);
-            fputs("\"}", jf);
-        }
-        else if (1 && (_ct_match65 == 12))         {
-            fputs("\"type\":\"deprecated_alias\",\"file\":\"", jf);
-            ct_diag_Diag_put_json(_self, jf, w->file);
-            fprintf(jf, "\",\"line\":%d,", w->line);
-            if ((_self->strict && (w->col > 0)))             {
-                fprintf(jf, "\"col\":%d,", w->col);
-            }
-            fputs("\"message\":\"", jf);
-            ct_diag_Diag_put_json(_self, jf, w->msg);
-            fputs("\"}", jf);
-        }
-        else if (1 && (_ct_match65 == 13))         {
-            fputs("\"type\":\"receiver_mutability\",\"file\":\"", jf);
-            ct_diag_Diag_put_json(_self, jf, w->file);
-            fprintf(jf, "\",\"line\":%d,", w->line);
-            if ((_self->strict && (w->col > 0)))             {
-                fprintf(jf, "\"col\":%d,", w->col);
-            }
-            fputs("\"method\":\"", jf);
-            ct_diag_Diag_put_json(_self, jf, w->var);
-            fputs("\",\"message\":\"", jf);
-            ct_diag_Diag_put_json(_self, jf, w->msg);
-            fputs("\"}", jf);
-        }
-        else if (1 && (_ct_match65 == 10))         {
-            fputs("\"type\":\"potential_cycle\",\"file\":\"", jf);
-            ct_diag_Diag_put_json(_self, jf, w->file);
-            fprintf(jf, "\",\"line\":%d,", w->line);
-            if ((_self->strict && (w->col > 0)))             {
-                fprintf(jf, "\"col\":%d,", w->col);
-            }
-            fputs("\"message\":\"", jf);
-            ct_diag_Diag_put_json(_self, jf, w->msg);
-            fputs("\"}", jf);
-        }
-        else if (1 && (_ct_match65 == 16))         {
-            fputs("\"type\":\"cycle_analysis_limit\",\"file\":\"", jf);
-            ct_diag_Diag_put_json(_self, jf, w->file);
-            fprintf(jf, "\",\"line\":%d,", w->line);
-            if ((_self->strict && (w->col > 0)))             {
-                fprintf(jf, "\"col\":%d,", w->col);
-            }
-            fputs("\"message\":\"", jf);
-            ct_diag_Diag_put_json(_self, jf, w->msg);
-            fputs("\"}", jf);
-        }
-        else if (1 && (_ct_match65 == 18))         {
-            fputs("\"type\":\"method_shadow\",\"file\":\"", jf);
-            ct_diag_Diag_put_json(_self, jf, w->file);
-            fprintf(jf, "\",\"line\":%d,", w->line);
-            if ((_self->strict && (w->col > 0)))             {
-                fprintf(jf, "\"col\":%d,", w->col);
-            }
-            fputs("\"message\":\"", jf);
-            ct_diag_Diag_put_json(_self, jf, w->msg);
-            fputs("\"}", jf);
-        }
-        else if (1 && (_ct_match65 == 17))         {
-            fputs("\"type\":\"deprecated\",\"file\":\"", jf);
-            ct_diag_Diag_put_json(_self, jf, w->file);
-            fprintf(jf, "\",\"line\":%d,", w->line);
-            if ((_self->strict && (w->col > 0)))             {
-                fprintf(jf, "\"col\":%d,", w->col);
-            }
-            fputs("\"message\":\"", jf);
-            ct_diag_Diag_put_json(_self, jf, w->msg);
-            fputs("\"}", jf);
-        }
-        else         {
-            fputs("\"type\":\"potential_leak\",\"file\":\"", jf);
-            ct_diag_Diag_put_json(_self, jf, w->file);
-            fprintf(jf, "\",\"line\":%d,\"variable\":\"", w->line);
-            ct_diag_Diag_put_json(_self, jf, w->var);
-            fputs("\",\"type_name\":\"", jf);
-            ct_diag_Diag_put_json(_self, jf, w->tname);
-            fputs("*\",\"message\":\"allocated but never deleted\"}", jf);
+        switch (_ct_match65) {
+            case 1:
+                {
+                    fputs("\"type\":\"signature_mismatch\",\"file\":\"", jf);
+                    ct_diag_Diag_put_json(_self, jf, w->file);
+                    fprintf(jf, "\",\"line\":%d,", w->line);
+                    if ((_self->strict && (w->col > 0)))                     {
+                        fprintf(jf, "\"col\":%d,", w->col);
+                    }
+                    fputs("\"method\":\"", jf);
+                    ct_diag_Diag_put_json(_self, jf, w->var);
+                    fputs("\",\"trait\":\"", jf);
+                    ct_diag_Diag_put_json(_self, jf, w->tname);
+                    fputs("\",\"struct\":\"", jf);
+                    ct_diag_Diag_put_json(_self, jf, w->stype);
+                    fputs("\",\"message\":\"", jf);
+                    ct_diag_Diag_put_json(_self, jf, w->msg);
+                    fputs("\"}", jf);
+                }
+                break;
+            case 2:
+                {
+                    fputs("\"type\":\"potential_leak\",\"file\":\"", jf);
+                    ct_diag_Diag_put_json(_self, jf, w->file);
+                    fprintf(jf, "\",\"line\":%d,\"variable\":\"", w->line);
+                    ct_diag_Diag_put_json(_self, jf, w->var);
+                    fputs("\",\"type_name\":\"", jf);
+                    ct_diag_Diag_put_json(_self, jf, w->tname);
+                    fprintf(jf, "*\",\"message\":\"may leak on a return path\",""\"path_line\":%d}", w->path_line);
+                }
+                break;
+            case 3:
+                {
+                    fputs("\"type\":\"borrow_escape\",\"file\":\"", jf);
+                    ct_diag_Diag_put_json(_self, jf, w->file);
+                    fprintf(jf, "\",\"line\":%d,\"variable\":\"", w->line);
+                    ct_diag_Diag_put_json(_self, jf, w->var);
+                    fputs("\",\"message\":\"a borrowed pointer escapes through 'return'\"}", jf);
+                }
+                break;
+            case 4:
+                {
+                    fputs("\"type\":\"arity_mismatch\",\"file\":\"", jf);
+                    ct_diag_Diag_put_json(_self, jf, w->file);
+                    fprintf(jf, "\",\"line\":%d,", w->line);
+                    if ((_self->strict && (w->col > 0)))                     {
+                        fprintf(jf, "\"col\":%d,", w->col);
+                    }
+                    fputs("\"callee\":\"", jf);
+                    ct_diag_Diag_put_json(_self, jf, w->var);
+                    fputs("\",\"message\":\"", jf);
+                    ct_diag_Diag_put_json(_self, jf, w->msg);
+                    fputs("\"}", jf);
+                }
+                break;
+            case 5:
+                {
+                    fputs("\"type\":\"type_mismatch\",\"file\":\"", jf);
+                    ct_diag_Diag_put_json(_self, jf, w->file);
+                    fprintf(jf, "\",\"line\":%d,", w->line);
+                    if ((_self->strict && (w->col > 0)))                     {
+                        fprintf(jf, "\"col\":%d,", w->col);
+                    }
+                    fputs("\"callee\":\"", jf);
+                    ct_diag_Diag_put_json(_self, jf, w->var);
+                    fputs("\",\"message\":\"", jf);
+                    ct_diag_Diag_put_json(_self, jf, w->msg);
+                    fputs("\"}", jf);
+                }
+                break;
+            case 6:
+                {
+                    fputs("\"type\":\"ambiguous_method\",\"file\":\"", jf);
+                    ct_diag_Diag_put_json(_self, jf, w->file);
+                    fprintf(jf, "\",\"line\":%d,", w->line);
+                    if ((_self->strict && (w->col > 0)))                     {
+                        fprintf(jf, "\"col\":%d,", w->col);
+                    }
+                    fputs("\"method\":\"", jf);
+                    ct_diag_Diag_put_json(_self, jf, w->var);
+                    fputs("\",\"message\":\"", jf);
+                    ct_diag_Diag_put_json(_self, jf, w->msg);
+                    fputs("\"}", jf);
+                }
+                break;
+            case 7:
+                {
+                    fputs("\"type\":\"loop_shadow\",\"file\":\"", jf);
+                    ct_diag_Diag_put_json(_self, jf, w->file);
+                    fprintf(jf, "\",\"line\":%d,", w->line);
+                    if ((_self->strict && (w->col > 0)))                     {
+                        fprintf(jf, "\"col\":%d,", w->col);
+                    }
+                    fputs("\"message\":\"", jf);
+                    ct_diag_Diag_put_json(_self, jf, w->msg);
+                    fputs("\"}", jf);
+                }
+                break;
+            case 8:
+                {
+                    fputs("\"type\":\"std_shadow\",\"file\":\"", jf);
+                    ct_diag_Diag_put_json(_self, jf, w->file);
+                    fprintf(jf, "\",\"line\":%d,", w->line);
+                    if ((_self->strict && (w->col > 0)))                     {
+                        fprintf(jf, "\"col\":%d,", w->col);
+                    }
+                    fputs("\"message\":\"", jf);
+                    ct_diag_Diag_put_json(_self, jf, w->msg);
+                    fputs("\"}", jf);
+                }
+                break;
+            case 9:
+                {
+                    fputs("\"type\":\"slice_escape\",\"file\":\"", jf);
+                    ct_diag_Diag_put_json(_self, jf, w->file);
+                    fprintf(jf, "\",\"line\":%d,", w->line);
+                    if ((_self->strict && (w->col > 0)))                     {
+                        fprintf(jf, "\"col\":%d,", w->col);
+                    }
+                    fputs("\"message\":\"", jf);
+                    ct_diag_Diag_put_json(_self, jf, w->msg);
+                    fputs("\"}", jf);
+                }
+                break;
+            case 14:
+                {
+                    fputs("\"type\":\"iface_escape\",\"file\":\"", jf);
+                    ct_diag_Diag_put_json(_self, jf, w->file);
+                    fprintf(jf, "\",\"line\":%d,", w->line);
+                    if ((_self->strict && (w->col > 0)))                     {
+                        fprintf(jf, "\"col\":%d,", w->col);
+                    }
+                    fputs("\"message\":\"", jf);
+                    ct_diag_Diag_put_json(_self, jf, w->msg);
+                    fputs("\"}", jf);
+                }
+                break;
+            case 15:
+                {
+                    fputs("\"type\":\"reserved_name\",\"file\":\"", jf);
+                    ct_diag_Diag_put_json(_self, jf, w->file);
+                    fprintf(jf, "\",\"line\":%d,", w->line);
+                    if ((_self->strict && (w->col > 0)))                     {
+                        fprintf(jf, "\"col\":%d,", w->col);
+                    }
+                    fputs("\"message\":\"", jf);
+                    ct_diag_Diag_put_json(_self, jf, w->msg);
+                    fputs("\"}", jf);
+                }
+                break;
+            case 11:
+                {
+                    fputs("\"type\":\"str_escape\",\"file\":\"", jf);
+                    ct_diag_Diag_put_json(_self, jf, w->file);
+                    fprintf(jf, "\",\"line\":%d,", w->line);
+                    if ((_self->strict && (w->col > 0)))                     {
+                        fprintf(jf, "\"col\":%d,", w->col);
+                    }
+                    fputs("\"message\":\"", jf);
+                    ct_diag_Diag_put_json(_self, jf, w->msg);
+                    fputs("\"}", jf);
+                }
+                break;
+            case 12:
+                {
+                    fputs("\"type\":\"deprecated_alias\",\"file\":\"", jf);
+                    ct_diag_Diag_put_json(_self, jf, w->file);
+                    fprintf(jf, "\",\"line\":%d,", w->line);
+                    if ((_self->strict && (w->col > 0)))                     {
+                        fprintf(jf, "\"col\":%d,", w->col);
+                    }
+                    fputs("\"message\":\"", jf);
+                    ct_diag_Diag_put_json(_self, jf, w->msg);
+                    fputs("\"}", jf);
+                }
+                break;
+            case 13:
+                {
+                    fputs("\"type\":\"receiver_mutability\",\"file\":\"", jf);
+                    ct_diag_Diag_put_json(_self, jf, w->file);
+                    fprintf(jf, "\",\"line\":%d,", w->line);
+                    if ((_self->strict && (w->col > 0)))                     {
+                        fprintf(jf, "\"col\":%d,", w->col);
+                    }
+                    fputs("\"method\":\"", jf);
+                    ct_diag_Diag_put_json(_self, jf, w->var);
+                    fputs("\",\"message\":\"", jf);
+                    ct_diag_Diag_put_json(_self, jf, w->msg);
+                    fputs("\"}", jf);
+                }
+                break;
+            case 10:
+                {
+                    fputs("\"type\":\"potential_cycle\",\"file\":\"", jf);
+                    ct_diag_Diag_put_json(_self, jf, w->file);
+                    fprintf(jf, "\",\"line\":%d,", w->line);
+                    if ((_self->strict && (w->col > 0)))                     {
+                        fprintf(jf, "\"col\":%d,", w->col);
+                    }
+                    fputs("\"message\":\"", jf);
+                    ct_diag_Diag_put_json(_self, jf, w->msg);
+                    fputs("\"}", jf);
+                }
+                break;
+            case 16:
+                {
+                    fputs("\"type\":\"cycle_analysis_limit\",\"file\":\"", jf);
+                    ct_diag_Diag_put_json(_self, jf, w->file);
+                    fprintf(jf, "\",\"line\":%d,", w->line);
+                    if ((_self->strict && (w->col > 0)))                     {
+                        fprintf(jf, "\"col\":%d,", w->col);
+                    }
+                    fputs("\"message\":\"", jf);
+                    ct_diag_Diag_put_json(_self, jf, w->msg);
+                    fputs("\"}", jf);
+                }
+                break;
+            case 18:
+                {
+                    fputs("\"type\":\"method_shadow\",\"file\":\"", jf);
+                    ct_diag_Diag_put_json(_self, jf, w->file);
+                    fprintf(jf, "\",\"line\":%d,", w->line);
+                    if ((_self->strict && (w->col > 0)))                     {
+                        fprintf(jf, "\"col\":%d,", w->col);
+                    }
+                    fputs("\"message\":\"", jf);
+                    ct_diag_Diag_put_json(_self, jf, w->msg);
+                    fputs("\"}", jf);
+                }
+                break;
+            case 17:
+                {
+                    fputs("\"type\":\"deprecated\",\"file\":\"", jf);
+                    ct_diag_Diag_put_json(_self, jf, w->file);
+                    fprintf(jf, "\",\"line\":%d,", w->line);
+                    if ((_self->strict && (w->col > 0)))                     {
+                        fprintf(jf, "\"col\":%d,", w->col);
+                    }
+                    fputs("\"message\":\"", jf);
+                    ct_diag_Diag_put_json(_self, jf, w->msg);
+                    fputs("\"}", jf);
+                }
+                break;
+            default:
+                {
+                    fputs("\"type\":\"potential_leak\",\"file\":\"", jf);
+                    ct_diag_Diag_put_json(_self, jf, w->file);
+                    fprintf(jf, "\",\"line\":%d,\"variable\":\"", w->line);
+                    ct_diag_Diag_put_json(_self, jf, w->var);
+                    fputs("\",\"type_name\":\"", jf);
+                    ct_diag_Diag_put_json(_self, jf, w->tname);
+                    fputs("*\",\"message\":\"allocated but never deleted\"}", jf);
+                }
         }
     }
     fputs("]}\n", jf);
@@ -1138,67 +1177,106 @@ static __attribute__((unused)) int ct_diag_Diag_emit(struct diag_Diag *self, int
             }
             ct_diag_loc(tf, w, _self->strict);
             int _ct_match66 __attribute__((unused)) = (wk);
-            if (1 && (_ct_match66 == 1))             {
-                fprintf(tf, " %s: signature mismatch: '%s' in impl of '%s' for '%s': %s%s\n", sigsev, w->var, w->tname, w->stype, w->msg, csuf);
-            }
-            else if (1 && (_ct_match66 == 2))             {
-                fprintf(tf, " %s: potential leak: '%s' (%s*) may leak on a return path (line %d)%s\n", leaksev, w->var, w->tname, w->path_line, csuf);
-            }
-            else if (1 && (_ct_match66 == 3))             {
-                fprintf(tf, " %s: a borrowed pointer escapes through 'return'%s\n", sev, csuf);
-            }
-            else if (1 && (_ct_match66 == 4))             {
-                fprintf(tf, " %s: arity mismatch: '%s' %s%s\n", sev, w->var, w->msg, csuf);
-            }
-            else if (1 && (_ct_match66 == 5))             {
-                if (w->var[0])                 {
-                    fprintf(tf, " %s: type mismatch: '%s' %s%s\n", sev, w->var, w->msg, csuf);
-                }
-                else                 {
-                    fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
-                }
-            }
-            else if (1 && (_ct_match66 == 6))             {
-                fprintf(tf, " %s: ambiguous method: '%s' %s%s\n", sev, w->var, w->msg, csuf);
-            }
-            else if (1 && (_ct_match66 == 7))             {
-                fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
-            }
-            else if (1 && (_ct_match66 == 8))             {
-                fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
-            }
-            else if (1 && (_ct_match66 == 9))             {
-                fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
-            }
-            else if (1 && (_ct_match66 == 11))             {
-                fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
-            }
-            else if (1 && (_ct_match66 == 12))             {
-                fprintf(tf, " warning: %s%s\n", w->msg, csuf);
-            }
-            else if (1 && (_ct_match66 == 13))             {
-                fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
-            }
-            else if (1 && (_ct_match66 == 14))             {
-                fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
-            }
-            else if (1 && (_ct_match66 == 15))             {
-                fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
-            }
-            else if (1 && (_ct_match66 == 10))             {
-                fprintf(tf, " %s: %s%s\n", leaksev, w->msg, csuf);
-            }
-            else if (1 && (_ct_match66 == 16))             {
-                fprintf(tf, " %s: %s%s\n", leaksev, w->msg, csuf);
-            }
-            else if (1 && (_ct_match66 == 18))             {
-                fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
-            }
-            else if (1 && (_ct_match66 == 17))             {
-                fprintf(tf, " error: deprecated: %s%s\n", w->msg, csuf);
-            }
-            else             {
-                fprintf(tf, " %s: potential leak: '%s' (%s*) allocated but never deleted%s\n", leaksev, w->var, w->tname, csuf);
+            switch (_ct_match66) {
+                case 1:
+                    {
+                        fprintf(tf, " %s: signature mismatch: '%s' in impl of '%s' for '%s': %s%s\n", sigsev, w->var, w->tname, w->stype, w->msg, csuf);
+                    }
+                    break;
+                case 2:
+                    {
+                        fprintf(tf, " %s: potential leak: '%s' (%s*) may leak on a return path (line %d)%s\n", leaksev, w->var, w->tname, w->path_line, csuf);
+                    }
+                    break;
+                case 3:
+                    {
+                        fprintf(tf, " %s: a borrowed pointer escapes through 'return'%s\n", sev, csuf);
+                    }
+                    break;
+                case 4:
+                    {
+                        fprintf(tf, " %s: arity mismatch: '%s' %s%s\n", sev, w->var, w->msg, csuf);
+                    }
+                    break;
+                case 5:
+                    {
+                        if (w->var[0])                         {
+                            fprintf(tf, " %s: type mismatch: '%s' %s%s\n", sev, w->var, w->msg, csuf);
+                        }
+                        else                         {
+                            fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
+                        }
+                    }
+                    break;
+                case 6:
+                    {
+                        fprintf(tf, " %s: ambiguous method: '%s' %s%s\n", sev, w->var, w->msg, csuf);
+                    }
+                    break;
+                case 7:
+                    {
+                        fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
+                    }
+                    break;
+                case 8:
+                    {
+                        fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
+                    }
+                    break;
+                case 9:
+                    {
+                        fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
+                    }
+                    break;
+                case 11:
+                    {
+                        fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
+                    }
+                    break;
+                case 12:
+                    {
+                        fprintf(tf, " warning: %s%s\n", w->msg, csuf);
+                    }
+                    break;
+                case 13:
+                    {
+                        fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
+                    }
+                    break;
+                case 14:
+                    {
+                        fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
+                    }
+                    break;
+                case 15:
+                    {
+                        fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
+                    }
+                    break;
+                case 10:
+                    {
+                        fprintf(tf, " %s: %s%s\n", leaksev, w->msg, csuf);
+                    }
+                    break;
+                case 16:
+                    {
+                        fprintf(tf, " %s: %s%s\n", leaksev, w->msg, csuf);
+                    }
+                    break;
+                case 18:
+                    {
+                        fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
+                    }
+                    break;
+                case 17:
+                    {
+                        fprintf(tf, " error: deprecated: %s%s\n", w->msg, csuf);
+                    }
+                    break;
+                default:
+                    {
+                        fprintf(tf, " %s: potential leak: '%s' (%s*) allocated but never deleted%s\n", leaksev, w->var, w->tname, csuf);
+                    }
             }
         }
     }

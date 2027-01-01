@@ -129,7 +129,7 @@ namespace grammar;
 
 methods Expr {
 pub int expr_generic_param( const char *name){
-    const char *p, *start, *q, *e;
+    const char *p, *start, *q, *e, *gpn;
     int wl, i, k, is_tag;
 
     if (!self->slices.instantiate->in_generic_tparam || !name || !name[0]) return 0;
@@ -157,7 +157,7 @@ pub int expr_generic_param( const char *name){
                 is_tag = 1;
             if (!is_tag) {
                 for (i = 0; i < self->slices.instantiate->in_generic_ntparam; i++) {
-                    const char *gpn = self->slices.instantiate->in_generic_tparam[i];
+                    gpn = self->slices.instantiate->in_generic_tparam[i];
                     if (!gpn || !gpn[0]) continue;
                     k = 0;
                     while (gpn[k] && k < wl && gpn[k] == start[k]) k++;
@@ -282,8 +282,7 @@ impl ExprInstantiate for ExprInstantiateHost {
 
     int container_vptr_type(const char *ctype, int depth)
     {
-        const char *base;
-        const char *p;
+        const char *base, *p;
         int si, fi;
 
         if (depth > 8) return 0;
@@ -306,8 +305,7 @@ impl ExprInstantiate for ExprInstantiateHost {
 
     int container_iface_ptr(const char *ctype)
     {
-        const char *base;
-        const char *p;
+        const char *base, *p;
         int n, has_ptr;
 
         (void)self->e;
@@ -328,8 +326,7 @@ impl ExprInstantiate for ExprInstantiateHost {
 
     const char *inst_subst_type_text(const char *ibase, const char *spell)
     {
-        const char *base;
-        const char *cur;
+        const char *base, *cur;
         int inst, ti, tn, k;
         struct StructInst *ins;
         struct StructTmpl *tp;
@@ -418,8 +415,7 @@ impl ExprInstantiate for ExprInstantiateHost {
 impl ExprInstantiateCallOps for ExprInstantiateHost {
     int container_elem_foreign(const char *ctype, int container_tmpl)
     {
-        const char *base;
-        const char *tr;
+        const char *base, *tr;
         int ip, ti, inst, k, ti2, tn, life, ai, nadt;
         struct StructInst *ins;
         struct StructTmpl *tps;
@@ -611,8 +607,8 @@ impl ExprInstantiateCallOps for ExprInstantiateHost {
                     char *fbuf = source::Scratch::get()->scratch_alloc(TEXT_LIMIT);
                     if (fbuf
                         && self->e->wire.sym->adt()->regs->inst.ct_inst_resolve(sub2, fbuf, TEXT_LIMIT) == 0) {
-                        const char *fpool = source::InternNs::intern(fbuf);
-                        if (fpool) sub2 = fpool;
+                        sub2 = source::InternNs::intern(fbuf);
+                        if (!sub2) return self->e->wire.sup->ps_fail( "out of memory");
                     }
                 }
                 struct AdtTable *w11_adt_122 = self->e->wire.sym->adt();
@@ -712,8 +708,7 @@ impl ExprInstantiateCallOps for ExprInstantiateHost {
         for (k = 0; k < nargs; k++)
             if (self->e->slices.instantiate->inst_register_nested(args.get(k), depth + 1) != 0) return -1;
         for (k = 0; k < nargs; k++) {
-            const char *raw = args.get(k);
-            const char *canon = (const char *)0;
+            const char *raw = args.get(k), *canon = 0;
             /* A nested instance argument resolves to its C tag (`struct
                Tree_int`) so the outer instance's methods substitute a concrete
                type, matching what the parser records for an explicit spelling. */

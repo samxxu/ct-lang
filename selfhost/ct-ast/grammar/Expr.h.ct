@@ -4072,6 +4072,79 @@ impl ExprAtomQualOps for ExprAtom {
             && h_expr->slices.instantiate->static_call_ahead())
             return self->pp_tmpl_static(id_line, id_col);
         {
+            /* LANG-79 A1: `T::from_tag(k)` / `T.from_tag(k)` returns T and
+               traps when k is outside [0, nvariants). */
+            int adt, args, fn, ok, pi, pn, w;
+            struct Adt *adtsx;
+            struct AdtTable *adtx;
+            int nadtsx;
+            pi = h_expr->wire.stream.tokstart() + h_expr->wire.stream.text_len();
+            while (h_expr->wire.stream.src()[pi] && (h_expr->wire.stream.src()[pi] == ' '
+                               || h_expr->wire.stream.src()[pi] == '\t'
+                               || h_expr->wire.stream.src()[pi] == '\n'
+                               || h_expr->wire.stream.src()[pi] == '\r')) pi++;
+            ok = 1;
+            if (h_expr->wire.stream.src()[pi] == ':'
+                && h_expr->wire.stream.src()[pi + 1] == ':') pi += 2;
+            else if (h_expr->wire.stream.src()[pi] == '.') pi++;
+            else ok = 0;
+            if (ok) {
+                while (h_expr->wire.stream.src()[pi] && (h_expr->wire.stream.src()[pi] == ' '
+                                   || h_expr->wire.stream.src()[pi] == '\t'
+                                   || h_expr->wire.stream.src()[pi] == '\n'
+                                   || h_expr->wire.stream.src()[pi] == '\r')) pi++;
+                if (strncmp(h_expr->wire.stream.src() + pi, "from_tag", 8) != 0)
+                    ok = 0;
+                else {
+                    w = 8;
+                    while (h_expr->wire.stream.src()[pi + w] && (h_expr->wire.stream.src()[pi + w] == ' '
+                                           || h_expr->wire.stream.src()[pi + w] == '\t'
+                                           || h_expr->wire.stream.src()[pi + w] == '\n'
+                                           || h_expr->wire.stream.src()[pi + w] == '\r')) w++;
+                    if (h_expr->wire.stream.src()[pi + w] != '(') ok = 0;
+                }
+            }
+            pn = (int)h_expr->wire.stream.text_len();
+            adtx = h_expr->wire.sym->adt();
+            adt = ok ? adtx->adt_from_type(source::InternNs::intern_len(
+                        h_expr->wire.stream.text_ptr(), pn)) : -1;
+            if (adt >= 0) {
+                adtsx = h_expr->wire.sym->adt()->regs->adt.ct_adts(&nadtsx);
+                if (!adtsx || adt >= nadtsx || adtsx[adt].is_template) adt = -1;
+            }
+            if (ok && adt >= 0) {
+                h_expr->wire.sup->ps_lex_next();            /* type name */
+                if (h_expr->wire.stream.peek() == T_PUNCT
+                    && (h_expr->wire.stream.tok_is("::") || h_expr->wire.stream.tok_is(".")))
+                    h_expr->wire.sup->ps_lex_next();
+                if (!(h_expr->wire.stream.peek() == T_ID
+                      && h_expr->wire.stream.tok_is("from_tag")))
+                    return h_expr->wire.sup->ps_fail( "expected 'from_tag'");
+                h_expr->wire.sup->ps_lex_next();
+                args = h_expr->parse_args();
+                if (args < 0) return -1;
+                if (args == 0 || (*h_expr->wire.arena->node(args)).next >= 0)
+                    return h_expr->wire.sup->ps_fail(
+                        source::ct_internf("'%s::from_tag' takes exactly one argument",
+                                           adtsx[adt].name));
+                if (h_expr->slices.scan->record_io_call("fprintf", 0, id_line) != 0) return -1;
+                fn = h_expr->wire.sup->ps_new_node( N_ADTCTOR);
+                if (fn < 0) return -1;
+                (*h_expr->wire.arena->node(fn)).text = source::InternNs::intern(adtsx[adt].full);
+                if (!(*h_expr->wire.arena->node(fn)).text)
+                    return h_expr->wire.sup->ps_fail( "out of memory");
+                (*h_expr->wire.arena->node(fn)).text3 = source::InternNs::intern(adtsx[adt].name);
+                if (!(*h_expr->wire.arena->node(fn)).text3)
+                    return h_expr->wire.sup->ps_fail( "out of memory");
+                (*h_expr->wire.arena->node(fn)).num = -2;
+                (*h_expr->wire.arena->node(fn)).a = args;
+                (*h_expr->wire.arena->node(fn)).line = id_line;
+                (*h_expr->wire.arena->node(fn)).num = -2;
+                (*h_expr->wire.arena->node(fn)).aux = id_col;
+                return fn;
+            }
+        }
+        {
             int ar = self->pp_alias_static_call(id_line, id_col);
             if (ar != -2) return ar;
         }
@@ -6915,6 +6988,19 @@ impl ExprPostfixParseOps for Expr {
                             "an aggregate initializer with a method call is not supported yet in a compound literal; bind the value to an automatic local first",
                             PsUtilNs::path());
                     if (grammar::TypeChkNs::chk_brace_init(tbuf, raw, source::PosNs::new(bl, bc)) != 0) return -1;
+                    if (self->modes.check_mode && *self->modes.check_mode == 1
+                        && self->modes.types_mode && *self->modes.types_mode
+                        && strstr(raw, ".tag") != 0) {
+                        struct AdtTable *adtv = self->wire.sym->adt();
+                        if (adtv->adt_from_type(tbuf) >= 0) {
+                        if (diag::DiagBanner::type_warn(source::PosNs::new(bl, bc), "",
+                                source::ct_scratch_fmt(
+                                    "hand-written ADT view '(%s){ .tag = ... }'; use '%s::from_tag(...)'",
+                                    tbuf + (strncmp(tbuf, "struct ", 7) == 0 ? 7 : 0),
+                                    tbuf + (strncmp(tbuf, "struct ", 7) == 0 ? 7 : 0)),
+                                PsUtilNs::path()) != 0) return -1;
+                        }
+                    }
                     /* REV F10: the `{` source column for the template scan. */
                     (*self->wire.arena->node(rn)).attr = bc;
                 }

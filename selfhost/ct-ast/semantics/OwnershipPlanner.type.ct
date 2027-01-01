@@ -1374,7 +1374,7 @@ impl OwnRec for OwnPlanner {
     if (!adts || adi < 0 || adi >= n || depth > 16) return 0;
     /* v1-PH-2 S6: a template's payloads are symbolic (`T`) and it has no C
        value of its own, so it never owns anything. */
-    if (adts[adi].is_template) return 0;
+    if (adts[adi].is_template || adts[adi].bridge) return 0;
     for (v = 0; v < adts[adi].nvariants; v++)
         for (f = 0; f < adts[adi].variants[v].nfields; f++)
             if (self->adt_own_kind(h, adts[adi].variants[v].fields[f].type, depth))

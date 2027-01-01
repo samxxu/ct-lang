@@ -22,6 +22,8 @@ import lex::TokenStream;
 import symbols::Symbols;
 import symbols::Symbols::Adt as Adt;
 import symbols::Symbols::StructInst as StructInst;
+import symbols::Field;
+import symbols::Symbols::StructDef as StructDef;
 import grammar::ParseSupport;
 import grammar::Expr;
 import diag::Diag;
@@ -158,6 +160,7 @@ pub struct PatCtx {
     const char *arm_conds;      /* interned arm condition text (groups, `|`) */
     const char *arm_sig;        /* interned duplicate-detection signature */
     const char *cbase;          /* pat_classify's stripped base, pooled */
+    int bridge;                 /* LANG-79 E1: 1 Option / 2 Result virtual ADT */
 };
 
 pub struct StmtMatchNs {
@@ -178,6 +181,100 @@ methods StmtMatchNs {
            (the holder is process-lifetime and out of (a)/(b) scope). */
         static struct StmtMatchHost match_host;
         return &match_host;
+    }
+
+    /* LANG-79 E1: the virtual ADT row of a built-in Option/Result instance.
+       The row is a match-only bridge (bridge = 1/2); adt_from_type skips it so
+       the ordinary struct layout and `?` paths stay untouched. */
+    pub static int bridge_adt(struct StmtMatchHost *host, const char *spelling)
+    {
+        struct Symbols *sym = host->e->wire.sym;
+        struct AdtTable *at;
+        const char *p = spelling ? spelling : "", *val_type = "int", *err_type = "int";
+        char *rbuf;
+        int len, kind, inst, a, n, si, fi, v;
+        struct Adt *adts;
+        struct StructDef *sd;
+
+        while (*p == ' ' || *p == '\t') p++;
+        if (strncmp(p, "const ", 6) == 0) p += 6;
+        if (strncmp(p, "struct ", 7) == 0) p += 7;
+        len = 0;
+        while (p[len]) len++;
+        while (len > 0 && (p[len - 1] == ' ' || p[len - 1] == '\t' || p[len - 1] == '*')) len--;
+        if (len <= 0) return -1;
+        p = source::InternNs::intern_len(p, len);
+        if (!p) return -1;
+        at = sym->adt();
+        if (strchr(p, '<') != 0) {
+            rbuf = source::Scratch::get()->scratch_alloc(65536);
+            if (!rbuf) return -1;
+            if (at->regs->inst.ct_inst_resolve(p, rbuf, 65536) != 0) return -1;
+            p = source::InternNs::intern(rbuf);
+            if (!p) return -1;
+        }
+        if (strncmp(p, "Option_", 7) == 0) kind = 1;
+        else if (strncmp(p, "Result_", 7) == 0) kind = 2;
+        else return -1;
+        inst = sym->adt()->regs->inst.ct_inst_find(p);
+        if (inst < 0) return -1;
+        a = sym->adt()->regs->adt.ct_adt_find(p);
+        adts = sym->adt()->regs->adt.ct_adts(&n);
+        if (a >= 0 && adts && a < n && adts[a].bridge == kind) return a;
+        si = at->find_struct(p);
+        if (si < 0) return -1;
+        sd = at->struct_at(si);
+        for (fi = 0; fi < sd->nfields; fi++) {
+            struct Field *f = at->struct_field_at(si, fi);
+            if (strncmp(f->name, "value", 16) == 0) val_type = f->type;
+            else if (strncmp(f->name, "err", 16) == 0) err_type = f->type;
+        }
+        a = sym->adt()->regs->adt.ct_adt_add(kind == 1 ? "Option" : "Result", p, 0, -1, "", 0);
+        if (a == -2) a = sym->adt()->regs->adt.ct_adt_find(p);
+        if (a < 0) return -1;
+        adts = sym->adt()->regs->adt.ct_adts(&n);
+        if (!adts || a >= n) return -1;
+        adts[a].bridge = kind;
+        adts[a].emitted = 1;
+        if (kind == 1) {
+            sym->adt()->regs->adt.ct_adt_add_variant(a, "None", "None", source::PosNs::new(0, 0));
+            v = sym->adt()->regs->adt.ct_adt_add_variant(a, "Some", "Some", source::PosNs::new(0, 0));
+            if (v < 0) return -1;
+            if (sym->adt()->regs->adt.ct_adt_add_field(a, v, "value", val_type) < 0) return -1;
+        } else {
+            v = sym->adt()->regs->adt.ct_adt_add_variant(a, "Err", "Err", source::PosNs::new(0, 0));
+            if (v < 0) return -1;
+            if (sym->adt()->regs->adt.ct_adt_add_field(a, v, "err", err_type) < 0) return -1;
+            v = sym->adt()->regs->adt.ct_adt_add_variant(a, "Ok", "Ok", source::PosNs::new(0, 0));
+            if (v < 0) return -1;
+            if (sym->adt()->regs->adt.ct_adt_add_field(a, v, "value", val_type) < 0) return -1;
+        }
+        return a;
+    }
+
+    /* LANG-79 E2: an arm body with a break/continue keeps the if/else form
+       (a C switch would capture the break). Conservative over the whole body. */
+    pub static int body_has_jump(struct Arena *arena, int root)
+    {
+        Vec<int> todo;
+        int n, k;
+        if (root >= 0) todo.push(root);
+        while (todo.len() > 0) {
+            n = todo.pop();
+            if (n < 0) continue;
+            k = (*arena->node(n)).kind;
+            if (k == N_BREAK || k == N_CONT) {
+                todo.release();
+                return 1;
+            }
+            if ((*arena->node(n)).next >= 0) todo.push((*arena->node(n)).next);
+            if ((*arena->node(n)).d >= 0) todo.push((*arena->node(n)).d);
+            if ((*arena->node(n)).c >= 0) todo.push((*arena->node(n)).c);
+            if ((*arena->node(n)).b >= 0) todo.push((*arena->node(n)).b);
+            if ((*arena->node(n)).a >= 0) todo.push((*arena->node(n)).a);
+        }
+        if (todo.len() > 0) todo.release();
+        return 0;
     }
 
     /* The one cleanup site for parse_match's `covered` scratch: a successful
@@ -241,6 +338,18 @@ methods StmtMatchNs {
         {
             const char *rn;
             int other;
+            int bridge_kind = 0;
+            adts = host->e->wire.sym->adt()->regs->adt.ct_adts(&nadts);
+            if (adts && adt >= 0 && adt < nadts) bridge_kind = adts[adt].bridge;
+            if (bridge_kind) {
+                if (strncmp(bname, bridge_kind == 1 ? "Option" : "Result", 16) != 0) {
+                    msgbuf = source::ct_scratch_fmt(
+                             "match arm names ADT '%s', but the subject is '%s'",
+                             bname, adts[adt].name);
+                    return diag::DiagBanner::sem_error(source::PosNs::new(line, col), msgbuf,
+                                                    PsUtilNs::path());
+                }
+            } else {
             struct BareTable *w11_bares_56 = host->e->wire.sym->bares();
             rn = w11_bares_56->resolve_type_text(bname);
             if (!rn) rn = bname;
@@ -278,6 +387,7 @@ methods StmtMatchNs {
                 return diag::DiagBanner::sem_error(source::PosNs::new(line, col), msgbuf,
                                                 PsUtilNs::path());
             }
+            }
         }
         host->e->wire.sup->ps_lex_next();
         if (host->e->wire.stream.peek() != T_ID)
@@ -296,9 +406,14 @@ methods StmtMatchNs {
         }
         adts = host->e->wire.sym->adt()->regs->adt.ct_adts(&nadts);
         host->e->wire.sup->ps_lex_next();
-        if (!(host->e->wire.stream.peek() == T_PUNCT && host->e->wire.stream.tok_is("(")))
+        {
+        int has_paren = 0;
+        if (host->e->wire.stream.peek() == T_PUNCT && host->e->wire.stream.tok_is("(")) {
+            has_paren = 1;
+            host->e->wire.sup->ps_lex_next();
+        } else if (adts[adt].variants[v].nfields > 0) {
             return host->e->wire.sup->ps_fail( "expected '(' after a variant name");
-        host->e->wire.sup->ps_lex_next();
+        }
         id = host->e->slices.match->pat_desc(PAT_VARIANT, vname,
                             adts[adt].variants[v].cname, v);
         if (id < 0) return -1;
@@ -309,9 +424,11 @@ methods StmtMatchNs {
         if (path[0] != 0) {
             /* the inner tag test goes before the payload tests so the C
                union read always follows its discriminator */
-            rc = MatchGroupNs::pat_cond_add(source::ct_scratch_fmt("%s.tag=%d;", path, v));
+            rc = MatchGroupNs::pat_cond_add(source::ct_scratch_fmt("%s.%s=%d;", path,
+                     adts[adt].bridge == 1 ? "has" : (adts[adt].bridge == 2 ? "ok" : "tag"), v));
             if (rc) return -1;
         }
+        if (has_paren) {
         for (i = 0; i < adts[adt].variants[v].nfields; i++) {
             const char *cp;
             const char *sep;
@@ -329,9 +446,13 @@ methods StmtMatchNs {
                 }
             }
             sep = (path[0] == 0) ? (smns->pat.is_ptr ? "->" : ".") : ".";
-            cp = source::ct_scratch_fmt("%s%su.%s.%s", path, sep,
-                     adts[adt].variants[v].cname,
-                     adts[adt].variants[v].fields[i].name);
+            if (adts[adt].bridge)
+                cp = source::ct_scratch_fmt("%s%s%s", path, sep,
+                         adts[adt].variants[v].fields[i].name);
+            else
+                cp = source::ct_scratch_fmt("%s%su.%s.%s", path, sep,
+                         adts[adt].variants[v].cname,
+                         adts[adt].variants[v].fields[i].name);
             child = host->e->slices.match->pat_parse_one(adts[adt].variants[v].fields[i].type, cp);
             if (child < 0) return -1;
             if (first < 0) first = child;
@@ -354,6 +475,8 @@ methods StmtMatchNs {
             return diag::DiagBanner::sem_error(source::PosNs::new(line, col), msgbuf, PsUtilNs::path());
         }
         if (host->e->wire.sup->ps_expect( ")") != 0) return -1;
+        }
+        }
         if (adts[adt].variants[v].nfields > 0) {
             int all = 1;
             int q;
@@ -834,8 +957,10 @@ methods MatchArmNs {
                 return -1;
             }
             if (!all_same && grp[i].root_form == PAT_VARIANT) {
-                const char *row = source::ct_scratch_fmt("%stag=%d;",
-                         smns->pat.is_ptr ? "->" : ".", grp[i].root_variant);
+                const char *row = source::ct_scratch_fmt("%s%s=%d;",
+                         smns->pat.is_ptr ? "->" : ".",
+                         smns->pat.bridge == 1 ? "has" : (smns->pat.bridge == 2 ? "ok" : "tag"),
+                         grp[i].root_variant);
                 if (MatchGroupNs::pat_buf_put(&out, row)) { if (out.len() > 0) out.release(); return -1; }
             }
             if (MatchGroupNs::pat_buf_put(&out,
@@ -871,6 +996,37 @@ methods MatchArmNs {
         struct BareTable *w11_bares_55 = sym->bares();
         r = w11_bares_55->resolve_type_text(type);
         if (r && MatchArmNs::pat_int_base(r)) return 1;
+        return 0;
+    }
+
+    /* LANG-79 A5: the ct: wildcard-ok comment marker on the arm's line or
+       the line above it exempts the wildcard-over-kind lint. */
+    pub static int wildcard_exempt(struct StmtMatchHost *host, int pos)
+    {
+        int start, end, i, j, n;
+        const char *src = host->e->wire.stream.src();
+        if (!src || pos <= 0) return 0;
+        start = pos;
+        if (start > 0) start--;
+        while (start > 0 && src[start - 1] != '\n') start--;
+        if (start > 0) {
+            start--;
+            while (start > 0 && src[start - 1] != '\n') start--;
+        }
+        end = pos;
+        while (src[end] && src[end] != '\n') end++;
+        if (src[end] == '\n') {
+            end++;
+            while (src[end] && src[end] != '\n') end++;
+        }
+        n = 15;
+        for (i = start; i + n <= end; i++) {
+            if (strncmp(src + i, "ct: wildcard-ok", (size_t)n) != 0) continue;
+            j = i + n;
+            while (j < end && (src[j] == ' ' || src[j] == '\t' || src[j] == '*'
+                               || src[j] == '/')) j++;
+            if (j < end) return 1;
+        }
         return 0;
     }
 }
@@ -1222,6 +1378,7 @@ methods Stmt {
     const char *ykey = "";
     const char *msg = "";
     int i, asg = -1;
+    int ylit = 0;
 
         if (yexpr >= 0) {
             if (!ytyped) {
@@ -1229,6 +1386,14 @@ methods Stmt {
                 return diag::DiagBanner::sem_error(source::PosNs::new(yline, ycol),
                     "cannot determine the type yielded by this match arm",
                     PsUtilNs::path());
+            }
+            {
+                int yk = (*self->wire.arena->node(yexpr)).kind;
+                if (yk == N_NUM) ylit = 1;
+                else if (yk == N_UNARY && (*self->wire.arena->node(yexpr)).aux == 1
+                         && (*self->wire.arena->node(yexpr)).a >= 0
+                         && (*self->wire.arena->node((*self->wire.arena->node(yexpr)).a)).kind == N_NUM) ylit = 1;
+
             }
             ykey = StmtMatchNs::match_expr_type_key_text(ytype);
             if (!ykey) return self->wire.sup->ps_fail( "out of memory");
@@ -1239,13 +1404,27 @@ methods Stmt {
                 if (!rtype) return self->wire.sup->ps_fail( "out of memory");
                 rkey = ykey;
                 have_type = 1;
+                self->slices.match->arm_type_literal = ylit;
             } else if (strcmp(ykey, rkey) != 0) {
-                if (pushed) self->wire.sup->ps_pop_scope();
-                msg = source::ct_scratch_fmt(
-                         "match arm yields '%s', but an earlier arm yields '%s'",
-                         ytype, rtype);
-                return diag::DiagBanner::sem_error(source::PosNs::new(arm_line, arm_col), msg,
-                                                PsUtilNs::path());
+                /* A3: an integer literal arm follows the established integer
+                   type instead of forcing a second type. */
+                if (ylit && MatchArmNs::pat_int_base(rtype)) {
+                    ytype = rtype;
+                    ykey = rkey;
+                } else if (self->slices.match->arm_type_literal
+                           && MatchArmNs::pat_int_base(ytype)) {
+                    rtype = source::InternNs::intern(ytype);
+                    if (!rtype) return self->wire.sup->ps_fail( "out of memory");
+                    rkey = ykey;
+                    self->slices.match->arm_type_literal = 0;
+                } else {
+                    if (pushed) self->wire.sup->ps_pop_scope();
+                    msg = source::ct_scratch_fmt(
+                             "match arm yields '%s', but an earlier arm yields '%s'",
+                             ytype, rtype);
+                    return diag::DiagBanner::sem_error(source::PosNs::new(arm_line, arm_col), msg,
+                                                    PsUtilNs::path());
+                }
             }
             /* `_ct_mres` is a placeholder: the emitter patches it to the
                result temporary it actually declares. */
@@ -1351,6 +1530,13 @@ impl StmtMatchPatternOps for StmtMatchHost {
         smns->pat.btype.clear();
         smns->pat.bpath.clear();
         smns->pat.adt = adt;
+        smns->pat.bridge = 0;
+        if (adt >= 0) {
+            struct Adt *adtsx;
+            int nadtsx;
+            adtsx = self->e->wire.sym->adt()->regs->adt.ct_adts(&nadtsx);
+            if (adtsx && adt < nadtsx) smns->pat.bridge = adtsx[adt].bridge;
+        }
         smns->pat.subject_type = source::InternNs::intern(subject_type ? subject_type : "");
         smns->pat.is_ptr = is_ptr;
         smns->pat.non_adt = adt < 0;
@@ -1414,9 +1600,11 @@ impl StmtMatchPatternOps for StmtMatchHost {
                 else if (strncmp(r, "enum ", 5) == 0) r += 5;
                 struct AdtTable *w11_adt_303 = self->e->wire.sym->adt();
                 adt = w11_adt_303->adt_from_type(r);
+                if (adt < 0) adt = StmtMatchNs::bridge_adt(self, r);
                 if (adt < 0) si = w11_adt_303->find_struct(r);
             }
         }
+        if (adt < 0 && si < 0) adt = StmtMatchNs::bridge_adt(self, b);
         if (adt < 0 && si < 0) {
             if (strncmp(b, "struct ", 7) == 0) {
                 const char *base = b + 7;
@@ -1613,6 +1801,22 @@ impl StmtMatchPatternOps for StmtMatchHost {
             return diag::DiagBanner::sem_error(source::PosNs::new(line, col),
                 "string literal patterns are not supported (S4: int/char/bool only)",
                 PsUtilNs::path());
+        if (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is(".")) {
+            bname = "";
+            if (kind == PAT_K_ADT && adt >= 0) {
+                struct Adt *adtsx;
+                int nx;
+                adtsx = self->e->wire.sym->adt()->regs->adt.ct_adts(&nx);
+                if (adtsx && adt < nx) bname = adtsx[adt].name;
+            }
+            if (!bname || !bname[0])
+                return diag::DiagBanner::sem_error(source::PosNs::new(line, col),
+                    source::ct_scratch_fmt(
+                        "a leading '.' variant pattern needs an ADT subject, but '%s' is not one",
+                        type), PsUtilNs::path());
+            return StmtMatchNs::ppa_variant(self, type, path, kind, adt, bname,
+                               source::PosNs::new(line, col));
+        }
         if (self->e->wire.stream.peek() != T_ID)
             return diag::DiagBanner::sem_error(source::PosNs::new(line, col), "expected a pattern",
                                             PsUtilNs::path());
@@ -1858,9 +2062,7 @@ impl StmtMatch for StmtMatchHost {
         int guarded_catch;
         const char *arm_sig, *arm_conds, *arm_name;
         int a, b;
-        const char *tybuf = "";
-        const char *subject = "";
-        const char *msg = "";
+        const char *tybuf = "", *subject = "", *msg = "";
         struct Adt *adts;
         int nadts;
 
@@ -1921,6 +2123,7 @@ impl StmtMatch for StmtMatchHost {
         tail = -1;
         while (self->e->wire.stream.peek() != T_EOF
                && !(self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("}"))) {
+            int arm_off = self->e->wire.stream.tokstart();
             arm_line = self->e->wire.stream.line();
             arm_col = self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1;
             arm_num = -1;
@@ -1998,6 +2201,17 @@ impl StmtMatch for StmtMatchHost {
             body = self->e->parse_block();
             self->e->wire.sup->ps_pop_scope();
             if (body < 0) return StmtMatchNs::pm_cover_done(covered, -1);
+            if (arm_wild && adt >= 0 && adts[adt].nvariants >= 8
+                && self->e->wire.ex->modes.check_mode && *self->e->wire.ex->modes.check_mode == 1
+                && self->e->wire.ex->modes.types_mode && *self->e->wire.ex->modes.types_mode
+                && !MatchArmNs::wildcard_exempt(self, arm_off)) {
+                msg = source::ct_scratch_fmt(
+                         "match-wildcard-over-kind: wildcard arm '_' on ADT '%s' with %d variants; enumerate the arms or annotate '/* ct: wildcard-ok <reason> */'",
+                         adts[adt].name, adts[adt].nvariants);
+                if (diag::DiagBanner::type_warn(source::PosNs::new(arm_line, arm_col), "", msg,
+                                                PsUtilNs::path()) != 0)
+                    return StmtMatchNs::pm_cover_done(covered, -1);
+            }
             arm = self->e->wire.sup->ps_new_node( N_ARM);
             if (arm < 0) return StmtMatchNs::pm_cover_done(covered, -1);
             (*self->e->wire.arena->node(arm)).num = arm_num;
@@ -2011,7 +2225,8 @@ impl StmtMatch for StmtMatchHost {
                 return StmtMatchNs::pm_cover_done(covered,
                     self->e->wire.sup->ps_fail( "out of memory"));
             }
-            (*self->e->wire.arena->node(arm)).aux = (arm_wild ? 1 : 0) | (adt < 0 ? 4 : 0);
+            (*self->e->wire.arena->node(arm)).aux = (arm_wild ? 1 : 0) | (adt < 0 ? 4 : 0)
+                | (StmtMatchNs::body_has_jump(self->e->wire.arena, body) ? 8 : 0);
             (*self->e->wire.arena->node(arm)).a = arm_bind;
             (*self->e->wire.arena->node(arm)).b = body;
             /* S5: `d` carries the guard expression, -1 when there is none.
@@ -2151,12 +2366,7 @@ impl StmtMatchExprOps for StmtMatchHost {
         int arm_wild, arm_catch, guard, ncatch, ngi;
         int guarded;
         const char *arm_sig, *arm_conds;
-        const char *tybuf = "";
-        const char *tname = "";
-        const char *msg = "";
-        const char *rtype = "";
-        const char *rkey = "";
-        const char *ytype = "";
+        const char *tybuf = "", *tname = "", *msg = "", *rtype = "", *rkey = "", *ytype = "";
         struct Adt *adts;
         int nadts;
 
@@ -2177,6 +2387,7 @@ impl StmtMatchExprOps for StmtMatchHost {
         if (self->e->pme_subject(tybuf, &is_ptr, &tname) != 0) return -1;
         struct AdtTable *w11_adt_310 = self->e->wire.sym->adt();
         adt = w11_adt_310->adt_from_type(tname);
+        if (adt < 0) adt = StmtMatchNs::bridge_adt(self, tname);
         if (adt < 0) {
             msg = source::ct_scratch_fmt( "match needs an ADT value, but '%s' is not an ADT",
                      tybuf);
@@ -2187,6 +2398,7 @@ impl StmtMatchExprOps for StmtMatchHost {
         seen_wild = 0;
         have_type = 0;
         rtype = "";
+        self->arm_type_literal = 0;
         if (!(self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("{")))
             return self->e->wire.sup->ps_fail( "expected a block after match (...)");
         self->e->wire.sup->ps_lex_next();
@@ -2204,8 +2416,10 @@ impl StmtMatchExprOps for StmtMatchHost {
         while (self->e->wire.stream.peek() != T_EOF
                && !(self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("}"))) {
             int arm_line, arm_col, variant;
+            int arm_off;
             int bind_head;
             int pushed;
+            arm_off = self->e->wire.stream.tokstart();
             arm_line = self->e->wire.stream.line();
             arm_col = self->e->wire.stream.tokstart() - self->e->wire.stream.lstart() + 1;
             variant = -1;
@@ -2300,7 +2514,19 @@ impl StmtMatchExprOps for StmtMatchHost {
                 if (pushed) self->e->wire.sup->ps_pop_scope();
                 return -1;
             }
-            (*self->e->wire.arena->node(arm)).aux = ((variant < 0 && arm_wild) ? 1 : 0) | 2;
+            if (arm_wild && adt >= 0 && adts[adt].nvariants >= 8
+                && self->e->wire.ex->modes.check_mode && *self->e->wire.ex->modes.check_mode == 1
+                && self->e->wire.ex->modes.types_mode && *self->e->wire.ex->modes.types_mode
+                && !MatchArmNs::wildcard_exempt(self, arm_off)) {
+                msg = source::ct_scratch_fmt(
+                         "match-wildcard-over-kind: wildcard arm '_' on ADT '%s' with %d variants; enumerate the arms or annotate '/* ct: wildcard-ok <reason> */'",
+                         adts[adt].name, adts[adt].nvariants);
+                if (diag::DiagBanner::type_warn(source::PosNs::new(arm_line, arm_col), "", msg,
+                                                PsUtilNs::path()) != 0)
+                    return -1;
+            }
+            (*self->e->wire.arena->node(arm)).aux = ((variant < 0 && arm_wild) ? 1 : 0) | 2
+                | (StmtMatchNs::body_has_jump(self->e->wire.arena, body) ? 8 : 0);
             (*self->e->wire.arena->node(arm)).num = variant;
             (*self->e->wire.arena->node(arm)).a = bind_head;
             (*self->e->wire.arena->node(arm)).b = body;

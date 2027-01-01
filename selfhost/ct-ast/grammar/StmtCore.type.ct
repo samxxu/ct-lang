@@ -305,6 +305,9 @@ pub struct StmtMatchHost {
     int  last_yield_line;
     int  last_yield_col;
     int  last_yield_count;
+    /* LANG-79 A3: the established expression-match arm type came from an
+       integer literal, so a later non-literal integer arm may widen it. */
+    int  arm_type_literal;
 } use StmtMatch, StmtMatchPatternOps, StmtMatchExprOps;
 
 

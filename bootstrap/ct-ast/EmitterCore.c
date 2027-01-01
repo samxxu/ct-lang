@@ -120,9 +120,9 @@ int ct_emit_Emitter_emit_user_marker(struct emit_Emitter *self, int n) {
     if (((n < _self->view.units[_self->view.cur_unit].node_start) || (n >= _self->view.units[_self->view.cur_unit].node_end)))     {
         return 0;
     }
-    struct source_Scratch * _ct_tmp248 = ct_source_Scratch_get();
     struct source_Scratch * _ct_tmp249 = ct_source_Scratch_get();
-    cpath = ct_source_Scratch_comment_string(_ct_tmp248, ct_source_Scratch_stable_path(_ct_tmp249, _self->env.path));
+    struct source_Scratch * _ct_tmp250 = ct_source_Scratch_get();
+    cpath = ct_source_Scratch_comment_string(_ct_tmp249, ct_source_Scratch_stable_path(_ct_tmp250, _self->env.path));
     fprintf(_self->env.out, "/* %s:%d */\n", cpath, (*ct_ast_Arena_node(_self->env.arena, n)).line);
     return 0;
 }
@@ -198,11 +198,16 @@ void ct_emit_Emitter_emit_raw_c_text(struct emit_Emitter *self, const char * t, 
             name = ct_source_InternNs_intern_len((t + i), (j - i));
             struct symbols_FnRegistry * w11_fns_131 = ct_symbols_Symbols_fns(_self->env.sym);
             fi = (name ? w11_fns_131->__symbols_fnops_vptr->find_func(w11_fns_131, name) : (-1));
-            if (((((!member) && (fi >= 0)) && (!w11_fns_131->__symbols_fnops_vptr->fn_at(w11_fns_131, fi)->is_extern)) && (strcmp(w11_fns_131->__symbols_fnops_vptr->fn_at(w11_fns_131, fi)->cname, "main") != 0)))             {
-                fputs(ct_emit_EmitName_export_name(name), _self->env.out);
+            if (((((((((!member) && ct_symbols_Symbols_ctx(_self->env.sym)->self_mode) && name) && (name[0] == 's')) && (name[1] == 'e')) && (name[2] == 'l')) && (name[3] == 'f')) && (name[4] == 0)))             {
+                fputs("_self", _self->env.out);
             }
             else             {
-                fwrite((t + i), 1, (size_t)((j - i)), _self->env.out);
+                if (((((!member) && (fi >= 0)) && (!w11_fns_131->__symbols_fnops_vptr->fn_at(w11_fns_131, fi)->is_extern)) && (strcmp(w11_fns_131->__symbols_fnops_vptr->fn_at(w11_fns_131, fi)->cname, "main") != 0)))                 {
+                    fputs(ct_emit_EmitName_export_name(name), _self->env.out);
+                }
+                else                 {
+                    fwrite((t + i), 1, (size_t)((j - i)), _self->env.out);
+                }
             }
             i = j;
             continue;

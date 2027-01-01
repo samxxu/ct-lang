@@ -941,7 +941,7 @@ impl EntryLayerOps for EntryWriter {
 
         (void)self;
         if (!adts || adi < 0 || adi >= n || depth > 16) return 0;
-        if (adts[adi].is_template) return 0;
+        if (adts[adi].is_template || adts[adi].bridge) return 0;
         for (v = 0; v < adts[adi].nvariants; v++)
             for (f = 0; f < adts[adi].variants[v].nfields; f++)
                 if (self->ct_adt_own_kind(adts[adi].variants[v].fields[f].type, depth))

@@ -149,60 +149,83 @@ static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_map_fold_num(void *self,
     if (((b < (-1099511627776L)) || (b > 1099511627776L)))     {
         return 0;
     }
-    int _ct_match356 __attribute__((unused)) = (nd->aux);
-    if (1 && (_ct_match356 == 1))     {
-        (*out) = (a + b);
-    }
-    else if (1 && (_ct_match356 == 2))     {
-        (*out) = (a - b);
-    }
-    else if (1 && (_ct_match356 == 3))     {
-        if (((a < (-2147483647L)) || (a > 2147483647L)))         {
-            return 0;
-        }
-        if (((b < (-2147483647L)) || (b > 2147483647L)))         {
-            return 0;
-        }
-        (*out) = (a * b);
-    }
-    else if (1 && (_ct_match356 == 4))     {
-        if (b == 0)         {
-            return 0;
-        }
-        (*out) = (a / b);
-    }
-    else if (1 && (_ct_match356 == 11))     {
-        if (b == 0)         {
-            return 0;
-        }
-        (*out) = (a % b);
-    }
-    else if (1 && (_ct_match356 == 17))     {
-        if (((b < 0) || (b > 20)))         {
-            return 0;
-        }
-        if (((a < (-524288L)) || (a > 524288L)))         {
-            return 0;
-        }
-        (*out) = (a << b);
-    }
-    else if (1 && (_ct_match356 == 18))     {
-        if (((b < 0) || (b > 40)))         {
-            return 0;
-        }
-        (*out) = (a >> b);
-    }
-    else if (1 && (_ct_match356 == 15))     {
-        (*out) = (a & b);
-    }
-    else if (1 && (_ct_match356 == 16))     {
-        (*out) = (a | b);
-    }
-    else if (1 && (_ct_match356 == 14))     {
-        (*out) = (a ^ b);
-    }
-    else     {
-        return 0;
+    int _ct_match373 __attribute__((unused)) = (nd->aux);
+    switch (_ct_match373) {
+        case 1:
+            {
+                (*out) = (a + b);
+            }
+            break;
+        case 2:
+            {
+                (*out) = (a - b);
+            }
+            break;
+        case 3:
+            {
+                if (((a < (-2147483647L)) || (a > 2147483647L)))                 {
+                    return 0;
+                }
+                if (((b < (-2147483647L)) || (b > 2147483647L)))                 {
+                    return 0;
+                }
+                (*out) = (a * b);
+            }
+            break;
+        case 4:
+            {
+                if (b == 0)                 {
+                    return 0;
+                }
+                (*out) = (a / b);
+            }
+            break;
+        case 11:
+            {
+                if (b == 0)                 {
+                    return 0;
+                }
+                (*out) = (a % b);
+            }
+            break;
+        case 17:
+            {
+                if (((b < 0) || (b > 20)))                 {
+                    return 0;
+                }
+                if (((a < (-524288L)) || (a > 524288L)))                 {
+                    return 0;
+                }
+                (*out) = (a << b);
+            }
+            break;
+        case 18:
+            {
+                if (((b < 0) || (b > 40)))                 {
+                    return 0;
+                }
+                (*out) = (a >> b);
+            }
+            break;
+        case 15:
+            {
+                (*out) = (a & b);
+            }
+            break;
+        case 16:
+            {
+                (*out) = (a | b);
+            }
+            break;
+        case 14:
+            {
+                (*out) = (a ^ b);
+            }
+            break;
+        default:
+            {
+                return 0;
+            }
     }
     return 1;
 }

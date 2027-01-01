@@ -680,30 +680,41 @@ static __attribute__((unused)) int ct_lir_LmodBase_lir_add_int(int * * arr, int 
 
 /* selfhost/ct-ast/lir/LModule.type.ct:615 */
 static __attribute__((unused)) const char * ct_lir_LmodBase_lir_tmp_prefix(int kind) {
-    int _ct_match277 __attribute__((unused)) = (kind);
-    if (1 && (_ct_match277 == 2))     {
-        return "_ct_recv";
-    }
-    else if (1 && (_ct_match277 == 3))     {
-        return "_ct_opt";
-    }
-    else if (1 && (((_ct_match277 == 4)) || ((_ct_match277 == 5))))     {
-        return "_ct_retval";
-    }
-    else if (1 && (_ct_match277 == 6))     {
-        return "_ct_new";
-    }
-    else if (1 && (_ct_match277 == 7))     {
-        return "_ct_q";
-    }
-    else if (1 && (_ct_match277 == 8))     {
-        return "_ct_match";
-    }
-    else if (1 && (_ct_match277 == 9))     {
-        return "_ct_sold";
-    }
-    else     {
-        return "_ct_tmp";
+    int _ct_match278 __attribute__((unused)) = (kind);
+    switch (_ct_match278) {
+        case 2:
+            {
+                return "_ct_recv";
+            }
+        case 3:
+            {
+                return "_ct_opt";
+            }
+        case 4:
+        case 5:
+            {
+                return "_ct_retval";
+            }
+        case 6:
+            {
+                return "_ct_new";
+            }
+        case 7:
+            {
+                return "_ct_q";
+            }
+        case 8:
+            {
+                return "_ct_match";
+            }
+        case 9:
+            {
+                return "_ct_sold";
+            }
+        default:
+            {
+                return "_ct_tmp";
+            }
     }
 }
 

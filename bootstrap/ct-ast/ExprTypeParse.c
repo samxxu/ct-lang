@@ -1257,27 +1257,38 @@ int ct_grammar_Expr_tp_qualified(struct grammar_Expr *self, char * out, int cap,
                 return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "unknown qualified type name");
             }
             int _ct_match222 __attribute__((unused)) = (ct_symbols_Symbols_types(_self->wire.sym)->types[qti].kind);
-            if (1 && (_ct_match222 == 1))             {
-                if (_self->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(_self->slices.type_parse, out, cap, (&n), "struct") != 0)                 {
-                    return (-1);
-                }
-            }
-            else if (1 && (_ct_match222 == 5))             {
-                if (_self->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(_self->slices.type_parse, out, cap, (&n), "enum") != 0)                 {
-                    return (-1);
-                }
-            }
-            else if (1 && (_ct_match222 == 6))             {
-                if (_self->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(_self->slices.type_parse, out, cap, (&n), "union") != 0)                 {
-                    return (-1);
-                }
-            }
-            else if (1 && (_ct_match222 == 7))             {
-                if (_self->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(_self->slices.type_parse, out, cap, (&n), "struct") != 0)                 {
-                    return (-1);
-                }
-            }
-            else             {
+            switch (_ct_match222) {
+                case 1:
+                    {
+                        if (_self->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(_self->slices.type_parse, out, cap, (&n), "struct") != 0)                         {
+                            return (-1);
+                        }
+                    }
+                    break;
+                case 5:
+                    {
+                        if (_self->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(_self->slices.type_parse, out, cap, (&n), "enum") != 0)                         {
+                            return (-1);
+                        }
+                    }
+                    break;
+                case 6:
+                    {
+                        if (_self->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(_self->slices.type_parse, out, cap, (&n), "union") != 0)                         {
+                            return (-1);
+                        }
+                    }
+                    break;
+                case 7:
+                    {
+                        if (_self->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(_self->slices.type_parse, out, cap, (&n), "struct") != 0)                         {
+                            return (-1);
+                        }
+                    }
+                    break;
+                default:
+                    {
+                    }
             }
             if (_self->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(_self->slices.type_parse, out, cap, (&n), rname) != 0)             {
                 return (-1);
@@ -1514,72 +1525,84 @@ int ct_grammar_Expr_tp_ident_bare(struct grammar_Expr *self, char * out, int cap
         return 0;
     }
     int _ct_match223 __attribute__((unused)) = (ct_symbols_Symbols_types(_self->wire.sym)->types[ti].kind);
-    if (1 && (_ct_match223 == 1))     {
-        if (_self->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(_self->slices.type_parse, out, cap, (&n), "struct") != 0)         {
-            return (-1);
-        }
-        ct_grammar_ExprCoreNs_expr_type_spelling(_self->slices.type_parse)->last_bare_tag = ct_source_ct_internf("struct %s", rname);
-        if ((!ct_grammar_ExprCoreNs_expr_type_spelling(_self->slices.type_parse)->last_bare_tag))         {
-            return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "out of memory");
-        }
-    }
-    else if (1 && (_ct_match223 == 5))     {
-        if (_self->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(_self->slices.type_parse, out, cap, (&n), "enum") != 0)         {
-            return (-1);
-        }
-        ct_grammar_ExprCoreNs_expr_type_spelling(_self->slices.type_parse)->last_bare_tag = ct_source_ct_internf("enum %s", rname);
-        if ((!ct_grammar_ExprCoreNs_expr_type_spelling(_self->slices.type_parse)->last_bare_tag))         {
-            return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "out of memory");
-        }
-    }
-    else if (1 && (_ct_match223 == 6))     {
-        if (_self->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(_self->slices.type_parse, out, cap, (&n), "union") != 0)         {
-            return (-1);
-        }
-        ct_grammar_ExprCoreNs_expr_type_spelling(_self->slices.type_parse)->last_bare_tag = ct_source_ct_internf("union %s", rname);
-        if ((!ct_grammar_ExprCoreNs_expr_type_spelling(_self->slices.type_parse)->last_bare_tag))         {
-            return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "out of memory");
-        }
-    }
-    else if (1 && (_ct_match223 == 7))     {
-        if (_self->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(_self->slices.type_parse, out, cap, (&n), "struct") != 0)         {
-            return (-1);
-        }
-        ct_grammar_ExprCoreNs_expr_type_spelling(_self->slices.type_parse)->last_bare_tag = ct_source_ct_internf("struct %s", rname);
-        if ((!ct_grammar_ExprCoreNs_expr_type_spelling(_self->slices.type_parse)->last_bare_tag))         {
-            return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "out of memory");
-        }
-    }
-    else if (1 && (_ct_match223 == 3))     {
-        struct symbols_AliasTable * w11_aliases_20 = ct_symbols_Symbols_aliases(_self->wire.sym)->table;
-        int sti = w11_aliases_20->__symbols_traitops_vptr->find_trait(w11_aliases_20, rname);
-        ct_grammar_ExprCoreNs_expr_type_spelling(_self->slices.type_parse)->saw_trait = 1;
-        if (((sti >= 0) && ct_symbols_Symbols_adt(_self->wire.sym)->traits[sti].is_static))         {
-            return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "a static trait has no interface value");
-        }
-        if (((sti >= 0) && (ct_symbols_Symbols_adt(_self->wire.sym)->traits[sti].ntparams > 0)))         {
-            if (_self->slices.optional->__grammar_exprtraitinst_vptr->parse_trait_inst_type(_self->slices.optional, out, cap) != 0)             {
-                return (-1);
+    switch (_ct_match223) {
+        case 1:
+            {
+                if (_self->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(_self->slices.type_parse, out, cap, (&n), "struct") != 0)                 {
+                    return (-1);
+                }
+                ct_grammar_ExprCoreNs_expr_type_spelling(_self->slices.type_parse)->last_bare_tag = ct_source_ct_internf("struct %s", rname);
+                if ((!ct_grammar_ExprCoreNs_expr_type_spelling(_self->slices.type_parse)->last_bare_tag))                 {
+                    return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "out of memory");
+                }
             }
-            n = (int)(strlen(out));
-            (*np) = n;
-            return 1;
-        }
-        if (_self->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(_self->slices.type_parse, out, cap, (&n), "struct") != 0)         {
-            return (-1);
-        }
-        iface = ct_source_ct_internf("%s_iface", rname);
-        if ((!iface))         {
-            return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "out of memory");
-        }
-        if (_self->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(_self->slices.type_parse, out, cap, (&n), iface) != 0)         {
-            return (-1);
-        }
-        ct_grammar_ParseSupport_ps_lex_next(_self->wire.sup);
-        (*np) = n;
-        return 1;
-    }
-    else     {
+            break;
+        case 5:
+            {
+                if (_self->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(_self->slices.type_parse, out, cap, (&n), "enum") != 0)                 {
+                    return (-1);
+                }
+                ct_grammar_ExprCoreNs_expr_type_spelling(_self->slices.type_parse)->last_bare_tag = ct_source_ct_internf("enum %s", rname);
+                if ((!ct_grammar_ExprCoreNs_expr_type_spelling(_self->slices.type_parse)->last_bare_tag))                 {
+                    return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "out of memory");
+                }
+            }
+            break;
+        case 6:
+            {
+                if (_self->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(_self->slices.type_parse, out, cap, (&n), "union") != 0)                 {
+                    return (-1);
+                }
+                ct_grammar_ExprCoreNs_expr_type_spelling(_self->slices.type_parse)->last_bare_tag = ct_source_ct_internf("union %s", rname);
+                if ((!ct_grammar_ExprCoreNs_expr_type_spelling(_self->slices.type_parse)->last_bare_tag))                 {
+                    return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "out of memory");
+                }
+            }
+            break;
+        case 7:
+            {
+                if (_self->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(_self->slices.type_parse, out, cap, (&n), "struct") != 0)                 {
+                    return (-1);
+                }
+                ct_grammar_ExprCoreNs_expr_type_spelling(_self->slices.type_parse)->last_bare_tag = ct_source_ct_internf("struct %s", rname);
+                if ((!ct_grammar_ExprCoreNs_expr_type_spelling(_self->slices.type_parse)->last_bare_tag))                 {
+                    return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "out of memory");
+                }
+            }
+            break;
+        case 3:
+            {
+                struct symbols_AliasTable * w11_aliases_20 = ct_symbols_Symbols_aliases(_self->wire.sym)->table;
+                int sti = w11_aliases_20->__symbols_traitops_vptr->find_trait(w11_aliases_20, rname);
+                ct_grammar_ExprCoreNs_expr_type_spelling(_self->slices.type_parse)->saw_trait = 1;
+                if (((sti >= 0) && ct_symbols_Symbols_adt(_self->wire.sym)->traits[sti].is_static))                 {
+                    return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "a static trait has no interface value");
+                }
+                if (((sti >= 0) && (ct_symbols_Symbols_adt(_self->wire.sym)->traits[sti].ntparams > 0)))                 {
+                    if (_self->slices.optional->__grammar_exprtraitinst_vptr->parse_trait_inst_type(_self->slices.optional, out, cap) != 0)                     {
+                        return (-1);
+                    }
+                    n = (int)(strlen(out));
+                    (*np) = n;
+                    return 1;
+                }
+                if (_self->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(_self->slices.type_parse, out, cap, (&n), "struct") != 0)                 {
+                    return (-1);
+                }
+                iface = ct_source_ct_internf("%s_iface", rname);
+                if ((!iface))                 {
+                    return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "out of memory");
+                }
+                if (_self->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(_self->slices.type_parse, out, cap, (&n), iface) != 0)                 {
+                    return (-1);
+                }
+                ct_grammar_ParseSupport_ps_lex_next(_self->wire.sup);
+                (*np) = n;
+                return 1;
+            }
+        default:
+            {
+            }
     }
     if (_self->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(_self->slices.type_parse, out, cap, (&n), rname) != 0)     {
         return (-1);

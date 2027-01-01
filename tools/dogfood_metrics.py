@@ -78,6 +78,7 @@ ADT_SIGNALS = [
     ("tag_define_copies", "down"),
     ("payload_adt_enums", "up"),
     ("payload_match_arms", "up"),
+    ("wildcard_kind", "down"),
 ]
 ADT_NAMES = [n for n, _ in ADT_SIGNALS]
 
@@ -256,13 +257,84 @@ def count_payload_match_arms(body):
     return n
 
 
-def adt_counts(body):
-    """SH-230 per-file ADT/match signals; `body` is comment/literal-stripped."""
+def count_wildcard_kind(body, big_enums):
+    """LANG-79 A5: a `_ =>` arm in a match on a >=8-variant ADT."""
+    n = 0
+    for m in re.finditer(r"\bmatch\s*\(", body):
+        i = m.end() - 1
+        depth = 0
+        while i < len(body):
+            if body[i] == "(":
+                depth += 1
+            elif body[i] == ")":
+                depth -= 1
+                if depth == 0:
+                    break
+            i += 1
+        if i >= len(body):
+            continue
+        head = body[m.start():i + 1]
+        j = i + 1
+        while j < len(body) and body[j] in " \t\r\n":
+            j += 1
+        if j >= len(body) or body[j] != "{":
+            continue
+        k = j
+        depth = 0
+        while k < len(body):
+            if body[k] == "{":
+                depth += 1
+            elif body[k] == "}":
+                depth -= 1
+                if depth == 0:
+                    break
+            k += 1
+        block = body[j:k + 1]
+        if not re.search(r"\b_\s*=>", block):
+            continue
+        for name in big_enums:
+            if re.search(r"\b%s\b" % re.escape(name), head):
+                n += 1
+                break
+    return n
+
+
+def count_enum_variants(body):
+    """name -> declared variant count for every ADT-looking enum."""
+    out = {}
+    for m in re.finditer(r"\benum\s+([A-Za-z_]\w*)\s*(?:<[^>{}]*>)?\s*\{", body):
+        i = m.end()
+        depth = 1
+        while i < len(body) and depth:
+            if body[i] == "{":
+                depth += 1
+            elif body[i] == "}":
+                depth -= 1
+            i += 1
+        decl = body[m.end():i - 1]
+        if not decl.strip():
+            continue
+        d = 0
+        count = 1
+        for ch in decl:
+            if ch in "([{":
+                d += 1
+            elif ch in ")]}":
+                d -= 1
+            elif ch == "," and d == 0:
+                count += 1
+        out[m.group(1)] = count
+    return out
+
+
+def adt_counts(body, big_enums=()):
+    """SH-230/LANG-79 per-file ADT/match signals; `body` is stripped."""
     return {
         "synthetic_match_cast": len(RE_SYNTHETIC_CAST.findall(body)),
         "tag_elseif_chains": count_tag_elseif_chains(body),
         "payload_adt_enums": count_payload_adt_enums(body),
         "payload_match_arms": count_payload_match_arms(body),
+        "wildcard_kind": count_wildcard_kind(body, big_enums),
     }
 
 
@@ -284,16 +356,24 @@ def ct_files(root):
 def scan_adt(root):
     """Per-domain ADT/match signals. `tag_define_copies` is cross-file: the
     first definition of a macro name is the canonical one, every later
-    definition in scan order counts as a copy in its own domain."""
-    rows = {}
-    seen = set()
+    definition in scan order counts as a copy in its own domain.
+    `wildcard_kind` needs the cross-file >=8-variant ADT set."""
+    files = []
+    big_enums = set()
     for path in ct_files(root):
-        rel = os.path.relpath(path, root)
-        dom = domain_of(rel)
         with open(path, encoding="utf-8") as fh:
             body = strip_comments_and_literals(fh.read())
+        files.append((path, body))
+        for name, cnt in count_enum_variants(body).items():
+            if cnt >= 8:
+                big_enums.add(name)
+    rows = {}
+    seen = set()
+    for path, body in files:
+        rel = os.path.relpath(path, root)
+        dom = domain_of(rel)
         row = rows.setdefault(dom, {n: 0 for n in ADT_NAMES})
-        for name, v in adt_counts(body).items():
+        for name, v in adt_counts(body, big_enums).items():
             row[name] += v
         for m in RE_TAG_DEFINE.finditer(body):
             if m.group(1) in seen:
@@ -320,6 +400,7 @@ ADT_NOTES = [
     "  beyond the first definition of the name, down-only.",
     "payload_adt_enums: enum declarations with >=1 payload variant field, up-only.",
     "payload_match_arms: match arms binding >=1 payload field, up-only.",
+    "wildcard_kind: `_ =>` arms on an ADT with >=8 variants (LANG-79 A5), down-only.",
 ]
 
 
@@ -506,7 +587,7 @@ def selftest():
         adt = adt_totals(scan_adt(root))
         want = {"synthetic_match_cast": 1, "tag_elseif_chains": 0,
                 "tag_define_copies": 0, "payload_adt_enums": 0,
-                "payload_match_arms": 0}
+                "payload_match_arms": 0, "wildcard_kind": 0}
         if adt != want:
             fails.append("ADT signals miscount: %s != %s" % (adt, want))
 

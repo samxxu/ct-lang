@@ -126,28 +126,35 @@ static int ct_semantics_Memory_semantics_MemoryOps_expr_mentions(void *self, int
         return 0;
     }
     k = (*ct_ast_Arena_node(_self->arena, e)).kind;
-    struct ast_NodeKind _ct_match726 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = k });
-    if (_ct_match726.tag == 10)     {
-        return (strcmp((*ct_ast_Arena_node(_self->arena, e)).text2, name) == 0);
-    }
-    else if (1 && (((_ct_match726.tag == 24)) || ((_ct_match726.tag == 25))))     {
-        if (strcmp((*ct_ast_Arena_node(_self->arena, e)).text2, name) == 0)         {
-            return 1;
-        }
-        return _self->__semantics_memoryops_vptr->expr_mentions(_self, (*ct_ast_Arena_node(_self->arena, e)).a, name);
-    }
-    else if (_ct_match726.tag == 7)     {
-        if (strcmp((*ct_ast_Arena_node(_self->arena, e)).text2, name) == 0)         {
-            return 1;
-        }
-        for (p = (*ct_ast_Arena_node(_self->arena, e)).a; p >= 0; p = (*ct_ast_Arena_node(_self->arena, p)).next)         {
-            if (_self->__semantics_memoryops_vptr->expr_mentions(_self, p, name))             {
-                return 1;
+    struct ast_NodeKind _ct_match744 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = k });
+    switch (_ct_match744.tag) {
+        case 10:
+            {
+                return (strcmp((*ct_ast_Arena_node(_self->arena, e)).text2, name) == 0);
             }
-        }
-        return 0;
-    }
-    else     {
+        case 24:
+        case 25:
+            {
+                if (strcmp((*ct_ast_Arena_node(_self->arena, e)).text2, name) == 0)                 {
+                    return 1;
+                }
+                return _self->__semantics_memoryops_vptr->expr_mentions(_self, (*ct_ast_Arena_node(_self->arena, e)).a, name);
+            }
+        case 7:
+            {
+                if (strcmp((*ct_ast_Arena_node(_self->arena, e)).text2, name) == 0)                 {
+                    return 1;
+                }
+                for (p = (*ct_ast_Arena_node(_self->arena, e)).a; p >= 0; p = (*ct_ast_Arena_node(_self->arena, p)).next)                 {
+                    if (_self->__semantics_memoryops_vptr->expr_mentions(_self, p, name))                     {
+                        return 1;
+                    }
+                }
+                return 0;
+            }
+        default:
+            {
+            }
     }
     if (_self->__semantics_memoryops_vptr->expr_mentions(_self, (*ct_ast_Arena_node(_self->arena, e)).a, name))     {
         return 1;
@@ -174,25 +181,33 @@ static int ct_semantics_Memory_semantics_MemoryOps_expr_returns(void *self, int 
         return 0;
     }
     k = (*ct_ast_Arena_node(_self->arena, e)).kind;
-    struct ast_NodeKind _ct_match727 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = k });
-    if (_ct_match727.tag == 10)     {
-        return (strcmp((*ct_ast_Arena_node(_self->arena, e)).text2, name) == 0);
-    }
-    else if (1 && (((_ct_match727.tag == 24)) || ((_ct_match727.tag == 25))))     {
-        return 0;
-    }
-    else if (_ct_match727.tag == 26)     {
-        return _self->__semantics_memoryops_vptr->expr_returns(_self, (*ct_ast_Arena_node(_self->arena, e)).a, name);
-    }
-    else if (_ct_match727.tag == 7)     {
-        for (p = (*ct_ast_Arena_node(_self->arena, e)).a; p >= 0; p = (*ct_ast_Arena_node(_self->arena, p)).next)         {
-            if (_self->__semantics_memoryops_vptr->expr_returns(_self, p, name))             {
-                return 1;
+    struct ast_NodeKind _ct_match745 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = k });
+    switch (_ct_match745.tag) {
+        case 10:
+            {
+                return (strcmp((*ct_ast_Arena_node(_self->arena, e)).text2, name) == 0);
             }
-        }
-        return 0;
-    }
-    else     {
+        case 24:
+        case 25:
+            {
+                return 0;
+            }
+        case 26:
+            {
+                return _self->__semantics_memoryops_vptr->expr_returns(_self, (*ct_ast_Arena_node(_self->arena, e)).a, name);
+            }
+        case 7:
+            {
+                for (p = (*ct_ast_Arena_node(_self->arena, e)).a; p >= 0; p = (*ct_ast_Arena_node(_self->arena, p)).next)                 {
+                    if (_self->__semantics_memoryops_vptr->expr_returns(_self, p, name))                     {
+                        return 1;
+                    }
+                }
+                return 0;
+            }
+        default:
+            {
+            }
     }
     if (_self->__semantics_memoryops_vptr->expr_returns(_self, (*ct_ast_Arena_node(_self->arena, e)).a, name))     {
         return 1;
@@ -321,19 +336,27 @@ static int ct_semantics_Memory_semantics_MemoryOps_leak_assign(void *self, int n
     bv = (-1);
     if (lhs >= 0)     {
         k = (*ct_ast_Arena_node(_self->arena, lhs)).kind;
-        struct ast_NodeKind _ct_match728 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = k });
-        if (_ct_match728.tag == 10)         {
-            struct symbols_ParseCtx * w11_ctx_382 = ct_symbols_Symbols_ctx(_self->sym);
-            bv = w11_ctx_382->__symbols_declops_vptr->find_var(w11_ctx_382, (*ct_ast_Arena_node(_self->arena, lhs)).text2);
-        }
-        else if (1 && (((_ct_match728.tag == 24)) || ((_ct_match728.tag == 25))))         {
-            int b = (*ct_ast_Arena_node(_self->arena, lhs)).a;
-            struct symbols_ParseCtx * w11_ctx_383 = ct_symbols_Symbols_ctx(_self->sym);
-            if (((b >= 0) && ((*ct_ast_Arena_node(_self->arena, b)).kind == N_VAR)))             {
-                bv = w11_ctx_383->__symbols_declops_vptr->find_var(w11_ctx_383, (*ct_ast_Arena_node(_self->arena, b)).text2);
-            }
-        }
-        else         {
+        struct ast_NodeKind _ct_match746 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = k });
+        switch (_ct_match746.tag) {
+            case 10:
+                {
+                    struct symbols_ParseCtx * w11_ctx_382 = ct_symbols_Symbols_ctx(_self->sym);
+                    bv = w11_ctx_382->__symbols_declops_vptr->find_var(w11_ctx_382, (*ct_ast_Arena_node(_self->arena, lhs)).text2);
+                }
+                break;
+            case 24:
+            case 25:
+                {
+                    int b = (*ct_ast_Arena_node(_self->arena, lhs)).a;
+                    struct symbols_ParseCtx * w11_ctx_383 = ct_symbols_Symbols_ctx(_self->sym);
+                    if (((b >= 0) && ((*ct_ast_Arena_node(_self->arena, b)).kind == N_VAR)))                     {
+                        bv = w11_ctx_383->__symbols_declops_vptr->find_var(w11_ctx_383, (*ct_ast_Arena_node(_self->arena, b)).text2);
+                    }
+                }
+                break;
+            default:
+                {
+                }
         }
     }
     for (i = 0; i < ct_symbols_Symbols_scope(_self->sym)->nvar; i++)     {
@@ -816,22 +839,29 @@ int ct_semantics_MemoryScanNs_mentions_live(struct semantics_Memory * self, int 
         return 0;
     }
     k = (*ct_ast_Arena_node(self->arena, e)).kind;
-    struct ast_NodeKind _ct_match729 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = k });
-    if (_ct_match729.tag == 10)     {
-        return 1;
-    }
-    else if (1 && (((_ct_match729.tag == 24)) || ((_ct_match729.tag == 25))))     {
-        return ct_semantics_MemoryScanNs_mentions_live(self, (*ct_ast_Arena_node(self->arena, e)).a);
-    }
-    else if (_ct_match729.tag == 7)     {
-        for (p = (*ct_ast_Arena_node(self->arena, e)).a; p >= 0; p = (*ct_ast_Arena_node(self->arena, p)).next)         {
-            if (ct_semantics_MemoryScanNs_mentions_live(self, p))             {
+    struct ast_NodeKind _ct_match747 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = k });
+    switch (_ct_match747.tag) {
+        case 10:
+            {
                 return 1;
             }
-        }
-        return 0;
-    }
-    else     {
+        case 24:
+        case 25:
+            {
+                return ct_semantics_MemoryScanNs_mentions_live(self, (*ct_ast_Arena_node(self->arena, e)).a);
+            }
+        case 7:
+            {
+                for (p = (*ct_ast_Arena_node(self->arena, e)).a; p >= 0; p = (*ct_ast_Arena_node(self->arena, p)).next)                 {
+                    if (ct_semantics_MemoryScanNs_mentions_live(self, p))                     {
+                        return 1;
+                    }
+                }
+                return 0;
+            }
+        default:
+            {
+            }
     }
     return (ct_semantics_MemoryScanNs_mentions_live(self, (*ct_ast_Arena_node(self->arena, e)).a) || ct_semantics_MemoryScanNs_mentions_live(self, (*ct_ast_Arena_node(self->arena, e)).b));
 }

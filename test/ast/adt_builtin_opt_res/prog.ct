@@ -13,7 +13,7 @@ int value_or(Result<int, char *> r, int dflt)
 {
     match (r) {
         Result.Ok(v) => { return v; }
-        Result.Err(_) => { return dflt; }
+        Result.Err(e) => { return dflt; }
     }
     return dflt;
 }

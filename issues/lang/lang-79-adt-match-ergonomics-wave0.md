@@ -127,3 +127,76 @@ Wave 1 数据落地后再锁死阈值。
 M3 顺延）或 M3 后（03 月下旬，主排期 +1~2 周）。定窗权重：若在 LANG-74 迁移
 （02-12）之前落地 E6a/E2/E3，迁移批直接产出干净形态——但 E6a 归 LANG-15 需
 先行。SH-195 收口进度为决策输入。
+
+## 处置（DEV，2027-01-01）
+
+实施提交：本轮 `feat(lang79)`（红提交 `e2e0a4525 test(lang79): A3 表达式 match
+臂类型统一 红`、`a58a6e439 test(lang79): Wave0 E1/E2/E3/A1/A5 红`，
+`baseline: 95d15fa66`）。
+
+- **E1（内建 Option/Result 虚拟 ADT 桥）**：`StmtMatchNs::bridge_adt` 把
+  `Option<T>` / `Result<T, E>` 实例（含源拼写经 `ct_inst_resolve` 解析）建/取为
+  `bridge=1/2` 的虚拟 ADT 行；`Symbols.type.ct` 的 `adt_from_type` 跳过桥行，
+  普通 struct 布局、`?` 与 S6b 遮蔽优先级不变。语句与表达式 `match` 都能
+  识别 `Option.None()/Some(v)`、`Result.Err(e)/Ok(v)`（指针主语 `.has`/`.ok`），
+  穷尽性要求两臂或 `_`。
+- **E2（tag-match 发射 C switch）**：`EmitWriters.h.ct` 新增
+  `match_is_switchable`，对无 guard、臂条件仅顶层 `.tag`/标量字面量（含 `or`）、
+  臂内无 `break`/`continue` 的 match 发射 `switch (_ct_matchN.tag)`（指针主语
+  `->_`），穷尽 ADT 尾接 `default: { extern void abort(void); abort(); }`；
+  非 switchable 路径去掉冗余 `if (1 && (...))`。`test/goldens/ast/30_adt_match.c`
+  按新发射重签；`docs/history/p88_metrics.md` `emitted_after` 重签
+  133711→136440。
+- **E3（主语与简写）**：`pat_parse_atom`/`ppa_variant` 支持前导 `.Variant`
+  与零字段变体省略 `()`；`parse_match`/`parse_match_expr` 沿用方法调用/解引用链
+  的静态类型推断；`EmitterCore.type.ct` 与 `lir/LowerExpr.type.ct` 把方法体内
+  复合字面量/初始化器的 `self` 改写为 `_self`。
+- **A1（`from_tag` 受检视图）**：`Expr.h.ct` 解析 `T::from_tag(k)` /
+  `T.from_tag(k)` 为受检 ADT 构造；`EmitWriters.h.ct` 发射边界检查，越界时向
+  stderr 打印类型与值并 `abort()`；`--types` 对手写 `(T){ .tag = ... }` 报
+  `hand-written ADT view ... use ...::from_tag(...)`。
+- **A3（表达式 match 臂类型统一）**：整数字面量臂沿用已确立的整数类型，
+  ternary 分支与整数字面量可统一推断；真实冲突诊断保持原样。
+- **A5（通配 lint + 度量化）**：`--types` 对 ≥8 变体 ADT 上的 `_` 臂报
+  `match-wildcard-over-kind`，本行或上一行 `/* ct: wildcard-ok <reason> */`
+  豁免；`tools/dogfood_metrics.py` / `dogfood_adt_check.py` 新增第六信号
+  `wildcard_kind`（down-only，pin=50），`tools/check.sh ratchets` 报告
+  `[match-wildcard-over-kind report: wildcard_kind=50]`。
+- **A6（switch 自编译度量）**：见下节数据表。
+- **门禁 / seed / 文档**：`tools/gates/lang73-census.tsv` 重签（Expr/ExprAdtCtor/
+  EmitWriters 等行数）；`docs/language-spec.md` 新增 LANG-79 Wave 0 工效节与目录
+  锚点；`bootstrap/ct-ast` + `bootstrap/MANIFEST.sha256` 重签（129 `.c` + 131 `.h`，
+  149839 行），`bash selfhost/check-seed.sh` OK（两轮逐字节 + hand-edit 负例红）；
+  `test/ast/lang79_wave0.sh`、`test/ast/lang79_a3_arm_types.sh` 接入
+  `selfhost/check-ast.sh`。
+
+**红→绿证**（`.temp/LANG-79/`）：
+
+- `baseline: 95d15fa66`（红提交 `e2e0a4525` + `a58a6e439`）
+- red：`bash test/ast/lang79_wave0.sh .temp/ct-seed` → `rc=1`，
+  `2 passed, 10 failed`（E1 `match arm names 'Result', which is not an ADT` /
+  E2 `expected a pattern` / E3 `expected a pattern` / A1
+  `no function of that name in that namespace` / A3
+  `match arm yields 'int', but an earlier arm yields 'long'` /
+  A5 `>=8-variant wildcard was not reported`）；
+  `bash test/ast/lang79_a3_arm_types.sh .temp/ct-seed` → `rc=1`，
+  `1 passed, 1 failed`。
+- green：`bash test/ast/lang79_wave0.sh .temp/ct-l79new` → `rc=0`，
+  `13 passed, 0 failed`；`bash test/ast/lang79_a3_arm_types.sh .temp/ct-l79new` →
+  `rc=0`，`2 passed, 0 failed`；关联夹具 `p84_match`、`p84_errors`、
+  `p84_layout`（26/0）、`l29b5_match_expr`、`l29b1_recursive`、`l29b3_glue`、
+  `l56_match_ownership`、`p86_adt_generic`（14/0）全绿。
+
+### A6 自编译度量（5 次取中位）
+
+统一命令（同一源码树，`ct build --emit-c -I selfhost/ct-ast
+selfhost/ct-ast/main.ct`，每次写全新输出目录）：
+
+- baseline（旧发射，`.temp/ct-seed`）：316s / 307s / 462s / 462s / 461s →
+  **中位 461s**；
+- switch 发射（新编译器 `.temp/ct-l79new`）：285s / 306s / 462s / 461s / 460s →
+  **中位 460s**（差 +0.2%，未达 ≥3% 门槛）。
+
+**结论：not adopted（未达 ≥3% 门槛）**；数据归档于本节与
+`.temp/LANG-79/a6-*.log`（`old{A,B,C,D}` / `new{A,B,C,D}` 原始输出）。E2 的 switch
+发射按 A2 功能验收保留（switchable 判定与 C 可读性测试通过），不把它宣称为性能优化。

@@ -1178,373 +1178,498 @@ static __attribute__((unused)) const char * ct_ck_type_text(struct grammar_ExprT
         int nk;
         nk = (*ct_ast_Arena_node(self->e->wire.arena, n)).kind;
         struct ast_NodeKind _ct_match139 __attribute__((unused)) = ((struct ast_NodeKind){ .tag = nk });
-        if (_ct_match139.tag == 0)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 1)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 2)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 3)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 4)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 5)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 6)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 7)         {
-            return ct_grammar_Expr_chk_type_static_text(self->e, n);
-        }
-        else if (_ct_match139.tag == 8)         {
-            if (is_zero)             {
-                (*is_zero) = ((*ct_ast_Arena_node(self->e->wire.arena, n)).num == 0);
-            }
-            return "int";
-        }
-        else if (_ct_match139.tag == 9)         {
-            if ((*ct_ast_Arena_node(self->e->wire.arena, n)).aux == 1)             {
-                return "String";
-            }
-            if ((*ct_ast_Arena_node(self->e->wire.arena, n)).aux == 2)             {
-                return "Str";
-            }
-            struct ast_StrPool * _ct_tmp140 = ct_ast_StrPool_get();
-            return ((ct_ast_StrPool_at(_ct_tmp140, (int)((*ct_ast_Arena_node(self->e->wire.arena, n)).num))[0] == '\'') ? "int" : "char *");
-        }
-        else if (_ct_match139.tag == 10)         {
-            return ct_grammar_Expr_chk_type_static_text(self->e, n);
-        }
-        else if (_ct_match139.tag == 11)         {
-            {
-                int op = (int)((*ct_ast_Arena_node(self->e->wire.arena, n)).aux);
-                if (((((op >= B_LT) && (op <= B_NE)) || (op == B_AND)) || (op == B_OR)))                 {
+        switch (_ct_match139.tag) {
+            case 0:
+                {
+                    return (const char *)(0);
+                }
+            case 1:
+                {
+                    return (const char *)(0);
+                }
+            case 2:
+                {
+                    return (const char *)(0);
+                }
+            case 3:
+                {
+                    return (const char *)(0);
+                }
+            case 4:
+                {
+                    return (const char *)(0);
+                }
+            case 5:
+                {
+                    return (const char *)(0);
+                }
+            case 6:
+                {
+                    return (const char *)(0);
+                }
+            case 7:
+                {
+                    return ct_grammar_Expr_chk_type_static_text(self->e, n);
+                }
+            case 8:
+                {
+                    if (is_zero)                     {
+                        (*is_zero) = ((*ct_ast_Arena_node(self->e->wire.arena, n)).num == 0);
+                    }
                     return "int";
                 }
-                if ((((((((op >= B_ADD) && (op <= B_MOD)) || (op == B_XOR)) || (op == B_BAND)) || (op == B_BOR)) || (op == B_SHL)) || (op == B_SHR)))                 {
-                    int zl = 0;
-                    int zr = 0;
-                    const char * l = ct_ck_type_text(self, (*ct_ast_Arena_node(self->e->wire.arena, n)).a, (&zl));
-                    const char * r = ct_ck_type_text(self, (*ct_ast_Arena_node(self->e->wire.arena, n)).b, (&zr));
-                    if (((!l) || (!r)))                     {
-                        return (const char *)(0);
+            case 9:
+                {
+                    if ((*ct_ast_Arena_node(self->e->wire.arena, n)).aux == 1)                     {
+                        return "String";
                     }
-                    if (((strcmp(l, "double") == 0) || (strcmp(r, "double") == 0)))                     {
-                        return "double";
+                    if ((*ct_ast_Arena_node(self->e->wire.arena, n)).aux == 2)                     {
+                        return "Str";
                     }
-                    if (((strcmp(l, "int") == 0) && (strcmp(r, "int") == 0)))                     {
-                        return "int";
-                    }
-                    return (const char *)(0);
+                    struct ast_StrPool * _ct_tmp140 = ct_ast_StrPool_get();
+                    return ((ct_ast_StrPool_at(_ct_tmp140, (int)((*ct_ast_Arena_node(self->e->wire.arena, n)).num))[0] == '\'') ? "int" : "char *");
                 }
-                return (const char *)(0);
-            }
-        }
-        else if (_ct_match139.tag == 12)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 13)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 14)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 15)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 16)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 17)         {
-            {
-                int op = (int)((*ct_ast_Arena_node(self->e->wire.arena, n)).aux);
-                if (((op == U_NOT) || (op == U_BNOT)))                 {
-                    return "int";
+            case 10:
+                {
+                    return ct_grammar_Expr_chk_type_static_text(self->e, n);
                 }
-                if (op == U_NEG)                 {
-                    int z = 0;
-                    const char * t = ct_ck_type_text(self, (*ct_ast_Arena_node(self->e->wire.arena, n)).a, (&z));
-                    if ((!t))                     {
-                        return (const char *)(0);
-                    }
-                    if (((strcmp(t, "int") != 0) && (strcmp(t, "double") != 0)))                     {
-                        return (const char *)(0);
-                    }
-                    return t;
-                }
-                return (const char *)(0);
-            }
-        }
-        else if (_ct_match139.tag == 18)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 19)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 20)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 21)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 22)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 23)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 24)         {
-            return ct_grammar_Expr_chk_type_static_text(self->e, n);
-        }
-        else if (_ct_match139.tag == 25)         {
-            return ct_grammar_Expr_chk_type_static_text(self->e, n);
-        }
-        else if (_ct_match139.tag == 26)         {
-            return ct_grammar_Expr_chk_type_static_text(self->e, n);
-        }
-        else if (_ct_match139.tag == 27)         {
-            return ct_grammar_Expr_chk_type_static_text(self->e, n);
-        }
-        else if (_ct_match139.tag == 28)         {
-            return ct_grammar_Expr_chk_type_static_text(self->e, n);
-        }
-        else if (_ct_match139.tag == 29)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 30)         {
-            return ct_grammar_Expr_chk_type_static_text(self->e, n);
-        }
-        else if (_ct_match139.tag == 31)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 32)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 33)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 34)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 35)         {
-            return (*ct_ast_Arena_node(self->e->wire.arena, n)).text;
-        }
-        else if (_ct_match139.tag == 36)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 37)         {
-            {
-                int z1 = 0;
-                int z2 = 0;
-                const char * t1 = ct_ck_type_text(self, (*ct_ast_Arena_node(self->e->wire.arena, n)).b, (&z1));
-                const char * t2 = ct_ck_type_text(self, (*ct_ast_Arena_node(self->e->wire.arena, n)).c, (&z2));
-                if (((!t1) || (!t2)))                 {
-                    return (const char *)(0);
-                }
-                if (strcmp(t1, t2) != 0)                 {
-                    return (const char *)(0);
-                }
-                return t1;
-            }
-        }
-        else if (_ct_match139.tag == 38)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 39)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 40)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 41)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 42)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 43)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 44)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 45)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 46)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 47)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 48)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 49)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 50)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 51)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 52)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 53)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 54)         {
-            return "double";
-        }
-        else if (_ct_match139.tag == 55)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 56)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 57)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 58)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 59)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 60)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 61)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 62)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 63)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 64)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 65)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 66)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 67)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 68)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 69)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 70)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 71)         {
-            {
-                int ad = 0;
-                const char * opty;
-                const char * otag;
-                const char * oval;
-                const char * oerr;
-                const char * rtag;
-                const char * rval;
-                const char * rerr;
-                int oi;
-                int line = (*ct_ast_Arena_node(self->e->wire.arena, n)).line;
-                int col = (int)((*ct_ast_Arena_node(self->e->wire.arena, n)).num);
-                opty = self->e->slices.static_type->__grammar_exprstatictypectypeops_vptr->static_ctype_text(self->e->slices.static_type, (*ct_ast_Arena_node(self->e->wire.arena, n)).a, (&ad), 0);
-                if (((!opty) || (ad != 0)))                 {
-                    ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), "'?' needs a Result operand", ct_grammar_PsUtilNs_path());
-                    return (const char *)(0);
-                }
-                otag = self->e->slices.types->__grammar_exprtry_vptr->result_tag_text(self->e->slices.types, opty);
-                if ((!otag))                 {
-                    ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), "'?' needs a Result operand", ct_grammar_PsUtilNs_path());
-                    return (const char *)(0);
-                }
-                struct symbols_AdtTable * _ct_tmp141 = ct_symbols_Symbols_adt(self->e->wire.sym);
-                oi = _ct_tmp141->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp141->regs->inst, otag);
-                oval = self->e->slices.types->__grammar_exprtry_vptr->result_cols_text(self->e->slices.types, oi, (&oerr));
-                if ((!oval))                 {
-                    ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), "'?' needs a Result operand", ct_grammar_PsUtilNs_path());
-                    return (const char *)(0);
-                }
-                if ((!ct_symbols_Symbols_ctx(self->e->wire.sym)->ret_type[0]))                 {
-                    ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), "'?' is not allowed here", ct_grammar_PsUtilNs_path());
-                    return (const char *)(0);
-                }
-                if (strcmp(ct_symbols_Symbols_ctx(self->e->wire.sym)->ret_type, "void") != 0)                 {
-                    rtag = self->e->slices.types->__grammar_exprtry_vptr->result_tag_text(self->e->slices.types, ct_symbols_Symbols_ctx(self->e->wire.sym)->ret_type);
-                    if ((!rtag))                     {
-                        ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), "postfix '?' needs a function returning Result", ct_grammar_PsUtilNs_path());
-                        return (const char *)(0);
-                    }
-                    struct symbols_AdtTable * _ct_tmp142 = ct_symbols_Symbols_adt(self->e->wire.sym);
-                    oi = _ct_tmp142->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp142->regs->inst, rtag);
-                    rval = self->e->slices.types->__grammar_exprtry_vptr->result_cols_text(self->e->slices.types, oi, (&rerr));
-                    if ((!rval))                     {
-                        ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), "postfix '?' needs a function returning Result", ct_grammar_PsUtilNs_path());
-                        return (const char *)(0);
-                    }
-                    if (strcmp(oerr, rerr) != 0)                     {
-                        ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), ct_source_ct_scratch_fmt("'?': expected error type '%s', got '%s'", rerr, oerr), ct_grammar_PsUtilNs_path());
+            case 11:
+                {
+                    {
+                        int op = (int)((*ct_ast_Arena_node(self->e->wire.arena, n)).aux);
+                        if (((((op >= B_LT) && (op <= B_NE)) || (op == B_AND)) || (op == B_OR)))                         {
+                            return "int";
+                        }
+                        if ((((((((op >= B_ADD) && (op <= B_MOD)) || (op == B_XOR)) || (op == B_BAND)) || (op == B_BOR)) || (op == B_SHL)) || (op == B_SHR)))                         {
+                            int zl = 0;
+                            int zr = 0;
+                            const char * l = ct_ck_type_text(self, (*ct_ast_Arena_node(self->e->wire.arena, n)).a, (&zl));
+                            const char * r = ct_ck_type_text(self, (*ct_ast_Arena_node(self->e->wire.arena, n)).b, (&zr));
+                            if (((!l) || (!r)))                             {
+                                return (const char *)(0);
+                            }
+                            if (((strcmp(l, "double") == 0) || (strcmp(r, "double") == 0)))                             {
+                                return "double";
+                            }
+                            if (((strcmp(l, "int") == 0) && (strcmp(r, "int") == 0)))                             {
+                                return "int";
+                            }
+                            return (const char *)(0);
+                        }
                         return (const char *)(0);
                     }
                 }
-                return oval;
-            }
-        }
-        else if (_ct_match139.tag == 72)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 73)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 74)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 75)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 76)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 77)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 78)         {
-            if (((((*ct_ast_Arena_node(self->e->wire.arena, n)).sflags & 8) != 0) && (*ct_ast_Arena_node(self->e->wire.arena, n)).text2[0]))             {
-                return (*ct_ast_Arena_node(self->e->wire.arena, n)).text2;
-            }
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 79)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 80)         {
-            return (const char *)(0);
-        }
-        else if (_ct_match139.tag == 81)         {
-            return ct_grammar_Expr_chk_type_static_text(self->e, n);
-        }
-        else if (_ct_match139.tag == 82)         {
-            return (const char *)(0);
-        }
-        else         {
-            return (const char *)(0);
+                break;
+            case 12:
+                {
+                    return (const char *)(0);
+                }
+            case 13:
+                {
+                    return (const char *)(0);
+                }
+            case 14:
+                {
+                    return (const char *)(0);
+                }
+            case 15:
+                {
+                    return (const char *)(0);
+                }
+            case 16:
+                {
+                    return (const char *)(0);
+                }
+            case 17:
+                {
+                    {
+                        int op = (int)((*ct_ast_Arena_node(self->e->wire.arena, n)).aux);
+                        if (((op == U_NOT) || (op == U_BNOT)))                         {
+                            return "int";
+                        }
+                        if (op == U_NEG)                         {
+                            int z = 0;
+                            const char * t = ct_ck_type_text(self, (*ct_ast_Arena_node(self->e->wire.arena, n)).a, (&z));
+                            if ((!t))                             {
+                                return (const char *)(0);
+                            }
+                            if (((strcmp(t, "int") != 0) && (strcmp(t, "double") != 0)))                             {
+                                return (const char *)(0);
+                            }
+                            return t;
+                        }
+                        return (const char *)(0);
+                    }
+                }
+                break;
+            case 18:
+                {
+                    return (const char *)(0);
+                }
+            case 19:
+                {
+                    return (const char *)(0);
+                }
+            case 20:
+                {
+                    return (const char *)(0);
+                }
+            case 21:
+                {
+                    return (const char *)(0);
+                }
+            case 22:
+                {
+                    return (const char *)(0);
+                }
+            case 23:
+                {
+                    return (const char *)(0);
+                }
+            case 24:
+                {
+                    return ct_grammar_Expr_chk_type_static_text(self->e, n);
+                }
+            case 25:
+                {
+                    return ct_grammar_Expr_chk_type_static_text(self->e, n);
+                }
+            case 26:
+                {
+                    return ct_grammar_Expr_chk_type_static_text(self->e, n);
+                }
+            case 27:
+                {
+                    return ct_grammar_Expr_chk_type_static_text(self->e, n);
+                }
+            case 28:
+                {
+                    return ct_grammar_Expr_chk_type_static_text(self->e, n);
+                }
+            case 29:
+                {
+                    return (const char *)(0);
+                }
+            case 30:
+                {
+                    return ct_grammar_Expr_chk_type_static_text(self->e, n);
+                }
+            case 31:
+                {
+                    return (const char *)(0);
+                }
+            case 32:
+                {
+                    return (const char *)(0);
+                }
+            case 33:
+                {
+                    return (const char *)(0);
+                }
+            case 34:
+                {
+                    return (const char *)(0);
+                }
+            case 35:
+                {
+                    return (*ct_ast_Arena_node(self->e->wire.arena, n)).text;
+                }
+            case 36:
+                {
+                    return (const char *)(0);
+                }
+            case 37:
+                {
+                    {
+                        int z1 = 0;
+                        int z2 = 0;
+                        int b1 = (*ct_ast_Arena_node(self->e->wire.arena, n)).b;
+                        int b2 = (*ct_ast_Arena_node(self->e->wire.arena, n)).c;
+                        int l1 = 0;
+                        int l2 = 0;
+                        const char * t1 = ct_ck_type_text(self, b1, (&z1));
+                        const char * t2 = ct_ck_type_text(self, b2, (&z2));
+                        if (((!t1) || (!t2)))                         {
+                            return (const char *)(0);
+                        }
+                        if (b1 >= 0)                         {
+                            int k1 = (*ct_ast_Arena_node(self->e->wire.arena, b1)).kind;
+                            if (k1 == N_NUM)                             {
+                                l1 = 1;
+                            }
+                            if ((((((!l1) && (k1 == N_UNARY)) && ((*ct_ast_Arena_node(self->e->wire.arena, b1)).aux == 1)) && ((*ct_ast_Arena_node(self->e->wire.arena, b1)).a >= 0)) && ((*ct_ast_Arena_node(self->e->wire.arena, (*ct_ast_Arena_node(self->e->wire.arena, b1)).a)).kind == N_NUM)))                             {
+                                l1 = 1;
+                            }
+                            if ((((!l1) && (k1 == N_STR)) && (ct_ast_StrPool_at(ct_ast_StrPool_get(), (int)((*ct_ast_Arena_node(self->e->wire.arena, b1)).num))[0] == '\'')))                             {
+                                l1 = 1;
+                            }
+                        }
+                        if (b2 >= 0)                         {
+                            int k2 = (*ct_ast_Arena_node(self->e->wire.arena, b2)).kind;
+                            if (k2 == N_NUM)                             {
+                                l2 = 1;
+                            }
+                            if ((((((!l2) && (k2 == N_UNARY)) && ((*ct_ast_Arena_node(self->e->wire.arena, b2)).aux == 1)) && ((*ct_ast_Arena_node(self->e->wire.arena, b2)).a >= 0)) && ((*ct_ast_Arena_node(self->e->wire.arena, (*ct_ast_Arena_node(self->e->wire.arena, b2)).a)).kind == N_NUM)))                             {
+                                l2 = 1;
+                            }
+                            if ((((!l2) && (k2 == N_STR)) && (ct_ast_StrPool_at(ct_ast_StrPool_get(), (int)((*ct_ast_Arena_node(self->e->wire.arena, b2)).num))[0] == '\'')))                             {
+                                l2 = 1;
+                            }
+                        }
+                        if (strcmp(t1, t2) != 0)                         {
+                            if ((l1 && (!l2)))                             {
+                                return t2;
+                            }
+                            if ((l2 && (!l1)))                             {
+                                return t1;
+                            }
+                            return (const char *)(0);
+                        }
+                        return t1;
+                    }
+                }
+                break;
+            case 38:
+                {
+                    return (const char *)(0);
+                }
+            case 39:
+                {
+                    return (const char *)(0);
+                }
+            case 40:
+                {
+                    return (const char *)(0);
+                }
+            case 41:
+                {
+                    return (const char *)(0);
+                }
+            case 42:
+                {
+                    return (const char *)(0);
+                }
+            case 43:
+                {
+                    return (const char *)(0);
+                }
+            case 44:
+                {
+                    return (const char *)(0);
+                }
+            case 45:
+                {
+                    return (const char *)(0);
+                }
+            case 46:
+                {
+                    return (const char *)(0);
+                }
+            case 47:
+                {
+                    return (const char *)(0);
+                }
+            case 48:
+                {
+                    return (const char *)(0);
+                }
+            case 49:
+                {
+                    return (const char *)(0);
+                }
+            case 50:
+                {
+                    return (const char *)(0);
+                }
+            case 51:
+                {
+                    return (const char *)(0);
+                }
+            case 52:
+                {
+                    return (const char *)(0);
+                }
+            case 53:
+                {
+                    return (const char *)(0);
+                }
+            case 54:
+                {
+                    return "double";
+                }
+            case 55:
+                {
+                    return (const char *)(0);
+                }
+            case 56:
+                {
+                    return (const char *)(0);
+                }
+            case 57:
+                {
+                    return (const char *)(0);
+                }
+            case 58:
+                {
+                    return (const char *)(0);
+                }
+            case 59:
+                {
+                    return (const char *)(0);
+                }
+            case 60:
+                {
+                    return (const char *)(0);
+                }
+            case 61:
+                {
+                    return (const char *)(0);
+                }
+            case 62:
+                {
+                    return (const char *)(0);
+                }
+            case 63:
+                {
+                    return (const char *)(0);
+                }
+            case 64:
+                {
+                    return (const char *)(0);
+                }
+            case 65:
+                {
+                    return (const char *)(0);
+                }
+            case 66:
+                {
+                    return (const char *)(0);
+                }
+            case 67:
+                {
+                    return (const char *)(0);
+                }
+            case 68:
+                {
+                    return (const char *)(0);
+                }
+            case 69:
+                {
+                    return (const char *)(0);
+                }
+            case 70:
+                {
+                    return (const char *)(0);
+                }
+            case 71:
+                {
+                    {
+                        int ad = 0;
+                        const char * opty;
+                        const char * otag;
+                        const char * oval;
+                        const char * oerr;
+                        const char * rtag;
+                        const char * rval;
+                        const char * rerr;
+                        int oi;
+                        int line = (*ct_ast_Arena_node(self->e->wire.arena, n)).line;
+                        int col = (int)((*ct_ast_Arena_node(self->e->wire.arena, n)).num);
+                        opty = self->e->slices.static_type->__grammar_exprstatictypectypeops_vptr->static_ctype_text(self->e->slices.static_type, (*ct_ast_Arena_node(self->e->wire.arena, n)).a, (&ad), 0);
+                        if (((!opty) || (ad != 0)))                         {
+                            ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), "'?' needs a Result operand", ct_grammar_PsUtilNs_path());
+                            return (const char *)(0);
+                        }
+                        otag = self->e->slices.types->__grammar_exprtry_vptr->result_tag_text(self->e->slices.types, opty);
+                        if ((!otag))                         {
+                            ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), "'?' needs a Result operand", ct_grammar_PsUtilNs_path());
+                            return (const char *)(0);
+                        }
+                        struct symbols_AdtTable * _ct_tmp141 = ct_symbols_Symbols_adt(self->e->wire.sym);
+                        oi = _ct_tmp141->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp141->regs->inst, otag);
+                        oval = self->e->slices.types->__grammar_exprtry_vptr->result_cols_text(self->e->slices.types, oi, (&oerr));
+                        if ((!oval))                         {
+                            ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), "'?' needs a Result operand", ct_grammar_PsUtilNs_path());
+                            return (const char *)(0);
+                        }
+                        if ((!ct_symbols_Symbols_ctx(self->e->wire.sym)->ret_type[0]))                         {
+                            ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), "'?' is not allowed here", ct_grammar_PsUtilNs_path());
+                            return (const char *)(0);
+                        }
+                        if (strcmp(ct_symbols_Symbols_ctx(self->e->wire.sym)->ret_type, "void") != 0)                         {
+                            rtag = self->e->slices.types->__grammar_exprtry_vptr->result_tag_text(self->e->slices.types, ct_symbols_Symbols_ctx(self->e->wire.sym)->ret_type);
+                            if ((!rtag))                             {
+                                ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), "postfix '?' needs a function returning Result", ct_grammar_PsUtilNs_path());
+                                return (const char *)(0);
+                            }
+                            struct symbols_AdtTable * _ct_tmp142 = ct_symbols_Symbols_adt(self->e->wire.sym);
+                            oi = _ct_tmp142->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp142->regs->inst, rtag);
+                            rval = self->e->slices.types->__grammar_exprtry_vptr->result_cols_text(self->e->slices.types, oi, (&rerr));
+                            if ((!rval))                             {
+                                ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), "postfix '?' needs a function returning Result", ct_grammar_PsUtilNs_path());
+                                return (const char *)(0);
+                            }
+                            if (strcmp(oerr, rerr) != 0)                             {
+                                ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), ct_source_ct_scratch_fmt("'?': expected error type '%s', got '%s'", rerr, oerr), ct_grammar_PsUtilNs_path());
+                                return (const char *)(0);
+                            }
+                        }
+                        return oval;
+                    }
+                }
+                break;
+            case 72:
+                {
+                    return (const char *)(0);
+                }
+            case 73:
+                {
+                    return (const char *)(0);
+                }
+            case 74:
+                {
+                    return (const char *)(0);
+                }
+            case 75:
+                {
+                    return (const char *)(0);
+                }
+            case 76:
+                {
+                    return (const char *)(0);
+                }
+            case 77:
+                {
+                    return (const char *)(0);
+                }
+            case 78:
+                {
+                    if (((((*ct_ast_Arena_node(self->e->wire.arena, n)).sflags & 8) != 0) && (*ct_ast_Arena_node(self->e->wire.arena, n)).text2[0]))                     {
+                        return (*ct_ast_Arena_node(self->e->wire.arena, n)).text2;
+                    }
+                    return (const char *)(0);
+                }
+            case 79:
+                {
+                    return (const char *)(0);
+                }
+            case 80:
+                {
+                    return (const char *)(0);
+                }
+            case 81:
+                {
+                    return ct_grammar_Expr_chk_type_static_text(self->e, n);
+                }
+            case 82:
+                {
+                    return (const char *)(0);
+                }
+            case 83:
+                {
+                    return (const char *)(0);
+                }
+            default: { extern void abort(void); abort(); }
         }
     }
 }

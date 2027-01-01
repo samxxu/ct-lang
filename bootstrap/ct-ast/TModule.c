@@ -1039,35 +1039,56 @@ void ct_tir_TModule_tmod_report(struct tir_TModule *self, const char * unit, dou
     tvar = 0;
     tun = 0;
     for (i = 0; i < _self->pools.nexprs; i++)     {
-        int _ct_match754 __attribute__((unused)) = (_self->pools.exprs[i].target_kind);
-        if (1 && (_ct_match754 == 0))         {
-            tun++;
-        }
-        else if (1 && (_ct_match754 == 1))         {
-            td++;
-        }
-        else if (1 && (_ct_match754 == 2))         {
-            ti++;
-        }
-        else if (1 && (_ct_match754 == 3))         {
-            tv++;
-        }
-        else if (1 && (_ct_match754 == 4))         {
-            tx++;
-        }
-        else if (1 && (_ct_match754 == 5))         {
-            tr++;
-        }
-        else if (1 && (_ct_match754 == 6))         {
-            tc++;
-        }
-        else if (1 && (_ct_match754 == 7))         {
-            tb++;
-        }
-        else if (1 && (_ct_match754 == 8))         {
-            tvar++;
-        }
-        else         {
+        int _ct_match772 __attribute__((unused)) = (_self->pools.exprs[i].target_kind);
+        switch (_ct_match772) {
+            case 0:
+                {
+                    tun++;
+                }
+                break;
+            case 1:
+                {
+                    td++;
+                }
+                break;
+            case 2:
+                {
+                    ti++;
+                }
+                break;
+            case 3:
+                {
+                    tv++;
+                }
+                break;
+            case 4:
+                {
+                    tx++;
+                }
+                break;
+            case 5:
+                {
+                    tr++;
+                }
+                break;
+            case 6:
+                {
+                    tc++;
+                }
+                break;
+            case 7:
+                {
+                    tb++;
+                }
+                break;
+            case 8:
+                {
+                    tvar++;
+                }
+                break;
+            default:
+                {
+                }
         }
     }
     _self->stats.stat_ms += ms;

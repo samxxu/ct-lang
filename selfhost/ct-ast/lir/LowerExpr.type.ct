@@ -432,6 +432,14 @@ methods LowerSession {
                 k--;
             if (k >= 0 && (t[k] == '.' || (t[k] == '>' && k >= 1 && t[k - 1] == '-')))
                 member = 1;
+            if (!member && self->sym && self->sym->ctx()->self_mode
+                && j - i == 4 && t[i] == 's' && t[i + 1] == 'e'
+                && t[i + 2] == 'l' && t[i + 3] == 'f') {
+                b[o++] = '_'; b[o++] = 's'; b[o++] = 'e';
+                b[o++] = 'l'; b[o++] = 'f';
+                i = j;
+                continue;
+            }
             if (!member) {
                 for (di = 0; di < self->cursor.m->pools_view()->ndecls; di++)
                     if (self->cursor.m->pools_view()->decls[di].body > 0

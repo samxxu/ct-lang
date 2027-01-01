@@ -1167,6 +1167,9 @@ pub struct Adt {
     int  tcap;
     int  tmpl;                  /* template ADT row for an instance, -1 otherwise */
     int  emitted;               /* the layout writer already printed this row */
+    /* LANG-79 E1: a virtual row for the built-in Option/Result struct. 1 =
+       Option (has/value), 2 = Result (ok/value/err); never laid out or owned. */
+    int  bridge;
 }
 /* The row whose C tag (or, as a fallback, source name) is `name`; -1 otherwise. */
 /* Phase 84 fix (F1): the ADT row behind a *type spelling* -- `struct T`,
@@ -3045,17 +3048,26 @@ impl StructOps for AdtTable {
         const char *rn;
         int a;
 
+        struct Adt *arows;
+        int an;
         if (!spelling || !spelling[0]) return -1;
         raw = TypeTextNs::adt_strip_text(spelling);
         if (!raw || !raw[0]) return -1;
+        arows = self->owner->registries.adt.ct_adts(&an);
         a = self->owner->registries.adt.ct_adt_find(raw);
-        if (a >= 0) return a;
+        if (a >= 0) {
+            if (arows && a < an && arows[a].bridge) a = -1;
+            else return a;
+        }
         rn = self->owner->bares.resolve_type_text(raw);
         if (rn && rn[0] && strcmp(rn, raw) != 0) {
             base = TypeTextNs::adt_strip_text(rn);
             if (base) {
                 a = self->owner->registries.adt.ct_adt_find(base);
-                if (a >= 0) return a;
+                if (a >= 0) {
+                    if (arows && a < an && arows[a].bridge) a = -1;
+                    else return a;
+                }
             }
         }
         /* a typedef alias records `struct <tag>` as its target (F1) */
@@ -3064,7 +3076,10 @@ impl StructOps for AdtTable {
             base = TypeTextNs::adt_strip_text(tgt);
             if (base) {
                 a = self->owner->registries.adt.ct_adt_find(base);
-                if (a >= 0) return a;
+                if (a >= 0) {
+                    if (arows && a < an && arows[a].bridge) a = -1;
+                    else return a;
+                }
             }
         }
         if (rn && rn[0] && strcmp(rn, raw) != 0) {
@@ -3073,7 +3088,10 @@ impl StructOps for AdtTable {
                 base = TypeTextNs::adt_strip_text(tgt);
                 if (base) {
                     a = self->owner->registries.adt.ct_adt_find(base);
-                    if (a >= 0) return a;
+                    if (a >= 0) {
+                        if (arows && a < an && arows[a].bridge) a = -1;
+                        else return a;
+                    }
                 }
             }
         }
@@ -3979,10 +3997,7 @@ impl InstOps for InstReg {
        the original spelling and reports its own diagnostic. */
     int ct_inst_resolve(const char *in, char *out, int cap)
     {
-        const char *name;
-        const char *tail;
-        const char *enc;
-        const char *cc;
+        const char *name, *tail, *enc, *cc;
         Vec<char *> args;
         int need, nargs, found, k, j, nins, ok;
         struct StructInst *ins;
@@ -4368,6 +4383,7 @@ impl AdtOps for AdtReg {
         a[i].tcap = 0;
         a[i].tmpl = -1;
         a[i].emitted = 0;
+        a[i].bridge = 0;
         self->nrows++;
         return i;
     }

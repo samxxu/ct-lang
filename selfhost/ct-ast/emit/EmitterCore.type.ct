@@ -417,7 +417,11 @@ pub void emit_raw_c_text( const char *t, int len){
             name = source::InternNs::intern_len(t + i, j - i);
             struct FnRegistry *w11_fns_131 = self->env.sym->fns();
             fi = name ? w11_fns_131->find_func(name) : -1;
-            if (!member && fi >= 0
+            if (!member && self->env.sym->ctx()->self_mode && name
+                && name[0] == 's' && name[1] == 'e' && name[2] == 'l'
+                && name[3] == 'f' && name[4] == 0)
+                fputs("_self", self->env.out);
+            else if (!member && fi >= 0
                 && !w11_fns_131->fn_at(fi)->is_extern
                 && strcmp(w11_fns_131->fn_at(fi)->cname, "main") != 0)
                 fputs(EmitName::export_name(name), self->env.out);

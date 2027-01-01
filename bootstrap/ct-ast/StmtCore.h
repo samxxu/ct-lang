@@ -246,6 +246,7 @@ struct grammar_StmtMatchHost {
     int last_yield_line;
     int last_yield_col;
     int last_yield_count;
+    int arm_type_literal;
     const struct grammar_StmtMatch_vtbl *__grammar_stmtmatch_vptr;
     const struct grammar_StmtMatchPatternOps_vtbl *__grammar_stmtmatchpatternops_vptr;
     const struct grammar_StmtMatchExprOps_vtbl *__grammar_stmtmatchexprops_vptr;

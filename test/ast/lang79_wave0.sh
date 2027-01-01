@@ -18,12 +18,14 @@ bad() { fail=$((fail + 1)); echo "FAIL lang79: $1${2:+: $2}" >&2; }
 
 # ---------------------------------------------------------------- E1 bridge --
 if CT_CORE_DIR="$core" "$CT" "$root/test/ast/adt_builtin_opt_res/prog.ct" -o "$tmp/opt.c" >"$tmp/opt.log" 2>&1; then
-    if grep -q '_ct_match0.has ==' "$tmp/opt.c" && grep -q '_ct_match0.ok ==' "$tmp/opt.c" \
-       && grep -q '_ct_match0.value' "$tmp/opt.c" && grep -q '_ct_match0.err' "$tmp/opt.c" \
-       && ! grep -q '_ct_match0.tag' "$tmp/opt.c"; then
+    if grep -Eq '_ct_match[0-9]+\.has' "$tmp/opt.c" \
+       && grep -Eq '_ct_match[0-9]+\.ok' "$tmp/opt.c" \
+       && grep -Eq '_ct_match[0-9]+\.value' "$tmp/opt.c" \
+       && grep -Eq '_ct_match[0-9]+\.err' "$tmp/opt.c" \
+       && ! grep -Eq '_ct_match[0-9]+\.tag' "$tmp/opt.c"; then
         ok "E1: Option/Result match lowers to has/ok/value/err"
     else
-        bad "E1 emitted shape" "$(grep -m3 '_ct_match0' "$tmp/opt.c" | tr '\n' ' ')"
+        bad "E1 emitted shape" "$(grep -m3 '_ct_match' "$tmp/opt.c" | tr '\n' ' ')"
     fi
 else
     bad "E1 fixture compile" "$(head -4 "$tmp/opt.log" | tr '\n' ' ')"
@@ -128,7 +130,7 @@ fi
 
 # ---------------------------------------------------------------- E3 syntax --
 if CT_CORE_DIR="$core" "$CT" "$root/test/ast/adt_shorthand_subj/prog.ct" -o "$tmp/e3.c" >"$tmp/e3.log" 2>&1; then
-    if grep -q '_self->p.a' "$tmp/e3.c" && ! grep -q 'self->p.a' "$tmp/e3.c" \
+    if grep -q '_self->p.a' "$tmp/e3.c" && ! grep -Eq '(^|[^_])self->p\.a' "$tmp/e3.c" \
        && "$CC" -Wall -Wextra -std=c99 "$tmp/e3.c" -o "$tmp/e3.bin" >"$tmp/e3cc.log" 2>&1 \
        && [ "$("$tmp/e3.bin")" = "2 7 3 5" ]; then
         ok "E3: shorthand variants, method-call subject and compound-literal self"

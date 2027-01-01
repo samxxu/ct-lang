@@ -315,7 +315,8 @@ struct emit_EmitStmtMiscOps_iface {
 struct emit_EmitMatchOps_vtbl {
     int (*em_node_case)(void *, int, int, int);
     int (*em_node_match)(void *, int, int, int);
-    int (*emit_arm_conds)(void *, int, int, int *);
+    int (*match_is_switchable)(void *, int);
+    int (*emit_arm_conds)(void *, int, int, int, int *);
     int (*emit_match_arm)(void *, int, int, int, int);
     int (*emit_match_arm_ext)(void *, int, int, int, int);
     int (*match_bind_emit)(void *, int, int, int);

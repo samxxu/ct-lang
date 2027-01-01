@@ -359,10 +359,15 @@ impl ExprNew for ExprAdtCtor {
         /* S1a-0 C2p-4: no MAX_TEXT bound here -- the lookahead only asks
            whether a name and `(` follow, and a 2000-byte variant name must
            still reach the constructor reader. */
-        while ((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z')
-               || (*p >= '0' && *p <= '9') || *p == '_') {
-            i++;
-            p++;
+        {
+            int ns_off = (int)(p - self->e->wire.stream.src());
+            while ((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z')
+                   || (*p >= '0' && *p <= '9') || *p == '_') {
+                i++;
+                p++;
+            }
+            if (i == 8 && strncmp(self->e->wire.stream.src() + ns_off, "from_tag", 8) == 0)
+                return 0;
         }
         if (i == 0) return 0;
         while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') p++;

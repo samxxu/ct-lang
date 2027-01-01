@@ -99,8 +99,9 @@ def check(root, report=False):
         for e in errs:
             print("dogfood-adt: FAIL: %s" % e, file=sys.stderr)
         return 1
-    print("dogfood-adt: OK (%s)"
-          % " ".join("%s=%d" % (n, cur[n]) for n, _ in ADT_SIGNALS))
+    print("dogfood-adt: OK (%s) [match-wildcard-over-kind report: wildcard_kind=%d]"
+          % (" ".join("%s=%d" % (n, cur[n]) for n, _ in ADT_SIGNALS),
+             cur.get("wildcard_kind", 0)))
     return 0
 
 
@@ -210,7 +211,7 @@ def selftest():
         cur = adt_totals(scan_adt(work))
         want = {"synthetic_match_cast": 1, "tag_elseif_chains": 1,
                 "tag_define_copies": 2, "payload_adt_enums": 1,
-                "payload_match_arms": 1}
+                "payload_match_arms": 1, "wildcard_kind": 0}
         if cur != want:
             print("dogfood_adt_check selftest: FAIL: fixture counts %s != %s"
                   % (cur, want))

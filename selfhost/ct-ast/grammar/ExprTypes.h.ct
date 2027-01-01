@@ -1126,13 +1126,40 @@ static const char *ck_type_text(struct ExprTypesHost *self, int n, int *is_zero)
                     NodeKind.NK_SIZEOF() => { return (const char *)0; }
                     NodeKind.NK_TERN() => {
         {
-                    /* Both arms must agree; the node's value type is that type. */
+                    /* Both arms must agree; an integer literal branch follows the
+                       type the other branch establishes (`c ? long_var : 2`). */
                     int z1 = 0;
                     int z2 = 0;
-                    const char *t1 = ck_type_text(self, (*self->e->wire.arena->node(n)).b, &z1);
-                    const char *t2 = ck_type_text(self, (*self->e->wire.arena->node(n)).c, &z2);
+                    int b1 = (*self->e->wire.arena->node(n)).b;
+                    int b2 = (*self->e->wire.arena->node(n)).c;
+                    int l1 = 0;
+                    int l2 = 0;
+                    const char *t1 = ck_type_text(self, b1, &z1);
+                    const char *t2 = ck_type_text(self, b2, &z2);
                     if (!t1 || !t2) return (const char *)0;
-                    if (strcmp(t1, t2) != 0) return (const char *)0;
+                    if (b1 >= 0) {
+                        int k1 = (*self->e->wire.arena->node(b1)).kind;
+                        if (k1 == N_NUM) l1 = 1;
+                        if (!l1 && k1 == N_UNARY && (*self->e->wire.arena->node(b1)).aux == 1
+                            && (*self->e->wire.arena->node(b1)).a >= 0
+                            && (*self->e->wire.arena->node((*self->e->wire.arena->node(b1)).a)).kind == N_NUM) l1 = 1;
+                        if (!l1 && k1 == N_STR
+                            && ast::StrPool::get()->at((int)(*self->e->wire.arena->node(b1)).num)[0] == '\'') l1 = 1;
+                    }
+                    if (b2 >= 0) {
+                        int k2 = (*self->e->wire.arena->node(b2)).kind;
+                        if (k2 == N_NUM) l2 = 1;
+                        if (!l2 && k2 == N_UNARY && (*self->e->wire.arena->node(b2)).aux == 1
+                            && (*self->e->wire.arena->node(b2)).a >= 0
+                            && (*self->e->wire.arena->node((*self->e->wire.arena->node(b2)).a)).kind == N_NUM) l2 = 1;
+                        if (!l2 && k2 == N_STR
+                            && ast::StrPool::get()->at((int)(*self->e->wire.arena->node(b2)).num)[0] == '\'') l2 = 1;
+                    }
+                    if (strcmp(t1, t2) != 0) {
+                        if (l1 && !l2) return t2;
+                        if (l2 && !l1) return t1;
+                        return (const char *)0;
+                    }
                     return t1;
                 }
                     }

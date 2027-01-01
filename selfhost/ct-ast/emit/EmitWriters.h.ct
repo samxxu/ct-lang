@@ -373,7 +373,8 @@ pub trait EmitStmtMiscOps {
 pub trait EmitMatchOps {
     int em_node_case(int n, int ind, int nk);
     int em_node_match(int n, int ind, int nk);
-    int emit_arm_conds(int arm, int k, int *ncond);
+    int match_is_switchable(int n);
+    int emit_arm_conds(int arm, int k, int leading_and, int *ncond);
     int emit_match_arm(int arm, int ind, int k, int ptr);
     int emit_match_arm_ext(int arm, int ind, int k, int set_matched);
     int match_bind_emit(int arm, int ind, int k);
@@ -4228,6 +4229,21 @@ impl EmitExprKindOps for EmitExprKind {
         if (!adts2 || adi2 < 0 || adi2 >= nadts2)
             return ct_host->fail_from(n, "the ADT row is missing");
         v2 = (int)(*ct_host->env.arena->node(n)).num;
+        if (v2 == -2) {
+            int ft = ct_host->into.ntmp;
+            ct_host->into.ntmp++;
+            a2 = (*ct_host->env.arena->node(n)).a;
+            fprintf(ct_host->env.out,
+                    "({ extern void abort(void); int _ct_ft%d = (int)(",
+                    ft);
+            if (a2 < 0) return ct_host->fail_from(n, "from_tag needs an argument");
+            if (ewns->slices.expr->emit_expr( a2) != 0) return -1;
+            fprintf(ct_host->env.out,
+                    "); if (_ct_ft%d < 0 || _ct_ft%d >= %d) { fprintf(stderr, \"%s: from_tag tag %%d is out of range\\n\", _ct_ft%d); abort(); } (struct %s){ .tag = _ct_ft%d }; })",
+                    ft, ft, adts2[adi2].nvariants,
+                    adts2[adi2].name, ft, adts2[adi2].full, ft);
+            return 0;
+        }
         if (v2 < 0 || v2 >= adts2[adi2].nvariants)
             return ct_host->fail_from(n, "the ADT variant row is missing");
         fprintf(ct_host->env.out, "((struct %s){ .tag = %d", adts2[adi2].full, v2);
@@ -7395,13 +7411,12 @@ impl EmitStmtMiscOps for EmitStmtMisc {
         }
         if (!eq || !semi || eq > semi)
             return ct_host->fail_from(arm, "malformed match pattern test");
-        if (leading_and) fputs(" && ", ct_host->env.out);
-        fputs("(", ct_host->env.out);
+        if (leading_and) fputs(" && (", ct_host->env.out);
         fprintf(ct_host->env.out, "_ct_match%d", k);
         fwrite(p, 1, (size_t)(eq - p), ct_host->env.out);
         fputs(" == ", ct_host->env.out);
         fwrite(eq + 1, 1, (size_t)(semi - eq - 1), ct_host->env.out);
-        fputs(")", ct_host->env.out);
+        if (leading_and) fputs(")", ct_host->env.out);
         (*ncond)++;
         return 0;
     }
@@ -7486,16 +7501,21 @@ impl EmitMatchOps for EmitMatch {
         (void)nk;
 
         int k, arm, narm, idx, ptr, tagi, nonadt, ncond, self_deref, ext;
+        int wild, ndone;
+        const char *tagfield, *enc, *p0, *gs, *ge, *eq2, *semi2, *q;
         struct Adt *adts;
         int nadts;
 
         adts = ct_host->env.sym->adt()->regs->adt.ct_adts(&nadts);
         tagi = -1;
         nonadt = (*ct_host->env.arena->node(n)).aux & 4;
+        tagfield = "tag";
         if (!nonadt) {
             tagi = ewns->slices.support->adt_row_for_emit( (*ct_host->env.arena->node(n)).text);
             if (!adts || tagi < 0 || tagi >= nadts)
                 return ct_host->fail_from(n, "the ADT row is missing");
+            if (adts[tagi].bridge == 1) tagfield = "has";
+            else if (adts[tagi].bridge == 2) tagfield = "ok";
         }
         k = ct_host->into.ntmp;
         ct_host->into.ntmp++;
@@ -7512,10 +7532,6 @@ impl EmitMatchOps for EmitMatch {
         else
             fprintf(ct_host->env.out, "struct %s%s_ct_match%d __attribute__((unused)) = (",
                     adts[tagi].full, ptr ? " *" : " ", k);
-        /* LANG-29 S3 / B2: inside an inherent (or trait) method the source `self`
-           is a value, but `self_mode` spells it `_self`, a pointer. A match over
-           that receiver keeps the value form and dereferences here, so the same
-           body compiles inside and outside an impl. */
         if (self_deref) fputs("*(_self)", ct_host->env.out);
         else if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
         fputs(");\n", ct_host->env.out);
@@ -7524,6 +7540,73 @@ impl EmitMatchOps for EmitMatch {
             narm++;
         idx = 0;
         ext = ewns->slices.match->match_extended( n);
+        if (!ext && ewns->slices.match->match_is_switchable( n)) {
+            wild = -1;
+            ewns->slices.expr->emit_indent( ind);
+            fputs("switch (", ct_host->env.out);
+            if (nonadt) fprintf(ct_host->env.out, "_ct_match%d", k);
+            else fprintf(ct_host->env.out, "_ct_match%d%s%s", k, ptr ? "->" : ".", tagfield);
+            fputs(") {\n", ct_host->env.out);
+            for (arm = (*ct_host->env.arena->node(n)).b; arm >= 0;
+                 arm = (*ct_host->env.arena->node(arm)).next) {
+                if ((*ct_host->env.arena->node(arm)).aux & 1) {
+                    wild = arm;
+                    continue;
+                }
+                enc = (*ct_host->env.arena->node(arm)).text4;
+                if (!nonadt && (int)(*ct_host->env.arena->node(arm)).num >= 0
+                    && (!enc || !enc[0])) {
+                    ewns->slices.expr->emit_indent( ind + 1);
+                    fprintf(ct_host->env.out, "case %d:\n", (int)(*ct_host->env.arena->node(arm)).num);
+                } else {
+                    p0 = enc;
+                    while (p0 && *p0) {
+                        gs = p0;
+                        ge = strchr(p0, '|');
+                        eq2 = 0;
+                        semi2 = 0;
+                        if (!ge) { ge = p0; while (*ge) ge++; }
+                        for (q = gs; q < ge; q++) {
+                            if (*q == '=' && !eq2) eq2 = q;
+                            if (*q == ';') { semi2 = q; break; }
+                        }
+                        if (!eq2 || !semi2 || eq2 > semi2)
+                            return ct_host->fail_from(arm, "malformed switchable match arm");
+                        ewns->slices.expr->emit_indent( ind + 1);
+                        fputs("case ", ct_host->env.out);
+                        fwrite(eq2 + 1, 1, (size_t)(semi2 - eq2 - 1), ct_host->env.out);
+                        fputs(":\n", ct_host->env.out);
+                        p0 = *ge ? ge + 1 : ge;
+                    }
+                }
+                if (ewns->slices.match->emit_match_arm( arm, ind + 2, k, ptr) != 0) return -1;
+                {
+                    int body = (*ct_host->env.arena->node(arm)).b;
+                    int last = -1;
+                    int q;
+                    for (q = (*ct_host->env.arena->node(body)).a; q >= 0;
+                         q = (*ct_host->env.arena->node(q)).next) last = q;
+                    if (!(last >= 0 && ((*ct_host->env.arena->node(last)).kind == N_RET
+                                        || (*ct_host->env.arena->node(last)).kind == N_BREAK
+                                        || (*ct_host->env.arena->node(last)).kind == N_CONT
+                                        || (*ct_host->env.arena->node(last)).kind == N_GOTO))) {
+                        ewns->slices.expr->emit_indent( ind + 2);
+                        fputs("break;\n", ct_host->env.out);
+                    }
+                }
+            }
+            if (wild >= 0) {
+                ewns->slices.expr->emit_indent( ind + 1);
+                fputs("default:\n", ct_host->env.out);
+                if (ewns->slices.match->emit_match_arm( wild, ind + 2, k, ptr) != 0) return -1;
+            } else {
+                ewns->slices.expr->emit_indent( ind + 1);
+                fputs("default: { extern void abort(void); abort(); }\n", ct_host->env.out);
+            }
+            ewns->slices.expr->emit_indent( ind);
+            fputs("}\n", ct_host->env.out);
+            return 0;
+        }
         if (ext) {
             ewns->slices.expr->emit_indent( ind);
             fprintf(ct_host->env.out, "int _ct_matched%d __attribute__((unused)) = 0;\n", k);
@@ -7542,12 +7625,14 @@ impl EmitMatchOps for EmitMatch {
                 ewns->slices.expr->emit_indent( ind);
                 fputs("if (", ct_host->env.out);
                 fprintf(ct_host->env.out, "!_ct_matched%d && (", k);
-                if (!nonadt && (int)(*ct_host->env.arena->node(arm)).num >= 0)
-                    fprintf(ct_host->env.out, "_ct_match%d%stag == %d",
-                            k, ptr ? "->" : ".", (int)(*ct_host->env.arena->node(arm)).num);
-                else
-                    fputs("1", ct_host->env.out);
-                if (ewns->slices.match->emit_arm_conds( arm, k, &ncond) != 0) return -1;
+                ndone = 0;
+                if (!nonadt && (int)(*ct_host->env.arena->node(arm)).num >= 0) {
+                    fprintf(ct_host->env.out, "_ct_match%d%s%s == %d",
+                            k, ptr ? "->" : ".", tagfield, (int)(*ct_host->env.arena->node(arm)).num);
+                    ndone = 1;
+                }
+                if (ewns->slices.match->emit_arm_conds( arm, k, ndone, &ncond) != 0) return -1;
+                if (!ndone && ncond == 0) fputs("1", ct_host->env.out);
                 fputs(")) {\n", ct_host->env.out);
                 if (ewns->slices.match->emit_match_arm_ext( arm, ind + 1, k, 1) != 0) return -1;
                 continue;
@@ -7557,12 +7642,14 @@ impl EmitMatchOps for EmitMatch {
                     return ct_host->fail_from(arm, "a wildcard match arm must be the last arm");
                 ewns->slices.expr->emit_indent( ind);
                 fputs(idx == 0 ? "if (" : "else if (", ct_host->env.out);
-                if (!nonadt && (int)(*ct_host->env.arena->node(arm)).num >= 0)
-                    fprintf(ct_host->env.out, "_ct_match%d%stag == %d",
-                            k, ptr ? "->" : ".", (int)(*ct_host->env.arena->node(arm)).num);
-                else
-                    fputs("1", ct_host->env.out);
-                if (ewns->slices.match->emit_arm_conds( arm, k, &ncond) != 0) return -1;
+                ndone = 0;
+                if (!nonadt && (int)(*ct_host->env.arena->node(arm)).num >= 0) {
+                    fprintf(ct_host->env.out, "_ct_match%d%s%s == %d",
+                            k, ptr ? "->" : ".", tagfield, (int)(*ct_host->env.arena->node(arm)).num);
+                    ndone = 1;
+                }
+                if (ewns->slices.match->emit_arm_conds( arm, k, ndone, &ncond) != 0) return -1;
+                if (!ndone && ncond == 0) fputs("1", ct_host->env.out);
                 fputs(") ", ct_host->env.out);
             } else if (narm > 1) {
                 ewns->slices.expr->emit_indent( ind);
@@ -7574,31 +7661,100 @@ impl EmitMatchOps for EmitMatch {
         }
         return 0;
     }
-    int emit_arm_conds(int arm, int k, int *ncond)
+    int match_is_switchable(int n)
+    {
+        struct EmitWritersNs *ewns = EmitWritersNs::get();
+        struct Emitter *ct_host = self->e;
+        int nonadt, ptr, tagi, arm, ok, plen;
+        const char *tf = "tag", *path1 = "", *enc, *p, *eq, *semi, *q, *nx;
+        struct Adt *adts;
+        int nadts;
+        (void)ewns;
+        (void)path1;
+        if (ewns->slices.match->match_extended( n)) return 0;
+        nonadt = (*ct_host->env.arena->node(n)).aux & 4;
+        ptr = (*ct_host->env.arena->node(n)).aux & 1;
+        if (!nonadt) {
+            adts = ct_host->env.sym->adt()->regs->adt.ct_adts(&nadts);
+            tagi = ewns->slices.support->adt_row_for_emit( (*ct_host->env.arena->node(n)).text);
+            if (!adts || tagi < 0 || tagi >= nadts) return 0;
+            if (adts[tagi].bridge == 1) tf = "has";
+            else if (adts[tagi].bridge == 2) tf = "ok";
+        }
+        if (!nonadt) {
+            if (tf[0] == 'h') path1 = ptr ? "->has" : ".has";
+            if (tf[0] == 'o') path1 = ptr ? "->ok" : ".ok";
+            if (tf[0] == 't') path1 = ptr ? "->tag" : ".tag";
+        }
+        plen = 0;
+        while (path1[plen]) plen++;
+        for (arm = (*ct_host->env.arena->node(n)).b; arm >= 0;
+             arm = (*ct_host->env.arena->node(arm)).next) {
+            if ((*ct_host->env.arena->node(arm)).d >= 0) return 0;
+            if ((*ct_host->env.arena->node(arm)).aux & 8) return 0;
+            if ((*ct_host->env.arena->node(arm)).aux & 1) continue;
+            enc = (*ct_host->env.arena->node(arm)).text4;
+            if (!nonadt && (int)(*ct_host->env.arena->node(arm)).num >= 0
+                && (!enc || !enc[0])) continue;
+            if (!enc || !enc[0]) return 0;
+            p = enc;
+            while (*p) {
+                int vlen;
+                eq = 0;
+                semi = 0;
+                for (q = p; *q && *q != '|'; q++) {
+                    if (*q == '=' && !eq) eq = q;
+                    if (*q == ';') { semi = q; break; }
+                }
+                if (!eq || !semi || eq > semi) return 0;
+                if (nonadt) {
+                    if (eq != p) return 0;
+                } else {
+                    if ((int)(eq - p) != plen) return 0;
+                    if (strncmp(p, path1, (size_t)(eq - p)) != 0) return 0;
+                }
+                vlen = (int)(semi - eq - 1);
+                if (vlen <= 0) return 0;
+                for (q = eq + 1; q < semi; q++)
+                    if (!((*q >= '0' && *q <= '9') || (q == eq + 1 && *q == '-')))
+                        return 0;
+                nx = semi + 1;
+                if (*nx == '|') p = nx + 1;
+                else if (*nx == 0) p = nx;
+                else return 0;
+            }
+            ok = 1;
+            if (!ok) return 0;
+        }
+        return 1;
+    }
+    int emit_arm_conds(int arm, int k, int leading_and, int *ncond)
     {
         struct EmitWritersNs *ewns = EmitWritersNs::get();
         struct Emitter *ct_host = self->e;
         (void)ct_host;
-        const char *enc;
-        const char *p;
+        const char *enc, *p;
+        int first;
 
         *ncond = 0;
         enc = (*ct_host->env.arena->node(arm)).text4;
         if (!enc || !enc[0]) return 0;
         if (!strchr(enc, '|')) {
-            /* the S4 shape, byte for byte */
+            first = leading_and;
             p = enc;
             while (*p) {
                 const char *semi;
-                if (ewns->slices.misc->emit_cond_row( arm, p, p + strlen(p), k, 1, ncond) != 0)
+                if (ewns->slices.misc->emit_cond_row( arm, p, p + strlen(p), k, first, ncond) != 0)
                     return -1;
+                first = 1;
                 semi = p;
                 while (*semi && *semi != ';') semi++;
                 p = *semi ? semi + 1 : semi;
             }
             return 0;
         }
-        fputs(" && (", ct_host->env.out);
+        if (leading_and) fputs(" && ", ct_host->env.out);
+        fputs("(", ct_host->env.out);
         {
             int gi = 0;
             for (;;) {
@@ -7899,9 +8055,8 @@ impl EmitMatchOps for EmitMatch {
         struct EmitWritersNs *ewns = EmitWritersNs::get();
         struct Emitter *ct_host = self->e;
         (void)ct_host;
-        int k, arm, narm, idx, ptr, tagi, self_deref, ext;
-        const char *rtype;
-        const char *rnorm;
+        int k, arm, narm, idx, ptr, tagi, self_deref, ext, wild, ndone;
+        const char *rtype, *rnorm, *tagfield, *enc, *p0, *gs, *ge, *eq2, *semi2, *q;
         struct Adt *adts;
         int nadts;
 
@@ -7911,15 +8066,13 @@ impl EmitMatchOps for EmitMatch {
         tagi = ewns->slices.support->adt_row_for_emit( (*ct_host->env.arena->node(n)).text);
         if (!adts || tagi < 0 || tagi >= nadts)
             return ct_host->fail_from(n, "the ADT row is missing");
+        tagfield = "tag";
+        if (adts[tagi].bridge == 1) tagfield = "has";
+        else if (adts[tagi].bridge == 2) tagfield = "ok";
         k = ct_host->into.ntmp;
         ct_host->into.ntmp++;
         ptr = (*ct_host->env.arena->node(n)).aux;
-        /* S1a-0 C2p-6: the result type is a pool text; the old 160-byte rows cut
-           a 2000-byte struct name into an incomplete type in `_ct_mresN`. */
         rtype = (*ct_host->env.arena->node(n)).text2;
-        /* v1-PH-2 S6: inside a generic impl body the arm type may still be the
-           block's parameter (`T`); substitute it before normalising, or the
-           temporary would be declared as the literal name `T`. */
         {
             const char *rsub = semantics::OwnText::emit_gsub_type_text(own_host(), rtype);
             if (rsub) rtype = rsub;
@@ -7957,6 +8110,89 @@ impl EmitMatchOps for EmitMatch {
             narm++;
         idx = 0;
         ext = ewns->slices.match->match_extended( n);
+        if (!ext && ind >= 0 && ewns->slices.match->match_is_switchable( n)) {
+            wild = -1;
+            ewns->slices.expr->emit_indent( ind);
+            fputs("switch (", ct_host->env.out);
+            fprintf(ct_host->env.out, "_ct_match%d%s%s", k, ptr ? "->" : ".", tagfield);
+            fputs(") {\n", ct_host->env.out);
+            for (arm = (*ct_host->env.arena->node(n)).b; arm >= 0;
+                 arm = (*ct_host->env.arena->node(arm)).next) {
+                if ((*ct_host->env.arena->node(arm)).aux & 1) {
+                    wild = arm;
+                    continue;
+                }
+                if ((*ct_host->env.arena->node(arm)).c >= 0) {
+                    int asg = (*ct_host->env.arena->node(arm)).c;
+                    int tv = (*ct_host->env.arena->node(asg)).a;
+                    if (tv >= 0) {
+                        (*ct_host->env.arena->node(tv)).text2 = source::ct_internf("_ct_mres%d", k);
+                        if (!(*ct_host->env.arena->node(tv)).text2) return ct_host->fail("out of memory");
+                    }
+                }
+                enc = (*ct_host->env.arena->node(arm)).text4;
+                if ((int)(*ct_host->env.arena->node(arm)).num >= 0
+                    && (!enc || !enc[0])) {
+                    ewns->slices.expr->emit_indent( ind + 1);
+                    fprintf(ct_host->env.out, "case %d:\n", (int)(*ct_host->env.arena->node(arm)).num);
+                } else {
+                    p0 = enc;
+                    while (p0 && *p0) {
+                        gs = p0;
+                        ge = strchr(p0, '|');
+                        eq2 = 0;
+                        semi2 = 0;
+                        if (!ge) { ge = p0; while (*ge) ge++; }
+                        for (q = gs; q < ge; q++) {
+                            if (*q == '=' && !eq2) eq2 = q;
+                            if (*q == ';') { semi2 = q; break; }
+                        }
+                        if (!eq2 || !semi2 || eq2 > semi2)
+                            return ct_host->fail_from(arm, "malformed switchable match arm");
+                        ewns->slices.expr->emit_indent( ind + 1);
+                        fputs("case ", ct_host->env.out);
+                        fwrite(eq2 + 1, 1, (size_t)(semi2 - eq2 - 1), ct_host->env.out);
+                        fputs(":\n", ct_host->env.out);
+                        p0 = *ge ? ge + 1 : ge;
+                    }
+                }
+                if (ewns->slices.match->emit_match_arm( arm, ind + 2, k, ptr) != 0) return -1;
+                {
+                    int body = (*ct_host->env.arena->node(arm)).b;
+                    int last = -1;
+                    int q;
+                    for (q = (*ct_host->env.arena->node(body)).a; q >= 0;
+                         q = (*ct_host->env.arena->node(q)).next) last = q;
+                    if (!(last >= 0 && ((*ct_host->env.arena->node(last)).kind == N_RET
+                                        || (*ct_host->env.arena->node(last)).kind == N_BREAK
+                                        || (*ct_host->env.arena->node(last)).kind == N_CONT
+                                        || (*ct_host->env.arena->node(last)).kind == N_GOTO))) {
+                        ewns->slices.expr->emit_indent( ind + 2);
+                        fputs("break;\n", ct_host->env.out);
+                    }
+                }
+            }
+            if (wild >= 0) {
+                if ((*ct_host->env.arena->node(wild)).c >= 0) {
+                    int asg = (*ct_host->env.arena->node(wild)).c;
+                    int tv = (*ct_host->env.arena->node(asg)).a;
+                    if (tv >= 0) {
+                        (*ct_host->env.arena->node(tv)).text2 = source::ct_internf("_ct_mres%d", k);
+                        if (!(*ct_host->env.arena->node(tv)).text2) return ct_host->fail("out of memory");
+                    }
+                }
+                ewns->slices.expr->emit_indent( ind + 1);
+                fputs("default:\n", ct_host->env.out);
+                if (ewns->slices.match->emit_match_arm( wild, ind + 2, k, ptr) != 0) return -1;
+            } else {
+                ewns->slices.expr->emit_indent( ind + 1);
+                fputs("default: { extern void abort(void); abort(); }\n", ct_host->env.out);
+            }
+            ewns->slices.expr->emit_indent( ind);
+            fputs("}\n", ct_host->env.out);
+            if (out && cap > 0) source::TextNs::copy_into(out, cap, source::ct_scratch_fmt("_ct_mres%d", k));
+            return 0;
+        }
         if (ext) {
             if (ind >= 0) {
                 ewns->slices.expr->emit_indent( ind);
@@ -7969,7 +8205,6 @@ impl EmitMatchOps for EmitMatch {
         }
         for (arm = (*ct_host->env.arena->node(n)).b; arm >= 0;
              arm = (*ct_host->env.arena->node(arm)).next, idx++) {
-            /* the parser's placeholder name -> this match's result temporary */
             if ((*ct_host->env.arena->node(arm)).c >= 0) {
                 int asg = (*ct_host->env.arena->node(arm)).c;
                 int tv = (*ct_host->env.arena->node(asg)).a;
@@ -7996,12 +8231,14 @@ impl EmitMatchOps for EmitMatch {
                 if (ind >= 0) ewns->slices.expr->emit_indent( ind);
                 fputs("if (", ct_host->env.out);
                 fprintf(ct_host->env.out, "!_ct_matched%d && (", k);
-                if ((int)(*ct_host->env.arena->node(arm)).num >= 0)
-                    fprintf(ct_host->env.out, "_ct_match%d%stag == %d", k,
-                            ptr ? "->" : ".", (int)(*ct_host->env.arena->node(arm)).num);
-                else
-                    fputs("1", ct_host->env.out);
-                if (ewns->slices.match->emit_arm_conds( arm, k, &exncond) != 0) return -1;
+                ndone = 0;
+                if ((int)(*ct_host->env.arena->node(arm)).num >= 0) {
+                    fprintf(ct_host->env.out, "_ct_match%d%s%s == %d", k,
+                            ptr ? "->" : ".", tagfield, (int)(*ct_host->env.arena->node(arm)).num);
+                    ndone = 1;
+                }
+                if (ewns->slices.match->emit_arm_conds( arm, k, ndone, &exncond) != 0) return -1;
+                if (!ndone && exncond == 0) fputs("1", ct_host->env.out);
                 fputs(")) {\n", ct_host->env.out);
                 if (ewns->slices.match->emit_match_arm_ext( arm, ind >= 0 ? ind + 1 : 1, k, 1) != 0) return -1;
                 continue;
@@ -8012,12 +8249,14 @@ impl EmitMatchOps for EmitMatch {
                 int exncond;
                 if (ind >= 0) ewns->slices.expr->emit_indent( ind);
                 fputs(idx == 0 ? "if (" : "else if (", ct_host->env.out);
-                if ((int)(*ct_host->env.arena->node(arm)).num >= 0)
-                    fprintf(ct_host->env.out, "_ct_match%d%stag == %d",
-                            k, ptr ? "->" : ".", (int)(*ct_host->env.arena->node(arm)).num);
-                else
-                    fputs("1", ct_host->env.out);
-                if (ewns->slices.match->emit_arm_conds( arm, k, &exncond) != 0) return -1;
+                ndone = 0;
+                if ((int)(*ct_host->env.arena->node(arm)).num >= 0) {
+                    fprintf(ct_host->env.out, "_ct_match%d%s%s == %d",
+                            k, ptr ? "->" : ".", tagfield, (int)(*ct_host->env.arena->node(arm)).num);
+                    ndone = 1;
+                }
+                if (ewns->slices.match->emit_arm_conds( arm, k, ndone, &exncond) != 0) return -1;
+                if (!ndone && exncond == 0) fputs("1", ct_host->env.out);
                 fputs(") ", ct_host->env.out);
             } else if (narm > 1) {
                 if (ind >= 0) ewns->slices.expr->emit_indent( ind);

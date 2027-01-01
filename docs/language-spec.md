@@ -124,6 +124,7 @@
 - [S4 模式扩展（`v1-PH-2` S4，仅语句 `match` 扩主语）](#s4-模式扩展v1-ph-2-s4仅语句-match-扩主语)
 - [S5 模式扩展（or 与守卫）](#s5-模式扩展or-与守卫)
 - [S6 泛型 ADT（`v1-PH-2` S6）](#s6-泛型-adtv1-ph-2-s6)
+- [LANG-79 Wave 0 工效（E1/E2/E3/A1/A3/A5）](#lang-79-wave-0-工效e1e2e3a1a3a5)
 - [布局与 ABI（冻结）](#布局与-abi冻结)
 - [实现上限与边界](#实现上限与边界)
 - [冻结清单登记（v0-PH-84 范围）](#冻结清单登记v0-ph-84-范围)
@@ -3968,6 +3969,33 @@ Res<int, char *> r = Res<int, char *>.Err("bad");
 - **边界（诚实登记）**：内置 `Option` / `Result` 是泛型 **struct**，用户 ADT 与其
   布局不同（tag + union vs `has`/`value`），二者不互相赋值、不互相 `match`；泛型
   typedef ADT 与非泛型一样只支持具体别名。
+
+### LANG-79 Wave 0 工效（E1/E2/E3/A1/A3/A5）
+
+- **E1 内建 `Option` / `Result` 虚拟 ADT 桥**：保留既有 `struct Option<T>` /
+  `Result<T, E>` 布局与 `?` 降级，不引入新 ABI；`match` 把它们视为双变体
+  ADT：`Option.Some(v)` / `Option.None()`（判别 `.has`，载荷 `.value`），
+  `Result.Ok(v)` / `Result.Err(e)`（判别 `.ok`，载荷 `.value` / `.err`）。
+  语句与表达式 `match` 均支持，穷尽性要求两臂或 `_`；单元若声明用户
+  `enum Option<T>` / `Result<T, E>`，遮蔽规则（S6b）优先。
+- **E2 switch 发射**：无 guard、各臂只测顶层 `.tag` 或标量整数/字符字面量
+  （含 `or` 模式）、且臂内没有 `break` / `continue` 的 `match` 发射
+  `switch (_ct_matchN.tag)`（指针主语用 `->_`）；穷尽 ADT 的尾缺省为
+  `default: { extern void abort(void); abort(); }`；非 switchable 路径不再
+  发射冗余 `if (1 && (...))`。
+- **E3 简写与主语**：模式可写前导点 `.Variant(...)`；零负载变体可省略
+  `()`（`.Unit`）；`match (ar->node(i)->kind)` 这类方法调用 / 解引用链可直接
+  推断主语静态类型；方法体内复合字面量与初始化器中的 `self` 改写到 `_self`。
+- **A1 `T::from_tag(int)`**：返回 `T` 值（亦可写 `T.from_tag(int)`），越界
+  tag 运行时 trap（stderr 点名类型与值并 `abort()`）；`ct check --types`
+  对手写 `(T){ .tag = ... }` 视图报 `hand-written ADT view`。
+- **A3 表达式 match 臂类型统一**：整数字面量臂沿用已确立的整数类型；
+  ternary 分支与整数字面量可统一推断。
+- **A5 `match-wildcard-over-kind` lint**：`ct check --types` 对 ≥8 变体 ADT
+  上的 `_` 臂告警，`/* ct: wildcard-ok <reason> */`（本行或上一行）豁免；
+  普通 `ct check` 不告警。
+- **E3c 挂起**：臂内早退（labeled break vs match 表达式化）不在本波实施，
+  不重载裸 `break`。
 
 ### 布局与 ABI（冻结）
 

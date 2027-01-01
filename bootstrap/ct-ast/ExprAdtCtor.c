@@ -391,9 +391,15 @@ static int ct_grammar_ExprAdtCtor_grammar_ExprNew_adt_ctor_ahead(void *self) {
         p++;
     }
     i = 0;
-    while (((((((*p) >= 'a') && ((*p) <= 'z')) || (((*p) >= 'A') && ((*p) <= 'Z'))) || (((*p) >= '0') && ((*p) <= '9'))) || ((*p) == '_')))     {
-        i++;
-        p++;
+    {
+        int ns_off = (int)((p - ct_lex_TokenStream_src(&_self->e->wire.stream)));
+        while (((((((*p) >= 'a') && ((*p) <= 'z')) || (((*p) >= 'A') && ((*p) <= 'Z'))) || (((*p) >= '0') && ((*p) <= '9'))) || ((*p) == '_')))         {
+            i++;
+            p++;
+        }
+        if (((i == 8) && (strncmp((ct_lex_TokenStream_src(&_self->e->wire.stream) + ns_off), "from_tag", 8) == 0)))         {
+            return 0;
+        }
     }
     if (i == 0)     {
         return 0;
@@ -404,7 +410,7 @@ static int ct_grammar_ExprAdtCtor_grammar_ExprNew_adt_ctor_ahead(void *self) {
     return ((*p) == '(');
 }
 
-/* selfhost/ct-ast/grammar/ExprAdtCtor.h.ct:371 */
+/* selfhost/ct-ast/grammar/ExprAdtCtor.h.ct:376 */
 static int ct_grammar_ExprAdtCtor_grammar_ExprNew_parse_adt_ctor(void *self) {
     struct grammar_ExprAdtCtor *_self = self;
     int tline;

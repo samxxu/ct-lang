@@ -485,27 +485,37 @@ int ct_cli_SourceScanNs_layer_wanted(const char * src, int bi) {
     if (src == 0)     {
         return 1;
     }
-    int _ct_match880 __attribute__((unused)) = (bi);
-    if (1 && (_ct_match880 == 0))     {
-        return (((((((((ct_cli_SourceScanNs_src_has_word(src, "Vec") || ct_cli_SourceScanNs_src_has_word(src, "Map")) || ct_cli_SourceScanNs_src_has_word(src, "Str")) || ct_cli_SourceScanNs_src_has_word(src, "String")) || ct_cli_SourceScanNs_src_has_word(src, "U16String")) || ct_cli_SourceScanNs_src_has_word(src, "U16Str")) || ct_cli_SourceScanNs_src_has_prefix(src, "str_")) || ct_cli_SourceScanNs_src_has_prefix(src, "ct_str_")) || ct_cli_SourceScanNs_src_has_prefix(src, "u16_")) || ((ct_cli_SourceScanNs_src_has_str_recv(src) & 2) != 0));
-    }
-    else if (1 && (_ct_match880 == 1))     {
-        return ct_cli_SourceScanNs_src_has_word(src, "Option");
-    }
-    else if (1 && (_ct_match880 == 2))     {
-        return ct_cli_SourceScanNs_src_has_word(src, "Result");
-    }
-    else if (1 && (_ct_match880 == 3))     {
-        return (((((((ct_cli_SourceScanNs_src_has_word(src, "Str") || ct_cli_SourceScanNs_src_has_word(src, "String")) || ct_cli_SourceScanNs_src_has_word(src, "U16String")) || ct_cli_SourceScanNs_src_has_word(src, "U16Str")) || ct_cli_SourceScanNs_src_has_prefix(src, "str_")) || ct_cli_SourceScanNs_src_has_prefix(src, "ct_str_")) || ct_cli_SourceScanNs_src_has_prefix(src, "u16_")) || (ct_cli_SourceScanNs_src_has_str_recv(src) != 0));
-    }
-    else if (1 && (_ct_match880 == 4))     {
-        return (((((((ct_cli_SourceScanNs_src_has_word(src, "Str") || ct_cli_SourceScanNs_src_has_word(src, "String")) || ct_cli_SourceScanNs_src_has_word(src, "U16String")) || ct_cli_SourceScanNs_src_has_word(src, "U16Str")) || ct_cli_SourceScanNs_src_has_prefix(src, "str_")) || ct_cli_SourceScanNs_src_has_prefix(src, "ct_str_")) || ct_cli_SourceScanNs_src_has_prefix(src, "u16_")) || ((ct_cli_SourceScanNs_src_has_str_recv(src) & 2) != 0));
-    }
-    else if (1 && (((_ct_match880 == 5)) || ((_ct_match880 == 6))))     {
-        return ((ct_cli_SourceScanNs_src_has_word(src, "U16String") || ct_cli_SourceScanNs_src_has_word(src, "U16Str")) || ct_cli_SourceScanNs_src_has_prefix(src, "u16_"));
-    }
-    else     {
-        return ((!ct_cli_SourceScanNs_src_declares_Box(src)) && (ct_cli_SourceScanNs_src_has_Box_type(src) || ct_cli_SourceScanNs_src_has_new_expr(src)));
+    int _ct_match898 __attribute__((unused)) = (bi);
+    switch (_ct_match898) {
+        case 0:
+            {
+                return (((((((((ct_cli_SourceScanNs_src_has_word(src, "Vec") || ct_cli_SourceScanNs_src_has_word(src, "Map")) || ct_cli_SourceScanNs_src_has_word(src, "Str")) || ct_cli_SourceScanNs_src_has_word(src, "String")) || ct_cli_SourceScanNs_src_has_word(src, "U16String")) || ct_cli_SourceScanNs_src_has_word(src, "U16Str")) || ct_cli_SourceScanNs_src_has_prefix(src, "str_")) || ct_cli_SourceScanNs_src_has_prefix(src, "ct_str_")) || ct_cli_SourceScanNs_src_has_prefix(src, "u16_")) || ((ct_cli_SourceScanNs_src_has_str_recv(src) & 2) != 0));
+            }
+        case 1:
+            {
+                return ct_cli_SourceScanNs_src_has_word(src, "Option");
+            }
+        case 2:
+            {
+                return ct_cli_SourceScanNs_src_has_word(src, "Result");
+            }
+        case 3:
+            {
+                return (((((((ct_cli_SourceScanNs_src_has_word(src, "Str") || ct_cli_SourceScanNs_src_has_word(src, "String")) || ct_cli_SourceScanNs_src_has_word(src, "U16String")) || ct_cli_SourceScanNs_src_has_word(src, "U16Str")) || ct_cli_SourceScanNs_src_has_prefix(src, "str_")) || ct_cli_SourceScanNs_src_has_prefix(src, "ct_str_")) || ct_cli_SourceScanNs_src_has_prefix(src, "u16_")) || (ct_cli_SourceScanNs_src_has_str_recv(src) != 0));
+            }
+        case 4:
+            {
+                return (((((((ct_cli_SourceScanNs_src_has_word(src, "Str") || ct_cli_SourceScanNs_src_has_word(src, "String")) || ct_cli_SourceScanNs_src_has_word(src, "U16String")) || ct_cli_SourceScanNs_src_has_word(src, "U16Str")) || ct_cli_SourceScanNs_src_has_prefix(src, "str_")) || ct_cli_SourceScanNs_src_has_prefix(src, "ct_str_")) || ct_cli_SourceScanNs_src_has_prefix(src, "u16_")) || ((ct_cli_SourceScanNs_src_has_str_recv(src) & 2) != 0));
+            }
+        case 5:
+        case 6:
+            {
+                return ((ct_cli_SourceScanNs_src_has_word(src, "U16String") || ct_cli_SourceScanNs_src_has_word(src, "U16Str")) || ct_cli_SourceScanNs_src_has_prefix(src, "u16_"));
+            }
+        default:
+            {
+                return ((!ct_cli_SourceScanNs_src_declares_Box(src)) && (ct_cli_SourceScanNs_src_has_Box_type(src) || ct_cli_SourceScanNs_src_has_new_expr(src)));
+            }
     }
 }
 

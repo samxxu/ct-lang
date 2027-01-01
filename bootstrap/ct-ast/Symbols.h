@@ -564,6 +564,7 @@ struct symbols_Adt {
     int tcap;
     int tmpl;
     int emitted;
+    int bridge;
 };
 struct symbols_TypeRow {
     const char * name;

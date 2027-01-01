@@ -15,6 +15,7 @@
 #include "Lexer.h"
 #include "TokenStream.h"
 #include "Symbols.h"
+#include "Field.h"
 #include "ParseSupport.h"
 #include "Expr.h"
 #include "Diag.h"
@@ -32,6 +33,7 @@
 struct Buf;
 struct source_Scratch;
 struct Vec_char_p;
+struct symbols_Field;
 struct source_Pos;
 struct symbols_StructDef;
 struct symbols_Symbols;
@@ -42,6 +44,8 @@ struct symbols_BareTable;
 struct symbols_AdtTable;
 struct symbols_CNameTable;
 struct Vec_char;
+struct Vec_int;
+struct ast_Arena;
 struct grammar_Stmt;
 struct grammar_StmtMatchHost;
 struct grammar_PatBind;
@@ -89,6 +93,7 @@ struct grammar_PatCtx {
     const char * arm_conds;
     const char * arm_sig;
     const char * cbase;
+    int bridge;
 };
 struct grammar_StmtMatchNs {
     struct grammar_PatCtx pat;
@@ -123,6 +128,8 @@ struct Vec_grammar__PatGroup ct_Vec_grammar__PatGroup_retain(void *self);
 int ct_Vec_grammar__PatGroup_release(void *self);
 struct grammar_StmtMatchNs * ct_grammar_StmtMatchNs_get(void);
 struct grammar_StmtMatchHost * ct_grammar_StmtMatchNs_host(void);
+int ct_grammar_StmtMatchNs_bridge_adt(struct grammar_StmtMatchHost * host, const char * spelling);
+int ct_grammar_StmtMatchNs_body_has_jump(struct ast_Arena * arena, int root);
 int ct_grammar_StmtMatchNs_pm_cover_done(int * covered, int rc);
 int ct_grammar_StmtMatchNs_pm_seen_done(int * seen, int rc);
 const char * ct_grammar_StmtMatchNs_match_expr_type_key_text(const char * in);
@@ -147,6 +154,7 @@ int ct_grammar_MatchArmNs_pat_group_mention(int gi);
 int ct_grammar_MatchArmNs_pat_group_catch(int gi);
 int ct_grammar_MatchArmNs_pat_arm_finish(int * arm_num);
 int ct_grammar_MatchArmNs_pat_cond_bind_ok(struct symbols_Symbols * sym, const char * type);
+int ct_grammar_MatchArmNs_wildcard_exempt(struct grammar_StmtMatchHost * host, int pos);
 int ct_grammar_Stmt_pat_bind_finish(struct grammar_Stmt *, struct source_Pos srcpos);
 int ct_grammar_Stmt_pm_subject(struct grammar_Stmt *, const char * tybuf, int * is_ptr, const char * * subject);
 int ct_grammar_Stmt_pm_alloc_cover(struct grammar_Stmt *, int adt, struct symbols_Adt * * adts, int * nadts, int * * covered, int * * mention);
