@@ -2209,10 +2209,14 @@ impl ExprScanOps for ExprScan {
             /* a Vec element is a value: `v[i].field` has no address. A Map element
                is a pointer, so `m[k]->field` is an lvalue and is allowed. */
             if (sk == 1) return 0;
-            if (sk == 2) {
+            match (1) {
+                1 if sk == 2 => {
                 if (k != N_ARROW) return 0;
-            } else if (!self->ref_arg_place((*h_expr->wire.arena->node(n)).a)) {
+            }
+                1 if !self->ref_arg_place((*h_expr->wire.arena->node(n)).a) => {
                 return 0;
+            }
+                _ => { }
             }
             if (self->ref_member_flags(n, &bit, &konst) && (bit || konst)) return 0;
             return 1;
@@ -3928,10 +3932,13 @@ impl ExprAtomPathOps for ExprAtom {
                                 gtp1 = gp;
                                 gd = 0;
                                 while (gsrc[gp]) {
-                                    if (gsrc[gp] == '<') gd++;
-                                    else if (gsrc[gp] == '>') {
+                                    match (1) {
+                                        1 if gsrc[gp] == '<' => { gd++; }
+                                        1 if gsrc[gp] == '>' => {
                                         if (gd == 0) { gp++; break; }
                                         gd--;
+                                    }
+                                        _ => { }
                                     }
                                     gp++;
                                 }
@@ -4140,10 +4147,12 @@ impl ExprAtomQualOps for ExprAtom {
                                || h_expr->wire.stream.src()[pi] == '\n'
                                || h_expr->wire.stream.src()[pi] == '\r')) pi++;
             ok = 1;
-            if (h_expr->wire.stream.src()[pi] == ':'
-                && h_expr->wire.stream.src()[pi + 1] == ':') pi += 2;
-            else if (h_expr->wire.stream.src()[pi] == '.') pi++;
-            else ok = 0;
+            match (1) {
+                1 if h_expr->wire.stream.src()[pi] == ':'
+                && h_expr->wire.stream.src()[pi + 1] == ':' => { pi += 2; }
+                1 if h_expr->wire.stream.src()[pi] == '.' => { pi++; }
+                _ => { ok = 0; }
+            }
             if (ok) {
                 while (h_expr->wire.stream.src()[pi] && (h_expr->wire.stream.src()[pi] == ' '
                                    || h_expr->wire.stream.src()[pi] == '\t'
@@ -4219,10 +4228,11 @@ impl ExprAtomQualOps for ExprAtom {
         struct ParseCtx *w11_ctx_242 = h_expr->wire.sym->ctx();
         struct Scope *w11_scope_244 = h_expr->wire.sym->scope();
             int rvi = w11_ctx_242->find_var((*h_expr->wire.arena->node(n)).text2);
-            if (rvi >= 0 && w11_scope_244->var_at(rvi)->ref_param)
-                (*h_expr->wire.arena->node(n)).aux = 2;
-            else if (rvi >= 0 && w11_scope_244->var_at(rvi)->out_param)
-                (*h_expr->wire.arena->node(n)).aux = 3;
+            match (1) {
+                1 if rvi >= 0 && w11_scope_244->var_at(rvi)->ref_param => { (*h_expr->wire.arena->node(n)).aux = 2; }
+                1 if rvi >= 0 && w11_scope_244->var_at(rvi)->out_param => { (*h_expr->wire.arena->node(n)).aux = 3; }
+                _ => { }
+            }
         }
         h_expr->wire.sup->ps_lex_next();
         /* Phase 31 S23b (L31-23): a view whose container was mutated after
@@ -5916,10 +5926,13 @@ impl ExprPostfixTailOps for ExprPostfix {
                     dbase = source::InternNs::intern_len(dp, (int)dn);
                     if (!dbase) return h_expr->wire.sup->ps_fail( "out of memory");
                     if (strchr(dbase, '*') == 0) {
-                        if (strcmp(dbase, "String") == 0
-                            || strcmp(dbase, "Str") == 0) aux = 9;
-                        else if (strcmp(dbase, "U16String") == 0
-                                 || strcmp(dbase, "U16Str") == 0) aux = 11;
+                        match (1) {
+                            1 if strcmp(dbase, "String") == 0
+                            || strcmp(dbase, "Str") == 0 => { aux = 9; }
+                            1 if strcmp(dbase, "U16String") == 0
+                                 || strcmp(dbase, "U16Str") == 0 => { aux = 11; }
+                            _ => { }
+                        }
                     }
                     if (aux != 0) {
                         if (!(h_expr->wire.stream.peek() == T_PUNCT
