@@ -214,6 +214,98 @@ else
     diff -u "$tmp/nest.want" "$tmp/nest.got" | head -20 >&2
 fi
 
+# LANG-69 FMT-LOCK2: the M3/Wave0/LANG-74 new syntax surface -- methods blocks
+# (plain and generic), `unsafe` functions/blocks, and Wave0 leading-dot
+# `.Variant` shorthand (after `=`, `return`, comma and inside call arguments),
+# plus field-designator spacing in brace initializers.
+cat > "$tmp/newsyn.ct" <<'EOF'
+struct Pair { int a; int b; };
+struct Counter { int n; }
+methods Counter {
+pub unsafe static int make(int x){ return x + 1; }
+}
+methods<T> Box<T> {
+static Box<T> make(T v){ Box<T> b; b.v = v; return b; }
+}
+unsafe int danger(int x){ return x + 1; }
+int pick(E e, int k)
+{
+unsafe { int n = 1; k = k + n; }
+unsafe { }
+unsafe { unsafe { } }
+E x = .A(1);
+Pair p = { .a = 1, .b = 2 };
+int y = pick(.B(), k);
+Option<int> o = .Some(2);
+int v = match (e) {
+.A(n) => n,
+1 | 2 => 3,
+_ => 0,
+};
+return .A(v);
+}
+EOF
+cat > "$tmp/newsyn.want" <<'EOF'
+struct Pair {
+    int a;
+    int b;
+};
+struct Counter {
+    int n;
+}
+methods Counter {
+    pub unsafe static int make(int x)
+    {
+        return x + 1;
+    }
+}
+methods<T> Box<T> {
+    static Box<T> make(T v)
+    {
+        Box<T> b;
+        b.v = v;
+        return b;
+    }
+}
+unsafe int danger(int x)
+{
+    return x + 1;
+}
+int pick(E e, int k)
+{
+    unsafe {
+        int n = 1;
+        k = k + n;
+    }
+    unsafe {}
+    unsafe {
+        unsafe {}
+    }
+    E x = .A(1);
+    Pair p = { .a = 1, .b = 2 };
+    int y = pick(.B(), k);
+    Option<int> o = .Some(2);
+    int v = match (e) {
+        .A(n) => n,
+        1 | 2 => 3,
+        _ => 0,
+    };
+    return .A(v);
+}
+EOF
+if "$ct" fmt "$tmp/newsyn.ct" > "$tmp/newsyn.got" 2>/dev/null && cmp -s "$tmp/newsyn.got" "$tmp/newsyn.want"; then
+    ok "new syntax (methods/unsafe/Wave0 .Variant/designators) layout"
+else
+    bad "new syntax (methods/unsafe/Wave0 .Variant/designators) layout"
+    diff -u "$tmp/newsyn.want" "$tmp/newsyn.got" | head -30 >&2
+fi
+"$ct" fmt "$tmp/newsyn.got" > "$tmp/newsyn.got2" 2>/dev/null
+if cmp -s "$tmp/newsyn.got" "$tmp/newsyn.got2"; then
+    ok "new syntax idempotent"
+else
+    bad "new syntax idempotent"
+fi
+
 # Semantics invariant: formatting changes no token, so the emitted C for the
 # same path is byte-identical before and after --write.
 cat > "$tmp/sem.ct" <<'EOF'
