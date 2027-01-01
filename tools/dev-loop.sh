@@ -12,12 +12,16 @@
 #       调度序 ①multi（主干战役/共享面）优先 → ②W1→W7 首个就绪域片；
 #       任务完成后自动按调度序换域派发，不停机；队列空才 IDLE。
 #   - 多席固定域（DEV_LOOP_DOMAIN=W1..W7）= 只派发本域片任务（可选配置）。
+#   - 跨机席位切分（D-137）：main 模式可设 DEV_LOOP_SKIP_DOMAINS（逗号/空格分隔，
+#       如 W1 或 W1,W4）跳过已分配给其他席位的域；默认空 = 不跳，向后兼容。
+#       固定域模式（W1..W7）忽略该变量。
 #   - 身份动态注入：任务书按任务行 domain 注入角色头；pi 环境带
 #       DEV_LOOP_TASK_ID / DEV_LOOP_TASK_DOMAIN，ws-scope 据此从任务行取域。
 #   - 失败/待裁决让位：未 done 的任务先让位给其他就绪任务轮转；单任务
 #       连续失败达 MAX_FAILS 或卡面登记「待裁决:」后跳过，全队不可推进才停机。
 #
-# 环境变量：DEV_LOOP_REPO / DEV_LOOP_MAX_FAILS（默认 3）/ DEV_LOOP_DOMAIN
+# 环境变量：DEV_LOOP_REPO / DEV_LOOP_MAX_FAILS（默认 3）/ DEV_LOOP_DOMAIN /
+#           DEV_LOOP_SKIP_DOMAINS（默认空；main 模式跳过他席域，D-137）
 # 启动方式：launchd（com.ctlang.dev-loop，KeepAlive）——见 tools/com.ctlang.dev-loop.plist
 # 手动闸刀：touch .temp/dev-loop-HALTED && launchctl kickstart -k gui/$(id -u)/com.ctlang.dev-loop
 
@@ -25,6 +29,7 @@ set -u
 REPO="${DEV_LOOP_REPO:-/Users/samxx/dsh-ws/ct-lang}"
 DOMAIN="${DEV_LOOP_DOMAIN:-main}"   # main/未设 = 单席跨域轮转；W1..W7 = 固定域
 MODE="$DOMAIN"
+SKIP_DOMAINS="${DEV_LOOP_SKIP_DOMAINS:-}"   # D-137: main 模式跳过的域（默认空=不跳）
 QUEUE="$REPO/docs/planning/dev-queue.tsv"
 WSMAP="$REPO/docs/planning/workspace-map.tsv"
 PROMPT="$REPO/tools/dev-prompt.md"
@@ -73,7 +78,12 @@ ordered_ready() {
     # $1 = mode: main/"" = rotation all; W1..W7/multi = only that domain.
     # Emits ready task ids in scheduling order: multi first, then W1..W7,
     # queue order within the same priority.
-    awk -F'\t' -v d="$1" '
+    local skip="${SKIP_DOMAINS:-}"
+    awk -F'\t' -v d="$1" -v skip="$skip" '
+        BEGIN {
+            ns = split(skip, sp, /[ ,]+/)
+            for (k = 1; k <= ns; k++) if (sp[k] != "") skipd[sp[k]] = 1
+        }
         $1 ~ /^#/ || NF < 6 {next}
         $6 == "1" { done[$1] = 1; next }
         { rows[++n] = $0 }
@@ -83,6 +93,11 @@ ordered_ready() {
                 id = f[1]; dep = f[5]; dom = f[8]
                 if (dep != "-" && dep != "" && !(dep in done)) continue
                 if (d != "" && d != "main" && dom != d) continue
+                # D-137: main 模式跳过他席域；固定域模式不受影响
+                if (d == "" || d == "main") {
+                    key = (dom == "" ? "multi" : dom)
+                    if (key in skipd) continue
+                }
                 if (dom == "multi" || dom == "") pri = 0
                 else if (dom ~ /^W[1-7]$/) pri = substr(dom, 2) + 0
                 else pri = 8
@@ -187,6 +202,22 @@ run_selftest() {
     got=$(ordered_ready main | tr '\n' ' ' | sed 's/ $//')
     want="B C A D"
     [ "$got" = "$want" ] || { echo "FAIL order: got [$got] want [$want]"; rc=1; }
+
+    # D-137: SKIP_DOMAINS only filters main rotation (default empty = no skip)
+    SKIP_DOMAINS="W1"
+    got=$(ordered_ready main | tr '\n' ' ' | sed 's/ $//')
+    want="B A D"
+    [ "$got" = "$want" ] || { echo "FAIL skip W1: got [$got] want [$want]"; rc=1; }
+    SKIP_DOMAINS="W1, W2"
+    got=$(ordered_ready main | tr '\n' ' ' | sed 's/ $//')
+    want="B D"
+    [ "$got" = "$want" ] || { echo "FAIL skip W1,W2: got [$got] want [$want]"; rc=1; }
+    # fixed-domain mode ignores SKIP_DOMAINS (cloud W1 seat keeps its work)
+    SKIP_DOMAINS="W1"
+    got=$(ordered_ready W1 | tr '\n' ' ' | sed 's/ $//')
+    want="C"
+    [ "$got" = "$want" ] || { echo "FAIL fixed W1 skip ignored: got [$got] want [$want]"; rc=1; }
+    SKIP_DOMAINS=""
 
     got=$(ordered_ready W1 | tr '\n' ' ' | sed 's/ $//')
     want="C"

@@ -86,6 +86,19 @@ confirmed-by: USER（2027-01-01 D-134 三裁定：15 模块 / B 定窗 2 天 / �
   `rc=2`「`ws-scope: 未知参数 --task`」（`.temp/multiws-rotate-red.log`），
   绿证 `rc=0`（`.temp/multiws-rotate-green.log`）。
 
+## 落地记录（MULTIWS-SEATSPLIT / D-137，2027-01-01）
+
+- **跨机席位切分**：`tools/dev-loop.sh` 的 `ordered_ready`/`select_next` 支持
+  `DEV_LOOP_SKIP_DOMAINS`（逗号或空格分隔，如 `W1`、`W1,W4`）：仅在 `main`/
+  未设 `DEV_LOOP_DOMAIN` 的跨域轮转模式下跳过分配给他席的域；固定域模式
+  （`DEV_LOOP_DOMAIN=W1..W7`）忽略该变量；默认空 = 不跳，向后兼容。
+  本地席配置 = `DEV_LOOP_SKIP_DOMAINS=W1`（`tools/com.ctlang.dev-loop.plist`
+  的 `EnvironmentVariables` 同步，已装回 `~/Library/LaunchAgents/` 并重启 loop）。
+- **夹具与证据**：`dev-loop.sh --selftest` 新增跳域 / 多域 / 固定域忽略三组
+  fixture；基线红证 `rc=1`「`FAIL skip W1: got [B C A D] want [B A D]`」
+  （`.temp/seat-split-red.log`），实现绿证 `rc=0`（`.temp/seat-split-green.log`）；
+  `test/gates/multiws_rotate_test.sh` 全绿（ws-scope 10 fixtures + 调度 selftest）。
+
 ## 验收
 
 - [x] A1–A5 治理件落地并夹具覆盖（含越界红证）；
