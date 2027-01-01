@@ -1850,7 +1850,8 @@ impl ExprConvertOps for ExprConvert {
                             && h_expr->bind_conv_struct_like( ft))))
                     do_conv = 1;
             }
-            if (do_conv) {
+            match (1) {
+                1 if do_conv => {
                 int fwd, rev, wb, t, vi, seq;
                 /* the actual must be an assignable place before it is replaced */
                 if (self->scan->check_refout_arg(cur, ann, ft) != 0) return -1;
@@ -1905,11 +1906,12 @@ impl ExprConvertOps for ExprConvert {
                 else (*h_expr->wire.arena->node(prev)).next = t;
                 (*h_expr->wire.arena->node(t)).next = nxt;
                 cur = t;
-            } else if (call >= 0 && ann != 2 && ann != 3
+            }
+                1 if call >= 0 && ann != 2 && ann != 3
                        && (self->argtemp_formal_owns(ft)
                            || (inst_cont && was_inst && self->argtemp_formal_owns_inst(ft)))
                        && !h_expr->slices.closure->arg_is_closure(cur)
-                       && self->argtemp_fresh(cur)) {
+                       && self->argtemp_fresh(cur) => {
                 /* LANG-41: a by-value owning formal taking a pure expression
                    temporary. The temp is formal-typed, so the argument check and
                    the emitter both see a plain variable. */
@@ -1919,6 +1921,8 @@ impl ExprConvertOps for ExprConvert {
                 else (*h_expr->wire.arena->node(prev)).next = t;
                 (*h_expr->wire.arena->node(t)).next = nxt;
                 cur = t;
+            }
+                _ => { }
             }
             prev = cur;
             cur = nxt;
@@ -2883,7 +2887,8 @@ impl ExprAtomOps for ExprAtom {
                     _ => { }
                 }
             }
-            if (w11_adt_89->find_struct(sres2) >= 0) {
+            match (1) {
+                1 if w11_adt_89->find_struct(sres2) >= 0 => {
             int sp2, sbol2, stok2, sline2, stokline2, sstart2, slstart2;
             long snum2;
             int sfloat2, strunc2;
@@ -2921,7 +2926,8 @@ impl ExprAtomOps for ExprAtom {
             h_expr->wire.stream.set_tokstr_ptr(h_expr->wire.stream.src() + sstart2);
             h_expr->wire.stream.set_tokstr_len(stext2_len);
             h_expr->wire.stream.set_toksuffix_ptr(ssuf2_ptr); h_expr->wire.stream.set_toksuffix_len(ssuf2_len);
-            } else if (sres2_is_type) {
+            }
+                1 if sres2_is_type => {
                 /* LANG-7: the receiver names a declared type (typedef, enum,
                    trait) but not a struct with static methods. The variable
                    path would report `use of an undeclared variable` at the
@@ -2968,6 +2974,8 @@ impl ExprAtomOps for ExprAtom {
                         source::ct_scratch_fmt(
                             "static method '%s' cannot be resolved: '%s' is a type name, "
                             "not a variable", tm2, sres2), PsUtilNs::path());
+            }
+                _ => { }
             }
         }
         return -2;
