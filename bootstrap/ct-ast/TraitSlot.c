@@ -49,7 +49,7 @@ int ct_semantics_TraitSlot_ct_overload_count(int impl_node, const char * name) {
     }
     n = 0;
     for (m = (*ct_ast_Arena_node(ar, impl_node)).a; m >= 0; m = (*ct_ast_Arena_node(ar, m)).next)     {
-        if (((((*ct_ast_Arena_node(ar, m)).kind == N_METHOD) && (*ct_ast_Arena_node(ar, m)).text2) && (strcmp((*ct_ast_Arena_node(ar, m)).text2, name) == 0)))         {
+        if (((((*ct_ast_Arena_node(ar, m)).kind == N_METHOD) && (*ct_ast_Arena_node(ar, m)).text2) && ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(ar, m)).text2), ct_Str_from_char_str(name))))         {
             n++;
         }
     }
@@ -73,7 +73,7 @@ int ct_semantics_TraitSlot_ct_overload_pos(int impl_node, int m) {
         if ((*ct_ast_Arena_node(ar, k)).kind != N_METHOD)         {
             continue;
         }
-        if (((!(*ct_ast_Arena_node(ar, k)).text2) || (strcmp((*ct_ast_Arena_node(ar, k)).text2, (*ct_ast_Arena_node(ar, m)).text2) != 0)))         {
+        if (((!(*ct_ast_Arena_node(ar, k)).text2) || (!ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(ar, k)).text2), ct_Str_from_char_str((*ct_ast_Arena_node(ar, m)).text2)))))         {
             continue;
         }
         pos++;
@@ -172,7 +172,7 @@ const char * ct_semantics_TraitSlot_ct_trait_slot_suffix(int ti, int mi) {
                 if (j == mi)                 {
                     continue;
                 }
-                if ((ct_symbols_Symbols_adt(sym)->traits[ti].m[j].name && (strcmp(ct_symbols_Symbols_adt(sym)->traits[ti].m[j].name, name) == 0)))                 {
+                if ((ct_symbols_Symbols_adt(sym)->traits[ti].m[j].name && ct_Str_eq(ct_Str_from_char_str(ct_symbols_Symbols_adt(sym)->traits[ti].m[j].name), ct_Str_from_char_str(name))))                 {
                     dup = 1;
                     break;
                 }
@@ -258,7 +258,7 @@ const char * ct_semantics_TraitSlot_ct_trait_impl_slot_text(int ti, struct ast_A
     for (cand = 0; cand < ct_symbols_Symbols_adt(sym)->traits[ti].nm; cand++)     {
         struct symbols_MethodSig * m = (&ct_symbols_Symbols_adt(sym)->traits[ti].m[cand]);
         int ok;
-        if (((!m->name) || (strcmp(m->name, name) != 0)))         {
+        if (((!m->name) || (!ct_Str_eq(ct_Str_from_char_str(m->name), ct_Str_from_char_str(name)))))         {
             continue;
         }
         if (first < 0)         {
@@ -271,7 +271,7 @@ const char * ct_semantics_TraitSlot_ct_trait_impl_slot_text(int ti, struct ast_A
         for (pk = 0; ((pk < np) && ok); pk++)         {
             const char * a = ct_semantics_TraitSlot_ct_overload_key_text(txt[pk]);
             const char * b = ct_semantics_TraitSlot_ct_overload_key_text(m->__symbols_methodsigops_vptr->type_at(m, pk));
-            if ((((!a) || (!b)) || (strcmp(a, b) != 0)))             {
+            if ((((!a) || (!b)) || (!ct_Str_eq(ct_Str_from_char_str(a), ct_Str_from_char_str(b)))))             {
                 ok = 0;
             }
         }

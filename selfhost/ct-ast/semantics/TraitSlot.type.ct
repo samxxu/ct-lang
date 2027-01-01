@@ -56,7 +56,7 @@ pub static int ct_overload_count(int impl_node, const char *name)
     n = 0;
     for (m = (*ar->node(impl_node)).a; m >= 0; m = (*ar->node(m)).next)
         if ((*ar->node(m)).kind == N_METHOD
-            && (*ar->node(m)).text2 && strcmp((*ar->node(m)).text2, name) == 0)
+            && (*ar->node(m)).text2 && Str::eq(Str::from_char_str((*ar->node(m)).text2), Str::from_char_str(name)))
             n++;
     return n;
 }
@@ -74,7 +74,7 @@ pub static int ct_overload_pos(int impl_node, int m)
     for (k = (*ar->node(impl_node)).a; k >= 0; k = (*ar->node(k)).next) {
         if ((*ar->node(k)).kind != N_METHOD) continue;
         if (!(*ar->node(k)).text2
-            || strcmp((*ar->node(k)).text2, (*ar->node(m)).text2) != 0)
+            || !Str::eq(Str::from_char_str((*ar->node(k)).text2), Str::from_char_str((*ar->node(m)).text2)))
             continue;
         pos++;
         if (k == m) return pos;
@@ -152,7 +152,7 @@ pub static const char *ct_trait_slot_suffix(int ti, int mi)
             for (j = 0; j < sym->adt()->traits[ti].nm; j++) {
                 if (j == mi) continue;
                 if (sym->adt()->traits[ti].m[j].name
-                    && strcmp(sym->adt()->traits[ti].m[j].name, name) == 0) {
+                    && Str::eq(Str::from_char_str(sym->adt()->traits[ti].m[j].name), Str::from_char_str(name))) {
                     dup = 1;
                     break;
                 }
@@ -211,14 +211,14 @@ pub static const char *ct_trait_impl_slot_text(int ti, struct Arena *ar, int mno
     for (cand = 0; cand < sym->adt()->traits[ti].nm; cand++) {
         struct MethodSig *m = &sym->adt()->traits[ti].m[cand];
         int ok;
-        if (!m->name || strcmp(m->name, name) != 0) continue;
+        if (!m->name || !Str::eq(Str::from_char_str(m->name), Str::from_char_str(name))) continue;
         if (first < 0) first = cand;
         if (m->nparams != np) continue;
         ok = 1;
         for (pk = 0; pk < np && ok; pk++) {
             const char *a = TraitSlot::ct_overload_key_text(txt[pk]);
             const char *b = TraitSlot::ct_overload_key_text(m->type_at(pk));
-            if (!a || !b || strcmp(a, b) != 0) ok = 0;
+            if (!a || !b || !Str::eq(Str::from_char_str(a), Str::from_char_str(b))) ok = 0;
         }
         if (ok) {
             pick = cand;

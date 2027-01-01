@@ -769,7 +769,7 @@ const char * ct_symbols_TypeInstNs_type_key_low(const char * in) {
                 }
                 p++;
             }
-            if (((strcmp(w, "const") == 0) || (strcmp(w, "volatile") == 0)))             {
+            if ((ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("const")) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("volatile"))))             {
                 continue;
             }
             if (ct_source_TextNs_cat((&raw), (&rawcap), w) != 0)             {
@@ -785,35 +785,35 @@ const char * ct_symbols_TypeInstNs_type_key_low(const char * in) {
     }
     pooled = 0;
     if ((((strchr(raw, '*') == 0) && (strchr(raw, '[') == 0)) && (strchr(raw, '(') == 0)))     {
-        if (((!strcmp(raw, "signed")) || (!strcmp(raw, "signedint"))))         {
+        if ((ct_Str_eq(ct_Str_from_char_str(raw), ct_Str_from_char_str("signed")) || ct_Str_eq(ct_Str_from_char_str(raw), ct_Str_from_char_str("signedint"))))         {
             pooled = ct_source_InternNs_intern("int");
         }
         else         {
-            if ((!strcmp(raw, "unsignedint")))             {
+            if (ct_Str_eq(ct_Str_from_char_str(raw), ct_Str_from_char_str("unsignedint")))             {
                 pooled = ct_source_InternNs_intern("unsigned");
             }
             else             {
-                if ((((!strcmp(raw, "longint")) || (!strcmp(raw, "signedlong"))) || (!strcmp(raw, "signedlongint"))))                 {
+                if (((ct_Str_eq(ct_Str_from_char_str(raw), ct_Str_from_char_str("longint")) || ct_Str_eq(ct_Str_from_char_str(raw), ct_Str_from_char_str("signedlong"))) || ct_Str_eq(ct_Str_from_char_str(raw), ct_Str_from_char_str("signedlongint"))))                 {
                     pooled = ct_source_InternNs_intern("long");
                 }
                 else                 {
-                    if ((!strcmp(raw, "unsignedlongint")))                     {
+                    if (ct_Str_eq(ct_Str_from_char_str(raw), ct_Str_from_char_str("unsignedlongint")))                     {
                         pooled = ct_source_InternNs_intern("unsignedlong");
                     }
                     else                     {
-                        if ((((!strcmp(raw, "longlongint")) || (!strcmp(raw, "signedlonglong"))) || (!strcmp(raw, "signedlonglongint"))))                         {
+                        if (((ct_Str_eq(ct_Str_from_char_str(raw), ct_Str_from_char_str("longlongint")) || ct_Str_eq(ct_Str_from_char_str(raw), ct_Str_from_char_str("signedlonglong"))) || ct_Str_eq(ct_Str_from_char_str(raw), ct_Str_from_char_str("signedlonglongint"))))                         {
                             pooled = ct_source_InternNs_intern("longlong");
                         }
                         else                         {
-                            if ((!strcmp(raw, "unsignedlonglongint")))                             {
+                            if (ct_Str_eq(ct_Str_from_char_str(raw), ct_Str_from_char_str("unsignedlonglongint")))                             {
                                 pooled = ct_source_InternNs_intern("unsignedlonglong");
                             }
                             else                             {
-                                if ((((!strcmp(raw, "shortint")) || (!strcmp(raw, "signedshort"))) || (!strcmp(raw, "signedshortint"))))                                 {
+                                if (((ct_Str_eq(ct_Str_from_char_str(raw), ct_Str_from_char_str("shortint")) || ct_Str_eq(ct_Str_from_char_str(raw), ct_Str_from_char_str("signedshort"))) || ct_Str_eq(ct_Str_from_char_str(raw), ct_Str_from_char_str("signedshortint"))))                                 {
                                     pooled = ct_source_InternNs_intern("short");
                                 }
                                 else                                 {
-                                    if ((!strcmp(raw, "unsignedshortint")))                                     {
+                                    if (ct_Str_eq(ct_Str_from_char_str(raw), ct_Str_from_char_str("unsignedshortint")))                                     {
                                         pooled = ct_source_InternNs_intern("unsignedshort");
                                     }
                                 }

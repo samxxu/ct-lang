@@ -117,7 +117,7 @@ methods TypeInferIface {
         if (strncmp(base, "struct ", 7) != 0) return 0;
         base += 7;
         n = strlen(base);
-        if (n <= 6 || strcmp(base + n - 6, "_iface") != 0) return 0;
+        if (n <= 6 || !Str::eq(Str::from_char_str(base + n - 6), Str::from_char_str("_iface"))) return 0;
         *tout = source::InternNs::intern_len(base, (int)(n - 6));
         return *tout ? 1 : 0;
     }
@@ -204,14 +204,14 @@ methods TypeInferIface {
                 if ((*h->arena->node(ni2)).kind != N_IMPL) continue;
                 if ((*h->arena->node(ni2)).text2[0]) continue;
                 if ((*h->arena->node(ni2)).aux == -1) continue;
-                if (strcmp((*h->arena->node(ni2)).text, ibase) != 0) continue;
+                if (!Str::eq(Str::from_char_str((*h->arena->node(ni2)).text), Str::from_char_str(ibase))) continue;
                 for (mi2 = (*h->arena->node(ni2)).a; mi2 >= 0;
                      mi2 = (*h->arena->node(mi2)).next)
-                    if (strcmp((*h->arena->node(mi2)).text2, fname) == 0) break;
+                    if (Str::eq(Str::from_char_str((*h->arena->node(mi2)).text2), Str::from_char_str(fname))) break;
                 if (mi2 < 0) continue;
                 if (!(*h->arena->node(mi2)).text[0]) return (const char *)0;
                 ret = (*h->arena->node(mi2)).text;
-                if (strcmp(ret, "void") == 0) return (const char *)0;
+                if (Str::eq(Str::from_char_str(ret), Str::from_char_str("void"))) return (const char *)0;
                 struct AdtTable *w11_adt_359 = h->sym->adt();
                 if (!strchr(ret, ' ') && !strchr(ret, '*')
                     && w11_adt_359->find_struct(ret) >= 0)
@@ -227,7 +227,7 @@ methods TypeInferIface {
             if (!h->sym->adt()->regs->impl.ct_impl_matches(ii, inst)) continue;
             for (ni = (*h->arena->node(im[ii].node)).a; ni >= 0;
                  ni = (*h->arena->node(ni)).next)
-                if (strcmp((*h->arena->node(ni)).text2, fname) == 0) {
+                if (Str::eq(Str::from_char_str((*h->arena->node(ni)).text2), Str::from_char_str(fname))) {
                     m = ni;
                     break;
                 }
@@ -246,7 +246,7 @@ methods TypeInferIface {
                 if (!ret) return (const char *)0;
             }
         }
-        if (strcmp(ret, "void") == 0) return (const char *)0;
+        if (Str::eq(Str::from_char_str(ret), Str::from_char_str("void"))) return (const char *)0;
         return ret;
     }
 }
@@ -324,8 +324,7 @@ methods TypeInferNode {
                 int mi;
                 if (ti < 0) return -1;
                 for (mi = 0; mi < h->sym->adt()->traits[ti].nm; mi++)
-                    if (strcmp(h->sym->adt()->traits[ti].m[mi].name,
-                               (*h->arena->node(n)).text2) == 0) {
+                    if (Str::eq(Str::from_char_str(h->sym->adt()->traits[ti].m[mi].name), Str::from_char_str((*h->arena->node(n)).text2))) {
                         if (source::TextNs::copy_into(out, cap, h->sym->adt()->traits[ti].m[mi].ret) >= cap) return -1;
                         return 0;
                     }
@@ -352,13 +351,13 @@ methods TypeInferNode {
                     if (row->is_binding) continue;
                     if (!row->is_static || !row->type_host) continue;
                     if ((*h->arena->node(n)).text3[0]
-                        && strcmp(row->trait, (*h->arena->node(n)).text3) != 0)
+                        && !Str::eq(Str::from_char_str(row->trait), Str::from_char_str((*h->arena->node(n)).text3)))
                         continue;
                     tk = TypeCheck::type_key_text(row->host_type);
                     if (!tk) return -1;
-                    if (strcmp(tk, rk) != 0) continue;
+                    if (!Str::eq(Str::from_char_str(tk), Str::from_char_str(rk))) continue;
                     for (j = 0; j < row->nb; j++)
-                        if (strcmp(row->b.at(j)->method, (*h->arena->node(n)).text2) == 0) {
+                        if (Str::eq(Str::from_char_str(row->b.at(j)->method), Str::from_char_str((*h->arena->node(n)).text2))) {
                             /* D-036 D4.6: an unqualified call takes its return
                                type from the authoritative binding, never from
                                one the built-in layer shadows; a qualified call
@@ -386,8 +385,7 @@ methods TypeInferNode {
                 int mi;
                 if (ti < 0) return -1;
                 for (mi = 0; mi < h->sym->adt()->traits[ti].nm; mi++)
-                    if (strcmp(h->sym->adt()->traits[ti].m[mi].name,
-                               (*h->arena->node(n)).text2) == 0) {
+                    if (Str::eq(Str::from_char_str(h->sym->adt()->traits[ti].m[mi].name), Str::from_char_str((*h->arena->node(n)).text2))) {
                         if (source::TextNs::copy_into(out, cap, h->sym->adt()->traits[ti].m[mi].ret) >= cap) return -1;
                         return 0;
                     }
@@ -420,11 +418,11 @@ methods TypeInferNode {
                literal has to be the one matching that suffix, not always `int` */
             const char *sfx = (*h->arena->node(n)).text;
             const char *t = "int";
-            if (strcmp(sfx, "U") == 0) t = "unsigned";
-            else if (strcmp(sfx, "L") == 0) t = "long";
-            else if (strcmp(sfx, "UL") == 0 || strcmp(sfx, "LU") == 0) t = "unsigned long";
-            else if (strcmp(sfx, "LL") == 0) t = "long long";
-            else if (strcmp(sfx, "ULL") == 0 || strcmp(sfx, "LLU") == 0) t = "unsigned long long";
+            if (Str::eq(Str::from_char_str(sfx), Str::from_char_str("U"))) t = "unsigned";
+            else if (Str::eq(Str::from_char_str(sfx), Str::from_char_str("L"))) t = "long";
+            else if (Str::eq(Str::from_char_str(sfx), Str::from_char_str("UL")) || Str::eq(Str::from_char_str(sfx), Str::from_char_str("LU"))) t = "unsigned long";
+            else if (Str::eq(Str::from_char_str(sfx), Str::from_char_str("LL"))) t = "long long";
+            else if (Str::eq(Str::from_char_str(sfx), Str::from_char_str("ULL")) || Str::eq(Str::from_char_str(sfx), Str::from_char_str("LLU"))) t = "unsigned long long";
             if (source::TextNs::copy_into(out, cap, t) >= cap) return -1;
             return 0;
 }
@@ -473,7 +471,7 @@ methods TypeInferNode {
 {
     if (n < 0 || (*h->arena->node(n)).kind != N_BLOCK) return 0;
     if (!(*h->arena->node(n)).text4) return 0;
-    return strcmp((*h->arena->node(n)).text4, "_ct_template_print") == 0;
+    return Str::eq(Str::from_char_str((*h->arena->node(n)).text4), Str::from_char_str("_ct_template_print"));
 }
 }
 
@@ -502,7 +500,7 @@ methods TypeInferNodeExtra {
 {
     if (n < 0 || (*h->arena->node(n)).kind != N_BLOCK) return 0;
     if (!(*h->arena->node(n)).text4) return 0;
-    return strcmp((*h->arena->node(n)).text4, "_ct_template_format") == 0;
+    return Str::eq(Str::from_char_str((*h->arena->node(n)).text4), Str::from_char_str("_ct_template_format"));
 }
 
     pub static int tc_expr_ctype_text(struct TypeCheck *h, int n, const char **out)
@@ -616,7 +614,7 @@ impl TypeInferRec for TypeInferHost {
                 if (vi < 0) return -1;
                 struct Scope *w11_scope_415 = self->ty->sym->scope();
                 w = source::TextNs::copy_into(out, cap, source::ct_scratch_fmt("%s%s%s", w11_scope_415->var_at(vi)->type,
-                             (strcmp((*self->ty->arena->node(n)).text2, "self") == 0
+                             (Str::eq(Str::from_char_str((*self->ty->arena->node(n)).text2), Str::from_char_str("self"))
                               && strncmp(w11_scope_415->var_at(vi)->type, "struct ", 7) == 0
                               && !strchr(w11_scope_415->var_at(vi)->type, '*')) ? " *" : "",
                              w11_scope_415->var_at(vi)->is_array ? "[]" : ""));
@@ -820,7 +818,7 @@ impl TypeInferRec for TypeInferHost {
             si = w11_adt_362->find_struct(sname);
             if (si < 0) return -1;
             for (fi = 0; fi < w11_adt_362->struct_at(si)->nfields; fi++)
-                if (strcmp(w11_adt_362->struct_field_at(si, fi)->name, (*self->ty->arena->node(n)).text2) == 0) {
+                if (Str::eq(Str::from_char_str(w11_adt_362->struct_field_at(si, fi)->name), Str::from_char_str((*self->ty->arena->node(n)).text2))) {
                 struct AdtTable *w11_adt_364 = self->ty->sym->adt();
                     /* an array field decays to a pointer to its element, the
                        same way an array variable does at the call site -- but
@@ -855,8 +853,7 @@ impl TypeInferRec for TypeInferHost {
     si = w11_adt_366->find_struct(sname);
     if (si < 0) return -1;
     for (fi = 0; fi < w11_adt_366->struct_at(si)->nfields; fi++)
-        if (strcmp(w11_adt_366->struct_field_at(si, fi)->name,
-                   (*self->ty->arena->node(n)).text2) == 0) {
+        if (Str::eq(Str::from_char_str(w11_adt_366->struct_field_at(si, fi)->name), Str::from_char_str((*self->ty->arena->node(n)).text2))) {
                    struct AdtTable *w11_adt_368 = self->ty->sym->adt();
             w = source::TextNs::copy_into(out, cap, source::ct_scratch_fmt("%s%s",
                          w11_adt_368->struct_field_at(si, fi)->type,
@@ -1139,7 +1136,7 @@ methods TypeInferBox {
                    which is what the emitter requires of a namespace-host value
                    (SH-20). `b` stays a child slot: the emitter's hoist walk reads
                    it as a node index. */
-                if (strcmp((*h->arena->node(n)).text, trait) != 0)
+                if (!Str::eq(Str::from_char_str((*h->arena->node(n)).text), Str::from_char_str(trait)))
                     return TypeCheck::tc_fail(h, "interface type mismatch");
                 (*h->arena->node(n)).aux |= 8;
                 /* a pointer target takes its address */
@@ -1244,8 +1241,8 @@ methods TypeInferBox {
         if (iname[0]) {
             for (i = 0; i < (*h->nmaps); i++)
                 if (!h->maps->at(i)->is_binding
-                    && strcmp(h->maps->at(i)->inst, iname) == 0
-                    && strcmp(h->maps->at(i)->trait, trait) == 0) {
+                    && Str::eq(Str::from_char_str(h->maps->at(i)->inst), Str::from_char_str(iname))
+                    && Str::eq(Str::from_char_str(h->maps->at(i)->trait), Str::from_char_str(trait))) {
                     bnode = TypeCheck::tc_new_node(h, N_BOX);
                     if (bnode < 0) return -1;
                     (*h->arena->node(bnode)).a = n;
@@ -1263,7 +1260,7 @@ methods TypeInferBox {
             return TypeCheck::tc_fail(h, "cannot infer the type to box");
         ip = 0;
         if (TypeInferIface::tc_iface_ref_type_text(h, t, &tname, &ip)) {
-            if (strcmp(tname, trait) == 0) {
+            if (Str::eq(Str::from_char_str(tname), Str::from_char_str(trait))) {
                 if (ip == addr) return n;
                 /* an array of interface values decays to a pointer */
                 if (!ip && addr && TypeInferBox::tc_mb_iface_array_ok(h, n)) return n;
@@ -1293,7 +1290,7 @@ methods TypeInferBox {
         if (si < 0) return TypeCheck::tc_fail(h, "cannot box an unknown struct");
         found = 0;
         for (u = 0; u < w11_adt_356->struct_at(si)->nuse; u++)
-            if (strcmp(w11_adt_356->struct_at(si)->use[u], trait) == 0) found = 1;
+            if (Str::eq(Str::from_char_str(w11_adt_356->struct_at(si)->use[u]), Str::from_char_str(trait))) found = 1;
         if (!found) return TypeCheck::tc_fail(h, "the struct does not use this trait");
         /* A non-pointer interface box takes the operand's address. Only an addressable
            operand may be boxed; a struct-valued call is an rvalue, and

@@ -107,7 +107,7 @@ static __attribute__((unused)) int ct_semantics_BuildChecksNs_bc_cycle_is_builti
     if (((ti < 0) || (!tps)))     {
         return 0;
     }
-    return (((ti < ct_symbols_Symbols_adt(sym)->builtin_tmpl_hi) && (tps[ti].name != 0)) && (strcmp(tps[ti].name, "Box") == 0));
+    return (((ti < ct_symbols_Symbols_adt(sym)->builtin_tmpl_hi) && (tps[ti].name != 0)) && ct_Str_eq(ct_Str_from_char_str(tps[ti].name), ct_Str_from_char_str("Box")));
 }
 
 /* selfhost/ct-ast/semantics/BuildChecks.type.ct:125 */
@@ -136,7 +136,7 @@ static __attribute__((unused)) int ct_semantics_BuildChecksNs_bc_cycle_Box_targe
         return (-1);
     }
     for (pi = 0; pi < w11_adt_370->__symbols_structops_vptr->struct_at(w11_adt_370, bx)->nfields; pi++)     {
-        if (strcmp(w11_adt_370->__symbols_structops_vptr->struct_field_at(w11_adt_370, bx, pi)->name, "ptr") == 0)         {
+        if (ct_Str_eq(ct_Str_from_char_str(w11_adt_370->__symbols_structops_vptr->struct_field_at(w11_adt_370, bx, pi)->name), ct_Str_from_char_str("ptr")))         {
             break;
         }
     }
@@ -326,7 +326,7 @@ int ct_semantics_BuildChecksNs_build_checks_check_drop_visibility(struct program
         }
         found = 0;
         for (n = (*ct_ast_Arena_node(arena, ct_Vec_program__Unit_at(prog->unit_table.units, u)->prog)).a; n >= 0; n = (*ct_ast_Arena_node(arena, n)).next)         {
-            if (((((*ct_ast_Arena_node(arena, n)).kind == N_IMPL) && ((*ct_ast_Arena_node(arena, n)).aux == si)) && (strcmp((*ct_ast_Arena_node(arena, n)).text2, "Drop") == 0)))             {
+            if (((((*ct_ast_Arena_node(arena, n)).kind == N_IMPL) && ((*ct_ast_Arena_node(arena, n)).aux == si)) && ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(arena, n)).text2), ct_Str_from_char_str("Drop"))))             {
                 found = 1;
                 break;
             }
@@ -337,7 +337,7 @@ int ct_semantics_BuildChecksNs_build_checks_check_drop_visibility(struct program
         name = w11_adt_395->__symbols_structops_vptr->struct_at(w11_adt_395, si)->name;
         line = 1;
         for (n = (*ct_ast_Arena_node(arena, ct_Vec_program__Unit_at(prog->unit_table.units, u)->prog)).a; n >= 0; n = (*ct_ast_Arena_node(arena, n)).next)         {
-            if ((((*ct_ast_Arena_node(arena, n)).kind == N_STRUCT) && (strcmp((*ct_ast_Arena_node(arena, n)).text2, name) == 0)))             {
+            if ((((*ct_ast_Arena_node(arena, n)).kind == N_STRUCT) && ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(arena, n)).text2), ct_Str_from_char_str(name))))             {
                 line = (*ct_ast_Arena_node(arena, n)).line;
                 break;
             }
@@ -395,7 +395,7 @@ int ct_semantics_BuildChecksNs_build_checks_lib_scan(struct program_Program * pr
         }
         for (fi = ct_Vec_program__Unit_at(prog->unit_table.units, u)->fn_start; fi < ct_Vec_program__Unit_at(prog->unit_table.units, u)->fn_end; fi++)         {
             struct symbols_FnRegistry * w11_fns_120 = ct_symbols_Symbols_fns(sym);
-            if (((strcmp(w11_fns_120->__symbols_fnops_vptr->fn_at(w11_fns_120, fi)->name, "main") == 0) && (w11_fns_120->__symbols_fnops_vptr->fn_at(w11_fns_120, fi)->body >= 0)))             {
+            if ((ct_Str_eq(ct_Str_from_char_str(w11_fns_120->__symbols_fnops_vptr->fn_at(w11_fns_120, fi)->name), ct_Str_from_char_str("main")) && (w11_fns_120->__symbols_fnops_vptr->fn_at(w11_fns_120, fi)->body >= 0)))             {
                 struct symbols_FnRegistry * w11_fns_121 = ct_symbols_Symbols_fns(sym);
                 return ct_semantics_DiagWarnNs_diagapi_sem_error(ct_program_BuildApiNs_prog_pos(w11_fns_121->__symbols_fnops_vptr->fn_at(w11_fns_121, fi)->line, 1), "a --lib build cannot contain 'main'", ct_Vec_program__Unit_at(prog->unit_table.units, u)->path);
             }
@@ -840,7 +840,7 @@ static __attribute__((unused)) int ct_semantics_BuildChecksAbiNs_bca_needs_prefi
     if (((!s) || (!s[0])))     {
         return 0;
     }
-    if (strcmp(s, "main") == 0)     {
+    if (ct_Str_eq(ct_Str_from_char_str(s), ct_Str_from_char_str("main")))     {
         return 0;
     }
     if ((((strncmp(s, "ct_", 3) == 0) || (strncmp(s, "_ct_", 4) == 0)) || (strncmp(s, "__ct_", 5) == 0)))     {
@@ -916,7 +916,7 @@ static __attribute__((unused)) int ct_semantics_BuildChecksAbiNs_bca_method_coun
     int m;
     int n = 0;
     for (m = (*ct_ast_Arena_node(arena, impl_node)).a; m >= 0; m = (*ct_ast_Arena_node(arena, m)).next)     {
-        if (strcmp((*ct_ast_Arena_node(arena, m)).text2, name) == 0)         {
+        if (ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(arena, m)).text2), ct_Str_from_char_str(name)))         {
             n++;
         }
     }
@@ -954,7 +954,7 @@ static __attribute__((unused)) int ct_semantics_BuildChecksAbiNs_bca_one_method(
     }
     if (ti >= 0)     {
         for (k = 0; k < adt_tab->traits[ti].nm; k++)         {
-            if (strcmp(adt_tab->traits[ti].m[k].name, mname) != 0)             {
+            if ((!ct_Str_eq(ct_Str_from_char_str(adt_tab->traits[ti].m[k].name), ct_Str_from_char_str(mname))))             {
                 continue;
             }
             if (adt_tab->traits[ti].m[k].is_index)             {
@@ -1138,18 +1138,18 @@ static __attribute__((unused)) int ct_semantics_BuildChecksAbiNs_bca_scan_abi(st
             if (i == j)             {
                 continue;
             }
-            if (((strcmp(a->cname, b->cname) == 0) && (j < i)))             {
+            if ((ct_Str_eq(ct_Str_from_char_str(a->cname), ct_Str_from_char_str(b->cname)) && (j < i)))             {
                 return ct_semantics_DiagWarnNs_diagapi_sem_error(ct_program_BuildApiNs_prog_pos(a->line, 1), ct_program_prog_fmt("ABI method '%s' is overloaded; ABI names must be unique", a->cname), apath);
             }
-            if ((a->bridge[0] && (strcmp(a->bridge, b->cname) == 0)))             {
+            if ((a->bridge[0] && ct_Str_eq(ct_Str_from_char_str(a->bridge), ct_Str_from_char_str(b->cname))))             {
                 return ct_semantics_DiagWarnNs_diagapi_sem_error(ct_program_BuildApiNs_prog_pos(a->line, 1), ct_program_prog_fmt("ABI wrapper '%s' collides with an existing C symbol", a->bridge), apath);
             }
-            if ((((a->bridge[0] && b->bridge[0]) && (strcmp(a->bridge, b->bridge) == 0)) && (j < i)))             {
+            if ((((a->bridge[0] && b->bridge[0]) && ct_Str_eq(ct_Str_from_char_str(a->bridge), ct_Str_from_char_str(b->bridge))) && (j < i)))             {
                 return ct_semantics_DiagWarnNs_diagapi_sem_error(ct_program_BuildApiNs_prog_pos(a->line, 1), ct_program_prog_fmt("ABI wrapper '%s' collides with an existing C symbol", a->bridge), apath);
             }
         }
         for (j = 0; j < nexports; j++)         {
-            if (strcmp(fns->__symbols_fnops_vptr->fn_at(fns, exports[j])->cname, a->cname) == 0)             {
+            if (ct_Str_eq(ct_Str_from_char_str(fns->__symbols_fnops_vptr->fn_at(fns, exports[j])->cname), ct_Str_from_char_str(a->cname)))             {
                 return ct_semantics_DiagWarnNs_diagapi_sem_error(ct_program_BuildApiNs_prog_pos(a->line, 1), ct_program_prog_fmt("ABI wrapper '%s' collides with an existing C symbol", a->cname), apath);
             }
         }
@@ -1158,7 +1158,7 @@ static __attribute__((unused)) int ct_semantics_BuildChecksAbiNs_bca_scan_abi(st
             if ((cn && (strncmp(cn, "ct_abi_bridge_", 14) == 0)))             {
                 return ct_semantics_DiagWarnNs_diagapi_sem_error(ct_program_BuildApiNs_prog_pos(a->line, 1), ct_program_prog_fmt("ABI wrapper '%s' collides with an existing C symbol", cn), apath);
             }
-            if ((cn && (strcmp(cn, a->cname) == 0)))             {
+            if ((cn && ct_Str_eq(ct_Str_from_char_str(cn), ct_Str_from_char_str(a->cname))))             {
                 return ct_semantics_DiagWarnNs_diagapi_sem_error(ct_program_BuildApiNs_prog_pos(a->line, 1), ct_program_prog_fmt("ABI wrapper '%s' collides with an existing C symbol", a->cname), apath);
             }
         }

@@ -133,7 +133,7 @@ methods SymRows {
     {
         int i;
         for (i = 0; i < t->ntparams; i++)
-            if (t->tparam[i] && strcmp(pat, t->tparam[i]) == 0) return i;
+            if (t->tparam[i] && Str::eq(Str::from_char_str(pat), Str::from_char_str(t->tparam[i]))) return i;
         return -1;
     }
 }
@@ -1926,8 +1926,8 @@ impl DeclOps for ParseCtx {
         if (imported)
             for (k = 0; k < i; k++)
                 if (self->owner->scope.var_at(k)->is_global && self->owner->scope.var_at(k)->imported
-                    && strcmp(self->owner->scope.var_at(k)->name, name) == 0
-                    && strcmp(self->owner->scope.var_at(k)->cname, cname) != 0) {
+                    && Str::eq(Str::from_char_str(self->owner->scope.var_at(k)->name), Str::from_char_str(name))
+                    && !Str::eq(Str::from_char_str(self->owner->scope.var_at(k)->cname), Str::from_char_str(cname))) {
                     self->owner->scope.var_at(k)->ambiguous = 1;
                     r->ambiguous = 1;
                 }
@@ -1978,7 +1978,7 @@ impl DeclOps for ParseCtx {
         int i;
         (void)self;
         for (i = self->owner->scope.nvar - 1; i >= 0; i--)
-            if (strcmp(self->owner->scope.var_at(i)->name, name) == 0) return i;
+            if (Str::eq(Str::from_char_str(self->owner->scope.var_at(i)->name), Str::from_char_str(name))) return i;
         return -1;
     }
     int var_type(const char *name, char *out, int cap)
@@ -2005,8 +2005,8 @@ impl DeclOps for ParseCtx {
         int i;
         (void)self;
         for (i = self->owner->scope.nvar - 1; i >= 0; i--)
-            if (self->owner->scope.var_at(i)->is_global && strcmp(self->owner->scope.var_at(i)->name, name) == 0
-                && strcmp(self->owner->scope.var_at(i)->ns, qual) == 0)
+            if (self->owner->scope.var_at(i)->is_global && Str::eq(Str::from_char_str(self->owner->scope.var_at(i)->name), Str::from_char_str(name))
+                && Str::eq(Str::from_char_str(self->owner->scope.var_at(i)->ns), Str::from_char_str(qual)))
                 return self->owner->scope.var_at(i)->cname;
         return (const char *)0;
     }
@@ -2021,7 +2021,7 @@ impl TypeOps for TypeTable {
         if (!self->owner->types.tindex && self->tindex_build() != 0) {
             /* Out of memory: the scan is slower but still correct. */
             for (i = 0; i < self->owner->types.ntype; i++)
-                if (self->owner->types.types[i].name && strcmp(self->owner->types.types[i].name, name) == 0)
+                if (self->owner->types.types[i].name && Str::eq(Str::from_char_str(self->owner->types.types[i].name), Str::from_char_str(name)))
                     return i;
             return -1;
         }
@@ -2030,7 +2030,7 @@ impl TypeOps for TypeTable {
         for (k = 0; k < (unsigned)self->owner->types.tindexcap; k++) {
             int e = self->owner->types.tindex[(h + k) & mask];
             if (e == 0) return -1;
-            if (self->owner->types.types[e - 1].name && strcmp(self->owner->types.types[e - 1].name, name) == 0)
+            if (self->owner->types.types[e - 1].name && Str::eq(Str::from_char_str(self->owner->types.types[e - 1].name), Str::from_char_str(name)))
                 return e - 1;
         }
         return -1;
@@ -2171,8 +2171,8 @@ impl NameOps for BareTable {
         (void)self;
 
         for (i = 0; i < self->owner->bares.ntb; i++) {
-            if (strcmp(self->owner->bares.bares[i].name, name) != 0) continue;
-            if (strcmp(self->owner->bares.bares[i].full, full) == 0) return 0;
+            if (!Str::eq(Str::from_char_str(self->owner->bares.bares[i].name), Str::from_char_str(name))) continue;
+            if (Str::eq(Str::from_char_str(self->owner->bares.bares[i].full), Str::from_char_str(full))) return 0;
             self->owner->bares.bares[i].ambiguous = 1;
             return 0;
         }
@@ -2202,7 +2202,7 @@ impl NameOps for BareTable {
         (void)self;
 
         for (i = 0; i < self->owner->imports.nalias; i++) {
-            if (strcmp(self->owner->imports.aliases[i].name, name) != 0) continue;
+            if (!Str::eq(Str::from_char_str(self->owner->imports.aliases[i].name), Str::from_char_str(name))) continue;
             w = source::TextNs::copy_into(out, cap, self->owner->imports.aliases[i].full);
             if (w < 0 || w >= cap) return self->owner->cnames.fail("name is too long");
             return 0;
@@ -2225,7 +2225,7 @@ impl NameOps for BareTable {
         }
         /* an exported type from another namespace, reachable by its bare name */
         for (i = 0; i < self->owner->bares.ntb; i++) {
-            if (strcmp(self->owner->bares.bares[i].name, name) != 0) continue;
+            if (!Str::eq(Str::from_char_str(self->owner->bares.bares[i].name), Str::from_char_str(name))) continue;
             if (self->owner->bares.bares[i].ambiguous)
                 return self->owner->cnames.fail("that type is exported by more than one namespace; import it as an alias");
             w = source::TextNs::copy_into(out, cap, self->owner->bares.bares[i].full);
@@ -2242,7 +2242,7 @@ impl NameOps for BareTable {
         (void)self;
         if (!name) name = "";
         for (i = 0; i < self->owner->imports.nalias; i++)
-            if (strcmp(self->owner->imports.aliases[i].name, name) == 0)
+            if (Str::eq(Str::from_char_str(self->owner->imports.aliases[i].name), Str::from_char_str(name)))
                 return self->owner->imports.aliases[i].full;
         if (self->owner->scope.ns && self->owner->scope.ns[0]) {
             const char *qn = source::InternNs::join(self->owner->scope.ns, name);
@@ -2252,7 +2252,7 @@ impl NameOps for BareTable {
                 return qn;
         }
         for (i = 0; i < self->owner->bares.ntb; i++) {
-            if (strcmp(self->owner->bares.bares[i].name, name) != 0) continue;
+            if (!Str::eq(Str::from_char_str(self->owner->bares.bares[i].name), Str::from_char_str(name))) continue;
             /* an ambiguous export has no single spelling; hand back the bare
                name and let the caller's table lookup decide, as the buffer
                version's failure did */
@@ -2290,8 +2290,8 @@ impl NameOps for BareTable {
         (void)self;
 
         for (i = 0; i < self->owner->imports.nalias; i++) {
-            if (strcmp(self->owner->imports.aliases[i].name, name) != 0) continue;
-            if (strcmp(self->owner->imports.aliases[i].full, full) == 0) return 0;
+            if (!Str::eq(Str::from_char_str(self->owner->imports.aliases[i].name), Str::from_char_str(name))) continue;
+            if (Str::eq(Str::from_char_str(self->owner->imports.aliases[i].full), Str::from_char_str(full))) return 0;
             return self->owner->cnames.fail("one alias names two imports");
         }
         if (self->ensure_alias_capacity(self->owner->imports.nalias + 1) != 0) return -1;
@@ -2313,7 +2313,7 @@ impl NameOps for BareTable {
 
         if (!name) return -1;
         for (i = 0; i < self->owner->imports.nalias; i++)
-            if (strcmp(self->owner->imports.aliases[i].name, name) == 0)
+            if (Str::eq(Str::from_char_str(self->owner->imports.aliases[i].name), Str::from_char_str(name)))
                 return self->owner->imports.aliases[i].kind;
         return -1;
     }
@@ -2324,7 +2324,7 @@ impl NameOps for BareTable {
 
         if (!name) return "";
         for (i = 0; i < self->owner->imports.nalias; i++)
-            if (strcmp(self->owner->imports.aliases[i].name, name) == 0)
+            if (Str::eq(Str::from_char_str(self->owner->imports.aliases[i].name), Str::from_char_str(name)))
                 return self->owner->imports.aliases[i].target;
         return "";
     }
@@ -2335,7 +2335,7 @@ impl NameOps for BareTable {
 
         if (!name) return "";
         for (i = 0; i < self->owner->imports.nalias; i++)
-            if (strcmp(self->owner->imports.aliases[i].name, name) == 0)
+            if (Str::eq(Str::from_char_str(self->owner->imports.aliases[i].name), Str::from_char_str(name)))
                 return self->owner->imports.aliases[i].full;
         return "";
     }
@@ -2371,7 +2371,7 @@ impl TraitOps for AliasTable {
         int i;
         (void)self;
         for (i = 0; i < self->owner->adt.ntraits; i++)
-            if (strcmp(self->owner->adt.traits[i].name, name) == 0) return i;
+            if (Str::eq(Str::from_char_str(self->owner->adt.traits[i].name), Str::from_char_str(name))) return i;
         return -1;
     }
     int add_trait(const char *name)
@@ -2594,8 +2594,7 @@ impl TraitOps for AliasTable {
         for (mi = 0; mi < self->owner->adt.traits[ni].nm; mi++) {
             for (mj = 0; mj < mi; mj++) {
                 int same = 1;
-                if (strcmp(self->owner->adt.traits[ni].m[mi].name,
-                           self->owner->adt.traits[ni].m[mj].name) != 0) continue;
+                if (!Str::eq(Str::from_char_str(self->owner->adt.traits[ni].m[mi].name), Str::from_char_str(self->owner->adt.traits[ni].m[mj].name))) continue;
                 if (self->owner->adt.traits[ni].m[mi].nparams
                     != self->owner->adt.traits[ni].m[mj].nparams) continue;
                 for (mk = 0; mk < self->owner->adt.traits[ni].m[mi].nparams; mk++) {
@@ -2607,7 +2606,7 @@ impl TraitOps for AliasTable {
                     b = TypeInstNs::type_key_low(
                         self->owner->adt.traits[ni].m[mj].type_at(mk));
                     if (!a || !b) { same = 0; break; }
-                    if (strcmp(a, b) != 0) { same = 0; break; }
+                    if (!Str::eq(Str::from_char_str(a), Str::from_char_str(b))) { same = 0; break; }
                 }
                 if (!same) continue;
                 return self->owner->cnames.fail(source::ct_internf(
@@ -2673,8 +2672,8 @@ impl MethOps for ImportAliasTable {
         if (!key[0] || !name[0]) return 0;
         i = -1;
         for (k = 0; k < self->owner->adt.nmeth; k++)
-            if (strcmp(self->owner->adt.meth[k].host, key) == 0
-                && strcmp(self->owner->adt.meth[k].name, name) == 0) {
+            if (Str::eq(Str::from_char_str(self->owner->adt.meth[k].host), Str::from_char_str(key))
+                && Str::eq(Str::from_char_str(self->owner->adt.meth[k].name), Str::from_char_str(name))) {
                 i = k;
                 break;
             }
@@ -2706,11 +2705,11 @@ impl MethOps for ImportAliasTable {
         TypeTextNs::meth_host_key(host, key, sizeof key);
         for (i = 0; i < self->owner->adt.nmeth; i++) {
             size_t hl = strlen(self->owner->adt.meth[i].host);
-            int hit = strcmp(self->owner->adt.meth[i].host, key) == 0;
+            int hit = Str::eq(Str::from_char_str(self->owner->adt.meth[i].host), Str::from_char_str(key));
             if (!hit && hl > 0 && strncmp(key, self->owner->adt.meth[i].host, hl) == 0
                 && key[hl] == '_')
                 hit = 1;
-            if (!hit || strcmp(self->owner->adt.meth[i].name, name) != 0) continue;
+            if (!hit || !Str::eq(Str::from_char_str(self->owner->adt.meth[i].name), Str::from_char_str(name))) continue;
             return self->owner->adt.meth[i].variadic ? 1 : 0;
         }
         return 0;
@@ -2726,7 +2725,7 @@ impl MethOps for ImportAliasTable {
         TypeTextNs::meth_host_key(host, key, sizeof key);
         for (i = 0; i < self->owner->adt.nmeth; i++) {
             size_t hl = strlen(self->owner->adt.meth[i].host);
-            int hit = strcmp(self->owner->adt.meth[i].host, key) == 0;
+            int hit = Str::eq(Str::from_char_str(self->owner->adt.meth[i].host), Str::from_char_str(key));
             /* A generic template's row is keyed by the template (`Box`), while
                the emitter sees the encoded instance (`Box_int`). A `<row>_`
                prefix names the same template; no pair of templates can collide
@@ -2734,7 +2733,7 @@ impl MethOps for ImportAliasTable {
             if (!hit && hl > 0 && strncmp(key, self->owner->adt.meth[i].host, hl) == 0
                 && key[hl] == '_')
                 hit = 1;
-            if (!hit || strcmp(self->owner->adt.meth[i].name, name) != 0) continue;
+            if (!hit || !Str::eq(Str::from_char_str(self->owner->adt.meth[i].name), Str::from_char_str(name))) continue;
             for (k = 0; k < cap; k++)
                 pann[k] = (k < self->owner->adt.meth[i].nparams)
                               ? (int)(unsigned char)self->owner->adt.meth[i].pann[k] : 0;
@@ -2781,7 +2780,7 @@ impl MethOps for ImportAliasTable {
             int t = self->owner->aliases.find_trait(self->owner->adt.struct_at(s)->use[ti]);
             if (t < 0) continue;
             for (mi = 0; mi < self->owner->adt.traits[t].nm; mi++) {
-                if (strcmp(self->owner->adt.traits[t].m[mi].name, method) == 0) {
+                if (Str::eq(Str::from_char_str(self->owner->adt.traits[t].m[mi].name), Str::from_char_str(method))) {
                     w = source::TextNs::copy_into(tout, tcap, self->owner->adt.traits[t].name);
                     if (w < 0 || w >= tcap) return -1;
                     return 0;
@@ -2804,7 +2803,7 @@ impl MethOps for ImportAliasTable {
             int t = self->owner->aliases.find_trait(self->owner->adt.struct_at(s)->use[ti]);
             if (t < 0) continue;
             for (mi = 0; mi < self->owner->adt.traits[t].nm; mi++)
-                if (strcmp(self->owner->adt.traits[t].m[mi].name, method) == 0)
+                if (Str::eq(Str::from_char_str(self->owner->adt.traits[t].m[mi].name), Str::from_char_str(method)))
                     return self->owner->adt.traits[t].name;
         }
         return (const char *)0;
@@ -2840,9 +2839,9 @@ impl MethOps for ImportAliasTable {
         for (ti = 0; ti < self->owner->adt.struct_at(s)->nuse; ti++) {
             int t = self->owner->aliases.find_trait(self->owner->adt.struct_at(s)->use[ti]);
             if (t < 0) continue;
-            if (strcmp(self->owner->adt.traits[t].name, first) == 0) continue;
+            if (Str::eq(Str::from_char_str(self->owner->adt.traits[t].name), Str::from_char_str(first))) continue;
             for (mi = 0; mi < self->owner->adt.traits[t].nm; mi++)
-                if (strcmp(self->owner->adt.traits[t].m[mi].name, method) == 0)
+                if (Str::eq(Str::from_char_str(self->owner->adt.traits[t].m[mi].name), Str::from_char_str(method)))
                     return self->owner->adt.traits[t].name;
         }
         return (const char *)0;
@@ -2857,7 +2856,7 @@ impl StructOps for AdtTable {
         if (!name) return -1;
         if (!self->owner->adt.sindex && self->sindex_build() != 0) {
             for (i = 0; i < self->owner->adt.nstructs; i++)
-                if (self->struct_at(i) && strcmp(self->struct_at(i)->name, name) == 0)
+                if (self->struct_at(i) && Str::eq(Str::from_char_str(self->struct_at(i)->name), Str::from_char_str(name)))
                     return i;
             return -1;
         }
@@ -2867,7 +2866,7 @@ impl StructOps for AdtTable {
             int e = self->owner->adt.sindex[(h + k) & mask];
             if (e == 0) return -1;
             if (self->struct_at(e - 1)->name
-                && strcmp(self->struct_at(e - 1)->name, name) == 0)
+                && Str::eq(Str::from_char_str(self->struct_at(e - 1)->name), Str::from_char_str(name)))
                 return e - 1;
         }
         return -1;
@@ -3063,7 +3062,7 @@ impl StructOps for AdtTable {
             else return a;
         }
         rn = self->owner->bares.resolve_type_text(raw);
-        if (rn && rn[0] && strcmp(rn, raw) != 0) {
+        if (rn && rn[0] && !Str::eq(Str::from_char_str(rn), Str::from_char_str(raw))) {
             base = TypeTextNs::adt_strip_text(rn);
             if (base) {
                 a = self->owner->registries.adt.ct_adt_find(base);
@@ -3085,7 +3084,7 @@ impl StructOps for AdtTable {
                 }
             }
         }
-        if (rn && rn[0] && strcmp(rn, raw) != 0) {
+        if (rn && rn[0] && !Str::eq(Str::from_char_str(rn), Str::from_char_str(raw))) {
             tgt = self->owner->types.type_target_text(rn);
             if (tgt) {
                 base = TypeTextNs::adt_strip_text(tgt);
@@ -3110,7 +3109,7 @@ impl FnOps for FnRegistry {
         int i;
         (void)self;
         for (i = 0; i < self->owner->fns.nfunc; i++)
-            if (strcmp(self->fn_at(i)->cname, cname) == 0) return i;
+            if (Str::eq(Str::from_char_str(self->fn_at(i)->cname), Str::from_char_str(cname))) return i;
         return -1;
     }
     /* A plain call names the enclosing namespace first, then the root. Reaching
@@ -3133,7 +3132,7 @@ impl FnOps for FnRegistry {
         if (i >= 0) return i;
         hits = 0;
         for (i = 0; i < self->owner->fns.nfunc; i++)
-            if (strcmp(self->fn_at(i)->name, name) == 0) hits++;
+            if (Str::eq(Str::from_char_str(self->fn_at(i)->name), Str::from_char_str(name))) hits++;
         if (hits > 1)
             return self->owner->cnames.fail("that function is exported by more than one namespace");
         if (hits == 1)
@@ -3359,11 +3358,11 @@ impl CNameOps for CNameTable {
             int e = self->owner->cnames.cindex[(h + k) & mask];
             if (e == 0) break;
             r = &self->owner->cnames.cnames[e - 1];
-            if (strcmp(r->cname, cname) != 0 || r->space != space) continue;
+            if (!Str::eq(Str::from_char_str(r->cname), Str::from_char_str(cname)) || r->space != space) continue;
             if (r->unit == self->owner->scope.cur_unit) {
-                if (strcmp(r->src, src) == 0) return 0;     /* same declaration again */
+                if (Str::eq(Str::from_char_str(r->src), Str::from_char_str(src))) return 0;     /* same declaration again */
             } else if (r->linkage == 0 && linkage == 0) {
-                if (strcmp(r->src, src) == 0) return 0;     /* one source, many units */
+                if (Str::eq(Str::from_char_str(r->src), Str::from_char_str(src))) return 0;     /* one source, many units */
             } else {
                 continue;                                   /* one side is unit-local */
             }
@@ -3405,7 +3404,7 @@ impl TypeAliasOps for AliasExport {
     {
         int i;
         for (i = 0; i < self->owner->aliases.ntalias; i++)
-            if (strcmp(self->owner->aliases.taliases[i].name, name) == 0) return i;
+            if (Str::eq(Str::from_char_str(self->owner->aliases.taliases[i].name), Str::from_char_str(name))) return i;
         return -1;
     }
 
@@ -3474,7 +3473,7 @@ impl TypeAliasOps for AliasExport {
             return self->owner->cnames.fail(source::ct_internf(
                 "type alias '%s' conflicts with an existing type", name));
         for (i = 0; i < self->owner->imports.nalias; i++)
-            if (strcmp(self->owner->imports.aliases[i].name, name) == 0)
+            if (Str::eq(Str::from_char_str(self->owner->imports.aliases[i].name), Str::from_char_str(name)))
                 return self->owner->cnames.fail(source::ct_internf(
                     "type alias '%s' conflicts with an existing type", name));
         if (self->owner->bares.ensure_type_alias_capacity(self->owner->aliases.ntalias + 1) != 0) return -1;
@@ -3555,9 +3554,9 @@ impl TypeAliasOps for AliasExport {
     {
         int i;
         for (i = 0; i < self->owner->aliases.ntalias; i++) {
-            if (strcmp(self->owner->aliases.taliases[i].name, name) != 0) continue;
+            if (!Str::eq(Str::from_char_str(self->owner->aliases.taliases[i].name), Str::from_char_str(name))) continue;
             if (self->owner->aliases.taliases[i].target
-                && strcmp(self->owner->aliases.taliases[i].target, target) == 0) return 0;
+                && Str::eq(Str::from_char_str(self->owner->aliases.taliases[i].target), Str::from_char_str(target))) return 0;
             return self->owner->cnames.fail(source::ct_internf(
                 "type alias '%s' is exported by both %s and %s",
                 name, self->owner->aliases.taliases[i].path, path));
@@ -3566,7 +3565,7 @@ impl TypeAliasOps for AliasExport {
             return self->owner->cnames.fail(source::ct_internf(
                 "type alias '%s' conflicts with an existing type", name));
         for (i = 0; i < self->owner->imports.nalias; i++)
-            if (strcmp(self->owner->imports.aliases[i].name, name) == 0)
+            if (Str::eq(Str::from_char_str(self->owner->imports.aliases[i].name), Str::from_char_str(name)))
                 return self->owner->cnames.fail(source::ct_internf(
                     "type alias '%s' conflicts with an existing type", name));
         if (self->owner->bares.ensure_type_alias_capacity(self->owner->aliases.ntalias + 1) != 0) return -1;
@@ -3588,7 +3587,7 @@ impl TypeAliasOps for AliasExport {
     {
         int i;
         for (i = 0; i < self->owner->aliases.ngtalias; i++) {
-            if (strcmp(self->owner->aliases.gtaliases[i].name, name) != 0) continue;
+            if (!Str::eq(Str::from_char_str(self->owner->aliases.gtaliases[i].name), Str::from_char_str(name))) continue;
             /* a private alias of another unit is not a name this unit could
                ever import, so it stays an opaque C spelling */
             if (!self->owner->aliases.gtaliases[i].is_pub) continue;
@@ -3626,7 +3625,7 @@ impl TypeAliasOps for AliasExport {
         }
         for (k = 0; k < self->owner->aliases.ntachain; k++) {
             const char *cyc;
-            if (strcmp(self->owner->aliases.tachain[k], name) != 0) continue;
+            if (!Str::eq(Str::from_char_str(self->owner->aliases.tachain[k]), Str::from_char_str(name))) continue;
             cyc = source::ct_scratch_fmt("type alias cycle: ");
             if (!cyc) return -1;
             for (; k < self->owner->aliases.ntachain; k++) {
@@ -3676,8 +3675,8 @@ impl TypeAliasOps for AliasExport {
                 if (after_tag) {
                     after_tag = 0;
                     if (source::TextNs::cat(&buf, &cap, tok) != 0) goto toolong;
-                } else if (strcmp(tok, "struct") == 0 || strcmp(tok, "enum") == 0
-                           || strcmp(tok, "union") == 0) {
+                } else if (Str::eq(Str::from_char_str(tok), Str::from_char_str("struct")) || Str::eq(Str::from_char_str(tok), Str::from_char_str("enum"))
+                           || Str::eq(Str::from_char_str(tok), Str::from_char_str("union"))) {
                     after_tag = 1;
                     if (source::TextNs::cat(&buf, &cap, tok) != 0) goto toolong;
                 } else {
@@ -3806,34 +3805,34 @@ impl TmplOps for TmplReg {
            sides owner 0, so the row index is the discriminator there. */
         for (i = n - 1; i >= 0; i--)
             if (t[i].owner == unit && i >= sym->adt.builtin_tmpl_hi
-                && strcmp(t[i].name, name) == 0) return i;
+                && Str::eq(Str::from_char_str(t[i].name), Str::from_char_str(name))) return i;
         /* 2. A `pub` template of a directly imported unit. The per-unit bare-name
            table already holds exactly the exported types this unit imports; the
            template's `full` is the C tag that table names. */
         if (unit >= 0) {
             ntb = sym->bares.ntb;
             for (b = ntb - 1; b >= 0; b--) {
-                if (!sym->bares.bares[b].name || strcmp(sym->bares.bares[b].name, name) != 0) continue;
+                if (!sym->bares.bares[b].name || !Str::eq(Str::from_char_str(sym->bares.bares[b].name), Str::from_char_str(name))) continue;
                 for (i = n - 1; i >= 0; i--)
                     if (t[i].full && sym->bares.bares[b].full
-                        && strcmp(t[i].full, sym->bares.bares[b].full) == 0) return i;
+                        && Str::eq(Str::from_char_str(t[i].full), Str::from_char_str(sym->bares.bares[b].full))) return i;
             }
         }
         /* 3. The built-in layer, for every unit that does not shadow it. */
         for (i = n - 1; i >= 0; i--)
-            if (i < sym->adt.builtin_tmpl_hi && strcmp(t[i].name, name) == 0) return i;
+            if (i < sym->adt.builtin_tmpl_hi && Str::eq(Str::from_char_str(t[i].name), Str::from_char_str(name))) return i;
         /* 4. No unit context (compile mode's emitter): the last row wins, which is
            the user's own declaration in the one-unit case. */
         if (unit < 0) {
             for (i = n - 1; i >= 0; i--)
-                if (strcmp(t[i].name, name) == 0) return i;
+                if (Str::eq(Str::from_char_str(t[i].name), Str::from_char_str(name))) return i;
         }
         /* 5. Pre-S6b compatibility: a template that shadows nothing stays visible
            build-wide, so a transitively imported non-shadow template keeps
            resolving exactly as it did. A shadow row is deliberately left out --
            it must never leak into a unit that did not declare or import it. */
         for (i = n - 1; i >= 0; i--)
-            if (!t[i].shadow && strcmp(t[i].name, name) == 0) return i;
+            if (!t[i].shadow && Str::eq(Str::from_char_str(t[i].name), Str::from_char_str(name))) return i;
         return -1;
     }
 
@@ -3851,7 +3850,7 @@ impl TmplOps for TmplReg {
            row is a candidate; afterwards only the user rows are. */
         for (i = n - 1; t && i >= 0; i--)
             if (t[i].owner == owner && i >= (sym ? sym->adt.builtin_tmpl_hi : 0)
-                && strcmp(t[i].name, name) == 0) return i;
+                && Str::eq(Str::from_char_str(t[i].name), Str::from_char_str(name))) return i;
         i = self->ct_tmpl_find(name, owner);
         shadow = 0;
         if (i >= 0) {
@@ -3859,7 +3858,7 @@ impl TmplOps for TmplReg {
                acceptance names may be shadowed; every other built-in template name
                keeps the hard conflict its own declaration layer reports. */
             if (sym && i < sym->adt.builtin_tmpl_hi
-                && (strcmp(name, "Option") == 0 || strcmp(name, "Result") == 0))
+                && (Str::eq(Str::from_char_str(name), Str::from_char_str("Option")) || Str::eq(Str::from_char_str(name), Str::from_char_str("Result"))))
                 shadow = 1;
             else
                 return i;
@@ -3940,7 +3939,7 @@ impl InstOps for InstReg {
         struct StructInst *t = self->ct_insts(&n);
 
         for (i = 0; i < n; i++)
-            if (strcmp(t[i].name, name) == 0) return i;
+            if (Str::eq(Str::from_char_str(t[i].name), Str::from_char_str(name))) return i;
         return -1;
     }
 
@@ -3960,7 +3959,7 @@ impl InstOps for InstReg {
             if (t[i].nargs != nargs) return -2;
             for (k = 0; k < nargs; k++) {
                 if (!t[i].carg.get(k) || !args || !args[k]
-                    || strcmp(t[i].carg.get(k), args[k]) != 0) return -2;
+                    || !Str::eq(Str::from_char_str(t[i].carg.get(k)), Str::from_char_str(args[k]))) return -2;
             }
             if (t[i].tmpl_row < 0 && row >= 0) t[i].tmpl_row = row;
             if (carried && !t[i].carried) t[i].carried = 1;
@@ -4037,7 +4036,7 @@ impl InstOps for InstReg {
             for (sti = stn - 1; stps && sti >= 0; sti--) {
                 const char *senc;
                 if (!stps[sti].shadow || !stps[sti].cbase
-                    || strcmp(stps[sti].name, name) != 0) continue;
+                    || !Str::eq(Str::from_char_str(stps[sti].name), Str::from_char_str(name))) continue;
                 senc = TypeInstNs::inst_encode_text(stps[sti].cbase, nargs, args.at(0));
                 if (!senc) continue;
                 found = self->ct_inst_find(senc);
@@ -4055,12 +4054,12 @@ impl InstOps for InstReg {
                canonicalized because `char*` and `char *` name the same argument. */
             ins = self->ct_insts(&nins);
             for (k = 0; ins && k < nins; k++) {
-                if (strcmp(ins[k].tmpl, name) != 0 || ins[k].nargs != nargs) continue;
+                if (!Str::eq(Str::from_char_str(ins[k].tmpl), Str::from_char_str(name)) || ins[k].nargs != nargs) continue;
                 ok = 1;
                 for (j = 0; j < nargs; j++) {
                     cc = ins[k].ctype.get(j) ? TypeTextNs::type_canon_text(ins[k].ctype.get(j)) : 0;
                     if (!ins[k].ctype.get(j) || !args.get(j) || !cc
-                        || strcmp(cc, args.get(j)) != 0) {
+                        || !Str::eq(Str::from_char_str(cc), Str::from_char_str(args.get(j)))) {
                         ok = 0;
                         break;
                     }
@@ -4096,7 +4095,7 @@ impl ImplOps for ImplReg {
     if (!t || ii < 0 || ii >= n || depth > 8) return 0;
     pi = SymRows::impl_tparam(&t[ii], pat);
     if (pi >= 0) {
-        if (set[pi]) return strcmp(vals[pi], cspell) == 0;
+        if (set[pi]) return Str::eq(Str::from_char_str(vals[pi]), Str::from_char_str(cspell));
         set[pi] = 1;
         source::TextNs::copy_into(vals[pi], MAX_TEXT, cspell);
         return 1;
@@ -4106,7 +4105,7 @@ impl ImplOps for ImplReg {
         base = TypeTextNs::impl_arg_canon(pat);
         cbase = TypeTextNs::impl_arg_canon(arg);
         if (!base || !cbase) return 0;
-        return strcmp(base, cbase) == 0;
+        return Str::eq(Str::from_char_str(base), Str::from_char_str(cbase));
     }
     if (TypeInstNs::rows_fill(&pargs, need) != 0) return 0;
     if (!TypeInstNs::impl_pat_split(pat, &name, &pargs, &na)) return 0;
@@ -4117,7 +4116,7 @@ impl ImplOps for ImplReg {
     {
         struct StructInst *ins = self->owner->registries.inst.ct_insts(&k);
         if (!ins || k <= ai) return 0;
-        if (strcmp(ins[ai].tmpl, name) != 0 || ins[ai].nargs != na) return 0;
+        if (!Str::eq(Str::from_char_str(ins[ai].tmpl), Str::from_char_str(name)) || ins[ai].nargs != na) return 0;
         for (k = 0; k < na; k++)
             if (!self->impl_match( ii, pargs.get(k), ins[ai].carg.get(k), ins[ai].ctype.get(k),
                             vals, set, depth + 1))
@@ -4156,18 +4155,18 @@ impl ImplOps for ImplReg {
         struct StructImpl *t = self->ct_impls(&n);
 
         for (i = 0; i < n; i++) {
-            if (strcmp(t[i].tmpl, tmpl) != 0) continue;
+            if (!Str::eq(Str::from_char_str(t[i].tmpl), Str::from_char_str(tmpl))) continue;
             if (t[i].tmpl_row != tmpl_row) continue;
             if (t[i].nargs != nargs) continue;
             ok = 1;
             for (k = 0; k < nargs; k++)
                 if (!t[i].pat.get(k) || !pats || !pats[k]
-                    || strcmp(t[i].pat.get(k), pats[k]) != 0) {
+                    || !Str::eq(Str::from_char_str(t[i].pat.get(k)), Str::from_char_str(pats[k]))) {
                     ok = 0;
                     break;
                 }
             if (!ok) continue;
-            if (strcmp(t[i].use, use) != 0) continue;
+            if (!Str::eq(Str::from_char_str(t[i].use), Str::from_char_str(use))) continue;
             return i;
         }
         return -1;
@@ -4221,7 +4220,7 @@ impl ImplOps for ImplReg {
         struct StructInst *ins = self->owner->registries.inst.ct_insts(&nins);
 
         if (!t || !ins || ii < 0 || ii >= n || inst < 0 || inst >= nins) return 0;
-        if (strcmp(t[ii].tmpl, ins[inst].tmpl) != 0) return 0;
+        if (!Str::eq(Str::from_char_str(t[ii].tmpl), Str::from_char_str(ins[inst].tmpl))) return 0;
         /* v1-PH-2 S6b: two templates may share a source name (a shadowing
            `Option<T>` and the built-in one). The block belongs to the row it was
            written against, so the name comparison alone would cross them. */
@@ -4353,9 +4352,9 @@ impl AdtOps for AdtReg {
 
         if (!name || !name[0]) return -1;
         for (i = 0; a && i < n; i++)
-            if (strcmp(a[i].full, name) == 0) return i;
+            if (Str::eq(Str::from_char_str(a[i].full), Str::from_char_str(name))) return i;
         for (i = 0; a && i < n; i++)
-            if (strcmp(a[i].name, name) == 0) return i;
+            if (Str::eq(Str::from_char_str(a[i].name), Str::from_char_str(name))) return i;
         return -1;
     }
 
@@ -4398,7 +4397,7 @@ impl AdtOps for AdtReg {
 
         if (!a || adt < 0 || adt >= n) return -1;
         for (v = 0; v < a[adt].nvariants; v++)
-            if (strcmp(a[adt].variants[v].name, name) == 0) return v;
+            if (Str::eq(Str::from_char_str(a[adt].variants[v].name), Str::from_char_str(name))) return v;
         return -1;
     }
 

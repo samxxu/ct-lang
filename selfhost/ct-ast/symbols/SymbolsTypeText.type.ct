@@ -671,7 +671,7 @@ methods TypeInstNs {
                     if (source::TextNs::cat(&w, &wcap, one) != 0) goto fail;
                     p++;
                 }
-                if (strcmp(w, "const") == 0 || strcmp(w, "volatile") == 0) continue;
+                if (Str::eq(Str::from_char_str(w), Str::from_char_str("const")) || Str::eq(Str::from_char_str(w), Str::from_char_str("volatile"))) continue;
                 if (source::TextNs::cat(&raw, &rawcap, w) != 0) goto fail;
                 continue;
             }
@@ -681,17 +681,17 @@ methods TypeInstNs {
         }
         pooled = 0;
         if (strchr(raw, '*') == 0 && strchr(raw, '[') == 0 && strchr(raw, '(') == 0) {
-            if (!strcmp(raw, "signed") || !strcmp(raw, "signedint")) pooled = source::InternNs::intern("int");
-            else if (!strcmp(raw, "unsignedint")) pooled = source::InternNs::intern("unsigned");
-            else if (!strcmp(raw, "longint") || !strcmp(raw, "signedlong")
-                     || !strcmp(raw, "signedlongint")) pooled = source::InternNs::intern("long");
-            else if (!strcmp(raw, "unsignedlongint")) pooled = source::InternNs::intern("unsignedlong");
-            else if (!strcmp(raw, "longlongint") || !strcmp(raw, "signedlonglong")
-                     || !strcmp(raw, "signedlonglongint")) pooled = source::InternNs::intern("longlong");
-            else if (!strcmp(raw, "unsignedlonglongint")) pooled = source::InternNs::intern("unsignedlonglong");
-            else if (!strcmp(raw, "shortint") || !strcmp(raw, "signedshort")
-                     || !strcmp(raw, "signedshortint")) pooled = source::InternNs::intern("short");
-            else if (!strcmp(raw, "unsignedshortint")) pooled = source::InternNs::intern("unsignedshort");
+            if (Str::eq(Str::from_char_str(raw), Str::from_char_str("signed")) || Str::eq(Str::from_char_str(raw), Str::from_char_str("signedint"))) pooled = source::InternNs::intern("int");
+            else if (Str::eq(Str::from_char_str(raw), Str::from_char_str("unsignedint"))) pooled = source::InternNs::intern("unsigned");
+            else if (Str::eq(Str::from_char_str(raw), Str::from_char_str("longint")) || Str::eq(Str::from_char_str(raw), Str::from_char_str("signedlong"))
+                     || Str::eq(Str::from_char_str(raw), Str::from_char_str("signedlongint"))) pooled = source::InternNs::intern("long");
+            else if (Str::eq(Str::from_char_str(raw), Str::from_char_str("unsignedlongint"))) pooled = source::InternNs::intern("unsignedlong");
+            else if (Str::eq(Str::from_char_str(raw), Str::from_char_str("longlongint")) || Str::eq(Str::from_char_str(raw), Str::from_char_str("signedlonglong"))
+                     || Str::eq(Str::from_char_str(raw), Str::from_char_str("signedlonglongint"))) pooled = source::InternNs::intern("longlong");
+            else if (Str::eq(Str::from_char_str(raw), Str::from_char_str("unsignedlonglongint"))) pooled = source::InternNs::intern("unsignedlonglong");
+            else if (Str::eq(Str::from_char_str(raw), Str::from_char_str("shortint")) || Str::eq(Str::from_char_str(raw), Str::from_char_str("signedshort"))
+                     || Str::eq(Str::from_char_str(raw), Str::from_char_str("signedshortint"))) pooled = source::InternNs::intern("short");
+            else if (Str::eq(Str::from_char_str(raw), Str::from_char_str("unsignedshortint"))) pooled = source::InternNs::intern("unsignedshort");
         }
         if (!pooled) pooled = source::InternNs::intern(raw);
         source::TextNs::release(&w, &wcap);

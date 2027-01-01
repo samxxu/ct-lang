@@ -576,7 +576,7 @@ methods OwnClass {
 {
     int i;
     for (i = 0; i < s->n; i++)
-        if (s->owner[i] == owner && strcmp(s->path[i], path) == 0) return i;
+        if (s->owner[i] == owner && Str::eq(Str::from_char_str(s->path[i]), Str::from_char_str(path))) return i;
     return -1;
 }
 }
@@ -686,7 +686,7 @@ methods OwnText {
     if (!OwnRows::own_state()->recv[0]) return 0;
     if (strncmp(OwnRows::own_state()->recv, "Vec_", 4) != 0 && strncmp(OwnRows::own_state()->recv, "Map_", 4) != 0)
         return 0;
-    return strcmp(OwnRows::own_state()->method, method) == 0;
+    return Str::eq(Str::from_char_str(OwnRows::own_state()->method), Str::from_char_str(method));
 }
 
     pub static int sb_life_prefix_base(struct OwnHost *h, const char *base)
@@ -756,7 +756,7 @@ methods OwnText {
     return strlen(path) == lb + 1 + lf
         && strncmp(path, base, lb) == 0
         && path[lb] == '.'
-        && strcmp(path + lb + 1, field) == 0;
+        && Str::eq(Str::from_char_str(path + lb + 1), Str::from_char_str(field));
 }
 
     pub static const char * sb_norm_own_type_text(struct OwnHost *h, const char *t)
@@ -1030,7 +1030,7 @@ methods OwnType {
     (void)h;
     if (!name || !name[0]) return;
     for (i = OwnRows::sb_live_len() - 1; i >= 0; i--)
-        if (OwnRows::sb_live_at(i)->name && strcmp(OwnRows::sb_live_at(i)->name, name) == 0) {
+        if (OwnRows::sb_live_at(i)->name && Str::eq(Str::from_char_str(OwnRows::sb_live_at(i)->name), Str::from_char_str(name))) {
             OwnRows::sb_live_at(i)->own = 0;
             return;
         }
@@ -1135,7 +1135,7 @@ methods OwnFind {
     (void)h;
     int i;
     for (i = OwnRows::sb_local_len() - 1; i >= 0; i--)
-        if (strcmp(OwnRows::sb_local_at(i)->name, name) == 0) return i;
+        if (Str::eq(Str::from_char_str(OwnRows::sb_local_at(i)->name), Str::from_char_str(name))) return i;
     return -1;
 }
 
@@ -1144,7 +1144,7 @@ methods OwnFind {
     (void)h;
     int i;
     for (i = OwnRows::sb_live_len() - 1; i >= 0; i--)
-        if (strcmp(OwnRows::sb_live_at(i)->name, name) == 0) return i;
+        if (Str::eq(Str::from_char_str(OwnRows::sb_live_at(i)->name), Str::from_char_str(name))) return i;
     return -1;
 }
 
@@ -1221,8 +1221,7 @@ impl OwnRec for OwnPlanner {
         si = w11_adt_316->find_struct(sname);
         if (si < 0) return (const char *)0;
         for (fi = 0; fi < w11_adt_316->struct_at(si)->nfields; fi++)
-            if (strcmp(w11_adt_316->struct_field_at(si, fi)->name,
-                       (*h->arena->node(n)).text2) == 0) {
+            if (Str::eq(Str::from_char_str(w11_adt_316->struct_field_at(si, fi)->name), Str::from_char_str((*h->arena->node(n)).text2))) {
                        struct AdtTable *w11_adt_318 = h->sym->adt();
                 if (w11_adt_318->struct_field_at(si, fi)->dims[0]) return (const char *)0;
                 /* an instance row carries substituted field types; the
@@ -1241,7 +1240,7 @@ impl OwnRec for OwnPlanner {
                         struct StructTmpl *tps2 = h->sym->adt()->regs->tmpl.ct_tmpls(&ntm);
                         if (tm >= 0 && tps2) {
                             for (tf = 0; tf < tps2[tm].nfields; tf++)
-                                if (strcmp(tps2[tm].field_at(tf)->name, (*h->arena->node(n)).text2) == 0)
+                                if (Str::eq(Str::from_char_str(tps2[tm].field_at(tf)->name), Str::from_char_str((*h->arena->node(n)).text2)))
                                     if (OwnText::sb_is_tparam(h, tps2[tm].field_at(tf)->type))
                                         OwnRows::own_state()->hitparam = 1;
                         }
@@ -1345,7 +1344,7 @@ impl OwnRec for OwnPlanner {
     /* LANG-37: the `.format()` sink is a fresh owning String (the statement
        expression's temporary moves out), so a binding must not retain it. */
     if (k == N_BLOCK && (*h->arena->node(n)).text4
-        && strcmp((*h->arena->node(n)).text4, "_ct_template_format") == 0)
+        && Str::eq(Str::from_char_str((*h->arena->node(n)).text4), Str::from_char_str("_ct_template_format")))
         return 1;
     if (k == N_CAST) return self->sb_rhs_fresh(h, (*h->arena->node(n)).a);
     return 0;
@@ -1807,7 +1806,7 @@ methods OwnHost {
     for (i = OwnRows::sb_live_len() - 1; i >= 0; i--) {
         if (!OwnRows::sb_live_at(i)->own) continue;
         if (!OwnType::sb_value_drop_base(self, OwnRows::sb_live_at(i)->type)) continue;
-        if (strcmp(OwnRows::sb_live_at(i)->name, (*self->arena->node(root)).text2) == 0)
+        if (Str::eq(Str::from_char_str(OwnRows::sb_live_at(i)->name), Str::from_char_str((*self->arena->node(root)).text2)))
             return 1;
     }
     return 0;
@@ -1833,8 +1832,8 @@ methods OwnHost {
         && (*self->arena->node(lhs)).a >= 0
         && (*self->arena->node((*self->arena->node(lhs)).a)).kind == N_VAR
         && (*self->arena->node(lhs)).text2
-        && (strcmp((*self->arena->node(lhs)).text2, "h") == 0
-            || strcmp((*self->arena->node(lhs)).text2, "ptr") == 0)
+        && (Str::eq(Str::from_char_str((*self->arena->node(lhs)).text2), Str::from_char_str("h"))
+            || Str::eq(Str::from_char_str((*self->arena->node(lhs)).text2), Str::from_char_str("ptr")))
         && !OwnRecHost::sb_expr_is_zero(self, rhs)) {
         /* a raw handle write adopts/aliases another owner: the local is no
            longer the release site (`view.h = d.slots.h` is the LANG-27 view
@@ -2183,10 +2182,10 @@ methods OwnHost {
                                        (*self->arena->node(init)).text2);
                 delegate = 1;
             } else if (ik == N_MCALL && (*self->arena->node(init)).text2
-                       && (strcmp((*self->arena->node(init)).text2, "unwrap") == 0
-                           || strcmp((*self->arena->node(init)).text2, "unwrap_or") == 0
-                           || strcmp((*self->arena->node(init)).text2, "unwrap_err") == 0
-                           || strcmp((*self->arena->node(init)).text2, "unwrap_err_or") == 0)
+                       && (Str::eq(Str::from_char_str((*self->arena->node(init)).text2), Str::from_char_str("unwrap"))
+                           || Str::eq(Str::from_char_str((*self->arena->node(init)).text2), Str::from_char_str("unwrap_or"))
+                           || Str::eq(Str::from_char_str((*self->arena->node(init)).text2), Str::from_char_str("unwrap_err"))
+                           || Str::eq(Str::from_char_str((*self->arena->node(init)).text2), Str::from_char_str("unwrap_err_or")))
                        && (*self->arena->node(init)).a >= 0
                        && (*self->arena->node((*self->arena->node(init)).a)).kind == N_VAR) {
                 /* LANG-43: a container payload read out of an `Option` /

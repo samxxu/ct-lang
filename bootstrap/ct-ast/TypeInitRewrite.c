@@ -200,7 +200,7 @@ int ct_semantics_TypeInitRewriteNs_tc_init_item_text(struct semantics_TypeCheck 
     }
     fi = (-1);
     for (u = 0; (ok && (u < w11_adt_348->__symbols_structops_vptr->struct_at(w11_adt_348, si)->nfields)); u++)     {
-        if (strcmp(w11_adt_348->__symbols_structops_vptr->struct_field_at(w11_adt_348, si, u)->name, fname) == 0)         {
+        if (ct_Str_eq(ct_Str_from_char_str(w11_adt_348->__symbols_structops_vptr->struct_field_at(w11_adt_348, si, u)->name), ct_Str_from_char_str(fname)))         {
             fi = u;
         }
     }
@@ -265,7 +265,7 @@ int ct_semantics_TypeInitRewriteNs_tc_init_item_text(struct semantics_TypeCheck 
     found = 0;
     si = (ok ? w11_adt_348->__symbols_structops_vptr->find_struct(w11_adt_348, sname) : (-1));
     for (u = 0; ((ok && (si >= 0)) && (u < w11_adt_348->__symbols_structops_vptr->struct_at(w11_adt_348, si)->nuse)); u++)     {
-        if (strcmp(w11_adt_348->__symbols_structops_vptr->struct_at(w11_adt_348, si)->use[u], tname) == 0)         {
+        if (ct_Str_eq(ct_Str_from_char_str(w11_adt_348->__symbols_structops_vptr->struct_at(w11_adt_348, si)->use[u]), ct_Str_from_char_str(tname)))         {
             found = 1;
         }
     }
@@ -366,7 +366,7 @@ int ct_semantics_TypeInitRewriteNs_tc_rewrite_init_names(struct semantics_TypeCh
         if ((!id))         {
             return ct_semantics_TypeCheck_tc_fail(self_, "out of memory");
         }
-        if ((((((last[0] == '.') || (last[0] == '>')) || (strcmp(last, "struct") == 0)) || (strcmp(last, "enum") == 0)) || (strcmp(last, "union") == 0)))         {
+        if ((((((last[0] == '.') || (last[0] == '>')) || ct_Str_eq(ct_Str_from_char_str(last), ct_Str_from_char_str("struct"))) || ct_Str_eq(ct_Str_from_char_str(last), ct_Str_from_char_str("enum"))) || ct_Str_eq(ct_Str_from_char_str(last), ct_Str_from_char_str("union"))))         {
             if ((w + n) >= cap)             {
                 return (-1);
             }
@@ -382,7 +382,7 @@ int ct_semantics_TypeInitRewriteNs_tc_rewrite_init_names(struct semantics_TypeCh
             msg = ct_source_ct_scratch_fmt("global '%s' is declared by more than one import and"" cannot be named in a static initializer", id);
             return ct_semantics_TypeCheck_tc_fail(self_, msg);
         }
-        if (((vi >= 0) && (strcmp(w11_scope_410->__symbols_scopecoreops_vptr->var_at(w11_scope_410, vi)->cname, id) != 0)))         {
+        if (((vi >= 0) && (!ct_Str_eq(ct_Str_from_char_str(w11_scope_410->__symbols_scopecoreops_vptr->var_at(w11_scope_410, vi)->cname), ct_Str_from_char_str(id)))))         {
             struct symbols_Scope * w11_scope_412 = ct_symbols_Symbols_scope(self_->sym);
             clen = (int)(strlen(w11_scope_412->__symbols_scopecoreops_vptr->var_at(w11_scope_412, vi)->cname));
             if ((w + clen) >= cap)             {
@@ -398,14 +398,14 @@ int ct_semantics_TypeInitRewriteNs_tc_rewrite_init_names(struct semantics_TypeCh
         fn_cn = "";
         for (fi = 0; fi < ct_symbols_Symbols_fns(self_->sym)->nfunc; fi++)         {
             struct symbols_FnRegistry * w11_fns_116 = ct_symbols_Symbols_fns(self_->sym);
-            if (strcmp(w11_fns_116->__symbols_fnops_vptr->fn_at(w11_fns_116, fi)->name, id) != 0)             {
+            if ((!ct_Str_eq(ct_Str_from_char_str(w11_fns_116->__symbols_fnops_vptr->fn_at(w11_fns_116, fi)->name), ct_Str_from_char_str(id))))             {
                 continue;
             }
             if (fn_hits == 0)             {
                 fn_cn = w11_fns_116->__symbols_fnops_vptr->fn_at(w11_fns_116, fi)->cname;
             }
             else             {
-                if (strcmp(fn_cn, w11_fns_116->__symbols_fnops_vptr->fn_at(w11_fns_116, fi)->cname) != 0)                 {
+                if ((!ct_Str_eq(ct_Str_from_char_str(fn_cn), ct_Str_from_char_str(w11_fns_116->__symbols_fnops_vptr->fn_at(w11_fns_116, fi)->cname))))                 {
                     fn_bad = 1;
                 }
             }
@@ -415,7 +415,7 @@ int ct_semantics_TypeInitRewriteNs_tc_rewrite_init_names(struct semantics_TypeCh
             msg = ct_source_ct_scratch_fmt("function '%s' is declared by more than one namespace and"" cannot be named in a static initializer", id);
             return ct_semantics_TypeCheck_tc_fail(self_, msg);
         }
-        if (((fn_hits > 0) && (strcmp(fn_cn, id) != 0)))         {
+        if (((fn_hits > 0) && (!ct_Str_eq(ct_Str_from_char_str(fn_cn), ct_Str_from_char_str(id)))))         {
             clen = (int)(strlen(fn_cn));
             if ((w + clen) >= cap)             {
                 return (-1);

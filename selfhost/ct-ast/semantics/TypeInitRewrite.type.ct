@@ -124,7 +124,7 @@ pub static int tc_init_item_text(struct TypeCheck *self_, const char *stype, con
         if (si < 0) ok = 0;
         fi = -1;
         for (u = 0; ok && u < w11_adt_348->struct_at(si)->nfields; u++)
-            if (strcmp(w11_adt_348->struct_field_at(si, u)->name, fname) == 0) fi = u;
+            if (Str::eq(Str::from_char_str(w11_adt_348->struct_field_at(si, u)->name), Str::from_char_str(fname))) fi = u;
         if (ok && (fi < 0 || w11_adt_348->struct_field_at(si, fi)->dims[0])) ok = 0;
         is_ptr = 0;
         if (ok) {
@@ -169,7 +169,7 @@ pub static int tc_init_item_text(struct TypeCheck *self_, const char *stype, con
         found = 0;
         si = ok ? w11_adt_348->find_struct(sname) : -1;
         for (u = 0; ok && si >= 0 && u < w11_adt_348->struct_at(si)->nuse; u++)
-            if (strcmp(w11_adt_348->struct_at(si)->use[u], tname) == 0) found = 1;
+            if (Str::eq(Str::from_char_str(w11_adt_348->struct_at(si)->use[u]), Str::from_char_str(tname))) found = 1;
         if (ok && !found) ok = 0;
 
         if (!ok) {
@@ -245,8 +245,8 @@ pub static int tc_rewrite_init_names(struct TypeCheck *self_, const char *in, ch
             id = source::InternNs::intern_len(in + i0, n);
             if (!id) return TypeCheck::tc_fail(self_, "out of memory");
             /* a member name and a struct / enum / union tag are not variables */
-            if (last[0] == '.' || last[0] == '>' || strcmp(last, "struct") == 0
-                || strcmp(last, "enum") == 0 || strcmp(last, "union") == 0) {
+            if (last[0] == '.' || last[0] == '>' || Str::eq(Str::from_char_str(last), Str::from_char_str("struct"))
+                || Str::eq(Str::from_char_str(last), Str::from_char_str("enum")) || Str::eq(Str::from_char_str(last), Str::from_char_str("union"))) {
                 if (w + n >= cap) return -1;
                 source::TextNs::copy_into(out + w, (cap - w), id);
                 w += n;
@@ -265,7 +265,7 @@ pub static int tc_rewrite_init_names(struct TypeCheck *self_, const char *in, ch
                     " cannot be named in a static initializer", id);
                 return TypeCheck::tc_fail(self_, msg);
             }
-            if (vi >= 0 && strcmp(w11_scope_410->var_at(vi)->cname, id) != 0) {
+            if (vi >= 0 && !Str::eq(Str::from_char_str(w11_scope_410->var_at(vi)->cname), Str::from_char_str(id))) {
             struct Scope *w11_scope_412 = self_->sym->scope();
                 clen = (int)strlen(w11_scope_412->var_at(vi)->cname);
                 if (w + clen >= cap) return -1;
@@ -282,10 +282,10 @@ pub static int tc_rewrite_init_names(struct TypeCheck *self_, const char *in, ch
             fn_cn = "";
             for (fi = 0; fi < self_->sym->fns()->nfunc; fi++) {
             struct FnRegistry *w11_fns_116 = self_->sym->fns();
-                if (strcmp(w11_fns_116->fn_at(fi)->name, id) != 0) continue;
+                if (!Str::eq(Str::from_char_str(w11_fns_116->fn_at(fi)->name), Str::from_char_str(id))) continue;
                 if (fn_hits == 0)
                     fn_cn = w11_fns_116->fn_at(fi)->cname;
-                else if (strcmp(fn_cn, w11_fns_116->fn_at(fi)->cname) != 0)
+                else if (!Str::eq(Str::from_char_str(fn_cn), Str::from_char_str(w11_fns_116->fn_at(fi)->cname)))
                     fn_bad = 1;
                 fn_hits++;
             }
@@ -295,7 +295,7 @@ pub static int tc_rewrite_init_names(struct TypeCheck *self_, const char *in, ch
                     " cannot be named in a static initializer", id);
                 return TypeCheck::tc_fail(self_, msg);
             }
-            if (fn_hits > 0 && strcmp(fn_cn, id) != 0) {
+            if (fn_hits > 0 && !Str::eq(Str::from_char_str(fn_cn), Str::from_char_str(id))) {
                 clen = (int)strlen(fn_cn);
                 if (w + clen >= cap) return -1;
                 source::TextNs::copy_into(out + w, (cap - w), fn_cn);

@@ -2023,6 +2023,7 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
   `DEV_LOOP_TASK_ID=SH195-D3-PM bash tools/check.sh ws-scope` → OK（W1，0 changed）。
 - 纯文档 + 台账，未改编译器源码，无需 seed/golden 重签。
 
+<<<<<<< Updated upstream
 ## D3S grammar 域（SH195-D3S-GRAMMAR，2027-01-02，D-136 批清分片）
 
 - 范围：`selfhost/ct-ast/grammar/**` 28 个单元 454 行 / 538 个 Mode 3 干净调用点；
@@ -2043,3 +2044,27 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
   只降不升），其余列不动；`bash tools/check.sh ratchets` 全绿（strcmp=901）。
 - 门禁：`fmt-lock`（1962 canonical）、`lang73_census --check-expected`（24 rows）、
   `g0/g1/g2/g4/g6/g7/g8/g9`、`ws-scope --task SH195-D3S-GRAMMAR`（W1，58 changed）全绿。
+=======
+## D3S Symbols + Semantics 域（SH195-D3S-SYMSEM，2027-01-02，D-136 批清分片）
+
+- 范围：`selfhost/ct-ast/symbols/**` 8 行源（92 个干净调用点）+ `selfhost/ct-ast/semantics/**`
+  80 行源（83 个干净调用点），合计 **165 行 / 175 处** `strcmp` 全部改
+  `Str::eq(Str::from_char_str(...), Str::from_char_str(...))`；`== 0` / `!= 0` / `!strcmp`
+  三种形态分别映射为 `Str::eq` / `!Str::eq` / `Str::eq`，比较语义逐字节等价、行为不变。
+- 红证（T-7，baseline 归档复跑）：`baseline: e6bce1e16`，夹具 `test/gates/sh195_d3s_symsem.sh`
+  - 命令：`sh test/gates/sh195_d3s_symsem.sh .`
+  - 原始输出：`FAIL sh195_d3s_symsem: symbols/ still has 92 clean strcmp calls; semantics/ still has 83 clean strcmp calls; symbols/ Str::eq calls = 0 (expected 92); semantics/ Str::eq calls = 0 (expected 83)`
+  - 退出码：1
+- 绿证：`sh test/gates/sh195_d3s_symsem.sh .` → `sh195_d3s_symsem: OK (symbols strcmp=0 Str::eq=92, semantics strcmp=0 Str::eq=83)`；
+  夹具接入 `selfhost/check-ast.sh` gate 8（紧随 D3S-MISC 片）。
+- 棘轮：`tools/gates/libc-ratchet-baseline.tsv` 仅收缩本片 8 个文件的 `strcmp` 列
+  （BuildChecks 13→0、Memory 12→0、OwnershipPlanner 16→0、TraitSlot 5→0、TypeInfer 28→0、
+  TypeInitRewrite 9→0、Symbols 75→0、SymbolsTypeText 17→0）；不扫别文件历史收缩。
+  `bash tools/check.sh ratchets` → 全绿（libc `strcmp=1264`、`d2-tags B=7 C=10` 等）；
+  `fmt-lock` OK（1962 .ct canonical）；`g0/g1/g2/g4/g6/g8/g9` 绿。
+- seed：用 HEAD 提交的 seed 编译器重签当前源（含并行的 D4a Stmt 域改动），变更仅
+  `BuildChecks.c / Memory.c / OwnershipPlanner.c / Symbols.c / SymbolsTypeText.c / TraitSlot.c /
+  TypeInfer.c / TypeInitRewrite.c` + `MANIFEST.sha256`；`sh195_d3_named_output` → 3 golden
+  corpora byte-identical。
+- 门禁：`bash tools/check.sh ws-scope --task SH195-D3S-SYMSEM` → OK（W2，8 module-owned）。
+>>>>>>> Stashed changes
