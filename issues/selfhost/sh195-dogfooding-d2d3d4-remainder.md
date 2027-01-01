@@ -1841,15 +1841,16 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
 主语 `1` + 守卫保留原条件顺序；无 else 支保留空 `_` 臂），源码形态改动、
 行为不变。
 
-- 红→绿切片（红提交 → 绿提交）：`2b5955e3f`→`72071543d`、
-  `0a284f9ea`→`593acf4df`、`65b5e63d1`→`66b648b08`、
-  `314946158`→`af26c2834`、`1ba55d9f8`→`22e4014ec`、
-  `240baba89`→`5fb2a6913`、`cb19d9ed9`→`c9215f227`、
-  `6267475b4`→`50b3be6c1`、`739219cbf`→`98e059b64`。
+- 红→绿切片（红提交 → 绿提交，rebase 到 M4 后 sha）：`46666a8f7`→`ae51a6e94`、
+  `3a3ecc1a0`→`9241fe24e`、`66cae8a94`→`0719350c6`、
+  `5860e5d9b`→`5b44d8d9f`、`266751da6`→`f6691b64e`、
+  `a8d650f11`→`2eb3f3edd`、`9396b2f7c`→`c4e82396a`、
+  `88a8e37f4`→`4fca74037`、`026d40e0b`→`e26887bcc`；
+  rebase 合并 M4 后的 seed 重签见 `67beffe01`。
 - 夹具：`test/gates/d4_expr_elseif.sh`（`Expr.h.ct` 剩余 `else if` 上限
   68→62→57→51→34→24→18→11→2→0，终态 0；已入 D4 夹具聚合）。
 - 绿证：`sh test/gates/d4_expr_elseif.sh .` → `OK (else-if=0 <= 0)`；
   `bash selfhost/check-seed.sh` → OK（129 `.c` + 131 `.h`，两轮逐字节）；
-  `emitted_after` 137020→137712；`lang73-census` 重 pin（Expr.h.ct 8218→8353 行）；
+  `emitted_after` 137020→137728（含 M4 合并）；`lang73-census` 重 pin（Expr.h.ct 8218→8353 行）；
   `bash tools/check.sh ratchets` 全绿；`dogfood_metrics --print-main` grammar 域
   `switch=0`、`match` 8→50、`synthetic_match_cast` 未增（51）。
