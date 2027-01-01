@@ -30,6 +30,7 @@ M3	issues/lang/lang-77-m3-unsafe-boundary-impl.md	M3/LANG-77 显式 unsafe 边�
 FMT-LOCK2	docs/planning/master-schedule.md §5.2	ct fmt 最终复核锁形（纯 methods+Wave0/M3 新语法面；源码线独占；seed 两轮逐字节+棘轮重 pin）	01-01实跑（D-136）	M3	1	low	multi
 MULTIWS-SEATSPLIT	issues/ci/multi-workspace-parallelism.md	跨机席位切分（D-137）：dev-loop.sh next_task 支持 DEV_LOOP_SKIP_DOMAINS（main 模式跳过分配给他席的域，默认空=不跳，向后兼容）+ 重启 loop 生效；本席=main 跳 W1	01-01晚	FMT-LOCK2	1	low	multi
 M4	issues/lang/lang-62-lifetime-diagnostics.md	M4/LANG-62 逃逸/生命周期局部诊断实施（与 S7 收口解耦，D-132）	01-02~02-06	FMT-LOCK2	0	high	multi
+MAWK-FIX	issues/ci/mawk-portability-fix.md	p87/p88_docs.sh awk 区间量词在 Debian mawk 下红（云端影子自检发现，BSD awk 不复现）：探针改 POSIX 兼容写法 + 红→绿 + 云端 check-all 复绿	01-02	FMT-LOCK2	0	low	multi
 SH195-D4A-EMIT	issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md	D4a 判定核心 else-if→match：EmitWriters 簇 113 处（源码形态：行为不变、seed 两轮逐字节、check-all 绿；≤5条/片禁sweep）	01-02起（随批）	FMT-LOCK2	0	low	W4
 CLOUD-SHADOW-1	docs/decisions/D-137.md	云端席（阿里云上海）影子自检：只读跑 tools/check.sh ws-scope/gates/夹具 + 环境清单核对（pi 认证/push 凭证/systemd/日志心跳/Debian 四线），不交付源码；通过后按行序领 W1 片	01-02	FMT-LOCK2	1	low	W1
 SH195-D4A-EXPR	issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md	D4a：Expr 簇 65 处（同上口径）	01-02起（随批）	FMT-LOCK2	0	low	W1
@@ -42,6 +43,12 @@ SH195-D3	issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md	D3 战役收口：
 SH195-D2-SYMBOLS	issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md	D2 容器化：Symbols 15 处 27 增长点（D-045 保留 6 row 裸数组不动；D-83 射程：A 档元素数组）	01-02起（随批）	FMT-LOCK2	0	low	W2
 SH195-D2-EMIT	issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md	D2：EmitWriters 7 处	01-02起（随批）	FMT-LOCK2	0	low	W4
 SH195-D2	issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md	D2 战役收口：余量散簇约 72 处分片补录 + 合并窗收（Arena 池=TIR/LIR/Symbols stride 永久射程外）	01-02起（随批）	SH195-D2-EMIT	0	low	multi
+SH195-D3S-GRAMMAR	issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md	strcmp→Str::eq：grammar 簇 454 处（SH-194 口径：只降不升、命名语义不变；≤5条/片分批）	01-02起（随批）	FMT-LOCK2	0	low	W1
+SH195-D3S-EMIT	issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md	strcmp→Str::eq：emit 簇 256 处 + build 簇 101 处	01-02起（随批）	FMT-LOCK2	0	low	W4
+SH195-D3S-SYMSEM	issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md	strcmp→Str::eq：symbols 85 + semantics 80 处	01-02起（随批）	FMT-LOCK2	0	low	W2
+SH195-D3S-PKGCLI	issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md	strcmp→Str::eq：pkg 111 + cli 74 处	01-02起（随批）	FMT-LOCK2	0	low	W6
+SH195-D3S-IR	issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md	strcmp→Str::eq：tir 54 + lir 54 处	01-02起（随批）	FMT-LOCK2	0	low	W3
+SH195-D3S-MISC	issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md	strcmp→Str::eq：source 3 + lib/core 6 处 + 全池收口核账（1,272 vs SH-194 基线 1,442 差额登记）	01-02起（随批）	FMT-LOCK2	0	low	multi
 LANG-80-D4B	issues/lang/lang-80-d4b-payload-adt-match.md	D4b 载荷 ADT/match 语义：synthetic_match_cast 63→0、payload_adt_enums/payload_match_arms 落地（D-109 C′）	01-02起	FMT-LOCK2	0	high	W3
 SH-190	issues/selfhost/sh190-scratch-unbounded-growth.md	结论处置：复现→P1 插队 / 不复现→并入 M2 OOM 评估（12-17 已 RSS≈789MiB OOM 复现在案）	01-02起	FMT-LOCK2	0	high	multi
 SH-167	issues/selfhost/sh167-mct-macro-abi-hash.md	.m.ct 宏 ABI hash（D-57 右移项提前）	01-02起	FMT-LOCK2	0	low	multi
