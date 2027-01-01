@@ -3051,8 +3051,11 @@ impl ParseImplOps for ParseImpl {
                     && self->tr->trait_method_params_match(ti, cand, params, nimpl))
                     pick = cand;
             }
-            if (pick >= 0) tm_i = pick;
-            else if (first >= 0) tm_i = first;
+            match (1) {
+                1 if pick >= 0 => { tm_i = pick; }
+                1 if first >= 0 => { tm_i = first; }
+                _ => { }
+            }
         }
         /* D-035 D3.3 / D035-7: the vtable slot's `...` is part of the C
            function-pointer type, so the trait and the impl must agree.
@@ -3068,42 +3071,46 @@ impl ParseImplOps for ParseImpl {
         }
         if (ti >= 0 && tm_i < h_p->wire.sym->adt()->traits[ti].nm) {
             const char *wmsg;
-            if (ret[0] && strcmp(ret, h_p->wire.sym->adt()->traits[ti].m[tm_i].ret) != 0) {
-                wmsg = source::ct_internf(
-                         "return type '%s' does not match the trait's '%s'",
-                         ret, h_p->wire.sym->adt()->traits[ti].m[tm_i].ret);
-                if (!wmsg) return h_p->wire.sup->ps_fail( "out of memory");
-                if (diag::DiagBanner::sig_warn(source::PosNs::new(mline, mcol), mname, rtrait, rstruct, wmsg, PsUtilNs::path()) != 0)
-                    return -1;
-            } else if (nimpl != h_p->wire.sym->adt()->traits[ti].m[tm_i].nparams) {
-                wmsg = source::ct_internf(
-                         "takes %d parameter(s), the trait declares %d",
-                         nimpl, h_p->wire.sym->adt()->traits[ti].m[tm_i].nparams);
-                if (!wmsg) return h_p->wire.sup->ps_fail( "out of memory");
-                if (diag::DiagBanner::sig_warn(source::PosNs::new(mline, mcol), mname, rtrait, rstruct, wmsg, PsUtilNs::path()) != 0)
-                    return -1;
-            } else {
-                /* 19.3: the parameter types, one position at a time, the
-                   coarse rules of 19.2. This is where an imported unit's
-                   exported signature meets the local impl -- the check
-                   runs against the shared trait table, so the trait's home
-                   unit makes no difference. An array parameter decays and
-                   stays unknown; the first mismatching position is enough. */
-                int pk = 0;
-                for (k2 = params; k2 > 0; k2 = (*h_p->wire.arena->node(k2)).next) {
-                    const char *ft = h_p->wire.sym->adt()->traits[ti].m[tm_i].type_at(pk);
-                    if (!strchr(ft, '[') && !(*h_p->wire.arena->node(k2)).text3[0]
-                        && h_p->wire.ex->slices.closure->decl_type_compat(ft, (*h_p->wire.arena->node(k2)).text) == 1) {
-                        wmsg = source::ct_internf(
-                                 "parameter %d type '%s' does not match the trait's '%s'",
-                                 pk + 1, (*h_p->wire.arena->node(k2)).text, ft);
-                        if (!wmsg) return h_p->wire.sup->ps_fail( "out of memory");
-                        if (diag::DiagBanner::sig_warn(source::PosNs::new(mline, mcol), mname, rtrait, rstruct,
-                                                    wmsg, PsUtilNs::path()) != 0)
-                            return -1;
-                        break;
+            match (1) {
+                1 if ret[0] && strcmp(ret, h_p->wire.sym->adt()->traits[ti].m[tm_i].ret) != 0 => {
+                    wmsg = source::ct_internf(
+                             "return type '%s' does not match the trait's '%s'",
+                             ret, h_p->wire.sym->adt()->traits[ti].m[tm_i].ret);
+                    if (!wmsg) return h_p->wire.sup->ps_fail( "out of memory");
+                    if (diag::DiagBanner::sig_warn(source::PosNs::new(mline, mcol), mname, rtrait, rstruct, wmsg, PsUtilNs::path()) != 0)
+                        return -1;
+                }
+                1 if nimpl != h_p->wire.sym->adt()->traits[ti].m[tm_i].nparams => {
+                    wmsg = source::ct_internf(
+                             "takes %d parameter(s), the trait declares %d",
+                             nimpl, h_p->wire.sym->adt()->traits[ti].m[tm_i].nparams);
+                    if (!wmsg) return h_p->wire.sup->ps_fail( "out of memory");
+                    if (diag::DiagBanner::sig_warn(source::PosNs::new(mline, mcol), mname, rtrait, rstruct, wmsg, PsUtilNs::path()) != 0)
+                        return -1;
+                }
+                _ => {
+                    /* 19.3: the parameter types, one position at a time, the
+                       coarse rules of 19.2. This is where an imported unit's
+                       exported signature meets the local impl -- the check
+                       runs against the shared trait table, so the trait's home
+                       unit makes no difference. An array parameter decays and
+                       stays unknown; the first mismatching position is enough. */
+                    int pk = 0;
+                    for (k2 = params; k2 > 0; k2 = (*h_p->wire.arena->node(k2)).next) {
+                        const char *ft = h_p->wire.sym->adt()->traits[ti].m[tm_i].type_at(pk);
+                        if (!strchr(ft, '[') && !(*h_p->wire.arena->node(k2)).text3[0]
+                            && h_p->wire.ex->slices.closure->decl_type_compat(ft, (*h_p->wire.arena->node(k2)).text) == 1) {
+                            wmsg = source::ct_internf(
+                                     "parameter %d type '%s' does not match the trait's '%s'",
+                                     pk + 1, (*h_p->wire.arena->node(k2)).text, ft);
+                            if (!wmsg) return h_p->wire.sup->ps_fail( "out of memory");
+                            if (diag::DiagBanner::sig_warn(source::PosNs::new(mline, mcol), mname, rtrait, rstruct,
+                                                        wmsg, PsUtilNs::path()) != 0)
+                                return -1;
+                            break;
+                        }
+                        pk++;
                     }
-                    pk++;
                 }
             }
             /* Phase 78 S2b: the ref/out annotation is part of the vtable
@@ -3145,23 +3152,35 @@ impl ParseImplOps for ParseImpl {
         h_p->wire.stream.next();
         while (h_p->wire.stream.peek() != T_EOF) {
             int k = h_p->wire.stream.peek();
-            if (k == T_PUNCT) {
-                if (h_p->wire.stream.tok_is("(")) {
-                    if (depth == 0) break;
-                    depth++;
-                } else if (h_p->wire.stream.tok_is("[")) {
-                    depth++;
-                } else if (h_p->wire.stream.tok_is(")")
-                           || h_p->wire.stream.tok_is("]")) {
-                    if (depth > 0) depth--;
-                } else if (depth == 0
-                           && (h_p->wire.stream.tok_is("{")
-                               || h_p->wire.stream.tok_is(";")
-                               || h_p->wire.stream.tok_is("="))) {
-                    break;
+            match (1) {
+                1 if k == T_PUNCT => {
+                    match (1) {
+                        1 if h_p->wire.stream.tok_is("(") => {
+                            if (depth == 0) break;
+                            depth++;
+                        }
+                        1 if h_p->wire.stream.tok_is("[") => {
+                            depth++;
+                        }
+                        1 if h_p->wire.stream.tok_is(")") || h_p->wire.stream.tok_is("]") => {
+                            if (depth > 0) depth--;
+                        }
+                        1 if depth == 0 && h_p->wire.stream.tok_is("{") => {
+                            break;
+                        }
+                        1 if depth == 0 && h_p->wire.stream.tok_is(";") => {
+                            break;
+                        }
+                        1 if depth == 0 && h_p->wire.stream.tok_is("=") => {
+                            break;
+                        }
+                        _ => { }
+                    }
                 }
-            } else if (k == T_ID && depth == 0) {
-                nid++;
+                1 if k == T_ID && depth == 0 => {
+                    nid++;
+                }
+                _ => { }
             }
             h_p->wire.stream.next();
         }
@@ -3580,64 +3599,68 @@ impl ParseFuncOps for ParseImpl {
         }
         if (attr >= 0) (*h_p->wire.arena->node(g)).attr = attr;
         if (h_p->wire.sup->ps_accept( "=")) {
-            if (h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is("{")) {
-                /* A keyword or message table is easily longer than the `text`
-                   field, so the rewritten initialiser is copied into the arena
-                   string pool; `aux = 1` records that and `num` holds the offset
-                   (see `emit_raw_init`). */
-                char *raw;
-                char *fixed;
-                int off, k, fixedcap;
-                /* V29-4: a Vec / Map has no C aggregate initializer. */
-                if (h_p->wire.ex->slices.static_type->container_global_init_check(ret) != 0) return -1;
-                e = h_p->wire.sup->ps_new_node( N_RAW);
-                if (e < 0) return -1;
-                {
-                    /* SH-115: the same literal-item judgement as a local
-                       declaration; the `{` keeps its own source position. */
-                    int bl = h_p->wire.stream.line();
-                    int bc = h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1;
-                    if (h_p->wire.sup->ps_init_raw( &raw) != 0) return -1;
-                    if (h_p->wire.sup->ps_raw_method_call( raw))
-                        return diag::DiagBanner::sem_error(source::PosNs::new(bl, bc),
-                            "an aggregate initializer with a method call is not supported yet at file scope; initialize the fields in a function after the declaration",
-                            PsUtilNs::path());
-                    if (grammar::TypeChkNs::chk_brace_init(ret, raw, source::PosNs::new(bl, bc)) != 0)
-                        return -1;
-                    /* REV F10: the `{` source column for the template scan. */
-                    (*h_p->wire.arena->node(e)).attr = bc;
-                }
-                fixed = (char *)0;
-                fixedcap = 0;
-                if (h_p->wire.sup->ps_rewrite_init_text( ret, raw, &fixed, &fixedcap) != 0) {
-                    source::TextNs::release(&fixed, &fixedcap);
-                    return -1;
-                }
-                off = ast::StrPool::get()->begin();
-                for (k = 0; fixed[k]; k++)
-                    if (ast::StrPool::get()->put( fixed[k]) != 0) {
-                        source::TextNs::release(&fixed, &fixedcap);
-                        return h_p->wire.sup->ps_fail( "initializer is too long");
+            match (1) {
+                1 if h_p->wire.stream.peek() == T_PUNCT && h_p->wire.stream.tok_is("{") => {
+                    /* A keyword or message table is easily longer than the `text`
+                       field, so the rewritten initialiser is copied into the arena
+                       string pool; `aux = 1` records that and `num` holds the offset
+                       (see `emit_raw_init`). */
+                    char *raw;
+                    char *fixed;
+                    int off, k, fixedcap;
+                    /* V29-4: a Vec / Map has no C aggregate initializer. */
+                    if (h_p->wire.ex->slices.static_type->container_global_init_check(ret) != 0) return -1;
+                    e = h_p->wire.sup->ps_new_node( N_RAW);
+                    if (e < 0) return -1;
+                    {
+                        /* SH-115: the same literal-item judgement as a local
+                           declaration; the `{` keeps its own source position. */
+                        int bl = h_p->wire.stream.line();
+                        int bc = h_p->wire.stream.tokstart() - h_p->wire.stream.lstart() + 1;
+                        if (h_p->wire.sup->ps_init_raw( &raw) != 0) return -1;
+                        if (h_p->wire.sup->ps_raw_method_call( raw))
+                            return diag::DiagBanner::sem_error(source::PosNs::new(bl, bc),
+                                "an aggregate initializer with a method call is not supported yet at file scope; initialize the fields in a function after the declaration",
+                                PsUtilNs::path());
+                        if (grammar::TypeChkNs::chk_brace_init(ret, raw, source::PosNs::new(bl, bc)) != 0)
+                            return -1;
+                        /* REV F10: the `{` source column for the template scan. */
+                        (*h_p->wire.arena->node(e)).attr = bc;
                     }
-                ast::StrPool::get()->end();
-                source::TextNs::release(&fixed, &fixedcap);
-                (*h_p->wire.arena->node(e)).num = off;
-                (*h_p->wire.arena->node(e)).aux = 1;
-            } else if (h_p->wire.st->slices.loop->range_init_ahead()) {
-                /* Phase 24: file-scope `= 0..n($…)` -- the global branch parses
-                   its own initialiser, so it needs its own entry. */
-                e = h_p->wire.st->slices.loop->parse_range_init(g, ret);
-                if (e < 0) return -1;
-            } else {
-                e = h_p->wire.ex->parse_expr();
-                if (e < 0) return -1;
-                /* D-029: a file-scope function-pointer initializer follows the
-                   same signature rule as a local one. */
-                if (h_p->wire.ex->slices.static_type->fnptr_sig_check(ret, e, source::PosNs::new(func_line, func_col)) != 0)
-                    return -1;
-                /* PH-80: a file-scope `String g = "x"` / `Str g = "x"` is the
-                   same literal binding as a local declaration. */
-                if (h_p->wire.ex->slices.types->lit_coerce(ret, e) != 0) return -1;
+                    fixed = (char *)0;
+                    fixedcap = 0;
+                    if (h_p->wire.sup->ps_rewrite_init_text( ret, raw, &fixed, &fixedcap) != 0) {
+                        source::TextNs::release(&fixed, &fixedcap);
+                        return -1;
+                    }
+                    off = ast::StrPool::get()->begin();
+                    for (k = 0; fixed[k]; k++)
+                        if (ast::StrPool::get()->put( fixed[k]) != 0) {
+                            source::TextNs::release(&fixed, &fixedcap);
+                            return h_p->wire.sup->ps_fail( "initializer is too long");
+                        }
+                    ast::StrPool::get()->end();
+                    source::TextNs::release(&fixed, &fixedcap);
+                    (*h_p->wire.arena->node(e)).num = off;
+                    (*h_p->wire.arena->node(e)).aux = 1;
+                }
+                1 if h_p->wire.st->slices.loop->range_init_ahead() => {
+                    /* Phase 24: file-scope `= 0..n($…)` -- the global branch parses
+                       its own initialiser, so it needs its own entry. */
+                    e = h_p->wire.st->slices.loop->parse_range_init(g, ret);
+                    if (e < 0) return -1;
+                }
+                _ => {
+                    e = h_p->wire.ex->parse_expr();
+                    if (e < 0) return -1;
+                    /* D-029: a file-scope function-pointer initializer follows the
+                       same signature rule as a local one. */
+                    if (h_p->wire.ex->slices.static_type->fnptr_sig_check(ret, e, source::PosNs::new(func_line, func_col)) != 0)
+                        return -1;
+                    /* PH-80: a file-scope `String g = "x"` / `Str g = "x"` is the
+                       same literal binding as a local declaration. */
+                    if (h_p->wire.ex->slices.types->lit_coerce(ret, e) != 0) return -1;
+                }
             }
             /* LANG-22: a file-scope `Str` / `U16Str` stores a view that outlives
                every frame; only an immortal literal, a view of another global /
