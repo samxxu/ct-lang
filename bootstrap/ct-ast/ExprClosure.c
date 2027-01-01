@@ -118,6 +118,7 @@ int ct_grammar_Expr_closure_walk(struct grammar_Expr *, int ci, int n, int pstar
 int ct_grammar_Expr_closure_walk_shadow(struct grammar_Expr *, int ci, int n);
 int ct_grammar_Expr_closure_walk_mutate(struct grammar_Expr *, int ci, int n);
 struct grammar_ExprClosureHost * ct_grammar_ExprClosureHost_get(void);
+
 /* selfhost/ct-ast/grammar/ExprClosure.type.ct:356 */
 static int ct_grammar_ExprClosureHost_grammar_ExprClosure_type_is_fnptr(void *self, const char * t) {
     struct grammar_ExprClosureHost *_self = self;

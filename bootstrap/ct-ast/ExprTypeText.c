@@ -15,8 +15,8 @@
 #include <stdio.h>
 #include <string.h>
 #define N_METHOD 29
-struct symbols_Symbols;
 struct symbols_StructImpl;
+struct symbols_Symbols;
 struct symbols_AdtTable;
 struct grammar_ExprTypeText;
 struct grammar_ExprTypeTextNs;
@@ -37,6 +37,7 @@ const char * ct_grammar_ExprTypeTextSubstNs_subst_tparam_text(const char * spell
 int ct_grammar_ExprTypeTextSubstNs_ref_type_is_const_value(const char * t);
 int ct_grammar_ExprTypeTextSubstNs_slice_array_len(const char * dims);
 int ct_grammar_ExprTypeTextSubstNs_inst_impl_score(struct symbols_Symbols * sym, int ii);
+
 /* selfhost/ct-ast/grammar/ExprTypeText.type.ct:61 */
 int ct_grammar_ExprTypeTextNs_id_char(int c) {
     return (((((c >= 'a') && (c <= 'z')) || ((c >= 'A') && (c <= 'Z'))) || ((c >= '0') && (c <= '9'))) || (c == '_'));

@@ -13,9 +13,10 @@ struct build_UnitGraphNsRec;
 const struct build_ct_UnitGraphNsRecOps_vtbl ct_build_UnitGraphNsRec_build_ct_UnitGraphNsRecOps_vtable;
 
 int ct_build_UnitGraph_unitgraph_reaches(struct build_UnitGraph * g, int from, int to);
-struct build_UnitGraphNsRec * ct_build_UnitGraphNsRec_get(void);
 int ct_build_UnitGraph_unitgraph_cache_order(struct build_UnitGraph * g, int u, int * state, int * order, int * n);
-/* selfhost/ct-ast/build/UnitGraph.type.ct:105 */
+struct build_UnitGraphNsRec * ct_build_UnitGraphNsRec_get(void);
+
+/* selfhost/ct-ast/build/UnitGraph.type.ct:104 */
 static int ct_build_UnitGraphNsRec_build_ct_UnitGraphNsRecOps_unitgraph_cache_order_rec(void *self, struct build_UnitGraph * g, int u, int * state, int * order, int * n) {
     struct build_UnitGraphNsRec *_self = self;
     (void)_self;
@@ -90,15 +91,15 @@ int ct_build_UnitGraph_unitgraph_reaches(struct build_UnitGraph * g, int from, i
     return seen;
 }
 
-/* selfhost/ct-ast/build/UnitGraph.type.ct:89 */
-struct build_UnitGraphNsRec * ct_build_UnitGraphNsRec_get(void) {
-    static struct build_UnitGraphNsRec unit_graph_ns_rec_session = { .__build_ct_unitgraphnsrecops_vptr = &ct_build_UnitGraphNsRec_build_ct_UnitGraphNsRecOps_vtable };
-    return (&unit_graph_ns_rec_session);
-}
-
-/* selfhost/ct-ast/build/UnitGraph.type.ct:97 */
+/* selfhost/ct-ast/build/UnitGraph.type.ct:67 */
 int ct_build_UnitGraph_unitgraph_cache_order(struct build_UnitGraph * g, int u, int * state, int * order, int * n) {
     struct build_UnitGraphNsRec * ns = ct_build_UnitGraphNsRec_get();
     return ns->__build_ct_unitgraphnsrecops_vptr->unitgraph_cache_order_rec(ns, g, u, state, order, n);
+}
+
+/* selfhost/ct-ast/build/UnitGraph.type.ct:96 */
+struct build_UnitGraphNsRec * ct_build_UnitGraphNsRec_get(void) {
+    static struct build_UnitGraphNsRec unit_graph_ns_rec_session = { .__build_ct_unitgraphnsrecops_vptr = &ct_build_UnitGraphNsRec_build_ct_UnitGraphNsRecOps_vtable };
+    return (&unit_graph_ns_rec_session);
 }
 

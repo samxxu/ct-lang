@@ -26,7 +26,7 @@ void ct_build_CheckBoundaryNs_check_boundary_bind(void * ty, void * mem) {
     ct_semantics_CheckOpts_ct_check_entry_bind(ty, mem);
 }
 
-/* selfhost/ct-ast/build/CheckBoundary.type.ct:48 */
+/* selfhost/ct-ast/build/CheckBoundary.type.ct:46 */
 int ct_build_CheckBoundaryNs_check_boundary_reset(struct program_Program * prog, int check_mode, int types_level) {
     struct semantics_CheckOpts opts;
     struct semantics_CheckPoint point;
@@ -42,32 +42,32 @@ int ct_build_CheckBoundaryNs_check_boundary_reset(struct program_Program * prog,
     return 0;
 }
 
-/* selfhost/ct-ast/build/CheckBoundary.type.ct:66 */
+/* selfhost/ct-ast/build/CheckBoundary.type.ct:61 */
 void ct_build_CheckBoundaryNs_check_boundary_set_path(const char * path) {
     ct_semantics_CheckOpts_ct_check_entry_set_path(path);
 }
 
-/* selfhost/ct-ast/build/CheckBoundary.type.ct:74 */
+/* selfhost/ct-ast/build/CheckBoundary.type.ct:66 */
 int ct_build_CheckBoundaryNs_check_boundary_in_builtin_layer(void) {
     return ct_semantics_CheckOpts_ct_check_entry_in_builtin_layer();
 }
 
-/* selfhost/ct-ast/build/CheckBoundary.type.ct:82 */
+/* selfhost/ct-ast/build/CheckBoundary.type.ct:71 */
 void ct_build_CheckBoundaryNs_check_boundary_set_in_builtin_layer(int on) {
     ct_semantics_CheckOpts_ct_check_entry_set_in_builtin_layer(on);
 }
 
-/* selfhost/ct-ast/build/CheckBoundary.type.ct:92 */
+/* selfhost/ct-ast/build/CheckBoundary.type.ct:78 */
 int ct_build_CheckBoundaryNs_check_boundary_iface_type_text(const char * type, const char * * tout) {
     return ct_semantics_CheckOpts_ct_check_entry_iface_type_text(type, tout);
 }
 
-/* selfhost/ct-ast/build/CheckBoundary.type.ct:100 */
+/* selfhost/ct-ast/build/CheckBoundary.type.ct:83 */
 int ct_build_CheckBoundaryNs_check_boundary_type_has_array_init(const char * type) {
     return ct_semantics_CheckOpts_ct_check_entry_type_has_array_init(type);
 }
 
-/* selfhost/ct-ast/build/CheckBoundary.type.ct:108 */
+/* selfhost/ct-ast/build/CheckBoundary.type.ct:88 */
 const char * ct_build_CheckBoundaryNs_check_boundary_type_key_text(const char * in) {
     return ct_semantics_CheckOpts_ct_check_entry_type_key_text(in);
 }

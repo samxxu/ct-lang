@@ -69,8 +69,6 @@ struct lir_LwSessionFactory {
 };
 void ct_lir_ct_lir_set_calltemps(struct ast_CallTemps *);
 struct lir_LwHostNs1 * ct_lir_LwHostNs1_get(void);
-struct lir_LwHostNs2 * ct_lir_LwHostNs2_get(void);
-struct lir_LowerSession * ct_lir_LwSessionFactory_lw_session_new(void);
 void ct_lir_LwHostNs1_ct_lir_default_build(struct lir_LwHostNs1 *);
 void ct_lir_LwHostNs1_ct_lir_default_compile(struct lir_LwHostNs1 *);
 void ct_lir_LwHostNs1_ct_lir_disable_bodies(struct lir_LwHostNs1 *);
@@ -81,16 +79,18 @@ int ct_lir_LwHostNs1_ct_lir_quiet_fallback(struct lir_LwHostNs1 *);
 int ct_lir_LwHostNs1_ct_lir_ready(struct lir_LwHostNs1 *);
 void ct_lir_LwHostNs1_ct_lir_report_printed(struct lir_LwHostNs1 *);
 void ct_lir_LwHostNs1_ct_lir_set_switch(struct lir_LwHostNs1 *, int mode);
-int ct_lir_LowerSession_lw_copy_scopes(struct lir_LowerSession *);
 int ct_lir_LwHostNs1_lw_env_switch(struct lir_LwHostNs1 *);
 int ct_lir_LwHostNs1_ct_lir_on(struct lir_LwHostNs1 *);
+struct lir_LwHostNs2 * ct_lir_LwHostNs2_get(void);
 int ct_lir_LwHostNs2_ct_lir_emit_on(struct lir_LwHostNs2 *);
-int ct_lir_LowerSession_lw_lower_func(struct lir_LowerSession *, int decl);
-int ct_lir_LowerSession_lw_lower_slice(struct lir_LowerSession *, int unit, int start);
 struct lir_LowerSession * ct_lir_LwHostNs2_lw_session_take(struct lir_LwHostNs2 *, struct lir_LModule * l, void * symp);
-int ct_lir_LowerSession_lw_tables_have_into(struct lir_LowerSession *, struct tir_Tmark * mark);
-int ct_lir_LowerSession_lw_tables_have_long_text(struct lir_LowerSession *, struct tir_Tmark * mark);
 int ct_lir_LwHostNs2_ct_lir_build_program(struct lir_LwHostNs2 *, int prog, const char * path, const char * base, const char * ns, int is_hdr, int is_map, void * symp);
 int ct_lir_LwHostNs2_ct_lir_build_unit(struct lir_LwHostNs2 *, void * up, int mod_unit, int tmp_base, void * symp);
+struct lir_LowerSession * ct_lir_LwSessionFactory_lw_session_new(void);
+int ct_lir_LowerSession_lw_copy_scopes(struct lir_LowerSession *);
+int ct_lir_LowerSession_lw_lower_func(struct lir_LowerSession *, int decl);
+int ct_lir_LowerSession_lw_lower_slice(struct lir_LowerSession *, int unit, int start);
+int ct_lir_LowerSession_lw_tables_have_into(struct lir_LowerSession *, struct tir_Tmark * mark);
+int ct_lir_LowerSession_lw_tables_have_long_text(struct lir_LowerSession *, struct tir_Tmark * mark);
 
 #endif

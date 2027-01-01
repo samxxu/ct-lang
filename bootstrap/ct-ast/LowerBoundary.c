@@ -17,86 +17,86 @@ void ct_build_LowerBoundaryNs_lower_boundary_default_build(void);
 void ct_build_LowerBoundaryNs_lower_boundary_disable_bodies(void);
 int ct_build_LowerBoundaryNs_lower_boundary_build_unit(void * up, int mod_unit, int tmp_base, void * symp);
 void ct_build_LowerBoundaryNs_lower_boundary_report_printed(void);
-void ct_build_LowerBoundaryPlanNs_lower_boundary_plan_reset(void);
-void ct_build_LowerBoundaryPlanNs_lower_boundary_plan_set_live(int * live, int n);
-void ct_build_LowerBoundaryPlanNs_lower_boundary_plan_set_builtin_headers(int * bunit, const char * * bhead, int n);
-void ct_build_LowerBoundaryPlanNs_lower_boundary_plan_set_abi(int root, int * exports, int n);
 int ct_build_LowerBoundaryNs_lower_boundary_tir_shadow_on(void);
 int ct_build_LowerBoundaryNs_lower_boundary_tir_shadow_unit(void * up, int mod_unit, void * symp);
 int ct_build_LowerBoundaryNs_lower_boundary_verifier_errors(void);
 int ct_build_LowerBoundaryNs_lower_boundary_tgraph_builtin_live(void * units, int nunits, int * bunit, int nbuiltin, void * arena, void * sym, int * live);
+void ct_build_LowerBoundaryPlanNs_lower_boundary_plan_reset(void);
+void ct_build_LowerBoundaryPlanNs_lower_boundary_plan_set_live(int * live, int n);
+void ct_build_LowerBoundaryPlanNs_lower_boundary_plan_set_builtin_headers(int * bunit, const char * * bhead, int n);
+void ct_build_LowerBoundaryPlanNs_lower_boundary_plan_set_abi(int root, int * exports, int n);
 /* selfhost/ct-ast/build/LowerBoundary.type.ct:38 */
 int ct_build_LowerBoundaryNs_lower_boundary_on(void) {
     return ct_lir_LwEntryNs1_ct_lower_entry_on();
 }
 
-/* selfhost/ct-ast/build/LowerBoundary.type.ct:46 */
+/* selfhost/ct-ast/build/LowerBoundary.type.ct:43 */
 int ct_build_LowerBoundaryNs_lower_boundary_emit_on(void) {
     return ct_lir_LwEntryNs1_ct_lower_entry_emit_on();
 }
 
-/* selfhost/ct-ast/build/LowerBoundary.type.ct:54 */
+/* selfhost/ct-ast/build/LowerBoundary.type.ct:48 */
 void ct_build_LowerBoundaryNs_lower_boundary_set_switch(int mode) {
     ct_lir_LwEntryNs1_ct_lower_entry_set_switch(mode);
 }
 
-/* selfhost/ct-ast/build/LowerBoundary.type.ct:62 */
+/* selfhost/ct-ast/build/LowerBoundary.type.ct:53 */
 void ct_build_LowerBoundaryNs_lower_boundary_default_build(void) {
     ct_lir_LwEntryNs1_ct_lower_entry_default_build();
 }
 
-/* selfhost/ct-ast/build/LowerBoundary.type.ct:70 */
+/* selfhost/ct-ast/build/LowerBoundary.type.ct:58 */
 void ct_build_LowerBoundaryNs_lower_boundary_disable_bodies(void) {
     ct_lir_LwEntryNs1_ct_lower_entry_disable_bodies();
 }
 
-/* selfhost/ct-ast/build/LowerBoundary.type.ct:78 */
+/* selfhost/ct-ast/build/LowerBoundary.type.ct:63 */
 int ct_build_LowerBoundaryNs_lower_boundary_build_unit(void * up, int mod_unit, int tmp_base, void * symp) {
     return ct_lir_LwEntryNs1_ct_lower_entry_build_unit(up, mod_unit, tmp_base, symp);
 }
 
-/* selfhost/ct-ast/build/LowerBoundary.type.ct:86 */
+/* selfhost/ct-ast/build/LowerBoundary.type.ct:68 */
 void ct_build_LowerBoundaryNs_lower_boundary_report_printed(void) {
     ct_lir_LwEntryNs1_ct_lower_entry_report_printed();
 }
 
-/* selfhost/ct-ast/build/LowerBoundary.type.ct:94 */
-void ct_build_LowerBoundaryPlanNs_lower_boundary_plan_reset(void) {
-    ct_lir_LwEntryNs1_ct_lower_entry_plan_reset();
-}
-
-/* selfhost/ct-ast/build/LowerBoundary.type.ct:102 */
-void ct_build_LowerBoundaryPlanNs_lower_boundary_plan_set_live(int * live, int n) {
-    ct_lir_LwEntryNs1_ct_lower_entry_plan_set_live(live, n);
-}
-
-/* selfhost/ct-ast/build/LowerBoundary.type.ct:110 */
-void ct_build_LowerBoundaryPlanNs_lower_boundary_plan_set_builtin_headers(int * bunit, const char * * bhead, int n) {
-    ct_lir_LwEntryNs1_ct_lower_entry_plan_set_builtin_headers(bunit, bhead, n);
-}
-
-/* selfhost/ct-ast/build/LowerBoundary.type.ct:118 */
-void ct_build_LowerBoundaryPlanNs_lower_boundary_plan_set_abi(int root, int * exports, int n) {
-    ct_lir_LwEntryNs1_ct_lower_entry_plan_set_abi(root, exports, n);
-}
-
-/* selfhost/ct-ast/build/LowerBoundary.type.ct:128 */
+/* selfhost/ct-ast/build/LowerBoundary.type.ct:73 */
 int ct_build_LowerBoundaryNs_lower_boundary_tir_shadow_on(void) {
     return ct_lir_LwEntryNs2_ct_lower_entry_tir_shadow_on();
 }
 
-/* selfhost/ct-ast/build/LowerBoundary.type.ct:136 */
+/* selfhost/ct-ast/build/LowerBoundary.type.ct:78 */
 int ct_build_LowerBoundaryNs_lower_boundary_tir_shadow_unit(void * up, int mod_unit, void * symp) {
     return ct_lir_LwEntryNs2_ct_lower_entry_tir_shadow_unit(up, mod_unit, symp);
 }
 
-/* selfhost/ct-ast/build/LowerBoundary.type.ct:144 */
+/* selfhost/ct-ast/build/LowerBoundary.type.ct:83 */
 int ct_build_LowerBoundaryNs_lower_boundary_verifier_errors(void) {
     return ct_lir_LwEntryNs2_ct_lower_entry_verifier_errors();
 }
 
-/* selfhost/ct-ast/build/LowerBoundary.type.ct:152 */
+/* selfhost/ct-ast/build/LowerBoundary.type.ct:88 */
 int ct_build_LowerBoundaryNs_lower_boundary_tgraph_builtin_live(void * units, int nunits, int * bunit, int nbuiltin, void * arena, void * sym, int * live) {
     return ct_lir_LwEntryNs1_ct_lower_entry_tgraph_builtin_live(units, nunits, bunit, nbuiltin, arena, sym, live);
+}
+
+/* selfhost/ct-ast/build/LowerBoundary.type.ct:99 */
+void ct_build_LowerBoundaryPlanNs_lower_boundary_plan_reset(void) {
+    ct_lir_LwEntryNs1_ct_lower_entry_plan_reset();
+}
+
+/* selfhost/ct-ast/build/LowerBoundary.type.ct:104 */
+void ct_build_LowerBoundaryPlanNs_lower_boundary_plan_set_live(int * live, int n) {
+    ct_lir_LwEntryNs1_ct_lower_entry_plan_set_live(live, n);
+}
+
+/* selfhost/ct-ast/build/LowerBoundary.type.ct:109 */
+void ct_build_LowerBoundaryPlanNs_lower_boundary_plan_set_builtin_headers(int * bunit, const char * * bhead, int n) {
+    ct_lir_LwEntryNs1_ct_lower_entry_plan_set_builtin_headers(bunit, bhead, n);
+}
+
+/* selfhost/ct-ast/build/LowerBoundary.type.ct:114 */
+void ct_build_LowerBoundaryPlanNs_lower_boundary_plan_set_abi(int root, int * exports, int n) {
+    ct_lir_LwEntryNs1_ct_lower_entry_plan_set_abi(root, exports, n);
 }
 

@@ -40,8 +40,8 @@ int ct_build_ModuleBoundaryNs_ct_pkg_key(const char * root, const char * key, co
 int ct_build_ModuleBoundaryNs_ct_rel_cands(const char * root, const char * rel, char * * first, char * * fallback);
 int ct_build_ModuleBoundaryNs_ct_root_find(const char * root, const char * rel, char * * out, int * is_hdr, int * is_map, char * * err);
 int ct_build_ModuleBoundaryNs_has_word(const char * s, const char * w);
-const char * ct_build_CstdScanNs_io_header_for(const char * name);
 int ct_build_ModuleBoundaryNs_word_is(const char * s, const char * w);
+const char * ct_build_CstdScanNs_io_header_for(const char * name);
 int ct_build_CstdScanNs_ct_cstd_scan_file(const char * path, int * mask);
 const char * ct_build_CstdScanNs_ct_cstd_construct_name(int mask);
 int ct_build_CstdScanNs_shim_keyword_macro(FILE * f);

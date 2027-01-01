@@ -37,6 +37,11 @@ int ct_symbols_TypeInstNs_row_set(struct Vec_char_p * rows, int i, const char * 
 int ct_symbols_TypeInstNs_inst_split(const char * in, const char * * name, int * nargs, struct Vec_char_p * args, const char * * tail);
 int ct_symbols_TypeInstNs_impl_pat_split(const char * pat, const char * * name, struct Vec_char_p * args, int * na);
 const char * ct_symbols_TypeInstNs_type_key_low(const char * in);
+static int ct_symbols_TypeTextNs_word_char(int c);
+static int ct_symbols_TypeTextNs_tag_prefix(const char * in, const char * p);
+
+static const char * ct_symbols_TypeInstNs_enc_one_text(const char * arg);
+
 /* selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:64 */
 static __attribute__((unused)) int ct_symbols_TypeTextNs_word_char(int c) {
     return (((((c >= 'a') && (c <= 'z')) || ((c >= 'A') && (c <= 'Z'))) || ((c >= '0') && (c <= '9'))) || (c == '_'));

@@ -30,13 +30,13 @@ void ct_build_LowerBoundaryNs_lower_boundary_default_build(void);
 void ct_build_LowerBoundaryNs_lower_boundary_disable_bodies(void);
 int ct_build_LowerBoundaryNs_lower_boundary_build_unit(void * up, int mod_unit, int tmp_base, void * symp);
 void ct_build_LowerBoundaryNs_lower_boundary_report_printed(void);
-void ct_build_LowerBoundaryPlanNs_lower_boundary_plan_reset(void);
-void ct_build_LowerBoundaryPlanNs_lower_boundary_plan_set_live(int * live, int n);
-void ct_build_LowerBoundaryPlanNs_lower_boundary_plan_set_builtin_headers(int * bunit, const char * * bhead, int n);
-void ct_build_LowerBoundaryPlanNs_lower_boundary_plan_set_abi(int root, int * exports, int n);
 int ct_build_LowerBoundaryNs_lower_boundary_tir_shadow_on(void);
 int ct_build_LowerBoundaryNs_lower_boundary_tir_shadow_unit(void * up, int mod_unit, void * symp);
 int ct_build_LowerBoundaryNs_lower_boundary_verifier_errors(void);
 int ct_build_LowerBoundaryNs_lower_boundary_tgraph_builtin_live(void * units, int nunits, int * bunit, int nbuiltin, void * arena, void * sym, int * live);
+void ct_build_LowerBoundaryPlanNs_lower_boundary_plan_reset(void);
+void ct_build_LowerBoundaryPlanNs_lower_boundary_plan_set_live(int * live, int n);
+void ct_build_LowerBoundaryPlanNs_lower_boundary_plan_set_builtin_headers(int * bunit, const char * * bhead, int n);
+void ct_build_LowerBoundaryPlanNs_lower_boundary_plan_set_abi(int root, int * exports, int n);
 
 #endif

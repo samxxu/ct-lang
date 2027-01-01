@@ -111,6 +111,7 @@ const struct grammar_ExprBinding_vtbl ct_grammar_ExprCallCheck_grammar_ExprBindi
 
 int ct_grammar_Expr_argtype_mismatch_text(struct grammar_Expr *, int args, int fi, int ti, int mi, const char * * out);
 struct grammar_ExprCallCheck * ct_grammar_ExprCallCheck_get(void);
+
 /* selfhost/ct-ast/grammar/ExprCallCheck.type.ct:240 */
 static __attribute__((unused)) int ct_grammar_ExprCallCheck_grammar_ExprBinding_binding_convert(void *self, int expr, const char * target, struct source_Pos srcpos) {
     struct grammar_ExprCallCheck *_self = self;

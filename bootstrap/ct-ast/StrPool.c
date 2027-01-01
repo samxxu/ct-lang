@@ -24,13 +24,13 @@ struct ast_StrPool * ct_ast_StrPool_get(void) {
     return pool;
 }
 
-/* selfhost/ct-ast/ast/StrPool.type.ct:55 */
+/* selfhost/ct-ast/ast/StrPool.type.ct:52 */
 int ct_ast_StrPool_begin(struct ast_StrPool *self) {
     struct ast_StrPool *_self = self;
     return _self->len;
 }
 
-/* selfhost/ct-ast/ast/StrPool.type.ct:63 */
+/* selfhost/ct-ast/ast/StrPool.type.ct:57 */
 int ct_ast_StrPool_put(struct ast_StrPool *self, int c) {
     struct ast_StrPool *_self = self;
     if ((!_self->pool))     {
@@ -48,7 +48,7 @@ int ct_ast_StrPool_put(struct ast_StrPool *self, int c) {
     return 0;
 }
 
-/* selfhost/ct-ast/ast/StrPool.type.ct:79 */
+/* selfhost/ct-ast/ast/StrPool.type.ct:70 */
 void ct_ast_StrPool_end(struct ast_StrPool *self) {
     struct ast_StrPool *_self = self;
     if ((!_self->pool))     {
@@ -58,7 +58,7 @@ void ct_ast_StrPool_end(struct ast_StrPool *self) {
     _self->len++;
 }
 
-/* selfhost/ct-ast/ast/StrPool.type.ct:89 */
+/* selfhost/ct-ast/ast/StrPool.type.ct:77 */
 const char * ct_ast_StrPool_at(struct ast_StrPool *self, int off) {
     struct ast_StrPool *_self = self;
     if ((!_self->pool))     {

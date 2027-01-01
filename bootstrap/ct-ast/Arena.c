@@ -23,6 +23,7 @@ int ct_ast_Arena_make_node(struct ast_Arena *, int kind, int line);
 int ct_ast_Arena_nnode(struct ast_Arena *);
 void ct_ast_Arena_truncate(struct ast_Arena *, int nnode);
 struct ast_Node * ct_ast_Arena_node(struct ast_Arena *, int i);
+static int ct_ast_Arena_grow_nodes(struct ast_Arena *self);
 /* selfhost/ct-ast/ast/Arena.type.ct:194 */
 static __attribute__((unused)) int ct_ast_Arena_grow_nodes(struct ast_Arena *self) {
     struct ast_Arena *_self = self;

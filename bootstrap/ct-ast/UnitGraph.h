@@ -34,7 +34,7 @@ struct build_UnitGraphNsRec {
     const struct build_ct_UnitGraphNsRecOps_vtbl *__build_ct_unitgraphnsrecops_vptr;
 };
 int ct_build_UnitGraph_unitgraph_reaches(struct build_UnitGraph * g, int from, int to);
-struct build_UnitGraphNsRec * ct_build_UnitGraphNsRec_get(void);
 int ct_build_UnitGraph_unitgraph_cache_order(struct build_UnitGraph * g, int u, int * state, int * order, int * n);
+struct build_UnitGraphNsRec * ct_build_UnitGraphNsRec_get(void);
 
 #endif

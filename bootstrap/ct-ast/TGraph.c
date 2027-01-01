@@ -517,6 +517,7 @@ void ct_tir_TGraph_dispose(struct tir_TGraph *);
 int ct_tir_TGraph_node(struct tir_TGraph *, int kind, int id);
 int ct_tir_TGraph_edge(struct tir_TGraph *, int from, int to, int kind, const char * key, int approximate);
 int ct_tir_TGraph_has_cycle(struct tir_TGraph *, int kind);
+int ct_tir_TGraph_builtin_live(struct program_Unit * units, int nunits, int * bunit, int nbuiltin, struct ast_Arena * arena, struct symbols_Symbols * sym, int * live);
 int ct_tir_Layers_tg_word(struct tir_Layers *, const char * text, const char * name);
 void ct_tir_Layers_tg_layers_init(struct tir_Layers *, struct program_Unit * units, int * bunit, int nbuiltin);
 int ct_tir_Layers_tg_slot_type(struct tir_Layers *, int slot, const char * word);
@@ -525,7 +526,6 @@ int ct_tir_Layers_tg_scan_node(struct tir_Layers *, struct tir_TGraph * g, struc
 int ct_tir_Layers_tg_layer_needs(struct tir_Layers *, struct tir_TGraph * g);
 int ct_tir_Layers_tg_instances(struct tir_Layers *, struct tir_TGraph * g, struct symbols_Symbols * sym, int * is_builtin, int nunits);
 int ct_tir_Layers_tg_reach(struct tir_Layers *, struct tir_TGraph * g, int * live);
-int ct_tir_TGraph_builtin_live(struct program_Unit * units, int nunits, int * bunit, int nbuiltin, struct ast_Arena * arena, struct symbols_Symbols * sym, int * live);
 /* selfhost/ct-ast/tir/TGraph.h.ct:174 */
 void ct_tir_TGraph_reset(struct tir_TGraph *self) {
     struct tir_TGraph *_self = self;
@@ -625,7 +625,71 @@ int ct_tir_TGraph_has_cycle(struct tir_TGraph *self, int kind) {
     return rc;
 }
 
-/* selfhost/ct-ast/tir/TGraph.h.ct:241 */
+/* selfhost/ct-ast/tir/TGraph.h.ct:235 */
+int ct_tir_TGraph_builtin_live(struct program_Unit * units, int nunits, int * bunit, int nbuiltin, struct ast_Arena * arena, struct symbols_Symbols * sym, int * live) {
+    struct tir_TGraph g;
+    struct tir_Layers l;
+    int * is_builtin;
+    int i;
+    int u;
+    int rc;
+    memset((&g), 0, sizeof(struct tir_TGraph));
+    if (((((!units) || (!arena)) || (!sym)) || (!live)))     {
+        return (-1);
+    }
+    ct_tir_Layers_tg_layers_init(&l, units, bunit, nbuiltin);
+    for (i = 0; i < l.n; i++)     {
+        live[i] = 0;
+    }
+    is_builtin = (int *)(calloc((size_t)(((nunits > 0) ? nunits : 1)), sizeof(int)));
+    if ((!is_builtin))     {
+        return (-1);
+    }
+    for (i = 0; i < l.n; i++)     {
+        int bu = l.unit[i];
+        if (((bu >= 0) && (bu < nunits)))         {
+            is_builtin[bu] = 1;
+        }
+    }
+    rc = 0;
+    for (u = 0; ((u < nunits) && (rc == 0)); u++)     {
+        int n;
+        int end;
+        if (is_builtin[u])         {
+            continue;
+        }
+        if (units[u].node_end <= units[u].node_start)         {
+            rc = (-1);
+            break;
+        }
+        end = units[u].node_end;
+        if (end > ct_ast_Arena_nnode(arena))         {
+            end = ct_ast_Arena_nnode(arena);
+        }
+        for (n = units[u].node_start; ((n < end) && (rc == 0)); n++)         {
+            rc = ct_tir_Layers_tg_scan_node(&l, (&g), arena, sym, units, u, n);
+        }
+    }
+    if (rc == 0)     {
+        rc = ct_tir_Layers_tg_layer_needs(&l, (&g));
+    }
+    if (rc == 0)     {
+        rc = ct_tir_Layers_tg_instances(&l, (&g), sym, is_builtin, nunits);
+    }
+    if (rc == 0)     {
+        rc = ct_tir_Layers_tg_reach(&l, (&g), live);
+    }
+    if (rc != 0)     {
+        for (i = 0; i < l.n; i++)         {
+            live[i] = 1;
+        }
+    }
+    ct_tir_TGraph_dispose(&g);
+    free(is_builtin);
+    return rc;
+}
+
+/* selfhost/ct-ast/tir/TGraph.h.ct:288 */
 int ct_tir_Layers_tg_word(struct tir_Layers *self, const char * text, const char * name) {
     struct tir_Layers *_self = self;
     (void)_self;
@@ -654,7 +718,7 @@ int ct_tir_Layers_tg_word(struct tir_Layers *self, const char * text, const char
     return 0;
 }
 
-/* selfhost/ct-ast/tir/TGraph.h.ct:266 */
+/* selfhost/ct-ast/tir/TGraph.h.ct:313 */
 void ct_tir_Layers_tg_layers_init(struct tir_Layers *self, struct program_Unit * units, int * bunit, int nbuiltin) {
     struct tir_Layers *_self = self;
     int i;
@@ -713,7 +777,7 @@ void ct_tir_Layers_tg_layers_init(struct tir_Layers *self, struct program_Unit *
     }
 }
 
-/* selfhost/ct-ast/tir/TGraph.h.ct:296 */
+/* selfhost/ct-ast/tir/TGraph.h.ct:343 */
 int ct_tir_Layers_tg_slot_type(struct tir_Layers *self, int slot, const char * word) {
     struct tir_Layers *_self = self;
     if (slot == _self->s_vec)     {
@@ -722,7 +786,7 @@ int ct_tir_Layers_tg_slot_type(struct tir_Layers *self, int slot, const char * w
     return ct_tir_Layers_tg_word(_self, word, _self->base[slot]);
 }
 
-/* selfhost/ct-ast/tir/TGraph.h.ct:303 */
+/* selfhost/ct-ast/tir/TGraph.h.ct:350 */
 int ct_tir_Layers_tg_slot_fn(struct tir_Layers *self, struct symbols_Symbols * sym, struct program_Unit * units, int unit, const char * word) {
     struct tir_Layers *_self = self;
     (void)_self;
@@ -744,7 +808,7 @@ int ct_tir_Layers_tg_slot_fn(struct tir_Layers *self, struct symbols_Symbols * s
     return 0;
 }
 
-/* selfhost/ct-ast/tir/TGraph.h.ct:319 */
+/* selfhost/ct-ast/tir/TGraph.h.ct:366 */
 int ct_tir_Layers_tg_scan_node(struct tir_Layers *self, struct tir_TGraph * g, struct ast_Arena * ar, struct symbols_Symbols * sym, struct program_Unit * units, int u, int n) {
     struct tir_Layers *_self = self;
     int k;
@@ -800,7 +864,7 @@ int ct_tir_Layers_tg_scan_node(struct tir_Layers *self, struct tir_TGraph * g, s
     return 0;
 }
 
-/* selfhost/ct-ast/tir/TGraph.h.ct:369 */
+/* selfhost/ct-ast/tir/TGraph.h.ct:416 */
 int ct_tir_Layers_tg_layer_needs(struct tir_Layers *self, struct tir_TGraph * g) {
     struct tir_Layers *_self = self;
     struct tir_Lneed e[16];
@@ -870,7 +934,7 @@ int ct_tir_Layers_tg_layer_needs(struct tir_Layers *self, struct tir_TGraph * g)
     return 0;
 }
 
-/* selfhost/ct-ast/tir/TGraph.h.ct:399 */
+/* selfhost/ct-ast/tir/TGraph.h.ct:446 */
 int ct_tir_Layers_tg_instances(struct tir_Layers *self, struct tir_TGraph * g, struct symbols_Symbols * sym, int * is_builtin, int nunits) {
     struct tir_Layers *_self = self;
     struct symbols_StructInst * ins;
@@ -940,7 +1004,7 @@ int ct_tir_Layers_tg_instances(struct tir_Layers *self, struct tir_TGraph * g, s
     return 0;
 }
 
-/* selfhost/ct-ast/tir/TGraph.h.ct:444 */
+/* selfhost/ct-ast/tir/TGraph.h.ct:491 */
 int ct_tir_Layers_tg_reach(struct tir_Layers *self, struct tir_TGraph * g, int * live) {
     struct tir_Layers *_self = self;
     int * seen;
@@ -1003,70 +1067,6 @@ int ct_tir_Layers_tg_reach(struct tir_Layers *self, struct tir_TGraph * g, int *
     }
     free(seen);
     free(queue);
-    return rc;
-}
-
-/* selfhost/ct-ast/tir/TGraph.h.ct:500 */
-int ct_tir_TGraph_builtin_live(struct program_Unit * units, int nunits, int * bunit, int nbuiltin, struct ast_Arena * arena, struct symbols_Symbols * sym, int * live) {
-    struct tir_TGraph g;
-    struct tir_Layers l;
-    int * is_builtin;
-    int i;
-    int u;
-    int rc;
-    memset((&g), 0, sizeof(struct tir_TGraph));
-    if (((((!units) || (!arena)) || (!sym)) || (!live)))     {
-        return (-1);
-    }
-    ct_tir_Layers_tg_layers_init(&l, units, bunit, nbuiltin);
-    for (i = 0; i < l.n; i++)     {
-        live[i] = 0;
-    }
-    is_builtin = (int *)(calloc((size_t)(((nunits > 0) ? nunits : 1)), sizeof(int)));
-    if ((!is_builtin))     {
-        return (-1);
-    }
-    for (i = 0; i < l.n; i++)     {
-        int bu = l.unit[i];
-        if (((bu >= 0) && (bu < nunits)))         {
-            is_builtin[bu] = 1;
-        }
-    }
-    rc = 0;
-    for (u = 0; ((u < nunits) && (rc == 0)); u++)     {
-        int n;
-        int end;
-        if (is_builtin[u])         {
-            continue;
-        }
-        if (units[u].node_end <= units[u].node_start)         {
-            rc = (-1);
-            break;
-        }
-        end = units[u].node_end;
-        if (end > ct_ast_Arena_nnode(arena))         {
-            end = ct_ast_Arena_nnode(arena);
-        }
-        for (n = units[u].node_start; ((n < end) && (rc == 0)); n++)         {
-            rc = ct_tir_Layers_tg_scan_node(&l, (&g), arena, sym, units, u, n);
-        }
-    }
-    if (rc == 0)     {
-        rc = ct_tir_Layers_tg_layer_needs(&l, (&g));
-    }
-    if (rc == 0)     {
-        rc = ct_tir_Layers_tg_instances(&l, (&g), sym, is_builtin, nunits);
-    }
-    if (rc == 0)     {
-        rc = ct_tir_Layers_tg_reach(&l, (&g), live);
-    }
-    if (rc != 0)     {
-        for (i = 0; i < l.n; i++)         {
-            live[i] = 1;
-        }
-    }
-    ct_tir_TGraph_dispose(&g);
-    free(is_builtin);
     return rc;
 }
 

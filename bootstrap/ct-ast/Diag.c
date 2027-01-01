@@ -283,10 +283,14 @@ static void __attribute__((unused)) Vec_diag__Warn__elem_release(struct diag_War
 
 static __attribute__((unused)) void ct_diag_loc(FILE *, const struct diag_Warn *, int);
 struct diag_Diag * ct_diag_DiagStats_get(void);
+int ct_diag_DiagStats_nsem(void);
+int ct_diag_DiagStats_nwarn(void);
 int ct_diag_Diag_sem_error(struct diag_Diag *, struct source_Pos srcpos, const char * msg, const char * path);
 int ct_diag_Diag_sem_count(struct diag_Diag *);
 int ct_diag_Diag_warn_count(struct diag_Diag *);
 void ct_diag_Diag_reset(struct diag_Diag *);
+struct diag_Diag * ct_diag_Diag_new(void);
+void ct_diag_Diag_release(struct diag_Diag *);
 int ct_diag_DiagBanner_sem_error(struct source_Pos srcpos, const char * msg, const char * path);
 int ct_diag_DiagBanner_sem_note(struct source_Pos srcpos, const char * msg, const char * path);
 int ct_diag_DiagBanner_type_fail(struct source_Pos srcpos, const char * msg, const char * path);
@@ -319,10 +323,33 @@ int ct_diag_DiagCfg_class_assign(void);
 int ct_diag_DiagCfg_class_return(void);
 int ct_diag_DiagCfg_class_container(void);
 void ct_diag_DiagCfg_reset_all(void);
-int ct_diag_DiagStats_nsem(void);
-int ct_diag_DiagStats_nwarn(void);
-struct diag_Diag * ct_diag_Diag_new(void);
-void ct_diag_Diag_release(struct diag_Diag *);
+static const char * ct_diag_DiagStats_intern(const char * s);
+static char * ct_diag_DiagStats_dup(const char * s);
+static int ct_diag_Diag_grow_warns(struct diag_Diag *self);
+static int ct_diag_Diag_type_fail(struct diag_Diag *self, struct source_Pos srcpos, const char * msg, const char * path);
+static int ct_diag_Diag_record_sig_warn(struct diag_Diag *self, struct source_Pos srcpos, const char * method, const char * trait, const char * stype, const char * msg, const char * path);
+static int ct_diag_Diag_record_arity_warn(struct diag_Diag *self, struct source_Pos srcpos, const char * callee, const char * msg, const char * path);
+static int ct_diag_Diag_record_type_warn(struct diag_Diag *self, struct source_Pos srcpos, const char * callee, const char * msg, const char * path);
+static int ct_diag_Diag_record_amb_warn(struct diag_Diag *self, struct source_Pos srcpos, const char * method, const char * msg, const char * path);
+static int ct_diag_Diag_record_recv_warn(struct diag_Diag *self, struct source_Pos srcpos, const char * method, const char * msg, const char * path);
+static int ct_diag_Diag_record_loop_warn(struct diag_Diag *self, struct source_Pos srcpos, const char * msg, const char * path);
+static int ct_diag_Diag_record_slice_warn(struct diag_Diag *self, struct source_Pos srcpos, const char * msg, const char * path);
+static int ct_diag_Diag_record_deprecated(struct diag_Diag *self, struct source_Pos srcpos, const char * msg, const char * path);
+static int ct_diag_Diag_record_str_warn(struct diag_Diag *self, struct source_Pos srcpos, const char * msg, const char * path);
+static int ct_diag_Diag_record_iface_warn(struct diag_Diag *self, struct source_Pos srcpos, const char * msg, const char * path);
+static int ct_diag_Diag_record_name_warn(struct diag_Diag *self, struct source_Pos srcpos, const char * msg, const char * path);
+static int ct_diag_Diag_record_std_shadow(struct diag_Diag *self, struct source_Pos srcpos, const char * msg, const char * path);
+static int ct_diag_Diag_record_leak(struct diag_Diag *self, int kind, int line, int path_line, const char * file, const char * var, const char * tname);
+static int ct_diag_Diag_record_cycle(struct diag_Diag *self, struct source_Pos srcpos, const char * msg, const char * path);
+static int ct_diag_Diag_record_cycle_limit(struct diag_Diag *self, struct source_Pos srcpos, const char * msg, const char * path);
+static void ct_diag_Diag_put_json(struct diag_Diag *self, FILE * f, const char * s);
+static void ct_diag_Diag_emit_json(struct diag_Diag *self, FILE * jf);
+static int ct_diag_Diag_emit(struct diag_Diag *self, int json, int to_stderr);
+static void ct_diag_Diag_set_types_level(struct diag_Diag *self, int on);
+static void ct_diag_Diag_set_types_class(struct diag_Diag *self, int mask, int level);
+static void ct_diag_Diag_set_codes(struct diag_Diag *self, int on);
+static void ct_diag_Diag_set_strict(struct diag_Diag *self, int on);
+static void ct_diag_Diag_set_leaks_error(struct diag_Diag *self, int on);
 /* selfhost/ct-ast/diag/Diag.h.ct:112 */
 struct diag_Diag * ct_diag_DiagStats_get(void) {
     static struct diag_Diag diag_session;
@@ -353,7 +380,19 @@ static __attribute__((unused)) char * ct_diag_DiagStats_dup(const char * s) {
     return p;
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:164 */
+/* selfhost/ct-ast/diag/Diag.h.ct:149 */
+int ct_diag_DiagStats_nsem(void) {
+    struct diag_Diag * dgs = ct_diag_DiagStats_get();
+    return ct_diag_Diag_sem_count(dgs);
+}
+
+/* selfhost/ct-ast/diag/Diag.h.ct:155 */
+int ct_diag_DiagStats_nwarn(void) {
+    struct diag_Diag * dgs = ct_diag_DiagStats_get();
+    return ct_diag_Diag_warn_count(dgs);
+}
+
+/* selfhost/ct-ast/diag/Diag.h.ct:175 */
 static __attribute__((unused)) int ct_diag_Diag_grow_warns(struct diag_Diag *self) {
     struct diag_Diag *_self = self;
     struct diag_Warn empty;
@@ -370,7 +409,7 @@ static __attribute__((unused)) int ct_diag_Diag_grow_warns(struct diag_Diag *sel
     return 0;
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:177 */
+/* selfhost/ct-ast/diag/Diag.h.ct:188 */
 int ct_diag_Diag_sem_error(struct diag_Diag *self, struct source_Pos srcpos, const char * msg, const char * path) {
     struct diag_Diag *_self = self;
     const char * code;
@@ -389,7 +428,7 @@ int ct_diag_Diag_sem_error(struct diag_Diag *self, struct source_Pos srcpos, con
     return (-1);
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:197 */
+/* selfhost/ct-ast/diag/Diag.h.ct:208 */
 static __attribute__((unused)) int ct_diag_Diag_type_fail(struct diag_Diag *self, struct source_Pos srcpos, const char * msg, const char * path) {
     struct diag_Diag *_self = self;
     if (_self->types_level == 1)     {
@@ -405,7 +444,7 @@ static __attribute__((unused)) int ct_diag_Diag_type_fail(struct diag_Diag *self
     return ct_diag_Diag_sem_error(_self, srcpos, msg, path);
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:210 */
+/* selfhost/ct-ast/diag/Diag.h.ct:221 */
 static __attribute__((unused)) int ct_diag_Diag_record_sig_warn(struct diag_Diag *self, struct source_Pos srcpos, const char * method, const char * trait, const char * stype, const char * msg, const char * path) {
     struct diag_Diag *_self = self;
     struct diag_Warn * w;
@@ -433,7 +472,7 @@ static __attribute__((unused)) int ct_diag_Diag_record_sig_warn(struct diag_Diag
     return 0;
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:235 */
+/* selfhost/ct-ast/diag/Diag.h.ct:246 */
 static __attribute__((unused)) int ct_diag_Diag_record_arity_warn(struct diag_Diag *self, struct source_Pos srcpos, const char * callee, const char * msg, const char * path) {
     struct diag_Diag *_self = self;
     if (_self->types_level == 2)     {
@@ -466,7 +505,7 @@ static __attribute__((unused)) int ct_diag_Diag_record_arity_warn(struct diag_Di
     return 0;
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:268 */
+/* selfhost/ct-ast/diag/Diag.h.ct:279 */
 static __attribute__((unused)) int ct_diag_Diag_record_type_warn(struct diag_Diag *self, struct source_Pos srcpos, const char * callee, const char * msg, const char * path) {
     struct diag_Diag *_self = self;
     if (_self->types_level == 2)     {
@@ -505,7 +544,7 @@ static __attribute__((unused)) int ct_diag_Diag_record_type_warn(struct diag_Dia
     return 0;
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:302 */
+/* selfhost/ct-ast/diag/Diag.h.ct:313 */
 static __attribute__((unused)) int ct_diag_Diag_record_amb_warn(struct diag_Diag *self, struct source_Pos srcpos, const char * method, const char * msg, const char * path) {
     struct diag_Diag *_self = self;
     struct diag_Warn * w;
@@ -530,7 +569,7 @@ static __attribute__((unused)) int ct_diag_Diag_record_amb_warn(struct diag_Diag
     return 0;
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:325 */
+/* selfhost/ct-ast/diag/Diag.h.ct:336 */
 static __attribute__((unused)) int ct_diag_Diag_record_recv_warn(struct diag_Diag *self, struct source_Pos srcpos, const char * method, const char * msg, const char * path) {
     struct diag_Diag *_self = self;
     struct diag_Warn * w;
@@ -555,7 +594,7 @@ static __attribute__((unused)) int ct_diag_Diag_record_recv_warn(struct diag_Dia
     return 0;
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:349 */
+/* selfhost/ct-ast/diag/Diag.h.ct:360 */
 static __attribute__((unused)) int ct_diag_Diag_record_loop_warn(struct diag_Diag *self, struct source_Pos srcpos, const char * msg, const char * path) {
     struct diag_Diag *_self = self;
     struct diag_Warn * w;
@@ -580,7 +619,7 @@ static __attribute__((unused)) int ct_diag_Diag_record_loop_warn(struct diag_Dia
     return 0;
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:372 */
+/* selfhost/ct-ast/diag/Diag.h.ct:383 */
 static __attribute__((unused)) int ct_diag_Diag_record_slice_warn(struct diag_Diag *self, struct source_Pos srcpos, const char * msg, const char * path) {
     struct diag_Diag *_self = self;
     struct diag_Warn * w;
@@ -605,7 +644,7 @@ static __attribute__((unused)) int ct_diag_Diag_record_slice_warn(struct diag_Di
     return 0;
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:396 */
+/* selfhost/ct-ast/diag/Diag.h.ct:407 */
 static __attribute__((unused)) int ct_diag_Diag_record_deprecated(struct diag_Diag *self, struct source_Pos srcpos, const char * msg, const char * path) {
     struct diag_Diag *_self = self;
     struct diag_Warn * w;
@@ -630,7 +669,7 @@ static __attribute__((unused)) int ct_diag_Diag_record_deprecated(struct diag_Di
     return 0;
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:419 */
+/* selfhost/ct-ast/diag/Diag.h.ct:430 */
 static __attribute__((unused)) int ct_diag_Diag_record_str_warn(struct diag_Diag *self, struct source_Pos srcpos, const char * msg, const char * path) {
     struct diag_Diag *_self = self;
     struct diag_Warn * w;
@@ -655,7 +694,7 @@ static __attribute__((unused)) int ct_diag_Diag_record_str_warn(struct diag_Diag
     return 0;
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:441 */
+/* selfhost/ct-ast/diag/Diag.h.ct:452 */
 static __attribute__((unused)) int ct_diag_Diag_record_iface_warn(struct diag_Diag *self, struct source_Pos srcpos, const char * msg, const char * path) {
     struct diag_Diag *_self = self;
     struct diag_Warn * w;
@@ -680,7 +719,7 @@ static __attribute__((unused)) int ct_diag_Diag_record_iface_warn(struct diag_Di
     return 0;
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:464 */
+/* selfhost/ct-ast/diag/Diag.h.ct:475 */
 static __attribute__((unused)) int ct_diag_Diag_record_name_warn(struct diag_Diag *self, struct source_Pos srcpos, const char * msg, const char * path) {
     struct diag_Diag *_self = self;
     struct diag_Warn * w;
@@ -705,7 +744,7 @@ static __attribute__((unused)) int ct_diag_Diag_record_name_warn(struct diag_Dia
     return 0;
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:486 */
+/* selfhost/ct-ast/diag/Diag.h.ct:497 */
 static __attribute__((unused)) int ct_diag_Diag_record_std_shadow(struct diag_Diag *self, struct source_Pos srcpos, const char * msg, const char * path) {
     struct diag_Diag *_self = self;
     struct diag_Warn * w;
@@ -730,7 +769,7 @@ static __attribute__((unused)) int ct_diag_Diag_record_std_shadow(struct diag_Di
     return 0;
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:505 */
+/* selfhost/ct-ast/diag/Diag.h.ct:516 */
 static __attribute__((unused)) int ct_diag_Diag_record_leak(struct diag_Diag *self, int kind, int line, int path_line, const char * file, const char * var, const char * tname) {
     struct diag_Diag *_self = self;
     struct diag_Warn * w;
@@ -755,7 +794,7 @@ static __attribute__((unused)) int ct_diag_Diag_record_leak(struct diag_Diag *se
     return 0;
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:528 */
+/* selfhost/ct-ast/diag/Diag.h.ct:539 */
 static __attribute__((unused)) int ct_diag_Diag_record_cycle(struct diag_Diag *self, struct source_Pos srcpos, const char * msg, const char * path) {
     struct diag_Diag *_self = self;
     struct diag_Warn * w;
@@ -780,7 +819,7 @@ static __attribute__((unused)) int ct_diag_Diag_record_cycle(struct diag_Diag *s
     return 0;
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:553 */
+/* selfhost/ct-ast/diag/Diag.h.ct:564 */
 static __attribute__((unused)) int ct_diag_Diag_record_cycle_limit(struct diag_Diag *self, struct source_Pos srcpos, const char * msg, const char * path) {
     struct diag_Diag *_self = self;
     struct diag_Warn * w;
@@ -805,7 +844,7 @@ static __attribute__((unused)) int ct_diag_Diag_record_cycle_limit(struct diag_D
     return 0;
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:576 */
+/* selfhost/ct-ast/diag/Diag.h.ct:587 */
 static __attribute__((unused)) void ct_diag_Diag_put_json(struct diag_Diag *self, FILE * f, const char * s) {
     struct diag_Diag *_self = self;
     (void)(_self);
@@ -835,7 +874,7 @@ static __attribute__((unused)) void ct_diag_Diag_put_json(struct diag_Diag *self
     }
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:598 */
+/* selfhost/ct-ast/diag/Diag.h.ct:609 */
 static __attribute__((unused)) void ct_diag_Diag_emit_json(struct diag_Diag *self, FILE * jf) {
     struct diag_Diag *_self = self;
     int i;
@@ -1076,7 +1115,7 @@ static __attribute__((unused)) void ct_diag_Diag_emit_json(struct diag_Diag *sel
     fputs("]}\n", jf);
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:822 */
+/* selfhost/ct-ast/diag/Diag.h.ct:833 */
 static __attribute__((unused)) int ct_diag_Diag_emit(struct diag_Diag *self, int json, int to_stderr) {
     struct diag_Diag *_self = self;
     int i;
@@ -1199,54 +1238,54 @@ static __attribute__((unused)) int ct_diag_Diag_emit(struct diag_Diag *self, int
     return ((_self->strict == 2) ? _self->sig_errs : 0);
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:963 */
+/* selfhost/ct-ast/diag/Diag.h.ct:974 */
 int ct_diag_Diag_sem_count(struct diag_Diag *self) {
     struct diag_Diag *_self = self;
     (void)(_self);
     return _self->nsem;
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:969 */
+/* selfhost/ct-ast/diag/Diag.h.ct:980 */
 int ct_diag_Diag_warn_count(struct diag_Diag *self) {
     struct diag_Diag *_self = self;
     (void)(_self);
     return _self->nwarns;
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:975 */
+/* selfhost/ct-ast/diag/Diag.h.ct:986 */
 static __attribute__((unused)) void ct_diag_Diag_set_types_level(struct diag_Diag *self, int on) {
     struct diag_Diag *_self = self;
     _self->types_level = on;
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:982 */
+/* selfhost/ct-ast/diag/Diag.h.ct:993 */
 static __attribute__((unused)) void ct_diag_Diag_set_types_class(struct diag_Diag *self, int mask, int level) {
     struct diag_Diag *_self = self;
     _self->types_class_mask = mask;
     _self->types_class_level = level;
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:988 */
+/* selfhost/ct-ast/diag/Diag.h.ct:999 */
 static __attribute__((unused)) void ct_diag_Diag_set_codes(struct diag_Diag *self, int on) {
     struct diag_Diag *_self = self;
     _self->codes = (on ? 1 : 0);
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:993 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1004 */
 static __attribute__((unused)) void ct_diag_Diag_set_strict(struct diag_Diag *self, int on) {
     struct diag_Diag *_self = self;
     (void)(_self);
     _self->strict = on;
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:999 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1010 */
 static __attribute__((unused)) void ct_diag_Diag_set_leaks_error(struct diag_Diag *self, int on) {
     struct diag_Diag *_self = self;
     (void)(_self);
     _self->leaks_error = (on ? 1 : 0);
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:1005 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1016 */
 void ct_diag_Diag_reset(struct diag_Diag *self) {
     struct diag_Diag *_self = self;
     int i;
@@ -1263,108 +1302,127 @@ void ct_diag_Diag_reset(struct diag_Diag *self) {
 }
 
 /* selfhost/ct-ast/diag/Diag.h.ct:1033 */
+struct diag_Diag * ct_diag_Diag_new(void) {
+    struct diag_Diag * d = (struct diag_Diag *)(calloc(1, sizeof((*d))));
+    return d;
+}
+
+/* selfhost/ct-ast/diag/Diag.h.ct:1039 */
+void ct_diag_Diag_release(struct diag_Diag *self) {
+    struct diag_Diag *_self = self;
+    if ((!_self))     {
+        return;
+    }
+    ct_diag_Diag_reset(_self);
+    if (ct_Vec_diag__Warn_len(&_self->warns) > 0)     {
+        ct_Vec_diag__Warn_release(&_self->warns);
+    }
+    free(_self);
+}
+
+/* selfhost/ct-ast/diag/Diag.h.ct:1058 */
 int ct_diag_DiagBanner_sem_error(struct source_Pos srcpos, const char * msg, const char * path) {
     struct diag_Diag * dgs = ct_diag_DiagStats_get();
     return ct_diag_Diag_sem_error(dgs, srcpos, msg, path);
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:1043 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1068 */
 int ct_diag_DiagBanner_sem_note(struct source_Pos srcpos, const char * msg, const char * path) {
     fprintf(stderr, "%s:%d:%d: note: %s\n", path, srcpos.line, srcpos.col, msg);
     return 0;
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:1049 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1074 */
 int ct_diag_DiagBanner_type_fail(struct source_Pos srcpos, const char * msg, const char * path) {
     struct diag_Diag * dgs = ct_diag_DiagStats_get();
     return ct_diag_Diag_type_fail(dgs, srcpos, msg, path);
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:1055 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1080 */
 int ct_diag_DiagBanner_sig_warn(struct source_Pos srcpos, const char * method, const char * trait, const char * stype, const char * msg, const char * path) {
     struct diag_Diag * dgs = ct_diag_DiagStats_get();
     return ct_diag_Diag_record_sig_warn(dgs, srcpos, method, trait, stype, msg, path);
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:1061 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1086 */
 int ct_diag_DiagBanner_arity_warn(struct source_Pos srcpos, const char * callee, const char * msg, const char * path) {
     struct diag_Diag * dgs = ct_diag_DiagStats_get();
     return ct_diag_Diag_record_arity_warn(dgs, srcpos, callee, msg, path);
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:1067 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1092 */
 int ct_diag_DiagBanner_type_warn(struct source_Pos srcpos, const char * callee, const char * msg, const char * path) {
     struct diag_Diag * dgs = ct_diag_DiagStats_get();
     return ct_diag_Diag_record_type_warn(dgs, srcpos, callee, msg, path);
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:1073 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1098 */
 int ct_diag_DiagBanner_amb_warn(struct source_Pos srcpos, const char * method, const char * msg, const char * path) {
     struct diag_Diag * dgs = ct_diag_DiagStats_get();
     return ct_diag_Diag_record_amb_warn(dgs, srcpos, method, msg, path);
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:1079 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1104 */
 int ct_diag_DiagBanner_recv_warn(struct source_Pos srcpos, const char * method, const char * msg, const char * path) {
     struct diag_Diag * dgs = ct_diag_DiagStats_get();
     return ct_diag_Diag_record_recv_warn(dgs, srcpos, method, msg, path);
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:1085 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1110 */
 int ct_diag_DiagBanner_loop_warn(struct source_Pos srcpos, const char * msg, const char * path) {
     struct diag_Diag * dgs = ct_diag_DiagStats_get();
     return ct_diag_Diag_record_loop_warn(dgs, srcpos, msg, path);
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:1096 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1121 */
 int ct_diag_DiagWarn_slice_warn(struct source_Pos srcpos, const char * msg, const char * path) {
     struct diag_Diag * dgs = ct_diag_DiagStats_get();
     return ct_diag_Diag_record_slice_warn(dgs, srcpos, msg, path);
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:1102 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1127 */
 int ct_diag_DiagWarn_name_warn(struct source_Pos srcpos, const char * msg, const char * path) {
     struct diag_Diag * dgs = ct_diag_DiagStats_get();
     return ct_diag_Diag_record_name_warn(dgs, srcpos, msg, path);
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:1108 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1133 */
 int ct_diag_DiagWarn_str_warn(struct source_Pos srcpos, const char * msg, const char * path) {
     struct diag_Diag * dgs = ct_diag_DiagStats_get();
     return ct_diag_Diag_record_str_warn(dgs, srcpos, msg, path);
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:1114 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1139 */
 int ct_diag_DiagWarn_iface_warn(struct source_Pos srcpos, const char * msg, const char * path) {
     struct diag_Diag * dgs = ct_diag_DiagStats_get();
     return ct_diag_Diag_record_iface_warn(dgs, srcpos, msg, path);
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:1120 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1145 */
 int ct_diag_DiagWarn_deprecated_warn(struct source_Pos srcpos, const char * msg, const char * path) {
     struct diag_Diag * dgs = ct_diag_DiagStats_get();
     return ct_diag_Diag_record_deprecated(dgs, srcpos, msg, path);
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:1126 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1151 */
 int ct_diag_DiagWarn_std_shadow_warn(struct source_Pos srcpos, const char * msg, const char * path) {
     struct diag_Diag * dgs = ct_diag_DiagStats_get();
     return ct_diag_Diag_record_std_shadow(dgs, srcpos, msg, path);
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:1132 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1157 */
 int ct_diag_DiagWarn_cycle_warn(struct source_Pos srcpos, const char * msg, const char * path) {
     struct diag_Diag * dgs = ct_diag_DiagStats_get();
     return ct_diag_Diag_record_cycle(dgs, srcpos, msg, path);
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:1138 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1163 */
 int ct_diag_DiagWarn_cycle_limit_warn(struct source_Pos srcpos, const char * msg, const char * path) {
     struct diag_Diag * dgs = ct_diag_DiagStats_get();
     return ct_diag_Diag_record_cycle_limit(dgs, srcpos, msg, path);
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:1144 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1169 */
 int ct_diag_DiagWarn_type_class_warn(struct source_Pos srcpos, const char * callee, const char * msg, const char * path) {
     struct diag_Diag * dgs = ct_diag_DiagStats_get();
     if (dgs->types_class_level == 2)     {
@@ -1373,61 +1431,61 @@ int ct_diag_DiagWarn_type_class_warn(struct source_Pos srcpos, const char * call
     return ct_diag_Diag_record_type_warn(dgs, srcpos, callee, msg, path);
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:1153 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1178 */
 int ct_diag_DiagWarn_leak_warn(int kind, int line, int path_line, const char * file, const char * var, const char * tname) {
     struct diag_Diag * dgs = ct_diag_DiagStats_get();
     return ct_diag_Diag_record_leak(dgs, kind, line, path_line, file, var, tname);
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:1159 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1184 */
 int ct_diag_DiagWarn_borrow_warn(int line, const char * var, const char * path) {
     struct diag_Diag * dgs = ct_diag_DiagStats_get();
     return ct_diag_Diag_record_leak(dgs, 3, line, 0, path, var, "");
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:1170 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1195 */
 int ct_diag_DiagCfg_emit_all(int json, int to_stderr) {
     struct diag_Diag * dgs = ct_diag_DiagStats_get();
     return ct_diag_Diag_emit(dgs, json, to_stderr);
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:1176 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1201 */
 void ct_diag_DiagCfg_strict(int on) {
     struct diag_Diag * dgs = ct_diag_DiagStats_get();
     ct_diag_Diag_set_strict(dgs, on);
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:1182 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1207 */
 void ct_diag_DiagCfg_types_level(int on) {
     struct diag_Diag * dgs = ct_diag_DiagStats_get();
     ct_diag_Diag_set_types_level(dgs, on);
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:1188 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1213 */
 void ct_diag_DiagCfg_types_class(int mask, int level) {
     struct diag_Diag * dgs = ct_diag_DiagStats_get();
     ct_diag_Diag_set_types_class(dgs, mask, level);
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:1194 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1219 */
 void ct_diag_DiagCfg_codes(int on) {
     struct diag_Diag * dgs = ct_diag_DiagStats_get();
     ct_diag_Diag_set_codes(dgs, on);
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:1200 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1225 */
 void ct_diag_DiagCfg_leaks_error(int on) {
     struct diag_Diag * dgs = ct_diag_DiagStats_get();
     ct_diag_Diag_set_leaks_error(dgs, on);
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:1206 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1231 */
 void ct_diag_DiagCfg_deny_deprecated(int on) {
     struct diag_Diag * dgs = ct_diag_DiagStats_get();
     dgs->deny_deprecated = (on ? 1 : 0);
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:1212 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1237 */
 int ct_diag_DiagCfg_leaks_failed(void) {
     struct diag_Diag * dg = ct_diag_DiagStats_get();
     int i;
@@ -1443,62 +1501,31 @@ int ct_diag_DiagCfg_leaks_failed(void) {
     return 0;
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:1225 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1250 */
 int ct_diag_DiagCfg_class_assign(void) {
     struct diag_Diag * dgs = ct_diag_DiagStats_get();
     return ((dgs->types_class_level > 0) && ((dgs->types_class_mask & 1) != 0));
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:1231 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1256 */
 int ct_diag_DiagCfg_class_return(void) {
     struct diag_Diag * dgs = ct_diag_DiagStats_get();
     return ((dgs->types_class_level > 0) && ((dgs->types_class_mask & 2) != 0));
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:1237 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1262 */
 int ct_diag_DiagCfg_class_container(void) {
     struct diag_Diag * dgs = ct_diag_DiagStats_get();
     return ((dgs->types_class_level > 0) && ((dgs->types_class_mask & 4) != 0));
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:1243 */
+/* selfhost/ct-ast/diag/Diag.h.ct:1268 */
 void ct_diag_DiagCfg_reset_all(void) {
     struct diag_Diag * dgs = ct_diag_DiagStats_get();
     ct_diag_Diag_reset(dgs);
 }
 
-/* selfhost/ct-ast/diag/Diag.h.ct:1251 */
-int ct_diag_DiagStats_nsem(void) {
-    struct diag_Diag * dgs = ct_diag_DiagStats_get();
-    return ct_diag_Diag_sem_count(dgs);
-}
-
-/* selfhost/ct-ast/diag/Diag.h.ct:1257 */
-int ct_diag_DiagStats_nwarn(void) {
-    struct diag_Diag * dgs = ct_diag_DiagStats_get();
-    return ct_diag_Diag_warn_count(dgs);
-}
-
-/* selfhost/ct-ast/diag/Diag.h.ct:1277 */
-struct diag_Diag * ct_diag_Diag_new(void) {
-    struct diag_Diag * d = (struct diag_Diag *)(calloc(1, sizeof((*d))));
-    return d;
-}
-
-/* selfhost/ct-ast/diag/Diag.h.ct:1283 */
-void ct_diag_Diag_release(struct diag_Diag *self) {
-    struct diag_Diag *_self = self;
-    if ((!_self))     {
-        return;
-    }
-    ct_diag_Diag_reset(_self);
-    if (ct_Vec_diag__Warn_len(&_self->warns) > 0)     {
-        ct_Vec_diag__Warn_release(&_self->warns);
-    }
-    free(_self);
-}
-
-/* selfhost/ct-ast/diag/Diag.h.ct:154 */
+/* selfhost/ct-ast/diag/Diag.h.ct:165 */
 static __attribute__((unused)) void ct_diag_loc(FILE * f, const struct diag_Warn * w, int strict) {
     if ((strict && (w->col > 0)))     {
         fprintf(f, "%s:%d:%d:", w->file, w->line, w->col);

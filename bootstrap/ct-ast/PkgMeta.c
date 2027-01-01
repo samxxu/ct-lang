@@ -266,14 +266,14 @@ int ct_pkg_PkgMetaNs_pkg_url_msg(const char * url, char * * msg, int * msgcap);
 int ct_pkg_PkgMetaNs_pkg_url_validate(const char * url);
 int ct_pkg_PkgMetaNs_index_row_parse(char * line, char * tok[8]);
 int ct_pkg_PkgMetaNs_index_legacy_msg(char * * out, int * outcap, const char * spec, const char * ver);
-int ct_pkg_PkgMetaIndexNs_sha_hex_ok(const char * s);
 int ct_pkg_PkgMetaNs_index_row_check(char * tok[8], int ntok, const char * legacy_spec, const char * * kind, char * * msg, int * msgcap);
+int ct_pkg_PkgMetaNs_pkg_check_requires(const char * pkg, const char * req);
+int ct_pkg_PkgMetaIndexNs_sha_hex_ok(const char * s);
 int ct_pkg_PkgMetaIndexNs_pkgo_read_manifest(struct pkg_Pkg * self_, const char * dir, const char * * name, const char * * ver, struct pkg_DepList * deps);
 int ct_pkg_PkgMetaIndexNs_pkgo_version_parse(struct pkg_Pkg * self_, const char * s, int v[3]);
 int ct_pkg_PkgMetaIndexNs_pkgo_version_cmp(struct pkg_Pkg * self_, const int a[3], const int b[3]);
 int ct_pkg_PkgMetaIndexNs_pkgo_range_match(struct pkg_Pkg * self_, const char * range, const char * ver);
 int ct_pkg_PkgMetaIndexNs_pkg_index_lookup(const char * index, const char * name, const char * range, char * * url, int * ucap, char * tag, size_t tcap, char * sha, size_t scap, char * pub, size_t pcap);
-int ct_pkg_PkgMetaNs_pkg_check_requires(const char * pkg, const char * req);
 int ct_pkg_PkgMetaIndexNs_pkgo_split_spec(struct pkg_Pkg * self_, const char * spec, char * * path, char * * range);
 int ct_pkg_PkgMetaIndexNs_pkgo_is_git_ref(struct pkg_Pkg * self_, const char * spec);
 int ct_pkg_PkgMetaIndexNs_pkgo_git_url(struct pkg_Pkg * self_, const char * spec, char * * url, int * ucap);
@@ -374,7 +374,7 @@ int ct_pkg_PkgMetaNs_pkg_read_meta(const char * dir, const char * * cflags, cons
     return (ok ? 0 : (-1));
 }
 
-/* selfhost/ct-ast/pkg/PkgMeta.type.ct:125 */
+/* selfhost/ct-ast/pkg/PkgMeta.type.ct:123 */
 int ct_pkg_PkgMetaNs_pkg_read_identity(const char * dir, const char * * publisher, char * * nsroot) {
     char * path;
     char * line;
@@ -447,7 +447,7 @@ int ct_pkg_PkgMetaNs_pkg_read_identity(const char * dir, const char * * publishe
     return ((*nsroot) ? 0 : (-1));
 }
 
-/* selfhost/ct-ast/pkg/PkgMeta.type.ct:172 */
+/* selfhost/ct-ast/pkg/PkgMeta.type.ct:168 */
 int ct_pkg_PkgMetaNs_pkg_identity_msg(const char * src, const char * publisher, const char * name, const char * nsroot, char * * msg, int * msgcap) {
     char * nspath;
     struct stat st;
@@ -487,7 +487,7 @@ int ct_pkg_PkgMetaNs_pkg_identity_msg(const char * src, const char * publisher, 
     return 0;
 }
 
-/* selfhost/ct-ast/pkg/PkgMeta.type.ct:219 */
+/* selfhost/ct-ast/pkg/PkgMeta.type.ct:213 */
 int ct_pkg_PkgMetaNs_pkg_version_component_ok(const char * v) {
     const char * p;
     if (((!v) || (!v[0])))     {
@@ -505,7 +505,7 @@ int ct_pkg_PkgMetaNs_pkg_version_component_ok(const char * v) {
     return 1;
 }
 
-/* selfhost/ct-ast/pkg/PkgMeta.type.ct:237 */
+/* selfhost/ct-ast/pkg/PkgMeta.type.ct:229 */
 int ct_pkg_PkgMetaNs_pkg_deps_ensure(struct pkg_DepList * deps, int need) {
     if (need > CAP_LIMIT)     {
         return (-1);
@@ -518,7 +518,7 @@ int ct_pkg_PkgMetaNs_pkg_deps_ensure(struct pkg_DepList * deps, int need) {
     return 0;
 }
 
-/* selfhost/ct-ast/pkg/PkgMeta.type.ct:248 */
+/* selfhost/ct-ast/pkg/PkgMeta.type.ct:238 */
 void ct_pkg_PkgMetaNs_pkg_deps_free(struct pkg_DepList * deps) {
     int i;
     for (i = 0; i < ct_Vec_char_p_len(&deps->spec); i++)     {
@@ -530,7 +530,7 @@ void ct_pkg_PkgMetaNs_pkg_deps_free(struct pkg_DepList * deps) {
     deps->n = 0;
 }
 
-/* selfhost/ct-ast/pkg/PkgMeta.type.ct:259 */
+/* selfhost/ct-ast/pkg/PkgMeta.type.ct:247 */
 int ct_pkg_PkgMetaNs_pkg_url_msg(const char * url, char * * msg, int * msgcap) {
     const char * p;
     const char * sep;
@@ -577,7 +577,7 @@ int ct_pkg_PkgMetaNs_pkg_url_msg(const char * url, char * * msg, int * msgcap) {
     return (-1);
 }
 
-/* selfhost/ct-ast/pkg/PkgMeta.type.ct:319 */
+/* selfhost/ct-ast/pkg/PkgMeta.type.ct:305 */
 int ct_pkg_PkgMetaNs_pkg_url_validate(const char * url) {
     char * msg;
     int msgcap;
@@ -590,7 +590,7 @@ int ct_pkg_PkgMetaNs_pkg_url_validate(const char * url) {
     return 0;
 }
 
-/* selfhost/ct-ast/pkg/PkgMeta.type.ct:335 */
+/* selfhost/ct-ast/pkg/PkgMeta.type.ct:319 */
 int ct_pkg_PkgMetaNs_index_row_parse(char * line, char * tok[8]) {
     char * p;
     int ntok;
@@ -630,42 +630,12 @@ int ct_pkg_PkgMetaNs_index_row_parse(char * line, char * tok[8]) {
     return ntok;
 }
 
-/* selfhost/ct-ast/pkg/PkgMeta.type.ct:369 */
+/* selfhost/ct-ast/pkg/PkgMeta.type.ct:351 */
 int ct_pkg_PkgMetaNs_index_legacy_msg(char * * out, int * outcap, const char * spec, const char * ver) {
     return ct_pkg_pkg_text_setf((&pkg_g_pkg), out, outcap, "index row for '%s %s' is legacy (five fields); ""a six-field row is required", spec, ver);
 }
 
-/* selfhost/ct-ast/pkg/PkgMeta.type.ct:381 */
-int ct_pkg_PkgMetaIndexNs_sha_hex_ok(const char * s) {
-    int i;
-    int off;
-    int len;
-    if (strncmp(s, "sha256v2:", 9) == 0)     {
-        off = 9;
-        len = 73;
-    }
-    else     {
-        if (strncmp(s, "sha256:", 7) == 0)         {
-            off = 7;
-            len = 71;
-        }
-        else         {
-            return 0;
-        }
-    }
-    if (strlen(s) != (size_t)(len))     {
-        return 0;
-    }
-    for (i = off; i < len; i++)     {
-        if ((((s[i] >= '0') && (s[i] <= '9')) || ((s[i] >= 'a') && (s[i] <= 'f'))))         {
-            continue;
-        }
-        return 0;
-    }
-    return 1;
-}
-
-/* selfhost/ct-ast/pkg/PkgMeta.type.ct:403 */
+/* selfhost/ct-ast/pkg/PkgMeta.type.ct:358 */
 int ct_pkg_PkgMetaNs_index_row_check(char * tok[8], int ntok, const char * legacy_spec, const char * * kind, char * * msg, int * msgcap) {
     if (ntok == 5)     {
         (*kind) = "legacy-five-field";
@@ -719,7 +689,67 @@ int ct_pkg_PkgMetaNs_index_row_check(char * tok[8], int ntok, const char * legac
     return 0;
 }
 
-/* selfhost/ct-ast/pkg/PkgMeta.type.ct:466 */
+/* selfhost/ct-ast/pkg/PkgMeta.type.ct:419 */
+int ct_pkg_PkgMetaNs_pkg_check_requires(const char * pkg, const char * req) {
+    const char * p;
+    size_t n;
+    p = req;
+    while ((((*p) == ' ') || ((*p) == '\t')))     {
+        p++;
+    }
+    if ((*p) == 0)     {
+        return 0;
+    }
+    if ((!((strncmp(p, "ct", 2) == 0) && (((((((((p[2] == 0) || (p[2] == ' ')) || (p[2] == '\t')) || (p[2] == '>')) || (p[2] == '<')) || (p[2] == '=')) || (p[2] == '^')) || (p[2] == '~')) || (p[2] == '*')))))     {
+        fprintf(stderr, "ctc: package '%s' has an unsupported requires '%s';"" use dep = pkg@range for package dependencies\n", pkg, req);
+        return 0;
+    }
+    p = (p + 2);
+    while ((((*p) == ' ') || ((*p) == '\t')))     {
+        p++;
+    }
+    n = strlen(p);
+    if (n == 0)     {
+        return 0;
+    }
+    if ((!ct_pkg_PkgMetaIndexNs_pkgo_range_match((&pkg_g_pkg), p, pkg_g_pkg.version)))     {
+        fprintf(stderr, "ctc: package '%s' requires '%s', but this is v%s\n", pkg, req, pkg_g_pkg.version);
+        return (-1);
+    }
+    return 0;
+}
+
+/* selfhost/ct-ast/pkg/PkgMeta.type.ct:456 */
+int ct_pkg_PkgMetaIndexNs_sha_hex_ok(const char * s) {
+    int i;
+    int off;
+    int len;
+    if (strncmp(s, "sha256v2:", 9) == 0)     {
+        off = 9;
+        len = 73;
+    }
+    else     {
+        if (strncmp(s, "sha256:", 7) == 0)         {
+            off = 7;
+            len = 71;
+        }
+        else         {
+            return 0;
+        }
+    }
+    if (strlen(s) != (size_t)(len))     {
+        return 0;
+    }
+    for (i = off; i < len; i++)     {
+        if ((((s[i] >= '0') && (s[i] <= '9')) || ((s[i] >= 'a') && (s[i] <= 'f'))))         {
+            continue;
+        }
+        return 0;
+    }
+    return 1;
+}
+
+/* selfhost/ct-ast/pkg/PkgMeta.type.ct:476 */
 int ct_pkg_PkgMetaIndexNs_pkgo_read_manifest(struct pkg_Pkg * self_, const char * dir, const char * * name, const char * * ver, struct pkg_DepList * deps) {
     char * path;
     char * line;
@@ -851,7 +881,7 @@ int ct_pkg_PkgMetaIndexNs_pkgo_read_manifest(struct pkg_Pkg * self_, const char 
     return (((*name)[0] && (*ver)[0]) ? 0 : (-1));
 }
 
-/* selfhost/ct-ast/pkg/PkgMeta.type.ct:565 */
+/* selfhost/ct-ast/pkg/PkgMeta.type.ct:573 */
 int ct_pkg_PkgMetaIndexNs_pkgo_version_parse(struct pkg_Pkg * self_, const char * s, int v[3]) {
     int n;
     (void)(self_);
@@ -862,7 +892,7 @@ int ct_pkg_PkgMetaIndexNs_pkgo_version_parse(struct pkg_Pkg * self_, const char 
     return ((n >= 1) ? 0 : (-1));
 }
 
-/* selfhost/ct-ast/pkg/PkgMeta.type.ct:578 */
+/* selfhost/ct-ast/pkg/PkgMeta.type.ct:584 */
 int ct_pkg_PkgMetaIndexNs_pkgo_version_cmp(struct pkg_Pkg * self_, const int a[3], const int b[3]) {
     int i;
     (void)(self_);
@@ -877,7 +907,7 @@ int ct_pkg_PkgMetaIndexNs_pkgo_version_cmp(struct pkg_Pkg * self_, const int a[3
     return 0;
 }
 
-/* selfhost/ct-ast/pkg/PkgMeta.type.ct:591 */
+/* selfhost/ct-ast/pkg/PkgMeta.type.ct:595 */
 int ct_pkg_PkgMetaIndexNs_pkgo_range_match(struct pkg_Pkg * self_, const char * range, const char * ver) {
     int v[3];
     const char * p;
@@ -1016,7 +1046,7 @@ int ct_pkg_PkgMetaIndexNs_pkgo_range_match(struct pkg_Pkg * self_, const char * 
     return 1;
 }
 
-/* selfhost/ct-ast/pkg/PkgMeta.type.ct:649 */
+/* selfhost/ct-ast/pkg/PkgMeta.type.ct:651 */
 int ct_pkg_PkgMetaIndexNs_pkg_index_lookup(const char * index, const char * name, const char * range, char * * url, int * ucap, char * tag, size_t tcap, char * sha, size_t scap, char * pub, size_t pcap) {
     const char * path;
     char * line;
@@ -1192,36 +1222,6 @@ int ct_pkg_PkgMetaIndexNs_pkg_index_lookup(const char * index, const char * name
 }
 
 /* selfhost/ct-ast/pkg/PkgMeta.type.ct:816 */
-int ct_pkg_PkgMetaNs_pkg_check_requires(const char * pkg, const char * req) {
-    const char * p;
-    size_t n;
-    p = req;
-    while ((((*p) == ' ') || ((*p) == '\t')))     {
-        p++;
-    }
-    if ((*p) == 0)     {
-        return 0;
-    }
-    if ((!((strncmp(p, "ct", 2) == 0) && (((((((((p[2] == 0) || (p[2] == ' ')) || (p[2] == '\t')) || (p[2] == '>')) || (p[2] == '<')) || (p[2] == '=')) || (p[2] == '^')) || (p[2] == '~')) || (p[2] == '*')))))     {
-        fprintf(stderr, "ctc: package '%s' has an unsupported requires '%s';"" use dep = pkg@range for package dependencies\n", pkg, req);
-        return 0;
-    }
-    p = (p + 2);
-    while ((((*p) == ' ') || ((*p) == '\t')))     {
-        p++;
-    }
-    n = strlen(p);
-    if (n == 0)     {
-        return 0;
-    }
-    if ((!ct_pkg_PkgMetaIndexNs_pkgo_range_match((&pkg_g_pkg), p, pkg_g_pkg.version)))     {
-        fprintf(stderr, "ctc: package '%s' requires '%s', but this is v%s\n", pkg, req, pkg_g_pkg.version);
-        return (-1);
-    }
-    return 0;
-}
-
-/* selfhost/ct-ast/pkg/PkgMeta.type.ct:850 */
 int ct_pkg_PkgMetaIndexNs_pkgo_split_spec(struct pkg_Pkg * self_, const char * spec, char * * path, char * * range) {
     const char * at;
     const char * q;
@@ -1243,7 +1243,7 @@ int ct_pkg_PkgMetaIndexNs_pkgo_split_spec(struct pkg_Pkg * self_, const char * s
     return (((*path) && (*range)) ? 0 : (-1));
 }
 
-/* selfhost/ct-ast/pkg/PkgMeta.type.ct:873 */
+/* selfhost/ct-ast/pkg/PkgMeta.type.ct:837 */
 int ct_pkg_PkgMetaIndexNs_pkgo_is_git_ref(struct pkg_Pkg * self_, const char * spec) {
     (void)(self_);
     if (((spec[0] == '.') || (spec[0] == '/')))     {
@@ -1255,7 +1255,7 @@ int ct_pkg_PkgMetaIndexNs_pkgo_is_git_ref(struct pkg_Pkg * self_, const char * s
     return 1;
 }
 
-/* selfhost/ct-ast/pkg/PkgMeta.type.ct:883 */
+/* selfhost/ct-ast/pkg/PkgMeta.type.ct:845 */
 int ct_pkg_PkgMetaIndexNs_pkgo_git_url(struct pkg_Pkg * self_, const char * spec, char * * url, int * ucap) {
     const char * reg;
     (void)(self_);
@@ -1281,7 +1281,7 @@ int ct_pkg_PkgMetaIndexNs_pkgo_git_url(struct pkg_Pkg * self_, const char * spec
     return ct_pkg_pkg_text_printf(self_, url, ucap, "%s/%s", reg, spec);
 }
 
-/* selfhost/ct-ast/pkg/PkgMeta.type.ct:904 */
+/* selfhost/ct-ast/pkg/PkgMeta.type.ct:864 */
 int ct_pkg_PkgMetaIndexNs_pkgo_git_name(struct pkg_Pkg * self_, const char * spec, char * name, size_t cap) {
     const char * b;
     const char * e;
@@ -1304,7 +1304,7 @@ int ct_pkg_PkgMetaIndexNs_pkgo_git_name(struct pkg_Pkg * self_, const char * spe
     return 0;
 }
 
-/* selfhost/ct-ast/pkg/PkgMeta.type.ct:923 */
+/* selfhost/ct-ast/pkg/PkgMeta.type.ct:881 */
 int ct_pkg_PkgMetaIndexNs_pkgo_dep_name(struct pkg_Pkg * self_, const char * spec, char * name, size_t cap) {
     char * path;
     char * range;

@@ -107,10 +107,10 @@ struct String;
 struct U16Str;
 struct U16String;
 struct source_Pos;
+struct symbols_StructImpl;
 struct symbols_MethodSig;
 struct symbols_StructTmpl;
 struct symbols_StructInst;
-struct symbols_StructImpl;
 struct symbols_TypeTable;
 struct symbols_AliasTable;
 struct symbols_AdtTable;
@@ -135,6 +135,7 @@ int ct_grammar_ExprSubscriptLookupNs_ckf_builtin_base(const char * base);
 int ct_grammar_ExprSubscriptLookupNs_ckf_is_adt(struct grammar_Expr * host, const char * base);
 int ct_grammar_ExprSubscriptLookupNs_ckf_receiver_ok(struct grammar_Expr * host, int n);
 const char * ct_grammar_ExprSubscriptLookupNs_ckf_candidates_text(struct grammar_Expr * host, int si);
+
 /* selfhost/ct-ast/grammar/ExprSubscript.type.ct:631 */
 static __attribute__((unused)) const char * ct_grammar_ExprSubscriptHost_grammar_ExprSubscript_custom_index_label_text(void *self, const char * bty) {
     struct grammar_ExprSubscriptHost *_self = self;

@@ -48,7 +48,6 @@ struct lir_LirExpect {
     int origin;
 };
 struct lir_LverNs1 * ct_lir_LverNs1_get(void);
-struct lir_LverNs2 * ct_lir_LverNs2_get(void);
 void ct_lir_LverNs1_ct_lir_verify_set_quiet(struct lir_LverNs1 *, int quiet);
 void ct_lir_LverNs1_lfail(struct lir_LverNs1 *, struct lir_LModule * l, int file, struct source_Pos srcpos, const char * code, const char * msg);
 int ct_lir_LverNs1_lver_active(struct lir_LverNs1 *, struct lir_Lcleanup * c, struct source_Pos srcpos, int all);
@@ -61,6 +60,7 @@ void ct_lir_LverNs1_lver_fault(struct lir_LverNs1 *, struct lir_LModule * l, con
 int ct_lir_LverNs1_lver_loop_kind(struct lir_LverNs1 *, int kind);
 int ct_lir_LverNs1_lver_scope_kind(struct lir_LverNs1 *, struct lir_LModule * l, int scope);
 int ct_lir_LverNs1_lver_scope_parent(struct lir_LverNs1 *, struct lir_LModule * l, int scope);
+struct lir_LverNs2 * ct_lir_LverNs2_get(void);
 int ct_lir_LverNs2_lver_chain(struct lir_LverNs2 *, struct lir_LModule * l, int scope, int stop_scope, int stop_kind, int * out, int * nout);
 int ct_lir_LverNs2_lver_temp_func(struct lir_LverNs2 *, struct lir_LModule * l, int block);
 int ct_lir_LverNs2_lver_tmp_prefix_ok(struct lir_LverNs2 *, const char * nm);

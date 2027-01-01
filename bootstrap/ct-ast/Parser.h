@@ -36,7 +36,6 @@
 struct Str;
 struct String;
 struct U16Str;
-struct U16String;
 struct source_Scratch;
 struct Vec_char_p;
 struct symbols_Field;
@@ -403,6 +402,27 @@ struct grammar_ParserScratch {
     int npend;
     struct ast_CallTemps calltemps;
     int methods_base;
+    int l80_ndef;
+    int l80_mnode[512];
+    int l80_params[512];
+    int l80_line[512];
+    int l80_is_static[512];
+    int l80_nparams[512];
+    int l80_implnode[512];
+    int l80_trait[512];
+    int l80_pos[512];
+    int l80_bol[512];
+    int l80_lexline[512];
+    int l80_tokstart[512];
+    int l80_lstart[512];
+    int l80_tok[512];
+    long l80_toknum[512];
+    int l80_tokline[512];
+    int l80_tokfloat[512];
+    int l80_toktrunc[512];
+    int l80_tokovf[512];
+    int l80_tlen[512];
+    int l80_slen[512];
 };
 struct grammar_ParseSlices {
     struct grammar_ParseTrait * tr;

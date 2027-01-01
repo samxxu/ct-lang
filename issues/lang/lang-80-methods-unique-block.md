@@ -80,3 +80,58 @@ USER 设计裁定（[D-133](../../docs/decisions/D-133.md)）：**`methods X {` 
   `libc-ratchet` OK；`g0/g1/g4/g6/g8/g9` OK；`p88_metrics` 头 `emitted_after=133411` 同步。
   已知基线既有红：`charstr-ratchet` 在 `ExprInstantiate.type.ct` / `Symbols.type.ct` 越 pin
   （HEAD 19a8873f2 即如此，与本改动无关，未代改）。
+
+## 处置（DEV，2027-01-01，LANG-80-MERGE A2 / A3 / A4）
+
+### 前置解析口径（提交 `9ba12d9fa`）
+
+- 方法体延迟回放：`Parser.h.ct` 对固有 `methods` 与 trait `impl` 方法体记下签名作用域事实与
+  `TokenStream` 快照，顶层声明全部读完后再回放（同一单元内后置类型/方法可被前向引用）；
+  `DeclWriter.type.ct` 在 build 模式为 impl 私有方法补前向原型（compile 模式 C 输出不变）。
+- 夹具：`test/ast/lang74_methods.sh` 新增 A8（前向跨块调用），红 `rc=1, 13 passed, 1 failed`
+  （`baseline: 8be415615`）→ 绿 `rc=0, 14 passed, 0 failed`。
+
+### A2 语料归一·同文件（已完成；16 分片 + 1 特例片）
+
+- 分片按类型数 ≤5 逐片独立提交（`S1` `dfff7d6f2` … `S16` `cca15d88f`），共 77 个同文件多块
+  类型（台账 76 + 实测多出的 1）清零；每片 `dupcheck` 红（合并前重复块计数非零）→
+  绿（0 重复）。`S17`（`23ce04061`）把 `Str`/`String`/`LowerSession` 在各自文件内先归并，
+  并**删除 `Parser.h.ct` 的 `l80_legacy` 路径基线**（`grep` 0 命中）。
+- 归并到各类型**首块**位置；随后 `f94825c8f` 为 `LverNs1`/`SymRows` 补 `struct LirExpect;`
+  / `FnParamSet;` / `FieldSet;` / `StructImpl;` 前置声明（签名先于类型声明时恢复规范 C 名），
+  并按 `ct fmt` MVP 形状重钉（`fmt-lock: OK (1959 .ct files canonical)`）。
+- 全库**每编译单元**每类型恰 1 块；原 49 个多块文件内的同文件重复已清零。
+
+### A3 跨文件并入宿主（**待裁决 / 暂缓**，未落地）
+
+实测直接搬移三类型的方法块到宿主文件（口径 A）不可编译，已回退：
+- `Str` → `Str.h.ct`：`concat` 直接写 `String.ptr`（raw 字段跨单元规则/层文件例外只认
+  `String.h.ct` 系）且依赖 `String.h.ct` 的分配函数。
+- `String` → `String.h.ct`：搬入的 `from_utf16`/`to_utf16` 依赖 `core::utf16::U16String/U16Str`
+  与 `U16String.h.ct`；而 `U16String.h.ct` 自身仍依赖 `String`/`ct_str_alloc`，形成
+  `String ↔ U16String` 单元依赖环（内置层槽位顺序 `Str → String → U16Str → U16String`，
+  `import core::utf16::...` 被内置层拒绝，且没有单向后可编译的定序）。
+- `LowerSession`（19 块/5 文件）→ `LowerSession.type.ct`：宿主方法体引用
+  `LwStep`/`LwStmtStep`/`LwTypesStep`/`LwExprNs`/`CleanupPlanner` 等；宿主若 import
+  `LowerExpr/LowerStmt/LowerTypes/Lower.h` 会与这些单元的 `import lir::LowerSession`
+  成环（Ct 报 `circular import`），且这些单元本身仍需 `LowerSession` 类型/方法。
+- **推荐方案**（二选一，需 REQ/USER 裁定，超出低档机械迁移包络）：
+  - **A（推荐，成本最小）**：把 D-133/A1 唯一性口径明确为「**每编译单元**每类型恰一块」，
+    A3 跨文件多块保留现状（`Str`/`String`/`LowerSession` 及库存外的 `U16Str`/`Emitter`/`Expr`/
+    `ParseSupport`/`Stmt` 均为每单元一块），更新 D-133/card 验收；
+  - **B**：另立架构 ADR 拆分宿主依赖（移动 `StrHdr`/分配原语或拆分 `U16String`/`Lower*` 单元
+    依赖），需要高层级排期与 CHECK 重定；不属于 LANG-80-MERGE 低档机械范围。
+- 现状：跨文件 3 类型仍有 1 块/文件（不触发 A1 单位内检查）；`S17` 后无 `l80_legacy`。
+
+### A4 锁形与逐字节（已收口）
+
+- `fmt-lock`：`bash tools/check.sh fmt-lock` → `fmt-lock: OK (1959 .ct canonical)`（重钉提交
+  `f94825c8f` / `1b790d11a`）。
+- `lang74_methods.sh` 14/0；全量 emit + `cc -Wall -Wextra` 零错误；`seed` 重签 129 `.c` + 131 `.h`，
+  `bash selfhost/check-seed.sh` → `check-seed: OK (129 .c + 131 .h, two rebuild rounds byte-identical, hand-edit negative red)`；
+  seed manifest 更新在 `bootstrap/` 同提交。
+- `docs/history/p88_metrics.md` 发射 C 行数 `133411 → 133870`；`lang73-census.tsv` 重算匹配；
+  `libc-ratchet` OK（DeclWriter strcmp 28 持平）；`charstr-ratchet` 仅余 A1 已记存量
+  `ExprInstantiate` / `Symbols`（未因本卡上升，Parser 299 / DeclWriter 102 持平）。
+- 治理门禁 g0/g1/g2/g4/g6/g7/g8/g9 均 OK；OO ratchet 4/4 OK。
+- **A3 待裁决**（见上节 A/B 选项）；本卡先按 A2/A4 交付，A3 结论落定前不做跨文件搬移。

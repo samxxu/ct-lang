@@ -46,7 +46,7 @@ int ct_cli_SourceScanNs_file_has_import(const char * path) {
     return 0;
 }
 
-/* selfhost/ct-ast/cli/SourceScan.type.ct:54 */
+/* selfhost/ct-ast/cli/SourceScan.type.ct:51 */
 int ct_cli_SourceScanNs_src_has_word(const char * s, const char * w) {
     size_t wn = strlen(w);
     const char * p = s;
@@ -68,7 +68,7 @@ int ct_cli_SourceScanNs_src_has_word(const char * s, const char * w) {
     return 0;
 }
 
-/* selfhost/ct-ast/cli/SourceScan.type.ct:78 */
+/* selfhost/ct-ast/cli/SourceScan.type.ct:72 */
 int ct_cli_SourceScanNs_src_has_prefix(const char * s, const char * pre) {
     size_t pn = strlen(pre);
     const char * p = s;
@@ -90,17 +90,17 @@ int ct_cli_SourceScanNs_src_has_prefix(const char * s, const char * pre) {
     return 0;
 }
 
-/* selfhost/ct-ast/cli/SourceScan.type.ct:102 */
+/* selfhost/ct-ast/cli/SourceScan.type.ct:93 */
 int ct_cli_SourceScanNs_src_id0(int c) {
     return ((((c >= 'a') && (c <= 'z')) || ((c >= 'A') && (c <= 'Z'))) || (c == '_'));
 }
 
-/* selfhost/ct-ast/cli/SourceScan.type.ct:110 */
+/* selfhost/ct-ast/cli/SourceScan.type.ct:98 */
 int ct_cli_SourceScanNs_src_idc(int c) {
     return (ct_cli_SourceScanNs_src_id0(c) || ((c >= '0') && (c <= '9')));
 }
 
-/* selfhost/ct-ast/cli/SourceScan.type.ct:118 */
+/* selfhost/ct-ast/cli/SourceScan.type.ct:103 */
 const char * ct_cli_SourceScanNs_src_skip_ws_com(const char * p) {
     for (; ; )     {
         while ((((((*p) == ' ') || ((*p) == '\t')) || ((*p) == '\n')) || ((*p) == '\r')))         {
@@ -126,7 +126,7 @@ const char * ct_cli_SourceScanNs_src_skip_ws_com(const char * p) {
     }
 }
 
-/* selfhost/ct-ast/cli/SourceScan.type.ct:136 */
+/* selfhost/ct-ast/cli/SourceScan.type.ct:118 */
 int ct_cli_SourceScanNs_src_recv_after(const char * p) {
     const char * w;
     size_t wn;
@@ -153,7 +153,7 @@ int ct_cli_SourceScanNs_src_recv_after(const char * p) {
     return 1;
 }
 
-/* selfhost/ct-ast/cli/SourceScan.type.ct:157 */
+/* selfhost/ct-ast/cli/SourceScan.type.ct:136 */
 int ct_cli_SourceScanNs_src_has_str_recv(const char * s) {
     const char * p = s;
     int last = 0;
@@ -292,7 +292,7 @@ int ct_cli_SourceScanNs_src_has_str_recv(const char * s) {
     return hit;
 }
 
-/* selfhost/ct-ast/cli/SourceScan.type.ct:263 */
+/* selfhost/ct-ast/cli/SourceScan.type.ct:239 */
 int ct_cli_SourceScanNs_src_has_new_expr(const char * s) {
     const char * p = s;
     while ((*p))     {
@@ -350,7 +350,7 @@ int ct_cli_SourceScanNs_src_has_new_expr(const char * s) {
     return 0;
 }
 
-/* selfhost/ct-ast/cli/SourceScan.type.ct:313 */
+/* selfhost/ct-ast/cli/SourceScan.type.ct:286 */
 int ct_cli_SourceScanNs_src_has_Box_type(const char * s) {
     const char * p = s;
     while ((*p))     {
@@ -408,7 +408,7 @@ int ct_cli_SourceScanNs_src_has_Box_type(const char * s) {
     return 0;
 }
 
-/* selfhost/ct-ast/cli/SourceScan.type.ct:354 */
+/* selfhost/ct-ast/cli/SourceScan.type.ct:324 */
 int ct_cli_SourceScanNs_src_declares_Box(const char * s) {
     const char * p = s;
     int after_tag = 0;
@@ -480,7 +480,7 @@ int ct_cli_SourceScanNs_src_declares_Box(const char * s) {
     return 0;
 }
 
-/* selfhost/ct-ast/cli/SourceScan.type.ct:406 */
+/* selfhost/ct-ast/cli/SourceScan.type.ct:373 */
 int ct_cli_SourceScanNs_layer_wanted(const char * src, int bi) {
     if (src == 0)     {
         return 1;

@@ -66,6 +66,15 @@ struct lir_LmodFunc {
 struct lir_LModule * ct_lir_LModule_get(void);
 struct lir_LModulePlan * ct_lir_LModule_plan(void);
 void ct_lir_LModule_reset(struct lir_LModule *);
+void ct_lir_LModule_lmod_map_plan_reset(void);
+int ct_lir_LModule_lmod_map_plan_add(int kind, int unit, int parent, int line, int a, int b, const char * t1, const char * t2, const char * t3, const char * t4, const char * t5);
+int ct_lir_LModule_lmod_map_plan_count(void);
+struct lir_LMapRow * ct_lir_LModule_lmod_map_plan_row(int i);
+void ct_lir_LModule_lmod_spell_reset(void);
+int ct_lir_LModule_lmod_spell_add(int kind, int unit, int node, int parent, int a, int b, const char * t1, const char * t2, const char * t3);
+int ct_lir_LModule_lmod_spell_count(void);
+struct lir_LSpellRow * ct_lir_LModule_lmod_spell_row(int i);
+struct lir_ct_lshellrow * ct_lir_LModule_lmod_row(struct lir_LModulePlan * l, int i);
 int ct_lir_LmodBase_lir_reserve(void * * slot, int * cap, int need, int row);
 void ct_lir_LmodBase_lmod_report(struct lir_LModule * l, const char * unit);
 int ct_lir_LmodTypes_lmod_type(struct lir_LModule * l, const char * spelling);
@@ -90,14 +99,5 @@ const char * ct_lir_LmodFunc_lmod_temp_name(struct lir_LModule * l, int temp, in
 int ct_lir_LmodFunc_lmod_temp_num(struct lir_LModule * l, int temp, int delta);
 int ct_lir_LmodFunc_lmod_new_rawc(struct lir_LModule * l, int origin, int trusted, const char * text);
 int ct_lir_LmodFunc_lmod_add_header(struct lir_LModule * l, const char * text);
-void ct_lir_LModule_lmod_map_plan_reset(void);
-int ct_lir_LModule_lmod_map_plan_add(int kind, int unit, int parent, int line, int a, int b, const char * t1, const char * t2, const char * t3, const char * t4, const char * t5);
-int ct_lir_LModule_lmod_map_plan_count(void);
-struct lir_LMapRow * ct_lir_LModule_lmod_map_plan_row(int i);
-void ct_lir_LModule_lmod_spell_reset(void);
-int ct_lir_LModule_lmod_spell_add(int kind, int unit, int node, int parent, int a, int b, const char * t1, const char * t2, const char * t3);
-int ct_lir_LModule_lmod_spell_count(void);
-struct lir_LSpellRow * ct_lir_LModule_lmod_spell_row(int i);
-struct lir_ct_lshellrow * ct_lir_LModule_lmod_row(struct lir_LModulePlan * l, int i);
 
 #endif

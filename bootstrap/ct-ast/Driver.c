@@ -105,6 +105,7 @@ static const char * cli_g_layer_files[] = {
     "utf16/U16String.h.ct",
     "Box.h.ct"
 };
+
 /* selfhost/ct-ast/cli/Driver.h.ct:203 */
 static int ct_cli_Driver_cli_DriverOps_fail(void *self, const char * msg) {
     struct cli_Driver *_self = self;

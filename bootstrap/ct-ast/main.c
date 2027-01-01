@@ -40,6 +40,8 @@ struct MainNs {
     char _ct_pad;
 };
 int main(int, char * *);
+static int ct_MainNs_main_eq(const char * a, const char * b);
+static const char * ct_MainNs_main_last_slash(const char * s);
 /* selfhost/ct-ast/main.ct:48 */
 static __attribute__((unused)) int ct_MainNs_main_eq(const char * a, const char * b) {
     if (((a == 0) || (b == 0)))     {
@@ -52,7 +54,7 @@ static __attribute__((unused)) int ct_MainNs_main_eq(const char * a, const char 
     return ((*a) == (*b));
 }
 
-/* selfhost/ct-ast/main.ct:61 */
+/* selfhost/ct-ast/main.ct:58 */
 static __attribute__((unused)) const char * ct_MainNs_main_last_slash(const char * s) {
     const char * r = 0;
     while ((*s) != 0)     {
@@ -64,7 +66,7 @@ static __attribute__((unused)) const char * ct_MainNs_main_last_slash(const char
     return r;
 }
 
-/* selfhost/ct-ast/main.ct:79 */
+/* selfhost/ct-ast/main.ct:76 */
 int main(int argc, char * * argv) {
     const char * base;
     struct ast_Arena * arena;

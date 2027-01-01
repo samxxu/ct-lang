@@ -14,10 +14,10 @@
 #define N_IMPL 33
 #define N_VAR 10
 #define N_ARROW 25
+struct symbols_StructImpl;
 struct symbols_Symbols;
 struct symbols_StructTmpl;
 struct symbols_StructInst;
-struct symbols_StructImpl;
 struct symbols_AdtTable;
 struct program_MapBind;
 struct ast_Arena;

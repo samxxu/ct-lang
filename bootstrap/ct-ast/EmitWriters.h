@@ -526,6 +526,15 @@ struct emit_EmitBuf {
 };
 struct semantics_OwnHost * ct_emit_own_host(void);
 struct emit_EmitWritersNs * ct_emit_EmitWritersNs_get(void);
+int ct_emit_EmitWritersNs_cond_ctype_rank(const char * t);
+int ct_emit_EmitWritersNs_em_cast_target_non_scalar(const char * t);
+int ct_emit_EmitWritersNs_emit_find_group(const char * enc, int gi, const char * * start, const char * * end);
+int ct_emit_EmitWritersNs_or_buf_add(struct Vec_char * b, const char * s, int n);
+int ct_emit_EmitWritersNs_or_buf_signed(struct Vec_char * b, int v);
+const char * ct_emit_EmitWritersNs_path_base_ptr(const char * p);
+int ct_emit_EmitWritersNs_em_cast_operand_primary(int n);
+int ct_emit_EmitWritersNs_em_cast_write(struct emit_Emitter * ct_host, int n, int tight);
+int ct_emit_EmitWritersNs_em_postfix_base(struct emit_Emitter * ct_host, int a);
 void ct_emit_Emitter_writers_init(struct emit_Emitter *);
 void ct_emit_Emitter_own_host_init(struct emit_Emitter *);
 const char * ct_emit_Emitter_map_copy_brackets(struct emit_Emitter *, const char * s);
@@ -543,14 +552,5 @@ int ct_emit_Emitter_emit_type_name_dims(struct emit_Emitter *, const char * type
 int ct_emit_Emitter_ensure_reach(struct emit_Emitter *, int need);
 int ct_emit_Emitter_hoist_rvalue(struct emit_Emitter *, int n);
 int ct_emit_Emitter_node_mentions(struct emit_Emitter *, int n, const char * name);
-int ct_emit_EmitWritersNs_cond_ctype_rank(const char * t);
-int ct_emit_EmitWritersNs_em_cast_target_non_scalar(const char * t);
-int ct_emit_EmitWritersNs_emit_find_group(const char * enc, int gi, const char * * start, const char * * end);
-int ct_emit_EmitWritersNs_or_buf_add(struct Vec_char * b, const char * s, int n);
-int ct_emit_EmitWritersNs_or_buf_signed(struct Vec_char * b, int v);
-const char * ct_emit_EmitWritersNs_path_base_ptr(const char * p);
-int ct_emit_EmitWritersNs_em_cast_operand_primary(int n);
-int ct_emit_EmitWritersNs_em_cast_write(struct emit_Emitter * ct_host, int n, int tight);
-int ct_emit_EmitWritersNs_em_postfix_base(struct emit_Emitter * ct_host, int a);
 
 #endif

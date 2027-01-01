@@ -510,7 +510,7 @@ int ct_pkg_PkgLockNs_pkgo_lock_append(struct pkg_LockBuffer * lock, const char *
     return 0;
 }
 
-/* selfhost/ct-ast/pkg/PkgLock.type.ct:74 */
+/* selfhost/ct-ast/pkg/PkgLock.type.ct:72 */
 int ct_pkg_PkgLockNs_pkg_lockrows_ensure(struct Vec_pkg__LockRow * rows, int need) {
     if (need > CAP_LIMIT)     {
         return (-1);
@@ -525,7 +525,7 @@ int ct_pkg_PkgLockNs_pkg_lockrows_ensure(struct Vec_pkg__LockRow * rows, int nee
     return 0;
 }
 
-/* selfhost/ct-ast/pkg/PkgLock.type.ct:87 */
+/* selfhost/ct-ast/pkg/PkgLock.type.ct:83 */
 int ct_pkg_PkgLockNs_pkg_lockparsed_ensure(struct Vec_pkg__LockParsedRow * rows, int need) {
     if (need > CAP_LIMIT)     {
         return (-1);
@@ -540,7 +540,7 @@ int ct_pkg_PkgLockNs_pkg_lockparsed_ensure(struct Vec_pkg__LockParsedRow * rows,
     return 0;
 }
 
-/* selfhost/ct-ast/pkg/PkgLock.type.ct:100 */
+/* selfhost/ct-ast/pkg/PkgLock.type.ct:94 */
 int ct_pkg_PkgLockNs_pkg_verify_lock(const char * prog, int actual, struct Vec_pkg__LockRow * rows, int * nlock) {
     FILE * f;
     char * line;
@@ -760,7 +760,7 @@ int ct_pkg_PkgLockNs_pkg_verify_lock(const char * prog, int actual, struct Vec_p
     return rc;
 }
 
-/* selfhost/ct-ast/pkg/PkgLock.type.ct:286 */
+/* selfhost/ct-ast/pkg/PkgLock.type.ct:278 */
 int ct_pkg_PkgLockNs_pkg_lock_keep(struct pkg_Pkg * self_, struct Vec_char_p * seen, char * dst, size_t cap) {
     FILE * f;
     char * line;
@@ -829,7 +829,7 @@ int ct_pkg_PkgLockNs_pkg_lock_keep(struct pkg_Pkg * self_, struct Vec_char_p * s
     return 0;
 }
 
-/* selfhost/ct-ast/pkg/PkgLock.type.ct:347 */
+/* selfhost/ct-ast/pkg/PkgLock.type.ct:337 */
 int ct_pkg_PkgLockNs_pkg_update_v2(const char * prog) {
     FILE * f;
     char * buf;
@@ -980,13 +980,13 @@ int ct_pkg_PkgLockNs_pkg_update_v2(const char * prog) {
     return _ct_retval894;
 }
 
-/* selfhost/ct-ast/pkg/PkgLock.type.ct:468 */
+/* selfhost/ct-ast/pkg/PkgLock.type.ct:456 */
 int ct_pkg_PkgLockNs_pkg_update(const char * prog) {
     (void)(prog);
     return ct_pkg_PkgLockNs_pkg_update_v2(prog);
 }
 
-/* selfhost/ct-ast/pkg/PkgLock.type.ct:476 */
+/* selfhost/ct-ast/pkg/PkgLock.type.ct:462 */
 int ct_pkg_PkgLockNs_pkg_verify_strict(void) {
     FILE * f;
     char * line;
@@ -1058,7 +1058,7 @@ int ct_pkg_PkgLockNs_pkg_verify_strict(void) {
     return 0;
 }
 
-/* selfhost/ct-ast/pkg/PkgLock.type.ct:537 */
+/* selfhost/ct-ast/pkg/PkgLock.type.ct:521 */
 int ct_pkg_PkgLockNs_pkg_verify(const char * prog, int strict) {
     struct Vec_pkg__LockRow lrows = { 0 };
     int nlock;
@@ -1077,7 +1077,7 @@ int ct_pkg_PkgLockNs_pkg_verify(const char * prog, int strict) {
     return _ct_retval897;
 }
 
-/* selfhost/ct-ast/pkg/PkgLock.type.ct:551 */
+/* selfhost/ct-ast/pkg/PkgLock.type.ct:533 */
 int ct_pkg_PkgLockNs_manifest_strict_default(void) {
     FILE * f;
     char * line;

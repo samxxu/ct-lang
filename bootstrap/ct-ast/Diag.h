@@ -48,10 +48,14 @@ void ct_Vec_diag__Warn_clear(void *self);
 struct Vec_diag__Warn ct_Vec_diag__Warn_retain(void *self);
 int ct_Vec_diag__Warn_release(void *self);
 struct diag_Diag * ct_diag_DiagStats_get(void);
+int ct_diag_DiagStats_nsem(void);
+int ct_diag_DiagStats_nwarn(void);
 int ct_diag_Diag_sem_error(struct diag_Diag *, struct source_Pos srcpos, const char * msg, const char * path);
 int ct_diag_Diag_sem_count(struct diag_Diag *);
 int ct_diag_Diag_warn_count(struct diag_Diag *);
 void ct_diag_Diag_reset(struct diag_Diag *);
+struct diag_Diag * ct_diag_Diag_new(void);
+void ct_diag_Diag_release(struct diag_Diag *);
 int ct_diag_DiagBanner_sem_error(struct source_Pos srcpos, const char * msg, const char * path);
 int ct_diag_DiagBanner_sem_note(struct source_Pos srcpos, const char * msg, const char * path);
 int ct_diag_DiagBanner_type_fail(struct source_Pos srcpos, const char * msg, const char * path);
@@ -84,9 +88,5 @@ int ct_diag_DiagCfg_class_assign(void);
 int ct_diag_DiagCfg_class_return(void);
 int ct_diag_DiagCfg_class_container(void);
 void ct_diag_DiagCfg_reset_all(void);
-int ct_diag_DiagStats_nsem(void);
-int ct_diag_DiagStats_nwarn(void);
-struct diag_Diag * ct_diag_Diag_new(void);
-void ct_diag_Diag_release(struct diag_Diag *);
 
 #endif

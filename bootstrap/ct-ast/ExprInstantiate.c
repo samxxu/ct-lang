@@ -108,10 +108,10 @@ struct U16Str;
 struct source_Scratch;
 struct Vec_char_p;
 struct source_Pos;
+struct symbols_StructImpl;
 struct symbols_Fn;
 struct symbols_StructTmpl;
 struct symbols_StructInst;
-struct symbols_StructImpl;
 struct symbols_Adt;
 struct symbols_TypeTable;
 struct symbols_AliasTable;
@@ -125,6 +125,7 @@ const struct grammar_ExprInstantiateCallOps_vtbl ct_grammar_ExprInstantiateHost_
 
 int ct_grammar_Expr_expr_generic_param(struct grammar_Expr *, const char * name);
 struct grammar_ExprInstantiateHost * ct_grammar_ExprInstantiateHost_get(void);
+
 /* selfhost/ct-ast/grammar/ExprInstantiate.type.ct:194 */
 static __attribute__((unused)) int ct_grammar_ExprInstantiateHost_grammar_ExprInstantiate_generic_instance(void *self, int gfi, const char * targ, struct source_Pos srcpos) {
     struct grammar_ExprInstantiateHost *_self = self;

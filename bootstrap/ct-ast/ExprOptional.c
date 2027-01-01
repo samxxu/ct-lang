@@ -104,6 +104,7 @@ const struct grammar_ExprTraitInst_vtbl ct_grammar_ExprOptionalHost_grammar_Expr
 
 struct grammar_ExprOptionalHost * ct_grammar_ExprOptionalHost_get(void);
 const char * ct_grammar_ExprOptionalHost_trait_inst_spell(const char * tname, int nargs, char * * args);
+
 /* selfhost/ct-ast/grammar/ExprOptional.type.ct:161 */
 static int ct_grammar_ExprOptionalHost_grammar_ExprOptional_opt_suffix_kind(void *self) {
     struct grammar_ExprOptionalHost *_self = self;

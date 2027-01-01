@@ -146,6 +146,7 @@ const struct grammar_StmtDeclNodeOps_vtbl ct_grammar_Stmt_grammar_StmtDeclNodeOp
 void ct_grammar_ct_stmt_bind(void *, void *, void *, void *, void *);
 const char * ct_grammar_StmtAggNs_agg_span_end(const char * p);
 struct grammar_Stmt * ct_grammar_Stmt_get(void);
+
 /* selfhost/ct-ast/grammar/Stmt.h.ct:563 */
 static int ct_grammar_StmtAgg_grammar_StmtAggOps_agg_lookahead_has_method(void *self) {
     struct grammar_StmtAgg *_self = self;

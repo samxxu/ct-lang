@@ -16,10 +16,10 @@
 
 #include "ct_runtime.h"
 
+struct symbols_StructImpl;
 struct symbols_Symbols;
 struct symbols_StructTmpl;
 struct symbols_StructInst;
-struct symbols_StructImpl;
 struct symbols_AdtTable;
 struct program_MapBind;
 struct ast_Arena;

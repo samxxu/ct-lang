@@ -19,8 +19,8 @@
 
 #include "ct_runtime.h"
 
-struct symbols_Symbols;
 struct symbols_StructImpl;
+struct symbols_Symbols;
 struct symbols_AdtTable;
 struct grammar_ExprTypeText;
 struct grammar_ExprTypeTextNs;

@@ -25,6 +25,9 @@ const char * ct_source_InternNs_intern(const char * s);
 const char * ct_source_InternNs_intern_len(const char * s, int len);
 const char * ct_source_InternNs_join(const char * a, const char * b);
 void ct_source_InternNs_reset(void);
+static unsigned long ct_source_InternNs_hash(const char * s, int len);
+static struct Result_int_int ct_source_InternNs_grow(void);
+static struct Result_char_p_int ct_source_InternNs_put(const char * s, int len);
 /* selfhost/ct-ast/source/Intern.h.ct:63 */
 struct source_Intern * ct_source_Intern_get(void) {
     static struct source_Intern c;
@@ -209,7 +212,7 @@ const char * ct_source_InternNs_join(const char * a, const char * b) {
     return v;
 }
 
-/* selfhost/ct-ast/source/Intern.h.ct:292 */
+/* selfhost/ct-ast/source/Intern.h.ct:257 */
 void ct_source_InternNs_reset(void) {
     int i;
     struct source_Intern * in = ct_source_Intern_get();
@@ -265,7 +268,7 @@ const char * ct_source_ct_dir_cname_for(const char * type) {
     }
     return (const char *)(0);
 }
-/* selfhost/ct-ast/source/Intern.h.ct:269 */
+/* selfhost/ct-ast/source/Intern.h.ct:285 */
 const char * ct_source_ct_internf(const char * fmt, ...) {
     va_list ap;
     int n;

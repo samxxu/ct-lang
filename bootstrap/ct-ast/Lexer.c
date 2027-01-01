@@ -295,6 +295,8 @@ int ct_lex_Lexer_peek(struct lex_Lexer *);
 const struct lex_LexView * ct_lex_Lexer_view(struct lex_Lexer *);
 void ct_lex_Lexer_patch(struct lex_Lexer *, const struct lex_LexView * in);
 struct lex_Lexer * ct_lex_Lexer_get(void);
+static long ct_lex_LexerNs_num_accumulate(long v, int base, int d, int * ovf);
+
 /* selfhost/ct-ast/lex/Lexer.type.ct:195 */
 
 /* selfhost/ct-ast/lex/Lexer.type.ct:203 */

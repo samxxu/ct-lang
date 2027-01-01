@@ -34,8 +34,8 @@ int ct_build_ModuleBoundaryNs_ct_pkg_key(const char * root, const char * key, co
 int ct_build_ModuleBoundaryNs_ct_rel_cands(const char * root, const char * rel, char * * first, char * * fallback);
 int ct_build_ModuleBoundaryNs_ct_root_find(const char * root, const char * rel, char * * out, int * is_hdr, int * is_map, char * * err);
 int ct_build_ModuleBoundaryNs_has_word(const char * s, const char * w);
-const char * ct_build_CstdScanNs_io_header_for(const char * name);
 int ct_build_ModuleBoundaryNs_word_is(const char * s, const char * w);
+const char * ct_build_CstdScanNs_io_header_for(const char * name);
 int ct_build_CstdScanNs_ct_cstd_scan_file(const char * path, int * mask);
 const char * ct_build_CstdScanNs_ct_cstd_construct_name(int mask);
 int ct_build_CstdScanNs_shim_keyword_macro(FILE * f);
@@ -96,7 +96,7 @@ int ct_build_ModuleBoundaryNs_c_manifest_boundary(const char * dir) {
     return r;
 }
 
-/* selfhost/ct-ast/build/ModuleBoundary.type.ct:102 */
+/* selfhost/ct-ast/build/ModuleBoundary.type.ct:100 */
 int ct_build_ModuleBoundaryNs_ct_append_flags(char * * buf, int * cap, int init, const char * val) {
     if (((!val) || (!val[0])))     {
         return 0;
@@ -110,7 +110,7 @@ int ct_build_ModuleBoundaryNs_ct_append_flags(char * * buf, int * cap, int init,
     return ct_program_BuildTextNs_prog_text_cat(buf, cap, val);
 }
 
-/* selfhost/ct-ast/build/ModuleBoundary.type.ct:116 */
+/* selfhost/ct-ast/build/ModuleBoundary.type.ct:112 */
 int ct_build_ModuleBoundaryNs_ct_cmd_raw(char * * cmd, int * cap, const char * frag) {
     if (((!frag) || (!frag[0])))     {
         return 0;
@@ -121,7 +121,7 @@ int ct_build_ModuleBoundaryNs_ct_cmd_raw(char * * cmd, int * cap, const char * f
     return ct_program_BuildTextNs_prog_text_cat(cmd, cap, frag);
 }
 
-/* selfhost/ct-ast/build/ModuleBoundary.type.ct:130 */
+/* selfhost/ct-ast/build/ModuleBoundary.type.ct:124 */
 int ct_build_ModuleBoundaryNs_ct_cmd_token(char * * cmd, int * cap, const char * tok) {
     if (((((*cmd) != 0) && ((*cmd)[0] != 0)) && (ct_program_BuildTextNs_prog_text_cat(cmd, cap, " ") != 0)))     {
         return (-1);
@@ -129,7 +129,7 @@ int ct_build_ModuleBoundaryNs_ct_cmd_token(char * * cmd, int * cap, const char *
     return ct_program_BuildTextNs_prog_text_quote(cmd, cap, tok);
 }
 
-/* selfhost/ct-ast/build/ModuleBoundary.type.ct:147 */
+/* selfhost/ct-ast/build/ModuleBoundary.type.ct:139 */
 int ct_build_ModuleBoundaryNs_ct_cmd_flags(char * * cmd, int * cap, const char * flags) {
     const char * p;
     const char * start;
@@ -168,7 +168,7 @@ int ct_build_ModuleBoundaryNs_ct_cmd_flags(char * * cmd, int * cap, const char *
     return 0;
 }
 
-/* selfhost/ct-ast/build/ModuleBoundary.type.ct:181 */
+/* selfhost/ct-ast/build/ModuleBoundary.type.ct:171 */
 int ct_build_ModuleBoundaryNs_ct_ensure_dir(const char * path) {
     struct stat st;
     if (stat(path, (&st)) == 0)     {
@@ -177,7 +177,7 @@ int ct_build_ModuleBoundaryNs_ct_ensure_dir(const char * path) {
     return ((mkdir(path, 493) == 0) ? 0 : (-1));
 }
 
-/* selfhost/ct-ast/build/ModuleBoundary.type.ct:196 */
+/* selfhost/ct-ast/build/ModuleBoundary.type.ct:184 */
 int ct_build_ModuleBoundaryNs_ct_norm_path(const char * in, char * * out) {
     char * rp;
     int rcap;
@@ -193,7 +193,7 @@ int ct_build_ModuleBoundaryNs_ct_norm_path(const char * in, char * * out) {
     return 0;
 }
 
-/* selfhost/ct-ast/build/ModuleBoundary.type.ct:220 */
+/* selfhost/ct-ast/build/ModuleBoundary.type.ct:206 */
 int ct_build_ModuleBoundaryNs_ct_pkg_key(const char * root, const char * key, const char * * out) {
     char * path;
     char * buf;
@@ -263,7 +263,7 @@ int ct_build_ModuleBoundaryNs_ct_pkg_key(const char * root, const char * key, co
     return found;
 }
 
-/* selfhost/ct-ast/build/ModuleBoundary.type.ct:286 */
+/* selfhost/ct-ast/build/ModuleBoundary.type.ct:270 */
 int ct_build_ModuleBoundaryNs_ct_rel_cands(const char * root, const char * rel, char * * first, char * * fallback) {
     const char * ns;
     size_t nl;
@@ -281,7 +281,7 @@ int ct_build_ModuleBoundaryNs_ct_rel_cands(const char * root, const char * rel, 
     return 2;
 }
 
-/* selfhost/ct-ast/build/ModuleBoundary.type.ct:311 */
+/* selfhost/ct-ast/build/ModuleBoundary.type.ct:293 */
 int ct_build_ModuleBoundaryNs_ct_root_find(const char * root, const char * rel, char * * out, int * is_hdr, int * is_map, char * * err) {
     char * flat;
     char * doubled;
@@ -393,7 +393,7 @@ int ct_build_ModuleBoundaryNs_ct_root_find(const char * root, const char * rel, 
     return 0;
 }
 
-/* selfhost/ct-ast/build/ModuleBoundary.type.ct:386 */
+/* selfhost/ct-ast/build/ModuleBoundary.type.ct:366 */
 int ct_build_ModuleBoundaryNs_has_word(const char * s, const char * w) {
     size_t wn = strlen(w);
     const char * p = s;
@@ -415,7 +415,19 @@ int ct_build_ModuleBoundaryNs_has_word(const char * s, const char * w) {
     return 0;
 }
 
-/* selfhost/ct-ast/build/ModuleBoundary.type.ct:413 */
+/* selfhost/ct-ast/build/ModuleBoundary.type.ct:387 */
+int ct_build_ModuleBoundaryNs_word_is(const char * s, const char * w) {
+    size_t n = strlen(w);
+    if (strncmp(s, w, n) != 0)     {
+        return 0;
+    }
+    if (s[n] != 0)     {
+        return 0;
+    }
+    return 1;
+}
+
+/* selfhost/ct-ast/build/ModuleBoundary.type.ct:401 */
 const char * ct_build_CstdScanNs_io_header_for(const char * name) {
     static const char * const stdio_fns[13] = {
         "printf", "fprintf", "sprintf", "snprintf",
@@ -439,19 +451,7 @@ const char * ct_build_CstdScanNs_io_header_for(const char * name) {
     return 0;
 }
 
-/* selfhost/ct-ast/build/ModuleBoundary.type.ct:437 */
-int ct_build_ModuleBoundaryNs_word_is(const char * s, const char * w) {
-    size_t n = strlen(w);
-    if (strncmp(s, w, n) != 0)     {
-        return 0;
-    }
-    if (s[n] != 0)     {
-        return 0;
-    }
-    return 1;
-}
-
-/* selfhost/ct-ast/build/ModuleBoundary.type.ct:455 */
+/* selfhost/ct-ast/build/ModuleBoundary.type.ct:420 */
 int ct_build_CstdScanNs_ct_cstd_scan_file(const char * path, int * mask) {
     FILE * f;
     char * line;
@@ -612,7 +612,7 @@ int ct_build_CstdScanNs_ct_cstd_scan_file(const char * path, int * mask) {
     }
 }
 
-/* selfhost/ct-ast/build/ModuleBoundary.type.ct:550 */
+/* selfhost/ct-ast/build/ModuleBoundary.type.ct:512 */
 const char * ct_build_CstdScanNs_ct_cstd_construct_name(int mask) {
     if ((mask & CT_CSTD_ATOMIC))     {
         return "_Atomic";
@@ -638,7 +638,7 @@ const char * ct_build_CstdScanNs_ct_cstd_construct_name(int mask) {
     return 0;
 }
 
-/* selfhost/ct-ast/build/ModuleBoundary.type.ct:571 */
+/* selfhost/ct-ast/build/ModuleBoundary.type.ct:531 */
 int ct_build_CstdScanNs_shim_keyword_macro(FILE * f) {
     static char kw[] = "auto\0break\0case\0char\0const\0continue\0default\0do\0double\0""else\0enum\0extern\0float\0for\0goto\0if\0inline\0int\0long\0""register\0restrict\0return\0short\0signed\0sizeof\0static\0""struct\0switch\0typedef\0union\0unsigned\0void\0volatile\0while\0""_Alignas\0_Alignof\0_Atomic\0_Bool\0_Complex\0_Generic\0""_Imaginary\0_Noreturn\0_Static_assert\0_Thread_local\0";
     int c;

@@ -63,7 +63,7 @@ int ct_pkg_PkgGitNs_pkgo_scrub(struct pkg_Pkg * self_, const char * in, char * *
     return 0;
 }
 
-/* selfhost/ct-ast/pkg/PkgGit.type.ct:69 */
+/* selfhost/ct-ast/pkg/PkgGit.type.ct:67 */
 int ct_pkg_PkgGitNs_pkgo_git_diag(struct pkg_Pkg * self_, const char * errfile, const char * cache, const char * spec) {
     FILE * f;
     char * line;
@@ -180,13 +180,13 @@ int ct_pkg_PkgGitNs_pkgo_git_diag(struct pkg_Pkg * self_, const char * errfile, 
     return 0;
 }
 
-/* selfhost/ct-ast/pkg/PkgGit.type.ct:231 */
+/* selfhost/ct-ast/pkg/PkgGit.type.ct:227 */
 int ct_pkg_PkgGitNs_pkgo_git_avail(struct pkg_Pkg * self_) {
     (void)(self_);
     return (system("git --version >/dev/null 2>&1") == 0);
 }
 
-/* selfhost/ct-ast/pkg/PkgGit.type.ct:239 */
+/* selfhost/ct-ast/pkg/PkgGit.type.ct:233 */
 int ct_pkg_PkgGitNs_pkgo_sh_quote(struct pkg_Pkg * self_, const char * s, char * * out, int * cap) {
     if ((((*out) == 0) && (ct_pkg_PkgTextNs_pkgo_text_grow(self_, out, cap, 1) != 0)))     {
         return (-1);
@@ -195,7 +195,7 @@ int ct_pkg_PkgGitNs_pkgo_sh_quote(struct pkg_Pkg * self_, const char * s, char *
     return ct_pkg_PkgTextBufNs_pkgo_text_quote(self_, out, cap, s);
 }
 
-/* selfhost/ct-ast/pkg/PkgGit.type.ct:248 */
+/* selfhost/ct-ast/pkg/PkgGit.type.ct:240 */
 int ct_pkg_PkgGitNs_pkgo_sh_quote_flags(struct pkg_Pkg * self_, const char * s, char * * out, int * cap) {
     const char * p;
     const char * start;
@@ -239,7 +239,7 @@ int ct_pkg_PkgGitNs_pkgo_sh_quote_flags(struct pkg_Pkg * self_, const char * s, 
     return 0;
 }
 
-/* selfhost/ct-ast/pkg/PkgGit.type.ct:276 */
+/* selfhost/ct-ast/pkg/PkgGit.type.ct:266 */
 int ct_pkg_PkgGitNs_pkgo_git_run(struct pkg_Pkg * self_, const char * errfile, const char * cmd, const char * outfile) {
     char * full;
     char * qo;
@@ -324,7 +324,7 @@ int ct_pkg_PkgGitNs_pkgo_git_run(struct pkg_Pkg * self_, const char * errfile, c
     return system(full);
 }
 
-/* selfhost/ct-ast/pkg/PkgGit.type.ct:358 */
+/* selfhost/ct-ast/pkg/PkgGit.type.ct:346 */
 int ct_pkg_PkgGitNs_pkgo_read_line_of(struct pkg_Pkg * self_, const char * path, char * * buf, int * cap) {
     FILE * f;
     size_t n;
@@ -355,7 +355,7 @@ int ct_pkg_PkgGitNs_pkgo_read_line_of(struct pkg_Pkg * self_, const char * path,
     return 0;
 }
 
-/* selfhost/ct-ast/pkg/PkgGit.type.ct:387 */
+/* selfhost/ct-ast/pkg/PkgGit.type.ct:373 */
 int ct_pkg_PkgGitNs_pkgo_git_pick_tag(struct pkg_Pkg * self_, const char * errfile, const char * cache, const char * range, char * tag, size_t tcap) {
     char * q1;
     char * cmd;

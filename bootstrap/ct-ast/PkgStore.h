@@ -86,12 +86,10 @@ char * ct_pkg_PkgShaNs_sha_copy(const char * s);
 int ct_pkg_PkgShaNs_sha_paths_add(struct pkg_ShaPaths * sp, const char * rel);
 void ct_pkg_PkgShaNs_sha_paths_free(struct pkg_ShaPaths * sp);
 int ct_pkg_PkgShaNs_sha_paths_check(struct pkg_ShaPaths * sp);
-struct pkg_PkgShaNsRec * ct_pkg_PkgShaNsRec_get(void);
 int ct_pkg_PkgShaNs_sha_collect(const char * dir, const char * rel, struct pkg_ShaPaths * sp);
+struct pkg_PkgShaNsRec * ct_pkg_PkgShaNsRec_get(void);
 void ct_pkg_PkgStoreNs_sha_sort(struct pkg_ShaPaths * sp);
 int ct_pkg_PkgStoreNs_pkgo_copy_file(struct pkg_Pkg * self_, const char * src, const char * dst);
-struct pkg_PkgStoreNsRec * ct_pkg_PkgStoreNsRec_get(void);
-int ct_pkg_PkgStoreNsRec_pkgo_copy_tree_done(char * s, char * t, int rc);
 int ct_pkg_PkgStoreNs_pkgo_copy_tree(struct pkg_Pkg * self_, const char * src, const char * dst);
 int ct_pkg_PkgStoreNs_pkgo_dir_digest_mode(struct pkg_Pkg * self_, const char * dir, char * out, size_t cap, int v1);
 int ct_pkg_PkgStoreNs_pkgo_dir_digest(struct pkg_Pkg * self_, const char * dir, char * out, size_t cap);
@@ -102,5 +100,7 @@ char * ct_pkg_PkgStoreNs_pkg_store_pkgdir(const char * full, const char * ver);
 int ct_pkg_PkgStoreNs_pkg_mkdirs(const char * path);
 int ct_pkg_PkgStoreNs_pkg_identity_check(const char * src, const char * publisher, const char * name, const char * nsroot);
 char * ct_pkg_PkgStoreNs_pkg_store_commit(const char * src, const char * publisher, const char * name, const char * ver, const char * nsroot, const char * dig);
+struct pkg_PkgStoreNsRec * ct_pkg_PkgStoreNsRec_get(void);
+int ct_pkg_PkgStoreNsRec_pkgo_copy_tree_done(char * s, char * t, int rc);
 
 #endif

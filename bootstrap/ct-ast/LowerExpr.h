@@ -87,10 +87,6 @@ struct lir_LwStep {
 int ct_lir_LowerSession_lw_call_name(struct lir_LowerSession *, struct tir_Texpr * t);
 int ct_lir_LowerSession_lw_chain_value_receiver(struct lir_LowerSession *, int teid, int * chain, int nc);
 int ct_lir_LowerSession_lw_closure_arg(struct lir_LowerSession *, struct tir_Texpr * t, int for_pair);
-int ct_lir_LwExprNs_lw_conds_append(struct lir_CondText * c, const char * s);
-void ct_lir_LwExprNs_lw_conds_free(struct lir_CondText * c);
-void ct_lir_LwExprNs_lw_conds_init(struct lir_CondText * c);
-const char * ct_lir_LwExprNs_lw_conds_take(struct lir_CondText * c);
 int ct_lir_LowerSession_lw_eb_closure(struct lir_LowerSession *, struct tir_Texpr * t);
 int ct_lir_LowerSession_lw_eb_into_self(struct lir_LowerSession *, struct tir_Texpr * t);
 int ct_lir_LowerSession_lw_eb_into_target(struct lir_LowerSession *, struct tir_Texpr * t);
@@ -99,11 +95,15 @@ int ct_lir_LowerSession_lw_eb_other(struct lir_LowerSession *, struct tir_Texpr 
 int ct_lir_LowerSession_lw_eb_strlit(struct lir_LowerSession *, struct tir_Texpr * t);
 int ct_lir_LowerSession_lw_eb_unsupported(struct lir_LowerSession *, struct tir_Texpr * t);
 int ct_lir_LowerSession_lw_explicit_release(struct lir_LowerSession *, struct tir_Texpr * t);
-const char * ct_lir_LwExprNs_lw_export_c_name(const char * name);
 int ct_lir_LowerSession_lw_eb_name(struct lir_LowerSession *, struct tir_Texpr * t);
 int ct_lir_LowerSession_lw_hoist_type(struct lir_LowerSession *, int teid);
 const char * ct_lir_LowerSession_lw_rewrite_raw(struct lir_LowerSession *, const char * t);
 int ct_lir_LowerSession_lw_eb_raw(struct lir_LowerSession *, struct tir_Texpr * t);
+int ct_lir_LwExprNs_lw_conds_append(struct lir_CondText * c, const char * s);
+void ct_lir_LwExprNs_lw_conds_free(struct lir_CondText * c);
+void ct_lir_LwExprNs_lw_conds_init(struct lir_CondText * c);
+const char * ct_lir_LwExprNs_lw_conds_take(struct lir_CondText * c);
+const char * ct_lir_LwExprNs_lw_export_c_name(const char * name);
 struct lir_LwStep * ct_lir_LwStep_lw_step(struct lir_LowerSession * w);
 
 #endif

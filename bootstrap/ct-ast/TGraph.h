@@ -102,6 +102,7 @@ void ct_tir_TGraph_dispose(struct tir_TGraph *);
 int ct_tir_TGraph_node(struct tir_TGraph *, int kind, int id);
 int ct_tir_TGraph_edge(struct tir_TGraph *, int from, int to, int kind, const char * key, int approximate);
 int ct_tir_TGraph_has_cycle(struct tir_TGraph *, int kind);
+int ct_tir_TGraph_builtin_live(struct program_Unit * units, int nunits, int * bunit, int nbuiltin, struct ast_Arena * arena, struct symbols_Symbols * sym, int * live);
 int ct_tir_Layers_tg_word(struct tir_Layers *, const char * text, const char * name);
 void ct_tir_Layers_tg_layers_init(struct tir_Layers *, struct program_Unit * units, int * bunit, int nbuiltin);
 int ct_tir_Layers_tg_slot_type(struct tir_Layers *, int slot, const char * word);
@@ -110,6 +111,5 @@ int ct_tir_Layers_tg_scan_node(struct tir_Layers *, struct tir_TGraph * g, struc
 int ct_tir_Layers_tg_layer_needs(struct tir_Layers *, struct tir_TGraph * g);
 int ct_tir_Layers_tg_instances(struct tir_Layers *, struct tir_TGraph * g, struct symbols_Symbols * sym, int * is_builtin, int nunits);
 int ct_tir_Layers_tg_reach(struct tir_Layers *, struct tir_TGraph * g, int * live);
-int ct_tir_TGraph_builtin_live(struct program_Unit * units, int nunits, int * bunit, int nbuiltin, struct ast_Arena * arena, struct symbols_Symbols * sym, int * live);
 
 #endif

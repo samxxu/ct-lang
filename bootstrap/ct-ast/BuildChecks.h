@@ -59,9 +59,6 @@ struct semantics_BuildChecksNs {
 struct semantics_BuildChecks {
     int unused;
 };
-int ct_semantics_BuildChecksAbiNs_build_checks_tag_forward_ptrs(struct program_Program * prog, void * symp);
-int ct_semantics_BuildChecksAbiNs_build_checks_inst_count(void * symp);
-int ct_semantics_BuildChecksAbiNs_build_checks_layout_owner(void * symp, int ii);
 void ct_semantics_BuildChecksNs_build_checks_layout_owner_set(void * symp, int ii, int owner);
 int ct_semantics_BuildChecksNs_build_checks_struct_header_form(struct program_Program * prog, void * symp, int si);
 int ct_semantics_BuildChecksNs_build_checks_inst_header_form(struct program_Program * prog, void * symp, int ii);
@@ -69,5 +66,8 @@ int ct_semantics_BuildChecksNs_build_checks_check_drop_visibility(struct program
 int ct_semantics_BuildChecksNs_build_checks_lib_scan(struct program_Program * prog, struct program_RunOptions * opts, void * symp, void * arenap, int * bunit, int nbuiltin, int root_u);
 int ct_semantics_BuildChecksNs_build_checks_cycle_check(struct program_Program * prog, void * symp, struct program_RunOptions * opts, const char * path);
 void ct_semantics_BuildChecksNs_build_checks_arena_reset(void * arenap);
+int ct_semantics_BuildChecksAbiNs_build_checks_tag_forward_ptrs(struct program_Program * prog, void * symp);
+int ct_semantics_BuildChecksAbiNs_build_checks_inst_count(void * symp);
+int ct_semantics_BuildChecksAbiNs_build_checks_layout_owner(void * symp, int ii);
 
 #endif
