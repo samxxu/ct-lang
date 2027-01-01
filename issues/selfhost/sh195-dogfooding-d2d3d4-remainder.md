@@ -1833,3 +1833,23 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
 **结论**：当前窗 D2 / D3 / D4a **通过**，SH-195 置 **verified**；D4b 不进当前窗，留 LANG-80 后续追踪。无硬阻断。
 
 文书勘误（2026-12-27 已修，不影响门禁）：D-109 与卡面的 D-83 计数改为「显式 B6+C10 + 漏列 2 处 = 18（机器标签 B7/C11）」；`docs/planning/task-dispatch-2026-12-13.md:42` 的 D-83 行已补 D-109 勘误指针。
+
+## D4a Expr 簇（2026-01-02，D-136 批清分片）
+
+按 D-136 / D-131 分片（≤5 条决策链/片，禁 sweep）将 `grammar/Expr.h.ct`
+的 42 条 if/else-if 判定链（68 处 `else if`）机械改为 `match` 语句（整数
+主语 `1` + 守卫保留原条件顺序；无 else 支保留空 `_` 臂），源码形态改动、
+行为不变。
+
+- 红→绿切片（红提交 → 绿提交）：`2b5955e3f`→`72071543d`、
+  `0a284f9ea`→`593acf4df`、`65b5e63d1`→`66b648b08`、
+  `314946158`→`af26c2834`、`1ba55d9f8`→`22e4014ec`、
+  `240baba89`→`5fb2a6913`、`cb19d9ed9`→`c9215f227`、
+  `6267475b4`→`50b3be6c1`、`739219cbf`→`98e059b64`。
+- 夹具：`test/gates/d4_expr_elseif.sh`（`Expr.h.ct` 剩余 `else if` 上限
+  68→62→57→51→34→24→18→11→2→0，终态 0；已入 D4 夹具聚合）。
+- 绿证：`sh test/gates/d4_expr_elseif.sh .` → `OK (else-if=0 <= 0)`；
+  `bash selfhost/check-seed.sh` → OK（129 `.c` + 131 `.h`，两轮逐字节）；
+  `emitted_after` 137020→137712；`lang73-census` 重 pin（Expr.h.ct 8218→8353 行）；
+  `bash tools/check.sh ratchets` 全绿；`dogfood_metrics --print-main` grammar 域
+  `switch=0`、`match` 8→50、`synthetic_match_cast` 未增（51）。
