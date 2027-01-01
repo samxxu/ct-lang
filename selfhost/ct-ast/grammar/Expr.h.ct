@@ -724,8 +724,11 @@ methods ExprNs {
         const char *p = t;
 
         while (*p == ' ' || *p == '\t') p++;
-        if (strncmp(p, "struct ", 7) == 0) p += 7;
-        else if (strncmp(p, "union ", 6) == 0) p += 6;
+        match (1) {
+            1 if strncmp(p, "struct ", 7) == 0 => { p += 7; }
+            1 if strncmp(p, "union ", 6) == 0 => { p += 6; }
+            _ => { }
+        }
         return symbols::TypeInstNs::type_key_low(p);
     }
 
@@ -1789,9 +1792,12 @@ impl ExprConvertOps for ExprConvert {
         if (!ExprPureNs::bind_conv_on() || call < 0 || args <= 0 || np <= 0) return args;
         ret = "";
         struct FnRegistry *w11_fns_44 = h_expr->wire.sym->fns();
-        if (kind == 0) ret = w11_fns_44->fn_at(a)->ret;
-        else if (kind == 1) ret = h_expr->wire.sym->adt()->traits[a].m[b].ret;
-        else if (retin) ret = retin;
+        match (1) {
+            1 if kind == 0 => { ret = w11_fns_44->fn_at(a)->ret; }
+            1 if kind == 1 => { ret = h_expr->wire.sym->adt()->traits[a].m[b].ret; }
+            1 if retin => { ret = retin; }
+            _ => { }
+        }
         prev = -1;
         cur = args;
         k = 0;
@@ -2249,8 +2255,11 @@ impl ExprScanOps for ExprScan {
         if (bl > 0 && type[bl - 1] == '*') return 0;   /* a pointer is not owning */
         base = source::InternNs::intern_len(type, (int)bl);
         if (!base) return 0;
-        if (strncmp(base, "struct ", 7) == 0) base += 7;
-        else if (strncmp(base, "union ", 6) == 0) base += 6;
+        match (1) {
+            1 if strncmp(base, "struct ", 7) == 0 => { base += 7; }
+            1 if strncmp(base, "union ", 6) == 0 => { base += 6; }
+            _ => { }
+        }
         struct AdtTable *w11_adt_67 = h_expr->wire.sym->adt();
         si = w11_adt_67->find_struct(base);
         return si >= 0 && w11_adt_67->struct_at(si)->uses_drop;
@@ -2693,11 +2702,15 @@ impl ExprAtomOps for ExprAtom {
         base = tbuf;
         bp = base;
         kw = "struct";
-        if (strncmp(bp, "struct ", 7) == 0) {
+        match (1) {
+            1 if strncmp(bp, "struct ", 7) == 0 => {
             bp += 7;
-        } else if (strncmp(bp, "union ", 6) == 0) {
+        }
+            1 if strncmp(bp, "union ", 6) == 0 => {
             kw = "union";
             bp += 6;
+        }
+            _ => { }
         }
         while (*bp == ' ') bp++;
         bl = strlen(bp);
@@ -6130,8 +6143,11 @@ impl ExprChainOps for ExprChain {
         while (h_expr->wire.stream.peek() == T_PUNCT && (h_expr->wire.stream.tok_is("*")
                || h_expr->wire.stream.tok_is("/") || h_expr->wire.stream.tok_is("%"))) {
             op = B_MUL;
-            if (h_expr->wire.stream.tok_first() == '/') op = B_DIV;
-            else if (h_expr->wire.stream.tok_first() == '%') op = B_MOD;
+            match (1) {
+                1 if h_expr->wire.stream.tok_first() == '/' => { op = B_DIV; }
+                1 if h_expr->wire.stream.tok_first() == '%' => { op = B_MOD; }
+                _ => { }
+            }
             h_expr->wire.sup->ps_lex_next();
             right = h_expr->parse_unary();
             if (right < 0) return -1;
