@@ -1940,3 +1940,26 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
   `emitted_after`（rebase 后）138629；`lang73-census` 重 pin（Parser.h.ct 7575→7746 行）；
   `bash tools/check.sh ratchets` 全绿；`dogfood_metrics --check` / `g1` 绿；
   `dogfood_metrics --print-main` grammar 域 `switch=0`、`match` 50→80。
+
+## D2 Symbols 域（SH195-D2-SYMBOLS，2027-01-02，D-136 批清分片）
+
+- 队列行所写「Symbols 15 处 27 增长点」是 2026-12-14 分析期旧数；2026-12-27 D-84 已按
+  「A14 清 + 18 挂账」收口 D2（详见上文 D2 挂账台账附表与切片⑧/㊸/㊺）。
+- HEAD 复核（`c6fd99e28`）：`selfhost/ct-ast/symbols/` 干净 `realloc(` 仅 **1** 处，
+  即 `symbols/Symbols.type.ct:100` 的 `SymRows::rows_ensure` 私有 grower（`:99` 带
+  `ct-d2: B` 标签，D-84 ③ 行池机制，留 M 线 / S8 sym 重构）；D-045 保留的 6 个 row
+  裸数组不动；原 14 处直调（含 SymbolsTypeText 行池）已在切片⑧/㊸ 收进统一 grower /
+  `Vec<char *>`。`semantics/` 仅 `TypeInitRewrite.type.ct:325` 的 `ct-d2: C` 字节缓冲
+  （D-84 ⑤ D3/Str 线）。**D-83 A 档元素数组剩余 0**，本片无源码改动。
+- 验证：`sh test/gates/d2_symbols_realloc.sh .` / `d2_symbols2_realloc.sh` /
+  `d2_symbols3_realloc.sh` 全 OK（symbols realloc=1）；`bash tools/check.sh libc-ratchet`
+  → `realloc=17`、`d2-tags: OK (B=7 C=10)`。
+- 顺手修门禁夹具陈旧断言：`test/gates/sh195_d2_tags.sh` 仍期望 `B=7 C=11`，而 SH-190
+  `efd6f872d` 已把 `source/Sh.h.ct` 的 C 3→2 并同步 pin 到 C=10，仅夹具字面量漏改，使
+  HEAD 的 gate 8 既有红。红证：`sh test/gates/sh195_d2_tags.sh .` rc=1
+  `FAIL sh195d2tags: default gate output lacks 'd2-tags: OK (B=7 C=11)'`；
+  改后绿：`sh195_d2_tags: OK`。
+- 门禁：`g0/g1/g2/g4/g6/g8/g9`、`ratchets`、`fmt-lock`、`ws-scope --task SH195-D2-SYMBOLS`
+  全绿；纯文档 + 夹具断言同步，未改编译器源码，无需 seed/golden 重签。
+- 计划线核注：D-136 队列 D2 行（SYMBOLS 15 / EMIT 7 / 余量约 72）沿用 12-14 旧数；D-84
+  已核定 18 挂账（实跑 SH-190 后 17 = B7/C10），D2 战役收口行应以 D-84 台账为准复核。

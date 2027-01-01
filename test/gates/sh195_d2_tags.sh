@@ -33,12 +33,12 @@ else
 fi
 
 # 2) The default real-tree check must print both halves of the hybrid and the
-#    frozen B/C ledger (7/11).
+#    frozen B/C ledger (7/10; SH-190 shrunk Sh.h.ct C 3->2).
 if python3 tools/gates/libc_ratchet_check.py "$root" >"$work/check.out" 2>&1; then
-    if grep -q '^d2-tags: OK (B=7 C=11)$' "$work/check.out"; then
-        ok "default gate prints d2-tags: OK (B=7 C=11)"
+    if grep -q '^d2-tags: OK (B=7 C=10)$' "$work/check.out"; then
+        ok "default gate prints d2-tags: OK (B=7 C=10)"
     else
-        bad "default gate output lacks 'd2-tags: OK (B=7 C=11)'"
+        bad "default gate output lacks 'd2-tags: OK (B=7 C=10)'"
         tail -4 "$work/check.out" >&2
     fi
 else
