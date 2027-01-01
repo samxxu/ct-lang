@@ -2022,3 +2022,24 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
   `fmt-lock` OK（1962 .ct canonical）；`g0/g1/g2/g4/g6/g8/g9` 绿；
   `DEV_LOOP_TASK_ID=SH195-D3-PM bash tools/check.sh ws-scope` → OK（W1，0 changed）。
 - 纯文档 + 台账，未改编译器源码，无需 seed/golden 重签。
+
+## D3S grammar 域（SH195-D3S-GRAMMAR，2027-01-02，D-136 批清分片）
+
+- 范围：`selfhost/ct-ast/grammar/**` 28 个单元 454 行 / 538 个 Mode 3 干净调用点；
+  `strcmp(a, b) == 0` / `!= 0` 机械改为
+  `Str::eq(Str::from_char_str(a), Str::from_char_str(b))` / `!Str::eq(...)`；
+  注释/字面量中的 `strcmp` 不动，语义按 NUL 终止字节比较保持不变。
+- 红证（T-7）：`test/gates/sh195_d3s_grammar.sh`（已接入 `selfhost/check-ast.sh` gate 8）；
+  rebase 后提交对 `a89f0eeeb`（原 `d2fa0195f`）→ `0444de95e`（原 `83a5a7e3c`）。
+  - 原始输出：`FAIL sh195_d3s_grammar: grammar still has 454 clean strcmp lines (538 calls)`
+  - 退出码：1
+- 绿证：`sh test/gates/sh195_d3s_grammar.sh .` →
+  `sh195_d3s_grammar: OK (grammar clean strcmp lines=0, calls=0)`；
+  `bash selfhost/check-seed.sh` → OK（129 `.c` + 132 `.h` / 153,382 行，两轮逐字节）；
+  `sh test/gates/sh195_d3_named_output.sh /tmp/ct-ast-sh195 .` →
+  `3 golden corpora byte-identical`；`sh test/ast/p88_metrics.sh /tmp/ct-ast-sh195` →
+  `9 passed, 0 failed`。
+- 棘轮：`tools/gates/libc-ratchet-baseline.tsv` 仅 grammar 28 行 strcmp 清零（539→0，
+  只降不升），其余列不动；`bash tools/check.sh ratchets` 全绿（strcmp=901）。
+- 门禁：`fmt-lock`（1962 canonical）、`lang73_census --check-expected`（24 rows）、
+  `g0/g1/g2/g4/g6/g7/g8/g9`、`ws-scope --task SH195-D3S-GRAMMAR`（W1，58 changed）全绿。
