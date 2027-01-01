@@ -1963,3 +1963,23 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
   全绿；纯文档 + 夹具断言同步，未改编译器源码，无需 seed/golden 重签。
 - 计划线核注：D-136 队列 D2 行（SYMBOLS 15 / EMIT 7 / 余量约 72）沿用 12-14 旧数；D-84
   已核定 18 挂账（实跑 SH-190 后 17 = B7/C10），D2 战役收口行应以 D-84 台账为准复核。
+## D4a Stmt/StmtMatch 簇（2026-01-02，D-136 批清分片）
+
+按 D-136 / D-131 分片（≤5 条决策链/片，禁 sweep）将 `grammar/Stmt.h.ct`
+的 23 条 if/else-if 判定链（43 处 `else if`，D-14 口径记 43 处）
+机械改为 `match` 语句（整数主语 `1` + 守卫保留原条件顺序；无 else 支保留
+空 `_` 臂；Ct match 守卫不接受分组括号处把条件提取为局部布尔）；源码形态
+改动、行为不变。
+
+- 红→绿切片（红提交 → 绿提交，rebase 到 D2-SYMBOLS 后 sha）：
+  `73a9915bb`→`7e8997756`、`8314b664d`→`26d79820b`、
+  `ce350121f`→`454e580bd`、`dec63fb53`→`ec9cfbcaf`、
+  `5b8472bd8`→`fe76c3ddc`。
+- 夹具：`test/gates/d4_stmt_elseif.sh`（`Stmt.h.ct` 剩余 `else if` 上限
+  43→30→23→11→4→0，终态 0；已入 D4 夹具聚合，消费者 76 fixtures）。
+- 绿证：`sh test/gates/d4_stmt_elseif.sh .` → `OK (Stmt.h.ct else-if=0 <= 0)`；
+  `bash selfhost/check-seed.sh` → OK（129 `.c` + 132 `.h`，两轮逐字节）；
+  `emitted_after`（rebase 后随片重算）138701→138992；`lang73-census` 重 pin（Stmt.h.ct 4482→4582 行）；
+  `bash tools/check.sh ratchets` 全绿（`tag_elseif_chains` 28→25，只降）；
+  `dogfood_metrics --check` 绿；`dogfood_metrics --print-main` grammar 域
+  `switch=0`、`match` 80→103。
