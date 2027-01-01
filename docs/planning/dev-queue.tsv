@@ -55,7 +55,7 @@ SH-167	issues/selfhost/sh167-mct-macro-abi-hash.md	.m.ct 宏 ABI hash（D-57 右
 SH-154	issues/selfhost/sh154-shell-command-injection-audit.md	shell 命令注入加固（D-57 右移项提前）	01-02起	FMT-LOCK2	0	low	W6
 SH-226	issues/selfhost/sh226-ct-str-stdout-boundary.md	ct_str stdout 边界加固	01-02起	FMT-LOCK2	0	low	W7
 SH-220	issues/selfhost/sh220-trait-ops-naming.md	160 个 trait XxxOps 命名批改（战役：按域分片随批，首批 W7；与 SH-219/218 verified 口径衔接）	01-02起（随批）	FMT-LOCK2	0	low	multi
-SH-223	issues/selfhost/sh223-features-fid-join.md	features↔F-ID 关联修复	01-02起	FMT-LOCK2	0	low	multi
+SH-223	issues/selfhost/sh223-features-fid-join.md	features↔F-ID 关联修复	01-02起	FMT-LOCK2	1	low	multi
 DOC-86	docs/planning/master-schedule.md §5.2	README 0.8.8 重写（文档线并行）	01-02起	FMT-LOCK2	0	low	multi
 DEVLOOP-DEBIAN12	issues/ci/devloop-debian12-migration.md	pi 上云 Debian 12 迁移：验证线五线→四线（多席并行前置，D-131 环境自适应）	01-02起	FMT-LOCK2	0	low	multi
 M5	issues/lang/lang-78-m5-thread-docs-tsan.md	M5/LANG-78 线程文档 + TSan 夹具	02-07~02-20	M4	0	low	W7
