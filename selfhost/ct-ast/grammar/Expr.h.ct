@@ -2120,13 +2120,16 @@ impl ExprScanOps for ExprScan {
                 i++;
                 continue;
             }
-            if (c == '(' || c == '[' || c == '{') depth++;
-            else if (c == ')' || c == ']' || c == '}') {
+            match (1) {
+                1 if c == '(' || c == '[' || c == '{' => { depth++; }
+                1 if c == ')' || c == ']' || c == '}' => {
                 depth--;
                 if (depth == 0) {
                     i++;
                     break;
                 }
+            }
+                _ => { }
             }
         }
         while (s[i] == ' ' || s[i] == '\t' || s[i] == '\n' || s[i] == '\r') i++;
@@ -2162,12 +2165,11 @@ impl ExprScanOps for ExprScan {
         bl = strlen(t);
         while (bl > 0 && (t[bl - 1] == ' ' || t[bl - 1] == '*')) bl--;
         while (bl > 0 && (t[bl - 1] == ' ' || t[bl - 1] == '\t')) bl--;
-        if (bl >= 7 && strncmp(t, "struct ", 7) == 0)
-            base = source::InternNs::intern_len(t + 7, (int)(bl - 7));
-        else if (bl >= 6 && strncmp(t, "union ", 6) == 0)
-            base = source::InternNs::intern_len(t + 6, (int)(bl - 6));
-        else
-            base = source::InternNs::intern_len(t, (int)bl);
+        match (1) {
+            1 if bl >= 7 && strncmp(t, "struct ", 7) == 0 => { base = source::InternNs::intern_len(t + 7, (int)(bl - 7)); }
+            1 if bl >= 6 && strncmp(t, "union ", 6) == 0 => { base = source::InternNs::intern_len(t + 6, (int)(bl - 6)); }
+            _ => { base = source::InternNs::intern_len(t, (int)bl); }
+        }
         if (!base) return 0;
         struct AdtTable *w11_adt_63 = h_expr->wire.sym->adt();
         si = w11_adt_63->find_struct(base);
@@ -2849,12 +2851,13 @@ impl ExprAtomOps for ExprAtom {
                 sqn2 = w11_bares_26->resolve_type_text(sres2);
                 if (!sqn2) return h_expr->wire.sup->ps_fail( "out of memory");
                 struct AdtTable *w11_adt_90 = h_expr->wire.sym->adt();
-                if (w11_adt_90->find_struct(sqn2) >= 0)
-                    sres2 = sqn2;
-                else if (w11_types_27->find_type(sqn2) >= 0
+                match (1) {
+                    1 if w11_adt_90->find_struct(sqn2) >= 0 => { sres2 = sqn2; }
+                    1 if w11_types_27->find_type(sqn2) >= 0
                          || w11_alias_export_9->find_type_alias(sqn2) >= 0
-                         || w11_aliases_91->find_trait(sqn2) >= 0)
-                    sres2_is_type = 1;
+                         || w11_aliases_91->find_trait(sqn2) >= 0 => { sres2_is_type = 1; }
+                    _ => { }
+                }
             }
             if (w11_adt_89->find_struct(sres2) >= 0) {
             int sp2, sbol2, stok2, sline2, stokline2, sstart2, slstart2;
@@ -6832,11 +6835,15 @@ impl ExprIntoOps for Expr {
                an array variable `expr_ctype` keeps the `[]` decay marker,
                which is not a declarable type. Every other form needs the
                addressable spelling `expr_ctype` produces. */
-            if (kind == N_INDEX) {
+            match (1) {
+                1 if kind == N_INDEX => {
                 if (self->wire.sup->ps_expr_type_text( recv, &type) != 0)
                     type = "";
-            } else if (self->wire.sup->ps_expr_ctype_text( recv, &type) != 0) {
+            }
+                1 if self->wire.sup->ps_expr_ctype_text( recv, &type) != 0 => {
                 type = "";
+            }
+                _ => { }
             }
             if (type[0] == 0) {
                 diag::DiagBanner::sem_error(source::PosNs::new(line, col),
@@ -7198,9 +7205,12 @@ impl ExprPostfixParseOps for Expr {
             (*self->wire.arena->node(n)).aux = pre;
             return n;
         }
-        if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("-")) op = U_NEG;
-        else if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("!")) op = U_NOT;
-        else if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("~")) op = U_BNOT;
+        match (1) {
+            1 if self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("-") => { op = U_NEG; }
+            1 if self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("!") => { op = U_NOT; }
+            1 if self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("~") => { op = U_BNOT; }
+            _ => { }
+        }
         if (op != 0) {
             self->wire.sup->ps_lex_next();
             e = self->parse_unary();
