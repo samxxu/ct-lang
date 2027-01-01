@@ -452,7 +452,7 @@ static const char * ct_emit_LirCond_emit_LirCondOps_bin_op(void *self, int op) {
     struct emit_LirCond *_self = self;
     (void)_self;
     int _ct_match830 __attribute__((unused)) = (op);
-    switch (_ct_match830) {
+    switch ((int)_ct_match830) {
         case 2:
             {
                 return "-";
@@ -537,7 +537,7 @@ static const char * ct_emit_LirCond_emit_LirCondOps_assign_op(void *self, int op
     struct emit_LirCond *_self = self;
     (void)_self;
     int _ct_match831 __attribute__((unused)) = (op);
-    switch (_ct_match831) {
+    switch ((int)_ct_match831) {
         case 1:
             {
                 return " += ";

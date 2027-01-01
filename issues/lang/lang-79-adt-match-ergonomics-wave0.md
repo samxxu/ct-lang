@@ -200,3 +200,12 @@ selfhost/ct-ast/main.ct`，每次写全新输出目录）：
 **结论：not adopted（未达 ≥3% 门槛）**；数据归档于本节与
 `.temp/LANG-79/a6-*.log`（`old{A,B,C,D}` / `new{A,B,C,D}` 原始输出）。E2 的 switch
 发射按 A2 功能验收保留（switchable 判定与 C 可读性测试通过），不把它宣称为性能优化。
+
+### 收口补丁（G7 修复）
+
+- 标量 match 的 `switch` 条件发射为 `(int)_ct_matchN`，消除 `-Wswitch-bool`
+  （`test/ast/303_adt_literal_pattern` 的 bool 主语警告）；
+- 三个 LANG-79 夹具（`adt_builtin_opt_res`、`adt_shorthand_subj`、
+  `lang79_from_tag`）登记 `test/c-boundary-allow.tsv`（stdio/stdlib C 互操作）；
+- seed/manifest 按修复后发射重签；`tools/check.sh g7` 绿
+  （secret scan 0 hits + seed lock matches + check-warnings green）。

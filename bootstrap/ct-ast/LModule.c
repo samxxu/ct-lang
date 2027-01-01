@@ -681,7 +681,7 @@ static __attribute__((unused)) int ct_lir_LmodBase_lir_add_int(int * * arr, int 
 /* selfhost/ct-ast/lir/LModule.type.ct:615 */
 static __attribute__((unused)) const char * ct_lir_LmodBase_lir_tmp_prefix(int kind) {
     int _ct_match278 __attribute__((unused)) = (kind);
-    switch (_ct_match278) {
+    switch ((int)_ct_match278) {
         case 2:
             {
                 return "_ct_recv";

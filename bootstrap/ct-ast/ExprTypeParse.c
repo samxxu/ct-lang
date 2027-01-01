@@ -1257,7 +1257,7 @@ int ct_grammar_Expr_tp_qualified(struct grammar_Expr *self, char * out, int cap,
                 return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "unknown qualified type name");
             }
             int _ct_match222 __attribute__((unused)) = (ct_symbols_Symbols_types(_self->wire.sym)->types[qti].kind);
-            switch (_ct_match222) {
+            switch ((int)_ct_match222) {
                 case 1:
                     {
                         if (_self->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(_self->slices.type_parse, out, cap, (&n), "struct") != 0)                         {
@@ -1525,7 +1525,7 @@ int ct_grammar_Expr_tp_ident_bare(struct grammar_Expr *self, char * out, int cap
         return 0;
     }
     int _ct_match223 __attribute__((unused)) = (ct_symbols_Symbols_types(_self->wire.sym)->types[ti].kind);
-    switch (_ct_match223) {
+    switch ((int)_ct_match223) {
         case 1:
             {
                 if (_self->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(_self->slices.type_parse, out, cap, (&n), "struct") != 0)                 {

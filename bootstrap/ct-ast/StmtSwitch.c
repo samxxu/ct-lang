@@ -150,7 +150,7 @@ static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_map_fold_num(void *self,
         return 0;
     }
     int _ct_match373 __attribute__((unused)) = (nd->aux);
-    switch (_ct_match373) {
+    switch ((int)_ct_match373) {
         case 1:
             {
                 (*out) = (a + b);

@@ -7544,7 +7544,7 @@ impl EmitMatchOps for EmitMatch {
             wild = -1;
             ewns->slices.expr->emit_indent( ind);
             fputs("switch (", ct_host->env.out);
-            if (nonadt) fprintf(ct_host->env.out, "_ct_match%d", k);
+            if (nonadt) fprintf(ct_host->env.out, "(int)_ct_match%d", k);
             else fprintf(ct_host->env.out, "_ct_match%d%s%s", k, ptr ? "->" : ".", tagfield);
             fputs(") {\n", ct_host->env.out);
             for (arm = (*ct_host->env.arena->node(n)).b; arm >= 0;

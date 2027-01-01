@@ -111,7 +111,7 @@ if CT_CORE_DIR="$core" "$CT" "$tmp/e2.ct" -o "$tmp/e2.c" >"$tmp/e2.log" 2>&1; th
     if grep -Eq 'switch \(_ct_match[0-9]*\.tag\)' "$tmp/e2.c" \
        && grep -qF 'default: { extern void abort(void); abort(); }' "$tmp/e2.c" \
        && grep -Eq 'switch \(_ct_match[0-9]*->tag\)' "$tmp/e2.c" \
-       && grep -Eq 'switch \(_ct_match[0-9]*\)' "$tmp/e2.c" \
+       && grep -Eq 'switch \(\(int\)_ct_match[0-9]*\)' "$tmp/e2.c" \
        && [ "$(grep -c 'switch (' "$tmp/e2.c")" -eq 3 ] \
        && ! grep -qF 'if (1 &&' "$tmp/e2.c"; then
         ok "E2: ADT/pointer/scalar matches emit switch, no redundant 1 &&"

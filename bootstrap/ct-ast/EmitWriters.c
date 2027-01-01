@@ -8143,7 +8143,7 @@ static __attribute__((unused)) int ct_emit_EmitMatch_emit_EmitMatchOps_em_node_m
         ewns->slices.expr->__emit_emitexprops_vptr->emit_indent(ewns->slices.expr, ind);
         fputs("switch (", ct_host->env.out);
         if (nonadt)         {
-            fprintf(ct_host->env.out, "_ct_match%d", k);
+            fprintf(ct_host->env.out, "(int)_ct_match%d", k);
         }
         else         {
             fprintf(ct_host->env.out, "_ct_match%d%s%s", k, (ptr ? "->" : "."), tagfield);

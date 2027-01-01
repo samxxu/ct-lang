@@ -869,7 +869,7 @@ static __attribute__((unused)) void ct_diag_Diag_emit_json(struct diag_Diag *sel
             fputs("\"severity\":\"error\",", jf);
         }
         int _ct_match65 __attribute__((unused)) = (wk);
-        switch (_ct_match65) {
+        switch ((int)_ct_match65) {
             case 1:
                 {
                     fputs("\"type\":\"signature_mismatch\",\"file\":\"", jf);
@@ -1177,7 +1177,7 @@ static __attribute__((unused)) int ct_diag_Diag_emit(struct diag_Diag *self, int
             }
             ct_diag_loc(tf, w, _self->strict);
             int _ct_match66 __attribute__((unused)) = (wk);
-            switch (_ct_match66) {
+            switch ((int)_ct_match66) {
                 case 1:
                     {
                         fprintf(tf, " %s: signature mismatch: '%s' in impl of '%s' for '%s': %s%s\n", sigsev, w->var, w->tname, w->stype, w->msg, csuf);

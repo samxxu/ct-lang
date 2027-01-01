@@ -161,3 +161,6 @@ test/ast/lang53_dce/prog.ct	LANG-53 S3: a raw C block is an explicit root of the
 test/ast/sh153_str_live_race/prog.ct	POSIX thread interop under test (SH-153 TSan)
 test/modules/lang73_type_unit/main.ct	C stdio interop (LANG-73 .type.ct positive fixture prints its result)
 test/modules/lang73_trait_unit/main.ct	C stdio interop (LANG-73 .trait.ct positive fixture prints its result)
+test/ast/adt_builtin_opt_res/prog.ct	LANG-79 E1 fixture: stdio include exercises Option/Result match output
+test/ast/adt_shorthand_subj/prog.ct	LANG-79 E3 fixture: stdio include exercises shorthand/subject match output
+test/ast/lang79_from_tag/prog.ct	LANG-79 A1 fixture: stdio/stdlib includes exercise from_tag trap message
