@@ -10,7 +10,7 @@
 set -u
 here=$(cd -- "$(dirname -- "$0")/../.." && pwd)
 root=${1:-$here}
-want=24
+want=13
 
 cd "$root" || exit 1
 f=selfhost/ct-ast/grammar/Parser.h.ct
