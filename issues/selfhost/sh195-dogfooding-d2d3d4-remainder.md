@@ -1922,3 +1922,21 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
     `1,442 − 1,271 = 171`。
 - 收口后 SH-194 域剩余 `strcmp` 应仅剩这 1,442 中的未转换部分（五域片全部合入后归零）；
   `libc-ratchet-baseline.tsv` 随各片只降不升（MISC 片把 `source/Intern.h.ct` 3 → 0）。
+## D4a Parser 簇（2026-01-02，D-136 批清分片）
+
+按 D-136 / D-131 分片（≤5 条决策链/片，禁 sweep）将 `grammar/Parser.h.ct`
+的 30 条 if/else-if 判定链（54 处 `else if`，D-14 口径记 52 处为分析期计数）
+机械改为 `match` 语句（整数主语 `1` + 守卫保留原条件顺序；无 else 支保留空
+`_` 臂；Ct match 守卫不接受分组括号处按臂拆分），源码形态改动、行为不变。
+
+- 红→绿切片（红提交 → 绿提交，rebase 到 D3S-MISC 后 sha）：
+  `4c650f002`→`27f50e7fd`、`1d7706a4d`→`af1bc91b5`、
+  `bf96a415e`→`b035abe16`、`d0d89fa00`→`60636c89f`、
+  `02df3a94c`→`d68c6bfeb`、`16fc348e9`→`9fa9f79a9`。
+- 夹具：`test/gates/d4_parser_elseif.sh`（`Parser.h.ct` 剩余 `else if` 上限
+  54→37→31→24→13→5→0，终态 0；已入 D4 夹具聚合，消费者 75 fixtures）。
+- 绿证：`sh test/gates/d4_parser_elseif.sh .` → `OK (Parser.h.ct else-if=0 <= 0)`；
+  `bash selfhost/check-seed.sh` → OK（129 `.c` + 132 `.h`，两轮逐字节）；
+  `emitted_after`（rebase 后）138629；`lang73-census` 重 pin（Parser.h.ct 7575→7746 行）；
+  `bash tools/check.sh ratchets` 全绿；`dogfood_metrics --check` / `g1` 绿；
+  `dogfood_metrics --print-main` grammar 域 `switch=0`、`match` 50→80。
