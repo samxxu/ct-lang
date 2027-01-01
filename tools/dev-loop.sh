@@ -13,15 +13,20 @@
 #       任务完成后自动按调度序换域派发，不停机；队列空才 IDLE。
 #   - 多席固定域（DEV_LOOP_DOMAIN=W1..W7）= 只派发本域片任务（可选配置）。
 #   - 跨机席位切分（D-137）：main 模式可设 DEV_LOOP_SKIP_DOMAINS（逗号/空格分隔，
-#       如 W1 或 W1,W4）跳过已分配给其他席位的域；默认空 = 不跳，向后兼容。
-#       固定域模式（W1..W7）忽略该变量。
+#       如 W1 或 W1,W4）跳过已分配给其他席位的域；默认空 = 从 seat-map.tsv
+#       自动推导（所有非 main 席行占用的域），固定域模式（W1..W7）忽略该变量。
+#   - 席位域分配仓库化（D-137 裁定七）：DEV_LOOP_SEAT=<席位 id> 读
+#       docs/planning/seat-map.tsv 得 domain；未知席位不派发任何域（防抢他席任务），
+#       无表回退全域（main）。DEV_LOOP_DOMAIN / DEV_LOOP_SKIP_DOMAINS 仍是
+#       最高优先级 override（向后兼容）。
 #   - 身份动态注入：任务书按任务行 domain 注入角色头；pi 环境带
 #       DEV_LOOP_TASK_ID / DEV_LOOP_TASK_DOMAIN，ws-scope 据此从任务行取域。
 #   - 失败/待裁决让位：未 done 的任务先让位给其他就绪任务轮转；单任务
 #       连续失败达 MAX_FAILS 或卡面登记「待裁决:」后跳过，全队不可推进才停机。
 #
 # 环境变量：DEV_LOOP_REPO / DEV_LOOP_MAX_FAILS（默认 3）/ DEV_LOOP_DOMAIN /
-#           DEV_LOOP_SKIP_DOMAINS（默认空；main 模式跳过他席域，D-137）/
+#           DEV_LOOP_SEAT（席位 id → seat-map.tsv 解析 domain）/
+#           DEV_LOOP_SKIP_DOMAINS（默认空=按表推导；main 模式跳过他席域，D-137）/
 #           DEV_LOOP_ONESHOT（默认 0；1 = Debian systemd PathChanged 事件驱动的单趟模式，
 #           取尽就绪队列即退出，D-131/DEVLOOP-DEBIAN12 A5；Mac 期不设）
 # 启动方式：macOS launchd（com.ctlang.dev-loop，KeepAlive）——
@@ -31,9 +36,76 @@
 
 set -u
 REPO="${DEV_LOOP_REPO:-/Users/samxx/dsh-ws/ct-lang}"
-DOMAIN="${DEV_LOOP_DOMAIN:-main}"   # main/未设 = 单席跨域轮转；W1..W7 = 固定域
-MODE="$DOMAIN"
-SKIP_DOMAINS="${DEV_LOOP_SKIP_DOMAINS:-}"   # D-137: main 模式跳过的域（默认空=不跳）
+SEAT_MAP="$REPO/docs/planning/seat-map.tsv"   # D-137 裁定七: 席位域分配唯一权威
+
+seat_table_domain() {
+    # $1 = seat id -> prints assigned domain (empty if seat unknown/table missing).
+    [ -f "$SEAT_MAP" ] || return 0
+    awk -F'\t' -v s="$1" '
+        /^[[:space:]]*#/ || NF < 2 { next }
+        {
+            id = $1; gsub(/\r/, "", id)
+            if (id == s) { d = $2; gsub(/[ \r]/, "", d); print d; exit }
+        }
+    ' "$SEAT_MAP" 2>/dev/null
+}
+
+derived_skip_domains() {
+    # Domains occupied by non-main seats -> main seat skips them automatically.
+    [ -f "$SEAT_MAP" ] || { printf ''; return 0; }
+    awk -F'\t' '
+        /^[[:space:]]*#/ || NF < 2 { next }
+        {
+            d = $2; gsub(/[ \r]/, "", d)
+            if (d != "" && d != "main" && !(d in seen)) {
+                seen[d] = 1
+                out = out (out == "" ? "" : ",") d
+            }
+        }
+        END { printf "%s", out }
+    ' "$SEAT_MAP" 2>/dev/null
+}
+
+resolve_scheduler() {
+    # Priority: DEV_LOOP_DOMAIN > DEV_LOOP_SEAT(table) > default main rotation.
+    # DEV_LOOP_SKIP_DOMAINS overrides the table-derived main skip list.
+    local env_domain="${DEV_LOOP_DOMAIN:-}"
+    local env_skip="${DEV_LOOP_SKIP_DOMAINS:-}"
+    local seat="${DEV_LOOP_SEAT:-}"
+    local sd safe
+    SEAT_NOTE=""
+    if [ -n "$env_domain" ] && [ "$env_domain" != "main" ]; then
+        MODE="$env_domain"; DOMAIN="$env_domain"
+    elif [ -n "$seat" ] && [ -z "$env_domain" ]; then
+        if [ -f "$SEAT_MAP" ]; then
+            sd=$(seat_table_domain "$seat")
+            if [ -z "$sd" ]; then
+                # 未知席位: 不派发任何域（绝不回退全域去抢他席任务）
+                safe=$(printf '%s' "$seat" | tr -c 'A-Za-z0-9_.-' '_')
+                MODE="seat:$seat"; DOMAIN="seat-$safe"
+                SEAT_NOTE="未知席位 '$seat'（不在 seat-map.tsv）→ 不派发任何域（防抢他席任务）"
+            elif [ "$sd" = "main" ]; then
+                MODE="main"; DOMAIN="main"
+            else
+                MODE="$sd"; DOMAIN="$sd"
+            fi
+        else
+            # 无表回退全域（向后兼容）
+            MODE="main"; DOMAIN="main"
+            SEAT_NOTE="seat-map.tsv 缺失 → 席位 '$seat' 回退全域（main）"
+        fi
+    else
+        MODE="main"; DOMAIN="main"
+    fi
+    if [ "$MODE" = "main" ] && [ -z "$env_skip" ]; then
+        SKIP_DOMAINS=$(derived_skip_domains)
+    else
+        SKIP_DOMAINS="$env_skip"
+    fi
+}
+
+resolve_scheduler
+MODE="$MODE"   # main/未设 = 单席跨域轮转；W1..W7 = 固定域
 QUEUE="$REPO/docs/planning/dev-queue.tsv"
 WSMAP="$REPO/docs/planning/workspace-map.tsv"
 PROMPT="$REPO/tools/dev-prompt.md"
@@ -62,6 +134,8 @@ notify() {
     echo "$line" >> "$LOG"
     printf '%s\n' "$line" > "$STATUS_FILE" 2>/dev/null || true
 }
+
+[ -n "${SEAT_NOTE:-}" ] && log "$SEAT_NOTE"
 
 # A2 selftest guard: alert surface must not depend on macOS osascript.
 SELF="${BASH_SOURCE[0]}"
@@ -269,6 +343,63 @@ run_selftest() {
     got=$(select_next)
     [ -z "$got" ] || { echo "FAIL all blocked: got [$got] want []"; rc=1; }
     [ -n "$(ordered_ready main)" ] || { echo "FAIL ready list empty"; rc=1; }
+
+    # D-137 裁定七: seat-map 仓库化（席位→域解析 / main 自动推导跳过域 / 换防 /
+    # 未知席位不抢他席 / 无表回退全域 / DEV_LOOP_DOMAIN+SKIP 最高优先级 override）
+    printf '# header\nmacmini\tmain\tlocal\naliyun-sh\tW1\tcloud\n' > "$T/seat-map.tsv"
+    SEAT_MAP="$T/seat-map.tsv"
+    DEV_LOOP_DOMAIN=""; DEV_LOOP_SKIP_DOMAINS=""; DEV_LOOP_SEAT=""
+    resolve_scheduler
+    [ "$MODE" = "main" ] || { echo "FAIL seat default mode: $MODE"; rc=1; }
+    [ "$SKIP_DOMAINS" = "W1" ] \
+        || { echo "FAIL seat derived skip: got [$SKIP_DOMAINS] want [W1]"; rc=1; }
+    got=$(ordered_ready "$MODE" | tr '\n' ' ' | sed 's/ $//')
+    want="B A D"
+    [ "$got" = "$want" ] \
+        || { echo "FAIL seat main derived skip order: got [$got] want [$want]"; rc=1; }
+
+    DEV_LOOP_SEAT="aliyun-sh"; DEV_LOOP_DOMAIN=""; DEV_LOOP_SKIP_DOMAINS=""
+    resolve_scheduler
+    got=$(ordered_ready "$MODE" | tr '\n' ' ' | sed 's/ $//')
+    want="C"
+    [ "$got" = "$want" ] \
+        || { echo "FAIL seat aliyun-sh W1: got [$got] want [$want]"; rc=1; }
+
+    # 换防: 改表一行 → 席位下趟跟随新域，无需改环境变量
+    printf '# header\nmacmini\tmain\tlocal\naliyun-sh\tW2\tcloud\n' > "$T/seat-map.tsv"
+    resolve_scheduler
+    got=$(ordered_ready "$MODE" | tr '\n' ' ' | sed 's/ $//')
+    want="A"
+    [ "$got" = "$want" ] \
+        || { echo "FAIL seat swap W1->W2: got [$got] want [$want]"; rc=1; }
+
+    # 未知席位: 不派发任何域（防止误抢他席任务）
+    DEV_LOOP_SEAT="ghost"; resolve_scheduler
+    got=$(ordered_ready "$MODE" | tr '\n' ' ' | sed 's/ $//')
+    [ -z "$got" ] || { echo "FAIL unknown seat dispatch: got [$got] want []"; rc=1; }
+
+    # 无表回退全域（main 不跳过任何域）
+    SEAT_MAP="$T/no-such-seat-map.tsv"
+    DEV_LOOP_SEAT="aliyun-sh"; DEV_LOOP_DOMAIN=""; DEV_LOOP_SKIP_DOMAINS=""
+    resolve_scheduler
+    [ "$MODE" = "main" ] && [ "$SKIP_DOMAINS" = "" ] \
+        || { echo "FAIL no-table fallback: mode=$MODE skip=[$SKIP_DOMAINS]"; rc=1; }
+    got=$(ordered_ready "$MODE" | tr '\n' ' ' | sed 's/ $//')
+    want="B C A D"
+    [ "$got" = "$want" ] \
+        || { echo "FAIL no-table fallback order: got [$got] want [$want]"; rc=1; }
+
+    # DEV_LOOP_DOMAIN / DEV_LOOP_SKIP_DOMAINS 仍是最高优先级 override
+    SEAT_MAP="$T/seat-map.tsv"
+    DEV_LOOP_SEAT="aliyun-sh"; DEV_LOOP_DOMAIN="W3"
+    resolve_scheduler
+    [ "$MODE" = "W3" ] || { echo "FAIL domain override: mode=$MODE"; rc=1; }
+    DEV_LOOP_DOMAIN="main"; DEV_LOOP_SKIP_DOMAINS="W2"
+    resolve_scheduler
+    [ "$MODE" = "main" ] && [ "$SKIP_DOMAINS" = "W2" ] \
+        || { echo "FAIL skip override: mode=$MODE skip=[$SKIP_DOMAINS]"; rc=1; }
+    DEV_LOOP_DOMAIN=""; DEV_LOOP_SKIP_DOMAINS=""; DEV_LOOP_SEAT=""
+    MODE=main; SKIP_DOMAINS=""; SKIP_ROUND=""
 
     # A2: no macOS-only osascript dependency left in the loop body.
     if grep -qE 'osascript[[:space:]]+-e' "$SELF"; then
