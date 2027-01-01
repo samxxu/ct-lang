@@ -33,7 +33,10 @@
    `.temp/` 文件——不得把长日志拖进会话；
 5. 完成标准 = 门禁绿 + 提交 + 推送 + 卡面/台账更新（D-63/D-092 口径）；**收尾必跑
    `tools/check.sh ratchets` 绿**（SH-227-FIX：charstr/libc/adt-signals/trait-names
-   四棘轮一次聚合，防 pin 越顶在单门抽查间漏网）；**凡 CI-HEAD-FIX/清账类任务，done=1 的前提是 HEAD 的 ci 三平台全绿并在卡面附 run 锚点——CI 未绿不得置 done（2026-12-31 打回重开教训）**；
+   四棘轮一次聚合，防 pin 越顶在单门抽查间漏网）；**多席 push 纪律（D-137）：push
+   前必 `git pull --rebase`（非 ff 拒推即拉取重放），禁 force push；dev-queue done
+   翻转与棘轮基线冲突按行级合并，合并后重跑 ratchets 绿再推；源码面冲突 = 停手
+   登记卡面待裁决，不得就地改他席文件**；**凡 CI-HEAD-FIX/清账类任务，done=1 的前提是 HEAD 的 ci 三平台全绿并在卡面附 run 锚点——CI 未绿不得置 done（2026-12-31 打回重开教训）**；
 6. **done 判据顺序（2026-12-31 USER 批，D-131）**：**交付提交推送完成之后**，
    才可把本任务行 done 置 1——不得先翻 done 再补交付（2026-12-31 FMT-MVP 教训；
    REV 机械抽查：done=1 而 HEAD 无对应交付提交即打回）；
