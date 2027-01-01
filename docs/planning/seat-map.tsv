@@ -1,0 +1,9 @@
+# ct-lang 席位域分配表（D-137 裁定七，2027-01-02）
+# 权威：本表 = 席位域分配唯一权威；计划线单写，席位只读跟随。
+# 机制：loop 派发前按 DEV_LOOP_SEAT（席位 id）读本表得 domain；
+#       本地 main 席自动跳过所有非 main 席行占用的域；
+#       DEV_LOOP_DOMAIN / DEV_LOOP_SKIP_DOMAINS 保留为最高优先级 override（向后兼容）。
+# 换防程序：计划线改本表 → push → 席位下趟生效（在途任务不拆，D-135）。
+# 格式：TAB 分隔 3 列：seat-id	domain	注
+macmini	main	本地席：全域轮转（自动跳过他席占用域）
+aliyun-sh	W1	云端席：W1=lex/grammar/ast（首防；W4 换防待 MULTIWS-SEATMAP 实施后由计划线切）
