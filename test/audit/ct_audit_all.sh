@@ -43,11 +43,11 @@ assert all(p.startswith("selfhost/ct-ast/") for p in units), list(units)
 u = units["selfhost/ct-ast/ast/NodeRef.type.ct"]
 assert u["kind"] == "hct" and u["namespace"] == "ast"
 assert "selfhost/ct-ast/ast/Arena.type.ct" in u["imports"], u["imports"]
-stmtmatch = next(x for x in d["units"] if x["path"].endswith("grammar/StmtMatch.type.ct"))
-assert not any(x["name"] == "g_pat" for x in stmtmatch["globals"])
-pkgtext = next(x for x in d["units"] if x["path"].endswith("pkg/PkgText.h.ct"))
-g = next(x for x in pkgtext["globals"] if x["name"] == "g_pkg")
-assert "Pkg" in g["type"] and g["visibility"] == "pub", g
+arena = next(x for x in d["units"] if x["path"].endswith("ast/Arena.type.ct"))
+assert any(t["name"].endswith("Arena") for t in arena["types"]), arena["types"]
+# D-117 stage II moved the singleton state into function-local statics; the
+# tiny NodeRef closure must not carry file-scope mutable globals any more.
+assert all(not x["globals"] for x in d["units"]), [x["path"] for x in d["units"] if x["globals"]]
 t = next(x for x in u["types"] if x["name"].endswith("NodeRef"))
 assert [f["name"] for f in t["fields"]] == ["arena", "index"], t["fields"]
 assert all(f["visibility"] in ("pub", "private") for f in t["fields"])
@@ -136,15 +136,15 @@ assert all(isinstance(n.get("span"), dict)
 assert all(isinstance(n.get("span"), dict)
            for u in d["units"] for n in u["nodes"]
            if n.get("kind") == "field")
-# Re-pinned after SH-195 D2/D3/D4 (the switch->match rewrite and the grow
-# consolidation moved the whole-tree node counts); the shape, not the number,
-# is the point: every selected node carries a span and the tree is not empty.
+# Re-pinned 2027-01-02 after LANG-77 / M4 / SH-209 (the whole-tree node counts
+# moved again); the shape, not the number, is the point: every selected node
+# carries a span and the tree is not empty.
 assert sum(1 for u in d["units"] for n in u["nodes"]
            if n.get("kind") == "assignment" and n.get("span")) > 17000
 assert sum(1 for u in d["units"] for n in u["nodes"]
-           if n.get("kind") == "call" and n.get("span")) == 8239
+           if n.get("kind") == "call" and n.get("span")) == 8332
 assert sum(1 for u in d["units"] for n in u["nodes"]
-           if n.get("kind") == "subscript" and n.get("span")) == 8105
+           if n.get("kind") == "subscript" and n.get("span")) == 8306
 assert sum(1 for u in d["units"] for n in u["nodes"]
            if n.get("kind") == "cast" and n.get("span")) > 3000
 assert all(isinstance(n.get("span"), dict)
@@ -169,7 +169,16 @@ assert any(m.get("kind") == "method"
 # D-46 route C: features are filled by the audit layer, traceable to a rule name
 # and a fact selector; manual rows are inferred:false and carry no guess.
 feats = d["features"]
-assert len(feats) == 57, len(feats)
+rule_rows = [l.rstrip("\n").split("\t") for l in open(
+    os.path.join(root, "tools/audit_feature_rules.tsv"), encoding="utf-8")][1:]
+rule_fids = {r[0] for r in rule_rows if r and not r[0].startswith("#")}
+assert set(feats) == rule_fids, sorted(set(feats) ^ rule_fids)
+assert len(feats) == len(rule_fids), len(feats)
+for r in rule_rows:
+    if not r or r[0].startswith("#"):
+        continue
+    assert feats[r[0]]["rule"] == r[2], (r[0], feats[r[0]], r[2])
+    assert feats[r[0]]["inferred"] == (r[3] == "true"), (r[0], feats[r[0]])
 assert d["coverage"]["missing"] == [], d["coverage"]["missing"]
 assert all(isinstance(v["count"], int) and isinstance(v["units"], int)
            for v in feats.values()), feats
@@ -255,7 +264,9 @@ assert all(isinstance(c.get("args"), list)
 assert any(c.get("args") for u in d["units"] for c in u.get("calls", []))
 assert all(isinstance(f.get("span"), dict)
            for u in d["units"] for t in u["types"] for f in t.get("fields", []))
-assert sum(1 for u in d["units"] for g in u["globals"]) > 100
+assert allg, "no globals"
+assert all(g.get("name") and "type" in g and g.get("visibility") in ("pub", "private")
+           for g in allg), allg[:2]
 PY
     then ok "wrapper: all source units in one document"; else bad "wrapper coverage"; fi
 else

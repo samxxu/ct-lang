@@ -132,3 +132,21 @@ Checker（`checker-sh223`，D-60②）：**绿**——D-46 三验收门逐项满
   断言独立，不影响 D-46 三验收门。
 
 **结论**：D-46 三验收门 (a)(b)(c) 仍全部满足，SH-223 置 **verified**。
+
+## 回归修复（DEV，2027-01-02）—— features↔F-ID 关联与审计夹具重钉
+
+F-58（LANG-77 M3 显式 `unsafe` 边界）登记后，规则表/覆盖表/register 已是 58 项，
+但 `test/audit/ct_audit_all.sh` 仍硬编码 `len(feats) == 57`，且全树节点计数与 D-117
+后的 globals 断言滞后，`sh test/audit/ct_audit_all.sh <ct>` 红（draft shape / wrapper /
+计数断言失败；红证见 `.temp/sh223/red.log`）：
+
+- features 断言改为直接对齐 `tools/audit_feature_rules.tsv`：F-ID 集合与 `features`
+  键集合相等、每项 `rule` 与 `inferred` 逐行与规则表一致（不再写死 57）；
+- 全树 re-pin：call 8239→8332、subscript 8105→8306（LANG-77 / M4 / SH-209 后代码变化）；
+- 小根 `NodeRef` 闭包断言改用实际加载的 `ast/Arena.type.ct`，并校验 D-117 后闭包无
+  文件作用域可变 globals；全树 globals 断言由 `>100`（D-117 已把单例收进
+  function-local static，现 16 条）改为非空 + 字段形状校验。
+
+验证：`sh test/audit/ct_audit_all.sh .temp/sh223/ct-ast` → **11 passed, 0 failed**；
+`python3 tools/audit_feature_rules.py --check` → `OK (58 F-IDs, 13 inferred facts,
+45 manual)`；`tools/check.sh g0/g1/g6/g8/ratchets` 绿。
