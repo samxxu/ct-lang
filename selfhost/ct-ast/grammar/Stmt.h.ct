@@ -2625,7 +2625,7 @@ impl StmtSpecialOps for StmtSpecial {
                 "continue is only allowed in a loop", PsUtilNs::path());
         if (h_e->wire.sup->ps_expect( ";") != 0) return -1;
         if (h_e->jump.ncont > 0
-            && self->own->retire_before_jump(s, h_e->jump.cont_base[h_e->jump.ncont - 1]) < 0) return -1;
+            && self->own->retire_before_jump(s, h_e->jump.cont_base.get(h_e->jump.ncont - 1)) < 0) return -1;
         if (h_e->jump.ncont > 0
             && h_e->slices.defer->defer_prepend(s, h_e->slices.defer->defer_cont_base.get(h_e->jump.ncont - 1), is_err) != 0) return -1;
         return s;

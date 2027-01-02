@@ -378,7 +378,7 @@ pub struct StmtJump {
     Vec<int> break_base;
     Vec<int> break_is_switch;
     int  nbreak;
-    int  cont_base[256];
+    Vec<int> cont_base;
     int  ncont;
     /* LANG-77: the brace-less control keyword currently asking for a body
        (`if`/`else`/`for`/`while`/`do`); an `unsafe` block there is a hard
