@@ -32,7 +32,7 @@ MULTIWS-SEATSPLIT	issues/ci/multi-workspace-parallelism.md	跨机席位切分（
 M4	issues/lang/lang-62-lifetime-diagnostics.md	M4/LANG-62 逃逸/生命周期局部诊断实施（与 S7 收口解耦，D-132）	01-02~02-06	FMT-LOCK2	1	high	multi
 MAWK-FIX	issues/ci/mawk-portability-fix.md	p87/p88_docs.sh awk 区间量词在 Debian mawk 下红（云端影子自检发现，BSD awk 不复现）：探针改 POSIX 兼容写法 + 红→绿 + 云端 check-all 复绿	01-02	FMT-LOCK2	1	low	multi
 MULTIWS-SEATMAP	docs/decisions/D-137.md	席位域分配仓库化（D-137 裁定七）：dev-loop.sh 派发前读 docs/planning/seat-map.tsv（DEV_LOOP_SEAT=席位 id→domain；DEV_LOOP_DOMAIN/SKIP 保留最高优先级 override 向后兼容）+ main 席跳过域从表自动推导（退役手工 SKIP 维护）+ selftest 夹具（换防/未知席位/无表回退全域）	01-02	FMT-LOCK2	1	low	multi
-WATCHBOARD-SCRIPT	issues/ci/watchboard-script.md	看板巡检脚本化（USER 2027-01-02 裁：机械检查零 LLM）：tools/watchboard-check.sh（pull+数队列+读 seat-map+判干涸，exit 0/1+机读建议行）+ launchd 单元 25min + 触发通知；Schedule(LLM) 由规划线降频为每 2h 兜底	01-02	FMT-LOCK2	0	low	multi
+WATCHBOARD-SCRIPT	issues/ci/watchboard-script.md	看板巡检脚本化（USER 2027-01-02 裁：机械检查零 LLM）：tools/watchboard-check.sh（pull+数队列+读 seat-map+判干涸，exit 0/1+机读建议行）+ launchd 单元 25min + 触发通知；Schedule(LLM) 由规划线降频为每 2h 兜底	01-02	FMT-LOCK2	1	low	multi
 SH231-P1-SCHEMA	issues/selfhost/sh231-ct-lint-p1.md	ct lint P1 片1：规则注册表数据文件 schema 冻结（TSV，Python 门禁与 ct lint 双端读）+ lint 模块骨架（selfhost/ct-ast/lint/，module.toml）+ cli 子命令挂接 + workspace-map.tsv 扩展（W6 pkg cli lint）	01-03起（OO-S4 质量前置，USER 立项）	FMT-LOCK2	0	low	multi
 SH231-P1-RULES-1	issues/selfhost/sh231-ct-lint-p1.md	ct lint P1 片2：libc 直调规则批（strcmp/strlen→Str、snprintf→String/ct_internf）+ 负例夹具（弄坏必红/正例零命中）	01-03起	SH231-P1-SCHEMA	0	low	W6
 SH231-P1-RULES-2	issues/selfhost/sh231-ct-lint-p1.md	ct lint P1 片3：手工内存（malloc/free→own+Drop/Box/Vec）+ 判别链（≥3 分支 tag/kind，SH-230 口径）+ 容器形态（并行数组/realloc）+ 负例	01-03起	SH231-P1-RULES-1	0	low	W6
