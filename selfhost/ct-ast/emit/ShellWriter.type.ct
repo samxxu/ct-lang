@@ -2344,13 +2344,22 @@ impl ShellGlueOps for ShellWriter {
         if (!ins || ii < 0 || ii >= n) return 0;
         elem = (const char *)0;
         elem2 = (const char *)0;
-        if (Str::eq(Str::from_char_str(ins[ii].tmpl), Str::from_char_str( "Vec"))) elem = ins[ii].ctype.get(0);
-        else if (Str::eq(Str::from_char_str(ins[ii].tmpl), Str::from_char_str( "Map"))) elem = ins[ii].ctype.get(1);
-        else if (Str::eq(Str::from_char_str(ins[ii].tmpl), Str::from_char_str( "Option"))) elem = ins[ii].ctype.get(0);
-        else if (Str::eq(Str::from_char_str(ins[ii].tmpl), Str::from_char_str( "Result"))) {
-            elem = ins[ii].ctype.get(0);
-            elem2 = ins[ii].ctype.get(1);
-        } else return 0;
+        match (1) {
+            1 if Str::eq(Str::from_char_str(ins[ii].tmpl), Str::from_char_str( "Vec")) => {
+                elem = ins[ii].ctype.get(0);
+            }
+            1 if Str::eq(Str::from_char_str(ins[ii].tmpl), Str::from_char_str( "Map")) => {
+                elem = ins[ii].ctype.get(1);
+            }
+            1 if Str::eq(Str::from_char_str(ins[ii].tmpl), Str::from_char_str( "Option")) => {
+                elem = ins[ii].ctype.get(0);
+            }
+            1 if Str::eq(Str::from_char_str(ins[ii].tmpl), Str::from_char_str( "Result")) => {
+                elem = ins[ii].ctype.get(0);
+                elem2 = ins[ii].ctype.get(1);
+            }
+            _ => { return 0; }
+        }
         if (self->emit_elem_pair(ins[ii].name, "__elem", elem) != 0) return -1;
         if (elem2 && elem2[0]
             && self->emit_elem_pair(ins[ii].name, "__elem2", elem2) != 0) return -1;
@@ -2419,13 +2428,22 @@ impl ShellGlueOps for ShellWriter {
         if (!ins || ii < 0 || ii >= n) return 0;
         elem = (const char *)0;
         elem2 = (const char *)0;
-        if (Str::eq(Str::from_char_str(ins[ii].tmpl), Str::from_char_str( "Vec"))) elem = ins[ii].ctype.get(0);
-        else if (Str::eq(Str::from_char_str(ins[ii].tmpl), Str::from_char_str( "Map"))) elem = ins[ii].ctype.get(1);
-        else if (Str::eq(Str::from_char_str(ins[ii].tmpl), Str::from_char_str( "Option"))) elem = ins[ii].ctype.get(0);
-        else if (Str::eq(Str::from_char_str(ins[ii].tmpl), Str::from_char_str( "Result"))) {
-            elem = ins[ii].ctype.get(0);
-            elem2 = ins[ii].ctype.get(1);
-        } else return 0;
+        match (1) {
+            1 if Str::eq(Str::from_char_str(ins[ii].tmpl), Str::from_char_str( "Vec")) => {
+                elem = ins[ii].ctype.get(0);
+            }
+            1 if Str::eq(Str::from_char_str(ins[ii].tmpl), Str::from_char_str( "Map")) => {
+                elem = ins[ii].ctype.get(1);
+            }
+            1 if Str::eq(Str::from_char_str(ins[ii].tmpl), Str::from_char_str( "Option")) => {
+                elem = ins[ii].ctype.get(0);
+            }
+            1 if Str::eq(Str::from_char_str(ins[ii].tmpl), Str::from_char_str( "Result")) => {
+                elem = ins[ii].ctype.get(0);
+                elem2 = ins[ii].ctype.get(1);
+            }
+            _ => { return 0; }
+        }
         /* PH-47: a `Map` also stores its key by value. An owning key (`Str`) is
            deep-copied and released by the key block in `lib/core/Vec.h.ct`, whose
            bodies sit with the instance methods and call the key's `retain` /
