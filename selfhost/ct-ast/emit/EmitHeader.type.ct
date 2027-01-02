@@ -171,11 +171,13 @@ methods EmitHeaderNs {
             first = 0;
             fprintf(f, "{\"id\":\"%d\",\"kind\":\"%s\",\"file\":\"", li, kind);
             for (ps = upath; ps && *ps; ps++) {
-                if (*ps == '"' || *ps == '\\') { fputc('\\', f); fputc(*ps, f); }
-                else if (*ps == '\n') fputs("\\n", f);
-                else if (*ps == '\t') fputs("\\t", f);
-                else if ((unsigned char)*ps < 0x20) fputc('?', f);
-                else fputc(*ps, f);
+                match (1) {
+                    1 if *ps == '"' || *ps == '\\' => { fputc('\\', f); fputc(*ps, f); }
+                    1 if *ps == '\n' => { fputs("\\n", f); }
+                    1 if *ps == '\t' => { fputs("\\t", f); }
+                    1 if (unsigned char)*ps < 0x20 => { fputc('?', f); }
+                    _ => { fputc(*ps, f); }
+                }
             }
             fprintf(f, "\",\"line\":%d,\"children\":[", n->line);
             if (n->a > 0) fprintf(f, "\"%d\"", n->a);
@@ -239,10 +241,12 @@ methods EmitHeaderNs {
     int q, j;
 
     if (!tp) return 0;
-    if (strncmp(tp, "struct ", 7) == 0) nm = source::ct_internf("struct %s", tp + 7);
-    else if (strncmp(tp, "union ", 6) == 0) nm = source::ct_internf("union %s", tp + 6);
-    else if (strncmp(tp, "enum ", 5) == 0) nm = source::ct_internf("enum %s", tp + 5);
-    else return 0;
+    match (1) {
+        1 if strncmp(tp, "struct ", 7) == 0 => { nm = source::ct_internf("struct %s", tp + 7); }
+        1 if strncmp(tp, "union ", 6) == 0 => { nm = source::ct_internf("union %s", tp + 6); }
+        1 if strncmp(tp, "enum ", 5) == 0 => { nm = source::ct_internf("enum %s", tp + 5); }
+        _ => { return 0; }
+    }
     if (!nm) return -1;
     q = (int)strlen(nm);
     while (q > 0 && !(isalnum((unsigned char)nm[q - 1]) || nm[q - 1] == '_')) q--;
