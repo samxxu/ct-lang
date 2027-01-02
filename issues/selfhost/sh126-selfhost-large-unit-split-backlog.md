@@ -1956,3 +1956,33 @@ p88 9/0、`g0`/`g1`/`g6`/`g8`）见各报告对应章节，本节不复述原始
   d2-tags B=7 C=10、ADT/trait-name 绿）；`ws-scope --task SH126-S11-GB4 --range 0b653e368..HEAD`
   OK（W1，70 changed，4 module-owned）；`lang73_census --check-expected` OK（25 rows，未涉 `.h.ct` 行数）。
   池剩余 grammar `fixed_buf=3 / array_field=5`（8）。
+
+## S11 fixed_buf/array_field 池 GB5（CallSite/MapBuild/ParseSupport，2027-01-02，D-119/D-136）
+
+- 范围：`CallSite.type.ct` 4 处（`io_names` fixed_buf 1 + `io_owner/io_known/io_line`
+  array_field 3）+ `MapBuild.h.ct` 2 处（`check_static_call` 的 `char prevbuf[2]` 双命中）
+  + `ParseSupport.h.ct` 2 处（`ps_map_include` 的 `char hdr[64]` 双命中）= **8 处**清零。
+  `io_names` 改 `Vec<char>`（4096×64 扁平表，行宽 64，`set(nio*64+63,0)` 撑开行长、
+  `at`/`copy_into` 读写）；`io_owner/io_known/io_line` 改 `Vec<int>`（`set`/`get`）；
+  调用方 `Expr.h.ct` / `ParseUnit.h.ct` / `Parser.h.ct` 加 `CallSite` import 并走
+  Vec 读写；`prevbuf` 改 `Vec<char>`（`at(0)` 取 NUL 终结视图）；`hdr` 改 `Vec<char>`
+  （`set(n,0)` 撑出 n+1 长，保留 64 字节截断口径）。行为不变。
+- 切片红→绿（2 片，≤5 命中/片；阈值 8→4→0）：
+  `382b8ee69`→`79012bd1a`（切片1 4 命中：CallSite 4 处；p88 探针改为核对新声明
+  `Vec<char> io_names;` 与 `nio >= 4096`）、
+  `53307370c`→`7cd37c635`（切片2 4 命中：MapBuild + ParseSupport）。
+- 夹具：`test/gates/s11_grammar_fixedbuf.sh` 目标集扩为 GB1..GB5（新增 CallSite.type.ct/
+  MapBuild.h.ct/ParseSupport.h.ct）；终态 → `OK (GB1..GB5 fixed_buf/array_field=0 <= 0)`。
+- seed：`bash selfhost/gen-seed.sh` 重签 130 `.c` + 133 `.h` / 159046 行（`d1b42e8bc`，
+  较上版 +59）；`bash selfhost/check-seed.sh` → OK（两轮逐字节一致，负例全过）。
+- p88：`emitted_after` 144549→144599（`74135589d`）；`bash test/ast/p88_metrics.sh
+  .temp/gb5/ct-final` → 9 passed / 0 failed。
+- 行为：`p38_probe.sh`、`p70_return.sh`、`p84_match.sh`、`l29b5_match_expr.sh` 全绿；
+  `sh195_d3_named_output.sh` → 3 golden corpora byte-identical；`p66_io_detect/emit/empty/
+  boundary`、`p65_map`、`p65_include` 全绿；io 表边界实测 4096 不同调用接受（rc=0）、
+  4097 拒绝（`too many distinct calls in unit 'io_over.ct' (limit 4096)`）。
+- 门禁：`tools/check.sh ratchets` 全绿；`g0/g1/g2/g4/g5/g6/g7/g8/g9` 全绿；`fmt-lock` OK；
+  `ws-scope --task SH126-S11-GB5 --range 03f910391..d1b42e8bc` OK（W1，6 module-owned）；
+  `lang73_census --check-expected` OK（25 rows，Expr/Parser/MapBuild 行数重 pin，`d6ed0da9c`）；
+  `limits_sync --check` 0 drift；`layering_check --check` 0 forbidden；`unit-name-lint` 绿。
+  grammar 池 `fixed_buf=0 / array_field=0`（0），GB1..GB5 清零；收口留给 SH126-S11-CLOSE。
