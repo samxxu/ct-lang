@@ -276,11 +276,11 @@ static int ct_emit_Emitter_emit_EmitOps_emit_program(void *self, int prog) {
                 if (_self->env.plan->__lir_lmoduleplanops_vptr->row_unit(_self->env.plan, r) != (-1))                 {
                     continue;
                 }
-                int _ct_match1046 __attribute__((unused)) = (1);
-                int _ct_matched1046 __attribute__((unused)) = 0;
-                if (!_ct_matched1046 && (_ct_match1046 == 1)) {
+                int _ct_match1065 __attribute__((unused)) = (1);
+                int _ct_matched1065 __attribute__((unused)) = 0;
+                if (!_ct_matched1065 && (_ct_match1065 == 1)) {
                     if ((_self->env.plan->__lir_lmoduleplanops_vptr->row_kind(_self->env.plan, r) == LPS_RAW)) {
-                        _ct_matched1046 = 1;
+                        _ct_matched1065 = 1;
                                                 {
                             if (sw.__emit_shellwriterops_vptr->emit_raw_text(&sw, _self->env.plan->__lir_lmoduleplanops_vptr->row_node(_self->env.plan, r)) != 0)                             {
                                 return (-1);
@@ -288,9 +288,9 @@ static int ct_emit_Emitter_emit_EmitOps_emit_program(void *self, int prog) {
                         }
                     }
                 }
-                if (!_ct_matched1046 && (_ct_match1046 == 1)) {
+                if (!_ct_matched1065 && (_ct_match1065 == 1)) {
                     if ((_self->env.plan->__lir_lmoduleplanops_vptr->row_kind(_self->env.plan, r) == LPS_TYPE)) {
-                        _ct_matched1046 = 1;
+                        _ct_matched1065 = 1;
                                                 {
                             if (dw.__emit_decltypeops_vptr->emit_type_decl(&dw, _self->env.plan->__lir_lmoduleplanops_vptr->row_node(_self->env.plan, r), 0, 1) != 0)                             {
                                 return (-1);
@@ -298,8 +298,8 @@ static int ct_emit_Emitter_emit_EmitOps_emit_program(void *self, int prog) {
                         }
                     }
                 }
-                if (!_ct_matched1046 && (1)) {
-                    _ct_matched1046 = 1;
+                if (!_ct_matched1065 && (1)) {
+                    _ct_matched1065 = 1;
                                         {
                     }
                 }
@@ -434,8 +434,8 @@ static int ct_emit_Emitter_emit_EmitOps_emit_unit(void *self, int u) {
     _self->fails.failcol = 0;
     _self->gen.gprefix = _self->view.units[u].nsprefix;
     path = ct_source_ct_scratch_fmt("%s/%s.c", (*_self->abi.outdir), _self->view.units[u].base);
-    struct source_Scratch * _ct_tmp1047 = ct_source_Scratch_get();
-    f = ct_source_Scratch_product_open(_ct_tmp1047, path, "w");
+    struct source_Scratch * _ct_tmp1066 = ct_source_Scratch_get();
+    f = ct_source_Scratch_product_open(_ct_tmp1066, path, "w");
     if ((!f))     {
         return _self->__emit_emitops_vptr->fail(_self, "cannot write the output file (a symbolic link or non-regular file is in the way)");
     }
@@ -534,34 +534,34 @@ static __attribute__((unused)) void ct_emit_Emitter_emit_sync_alloc(struct emit_
             if ((!tok))             {
                 return;
             }
-            int _ct_match1048 __attribute__((unused)) = (1);
-            int _ct_matched1048 __attribute__((unused)) = 0;
-            if (!_ct_matched1048 && (_ct_match1048 == 1)) {
+            int _ct_match1067 __attribute__((unused)) = (1);
+            int _ct_matched1067 __attribute__((unused)) = 0;
+            if (!_ct_matched1067 && (_ct_match1067 == 1)) {
                 if ((which == 0)) {
-                    _ct_matched1048 = 1;
+                    _ct_matched1067 = 1;
                                         {
                         _self->alloc.alloc_m = tok;
                     }
                 }
             }
-            if (!_ct_matched1048 && (_ct_match1048 == 1)) {
+            if (!_ct_matched1067 && (_ct_match1067 == 1)) {
                 if ((which == 1)) {
-                    _ct_matched1048 = 1;
+                    _ct_matched1067 = 1;
                                         {
                         _self->alloc.alloc_f = tok;
                     }
                 }
             }
-            if (!_ct_matched1048 && (_ct_match1048 == 1)) {
+            if (!_ct_matched1067 && (_ct_match1067 == 1)) {
                 if ((which == 2)) {
-                    _ct_matched1048 = 1;
+                    _ct_matched1067 = 1;
                                         {
                         _self->alloc.alloc_r = tok;
                     }
                 }
             }
-            if (!_ct_matched1048 && (1)) {
-                _ct_matched1048 = 1;
+            if (!_ct_matched1067 && (1)) {
+                _ct_matched1067 = 1;
                                 {
                     _self->alloc.alloc_c = tok;
                 }

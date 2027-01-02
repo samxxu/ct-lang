@@ -737,74 +737,74 @@ void ct_tir_Layers_tg_layers_init(struct tir_Layers *self, struct program_Unit *
         _self->unit[i] = bunit[i];
         _self->base[i] = ((bunit[i] >= 0) ? units[bunit[i]].base : "");
         b = _self->base[i];
-        int _ct_match1082 __attribute__((unused)) = (1);
-        int _ct_matched1082 __attribute__((unused)) = 0;
-        if (!_ct_matched1082 && (_ct_match1082 == 1)) {
+        int _ct_match1101 __attribute__((unused)) = (1);
+        int _ct_matched1101 __attribute__((unused)) = 0;
+        if (!_ct_matched1101 && (_ct_match1101 == 1)) {
             if (ct_Str_eq(ct_Str_from_char_str(b), ct_Str_from_char_str("Vec"))) {
-                _ct_matched1082 = 1;
+                _ct_matched1101 = 1;
                                 {
                     _self->s_vec = i;
                 }
             }
         }
-        if (!_ct_matched1082 && (_ct_match1082 == 1)) {
+        if (!_ct_matched1101 && (_ct_match1101 == 1)) {
             if (ct_Str_eq(ct_Str_from_char_str(b), ct_Str_from_char_str("Option"))) {
-                _ct_matched1082 = 1;
+                _ct_matched1101 = 1;
                                 {
                     _self->s_option = i;
                 }
             }
         }
-        if (!_ct_matched1082 && (_ct_match1082 == 1)) {
+        if (!_ct_matched1101 && (_ct_match1101 == 1)) {
             if (ct_Str_eq(ct_Str_from_char_str(b), ct_Str_from_char_str("Result"))) {
-                _ct_matched1082 = 1;
+                _ct_matched1101 = 1;
                                 {
                     _self->s_result = i;
                 }
             }
         }
-        if (!_ct_matched1082 && (_ct_match1082 == 1)) {
+        if (!_ct_matched1101 && (_ct_match1101 == 1)) {
             if (ct_Str_eq(ct_Str_from_char_str(b), ct_Str_from_char_str("Box"))) {
-                _ct_matched1082 = 1;
+                _ct_matched1101 = 1;
                                 {
                     _self->s_box = i;
                 }
             }
         }
-        if (!_ct_matched1082 && (_ct_match1082 == 1)) {
+        if (!_ct_matched1101 && (_ct_match1101 == 1)) {
             if (ct_Str_eq(ct_Str_from_char_str(b), ct_Str_from_char_str("Str"))) {
-                _ct_matched1082 = 1;
+                _ct_matched1101 = 1;
                                 {
                     _self->s_str = i;
                 }
             }
         }
-        if (!_ct_matched1082 && (_ct_match1082 == 1)) {
+        if (!_ct_matched1101 && (_ct_match1101 == 1)) {
             if (ct_Str_eq(ct_Str_from_char_str(b), ct_Str_from_char_str("String"))) {
-                _ct_matched1082 = 1;
+                _ct_matched1101 = 1;
                                 {
                     _self->s_string = i;
                 }
             }
         }
-        if (!_ct_matched1082 && (_ct_match1082 == 1)) {
+        if (!_ct_matched1101 && (_ct_match1101 == 1)) {
             if (ct_Str_eq(ct_Str_from_char_str(b), ct_Str_from_char_str("U16Str"))) {
-                _ct_matched1082 = 1;
+                _ct_matched1101 = 1;
                                 {
                     _self->s_u16str = i;
                 }
             }
         }
-        if (!_ct_matched1082 && (_ct_match1082 == 1)) {
+        if (!_ct_matched1101 && (_ct_match1101 == 1)) {
             if (ct_Str_eq(ct_Str_from_char_str(b), ct_Str_from_char_str("U16String"))) {
-                _ct_matched1082 = 1;
+                _ct_matched1101 = 1;
                                 {
                     _self->s_u16string = i;
                 }
             }
         }
-        if (!_ct_matched1082 && (1)) {
-            _ct_matched1082 = 1;
+        if (!_ct_matched1101 && (1)) {
+            _ct_matched1101 = 1;
                         {
             }
         }
@@ -974,8 +974,8 @@ int ct_tir_Layers_tg_instances(struct tir_Layers *self, struct tir_TGraph * g, s
     struct symbols_StructInst * ins;
     int n;
     int i;
-    struct symbols_AdtTable * _ct_tmp1083 = ct_symbols_Symbols_adt(sym);
-    ins = _ct_tmp1083->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp1083->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp1102 = ct_symbols_Symbols_adt(sym);
+    ins = _ct_tmp1102->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp1102->regs->inst, (&n));
     for (i = 0; ((i < n) && ins); i++)     {
         int owner;
         int from;
@@ -989,50 +989,50 @@ int ct_tir_Layers_tg_instances(struct tir_Layers *self, struct tir_TGraph * g, s
         }
         from = ct_tir_TGraph_node(g, GN_UNIT, owner);
         s = (-1);
-        int _ct_match1084 __attribute__((unused)) = (1);
-        int _ct_matched1084 __attribute__((unused)) = 0;
-        if (!_ct_matched1084 && (_ct_match1084 == 1)) {
+        int _ct_match1103 __attribute__((unused)) = (1);
+        int _ct_matched1103 __attribute__((unused)) = 0;
+        if (!_ct_matched1103 && (_ct_match1103 == 1)) {
             if ((ins[i].tmpl && ct_Str_eq(ct_Str_from_char_str(ins[i].tmpl), ct_Str_from_char_str("Vec")))) {
-                _ct_matched1084 = 1;
+                _ct_matched1103 = 1;
                                 {
                     s = _self->s_vec;
                 }
             }
         }
-        if (!_ct_matched1084 && (_ct_match1084 == 1)) {
+        if (!_ct_matched1103 && (_ct_match1103 == 1)) {
             if ((ins[i].tmpl && ct_Str_eq(ct_Str_from_char_str(ins[i].tmpl), ct_Str_from_char_str("Map")))) {
-                _ct_matched1084 = 1;
+                _ct_matched1103 = 1;
                                 {
                     s = _self->s_vec;
                 }
             }
         }
-        if (!_ct_matched1084 && (_ct_match1084 == 1)) {
+        if (!_ct_matched1103 && (_ct_match1103 == 1)) {
             if ((ins[i].tmpl && ct_Str_eq(ct_Str_from_char_str(ins[i].tmpl), ct_Str_from_char_str("Option")))) {
-                _ct_matched1084 = 1;
+                _ct_matched1103 = 1;
                                 {
                     s = _self->s_option;
                 }
             }
         }
-        if (!_ct_matched1084 && (_ct_match1084 == 1)) {
+        if (!_ct_matched1103 && (_ct_match1103 == 1)) {
             if ((ins[i].tmpl && ct_Str_eq(ct_Str_from_char_str(ins[i].tmpl), ct_Str_from_char_str("Result")))) {
-                _ct_matched1084 = 1;
+                _ct_matched1103 = 1;
                                 {
                     s = _self->s_result;
                 }
             }
         }
-        if (!_ct_matched1084 && (_ct_match1084 == 1)) {
+        if (!_ct_matched1103 && (_ct_match1103 == 1)) {
             if ((ins[i].tmpl && ct_Str_eq(ct_Str_from_char_str(ins[i].tmpl), ct_Str_from_char_str("Box")))) {
-                _ct_matched1084 = 1;
+                _ct_matched1103 = 1;
                                 {
                     s = _self->s_box;
                 }
             }
         }
-        if (!_ct_matched1084 && (1)) {
-            _ct_matched1084 = 1;
+        if (!_ct_matched1103 && (1)) {
+            _ct_matched1103 = 1;
                         {
             }
         }
@@ -1043,26 +1043,26 @@ int ct_tir_Layers_tg_instances(struct tir_Layers *self, struct tir_TGraph * g, s
         }
         for (s = 0; s < _self->n; s++)         {
             int hit = 0;
-            int _ct_match1085 __attribute__((unused)) = (1);
-            int _ct_matched1085 __attribute__((unused)) = 0;
-            if (!_ct_matched1085 && (_ct_match1085 == 1)) {
+            int _ct_match1104 __attribute__((unused)) = (1);
+            int _ct_matched1104 __attribute__((unused)) = 0;
+            if (!_ct_matched1104 && (_ct_match1104 == 1)) {
                 if ((s == _self->s_str)) {
-                    _ct_matched1085 = 1;
+                    _ct_matched1104 = 1;
                                         {
                         hit = (ct_tir_Layers_tg_word(_self, ct_Vec_char_p_get(&ins[i].ctype, 0), "Str") || ct_tir_Layers_tg_word(_self, ct_Vec_char_p_get(&ins[i].carg, 0), "Str"));
                     }
                 }
             }
-            if (!_ct_matched1085 && (_ct_match1085 == 1)) {
+            if (!_ct_matched1104 && (_ct_match1104 == 1)) {
                 if ((s == _self->s_u16string)) {
-                    _ct_matched1085 = 1;
+                    _ct_matched1104 = 1;
                                         {
                         hit = (ct_tir_Layers_tg_word(_self, ct_Vec_char_p_get(&ins[i].ctype, 0), "U16String") || ct_tir_Layers_tg_word(_self, ct_Vec_char_p_get(&ins[i].carg, 0), "U16String"));
                     }
                 }
             }
-            if (!_ct_matched1085 && (1)) {
-                _ct_matched1085 = 1;
+            if (!_ct_matched1104 && (1)) {
+                _ct_matched1104 = 1;
                                 {
                 }
             }
