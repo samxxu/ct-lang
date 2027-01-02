@@ -60,9 +60,10 @@ CI 红不得翻 done。
     done | awk '{s+=$1} END{print "TOTAL_WARNINGS="s}'
   TOTAL_WARNINGS=245
   ```
-  原始输出（首例）：`selfhost/ct-ast/emit/EmitHeader.type.ct:118:26: warning: equality
-  comparison with extraneous parentheses [-Wparentheses-equality] / if ((k == N_IF))`；
-  退出码 0（编译 rc=0，计数 245）。早先记录的 `6d4e5e17a` 复跑同为 245 条。
+  原始输出（样例；glob 首命中为 `DeclWriter.type.ct:1881:26`，另如）：
+  `selfhost/ct-ast/emit/EmitHeader.type.ct:118:20: warning: equality
+  comparison with extraneous parentheses [-Wparentheses-equality]` /
+  `if ((k == N_IF)) {`；退出码 0（编译 rc=0，计数 245）。早先记录的 `6d4e5e17a` 复跑同为 245 条。
 - 绿证（HEAD `a96987053`，同命令）：`TOTAL_WARNINGS=0`；
   `CC=clang bash selfhost/check-warnings.sh` → `check-warnings: 781 ok, 0 failed`。
 - seed 重签（两段自举：旧种子编译新源 → 修复后编译器发种子）：
