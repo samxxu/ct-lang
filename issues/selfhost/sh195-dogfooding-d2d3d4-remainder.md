@@ -2151,3 +2151,43 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
   `realloc=17`、`snprintf=0`；d2-tags B=7 C=10；ADT/trait-name 绿）、`dogfood_metrics
   --check` 绿、`fmt-lock` 绿；`g0/g1/g2/g4/g6/g8/g9`、`ws-scope` 全绿。
 - 纯文档 + 台账，未改编译器源码，无需 seed/golden 重签。
+
+## D4a2 emit 簇前半（SH195-D4A2-EMIT-A，2027-01-02，D-136 批清分片）
+
+- 范围（A 片 8 单元）：`emit/DeclWriter.type.ct`、`emit/EmitHeader.type.ct`、
+  `emit/EmitInvariant.type.ct`、`emit/Emitter.h.ct`、`emit/EmitterCore.type.ct`、
+  `emit/EmitterText.type.ct`、`emit/EmitterTry.type.ct`、`emit/Init.type.ct`；
+  剥离注释/字符串/字符字面量后 **65 处 code `else if`（40 条判定链）** 全部机械改为
+  `match (1)` 语句（整数主语 `1` + 守卫保留原条件顺序；无 else 支保留空 `_` 臂；
+  grouping 守卫按等价提取局部布尔，如 EmitHeader 大写化链的 `not_alnum`）。源码形态
+  改动、行为不变。
+- 07:35 普查 258 处口径校正：该数含 `emit/EmitWriters.h.ct` 已由 SH195-D4A-EMIT
+  （`0c99445cd` 等）收口的 119 处原始命中（117 code else-if + 2 字符串字面量）。
+  SH195-D4A-EMIT 之后 emit 余簇原始命中 **141** 处、code 口径 **135** 处；A/B 按
+  剩余单元分片：A = 上述 8 单元 code 65（raw 66；`EmitHeader.type.ct` 的
+  `"else if"` 字符串字面量 1 处非判定链登记跳过）；B = `EntryWriter.h.ct` 19 +
+  `LirPrint.type.ct` 21（raw 24，3 处非判定链）+ `ShellWriter.type.ct` 30 = code 70，
+  由下一任务 `SH195-D4A2-EMIT-B` 承接，不在本片 sweep。
+- 红→绿切片（≤5 链/片，红提交 → 绿提交，共 14 片；阈值 60→55→51→46→41→36→34→23→18→14→10→7→3→0，切片 8 为 1 链 11 处）：
+  切片 1–7 覆盖 Init(1)/EmitterTry(2)/EmitterText(2)/EmitterCore(2)/Emitter.h(3)/
+  EmitInvariant(4)/DeclWriter(17)，切片 8–14 覆盖 EmitHeader(34，含 1 条 11 臂链)。
+  切片 6 后补一条括号修正提交 `34d61957d`（外层 `match` 多一右括号；seed 编译红证
+  `selfhost/ct-ast/emit/DeclWriter.type.ct:1688:17: error: expected a method name`
+  rc=1，修后编译通过）。
+- 夹具：新增 `test/gates/d4_emit2_elseif.sh`（剥离注释/字面量后统计 A 片 8 单元 code
+  `else if`，阈值 60→46→41→36→34→23→18→14→10→7→3→0；接入 `selfhost/check-ast.sh`
+  gate 8）；终态 `sh test/gates/d4_emit2_elseif.sh .` → `OK (emit-A else-if=0 <= 0)`。
+  `sh test/gates/sh195_metrics_consumers.sh .` 收录该夹具。
+- 编译/seed：`bash selfhost/gen-seed.sh` 重签 **130 .c + 133 .h / 156,757 行**；
+  `bash selfhost/check-seed.sh` → round 1 / round 2 两轮逐字节一致、负例（手改/符号链/
+  FIFO/目录/隐藏文件/额外文件）全过；**warning-free 步 FAIL（1 failure）**属在途继承
+  问题：match 守卫降级为 `if ((cond))` 触发 clang `-Wparentheses-equality`，基线
+  （EmitWriters/Expr/Stmt/Parser 等既有 match 链）即有 153 处同类告警，本片转换增加同类
+  告警但未改发射器，留 CI-HEAD-FIX 统一处理（与 D4a Emit/Grammar 记录同口径）。
+- census/p88 重 pin：`tools/gates/lang73-census.tsv` 的 `emit/Emitter.h.ct` 行数
+  1845→1851（wc 1844→1850）；`docs/history/p88_metrics.md` 头部 `emitter_after`
+  1844→1850、`emitted_after` 141684→142339；`bash test/ast/p88_metrics.sh <new-seed-ct>`
+  → `9 passed, 0 failed`。
+- 门禁：`bash tools/check.sh ratchets` 全绿（charstr 6816、libc `strcmp=726` `realloc=17`
+  `snprintf=0`、d2-tags B=7 C=10、ADT/trait-name 绿）；`fmt-lock`（1963 canonical）、
+  `g0/g1/g2/g4/g6/g8/g9`、`ws-scope`（域 W4，64 changed，0 module-owned）全绿。
