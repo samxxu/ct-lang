@@ -99,7 +99,7 @@ seed 提交 `84af12587` 只由 `gen-seed.sh` 生成，回滚本批时最后回�
 
 **为什么本轮不做（不凑数）：**
 
-- [D-048](../decisions/D-048.md) 选 B：`types.tsv` **284 行按真实拆分只降不升**。
+- [D-048](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-048.md) 选 B：`types.tsv` **284 行按真实拆分只降不升**。
   任何“把字段/方法搬进新 struct”的拆分都会新增声明行（284→285+），与棘轮字面冲突；
   要么先由 REQ/EDITOR 裁定“拆类型允许临时增行、以超限条数下降为准”，要么走
   “删减字段/合并到既有小类型”的路线。

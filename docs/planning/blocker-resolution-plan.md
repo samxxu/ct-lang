@@ -86,7 +86,7 @@ make-dist/check-dist-install/check-seed 全绿
 ### LANG-66 TypeId 图
 
 - Owner：ARCH
-- 决策：**deferred（带触发条件）**，落稿 [D-088](../decisions/D-088.md)（2026-12-12；待 EDITOR 签收）；
+- 决策：**deferred（带触发条件）**，落稿 [D-088](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-088.md)（2026-12-12；待 EDITOR 签收）；
 - 触发：深泛型 >4 层实地阻塞 / `MAX_TEXT=160` 截断 / TypeInfer 实测超阈值 / v2 启动；
 - 关闭：decision 已落稿，EDITOR 签收后本条关闭。
 
@@ -100,7 +100,7 @@ make-dist/check-dist-install/check-seed 全绿
 ### LANG-69 DX 工具链
 
 - Owner：ARCH/REQ
-- 决策：**deferred（带触发条件 + 最小起步范围）**，落稿 [D-089](../decisions/D-089.md)（2026-12-12；待 EDITOR 签收）；
+- 决策：**deferred（带触发条件 + 最小起步范围）**，落稿 [D-089](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-089.md)（2026-12-12；待 EDITOR 签收）；
 - 触发：首个外部采用者提出 IDE 需求 / 2.0 feature freeze / 生态发布后采用率评估；
 - 最小起步：LSP-min（诊断+跳转，复用 `--diagnostics=json`/`--emit-model`）+ `ct fmt`（幂等）；`ct test`/tree-sitter/`ct doc` 后置；
 - 关闭：decision 已落稿，EDITOR 签收后本条关闭。

@@ -6,7 +6,7 @@
 | 评审人 | REQ（主张人） |
 | 结论 | **有条件接受为设计输入；不按原文立项**（约 55% 是现状、25% 与 Ct 取舍冲突、20% 是真增量） |
 | 处置去向 | 语言侧增量：**I1 纳入 v1.2 的 S8a（可砍）**、**I2 不进 v1.2**（架构级，单独立项）；多格式统一层转为包提案，见 [ct-pkg-structured-data-access](../proposals/ct-pkg-structured-data-access.md)。所有者的既有裁定不变：不再单开 v1.3–v1.5/v2.0 规划 |
-| 证据 | [spec §4.64](../language-spec.md)、[D-028](../decisions/D-028.md)、[D-029](../decisions/D-029.md)、[D-013](../decisions/D-013.md)、本文件 §6 的实机探针 |
+| 证据 | [spec §4.64](../language-spec.md)、[D-028](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-028.md)、[D-029](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-029.md)、[D-013](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-013.md)、本文件 §6 的实机探针 |
 
 ## 1 事实核对：已有能力（不必重做）
 
@@ -72,7 +72,7 @@
 > **2026-11-28 更正（ARCH 审定 D-034 §3）**：字符串字面量的静态类型是 `char *`（见 §4.64 /
 > §4.70），所以 `s["name"]` 只命中 `get(char *k) index`；下文样例里的 `Str get(Str k) index`
 > 对字面量键**不命中**，应读作 `Str get(char *k) index`（或先把键绑定为 `Str` 变量）。
-> 这是 D-028“逐字相等、不做隐式转换”的直接结果，不是新增语义；以 [D-034](../decisions/D-034.md)
+> 这是 D-028“逐字相等、不做隐式转换”的直接结果，不是新增语义；以 [D-034](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-034.md)
 > 与 [I2-C1 §10](../design/i2-interface-subscript-construction.md) 为准。
 
 ```ct
@@ -181,6 +181,6 @@ int main(void) {
 
 - [ct-pkg-structured-data-access](../proposals/ct-pkg-structured-data-access.md)（I3 的包提案，交 CTPKG）
 - [spec §4.64](../language-spec.md)（自定义下标协议）
-- [D-028](../decisions/D-028.md)（下标协议 ADR）、[D-029](../decisions/D-029.md)（函子签名糖）
+- [D-028](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-028.md)（下标协议 ADR）、[D-029](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-029.md)（函子签名糖）
 - [adt-patterns §10.5](../design/adt-patterns.md)（`Option` / `Result` 的命名未决）
 - [feature-examples-matrix §1](../planning/feature-examples-matrix.md)（下标与函子的样例现状）

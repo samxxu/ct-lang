@@ -1,7 +1,7 @@
 # D-032 施工卡 · 内部层 C 边界豁免（selfhost/ct-ast + lib/core）
 
 > 中文。REQ 起草 2026-11-28，卡号 `D032-C1`，锚点 `053eee16`。
-> 依据：[D-032](../decisions/D-032.md)（设计）、[卡 §8 CR-V3-1](../phases/v1-PH-2/card.md#8-判据变更记录)（判据）、
+> 依据：[D-032](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-032.md)（设计）、[卡 §8 CR-V3-1](../phases/v1-PH-2/card.md#8-判据变更记录)（判据）、
 > [c-shim-contract N-8](../c-shim-contract.md)、[spec §4.66](../language-spec.md)。
 > **写者：DEV（A 轨道）**；REV 只签收与只读复核；REQ 只验收。
 

@@ -7,7 +7,7 @@
 | 状态 | **rejected** |
 | 证据 | REV 裁决 2 落定（2026-12-18 窗，`review-p42`）：护栏路径、不 bump；复验 `lang32_r2: OK (20 checks)`，见文末「REV 裁决落定」§1 |
 | 锚点 | `v1.7.11`，2026-12-12 |
-| 触发 | 条件式（[D-091](../../docs/decisions/D-091.md)：有编译器行为变化才 bump）；处置待 REV 裁决 2 |
+| 触发 | 条件式（[D-091](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-091.md)：有编译器行为变化才 bump）；处置待 REV 裁决 2 |
 | 窗口 | ~~余项夹具修复 12-17～12-19~~ ✅ 已核实**余项为零**（六夹具在包装件下全 PASS，见文末 §1 更正）；主卡 status 已由 REV 落定为 `rejected` |
 | 来源 | S1-03/S1-05 基线复现 |
 
@@ -90,8 +90,8 @@ $ TMPDIR=/tmp/ctlang-s105 bash selfhost/check-ast.sh
 
 ## 处置（2026-12-12，GLM 记录）
 
-- USER 2026-12-12 初裁：若属行为修复，按 [D-091](../../docs/decisions/D-091.md) 发 `v1.7.12`。
-- DEV 判定表（上表）显示文档化环境下 6 红不复现 → [D-091](../../docs/decisions/D-091.md) §5 已改为**条件式版本动作**：
+- USER 2026-12-12 初裁：若属行为修复，按 [D-091](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-091.md) 发 `v1.7.12`。
+- DEV 判定表（上表）显示文档化环境下 6 红不复现 → [D-091](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-091.md) §5 已改为**条件式版本动作**：
   REV/REQ 若按“不可复现 + 测试卫生护栏”处置，则不 bump、护栏随本条收口；若后续仍有行为变化面，才走 v1.7.12。
 - 本条 `status` 保持 `open`，由 REV/REQ 裁定后更新；DEV 未改 `status`。
 - EDITOR 复签 S1（`judge-p39-2`，2026-12-12）：确认本条不阻塞 S1/S2；`status` 保持 `open`，待 REQ 裁定（建议按非缺陷 `rejected`，guard 记为测试卫生修复、不 bump）。
@@ -103,7 +103,7 @@ REV 窗裁决 2 呈 USER，裁定取**护栏路径**（「接受你的建议」�
 公开 API/受控 shim 修复留在 DEV 队列（S7-02 批 2 前的空隙执行，纯测试卫生，
 随批不单独占号）。行为修复路线（动 SH-158 规则面）否决。见
 [rev-review-window](../../docs/planning/rev-review-window-2026-12.md) 裁决表行 2、
-[D-091](../../docs/decisions/D-091.md) §5。
+[D-091](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-091.md) §5。
 
 ## 护栏批执行记录（DEV，2026-12-15，`4dd4ebc68`，不占号）
 

@@ -188,7 +188,7 @@ safe 包装规则：`/* borrow */` 不保存、不释放、不跨线程；`/* tr
 | 所有权/借用/释放/线程语义 | 本文件 | 单一语义源；与 spec 冲突时以本文件为准，并在同一变更修正 spec |
 | 包作者的线程义务 | [threading-contract](threading-contract.md) | T3 已加 memory-model 总链接与 RC 边界句；逐节引用 T3 后续 |
 | C 边界与 shim 作者义务 | [c-shim-contract](c-shim-contract.md)、spec §4.66 | 本文件 §8 引用其 N/O/E/D/C/A 条款 |
-| 句柄布局与生成符号 | [language-spec](language-spec.md) §4.51/§4.70/§4.71、[D-013](decisions/D-013.md)、[D-016](decisions/D-016.md) | 本文件不重新定义布局；只定义所有权/释放 |
+| 句柄布局与生成符号 | [language-spec](language-spec.md) §4.51/§4.70/§4.71、[D-013](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-013.md)、[D-016](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-016.md) | 本文件不重新定义布局；只定义所有权/释放 |
 
 `.m.ct` 的接口约束：映射单元不得定义函数、不得分配、不得创建 `own`；映射调用是 C 调用，按 §8.3 的 M3 目标应视为 unsafe。每个映射的 C 声明来源必须是可审计的 shim 头（姊妹或显式 `#include`），写明 `/* borrow */`/`/* transfer-in */`/`/* transfer-out */` 与 `/* ctx: isr|task */`；C 侧所有权以 shim 头为准。`Str`/切片跨 `.m.ct` 只走 `const char * + len`；`.data` 只可下标，`to_char_str(buf, cap)` 是唯一复制出口。
 

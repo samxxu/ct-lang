@@ -68,4 +68,4 @@
 - [LANG-31](../../issues/lang/lang-31-const-key-fold.md)（跟踪条）
 - [REQ-INDEXFOLD-1](../planning/requirements-pool.md)
 - [RFC-0000 评估](../reviews/2026-11-27-indexable-rfc-evaluation.md)
-- [spec §4.64](../language-spec.md)、[D-028](../decisions/D-028.md)
+- [spec §4.64](../language-spec.md)、[D-028](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-028.md)

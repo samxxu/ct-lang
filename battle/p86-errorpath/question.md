@@ -2,8 +2,8 @@
 
 - 日期：2026-11-21
 - 状态：**open（待 REVIEW/EDITOR 判决）**
-- 关联：[phase86 卡](../../docs/design/phase86.md) §2 S86c、[D-017](../../docs/decisions/D-017.md)、
-  [D-018](../../docs/decisions/D-018.md)、[p85_spike](../../docs/design/p85_spike.md) §3、
+- 关联：[phase86 卡](../../docs/design/phase86.md) §2 S86c、[D-017](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-017.md)、
+  [D-018](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-018.md)、[p85_spike](../../docs/design/p85_spike.md) §3、
   [p86_errors.md](../../docs/design/p86_errors.md)。
 
 ## 争点

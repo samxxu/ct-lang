@@ -10,7 +10,7 @@
 | 状态 | verified |
 | 负责人 | ARCH（ADR `D-035` 起草，不得缺位）；EDITOR（ADR 签收）；DEV（实施）；REVIEW（复核）；REQ（排期与验收） |
 | 交付窗口 | **v1.2.0 tag 前**（所有者 2026-11-29 追加进本窗口，与 C14 同口径；T+V 均实施，不再拆分取舍） |
-| 处置证据 | ADR [`D-035`](../../docs/decisions/D-035.md) **已无条件签收**（`3dea6723`；起草 `f1043c56`，补待修 `979c1096`）。关键口径：S3 取 (a)——实例方法允许零个显式具名参数（`self` 作 `va_start` 锚点），自由函数/静态方法仍要求具名参数；S4 必须同批改写 spec §4.22/§4.31 的旧否定句；R2 必须 `char *` 候选优先（`CharStr` 已有 `print`/`println`，否则 `"a\0b".print()` 从 1 字节变 2 字节）；**闭环签收**（EDITOR 2026-11-29）：S1–S4 红/绿/收尾 `51b5f96e`/`026589ca`/`b54fa4d1`、`80fd48b3`/`9ed33ebe`/`2fd0cc2e`、`fd61ae0d`/`b3bfd71e`/`dfc9db86`、`87513d33`；F1–F10 修复 `e652201c`/`b7c0c591`（F2）、`3dfba4f2`/`d3500f5e`（F3/F7/F8/F9/F10）、`b519a378`（F4/F5/F6）、`741c0f8d`/`e211a0dd`（F1）；处置记录 `b3967cd8`；REV 两轮报告 `4f6da485`/`a0a56661`；门禁 `check-all: OK (8 hard gates green)`、`lang32_r2` 20 / `lang32_t` 30 / `lang32_v` 22、g0/g1/g6 OK |
+| 处置证据 | ADR [`D-035`](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-035.md) **已无条件签收**（`3dea6723`；起草 `f1043c56`，补待修 `979c1096`）。关键口径：S3 取 (a)——实例方法允许零个显式具名参数（`self` 作 `va_start` 锚点），自由函数/静态方法仍要求具名参数；S4 必须同批改写 spec §4.22/§4.31 的旧否定句；R2 必须 `char *` 候选优先（`CharStr` 已有 `print`/`println`，否则 `"a\0b".print()` 从 1 字节变 2 字节）；**闭环签收**（EDITOR 2026-11-29）：S1–S4 红/绿/收尾 `51b5f96e`/`026589ca`/`b54fa4d1`、`80fd48b3`/`9ed33ebe`/`2fd0cc2e`、`fd61ae0d`/`b3bfd71e`/`dfc9db86`、`87513d33`；F1–F10 修复 `e652201c`/`b7c0c591`（F2）、`3dfba4f2`/`d3500f5e`（F3/F7/F8/F9/F10）、`b519a378`（F4/F5/F6）、`741c0f8d`/`e211a0dd`（F1）；处置记录 `b3967cd8`；REV 两轮报告 `4f6da485`/`a0a56661`；门禁 `check-all: OK (8 hard gates green)`、`lang32_r2` 20 / `lang32_t` 30 / `lang32_v` 22、g0/g1/g6 OK |
 
 ## 1 决定（所有者 2026-11-29）
 
@@ -88,8 +88,8 @@ R 必须限定范围：**只对字符串字面量**按编译期已知长度物�
 
 - [language-spec §4.22 变参函数](../../docs/language-spec.md)、[§4.31 变参函数指针](../../docs/language-spec.md)
 - [c-shim-contract A-7](../../docs/c-shim-contract.md)（变参跨边界与 shim 包装）
-- [D-030 / §4.78](../../docs/decisions/D-030.md)（`print` / `println` 的零分配出口）
-- [D-034](../../docs/decisions/D-034.md)（`index` 上下文修饰词——本项不采用该机制，仅作对照）
+- [D-030 / §4.78](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-030.md)（`print` / `println` 的零分配出口）
+- [D-034](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-034.md)（`index` 上下文修饰词——本项不采用该机制，仅作对照）
 - [requirements-pool REQ-PRINT-T1](../../docs/planning/requirements-pool.md)
 
 ## 8 处置（DEV，2026-11-29；S1 → S2 → S3 → S4，按 D-035 与 §5）
@@ -127,7 +127,7 @@ R 必须限定范围：**只对字符串字面量**按编译期已知长度物�
 原始 stderr，rc/stdout 不变、自由函数与 `.m.ct` 静态 recipe 静默）。
 
 **errata（本版有意收窄）**：`{expr}` 只支持 `{ident}` / `{a.b.c}`；调用、运算符、下标按 D035-4
-拒绝。扩展触发条件记在 [D-035 §2 D2.2 / §11](../../docs/decisions/D-035.md)（需求 + 可重入解析
+拒绝。扩展触发条件记在 [D-035 §2 D2.2 / §11](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-035.md)（需求 + 可重入解析
 或分段 token + 求值/所有权/诊断定稿，三者同时满足才另立卡）。
 
 **门禁（最终树）**：
@@ -293,7 +293,7 @@ F7 的每值位置单条与列、F10 的复合初值、F1 的三模式一致）�
 > 状态 `verified` 依 REV 两轮复核：[初评](../../docs/reviews/2026-11-29-lang32-rev.md)（`4f6da485`，S2/S3 不通过、
 > S1/S4 条件通过）与[复核](../../docs/reviews/2026-11-29-lang32-rev2.md)（`a0a56661`，**F1–F10 全部关闭、
 > S1–S4 可 verified、LANG-32 可 closed**，门禁末行 `check-all: OK (8 hard gates green)`）。
-> EDITOR 只落状态与证据，不改正文判据；ADR [`D-035`](../../docs/decisions/D-035.md) 的技术裁定未动；S1–S4 的
+> EDITOR 只落状态与证据，不改正文判据；ADR [`D-035`](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-035.md) 的技术裁定未动；S1–S4 的
 > 结论归 REV，本段不替代复核。
 
 | 项 | 落点 |

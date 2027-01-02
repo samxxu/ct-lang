@@ -385,7 +385,7 @@ int main(void)
 - **优先级**：字段命中且类型没有匹配的实例 `get(char *)` → 折叠；字段与 `get` 同时命中 → 编译期
   歧义硬错（D031-1）；字段未命中但有 `get` → 交回既有 `get` 解析；两者都没有 → 未知字段硬错（D031-2）。
 - 规范见 [language-spec §4.79](language-spec.md#479-常量键折叠v1-ph-2-s8a仅-ct-ast)，裁定见
-  [D-031](decisions/D-031.md)。
+  [D-031](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-031.md)。
 
 I2（接口值下标 `s[k]` / `s[k] = v`）是另一套机制，见 §6.1；两者边界是「struct 字段读」vs
 「trait 的 `index` 方法槽」，§4.79 / §4.80 有逐条对照。
@@ -2555,7 +2555,7 @@ int main(void)
 - 实现：数据通道是 `fwrite` / `fputc`（`char *` 是 `fputs` / `fprintf`），不经过 `va_list`；
   `char *printf` 直接是 C `printf`；`Str` / `String.printf` 才走 `ct_str_emit`。
   `ct_str_emit_cstr` 已删除。
-- 完整规范见 [spec §4.78](language-spec.md)，裁定见 [D-039](decisions/D-039.md)；
+- 完整规范见 [spec §4.78](language-spec.md)，裁定见 [D-039](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-039.md)；
   花括号模板写法见 §22.2。
 
 ### 22.2 模板字面量：唯一入口 `.format()`（LANG-32 / LANG-37，v1.2 起可用）
@@ -2600,7 +2600,7 @@ int main(void)
   进尾时 stderr 有一条 `ctc: warning: … passed through unchecked …`；错误在运行期才暴露，责任
   在调用方。trait 与 impl 的 `...` 必须一致（D035-7），闭包不能进尾（D035-8）。
 - 规范：[spec §4.82](language-spec.md)（`.format()` / `print_to`）、[§4.83](language-spec.md)
-  （方法变参）；裁定 [D-035](decisions/D-035.md)。
+  （方法变参）；裁定 [D-035](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-035.md)。
 
 ### 22.3 UTF-16 类型对：`U16String` / `U16Str`（Phase 80，v0.80.0 起可用）
 

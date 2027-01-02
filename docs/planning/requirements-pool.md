@@ -464,7 +464,7 @@ v0-PH-52 的 D52-6 指向本条。
 | `last-touched` | 2026-12-07 |
 | `block` | 无（本仓段 J-6 已 29 通过 / 0 缺失 / 0 部分） |
 
-> 方向与契约见 [pointer-free-v2](../proposals/pointer-free-v2.md)，裁定见 [D-011](../decisions/D-011.md)，
+> 方向与契约见 [pointer-free-v2](../proposals/pointer-free-v2.md)，裁定见 [D-011](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-011.md)，
 > phase 排期见 [pointer-free-phase-plan](pointer-free-phase-plan.md)。实现方案不在本池展开。
 
 ## REQ-STD-COVER-1 — 消费者无需为空 shim 付费（std 覆盖）
@@ -473,7 +473,7 @@ v0-PH-52 的 D52-6 指向本条。
 | --- | --- |
 | `id` | `REQ-STD-COVER-1` |
 | `what` | `ct-pkg/std` 补齐日常任务所需能力（打印、字符串比较与查找、内存与缓冲、文件读写、时间/环境），使普通消费者在 strict C 边界下完成常见任务时**不需要写 `.shim.h`、也不需要直接调 libc**。 |
-| `why` | strict 的本意是让"直接调 C"留痕，而不是让每个消费者为 `printf`/`strcmp`/`fopen` 各写一个空 shim。2026-11-28 排查 selfhost 时确认：63/66 个 shim 只有 `#include`；同样的成本会落在消费者身上。编译器侧的豁免只解决 selfhost（[D-032](../decisions/D-032.md)），消费者侧的答案是 std 覆盖，而不是放宽 strict。 |
+| `why` | strict 的本意是让"直接调 C"留痕，而不是让每个消费者为 `printf`/`strcmp`/`fopen` 各写一个空 shim。2026-11-28 排查 selfhost 时确认：63/66 个 shim 只有 `#include`；同样的成本会落在消费者身上。编译器侧的豁免只解决 selfhost（[D-032](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-032.md)），消费者侧的答案是 std 覆盖，而不是放宽 strict。 |
 | `priority` | P2 |
 | `status` | `planned`（待 CTPKG 评估；已随 D-032 提出） |
 | `owner` | CTPKG（包侧实施）；REQ（需求验收） |
@@ -491,7 +491,7 @@ v0-PH-52 的 D52-6 指向本条。
 | `what` | 把 emitter 生成 C 名与类型文本时对符号表的直接读取（`sym->funcs[i].cname`、参数/返回类型文本、trait 方法返回类型等）改为消费 `LModulePlan` 的"拼写表"；`write_abi_header`、`emit_drop_defs`、map prologue 不再查 `Symbols`。 |
 | `why` | S8 已把"选择"（哪些导出、哪些 Drop、哪些 map）迁入 plan，"拼写"仍是最后一条 emitter→Symbols 依赖；它挡住 emitter 的独立复用与多后端演进，也让 S8 的"emitter 只消费 LModule"无法真正成立。无用户可见收益，属架构债。 |
 | `priority` | P3 |
-| `status` | `done`（DEV 2026-12-03 实施 S1–S4：`356071f6` / `c3b6f5ef` / `f540c803` / `663230cf`，seed 各随片重建；三条路径零 `Symbols` 读取、生成 C 逐字节不变；REV 2026-12-03 复核通过（[报告](../reviews/2026-12-03-q7-rev.md)），随 hotfix **v1.2.5** 交付。ADR [`D-033`](../decisions/D-033.md) 2026-11-29 无条件签收（`23eaab8d`）） |
+| `status` | `done`（DEV 2026-12-03 实施 S1–S4：`356071f6` / `c3b6f5ef` / `f540c803` / `663230cf`，seed 各随片重建；三条路径零 `Symbols` 读取、生成 C 逐字节不变；REV 2026-12-03 复核通过（[报告](../reviews/2026-12-03-q7-rev.md)），随 hotfix **v1.2.5** 交付。ADR [`D-033`](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-033.md) 2026-11-29 无条件签收（`23eaab8d`）） |
 | `owner` | ARCH（ADR `D-033` 起草，不得缺位）；EDITOR（ADR 签收）；DEV（实施）；REV（复核）；REQ（排期 + 验收） |
 | `last-touched` | 2026-12-03 |
 | `block` | 需新 ADR（拟 `D-033`）定义拼写表字段与不变量；ADR 由 ARCH 起草、EDITOR 签收，签收后 REQ 排期；实施排在 S8B-REM-1 R8（同属 `backend/emit`）之后，避免同文件集冲突；v1.3 取消后固定为 hotfix **v1.2.5** |
@@ -626,7 +626,7 @@ v0-PH-52 的 D52-6 指向本条。
 | `what` | 按产物口径分两类：**自用面**（默认 `ct build` 可执行、`--emit-c=multi/single`、compile 模式）不得包含从入口不可达的 Ct 函数、方法与 vtable 槽，运行时（`lib/core`）只发实际被用户代码或其传递调用触达的定义与声明；**契约面**（`ct build --lib` + `.abi.h`）必须全量——所有已加载单元、所有 `pub`、所有实例/vtable，不得依赖任何 consumer 或本次调用图。 |
 | `why` | 用户 2026-12-04：3 行 `hello.ct` 的 `--emit-c=single` 产物 636 行，用户会据此判断编译器代码质量差。实测根因不是运行时本身必需，而是活性判定只到单元级、发射器整单元输出：`String.h.ct` 629 行在只用 `println()` / `release()` 时也全量进入产物。体积应当反映真实依赖，而不是源文件的组织方式。 |
 | `priority` | **P1（用户可见质量；`v1.2.6` 代码生成批，不晚于 `1.3.0`）** |
-| `status` | `done`（DCE 批次 2026-12-04 复核：SH-133 / SH-135 / SH-136 / TEST-31 / TEST-32 `verified`，SH-134 实测后 `rejected`；逐字节口径由 [D-038](../decisions/D-038.md) 授权；报告 [2026-12-04-dce-batch-rev](../reviews/2026-12-04-dce-batch-rev.md)） |
+| `status` | `done`（DCE 批次 2026-12-04 复核：SH-133 / SH-135 / SH-136 / TEST-31 / TEST-32 `verified`，SH-134 实测后 `rejected`；逐字节口径由 [D-038](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-038.md) 授权；报告 [2026-12-04-dce-batch-rev](../reviews/2026-12-04-dce-batch-rev.md)） |
 | `owner` | REQ（待指派）；DEV；VERIFY（体积/符号证据）；REV（golden 签收） |
 | `last-touched` | 2026-12-04 |
 | `block` | 空（未阻塞；SH-134 已按实测 `rejected`，见该卡 §7） |
@@ -669,7 +669,7 @@ v0-PH-52 的 D52-6 指向本条。
 | `what` | `Str` / `String` / `CharStr` 的 `print` / `println` 只写字节：接收者的 `ptr`/`len` 或 NUL 终止内容原样输出，`%`（含 `%n`）与内嵌 `\0` 都是数据，不经 `va_list`、不调用格式化 kernel；`println` 只在末尾补一个 `\n`。格式化必须显式使用 `printf(...)`：`char *` 直映射 C `printf`，`Str` / `String` 经长度感知的格式路径；`printf` 不自动换行。数据通道的生成 C 不得依赖 `ct_str_emit` / `ct_str_emit_cstr`。 |
 | `why` | 2026-12-04 所有者指出：`"hello".println()` 本应接近纯 C，却被 `ct_str_emit_cstr` 适配层承接；`println` 同时承担“写数据”和“格式化”两种语义，既让 hello 产物带上 shim，也让不可信文本存在格式串解释风险。拆开后，数据路径零 shim、`%`/`\0` 安全；格式解释变成显式 `printf` 的选择。 |
 | `priority` | **P1（用户可见的产物质量与安全边界；`1.3.0` 破坏性 MINOR 窗口）** |
-| `status` | `done`（`994b604ef`；[D-039](../decisions/D-039.md) 已定；LANG-30 / LANG-35 的格式化旧语义由本条取代，测试与文档已迁移） |
+| `status` | `done`（`994b604ef`；[D-039](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-039.md) 已定；LANG-30 / LANG-35 的格式化旧语义由本条取代，测试与文档已迁移） |
 | `owner` | REQ（口径）；ARCH（D-039 / §4.78）；DEV（Str/String/CharStr 与 shim）；VERIFY（字节/格式/负例）；REV（golden 与 release 签收） |
 | `last-touched` | 2026-12-04 |
 | `block` | 空（未阻塞；破坏性变更随 `1.3.0` 发布） |
@@ -700,7 +700,7 @@ v0-PH-52 的 D52-6 指向本条。
 
 ### 来源
 
-用户 2026-12-04 拍板（「Printf 的目标是没有任何代码作为 SHIM。也就是直接生成的是纯 C 代码。但是现在的 println 做不到啊，加了自己的 SHIM 实现。」）+ [D-039](../decisions/D-039.md) + 本仓实测（`hello_str` 636 → 117 行；`hello_lit` 21 行，`println` 走 `fprintf`）。
+用户 2026-12-04 拍板（「Printf 的目标是没有任何代码作为 SHIM。也就是直接生成的是纯 C 代码。但是现在的 println 做不到啊，加了自己的 SHIM 实现。」）+ [D-039](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-039.md) + 本仓实测（`hello_str` 636 → 117 行；`hello_lit` 21 行，`println` 走 `fprintf`）。
 
 ## REQ-PKG-CSTD-1 — 包的 C 标准必须可声明、可传播、可诊断
 
@@ -805,7 +805,7 @@ Comparison<int>::min(__args);
 | `last-touched` | 2026-12-09 |
 | `block` | `v1.4.1` 收口后开工（与 REF-4 R4-4 串行：`v1.4.1 → v1-PH-5 → REF-4`） |
 
-> 决策：[D-057](../decisions/D-057.md)（2026-12-09，已签发：`v1.5.0` MINOR、硬切、
+> 决策：[D-057](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-057.md)（2026-12-09，已签发：`v1.5.0` MINOR、硬切、
 > 5 个 C 符号全部改为 `ct_ast_Arena_*`、删除 `ArenaOps`、恢复 `v1-PH-5` 的 PN-7 登记偏离）。
 > 设计与迁移清单：[ARCH 方案](../design/static-method-unify.md) §2–§6。
 > 不做什么：不改 ADT 构造 `Type.Variant`、不改 `.abi.h` 导出面、不提供 `ct migrate`、
@@ -824,7 +824,7 @@ Comparison<int>::min(__args);
 | `last-touched` | `2026-12-10` |
 | `block` | 无（已解冻并收口）；REF-3c O7.6 的规则前置已满足，可开窗。 |
 
-> 决策：[D-064](../decisions/D-064.md)（只放宽指针型临时接收者；`E-LOWER-001` 文案/码不改）。
+> 决策：[D-064](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-064.md)（只放宽指针型临时接收者；`E-LOWER-001` 文案/码不改）。
 > 问题、红/绿证与负例：[LANG-61](../../issues/lang/lang-61-method-on-temporary.md)。
 > 消费方：[REF-3c](ref3c-free-function-closeout.md) O7.6（`Symbols` 方法化，1,058 处调用点不改）。
 
@@ -836,14 +836,14 @@ Comparison<int>::min(__args);
 | `what` | 把 `selfhost/ct-ast` 的 95 个基线单元、1,425 条未标自由函数逐条处置为实例方法、静态方法/工厂或明确无状态 namespace；仅 `ffi`/`entry`/`callback`/`test` 可标 `ct-free:`，`pure`/`factory` 不得作为例外。出口是 `free_fn_check` 报 `0 legacy` **且** `pure=0`（含 O7.11 的 23 条 tagged-only 单元 `pure`），`type_level_check` 保持 `0 pinned / 0 new`。 |
 | `why` | REF-3 的 O0–O6 以“按子系统下降 + 不涨”为验收，O6 后没有 O7；`ct-free-baseline.tsv` 只是只缩不涨的棘轮，不逼归零。REF-3b 只覆盖 79 个行为类型，`row` 记录上的 1,425 条自由函数不在其判据内，所以类型级绿与 unit 级 1,425 并存。计划见 [REF-3c](ref3c-free-function-closeout.md)；历史口径见 [REF-3](ref3-oo-unitization.md) 与 [REF-3b](ref3b-type-level-oo.md)；开工判定见 [阻塞审计](../reviews/2026-12-10-ref3c-blocker-audit.md)。 |
 | `priority` | `P2`（结构维护；不阻塞发布；所有者 2026-12-10 已确认全量 `untagged = 0` 口径） |
-| `status` | `planned`（[REF-3c](ref3c-free-function-closeout.md)；[D-067](../decisions/D-067.md) 已裁定 B1–B4/B6–B12；B5 已裁（所有者 2026-12-10：`Symbols` 方法化）；O7.6 依赖 [LANG-61](../../issues/lang/lang-61-method-on-temporary.md)；O7.0 工具/壳待落地） |
+| `status` | `planned`（[REF-3c](ref3c-free-function-closeout.md)；[D-067](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-067.md) 已裁定 B1–B4/B6–B12；B5 已裁（所有者 2026-12-10：`Symbols` 方法化）；O7.6 依赖 [LANG-61](../../issues/lang/lang-61-method-on-temporary.md)；O7.0 工具/壳待落地） |
 | `owner` | REQ（口径/验收）；ARCH（对象边界/裁定）；DEV（O7.0–O7.11）；VERIFY（门禁/seed/goldens）；REV/EDITOR（签收） |
 | `last-touched` | `2026-12-10` |
-| `block` | **O7.6 冻结（依赖 LANG-61）**：B5 已由所有者 2026-12-10 裁为方法化（9 方法 + 14 inline + 6 private、删 10 条 facade 例外、1,058 处调用点不改），规则细节在 [D-064](../decisions/D-064.md)；B1–B4/B6–B12 已由 D-067 落定；O7.0 剩余为 `type_cap_report` 与 companion 壳落地，不是裁定。 |
+| `block` | **O7.6 冻结（依赖 LANG-61）**：B5 已由所有者 2026-12-10 裁为方法化（9 方法 + 14 inline + 6 private、删 10 条 facade 例外、1,058 处调用点不改），规则细节在 [D-064](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-064.md)；B1–B4/B6–B12 已由 D-067 落定；O7.0 剩余为 `type_cap_report` 与 companion 壳落地，不是裁定。 |
 
 > 出口口径与批次划分见 [REF-3c](ref3c-free-function-closeout.md) §2.2/§4.1；本条目只登记“做什么、为什么、优先级”，不重复实现方案。
 > 2026-12-10 审计新增 O7.0（前置）与 O7.11（tagged-only 单元 `pure` 收口）：这三个单元的 54 条 tagged 不在 1,425 baseline 内，其中 23 条 `pure` 是 `pure=0` 出口的必要补充。
-> 裁定：[D-067](../decisions/D-067.md)（B1–B4/B6–B12 已签）；B5 由所有者 2026-12-10 改判为方法化，规则细节见 [LANG-61](../../issues/lang/lang-61-method-on-temporary.md) / [D-064](../decisions/D-064.md)；O7.6 冻结至 LANG-61 落地。
+> 裁定：[D-067](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-067.md)（B1–B4/B6–B12 已签）；B5 由所有者 2026-12-10 改判为方法化，规则细节见 [LANG-61](../../issues/lang/lang-61-method-on-temporary.md) / [D-064](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-064.md)；O7.6 冻结至 LANG-61 落地。
 
 ## REQ-CAP-CONV-1 — 既有超限类型 cap 收敛与 row 归位
 
@@ -858,7 +858,7 @@ Comparison<int>::min(__args);
 | `last-touched` | `2026-12-12` |
 | `block` | **OO S7 收口后；C0 去重复核先行**——2026-12-12 排期裁定（USER 批准）：原 provisional `2027-04-20` 与 OO S2–S7（03-08～07-10）撞车，改 S7 后接续；SH-178/179/180（02-23～03-06，D-090 轨道）为本卡前三刀；C0 复核对照 S 批次已消超限重估 70–130 天。 |
 
-> 来源：[D-067](../decisions/D-067.md) §2；[O7.0 裁定设计](../design/ref3c-o70-rulings.md) §1。
+> 来源：[D-067](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-067.md) §2；[O7.0 裁定设计](../design/ref3c-o70-rulings.md) §1。
 > 独立卡：[REQ-CAP-CONV-1 卡](req-cap-conv-1-card.md)——估时 **70–130 个工作日**（C0 3–5 + C1 20–40 + C2 21–42 + C3 17.5–35 + C4 8–12 + C5 1–3，按 70–130 归档）；provisional 自 `2027-04-20` 起，不承诺结束日期。
 > 出口关系：REF-3c 只要求新增/增长面 ≤12；31 个既有超限类型与 35 个 `row` 带方法类型在本卡收敛，**不是 REF-3c 的出口**。
 

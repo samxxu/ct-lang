@@ -18,7 +18,7 @@ LANG-79 Wave 0（E1+E2+E3 + D-79 追加 A1/A3/A5/A6，D-80 修订）卡面窗口
 
 - 触发：B-5（USER 2026-12-31 指令："这些未定的问题，你 battle 确定一下吧"）。
 - 当前 HEAD：`bba1496b5`。
-- 相关 Issue/CR：[LANG-79 卡](../../issues/lang/lang-79-adt-match-ergonomics-wave0.md)、[D-104](../../docs/decisions/D-104.md)、[D-80](../../docs/decisions/D-080.md)、[master-schedule §5.2](../../docs/planning/master-schedule.md)。
+- 相关 Issue/CR：[LANG-79 卡](../../issues/lang/lang-79-adt-match-ergonomics-wave0.md)、[D-104](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-104.md)、[D-80](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-080.md)、[master-schedule §5.2](../../docs/planning/master-schedule.md)。
 
 ## 逐条判据（J-1…）
 

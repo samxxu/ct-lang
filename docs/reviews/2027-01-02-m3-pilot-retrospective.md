@@ -3,9 +3,9 @@
 - 日期：2027-01-02
 - 作者：规划席（本文档线交付，不占源码席）
 - 复核：REV 待办
-- 关联：[D-134](../decisions/D-134.md)（多工作区治理）· [D-135](../decisions/D-135.md)
-  （席位抽象与轮转）· [D-136](../decisions/D-136.md)（重锚补排）·
-  [D-137](../decisions/D-137.md)（双席启动与 trunk 试行）·
+- 关联：[D-134](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-134.md)（多工作区治理）· [D-135](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-135.md)
+  （席位抽象与轮转）· [D-136](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-136.md)（重锚补排）·
+  [D-137](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-137.md)（双席启动与 trunk 试行）·
   [MULTIWS-1 卡](../../issues/ci/multi-workspace-parallelism.md)
 
 ## 1. 试点目标 vs 实际执行（如实记账）

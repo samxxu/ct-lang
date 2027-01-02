@@ -3,7 +3,7 @@
 | 项 | 值 |
 | --- | --- |
 | 性质 | 跨仓契约（需求与计划）；不占 phase |
-| 契约版本 | **v1.4（2026-12-07）**；PKG-16 契约面确认；裁定见 [D-014](../decisions/D-014.md)，评估见 [提案评估](../reviews/2026-11-20-pkg-contract-proposal-eval.md) |
+| 契约版本 | **v1.4（2026-12-07）**；PKG-16 契约面确认；裁定见 [D-014](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-014.md)，评估见 [提案评估](../reviews/2026-11-20-pkg-contract-proposal-eval.md) |
 | 日期 | 初稿 2026-11-19；v1 修订 2026-11-20；v1.4 修订 2026-12-07 |
 | 适用 | ct-lang 的 `ct get` / `ct install` / `ct update` / `ct verify` / `ct.lock`；ct-pkg/index 的 `tools/package.sh` / `refresh-index.sh` / `verify-index.sh` / `index` / `repos.txt` |
 | 不适用 | 包内 API、构建系统、索引 CI 的具体实现细节 |
@@ -502,7 +502,7 @@ ct index refresh --packages <list> --out <index> [--check]
 | `ct.pkg` 键、tag 规则、预检 | ct-pkg 包仓 + index 仓 | 索引生成器先接受，包仓再发布 |
 | 索引行格式、生成/回放脚本 | ct-pkg/index | 全量 `verify-index` + Ct 侧兼容 |
 | `ct pkg` 边界 | ct-lang（需求方 2026-11-19 定稿 B′） | 复开透传必须显式登记并覆盖既有裁决 |
-| 契约 v1 条款与测试向量 | ct-lang（REQ） | 改条款同时改向量与 conformance；见 [D-014](../decisions/D-014.md) |
+| 契约 v1 条款与测试向量 | ct-lang（REQ） | 改条款同时改向量与 conformance；见 [D-014](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-014.md) |
 | `ct index verify`（只读） | ct-lang（DEV，v0-PH-83） | 不改发布边界；只读回放索引行 |
 | conformance 数据与 runner | ct-lang（REQ/DEV） | 版本化数据；shell 与 Ct 共用 |
 | Linux x64 产物 / 稳定 URL | ct-lang（发布工程） | 每 MINOR 一版 + sha256；若 index CI 消费，按具体版本固定并校验 `.sha256`，不接受无摘要或滚动 `latest`；当前 index CI 不调用 `ct`（PKG-16） |
@@ -512,7 +512,7 @@ ct index refresh --packages <list> --out <index> [--check]
 
 | 版本 | 日期 | 内容 |
 | --- | --- | --- |
-| v1 | 2026-11-20 | 按 [D-014](../decisions/D-014.md) 七项裁定：维持 B′、判据归属矩阵、契约并入本文、单索引（I13）、五字段按行硬错（改 I12）、最小 CI 产物、v0-PH-83 排期；新增 §3.3 digest 伪代码与 3 组向量、§4.1.1 spec/版本选择、§6.1 判据归属矩阵、Q6–Q8 |
+| v1 | 2026-11-20 | 按 [D-014](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-014.md) 七项裁定：维持 B′、判据归属矩阵、契约并入本文、单索引（I13）、五字段按行硬错（改 I12）、最小 CI 产物、v0-PH-83 排期；新增 §3.3 digest 伪代码与 3 组向量、§4.1.1 spec/版本选择、§6.1 判据归属矩阵、Q6–Q8 |
 | v1.1 | 2026-11-21 | v0-PH-83 S83a：§3.3 三组向量补全字节并重新实测（v1 的向量 2/3 缺输入、不可复现）；§4.1.1 补 MVS 实例；新增 §4.4 `ct index verify`（IV-1…IV-7、输出/JSON/退出码）；§6.1 按 index@0cdb132 基线定稿（缺原文编号显式标为未分配）；§7 退出码与 §10 Q8 同步 |
 | v1.2 | 2026-11-21 | PKG-14 修复：§4.4 补“输入必须是普通文件（stat+S_ISREG）、ferror、`--json` 退出 2 也为失败”；§7/§9 同步；FIFO 在 open 前拒绝 |
 | v1.3 | 2026-11-23 | PKG-18 本地切片：新增 §4.5 `ct index refresh`（包清单输入、六字段输出、排序、`--check`、原子替换、错误分类与退出码）；明确不联网、不回放、不退场 shell 链 |

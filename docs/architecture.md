@@ -18,7 +18,7 @@ $ ./ct -v
 - 改动 ct-ast 源码后，用 seed 构建的 `ct` 重建（`selfhost/seed-ct.sh` / `ct build`）。
 - **bootstrap 与 selfhost 的重复是设计成本（FR-25，2026-12-02 拍板 A）**：`bootstrap/ct-ast/**`
   是冻结 seed 生成的 C，必然与 `selfhost/ct-ast/**` 存在约 4.6M / 12 万行级的重复；这是
-  [D-022](decisions/D-022.md) 自举链的固有成本，不是实现缺陷，**不立项压缩**。seed 只能由
+  [D-022](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-022.md) 自举链的固有成本，不是实现缺陷，**不立项压缩**。seed 只能由
   `selfhost/gen-seed.sh` 重建，禁止手改；若将来要压缩，必须先改自举链并单独立项，不在补丁或
   常规 phase 内顺手做。
 

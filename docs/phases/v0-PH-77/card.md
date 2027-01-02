@@ -10,7 +10,7 @@ version-minor: 77
 > **状态：完成（S0–S5 / E77-1–E77-8；`v0.77.0`）**（2026-11-19 立项并收口）。
 > **前置**：v0-PH-76 先收口；两卡无技术依赖，但按号顺序执行，不插队。
 > **布局说明**：phase-ID 迁移已执行（DOC-74 / DOC-83，D-019），本卡位于 `docs/phases/v0-PH-77/card.md`。
-> **依据**：需求方 2026-11-19 裁定；[D-010](../../decisions/D-010.md)；[PKG 索引审计](../../reviews/2026-11-17-pkg-index-audit.md)；
+> **依据**：需求方 2026-11-19 裁定；[D-010](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-010.md)；[PKG 索引审计](../../reviews/2026-11-17-pkg-index-audit.md)；
 > [battle index-install-1](../../../battle/index-install-1/verdict.md)；[AGENTS 包表](../../../AGENTS.md)。
 
 ## 0 卡片字段（冻结）
@@ -58,7 +58,7 @@ version-minor: 77
 | 障碍 | 处置 |
 | --- | --- |
 | 原「前置 v0-PH-76」 | 按号顺序：v0-PH-76 先开卡（`v0.76.0`），本卡随后（`v0.77.0`）；两卡无技术依赖但不插队 |
-| S0 决策未落 | 已落 [D-010](../../decisions/D-010.md)（官方身份、裸名、pin 表、迁移、`ct pkg` B′） |
+| S0 决策未落 | 已落 [D-010](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-010.md)（官方身份、裸名、pin 表、迁移、`ct pkg` B′） |
 | 外部 std/索引未对齐 | 只阻塞 E77-8 与收口，不阻塞 S0–S4；S5 单独验收 |
 | 版本位 | `phase = MINOR`（PN-2）：v0-PH-76 → `v0.76.0`、v0-PH-77 → `v0.77.0`，不做偏移 |
 | phase-ID 迁移未完成 | 按既有偏差使用 legacy 路径，不阻塞 |

@@ -5,7 +5,7 @@
 | 席位 | ARCH（规格）；DEV 实现；VERIFY 复跑 |
 | 性质 | **规格 + 基线重钉**，不是实现；`module_check.py` / `direct_read_check.py` 尚未存在，`fn_size.py` 已有 `--check`/`--selftest` |
 | 基线 | 发布树 `2d444630f`（= HEAD `3ea2d5e85` 的代码侧；v1.3.1）；评审树 `6761f225f` 仅用于对照 |
-| 依据 | [REF-1 方案 §2/§5/§8/§10](selfhost-refactor-plan.md) · [REF-1 路线 §2/§3](selfhost-refactor-roadmap.md) · [判决书](../../battle/selfhost-refactor-1/verdict.md) · [D-040](../decisions/D-040.md) · [REF-1 卡](ref1-workstream.md) |
+| 依据 | [REF-1 方案 §2/§5/§8/§10](selfhost-refactor-plan.md) · [REF-1 路线 §2/§3](selfhost-refactor-roadmap.md) · [判决书](../../battle/selfhost-refactor-1/verdict.md) · [D-040](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-040.md) · [REF-1 卡](ref1-workstream.md) |
 | 不占位 | 不 bump 版本；不开工 W1；工具未实现前不得把本节命令写成“已可跑” |
 
 ## 0 一页结论
@@ -81,7 +81,7 @@ python3 tools/module_check.py --selftest
 >
 > **D-050（2026-12-06）**：E5-7 的类型门禁改为 ①`--types` 真实清单（与树声明和 module.toml
 > 双向互含）②无空壳 ③`--limits --fields 12 --methods 12` 对 `value/session/host` 零违规；
-> `kind=row` 按 [D-048](../decisions/D-048.md) §5 豁免。**不设 108 硬门，也不把 284 当
+> `kind=row` 按 [D-048](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-048.md) §5 豁免。**不设 108 硬门，也不把 284 当
 > 「只降不升」棘轮**：把超限类型拆成真实子记录会让行数增加，这是允许的；为凑数合并/预造
 > 空壳才是失败。清单文件为 `selfhost/types.tsv`。
 | `--two-instance` | 每个 value/session/host 类型有 `test/ast/two_instance/<type>.ct` 夹具：`TWO-INSTANCE: <Type>` 标记、两个实例/句柄声明（或构造调用）、一条不变量断言；`row` 类型免。W12 起 `Symbols`/`TmplReg`/`InstReg`/`ImplReg`/`AdtReg`/`AliasExport` 还必须是真构造夹具（`TWO-INSTANCE-REAL` + 两次 `symbols_new` + 不别名断言） | 30 行，6 个真构造 |
@@ -95,7 +95,7 @@ python3 tools/module_check.py --selftest
 > `--opaque` 补成“impl 方法 + `} use <Trait>;` 原型”的计数（负例在 `--selftest`），
 > `ArenaOps` 收到 5 个方法；`Lexer` 6/6、`Symbols` 9/10。**生成头外部函数**
 > （`Lexer` 43 / `Arena` 16 / `Symbols` 202）仍是 D-045 §4 的 W3 规模调用点迁移债，
-> 不因 `--opaque` 绿而写成“6/5 全部达成”。见 [D-045](../decisions/D-045.md)。
+> 不因 `--opaque` 绿而写成“6/5 全部达成”。见 [D-045](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-045.md)。
 > **W12（2026-12-07）已结清**：`--externals` 6/5/10、`--opaque` 6/1/0，两命令同时 rc=0。
 >
 > **W2 注（双实例）**：R6-2d 实现了 `--two-instance`：25 个 value/session/host 类型

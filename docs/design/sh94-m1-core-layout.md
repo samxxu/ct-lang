@@ -5,7 +5,7 @@
 > （见 [phase85 卡](../../docs/phases/v0-PH-85/card.md) 之后的第一轮提交）。
 > 本轮处理**方法**：把 `pub struct` 与 trait 抽到 `<Subsystem>Core.h.ct`，再把整段
 > `impl` 方法组搬到按职责命名的子单元。
-> 判据依据：[D-017](../decisions/D-017.md) B1（接口可变、状态暴露、命名）、
+> 判据依据：[D-017](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-017.md) B1（接口可变、状态暴露、命名）、
 > A3（函数体哈希集合不变）、A4（不新增环）、A1（两级逐字节）；
 > 任务出处：[SH-94](../../issues/selfhost/sh94-giant-units-duplicate-constants.md)、
 > [v1-PH-1 卡](../phases/v1-PH-1/card.md) S1。

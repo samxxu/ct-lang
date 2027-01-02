@@ -6,7 +6,7 @@
 | 定性 | 语言面特性集合（设计已定；不是 `ct/json` 包工作） |
 | 严重度 | High（涉及 parser / Symbols / Emitter / 语义 / 容量） |
 | 锚点 | v0.88.3（2026-11-23） |
-| 依据 | [D-021](../../docs/decisions/D-021.md)、[JSON v1.1 提案评估](../../docs/reviews/2026-11-23-json-v11-proposal-eval.md) |
+| 依据 | [D-021](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-021.md)、[JSON v1.1 提案评估](../../docs/reviews/2026-11-23-json-v11-proposal-eval.md) |
 | 状态 | rejected |
 | blocked-by | **P-4 重评结论：维持 A（2026-11-24）**；判据 1（递归 ADT 布局）与判据 2（ADT payload 级联）不满足：B1 实例壳预发射、B3 ADT retain/release/drop glue 均未落地。重提条件：B1 + B3 落地后，用 `p_lang27_cascade` + 递归 ADT/工厂返回探针复跑判据 1、2 全绿，另开卡；D-021 设计不改 |
 | 处置证据 | **accepted（设计）**：所有者 2026-11-23 逐项裁定 B1–B8；实现待 LANG-27 后按 §阶段执行。**P-4 重评（2026-11-24）：维持 A，B 不切换**，见 [重评报告](../../docs/reviews/2026-11-24-json-tree-b-reeval.md) |
@@ -67,7 +67,7 @@ parser/Emitter 改造，属 v1.1 阶段 S1–S3；不阻塞 v1.0。触发：`v1-
 
 ### 输入
 
-- [D-021](../../docs/decisions/D-021.md) 的 B1–B8 设计；
+- [D-021](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-021.md) 的 B1–B8 设计；
 - [LANG-27](lang-27-container-cascade.md) §唤醒条件的 5 条判据与 `p_lang27_cascade` 的 17 项证据；
 - 现行 A 方案（arena + 索引）的契约与 PKG-24（rejected，外部仓）记录；
 - v1.0.0 实际编译器（`bootstrap/ct-ast` 可直接 `cc` 出 `ct`）。

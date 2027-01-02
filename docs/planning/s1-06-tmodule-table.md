@@ -1,7 +1,7 @@
 # S1-06 TModule 方法面判定表（DEV，2026-12-12）
 
-> 依据：[D-090](../decisions/D-090.md) §4「基线表 TModule 单行更新 + S1-06 判定表
-> （含第 94 个方法列名）」；[D-087](../decisions/D-087.md) §7。
+> 依据：[D-090](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-090.md) §4「基线表 TModule 单行更新 + S1-06 判定表
+> （含第 94 个方法列名）」；[D-087](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-087.md) §7。
 > 性质：S1-06 复核证据；不改源码，不批量改基线。REV `review-p42` 已复核
 > （2026-12-12，[报告](../reviews/2026-12-12-oo-s1-06-rev.md) §4）：无“第 94 个方法”，
 > 方法列为 49，见 §1 更正。

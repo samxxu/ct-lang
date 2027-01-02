@@ -107,7 +107,7 @@ $ grep -l '^| version-minor |' docs/design/phase[0-9]*.md | wc -l
 
 ## 处置（REQ，2026-11-21）：deferred
 
-A/B/C 已由 [D-019](../../docs/decisions/D-019.md) 裁定：d=0 继续；迁移到
+A/B/C 已由 [D-019](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-019.md) 裁定：d=0 继续；迁移到
 `docs/phases/v0-PH-<n>/card.md`；旧卡迁移时补 `phase-id`/`version-minor`。
 执行时点固定为 **`v1-PH-0` 开卡提交的前一步**（PN-6 五条断言 + W2 负例）。
 

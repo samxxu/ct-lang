@@ -3,7 +3,7 @@
 - 日期：2026-11-21
 - 状态：**open（DEV 建议稿；待 REVIEW/EDITOR 判决）**
 - 关联：[phase87 卡](../../docs/design/phase87.md) §2 S87b / §3 E87-2、
-  [D-017](../../docs/decisions/D-017.md) §2、[PH-84](../../docs/design/phase84.md)、
+  [D-017](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-017.md) §2、[PH-84](../../docs/design/phase84.md)、
   [p87 证据](../../test/probes/p87_l2_adt_evidence.txt)。
 
 ## 争点

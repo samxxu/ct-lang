@@ -22,7 +22,7 @@ SH-192 卡指出：生成 C 中 248 个文件约 3.40 MB（38.1%）/ 133,770 行
 
 - 触发：B-5（用户指令或 §7.2 的 B-1…B-5）。
 - 当前 HEAD：`e6be5fb23`。
-- 相关 Issue/CR：[SH-192](../../issues/selfhost/sh192-codegen-hygiene-backlog.md)、[D-098](../../docs/decisions/D-098.md)、[D-111](D-111.md)（相关但不同 VLA 决策）。
+- 相关 Issue/CR：[SH-192](../../issues/selfhost/sh192-codegen-hygiene-backlog.md)、[D-098](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-098.md)、[D-111](D-111.md)（相关但不同 VLA 决策）。
 
 ## 逐条判据（J-1…）
 

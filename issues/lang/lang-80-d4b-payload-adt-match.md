@@ -32,7 +32,7 @@ enum/arm 目标与 M2–M5 / Wave 1/2 / E6a 的交叉依赖；不进入 SH-195 �
 - 清除 `match ((Enum){ .tag = ... })` 合成 cast：建立 63 处清单（`tools/dogfood_metrics.py
   --print` 的 `synthetic_match_cast` per-domain）与逐处替代路径；目标 `0`。
 - payload ADT/match 语义：`payload_adt_enums≥6`、`payload_match_arms≥50`；
-  与 [D-104](../../docs/decisions/D-104.md) (a)/(b) 的 AST Node 冻结、TIR/LIR
+  与 [D-104](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-104.md) (a)/(b) 的 AST Node 冻结、TIR/LIR
   六行载荷 ADT、M2–M5，以及 [D-78](../../docs/planning/task-dispatch-2026-12-13.md)
   Wave 1/2、E6a、[LANG-79](lang-79-adt-match-ergonomics-wave0.md)、
   [LANG-15](lang-15-qualified-enum-member-value.md) 对齐。

@@ -1246,6 +1246,10 @@ def check_superseded_links(errors):
     """
     battle_root = os.path.join(ROOT, "battle")
     adr_root = os.path.join(ROOT, "docs", "decisions")
+    # CT-GOV-3: once ADRs migrate to ct-governance the reverse pointer check
+    # has no local files to pair against; the governance-map owns the path.
+    if is_governance_path("docs/decisions/") and not os.path.isdir(adr_root):
+        return 0
     pointers = {}
     listed = {}
     if os.path.isdir(battle_root):

@@ -5,7 +5,7 @@ status: open
 area: lang
 severity: P2
 opened: 2027-01-01
-confirmed-by: USER（2027-01-01："methods 只能有一个定义处"；跨文件口径 A=并入类型宿主文件；[D-133](../../docs/decisions/D-133.md)）
+confirmed-by: USER（2027-01-01："methods 只能有一个定义处"；跨文件口径 A=并入类型宿主文件；[D-133](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-133.md)）
 window: 01-02～01-13（D-133 暂锚，插 LANG-76 后）
 ---
 
@@ -13,7 +13,7 @@ window: 01-02～01-13（D-133 暂锚，插 LANG-76 后）
 
 ## 背景
 
-USER 设计裁定（[D-133](../../docs/decisions/D-133.md)）：**`methods X {` 是类型方法表的
+USER 设计裁定（[D-133](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-133.md)）：**`methods X {` 是类型方法表的
 唯一定义处**——一个类型恰一块，如同类体。LANG-74 A7 的"跨声明分段的存量块
 （REF-3c 分节结构）保持可解析"是迁移期妥协条款，随本卡**作废**；`impl T for X`
 按不同 trait 各一块的机制与本裁定无关，不得互证。

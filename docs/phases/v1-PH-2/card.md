@@ -10,7 +10,7 @@ version-minor: 2
 > **IR/LIR 先行**以省掉一次迁回 AST 的成本；存量欠账全部折进本卡；整卡只 bump 一次 MINOR
 > （`v1.2.0`）。
 > **签收：EDITOR 2026-11-28（v1.2 收口；依据卡 §6 判据、REV 报告与门禁证据）**
-> **前置**：`v1-PH-1` 收口（`v1.1.0`）；[D-026](../../decisions/D-026.md) 设计阶段验收。
+> **前置**：`v1-PH-1` 收口（`v1.1.0`）；[D-026](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-026.md) 设计阶段验收。
 > **编号**：`v1-PH-2`，`version-minor = 2` ↔ `v1.2.0`。
 > **设计来源**：[typed-lowered-ir](../../proposals/typed-lowered-ir.md)、
 > [requirements-pool](../../planning/requirements-pool.md)。
@@ -181,7 +181,7 @@ version-minor: 2
 ## 5 关联
 
 - [v1-PH-1](../v1-PH-1/card.md)（v1.1 收口）、[v1-PH-0](../v1-PH-0/card.md)（v1.0 收口）
-- [D-026](../../decisions/D-026.md)（IR 设计裁定）、[typed-lowered-ir](../../proposals/typed-lowered-ir.md)
+- [D-026](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-026.md)（IR 设计裁定）、[typed-lowered-ir](../../proposals/typed-lowered-ir.md)
 - [SH-112](../../../issues/selfhost/sh112-typed-ir-architecture.md)、[SH-111](../../../issues/selfhost/sh111-lowering-invariants.md)、[SH-113](../../../issues/selfhost/sh113-builtin-live-boundary.md)
 - [requirements-pool](../../planning/requirements-pool.md)、[pointer-free-v2](../../proposals/pointer-free-v2.md)、[pointer-free-phase-plan](../../planning/pointer-free-phase-plan.md)
 - [LANG-25](../../../issues/lang/lang-25-diagnostic-code-registry.md)、[LANG-29](../../../issues/lang/lang-29-adt-match-complete.md)
@@ -202,8 +202,8 @@ version-minor: 2
 | E-V3-2a | 通过 | S1a-0 记录见 [capacity-limits](../../planning/capacity-limits.md) §2–§5；`test/ast/c2p_limits.sh` 58/58、`c2n/intern` 11/11、`c2o/limits` 9/9；`tools/limits_sync.py --check` 拒绝镜像漂移；生成物逐字节与 seed 两轮见 §7.2 | 无；深度/错误恢复保护（`MAX_ERRORS` 等）按设计保留，不属容量上限 |
 | E-V3-2b | 通过 | SH-94 剩余拆分见 [sh94-m1-core-layout](../../design/sh94-m1-core-layout.md) §4；`tools/sh94_split_check.py` 校验函数体多重集；`check-ast` 0 失败（§7.4）；环数 0；`ExprOps` 不再顶 `MAX_METHODS` | 无 |
 | E-V3-2 | 通过 | `bash test/ir/run.sh <ct>`：**82 corpus 0 byte-differences**、4 TIR negatives、6 LIR negatives、selfhost TIR shadow 78 units 逐字节、15 checks（§7.4）；`E-IR-1xx` 负例由 `test/ir` 覆盖 | 无 |
-| E-V3-3 | 通过 | [D-028](../../decisions/D-028.md) 已 `accepted`；`test/ast/p52_index.sh`、`index_overload_both`、`jsaccess_overload_both` 覆盖读/写/借写与按实参类型分派；`check-ast` 0 失败；`p52_*` 零回归 | 无；接口值下标、`x[k].field`、多级连写按 D-028 非目标 |
-| E-V3-4 | 通过 | [D-029](../../decisions/D-029.md) 已 `accepted`；`test/ast/p3_functor.sh`、`p3_functor_forms`、`p3_functor_header`；展开与 `R (*)(A,B)` 同型、零运行期成本；spec §4.77 | IDE 语法高亮随编辑器迁到 `samxxu/ct-vscode`（仓外），本轮只登记编译器与 spec 侧 |
+| E-V3-3 | 通过 | [D-028](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-028.md) 已 `accepted`；`test/ast/p52_index.sh`、`index_overload_both`、`jsaccess_overload_both` 覆盖读/写/借写与按实参类型分派；`check-ast` 0 失败；`p52_*` 零回归 | 无；接口值下标、`x[k].field`、多级连写按 D-028 非目标 |
+| E-V3-4 | 通过 | [D-029](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-029.md) 已 `accepted`；`test/ast/p3_functor.sh`、`p3_functor_forms`、`p3_functor_header`；展开与 `R (*)(A,B)` 同型、零运行期成本；spec §4.77 | IDE 语法高亮随编辑器迁到 `samxxu/ct-vscode`（仓外），本轮只登记编译器与 spec 侧 |
 | E-V3-5 | 通过 | `test/ast/303_adt_literal_pattern`、`304_adt_nested_pattern`、`305_adt_struct_pattern` 正例；穷尽性负例在 `p84/errors` 与 `test/ast/errors`（§7.4） | 无 |
 | E-V3-6 | 通过 | `test/ast/306_adt_or_pattern`、`307_adt_guard`；守卫不穷尽、漏分支负例同批（p84/errors） | 无 |
 | E-V3-7 | 通过 | `test/ast/308_adt_generic_option`…`314_adt_shadow_result`；`311_adt_generic_box_vec` 覆盖 `Box`/`Vec` 互操作；布局与实例化随 golden | 无；`enum Option<T>` / `Result<T,E>` 的 S6b unit 遮蔽口径见 §2 注 |
@@ -212,7 +212,7 @@ version-minor: 2
 | E-V3-9b | **通过** | [dogfooding](../../planning/dogfooding.md) §3.5 + §3.6：D1（Arena/Diag/Pkg/Symbols 方法化）、D2 子集（Sh/Pkg 改 `Vec`；符号表三组并行数组改行块）、D5（Intern `Result`/`?`/`errdefer`）、D6 函子签名、D4（`backend/mem` 三个函数）、D3a–c 命名构建已落；用户语料 25/25 逐字节；源码 LOC 81,194→81,169、`snprintf` 326→308、`realloc` 101→96 前后报告入库。**2026-11-28 S8B-REM-1 收尾**：R3 `e23338db`、R4 `75fcb698`、R5 `9a0312a0`、R6 `3026f9bb`、R7 `233727d5`、R8 `bd252782`、§3.8 `9eb519c4`；现测 `snprintf` 292（`Pkg` 43 / `Symbols` 24）、`realloc` 87；`check-all` 8 门、seed 两轮。**REV 2026-11-28 条件通过**（[报告](../../reviews/2026-11-28-ev39b-rev.md)，`cde1c425`）：四条计数独立复跑（`snprintf` 292、`realloc` 87、长行代码口径 76/171，排除 banner）；可读性抽查 3 条正面 + 3 条残余；`check-goldens-ast` 25/25、`check-seed` 两轮、`check-warnings` 635/0、`check-ast` 1785/0。 | SH-123 已 verified（2026-11-29）：S1a/S1b/S1c/S1c2 全部落库，D2 ptype/pann 87→85；边界 18 处单块 ensure_* 与 EmitExpr 171 长行按“无并行数组故障”/120 规则登记，不按 clean 签。 |
 | E-V3-9c | 通过 | [feature-examples-matrix](../../planning/feature-examples-matrix.md) 26 行无 `missing`；S2–S6 各有 ≥1 example；LANG-30 `test/ast/lang30_print.sh` 7/7；E3 类 26 个迁 22、保留 4（§2.2 编号登记 E3-1…E3-3、E3-5；E3-4 已迁出）。**B-5/B-7（2026-11-28 补）**：新增 `0.12_adt_tour` / `0.13_c_boundary` 两个可执行片段（snippets 10 个，`check-warnings` 逐片段编译运行），README §0.13 给出 C 边界逐行对照；README/tutorial/guide/idioms 的非互操作段改值类型，C 互操作段逐段标注 | 4 个保留项是「有理由例外」，不是待办；§0.13 的 `char *` 是对照样例，不属遗漏 |
 | E-V3-9d | **通过** | T1 `93b1bc2c`、T2 `0c10bd2d`、T4 `27becd9a`、T5 `1ede1dce`；`D-031` accepted（ARCH 审定 + EDITOR 签收 2026-11-28）；[LANG-31](../../../issues/lang/lang-31-const-key-fold.md) `verified`；REQ 验收见 issue §7（8 探针 + `examples/70`、goldens 25/25、seed 两轮） | ARCH 附条件 C1–C4 探针由 DEV 后补；R2（并存歧义 breaking）需写入迁移说明与 release note |
-| E-V3-9e | **通过**（REQ 验收 2026-11-28） | I2-1…I2-3：`335967e0`/`38827fd1`、`3c97e841`/`53a36b38`、`0edda589`/`83f94ab7`；契约 `f8d180d0`；探针 `i2/syntax 7/7`、`i2/index 9/9`；[`examples/71`](../../../examples/71_iface_subscript) 输出一致；与显式 `s.get(k)` 生成 C 逐字节；`check-ast 1780/0`、goldens 25/25、seed 两轮、warnings 635/0、`test/ir` 15 checks | REV 附条件 F1/F2 已由 [D-034 §8 errata](../../decisions/D-034.md) + `a93e6701`/`cbdf359c` 处置；B4/B5 的 ASAN/自动探针按 REV F4 非阻断 |
+| E-V3-9e | **通过**（REQ 验收 2026-11-28） | I2-1…I2-3：`335967e0`/`38827fd1`、`3c97e841`/`53a36b38`、`0edda589`/`83f94ab7`；契约 `f8d180d0`；探针 `i2/syntax 7/7`、`i2/index 9/9`；[`examples/71`](../../../examples/71_iface_subscript) 输出一致；与显式 `s.get(k)` 生成 C 逐字节；`check-ast 1780/0`、goldens 25/25、seed 两轮、warnings 635/0、`test/ir` 15 checks | REV 附条件 F1/F2 已由 [D-034 §8 errata](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-034.md) + `a93e6701`/`cbdf359c` 处置；B4/B5 的 ASAN/自动探针按 REV F4 非阻断 |
 | E-V3-9f | **通过**（REQ 验收 2026-11-28） | I2-4：`80ebe52f`/`e0ca032f`；`i2/write 7/7`（`void set(K,V) index`、只读 trait 写入 = 编译期硬错、`own` 拒绝、`+=`/`++` 拒绝）；阶段一生成 C 不变 | 失败语义（`Result`）与预编译 ABI 仍按 D-034 不做 |
 | E-V3-10 | 通过（口径后由 CR-V3-1 更新） | S9 提交 `5c0e6781`；默认 strict 下 `check-all` 8 门绿（§7.4）；**当时** `selfhost/`、`lib/core/` 零 allow；普通无 include 的 `.ct` 逐字节不变；`test/c-boundary-allow.tsv` 登记 examples/test 的显式例外；`ct migrate` 旧包夹具在 `check-ast`。**2026-11-28 按 CR-V3-1 补齐**：D-032 M1–M3 已落地（`feb6caa5`/`981f2ee9`/`653dec09`），`selfhost/ct-ast` 与 `lib/core` 各一处包根 manifest；shim 74 → 3（seed 5 → 3）；`--show-c-boundary` 正负例与 `p65_*`、goldens 25/25、`check-seed` 两轮均绿 | `examples`/`test` 的 C 互操作保留 allow 属设计，不是豁免回退；本行是 v1.2.0 历史证据，现行判据见 §8 CR-V3-1 |
 | E-V3-11 | 通过 | `CTC_VERSION 1.2.0`；dist `ct-linux-x64.tar.gz` sha256 `94269e42915be9701d655c2d3db1efc0b72fc7db6833e37a9337690266e2d85d`（最终源码重出；2,262,035 B）；`check-all` 8 门、seed 两轮、stable-subset v1.2 冻结（§7） | **tag / release 未创建**：按所有者版本纪律由手工执行，见 §7.5；I2 落地后从最终源码重出 dist 并更新本行 sha |
@@ -331,7 +331,7 @@ $ gh release create v1.2.0 \
 
 | ID | 对象 | 原判据 | 新判据 | 理由 | 批准 | 日期 | 关联 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| CR-V3-1 | E-V3-10 | 「`selfhost/` 与 `lib/core/` 零 allow」 | 「**`selfhost/ct-ast` 与 `lib/core` 各用一处 manifest 显式 allow（`c-boundary = allow`，包根覆盖子树）；仓库其它目录零 allow**」；其余不变：默认 strict 下 `check-all` 绿、普通无 include 的 `.ct` 逐字节不变、显式 allow 正负例、`ct migrate` 夹具通过 | strict 的目的是防止**普通消费者**无留痕地直接调 C 库，不是约束编译器自身与内置层；现状为这条判据付出 74 个 shim（selfhost 66 + lib/core 8）。改用两处 manifest 后豁免可审计、可用删文件做负例；消费者默认不变。解析语义由 [D-032](../../decisions/D-032.md) 定为"包根 manifest 覆盖子树、向上止于所属根"，`leaks` 同批对齐 | 所有者 2026-11-28 | 2026-11-28 | [D-032](../../decisions/D-032.md)、[REQ-STD-COVER-1](../../planning/requirements-pool.md) |
+| CR-V3-1 | E-V3-10 | 「`selfhost/` 与 `lib/core/` 零 allow」 | 「**`selfhost/ct-ast` 与 `lib/core` 各用一处 manifest 显式 allow（`c-boundary = allow`，包根覆盖子树）；仓库其它目录零 allow**」；其余不变：默认 strict 下 `check-all` 绿、普通无 include 的 `.ct` 逐字节不变、显式 allow 正负例、`ct migrate` 夹具通过 | strict 的目的是防止**普通消费者**无留痕地直接调 C 库，不是约束编译器自身与内置层；现状为这条判据付出 74 个 shim（selfhost 66 + lib/core 8）。改用两处 manifest 后豁免可审计、可用删文件做负例；消费者默认不变。解析语义由 [D-032](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-032.md) 定为"包根 manifest 覆盖子树、向上止于所属根"，`leaks` 同批对齐 | 所有者 2026-11-28 | 2026-11-28 | [D-032](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-032.md)、[REQ-STD-COVER-1](../../planning/requirements-pool.md) |
 | CR-V3-2 | E-V3-9d / E-V3-9e / E-V3-9f | E-V3-9d「S8a，**可砍**」，窗口不足即 deferred | E-V3-9d 改「**必做**」；新增 E-V3-9e（I2 阶段一只读）与 E-V3-9f（阶段二写入），均**必做** | 所有者 2026-11-28：I1 与 I2 不再后推，随 1.2 一起交付；1.2.0 已提交但**未打 tag**，tag 推迟到两者落地后。I2 四问已裁定：立项 / 方法级 `index` / 两阶段 / 暂不承诺 vtable ABI | 所有者 2026-11-28 | 2026-11-28 | [LANG-31](../../../issues/lang/lang-31-const-key-fold.md)、[RFC 评估 §3.1](../../reviews/2026-11-27-indexable-rfc-evaluation.md) |
 
 ## 7 v1.2.0 pre-tag 清理（2026-11-29 所有者裁定）

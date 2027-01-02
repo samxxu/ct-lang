@@ -58,7 +58,7 @@ $ wc -l README.md docs/README.md docs/language-spec.md docs/tutorial.md docs/pat
   “`Vec` / `Map` / `Option` / `Result` / `Str`”，**没有 `String` / `U16String`**；
   `Str` 的语义也已从 owning 变成借用视图（PH-80）。
 - [llm-guide.md:28](../../docs/llm-guide.md#L28) 与 `:68` 仍写五字段旧行“只读兼容”；
-  契约 v1（[D-014](../../docs/decisions/D-014.md)）已改为**按行硬错**。
+  契约 v1（[D-014](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-014.md)）已改为**按行硬错**。
 - [glossary.md](../../docs/glossary.md) 没有 `String` / `Str`（借用）/ `T[]` / `ref` / `out` /
   `box<T>` / `new` / ADT/match 的条目；“切片”只作为阶段术语存在。
 - [patterns.md](../../docs/patterns.md) 只有 `box` 树模式；没有切片视图、String/Str、ref/out、ADT/match 的写法。

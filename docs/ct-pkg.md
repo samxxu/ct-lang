@@ -34,7 +34,7 @@
 | 生成 / 刷新索引 | `ct-pkg/index` 仓的生成器与 CI | 索引仓 | 新包在首次有效 release 后进入索引；客户端不扫描组织 |
 | 只读 preflight | `ct pkg check <dir>`（原生检查，与 `package-check.sh` 的 PK-1/2/5/8 对齐） | `ct` 二进制 | 校验 `ct.pkg` 的 `name` / `publisher` / `version` / `ns-root` 四项；**不是发布 API** |
 
-`ct pkg` 的边界按 [D-010](decisions/D-010.md) 定稿为 **B′**：`ct pkg` 是 `ct install` 的别名，
+`ct pkg` 的边界按 [D-010](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-010.md) 定稿为 **B′**：`ct pkg` 是 `ct install` 的别名，
 `ct pkg check <dir>` 是原生只读检查；不做 `package.sh` 透传。DOC-73 早先把 `ct pkg check` 写成
 「过渡」，该说法已被 v0-PH-77 / D-010 的 B′ 定稿取代。
 

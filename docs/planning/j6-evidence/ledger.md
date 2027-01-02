@@ -51,7 +51,7 @@ find examples test lib -name '*.ct' -print0 | xargs -0 grep -hoE '\bnew\b' | wc 
 
 | 判据 | 最小可判证据 | 现有证据 | 状态 | 负责人 |
 | --- | --- | --- | --- | --- |
-| P-2.1 `new` 上下文关键字 | 正例 `new T {…}`；负例 `int new;` / `r.new` 合法 | [D-016](../../decisions/D-016.md) + [ctx.ct](../../../test/ast/p81_box/ctx.ct)。附录 A 原文「完全关键字」已被 D-016 取代，负例按 D-016 记 | 已过 | DEV |
+| P-2.1 `new` 上下文关键字 | 正例 `new T {…}`；负例 `int new;` / `r.new` 合法 | [D-016](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-016.md) + [ctx.ct](../../../test/ast/p81_box/ctx.ct)。附录 A 原文「完全关键字」已被 D-016 取代，负例按 D-016 记 | 已过 | DEV |
 | P-2.2 `ref/out` 上下文关键字 | 形参表内识别；形参表外仍是标识符 | [p78_basic.sh](../../../test/ast/p78_basic.sh) E78-1：`int out;`、`time_t *ref;`、形参名 `out` 全部合法 | 已过 | DEV |
 | P-2.3 `T[]` 唯一拼写 | `T[]` 前缀；`T a[]` 形参/字段告警；`ct check` 升 error；`T a[] = {…}` 保留 | [p79_basic.sh](../../../test/ast/p79_basic.sh)（`int[] s`、`int a[] = {…}`）+ [p79_migrate.sh](../../../test/ast/p79_migrate.sh)（告警与 strict 升级） | 已过 | DEV |
 | P-2.4 花括号共享解析 | `new T {…}` 与 `T x = {…}` 的位置式 / 指定式 / 嵌套同路径 | [p81_box.sh](../../../test/ast/p81_box.sh) E81-2 + [record.ct](../../../test/ast/p81_box/record.ct) | 已过 | DEV |

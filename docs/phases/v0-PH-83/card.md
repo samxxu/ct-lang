@@ -14,7 +14,7 @@ version-minor: 83
 > index 仓确认产物消费方式。
 > **收口**：2026-11-21；收口复核见 §7（DEV `dev-ph83`）。
 > **布局说明**：phase-ID 迁移已执行（DOC-74 / DOC-83，D-019），本卡位于 `docs/phases/v0-PH-83/card.md`。
-> **依据**：[D-014](../../decisions/D-014.md)、[契约 v1](../../planning/ct-pkg-get-contract.md)、
+> **依据**：[D-014](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-014.md)、[契约 v1](../../planning/ct-pkg-get-contract.md)、
 > [提案评估](../../reviews/2026-11-20-pkg-contract-proposal-eval.md)。
 
 ## 0 卡片字段（冻结）

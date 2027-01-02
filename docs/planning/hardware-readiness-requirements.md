@@ -108,7 +108,7 @@
 
 ## 3. 硬件 pilot（验证项目，不占 phase）
 
-### 在库硬件（2026-12-16，[D-103](../decisions/D-103.md)）
+### 在库硬件（2026-12-16，[D-103](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-103.md)）
 
 | 板 | 架构 | 角色 |
 | --- | --- | --- |
@@ -129,7 +129,7 @@
 | 状态 | 采纳（需求；v0-PH-64 后执行） |
 | 内容 | 一块真实 Cortex-M 板 + 厂商 HAL + 一个 RTOS 候选；Ct 只做上层状态机/协议/驱动接口；底层 UART/GPIO/ISR/DMA 用 C shim；用 `--emit-c` 纳入厂商构建 |
 | 验收 | P0：UART/GPIO/状态机在板上运行；P1：一个 ISR + 一个 DMA 通道通过 A1–A10；生成 C 与手写 C 的体积/周期/栈对比；失败 no-go |
-| 依赖 | v0-PH-64 收口；板卡/工具链 H0 已冻结（[D-103](../decisions/D-103.md)，2026-12-16：RP2040 Pico） |
+| 依赖 | v0-PH-64 收口；板卡/工具链 H0 已冻结（[D-103](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-103.md)，2026-12-16：RP2040 Pico） |
 | 版本 | 不占 phase；独立验证项目 |
 | 来源 | ChatGPT 试点提案 + battle J-2 |
 

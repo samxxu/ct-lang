@@ -7,8 +7,8 @@ baseline: a18e7323
 
 > 日期：2026-11-21；DEV（隔离原型 `/tmp/p75`，由 [run.sh](run.sh) 重建）
 > 原型补丁：[prototype.patch](prototype.patch)；[phase81 卡](../../../phases/v0-PH-81/card.md) §1.2；
-> [提案 v2](../../../proposals/pointer-free-v2.md) A.7；[D-011](../../../decisions/D-011.md)、
-> [D-013](../../../decisions/D-013.md)。
+> [提案 v2](../../../proposals/pointer-free-v2.md) A.7；[D-011](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-011.md)、
+> [D-013](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-013.md)。
 > 主仓未改 `selfhost/**`、`lib/std/**`、`test/**`；本目录只落证据、补丁与复现脚本。
 
 ## 0. 结论

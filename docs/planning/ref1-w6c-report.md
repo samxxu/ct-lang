@@ -1,7 +1,7 @@
 # REF-1 W6c 报告：类型口径审计、断环 1→0，G1 交付仍未达成
 
 > **本报告不写「重构完成」，也不写「G1 交付」。** 本轮交付类型口径审计（含
-> [D-048](../decisions/D-048.md) 提案）与 R6-cycle 断环；E5-7 仍有三项未成立：
+> [D-048](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-048.md) 提案）与 R6-cycle 断环；E5-7 仍有三项未成立：
 > 14 个一级目录的物理迁移（19 个 `module.toml` / `--tree` 红）、13 条类型超限、
 > 21 个函数 >250；R6-2c 的 build 依赖收口未开工。版本保持 **1.3.1**，REF-1 归
 > `v1-PH-3`，不 push、不 tag、不改 `CTC_VERSION`、不手改 `bootstrap/`。
@@ -13,14 +13,14 @@
 | 版本 | **1.3.1 不动** |
 | 时点 | 2026-12-06 |
 | 席位 | DEV（实现与红证）；VERIFY/EDITOR/REQ 记录式待签 |
-| 依据 | [REF-1 卡 E5-7](ref1-workstream.md) · [D-040](../decisions/D-040.md) · [J-1](ref1-j1-spec.md) · [模块切分](../design/2026-12-04-selfhost-module-map.md) |
+| 依据 | [REF-1 卡 E5-7](ref1-workstream.md) · [D-040](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-040.md) · [J-1](ref1-j1-spec.md) · [模块切分](../design/2026-12-04-selfhost-module-map.md) |
 
 ## 0 一片一状态
 
 | 片 | 交付 | 状态 | 证据 |
 | --- | --- | --- | --- |
 | R6-types | `--limits` 只约束 value/session/host；`row` 按 `types.tsv` kind 豁免；超限 49→13 | **交付** | §1；`module_check --selftest` |
-| R6-types/D-048 | 108 与 284 的口径说明 + A/B/C 待裁定 | **提案交付（未签）** | §1.4；[D-048](../decisions/D-048.md) |
+| R6-types/D-048 | 108 与 284 的口径说明 + A/B/C 待裁定 | **提案交付（未签）** | §1.4；[D-048](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-048.md) |
 | R6-cycle | TIR/LIR checkpoint 拆分；`module_check --check --recursive` cycle 1→0 | **交付** | §2；`test/ref1/run.sh R6-cycle` |
 | R6-2c | `build` 依赖收口到 program/semantics/emit/lir | **未开工** | §3.4 |
 | 14 目录 | 19 个 `module.toml` 归并到 14 个一级目录 | **未开工** | §3.1 |
@@ -95,7 +95,7 @@ E5-7 的「类型 ≤12/12」仍是红，**13 不写成 0**；本片只纠正口
 | E5-7 / J-1 §2.3 | `--types --expect 108` | 被写成 `types.tsv` **声明行数**；实测 284 |
 
 把 284 压到 108 只能合并或预造类型，违反 D-040 D1 的同一禁令；因此 DEV 不改判，
-落 [D-048](../decisions/D-048.md)（proposed），请 REQ 在 A（重钉 284）/B（单元数与
+落 [D-048](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-048.md)（proposed），请 REQ 在 A（重钉 284）/B（单元数与
 声明数拆成两条）/C（另立设计清单）中裁定，EDITOR 确认 §5.3 的措辞。裁定前
 `--expect 284` 是如实钉，`--expect 108` 保持红。
 
@@ -106,7 +106,7 @@ E5-7 的「类型 ≤12/12」仍是红，**13 不写成 0**；本片只纠正口
 W1 baseline 的 8 条 SCC 边里，`semantics -> lir`（9 行）与 `semantics -> tir`
 （7 行）**全部**来自 `backend/verify/Verifier.h.ct`。它同时被 `TBuilder`（tir）与
 `Lower`（lir）调用，又同时 import `TModule`/`LModule`：放进 14 个模块中的任何一个
-都会成环（§1 of [D-049](../decisions/D-049.md)）。只改 `module.toml` 不可能断环。
+都会成环（§1 of [D-049](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-049.md)）。只改 `module.toml` 不可能断环。
 
 ### 2.2 做法
 

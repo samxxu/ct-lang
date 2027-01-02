@@ -3,7 +3,7 @@
 > **状态：设计提案，已通过设计阶段验收；未实施（2026-11-23）。**
 > 本文件不声称 IR 已存在：仓库当前 `backend/` 仍只有 `emit` 与 `mem`，`EmitOps` 仍直接吃 AST。
 > 本文只冻结 v1.2 的目标形态、契约、迁移与回滚；实施归 `v1-PH-2`，开工前另开施工卡。
-> 关联：[SH-112](../../issues/selfhost/sh112-typed-ir-architecture.md)、[D-026](../decisions/D-026.md)、
+> 关联：[SH-112](../../issues/selfhost/sh112-typed-ir-architecture.md)、[D-026](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-026.md)、
 > [v1 路线 §2.1](../planning/v1-release-plan.md)、[SH-111 现状不变量](../design/lowering-invariants.md)、
 > [SH-113](../../issues/selfhost/sh113-builtin-live-boundary.md)。
 
@@ -271,4 +271,4 @@ S1 一个窗口内 TIR 覆盖不到 100%、编译耗时超 +25%、自举链断�
 | 6 语义依赖图 | §7 | 设计完成 |
 
 **实施状态：未开工。** 本文中的 `TIR` / `LIR` / verifier / 图均为目标设计；仓库当前没有
-对应代码，`backend/` 仍只有 `emit` 与 `mem`。实施前置与不实施时点见 [D-026](../decisions/D-026.md)。
+对应代码，`backend/` 仍只有 `emit` 与 `mem`。实施前置与不实施时点见 [D-026](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-026.md)。

@@ -98,7 +98,7 @@
 - [主表说明](oo-type-spec.md)
 - [排期](../planning/oo-refactor-schedule.md)
 - [任务板](../planning/oo-task-board.md)
-- [D-087](../decisions/D-087.md)
+- [D-087](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-087.md)
 
 ## 7 排期原则
 

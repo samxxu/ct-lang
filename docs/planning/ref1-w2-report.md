@@ -4,7 +4,7 @@
 > 基线 `5fe53c35c`（W1 P0 交付签收）；本波**不 bump 版本、不 tag、不 push**，版本仍 `1.3.1`。
 > 卡：[REF-1 工作流](ref1-workstream.md)（`v1-PH-5` 已于 2026-12-05 撤销，REF-1 改为无 phase 维护工作流）；
 > 路线：[§3 W2](selfhost-refactor-roadmap.md)；方案：[P1](selfhost-refactor-plan.md)；
-> 决策：[D-044](../decisions/D-044.md)（seed 重钉；REV 逐文件认定已签，EDITOR 范围待签）。
+> 决策：[D-044](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-044.md)（seed 重钉；REV 逐文件认定已签，EDITOR 范围待签）。
 >
 > **本版（REV/REVIEW 复核轮，2026-12-05）**：REVIEW 独立复跑红证、门禁、J-5 与 D-044 逐文件；
 > 补 §11（结论、sha 映射、复核更正、未决项）。复核只改治理/报告文本，不改源码、版本、tag；
@@ -397,7 +397,7 @@ tools/check.sh g5; tools/check.sh g6; tools/check.sh g8; tools/check.sh g9
 | --- | --- | --- | --- |
 | 1 | `SourceFile`/`LineIndex` one-past：`line_index_pos(len)`、`source_file_span(0,len)` | **完成** | §12.3；`613eaf08f` |
 | 2 | `TokenStream` mark/reset：未 mark 显式失败、最近 mark、多快照边界、`ts_span` 处理 `toktrunc` | **完成** | §12.3；`33fc4aa18` |
-| 3 | D-045：D3 `Lexer ≤6 / Arena ≤5` 是 W2 出口还是 G1 终局 | **已起草 proposed（EDITOR/REQ 未签）**；口径：G1 终局目标，W2 只判不透明 | [D-045](../decisions/D-045.md) |
+| 3 | D-045：D3 `Lexer ≤6 / Arena ≤5` 是 W2 出口还是 G1 终局 | **已起草 proposed（EDITOR/REQ 未签）**；口径：G1 终局目标，W2 只判不透明 | [D-045](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-045.md) |
 | 4 | 文档准确性（§2/§3/§6 sha、1,975、736、D-044 203、check-docs、`--two-instance`） | **完成** | §12.4；`check-docs` rc=0 |
 
 ### 12.3 红证（T-7，真实父提交）

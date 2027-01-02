@@ -3,7 +3,7 @@
 > 中文 · 性质：**W1 交付证据 + REV 阻断项闭环**（DEV 起草；VERIFY 认定红证、EDITOR 签范围、REVIEW 独立复核）。
 > 基线 `aaa99bbe0`（发布代码侧 `2d444630f`，v1.3.1）；本波**不 bump 版本、不 tag、不 push**。
 > 卡：[REF-1](ref1-workstream.md)；规格：[J-1](ref1-j1-spec.md)；治理：[J-8/J-11/J-12](ref1-governance.md)；
-> 偏差：[D-041](../decisions/D-041.md)（Boundary）、[D-042](../decisions/D-042.md)（seed 重钉）。
+> 偏差：[D-041](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-041.md)（Boundary）、[D-042](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-042.md)（seed 重钉）。
 >
 > **本版（REV 复核轮，2026-12-04）**：修正首版的 sha 链、红证 baseline、p88 pin 与门禁复跑口径；
 > 补齐 `types.tsv` 与 W1 方法上限；Boundary 与 seed 偏差落成决定草案。**W1 仍不宣称「P0 交付」签收**：
@@ -32,8 +32,8 @@ REV 逐文件认定已由 REVIEW 复核轮按证据登记（§10）；VERIFY 的
 | 1 | `Module` 方法 58 > W1 上限 50 | 8 个助手从 `ModuleOps` 移为同单元自由函数（`mod_*`），方法 50；行为与生成 C 不变（用户语料） | **闭环** | §4.7；`test/ref1/run.sh R1-1` 红 4/1 → 绿 5/0 |
 | 2 | `types.tsv` 缺失 | 新增 `selfhost/types.tsv`（218 行，`module/type/kind`），`--types` 改为以文件为事实并校验 module.toml 互含 | **闭环**（口径重钉，见 §5.7） | §4.6；`--types --expect 218` 绿；`--expect 108` 如实红 |
 | 3 | 报告/证据不可信 | 全部 sha 改为本分支实际链；红证改按**真实父提交**归档复跑；p88 pin 改实际值（`127758` → R1-1 方法拆分后 `127742`）；门禁逐条实跑；R1-5 计数按重放 | **闭环** | §3、§7、§8；REVIEW 轮更正 §3/§8 的 rebase 前旧 sha（§10.3） |
-| 4 | `Boundary` 留 `build/` | 写 [D-041](../decisions/D-041.md)，同步方案/路线/模块图，明确 `program/` 不含 Boundary | **闭环**（EDITOR 范围/证据 2026-12-05；用户补签待） | §5.1；D-041 §6；`grep -rn 'Boundary' docs/...` 不再把 Boundary 写入 program 交付物 |
-| 5 | seed 重钉越 D-022 | 写 [D-042](../decisions/D-042.md)；登记 W1 每次重钉、理由、逐文件摘要；`check-seed` 保持绿 | **闭环**（REV 逐文件 2026-12-05；EDITOR 范围待签） | §5.5；D-042 §5；`ref1-w1-seed-pins.tsv`；`check-seed` 两轮绿 |
+| 4 | `Boundary` 留 `build/` | 写 [D-041](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-041.md)，同步方案/路线/模块图，明确 `program/` 不含 Boundary | **闭环**（EDITOR 范围/证据 2026-12-05；用户补签待） | §5.1；D-041 §6；`grep -rn 'Boundary' docs/...` 不再把 Boundary 写入 program 交付物 |
+| 5 | seed 重钉越 D-022 | 写 [D-042](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-042.md)；登记 W1 每次重钉、理由、逐文件摘要；`check-seed` 保持绿 | **闭环**（REV 逐文件 2026-12-05；EDITOR 范围待签） | §5.5；D-042 §5；`ref1-w1-seed-pins.tsv`；`check-seed` 两轮绿 |
 | 6 | T-4 回滚不可执行 | 每任务给命令；不可单独 revert 的改为「批次回滚边界 + 补偿 revert」，演练留原始输出 | **闭环（如实登记）** | §6 |
 | 7 | 用户语义/ABI/版本 | 不改用户语法、C ABI、诊断码；不改 `CTC_VERSION`（1.3.1）；手不碰 `bootstrap/`（只由 `gen-seed.sh` 重发） | **闭环** | §4.8、§8；`#define CTC_VERSION "1.3.1"` 在 `aaa99bbe0` 与 HEAD 逐字相同（`git diff … | grep '^[-+].*CTC_VERSION ='` 为空） |
 
@@ -236,7 +236,7 @@ W3 债环边判红（见 §10.4），W1 不以裸命令判 E5-2。
 
 ## 5 偏差与未完成（EDITOR/VERIFY/REV 裁定项）
 
-### 5.1 `Boundary` 留在 `build/` → [D-041](../decisions/D-041.md)（EDITOR 已签）
+### 5.1 `Boundary` 留在 `build/` → [D-041](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-041.md)（EDITOR 已签）
 
 路线 R1-2 / 方案 §4 P0 / 模块图 §4 原先把 `Boundary` 列进 `program/`。实际
 `ModuleBoundary.h.ct` import `Emitter`/`Memory`/`Lexer`/`Parser`/`Symbols`/`TypeCheck`/
@@ -262,7 +262,7 @@ semantics/build` 四条反边，直接违反 R1-3。本波把它留在 `build/`�
 「一级目录恰为 14、旧目录消失」是 `--tree`，按 D-040 D2 在 P5 末（W6）判定。
 W1 的 19 份声明把 14 个目标模块先声明在今天的 21 个目录切片上。
 
-### 5.5 seed 重钉越 D-022 → [D-042](../decisions/D-042.md)（REV 已签）
+### 5.5 seed 重钉越 D-022 → [D-042](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-042.md)（REV 已签）
 
 R1-1/R1-2 改变 `.ct` 的 namespace、路径与类型单元，编译器自身发射的 C 必然变化；D-022 的
 「只发版重钉」前提（生成 C 逐字节不变）在本波不成立。W1 的重钉全部由 `gen-seed.sh` 完成，

@@ -3,10 +3,10 @@
 | 项 | 值 |
 | --- | --- |
 | 编号 | `REF-3c-O70-RULINGS-1`（O7.0 前置裁定；只写文档，不改源码、不改批次目标、不提交） |
-| 状态 | 裁定（2026-12-10）：B1–B4、B6–B12 由 ARCH/REQ/EDITOR 落计划；**B5 所有者 D-045 2026-12-10 改判为方法化 + AST receiver 规则扩展**（规则细节见 [LANG-61](../../issues/lang/lang-61-method-on-temporary.md) / [D-064](../decisions/D-064.md)）；O7.6 冻结至 LANG-61 落地 |
+| 状态 | 裁定（2026-12-10）：B1–B4、B6–B12 由 ARCH/REQ/EDITOR 落计划；**B5 所有者 D-045 2026-12-10 改判为方法化 + AST receiver 规则扩展**（规则细节见 [LANG-61](../../issues/lang/lang-61-method-on-temporary.md) / [D-064](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-064.md)）；O7.6 冻结至 LANG-61 落地 |
 | 基线 | `8d6a56490`（`v1.6.0` 线；审计基线 `64873bb76`；`ct-free-baseline.tsv` 头 `d31b11ef9`） |
 | 性质 | 只读设计：`selfhost/**`、`test/**` 一行未改；本文件只新增裁定与证据 |
-| 依据 | [阻塞审计](../reviews/2026-12-10-ref3c-blocker-audit.md) · [REF-3c 计划](../planning/ref3c-free-function-closeout.md) · [REF-3b](../planning/ref3b-type-level-oo.md) · [需求池](../planning/requirements-pool.md) · [D-045](../decisions/D-045.md) · [D-048](../decisions/D-048.md) · [D-050](../decisions/D-050.md) · [D-067](../decisions/D-067.md) · [LANG-61](../../issues/lang/lang-61-method-on-temporary.md) · [D-064](../decisions/D-064.md) |
+| 依据 | [阻塞审计](../reviews/2026-12-10-ref3c-blocker-audit.md) · [REF-3c 计划](../planning/ref3c-free-function-closeout.md) · [REF-3b](../planning/ref3b-type-level-oo.md) · [需求池](../planning/requirements-pool.md) · [D-045](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-045.md) · [D-048](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-048.md) · [D-050](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-050.md) · [D-067](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-067.md) · [LANG-61](../../issues/lang/lang-61-method-on-temporary.md) · [D-064](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-064.md) |
 | HEAD 事实 | `free_fn_check` 98 单元 / 1,425 未标 / 65 tagged；`type_level_check` 79 / 0 / 0；`check_type_caps` 红（`Stmt methods 15 > 12`）；`module_check --limits 12/12` **22** 条 |
 | 复现 | §8 |
 
@@ -254,7 +254,7 @@ PY
 
 ## 5. B5 · `Symbols` / D-045（所有者 2026-12-10 改判：方法化）
 
-> 2026-12-10 所有者改判：**不走 facade，`Symbols` 改类型方法化；1,058 处链式调用不改，扩 AST 的 method-on-temporary 规则**。本节取代早前“9 条 `sym_*` 保留 + `ct-free: facade` 类别”的建议；该建议不再作为落点。语言规则单独立卡 [LANG-61](../../issues/lang/lang-61-method-on-temporary.md) 与 [D-064](../decisions/D-064.md)，**不夹带进 REF-3c**；O7.6 在 LANG-61 落地前保持冻结。
+> 2026-12-10 所有者改判：**不走 facade，`Symbols` 改类型方法化；1,058 处链式调用不改，扩 AST 的 method-on-temporary 规则**。本节取代早前“9 条 `sym_*` 保留 + `ct-free: facade` 类别”的建议；该建议不再作为落点。语言规则单独立卡 [LANG-61](../../issues/lang/lang-61-method-on-temporary.md) 与 [D-064](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-064.md)，**不夹带进 REF-3c**；O7.6 在 LANG-61 落地前保持冻结。
 
 ### 5.1 9 条 accessor → `Symbols` 实例方法
 
@@ -310,7 +310,7 @@ PY
 
 因此：
 
-- 唯一出口是 [LANG-61](../../issues/lang/lang-61-method-on-temporary.md) / [D-064](../decisions/D-064.md)：只放宽**指针型临时接收者**（pointer-valued temporary receiver）的方法调用，值型临时量仍拒；
+- 唯一出口是 [LANG-61](../../issues/lang/lang-61-method-on-temporary.md) / [D-064](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-064.md)：只放宽**指针型临时接收者**（pointer-valued temporary receiver）的方法调用，值型临时量仍拒；
 - 1,058 处落局部绑定（“A 方案”）已被所有者否决；保留 facade 也已被否决；
 - LANG-61 落地前 O7.6 不开窗，也不用 `ffi`/`facade` 例外顶上。
 
@@ -395,7 +395,7 @@ PY
 | B11 seed | §6.6 | DEV/VERIFY | — |
 | B12 需求锚点 | §6.7 | REQ（已完成） | — |
 
-O7.0 的出口（二值）：上表全部有结论并写入计划；B5 已由所有者 2026-12-10 改判为方法化，其规则细节转入 [LANG-61](../../issues/lang/lang-61-method-on-temporary.md) / [D-064](../decisions/D-064.md)，**不再阻塞 O7.0 收口**。O7.6 的开工条件是 LANG-61 落地，在此之前保持冻结；其余批次不受影响。
+O7.0 的出口（二值）：上表全部有结论并写入计划；B5 已由所有者 2026-12-10 改判为方法化，其规则细节转入 [LANG-61](../../issues/lang/lang-61-method-on-temporary.md) / [D-064](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-064.md)，**不再阻塞 O7.0 收口**。O7.6 的开工条件是 LANG-61 落地，在此之前保持冻结；其余批次不受影响。
 
 ## 8. 复现命令
 

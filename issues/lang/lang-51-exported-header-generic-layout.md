@@ -3,15 +3,15 @@
 | 项 | 值 |
 | --- | --- |
 | 模块 | selfhost（EmitHeader / EmitDecl / LModulePlan / Symbols）+ lib/core/Vec.h.ct + language-spec |
-| 定性 | **bug（语言特性欠账，不是新特性）**：头文件把泛型实例用于按值字段，却只在 `.c` 里给完整定义，生成非法 C；按 [D-037](../../docs/decisions/D-037.md) 的 **C 规则**落地（完整布局或只有 tag） |
+| 定性 | **bug（语言特性欠账，不是新特性）**：头文件把泛型实例用于按值字段，却只在 `.c` 里给完整定义，生成非法 C；按 [D-037](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-037.md) 的 **C 规则**落地（完整布局或只有 tag） |
 | 严重度 | **High（P1：导出接口不可用，且 `ct check` 不报错，落到 cc 才失败）** |
 | 锚点 | `2026-12-02` 所有者裁定“是语言特性的欠账，是 bug，需要完整的修复”；外部复现 `ct v1.2.2` |
 | 状态 | **verified** |
 | 窗口 | **1.3.0**（破坏性 MINOR，**非 patch**；受 `blocked-by` 约束，LANG-50 未合入则不得开工） |
-| blocked-by | [LANG-50](lang-50-exported-header-incomplete-instance-diagnostic.md) 诊断先行（唯一阻塞项）。B1/B3 已由 [LANG-29](lang-29-adt-match-complete.md) 交付并 `verified`（2026-11-24），不再是阻塞项；[LANG-28](lang-28-json-tree-b.md) 仅作历史依据。ABI 方向已由 [D-037](../../docs/decisions/D-037.md) 定为 **C** |
+| blocked-by | [LANG-50](lang-50-exported-header-incomplete-instance-diagnostic.md) 诊断先行（唯一阻塞项）。B1/B3 已由 [LANG-29](lang-29-adt-match-complete.md) 交付并 `verified`（2026-11-24），不再是阻塞项；[LANG-28](lang-28-json-tree-b.md) 仅作历史依据。ABI 方向已由 [D-037](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-037.md) 定为 **C** |
 | 负责人 | DEV（EmitHeader/EmitDecl/LModulePlan/分类器）；ARCH（D-037 / §4.51 / §4.11.2 口径）；VERIFY（布局/胶体/ASan）；REV（golden/ABI） |
 | 依据 | `pub struct Holder { Vec<String> v; } use Drop;` 生成头只有 `struct Vec_String;`，完整定义在 `x.c` 的 `#include "x.h"` 之后；消费方 cc 报 `field has incomplete type 'struct Vec_String'` |
-| 关联 | [D-037](../../docs/decisions/D-037.md)（ABI 方向 C）、[battle/abi-direction-1](../../battle/abi-direction-1/question.md)、[LANG-50](lang-50-exported-header-incomplete-instance-diagnostic.md)、[LANG-29](lang-29-adt-match-complete.md)（B1/B3 已交付，复用其机制）、[LANG-28](lang-28-json-tree-b.md)（历史依据：树存储结论维持 A）、[LANG-36](lang-36-owning-aggregate-container-elements.md)、§4.51、§4.11.2 |
+| 关联 | [D-037](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-037.md)（ABI 方向 C）、[battle/abi-direction-1](../../battle/abi-direction-1/question.md)、[LANG-50](lang-50-exported-header-incomplete-instance-diagnostic.md)、[LANG-29](lang-29-adt-match-complete.md)（B1/B3 已交付，复用其机制）、[LANG-28](lang-28-json-tree-b.md)（历史依据：树存储结论维持 A）、[LANG-36](lang-36-owning-aggregate-container-elements.md)、§4.51、§4.11.2 |
 
 ## 1 现象
 
@@ -49,7 +49,7 @@ $ ct build u.ct -I . -o u
 
 > 范围说明：LANG-29 的 B1 是**单元内** ADT 之前的实例壳预发射；本卡需要的是**导出头内**的按值实例布局与跨单元 owner，两者不是同一实现面。B1/B3 就位只表示机制可复用，不表示本卡已完成。
 
-规范已登记相邻限制：[§4.51](../../docs/language-spec.md#451-泛型-struct固有方法与内置容器phase-29) 说 `Option<X>`/`Result<X>` 在实参为消费方 struct 时“层头文件字段不完整，只留前向声明”。该口径已由 [D-037](../../docs/decisions/D-037.md) 修正：头里只有「完整布局」或「只有 tag」两种形态，不存在字段不全的第三种。本卡按 C 规则落地，不再以“完整布局”为唯一目标。
+规范已登记相邻限制：[§4.51](../../docs/language-spec.md#451-泛型-struct固有方法与内置容器phase-29) 说 `Option<X>`/`Result<X>` 在实参为消费方 struct 时“层头文件字段不完整，只留前向声明”。该口径已由 [D-037](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-037.md) 修正：头里只有「完整布局」或「只有 tag」两种形态，不存在字段不全的第三种。本卡按 C 规则落地，不再以“完整布局”为唯一目标。
 
 ## 3 修复方案（完整修复）
 
@@ -80,7 +80,7 @@ $ ct build u.ct -I . -o u
 
 ### S4 规范、ABI 与 golden
 
-- 规范已由 [D-037](../../docs/decisions/D-037.md) 改写：§4.11.2（完整布局 / 不透明两种形态、所属单元内同禁）与 §4.51（实例 owner、`Option`/`Result` 层头只能 tag）。
+- 规范已由 [D-037](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-037.md) 改写：§4.11.2（完整布局 / 不透明两种形态、所属单元内同禁）与 §4.51（实例 owner、`Option`/`Result` 层头只能 tag）。
 - 更新 `--emit-model` / golden / `.abi.h` 预期；该变更**不要求生成 C 逐字节不变**。
 - 既有 `Vec<int>`、`Map<int,int>`、`Vec<Foo *>`、`Map<char *, Foo *>` 不得回归。
 
@@ -681,7 +681,7 @@ LANG-51 的 S1–S4、REV F1–F5 与 P1/P2 修复均在仓库内落地，夹具
 ### 12.1 边界
 
 §10.5 / §11.4 第 1 条：`Vec<B *>` 写在 `struct B` 之前时只在 `cc` 失败
-（`unknown type name 'B'`）。按 [D-037](../../docs/decisions/D-037.md) 的 C 规则，
+（`unknown type name 'B'`）。按 [D-037](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-037.md) 的 C 规则，
 **指针实参不需要元素的完整布局**：实例布局只经由指针存储元素，头里只需
 `struct B;` tag，元素定义可以在头/单元后面再出现。该形态不得按 LANG-50 的
 「完整布局不可见」拒绝。

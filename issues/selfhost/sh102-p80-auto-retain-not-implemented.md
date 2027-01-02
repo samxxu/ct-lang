@@ -13,7 +13,7 @@ confirmed-by: REV-PH-80
 ## 来源
 
 [v0-PH-80 收口复核](../../docs/reviews/2026-11-20-phase80-rev-verdict.md) §4.3、B1；
-[D-013](../../docs/decisions/D-013.md) §3“复制 / retain 合同（C-6）”；
+[D-013](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-013.md) §3“复制 / retain 合同（C-6）”；
 [phase80 卡 §7.9.1](../../docs/phases/v0-PH-80/card.md#L364)。
 
 ## 结论
@@ -467,7 +467,7 @@ battle `phase80-retain-scope-1` 判 B 的 R6a / R6b 与 C-4 边界已在 v0.80.3
   shallow-copy its owning String field`；`goto` 越过含 owning 字段的 struct 局部 → 与裸句柄同一条
   硬错；`p->tag` / `(&h).tag` / 索引目标不自动 release（别名不可精确，泄漏登记在卡 §7.9.7）；
   同名遮蔽按 owner 化键区分，不再误配外层。
-- **语义记录**：[D-015](../../docs/decisions/D-015.md)（硬错路线 C-1(b)，字段 release 的
+- **语义记录**：[D-015](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-015.md)（硬错路线 C-1(b)，字段 release 的
   “确定定义”来源、循环 / 整赋值 / goto / 别名 / 既有边界的逐条口径）；C-1 的 USER 签字位仍为
   pending，DEV 不代替 USER 签字。
 

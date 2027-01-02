@@ -1,7 +1,7 @@
 # REF-1 W5（P4）状态报告：巨函数 / 宿主拆分与 LIR 打印归位
 
 > 中文 · 性质：**W5（P4）的状态与证据**。整改轮（2026-12-05）后由 DEV
-> **记录式**写「P4 交付」：R5-4 按 [D-047](../decisions/D-047.md) 后移 W6，
+> **记录式**写「P4 交付」：R5-4 按 [D-047](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-047.md) 后移 W6，
 > T-7 映射由 J-12 接受，E5-6 口径由 EDITOR/REQ 记录式裁定，回滚演练见
 > [W5 回滚演练](ref1-w5-rollback.md)。VERIFY / EDITOR / REQ 的自然人补签待。
 > REF-1 归 [v1-PH-3](../phases/v1-PH-3/card.md) 第三阶段维护工作流；版本保持
@@ -22,7 +22,7 @@
 > 详见 REV §0.2/§5/§6。本注不改 DEV 原文。
 
 > **整改注（DEV，2026-12-05，记录式）**：REV 的四项未过项已逐条闭合——
-> ① R5-4 由 [D-047](../decisions/D-047.md) 后移 W6（R6-4a，R6-4 前结清），
+> ① R5-4 由 [D-047](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-047.md) 后移 W6（R6-4a，R6-4 前结清），
 > W5 的 R5-4 豁免由 ARCH/EDITOR 记录式签收；② T-7 的 R5-2/R5-3 旧 baseline
 > 按实际父提交映射闭合，J-12 已接受（[映射表](ref1-w5-t7-baseline-map.tsv)）；
 > ③ E5-6 口径由 EDITOR/REQ 记录式裁定为「本波触及对象」，`--all --max 250`
@@ -174,10 +174,10 @@ R5-2/R5-3 是**文件位置**变化：
 - 历史 review 文档中指向已搬迁文件的行锚点改为文件链接（只改链接，不改
   证据文字）；`check-docs` 5457 链接 / 1077 文件全绿。
 
-## 5 R5-4 后移说明（[D-047](../decisions/D-047.md)，未改代码）
+## 5 R5-4 后移说明（[D-047](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-047.md)，未改代码）
 
 R5-4 要求「`OwnershipAnalyzer` 由 emit/LIR 双消费，删除重复决策」。W5 内未做，原因与落点已在
-[D-047](../decisions/D-047.md) 记录；这里只记事实：
+[D-047](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-047.md) 记录；这里只记事实：
 
 - 语义切片的所有权入口是 `semantics::OwnershipPlanner`：
   `own_decide(op, node, ctx)` 只服务于 **return 处置**，依赖

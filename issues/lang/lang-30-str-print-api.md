@@ -7,10 +7,10 @@
 | 严重度 | **Medium**（阻塞 `v1-PH-2` S8c 的 E3 类 26 个样例去指针） |
 | 交付窗口 | **v1.2 必做（所有者 2026-11-27）**：必须在 S8c 收口前落地，是 E-V3-9c 的一部分，不顺延到 v1.3 |
 | 锚点 | `55c82d16`（2026-11-27） |
-| 依据 | [str-print-api 提案](../../docs/proposals/str-print-api.md)、[pointer-free-exemptions](../../docs/planning/pointer-free-exemptions.md) E3、[D-013](../../docs/decisions/D-013.md) |
+| 依据 | [str-print-api 提案](../../docs/proposals/str-print-api.md)、[pointer-free-exemptions](../../docs/planning/pointer-free-exemptions.md) E3、[D-013](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-013.md) |
 | 状态 | verified |
 | 负责人 | **DEV**（实施）；REVIEW 复核 + ADR 签收；REQ 验收 |
-| 处置证据 | 提案已交（2026-11-27）：推荐 `Str.print()` / `Str.println()`，零分配。**所有者 2026-11-27 批准方案 A**，施工卡已交 DEV：[lang30-str-print-construction](../../docs/design/lang30-str-print-construction.md)（P1–P2 前置 + T1–T6）。实现已落（`lib/core/Str.h.ct`、`String.h.ct`、`Str.shim.h`，spec §4.78）；REQ 验收见 §4.1，`test/ast/lang30_print.sh` 7 项全过。ADR [D-030](../../docs/decisions/D-030.md) 仍为 `proposed`，**待 REVIEW 签收**（非作者席位，REQ 不自签）。 |
+| 处置证据 | 提案已交（2026-11-27）：推荐 `Str.print()` / `Str.println()`，零分配。**所有者 2026-11-27 批准方案 A**，施工卡已交 DEV：[lang30-str-print-construction](../../docs/design/lang30-str-print-construction.md)（P1–P2 前置 + T1–T6）。实现已落（`lib/core/Str.h.ct`、`String.h.ct`、`Str.shim.h`，spec §4.78）；REQ 验收见 §4.1，`test/ast/lang30_print.sh` 7 项全过。ADR [D-030](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-030.md) 仍为 `proposed`，**待 REVIEW 签收**（非作者席位，REQ 不自签）。 |
 
 ## 1 现象
 

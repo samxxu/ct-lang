@@ -30,7 +30,7 @@ version-minor: 4
 | 闸 | 内容 | 现状 |
 | --- | --- | --- |
 | 需求 | LANG-58 的 A 方案原则（不透明句柄 + 自由函数） | 已满足 |
-| S0 ADR | ABI 标记形式、`pub` 兼容、根/项目模型、生命周期、命名 | **已完成**（[D-055](../../decisions/D-055.md)）；待 REVIEW 签收 |
+| S0 ADR | ABI 标记形式、`pub` 兼容、根/项目模型、生命周期、命名 | **已完成**（[D-055](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-055.md)）；待 REVIEW 签收 |
 | 兼容边界 | `1.4.0` 只允许 additive；若 S0 判定必须停用 `pub` 自动导出，则升新 MAJOR，不在本卡 | 冻结；D-055 D2 明确保留 `pub` |
 | 代码前置 | `v1.3.8` 收口；S2–S5 窗口 2026-12-11 ～ 12-19 | 已满足（tag `v1.3.8` = `ce630326b`）；S2 仍等 S0 签收 |
 | 阻塞 | 无外部包/硬件依赖 | — |
@@ -41,7 +41,7 @@ version-minor: 4
 
 | 任务 | 交付 | 验收 | 状态 |
 | --- | --- | --- | --- |
-| S0 | ADR：`ABI` 标记形式（上下文标记/属性/清单）、`pub` 兼容、单根/项目模型、构造/销毁/失败、命名与冲突 | ADR 签收；明确 1.4.0 additive；`check-docs` 绿 | 完成（[D-055](../../decisions/D-055.md)；ARCH/EDITOR，待 REVIEW 签收） |
+| S0 | ADR：`ABI` 标记形式（上下文标记/属性/清单）、`pub` 兼容、单根/项目模型、构造/销毁/失败、命名与冲突 | ADR 签收；明确 1.4.0 additive；`check-docs` 绿 | 完成（[D-055](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-055.md)；ARCH/EDITOR，待 REVIEW 签收） |
 | S1 | spec §4.57 / package-guide：A/B 示例、不可导出类型、迁移边界 | 文档示例可编译；与 ADR 一致 | 完成（spec §4.57.1 + package-guide §5.2；E4-8 运行验收待 S2+） |
 | S2 | parser/ABI pass：只识别显式 ABI 方法；定义单元 hidden bridge；生成项目 `.abi.c` | 单实现 C 消费者编译/链接/运行 | 完成（§7 S2；51 项夹具中的 A 组、C 消费者 12） |
 | S3 | 多实现 B：opaque dispatch handle；不暴露 vtable | 两个实现经同一入口；C 不依赖具体类型 | 完成（§7 S3；B 组 12/15，`.abi.h` 无 `_vtbl/_iface`） |
@@ -89,7 +89,7 @@ version-minor: 4
 
 | 项 | 内容 |
 | --- | --- |
-| S0 | [D-055](../../decisions/D-055.md)：`ABI` 方法标记、`pub` 兼容、单项目 `.abi.h`/`.abi.c`、receiver 生命周期、`<Type>_<method>` 命名、`StepObj` B 分派、hidden bridge、拒绝诊断、`.abi.h` 顺序/hash；D2 明确 `1.4.0` 为 additive |
+| S0 | [D-055](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-055.md)：`ABI` 方法标记、`pub` 兼容、单项目 `.abi.h`/`.abi.c`、receiver 生命周期、`<Type>_<method>` 命名、`StepObj` B 分派、hidden bridge、拒绝诊断、`.abi.h` 顺序/hash；D2 明确 `1.4.0` 为 additive |
 | S1 | [spec §4.57.1](../../language-spec.md#4571-trait-方法的-c-abi-适配v140) 与 [package-guide §5.2](../../package-guide.md#52-trait-方法的-c-abi-适配v140)：A/B 示例、不可导出类型、迁移边界 |
 | 门禁 | `tools/check.sh g1` → `g1: OK (phase IDs all v<M>-PH-<n>, window W2; 78 card(s), 79 ledger row(s))`；`g1: OK (12 active phase cards: title/status/tasks/exit-criteria/version-minor)` |
 | 门禁 | `tools/check.sh g6` → `g6: OK (422 issues; open=2 verified=401 rejected=15 deferred=1 superseded=3)` |

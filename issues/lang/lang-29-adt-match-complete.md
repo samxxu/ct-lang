@@ -6,7 +6,7 @@
 | 定性 | **语言能力补全**（所有者 2026-11-24 裁定：v1.1 必做） |
 | 严重度 | **High** |
 | 锚点 | `4eb1e4e0`（2026-11-24） |
-| 依据 | [D-021](../../docs/decisions/D-021.md) B1–B8；[P-4 重评](../../docs/reviews/2026-11-24-json-tree-b-reeval.md)；[LANG-28](lang-28-json-tree-b.md)（树存储结论：维持 A） |
+| 依据 | [D-021](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-021.md) B1–B8；[P-4 重评](../../docs/reviews/2026-11-24-json-tree-b-reeval.md)；[LANG-28](lang-28-json-tree-b.md)（树存储结论：维持 A） |
 | 状态 | verified |
 | 处置证据 | **accepted（2026-11-24 所有者：完整 ADT/match 是 v1.1 必做项，扫清障碍）** |
 
@@ -73,7 +73,7 @@ B8（`Int(long long)` / `Double(double)` / `Result<T, E>` / `_Bool` ABI）随 S1
 
 ## 7. 关联
 
-- [D-021](../../docs/decisions/D-021.md)（B1–B8 设计）
+- [D-021](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-021.md)（B1–B8 设计）
 - [P-4 重评](../../docs/reviews/2026-11-24-json-tree-b-reeval.md)（障碍实测）
 - [LANG-28](lang-28-json-tree-b.md)（树存储 rejected；语言面由本条承接）
 - [LANG-27](lang-27-container-cascade.md)（容器级联，已 verified）

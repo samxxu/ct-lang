@@ -3,7 +3,7 @@
 | 项 | 值 |
 | --- | --- |
 | 状态 | **draft**（USER 2026-12-14 授权预备；01-12 publish 门拍板，tag 属所有者动作不代打） |
-| 依据 | [D-005](../decisions/D-005.md) V-3、[D-091](../decisions/D-091.md)、[release-closeout-plan](release-closeout-plan.md)（PUBLISH_TAGS 白名单 + v1.7.0 后首 tag 走新链实测） |
+| 依据 | [D-005](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-005.md) V-3、[D-091](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-091.md)、[release-closeout-plan](release-closeout-plan.md)（PUBLISH_TAGS 白名单 + v1.7.0 后首 tag 走新链实测） |
 | 基线 | 当前 worktree `1.7.11`；`v1.7.0` 之后尚无新 tag |
 
 ## 一、01-12 publish 门时点的候选（按 V-3 排队，号顺延）
@@ -39,7 +39,7 @@
 
 ## 四、拍板清单（01-12 当日）
 
-1. 节奏选甲/乙/丙（选乙或丙需同步修 [D-005](../decisions/D-005.md) V-3）；
+1. 节奏选甲/乙/丙（选乙或丙需同步修 [D-005](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-005.md) V-3）；
 2. tools-only 豁免是否成立；
 3. CI-21（CI 基建）是否打 tag；
 4. SH-181 走哪条路（联动 REV 裁决 2）；

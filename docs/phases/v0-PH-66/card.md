@@ -6,7 +6,7 @@ version-minor: 66
 # Phase 66 — libc I/O 内置例外（按调用补头）
 
 > **状态：完成**（2026-11-18 收口；`v0.65.0`；R1–R5 全部交付，E66-1…6 全绿）。
-> **依据**：[D-008](../../decisions/D-008.md)（accepted，2026-11-17）、[SH-89](../../../issues/selfhost/sh89-libc-io-auto-include.md)。
+> **依据**：[D-008](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-008.md)（accepted，2026-11-17）、[SH-89](../../../issues/selfhost/sh89-libc-io-auto-include.md)。
 > **前置**：v0-PH-65 收口（`v0.64.0`）。
 > **纪律**：不收口不 bump；tag/push 按 6.7 V-7 / 6.5。
 

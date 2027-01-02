@@ -28,13 +28,13 @@
 
 ## 1 D-048 / D-049 签收（任务 1）
 
-[D-048](../decisions/D-048.md) 由 REQ 记录式裁定选 **B**：①`.ct` 单元数
+[D-048](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-048.md) 由 REQ 记录式裁定选 **B**：①`.ct` 单元数
 108–109（D-040 D1 的单元容量口径）；②`types.tsv` 按真实拆分 **284** 行如实钉，
 按「只降不升」棘轮；108 不再当作声明行数。EDITOR 确认 `kind=row` 的字段与方法
 一并豁免、`rows` 仍受 `--types` 校验。E5-7 的 `--types --expect 108` 在卡面改法
 落地前仍如实红；`--expect 284` 如实绿。
 
-[D-049](../decisions/D-049.md) 由 EDITOR/REQ 记录式确认：`Verifier` 的 TIR
+[D-049](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-049.md) 由 EDITOR/REQ 记录式确认：`Verifier` 的 TIR
 checkpoint 归 `tir`、`LirExpect` 的 LIR checkpoint 归 `lir`，按 checkpoint 拆
 文件而不改变 14 模块集合。两处均保留自然人/用户补签待。
 

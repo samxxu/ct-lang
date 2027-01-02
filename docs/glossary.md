@@ -69,9 +69,9 @@
 | 方言（dialect） | dialect | `//@ct-dialect: <名字>` + `//@` DSL 行 | 写在注释里的领域专用语法；`ctc` **零感知**，由**仓库外**的展开器脚本转成纯 Ct 后再编译（Phase 6.6；见 [design/dialect.md](history/design/dialect.md)） |
 | 方言插件（dialect plugin） | dialect plugin | `ct-dialects/<名字>.sh`（`/` 换 `-`；亦接受同名其他后缀，如 `.py`） | 展开器的实现脚本，作者语言自选（bash / Python / awk / PHP…）；门禁按插件自身的 shebang 执行（有执行位直接执行，否则用 shebang 解释器，无 shebang 才退回 POSIX `sh`）；仓库内只允许作**演示 / 测试**（`examples/**`、`test/**`），**不得**进入编译器构建（AGENTS §2） |
 | 接口值（interface value / iface） | interface value | `struct <T>_iface`、`T x = p;` | 胖指针：`void *self` + `struct <T>_vtbl *vt` |
-| 接口值下标（interface subscript） | interface subscript | `trait Store { int get(int k) index; void set(int k, int v) index; }` + `s[k]` / `s[k] = v` | 方法级 `index` 是**上下文修饰词**，写在 trait 方法参数列表之后、`;` 之前；它让**接口值**的下标糖落到已有 `get` / `set` vtable 槽。读 `s[k]` 只看 trait 声明、按键的静态类型匹配（字面量键是 `char *`，不是 `Str`）；写 `s[k] = v` 需要 `void set(K, V) index`，否则编译期硬错。具体类型仍只认固有 `impl`（§4.64 / D-028）；标记不新增槽、不改槽序，单键 trait 下生成 C 与显式调用一致（[D-034](decisions/D-034.md)、[language-spec](language-spec.md) §4.80） |
-| `index`（方法级修饰词） | index (method-level modifier) | `int get(char *k) index;` / `void set(int k, int v) index;` | **上下文修饰词，不是保留字**：只允许出现在动态 `trait` / `pub trait` 方法声明的 `)` 之后、`;` 或默认体之前，且只出现一次；它让**接口值** `o[k]` 落到该 `get` / `set` 的既有 vtable 槽。`impl` 侧写、前缀写、重复写都是硬错；`int index` / `c.index` / 方法名 `index` 仍是普通标识符。与 §4 的「显式索引（index file）」不是一回事（[D-034](decisions/D-034.md)、[language-spec](language-spec.md) §4.80） |
-| 常量键折叠（constant-key folding） | constant-key folding | `p["x"]` → `p.x` | **非指针用户 struct 值** + 单个无转义字符串字面量键，在编译期折叠为字段访问；只折叠读形态，写形态 `p["x"] = v` 仍走 `set`；字段与 `get` 并存是歧义硬错，未知字段只列字段候选（[D-031](decisions/D-031.md)、[language-spec](language-spec.md) §4.79） |
+| 接口值下标（interface subscript） | interface subscript | `trait Store { int get(int k) index; void set(int k, int v) index; }` + `s[k]` / `s[k] = v` | 方法级 `index` 是**上下文修饰词**，写在 trait 方法参数列表之后、`;` 之前；它让**接口值**的下标糖落到已有 `get` / `set` vtable 槽。读 `s[k]` 只看 trait 声明、按键的静态类型匹配（字面量键是 `char *`，不是 `Str`）；写 `s[k] = v` 需要 `void set(K, V) index`，否则编译期硬错。具体类型仍只认固有 `impl`（§4.64 / D-028）；标记不新增槽、不改槽序，单键 trait 下生成 C 与显式调用一致（[D-034](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-034.md)、[language-spec](language-spec.md) §4.80） |
+| `index`（方法级修饰词） | index (method-level modifier) | `int get(char *k) index;` / `void set(int k, int v) index;` | **上下文修饰词，不是保留字**：只允许出现在动态 `trait` / `pub trait` 方法声明的 `)` 之后、`;` 或默认体之前，且只出现一次；它让**接口值** `o[k]` 落到该 `get` / `set` 的既有 vtable 槽。`impl` 侧写、前缀写、重复写都是硬错；`int index` / `c.index` / 方法名 `index` 仍是普通标识符。与 §4 的「显式索引（index file）」不是一回事（[D-034](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-034.md)、[language-spec](language-spec.md) §4.80） |
+| 常量键折叠（constant-key folding） | constant-key folding | `p["x"]` → `p.x` | **非指针用户 struct 值** + 单个无转义字符串字面量键，在编译期折叠为字段访问；只折叠读形态，写形态 `p["x"] = v` 仍走 `set`；字段与 `get` 并存是歧义硬错，未知字段只列字段候选（[D-031](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-031.md)、[language-spec](language-spec.md) §4.79） |
 | 虚表（vtable） | vtable | `struct <Trait>_vtbl` | 函数指针表 |
 | 虚表指针（vptr） | vptr | `__<trait>_vptr` | struct 内字段，指向其 vtable |
 | 装箱（boxing） | boxing | `Greeter g = p;` | 把 struct 变量/指针转成接口值 |
@@ -254,7 +254,7 @@
 | 锁文件（lock file） | lock file | `ct.lock` | v2 每个依赖一行 `<publisher>/<name> <version> <type> <locator> <commit\|-> <ns-root> <sha256:<64 hex>>`；`ct build` 默认读 `./ct.lock`，`ct verify` / `ct install` / `ct update` 离线校验。v1 旧锁（`name ver kind ref digest`）只由 `ct migrate` 读取后重写。见 [package-guide](package-guide.md) §7.5 |
 | 共享 store | shared store | `$CT_HOME/pkg/<publisher>/<name>/<version>/` | `ct get` 写入、`ct build` 按 v2 `ct.lock` 自动读取的包树；`-I` 指向 `<version>/<ns-root>`。S7 后不再读写 `vendor/` |
 | 包根（package root） | package root | 含 `ct.pkg` 的目录 | 仓库根；单元树根由 `ns-root` 声明，二者可不同（`ns-root = .` 时相同）。消费端 `-I` 指向 `<版本目录>/<ns-root>`，不再手写 `vendor/` |
-| 包清单边界键（`c-boundary` / `leaks`） | manifest boundary key (c-boundary / leaks) | `c-boundary = strict \| allow`；`leaks = warn \| error` | `c-boundary` 缺键即 strict；`leaks` 缺省 `warn`。两者共用**包根覆盖子树**解析（D-032）：从单元目录向上找最近的 `ct.pkg`，其键作用于整棵子树；向上止于单元的所属根（`-I` 根 / 内置层根），子目录自带 `ct.pkg` 时以最近者为准、父键不外溢。内置层 `selfhost/ct-ast` 与 `lib/core` 各一处显式 `allow`（[language-spec](language-spec.md) §4.66、§4.72；[package-guide](package-guide.md) §2、[D-032](decisions/D-032.md)） |
+| 包清单边界键（`c-boundary` / `leaks`） | manifest boundary key (c-boundary / leaks) | `c-boundary = strict \| allow`；`leaks = warn \| error` | `c-boundary` 缺键即 strict；`leaks` 缺省 `warn`。两者共用**包根覆盖子树**解析（D-032）：从单元目录向上找最近的 `ct.pkg`，其键作用于整棵子树；向上止于单元的所属根（`-I` 根 / 内置层根），子目录自带 `ct.pkg` 时以最近者为准、父键不外溢。内置层 `selfhost/ct-ast` 与 `lib/core` 各一处显式 `allow`（[language-spec](language-spec.md) §4.66、§4.72；[package-guide](package-guide.md) §2、[D-032](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-032.md)） |
 | 单元树根（ns-root） | unit-tree root (ns-root) | `ct.pkg` 的必填键 | S1 起必填：相对包根、不含 `..`、目录必须存在；`ct pkg check` 校验，`ct.lock` 自动补 `-I`。不再是「目标形态」 |
 | 命名空间前缀键（`namespace`） | namespace prefix key | `ct.pkg` 的现状键 | 编译器实际读取的键：命中 import 首段时**剥掉**该段再在 `-I` 根下找文件；与 `ns-root`（给根目录**加**前缀）语义相反。未写入包作者指南，易被误当成 ns-root（[PKG-3](../issues/packages/pkg-3-unknown-keys-silently-ignored.md)） |
 | 最小版本选择（MVS） | minimal version selection (MVS) | `ct get` | 每个依赖取满足所有范围的最低版本；无 tag 的 git 源回退默认分支 HEAD（D23） |
@@ -296,7 +296,7 @@
 | 借用视图 ↔ 拥有句柄 | 借用（`get` / `entry` / `foreach item`）指向容器存储，不能 `release`，容器变更后失效；拥有句柄来自 `retain` / `pop` / `from` / 花括号初值 |
 | 容器句柄 ↔ `ct_buf` 头 | 句柄只有一个 `h` 指针（H-A）；`refs` / `len` / `cap` / `data` 都在共享头里，扩容不会让兄弟句柄悬空 |
 | 下标 ↔ 写入 | `v[i]` / `m[k]` 是只读糖（等价 `get`）；赋值、复合赋值、自增、取址都是硬错，写用 `set` / `put` |
-| 常量键折叠 ↔ `get` 回退 | 字面量键 + 非指针用户 struct 的读形态 `p["x"]` 在编译期折叠为字段访问 `p.x`；键不命中字段才回退 `get`，字段与 `get` 并存即歧义（[D-031](decisions/D-031.md)、[language-spec](language-spec.md) §4.79） |
+| 常量键折叠 ↔ `get` 回退 | 字面量键 + 非指针用户 struct 的读形态 `p["x"]` 在编译期折叠为字段访问 `p.x`；键不命中字段才回退 `get`，字段与 `get` 并存即歧义（[D-031](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-031.md)、[language-spec](language-spec.md) §4.79） |
 
 ## 10. 协作与流程术语
 

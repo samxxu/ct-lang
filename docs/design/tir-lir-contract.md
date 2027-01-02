@@ -235,7 +235,7 @@ D5 的 13 个声明/可见性方法与 3 个自由函数搬入 `EmitDecl.h.ct`�
 ## 9 关联
 
 - [typed-lowered-ir](../proposals/typed-lowered-ir.md)（上位设计）
-- [D-026](../decisions/D-026.md)（IR 前置与中止条件）
+- [D-026](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-026.md)（IR 前置与中止条件）
 - [lowering-invariants](lowering-invariants.md)（v1.1 的 I1–I6 轻量版，本文是其完整化）
 - [SH-112](../../issues/selfhost/sh112-typed-ir-architecture.md) / [SH-113](../../issues/selfhost/sh113-builtin-live-boundary.md)
 - [tir-lir-fixtures](tir-lir-fixtures.md)（D7 夹具清单）

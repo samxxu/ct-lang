@@ -75,7 +75,7 @@ v0-PH-86 走逐项替换，不是让收口记录把 E85-2 记成 ✅。
 
 已修（deviation 口径，最小补做）：
 
-- 新增 [D-018](../../docs/decisions/D-018.md)，`签收：EDITOR 2026-11-21`；裁定 E85-2 =
+- 新增 [D-018](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-018.md)，`签收：EDITOR 2026-11-21`；裁定 E85-2 =
   “spike 已执行 + 度量/逐字节/sharp edge + 明确门结论”，整子系统新语法重写按 R85-1
   移交 v0-PH-86 的 per-function 切片。
 - 卡 §7.3（E85-2 行）、卡 §8 第 1 行、`AGENTS.md`（0.3 dev 日志与“当前阶段”）、
@@ -87,7 +87,7 @@ v0-PH-86 走逐项替换，不是让收口记录把 E85-2 记成 ✅。
 
 ## 复核（2026-11-22，REV）
 
-**结论：`verified`。** 按期望选项 1（降级口径）：[D-018](../../docs/decisions/D-018.md) 已入库
+**结论：`verified`。** 按期望选项 1（降级口径）：[D-018](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-018.md) 已入库
 （`accepted`；REVIEW 签收 / EDITOR 批准），E85-2 的验收改写为“spike 已执行 + 度量 + 语料
 逐字节 + sharp edge + 明确门结论”，不再要求字面“门通过”。本轮同时把卡 §3 的 E85-2 断言
 从“门通过”改为“门结论明确（D-018 降级口径，见 §7.3）”，消除同一张卡的最后一处旧口径；

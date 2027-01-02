@@ -24,7 +24,7 @@ D-113 与 battle `sh192-reserved-ids` 查明：当前生成 C 中以 `__ct_` 开
 
 - 触发：B-5（用户指令或 §7.2 的 B-1…B-5）。
 - 当前 HEAD：`ac60af198`。
-- 相关 Issue/CR：[D-113](../../docs/decisions/D-113.md)、[SH-192](../../issues/selfhost/sh192-codegen-hygiene-backlog.md)、[D-055](../../docs/decisions/D-055.md)、[D-064](../../docs/decisions/D-064.md)、battle `sh192-reserved-ids`。
+- 相关 Issue/CR：[D-113](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-113.md)、[SH-192](../../issues/selfhost/sh192-codegen-hygiene-backlog.md)、[D-055](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-055.md)、[D-064](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-064.md)、battle `sh192-reserved-ids`。
 
 ## 逐条判据（J-1…）
 

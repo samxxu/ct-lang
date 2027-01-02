@@ -757,7 +757,7 @@ ok   nothing leaks after release (live=0)
 ### 文档与证据
 
 - spec：§4.42.1（alias 目标与两条 import 路径）、§4.84（静态 type class 局部推断）；
-- tutorial：§10.21；决策 [D-059](docs/decisions/D-059.md)、设计
+- tutorial：§10.21；决策 [D-059](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-059.md)、设计
   [v160-import-alias-type-class](docs/design/v160-import-alias-type-class.md)；
 - 探针：`test/ast/p160_alias.sh`、`test/ast/p160_charstr.sh`（先红后绿，
   红证见 [LANG-59](issues/lang/lang-59-import-alias-namespace-host.md) §7/§8 与
@@ -903,7 +903,7 @@ perl -pi -e 's/\b((?:[a-z_][A-Za-z0-9_]*::)+[A-Z][A-Za-z0-9_]*)[[:space:]]*\.[[:
 
 > patch：REF-2 / v1.3.4 尾波收口（W9–W12）。维护性重构，不新增语言特性、不改 C ABI、不改用户可见行为。
 
-- **REF-2 W9**：[D-054](docs/decisions/D-054.md) 表句柄/会话设计替代 SH-126 B3 的逐方法 `pub` 入口；
+- **REF-2 W9**：[D-054](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-054.md) 表句柄/会话设计替代 SH-126 B3 的逐方法 `pub` 入口；
   冻结 112 基线、10 facade 映射、回滚边界。
 - **REF-2 W10**：22 个进程级 registry 归 `Symbols.registries`（`TmplReg`/`InstReg`/`ImplReg`/`AdtReg`）；
   真 `symbols_new` host 构造与内部 `sym_host_free`；10 处外部 `symbols_get` 线程化后删除。
@@ -956,7 +956,7 @@ perl -pi -e 's/\b((?:[a-z_][A-Za-z0-9_]*::)+[A-Z][A-Za-z0-9_]*)[[:space:]]*\.[[:
 本批为**破坏性 MINOR**（D-037 的 ABI 方向 C），不是 patch；主要交付是
 [LANG-51](issues/lang/lang-51-exported-header-generic-layout.md)（`verified`）、
 [LANG-52](issues/lang/lang-52-print-data-channel.md)（`verified`）与
-[D-039](docs/decisions/D-039.md) 的字符串出口拆分、
+[D-039](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-039.md) 的字符串出口拆分、
 生成 C 的 DCE 批次（[SH-133](issues/selfhost/sh133-emit-c-dead-code-elimination.md) /
 [SH-135](issues/selfhost/sh135-default-build-dead-code-elimination.md) /
 [TEST-31](issues/testing/test31-emit-size-budget.md) /
@@ -1019,7 +1019,7 @@ perl -pi -e 's/\b((?:[a-z_][A-Za-z0-9_]*::)+[A-Z][A-Za-z0-9_]*)[[:space:]]*\.[[:
 
 ### DCE 批次：自用面裁剪 + 契约面守卫（`v1.2.6` tag 之后入树）
 
-按 [D-038](docs/decisions/D-038.md) 的「契约面全量、自用面裁剪」，生成 C 的自用产物
+按 [D-038](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-038.md) 的「契约面全量、自用面裁剪」，生成 C 的自用产物
 不再整单元输出；独立复核报告见
 [DCE 批次复核](docs/reviews/2026-12-04-dce-batch-rev.md)。
 

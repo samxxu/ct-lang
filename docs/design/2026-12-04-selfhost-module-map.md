@@ -84,7 +84,7 @@
 
 **9 emit**：`Emitter`[有,73] → `HeaderWriter`[新]、`BodyWriter`[新]、`ShellWriter`[有=EmitShell]、`EmitBuf`[有,3]、`MatchWriter`[有=EmitExpr match 段]、`StrRetain`[有,11]、`InitWriter`[有=Init]。
 
-**10 program**：`Program`[新]/`Unit`[有,30] → `UnitTable`[新]、`ImportTable`[新=Module 的 rels]、`MapTable`[有,20]、`MapBind`[有,15]、`CallGraph`[有=Call,3]。`Boundary`[有=ModuleBoundary] **留 `build/`**（[D-041](../decisions/D-041.md)：它 import emit/grammar/semantics/build，不是程序模型；`program/` 不含 Boundary）。
+**10 program**：`Program`[新]/`Unit`[有,30] → `UnitTable`[新]、`ImportTable`[新=Module 的 rels]、`MapTable`[有,20]、`MapBind`[有,15]、`CallGraph`[有=Call,3]。`Boundary`[有=ModuleBoundary] **留 `build/`**（[D-041](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-041.md)：它 import emit/grammar/semantics/build，不是程序模型；`program/` 不含 Boundary）。
 
 **11 build**：`Module`[有,56]/`BuildRun`[有,19] → `Stage`[有=br_*]、`UnitGraph`[有,2]、`BuiltinLayer`[有,3]、`CcCommand`[有=CcOptions,12]、`Cache`[有,1]、`AmalgamWriter`[有=RuntimeAmalgam]。
 

@@ -6,7 +6,7 @@
 | 定性 | bug（违反 [§5.1](../../docs/language-spec.md#51-源码命名约定语言--标准库--ct-pkg稳定契约) 命名契约） |
 | 严重度 | Medium（语言表面改名；涉及生成符号与文档） |
 | 锚点 | v0.88.0（2026-11-21） |
-| 依据 | [language-spec §5.1](../../docs/language-spec.md#51-源码命名约定语言--标准库--ct-pkg稳定契约)、[§4.71](../../docs/language-spec.md#471-box--new单对象句柄phase-81仅-ct-ast)、[D-016](../../docs/decisions/D-016.md)、[Box.h.ct](../../lib/core/Box.h.ct#L34)、[Expr.h.ct:2304](../../selfhost/ct-ast/grammar/Expr.h.ct#L2304-L2311) |
+| 依据 | [language-spec §5.1](../../docs/language-spec.md#51-源码命名约定语言--标准库--ct-pkg稳定契约)、[§4.71](../../docs/language-spec.md#471-box--new单对象句柄phase-81仅-ct-ast)、[D-016](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-016.md)、[Box.h.ct](../../lib/core/Box.h.ct#L34)、[Expr.h.ct:2304](../../selfhost/ct-ast/grammar/Expr.h.ct#L2304-L2311) |
 | 状态 | verified |
 | 处置证据 | **accepted（2026-11-23 所有者放开：v1.0 入口优先；容量约束已解除，Stage A 即刻推进，负责人 DEV）** |
 

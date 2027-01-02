@@ -8,7 +8,7 @@ version-minor: 87
 > **状态：完成（v0.87.0）**（2026-11-21 立项并开卡；2026-11-21 收口）。
 > **签收：EDITOR 2026-11-21**（主编统一签收；卡作者 REQ）。
 > **施工闸门**：v0-PH-86 已收口（v0.86.0）。
-> **前置**：v0-PH-86；v0-PH-84 的 ADT/match；[D-017](../../decisions/D-017.md)。
+> **前置**：v0-PH-86；v0-PH-84 的 ADT/match；[D-017](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-017.md)。
 > **布局说明**：phase-ID 迁移已执行（DOC-74 / DOC-83，D-019），本卡位于 `docs/phases/v0-PH-87/card.md`。
 
 ## 0 卡片字段（冻结）

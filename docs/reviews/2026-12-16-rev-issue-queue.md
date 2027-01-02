@@ -107,7 +107,7 @@ $ python3 tools/check-naming.py            # 无参数时只打印帮助
    fields pin 只在 `kind != row` 时生效；两 pin 数值未动；且 `oo-type-spec.tsv:147`
    已于 2026-12-12 由 ARCH 预先签署 `kind_after=session`），**程序上有偏离**
    （绕过了尚不存在的可复现 amend 动作）。已补签
-   [D-100](../decisions/D-100.md)，它**认受内容、不认受方法**；`--amend --decision`
+   [D-100](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-100.md)，它**认受内容、不认受方法**；`--amend --decision`
    的实现登记为后续项。
 6. **SH-179 批 2 红证 sha（已补正）**：复核时 DEV 表格写作 `4fa...`（截断），
    未能定位。**后续定位到实际提交为 `b4fa68f15`**（`test(gates): s702 lower_session

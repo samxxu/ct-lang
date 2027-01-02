@@ -12,7 +12,7 @@ forbidden: selfhost/**, test/**, docs/**
 
 ## 争点
 
-[D-117](/Users/samxx/dsh-ws/ct-lang/docs/decisions/D-117.md) 同时规定：(a) 值形态按定义清零（目标 0），且 (b) 单例存储
+[D-117](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-117.md) 同时规定：(a) 值形态按定义清零（目标 0），且 (b) 单例存储
 **只降不增**（ratchet，上涨即视为重开条件 #1）。DG-09 第七片（`grammar/ParseUnit.h.ct` 4 条 (a)）实测两者互斥：
 
 - 4 个 (a) 全局（`g_pe_inited`/`g_ct_ncname`/`g_ct_cname_buf`/`g_ct_cname_len`）的读者/写者全部位于 `pub struct PuCfg` 定义之前；
@@ -30,8 +30,8 @@ forbidden: selfhost/**, test/**, docs/**
 
 - 触发：B-5（用户指令或 §7.2 的 B-1…B-5）。
 - 当前 HEAD：`a7de49842`。
-- 相关 Issue/CR：[SH-209](../../issues/selfhost/sh209-arch-hygiene-backlog.md)、[D-117](../../docs/decisions/D-117.md)、
-  battle `sh209-dg09-scope`、[D-116](../../docs/decisions/D-116.md)。
+- 相关 Issue/CR：[SH-209](../../issues/selfhost/sh209-arch-hygiene-backlog.md)、[D-117](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-117.md)、
+  battle `sh209-dg09-scope`、[D-116](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-116.md)。
 
 ## 逐条判据（J-1…）
 

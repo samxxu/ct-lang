@@ -67,7 +67,7 @@
 
 - [v1-PH-1](../../docs/phases/v1-PH-1/card.md)（v1.1 范围）
 - [DOC-99](../docs/doc-99-v11-prework-tracker.md)（前置准备，本卡不属准备项）
-- [D-022](../../docs/decisions/D-022.md)（seed 策略）
+- [D-022](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-022.md)（seed 策略）
 - [SH-105](sh105-goldens-static-freeze.md)（静态 goldens，gate 12 的来源）
 
 

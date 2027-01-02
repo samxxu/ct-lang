@@ -5,7 +5,7 @@
 | 模块 | selfhost / 编译器内部记录 |
 | 严重度 | P2（架构卫生，分片推进） |
 | 状态 | **open** |
-| 触发 | [D-117](../../docs/decisions/D-117.md)（battle `sh209-dg09-scope` 判 C′）阶段 I 收口后另卡 |
+| 触发 | [D-117](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-117.md)（battle `sh209-dg09-scope` 判 C′）阶段 I 收口后另卡 |
 | 来源 | [SH-209](sh209-arch-hygiene-backlog.md) DG-09 / [评审报告](../../docs/reviews/2026-12-14-selfhost-dogfooding-review.md) |
 | owner | DEV（实现），由 EDITOR/REQ 按 D-117 窗口安排 |
 
@@ -14,53 +14,53 @@
 D-117 阶段 I 已把 `(a)` 值形态清到 `a_mutable_defs=0`；阶段 II 迁移 `(b)` **单例存储**（`struct X y` 值定义与
 `struct X *y` 句柄，`b_mutable_defs` 现为 130 / `ns_stateful_types` 24）。按定义分片、不按文件；每片必须使用
 `X::get()` 内 function-local `static` 形态（不计入 `(b)`，D-117 形态优先），不得以文件作用域持有槽替代；
-不得新增 `(a)`。`g_pkg`（`pkg/PkgText.h.ct:101`，非 static、跨单元、触 ABI）**按 [D-129](../../docs/decisions/D-129.md)（battle `sh209-dg09-gpkg` 判 B）登记为明示例外、阶段 II 不迁**：`valid end state = b==1 with g_pkg exception`；另立 ABI 的 D 的前置路径保留（可逆：将来 ABI D 落地后同提交删 register 行与 `oo-global-owners.tsv` 行）。
+不得新增 `(a)`。`g_pkg`（`pkg/PkgText.h.ct:101`，非 static、跨单元、触 ABI）**按 [D-129](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-129.md)（battle `sh209-dg09-gpkg` 判 B）登记为明示例外、阶段 II 不迁**：`valid end state = b==1 with g_pkg exception`；另立 ABI 的 D 的前置路径保留（可逆：将来 ABI D 落地后同提交删 register 行与 `oo-global-owners.tsv` 行）。
 
-> **2026-12-30 [D-119](../../docs/decisions/D-119.md) 捆绑提速**：允许单片捆绑**同文件且同宿主**的
+> **2026-12-30 [D-119](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-119.md) 捆绑提速**：允许单片捆绑**同文件且同宿主**的
 > 多条 `(b)` 迁移，**单片 ≤5 条**；跨文件/跨宿主/特殊形态解（如首片 `g_entry` 绕道 companion）
 > 仍单条切片。证据要求不变：红探针覆盖捆绑内全部迁移点（负例逐条）、seed 两轮、
 > check-ast 全绿、ratchet 只降不增、`--register` diff=0。捆绑片 CI 红则整片回退。
 > 预估剩余 ~107 条 → 约 25–35 片收口（叠加 D-118 拆 job 提速，阶段 II 预计 1–2 周内收口）。
 
-> **2026-12-30 [D-120](../../docs/decisions/D-120.md) 片级证据改本地**：片级证据 = 本地全门禁绿
+> **2026-12-30 [D-120](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-120.md) 片级证据改本地**：片级证据 = 本地全门禁绿
 > （check-all 含 seed 两轮 + linux-verify podman），推送后不再等待 CI 结果、直接开下一片；
 > CI 三平台绿降为**战役收口要件**（DG-09 全战役 / SH-209 整卡收口行锚定一次全绿 run）。
 > 片级台账锚点改记本地证据（HEAD + 门禁摘要）；nightly 每日兜底，平台红发现即修。
 > 锁形/发版/ABI 触碰类提交不适用，仍逐次等 CI。
 
-> **2026-12-30 [D-121](../../docs/decisions/D-121.md) 本地双线并行**：macOS 原生 check-all 与
+> **2026-12-30 [D-121](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-121.md) 本地双线并行**：macOS 原生 check-all 与
 > podman linux-verify **同步并行**（一线一 worktree，HEAD 一致、产物隔离），双绿即片级证据，
 > 片级证据墙钟降至 ~40–50 分钟。硬件依据：Mac Mini 24GB 双跑无障碍（USER 指示）。
 
-> **2026-12-30 [D-122](../../docs/decisions/D-122.md) 验证轮次制（修订 D-120 片级口径）**：
+> **2026-12-30 [D-122](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-122.md) 验证轮次制（修订 D-120 片级口径）**：
 > 一捆片一推；推后**树冻结**，五线同时并行（本地 macOS ∥ 本地 podman ∥ CI 三 job，同 HEAD）；
 > 全绿→下一片，有红→**一次性梳理、统一一个红→绿循环修复**。每轮 ≈1.5h（最慢线 CI 主导），
 > 剩余 25–35 捆片 ≈ 2–3 个工作日收口。D-120"不等 CI"条款废止，其余有效。
 
-> **2026-12-30 [D-123](../../docs/decisions/D-123.md) 轮次制升格全项目常态（试行）**：
+> **2026-12-30 [D-123](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-123.md) 轮次制升格全项目常态（试行）**：
 > 验证轮次制即日起适用于全项目所有分片推进型任务；试行期至 2026-01-31（覆盖
 > SH-209 收口 / SOURCE-AUDIT / fmt MVP 三战役），期满 REQ 出试行报告（轮次均时 /
 > 红轮占比 / 返工面 / 平台红漏检四指标）呈 USER 复核后转永久。锁形/发版/ABI/golden
 > 重 pin 仍逐次等 CI，不进轮次制。
 
-> **2026-12-30 [D-124](../../docs/decisions/D-124.md) podman 服务化**：项目级常驻 VM +
+> **2026-12-30 [D-124](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-124.md) podman 服务化**：项目级常驻 VM +
 > session 客户端 + 任务指纹去重（同任务单次执行、同步拿结果）；本地轻量口径 =
 > 片级 `linux-verify --quick`（~10s）+ 完整 GCC 套件随轮次（~10m）；alpine 换底驳回
 > （ash≠dash / musl≠glibc，方言保真优先）。DEV 实现 `tools/podman-broker`，落地前
 > 沿用同会话 start 纪律。
 
-> **2026-12-30 [D-125](../../docs/decisions/D-125.md) 执行环境瘦身**：DEV 建
+> **2026-12-30 [D-125](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-125.md) 执行环境瘦身**：DEV 建
 > `tools/gcc12-slim.Containerfile`（debian:12-slim + gcc-12，~400MB，与 gcc:12 同底座
 > 方言逐位等价，−70%）；可选云服务器原生执行形态（Linux 无 VM 层，podman 线整体外移，
 > broker 服务化衔接，2 vCPU / 2–4GB RAM 下限）。三镜像（ubuntu:24.04 / gcc:12 /
 > debian:12-slim）已由 USER 预拉取。
 
-> **2026-12-30 [D-126](../../docs/decisions/D-126.md) 临时 CI ECS（RESTful 无 CLI）**：
+> **2026-12-30 [D-126](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-126.md) 临时 CI ECS（RESTful 无 CLI）**：
 > `tools/ecs-ci.py` 全链路实跑通过（抢占式创建→就绪→SSH exec→强删，成本几分钱）；
 > 同 VPC/安全组克隆自 2G 模板实例，Region 显式 cn-shanghai；podman 不上临时 ECS。
 > RAM 子账号最小权限指引：[aliyun-ram-ak-guide](../../docs/guides/aliyun-ram-ak-guide.md)。
 
-> **2026-12-30 [D-127](../../docs/decisions/D-127.md) 临时 CI ECS 定型**：镜像换
+> **2026-12-30 [D-127](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-127.md) 临时 CI ECS 定型**：镜像换
 > `debian_12_15_x64`（与 gcc:12 同底座逐位等价）；专用密钥对 `ct-ci-runner`（不复用
 > pinguang）；RAM 子账号 `ct-ci-runner`（仅 5 个 ecs:Action）+ 专用 AK 已代建并实测；
 > 抢占式实价表入库（标准轮次 u1 4c8G ¥0.134/h ≈ ¥0.2/轮）。双拓扑口径：本地 DEV→
@@ -125,7 +125,7 @@ D-117 阶段 I 已把 `(a)` 值形态清到 `a_mutable_defs=0`；阶段 II 迁�
   第五/第六/第八/第十/第十二片等的 CI 在 pending 时被更新的 run 顶掉（D-82 只保留最新 pending）。
 - 止血后首个三平台 success：**`52518007677`**（代码 `87ab3fd36`，timeout 90→150）：
   ubuntu-gcc 85 分钟、ubuntu-clang-smoke 89 分钟、macos-clang 130 分钟，全部 success。
-  SH-231 的拆分（单 job ≤50 分钟）与 C′ 预算棘轮仍待做（[D-118](../../docs/decisions/D-118.md)）。
+  SH-231 的拆分（单 job ≤50 分钟）与 C′ 预算棘轮仍待做（[D-118](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-118.md)）。
 - 第二十二片 `OwnPlanner::g_own` 与第二十三片 `UnitGraphNsRec::g_ct_UnitGraphNsRec` 已合入（`3c41b54e1` / `b94db12d6`），合并后 **b=107、rows=107、ns_stateful_types=15**；`--register` diff=0。
 - 合并后探针的绝对 pin 已统一为 `b=107 / rows=107`（第二十二、二十三片并行，D-117 片记录里的 108 是各分支单独数字）。
 - 已知既有缺陷（非本卡引入，均已在独立 baseline 复现）：`test/ast/p52_index.sh` 的

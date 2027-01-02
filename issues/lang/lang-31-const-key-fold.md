@@ -6,7 +6,7 @@
 | 定性 | 能力增量（来稿 Indexable 的可落地切片 I1） |
 | 严重度 | **Medium**（不影响既有程序；收益是静态 struct 的零开销下标） |
 | 锚点 | `4b57567d`（2026-11-27） |
-| 依据 | [RFC-0000 评估](../../docs/reviews/2026-11-27-indexable-rfc-evaluation.md) §3、[lang31-const-key-fold-construction](../../docs/design/lang31-const-key-fold-construction.md)、[D-028](../../docs/decisions/D-028.md) |
+| 依据 | [RFC-0000 评估](../../docs/reviews/2026-11-27-indexable-rfc-evaluation.md) §3、[lang31-const-key-fold-construction](../../docs/design/lang31-const-key-fold-construction.md)、[D-028](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-028.md) |
 | 状态 | verified |
 | 验收 | REQ 2026-11-28 通过（§7）；EDITOR 2026-11-28 签 verified（依据 §7 + D-031 §8） |
 | 负责人 | ARCH（ADR 技术审定）；EDITOR（ADR 签收与状态）；DEV（实施）；REVIEW（复核）；REQ（排期与验收） |
@@ -84,7 +84,7 @@
 > [s10 Q-12 注](../../docs/phases/v1-PH-2/s10-closeout.md#12-收口后队列2026-11-28)）。
 > 本记录不经手 issue 状态词；`verified` 由 EDITOR 落。
 
-**ARCH 技术审定（2026-11-28）：接受、附条件 C1–C4**（见 [D-031 §8](../../docs/decisions/D-031.md)）。
+**ARCH 技术审定（2026-11-28）：接受、附条件 C1–C4**（见 [D-031 §8](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-031.md)）。
 以下探针由 DEV 后补，不影响 EDITOR 按现证据签 `verified`：
 
 | 条件 | 待补 | 现状 |

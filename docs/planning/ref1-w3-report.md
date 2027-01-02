@@ -8,7 +8,7 @@
 > 基线：W3 第三轮（R3-2）`a56dd6ba2`；R3-4 第二片开工前 HEAD `065cb4aaa`。
 > 卡：[REF-1 工作流](ref1-workstream.md)；路线：[§3 W3](selfhost-refactor-roadmap.md)；
 > 方案：[P2](selfhost-refactor-plan.md)；脚本规格：[J-1](ref1-j1-spec.md)；
-> 边界：[D-038](../decisions/D-038.md)（生成 C 逐字节只作 P0/P1 安全网，
+> 边界：[D-038](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-038.md)（生成 C 逐字节只作 P0/P1 安全网，
 > 诊断逐字是硬判据）。
 
 ## 0 结论（W3「P2 交付」记录式；D-046/用户补签待）
@@ -31,7 +31,7 @@ E5-4 通过、P2 交付不签（B1/B2/B3，见 §11）；整改轮已闭合三�
   迁入 `semantics/`，`struct Emitter` 依赖改为注入的 `ct_OwnHost`（26 字段 =
   12 个 live 指针 + 14 个回调，`module.toml rows=["ct_OwnHost"]`），
   `semantics` 对 `backend::emit|lir` 的 import 仍为 **0**；8 个 `backend/emit`
-  文件的机械 call-site 由 [D-046](../decisions/D-046.md) 界定。
+  文件的机械 call-site 由 [D-046](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-046.md) 界定。
 - **R3-5 保持**：J-7 三件套 3/3（**342** 诊断逐字、`--types` 58、emit goldens 4/4）。
 - **R3-6**：REVIEW 当轮判 E5-4 通过、P2 交付不签（§11）；整改轮闭合 B1/B2/B3，
   W3「P2 交付」（记录式，2026-12-05）；D-046 的 ARCH/EDITOR 记录签收与用户补签待（§12）。

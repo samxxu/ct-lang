@@ -78,7 +78,7 @@ $ ct check --types /tmp/str_escape.ct
 ## 关联
 
 - [battle/ct-guide-1](../../battle/ct-guide-1/question.md) F4/F5
-- [D-014](../../docs/decisions/D-014.md)（契约 + lint）
+- [D-014](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-014.md)（契约 + lint）
 - [SH-101](sh101-p79-slice-element-borrow.md)（切片元素借用）
 
 ## 处理（REQ，2026-11-21）

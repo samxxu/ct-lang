@@ -4,7 +4,7 @@
 | --- | --- |
 | 性质 | 需求与计划；本计划不代替卡面。v0-PH-79 已收口（v0.79.0），v0-PH-80–82 已开卡准备（施工入口未过）；不 bump |
 | 日期 | 2026-11-20 |
-| 依据 | [提案 v2](../proposals/pointer-free-v2.md)、[D-011](../decisions/D-011.md)、[battle pointer-free-1](../../battle/pointer-free-1/verdict.md) |
+| 依据 | [提案 v2](../proposals/pointer-free-v2.md)、[D-011](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-011.md)、[battle pointer-free-1](../../battle/pointer-free-1/verdict.md) |
 | 门槛 | J-6 证据（P-7.1a/P-7.1b/P-7.2/P-7.3）、J-7 成本、J-8 依赖；各卡按自己的入口收窄/等待 |
 | 版本规则 | `phase = MINOR`；v0-PH-78 → v0.78.0，依此类推，无偏移表 |
 
@@ -26,7 +26,7 @@
 | **v0-PH-79** | S3 切片 `T[]`（[卡](../phases/v0-PH-79/card.md)） | v0.79.0 | P-7.2 原型（25/25、10/10 放置；已在 `ca3354a5` 重放）；不要求 J-6 全量；v0-PH-78 收口 | 附录 A.4 全绿；`T[]` 唯一拼写；`T a[]` 迁移；`s[i]` 带检查 place、越界 trap；`get` 软访问；`const T[]` 只读 | 单卡回滚；数组仍走 C |
 | **v0-PH-80** | S5 `String` / `Str`（[卡](../phases/v0-PH-80/card.md)） | v0.80.0 | P-7.3 最小切片 + D-013 修订后的 P-7.4 子集；S3 收口 | 附录 A.3/A.6 全绿；UTF-8/UTF-16 双类型；L1 字面量；`.data`/`cstr`；U16 核心方法；std 消费者迁移 dry-run | S5a 内建层 + 旧 `Str` 并存；S5b 删旧 + 外部迁移；S5b 前不可整体回滚 |
 | **v0-PH-81** | S1 `Box<T>` + `new`（[卡](../phases/v0-PH-81/card.md)） | v0.81.0 | P-7.5；S5 句柄协议收口 | 附录 A.2/A.3 相关项；`new` 仅具名 struct；共享 refs 头；借用视图/失效检测；旧 golden 不变 | 单卡回滚；`new` 与 Box 同退 |
-| **v0-PH-82** | 泄漏防护（[卡](../phases/v0-PH-82/card.md)，非指针退场本体） | v0.82.0 | v0-PH-81 收口 + [D-012](../decisions/D-012.md)；`Box<T>` 已落地 | `leaks` 两档；`Box` 字段直接环告警；树模式文档；E82-1…8 | 单卡回滚；`--debug-leaks` 语义不变 |
+| **v0-PH-82** | 泄漏防护（[卡](../phases/v0-PH-82/card.md)，非指针退场本体） | v0.82.0 | v0-PH-81 收口 + [D-012](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-012.md)；`Box<T>` 已落地 | `leaks` 两档；`Box` 字段直接环告警；树模式文档；E82-1…8 | 单卡回滚；`--debug-leaks` 语义不变 |
 
 > v0-PH-78 已收口（v0.78.0 / fix v0.78.1），v0-PH-79 已收口（v0.79.0，入口只要求 P-7.2 原型）；
 > v0-PH-80/81/82 已收口（v0.80.4 / v0.81.0 / v0.82.0）；施工串行：P-7.5 + v0-PH-80 → v0-PH-81 → v0-PH-82。
@@ -105,7 +105,7 @@ v0-PH-79 S3 ──┴→ v0-PH-80 S5（S5a → S5b）→ v0-PH-81 S1 → v0-PH-8
 | v0-PH-79 收口 | v0.79.0 | S3 |
 | v0-PH-80 收口 | v0.80.0 | S5（S5a/S5b 同一 MINOR，不单独 bump） |
 | v0-PH-81 收口 | v0.81.0 | S1 |
-| v0-PH-82 收口 | v0.82.0 | 泄漏防护（`leaks` + 直接环告警 + 树模式；[D-012](../decisions/D-012.md)） |
+| v0-PH-82 收口 | v0.82.0 | 泄漏防护（`leaks` + 直接环告警 + 树模式；[D-012](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-012.md)） |
 | v1.0 | v1.0.0 | AST-only 收口，顺延到 v0-PH-82 后 |
 | v1.1 | v1.1.0 | 语法现代化 + A strict（Wave 2 函子不在 v1.1 内） |
 | v1.2 | v1.2.0（拟） | Wave 2 函子并入 [`v1-PH-2` S3](../phases/v1-PH-2/card.md)；2026-11-25 所有者裁定不单开 phase |

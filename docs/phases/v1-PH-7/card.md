@@ -8,7 +8,7 @@ version-minor: 7
 > **状态：✅ 完成（2026-12-10）；v1.7.0 已交付。**
 > **性质**：语言行为放宽（MINOR），不是 bug fix：只放宽指针型临时接收者，值型临时量仍按原规则拒绝。
 > **依据**：[LANG-61](../../../issues/lang/lang-61-method-on-temporary.md) ·
-> [D-064](../../decisions/D-064.md) · [D-067](../../decisions/D-067.md) B5 ·
+> [D-064](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-064.md) · [D-067](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-067.md) B5 ·
 > [REF-3c](../../planning/ref3c-free-function-closeout.md) O7.6。
 > **版本位**：`1.7.0`（`MINOR = 7`）；不改 ABI、不改值接收者规则。
 > **Owner**：REQ（卡/验收）· ARCH（规则边界）· DEV（parser/AST/emit）· VERIFY（红/绿证）· REVIEW（签收）。
@@ -32,7 +32,7 @@ version-minor: 7
 
 | 闸 | 内容 | 现状 |
 | --- | --- | --- |
-| 决策 | [D-064](../../decisions/D-064.md)：只放宽指针型临时接收者；值型临时量、`&f()`、`f().field` 仍拒 | 已签发（USER 2026-12-10 定方向） |
+| 决策 | [D-064](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-064.md)：只放宽指针型临时接收者；值型临时量、`&f()`、`f().field` 仍拒 | 已签发（USER 2026-12-10 定方向） |
 | 版本定性 | 语言行为放宽 → MINOR `v1.7.0`；不是 PATCH、不夹带进 REF-3c 批次 | 已定（D-064 §9） |
 | 诊断 | `E-LOWER-001` 文案与码不改；只收窄触发条件（同一文案对值型临时量保留） | 冻结 |
 | ABI / 值接收者 | 不改 C ABI、不改值接收者与接口接收者的 hop 规则 | 冻结 |

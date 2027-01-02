@@ -105,13 +105,13 @@
 
 | ADR | 主题 | spec § | example | tutorial § | 结论 |
 | --- | --- | --- | --- | --- | --- |
-| [D-028](../decisions/D-028.md) | 用户类型下标协议 | §4.64 | [59_custom_subscript](../../examples/59_custom_subscript) | §6.1（接口值） | 薄：固有协议无专节 |
-| [D-029](../decisions/D-029.md) | 函子签名糖 | §4.77 | [66_functor](../../examples/66_functor) | —（无专节） | 薄：tutorial 降档 |
-| [D-030](../decisions/D-030.md) | `Str` / `String` stdout | §4.78 | [48_string_steps](../../examples/48_string_steps) | §22.1 | 有 |
-| [D-031](../decisions/D-031.md) | 常量键折叠 | §4.79 | [70_const_key_fold](../../examples/70_const_key_fold) | —（无专节） | 薄：tutorial 降档 |
-| [D-032](../decisions/D-032.md) | 包根 manifest 覆盖子树 | §4.66、§4.67 | [55_c_boundary_shim](../../examples/55_c_boundary_shim) | §9.2、§9.3 | 有 |
-| [D-033](../decisions/D-033.md) | 发射器拼写表迁 `LModulePlan` | —（架构债，无用户语法） | — | — | 已签收；v1-PH-3 / v1.3.0 |
-| [D-034](../decisions/D-034.md) | 接口值下标 | §4.80 | [71_iface_subscript](../../examples/71_iface_subscript) | §6.1 | 有 |
+| [D-028](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-028.md) | 用户类型下标协议 | §4.64 | [59_custom_subscript](../../examples/59_custom_subscript) | §6.1（接口值） | 薄：固有协议无专节 |
+| [D-029](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-029.md) | 函子签名糖 | §4.77 | [66_functor](../../examples/66_functor) | —（无专节） | 薄：tutorial 降档 |
+| [D-030](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-030.md) | `Str` / `String` stdout | §4.78 | [48_string_steps](../../examples/48_string_steps) | §22.1 | 有 |
+| [D-031](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-031.md) | 常量键折叠 | §4.79 | [70_const_key_fold](../../examples/70_const_key_fold) | —（无专节） | 薄：tutorial 降档 |
+| [D-032](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-032.md) | 包根 manifest 覆盖子树 | §4.66、§4.67 | [55_c_boundary_shim](../../examples/55_c_boundary_shim) | §9.2、§9.3 | 有 |
+| [D-033](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-033.md) | 发射器拼写表迁 `LModulePlan` | —（架构债，无用户语法） | — | — | 已签收；v1-PH-3 / v1.3.0 |
+| [D-034](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-034.md) | 接口值下标 | §4.80 | [71_iface_subscript](../../examples/71_iface_subscript) | §6.1 | 有 |
 
 ## 5 诊断码 47 个覆盖
 

@@ -8,10 +8,10 @@
 | 锚点 | 用户 2026-12-04 实测：`"hello".println()` 生成 C 依赖 `Str.shim.h` 的 `ct_str_emit_cstr`；`hello_str` 的 `--emit-c=single` 为 636 行 |
 | 状态 | **verified** |
 | 窗口 | **1.3.0**（破坏性 MINOR，随 v1.3.0 发布；不是 patch） |
-| blocked-by | 空（决策已由 [D-039](../../docs/decisions/D-039.md) 定；LANG-30 / LANG-35 的旧格式化语义由本条取代） |
+| blocked-by | 空（决策已由 [D-039](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-039.md) 定；LANG-30 / LANG-35 的旧格式化语义由本条取代） |
 | 负责人 | REQ（口径）；ARCH（D-039 / §4.78）；DEV（Str/String/CharStr 与 shim）；VERIFY（字节/格式/负例）；REV（golden 与 release 签收） |
 | 依据 | `println` 是可变形参方法，旧实现把接收者当格式串交给 `ct_str_emit`；`"hello".println()` 也必须引入 `va_list` 适配层。数据出口不应有格式化能力，格式化应由 `printf` 显式选择 |
-| 关联 | [D-039](../../docs/decisions/D-039.md)、[REQ-STROUT-1](../../docs/planning/requirements-pool.md#req-strout-1--字符串出口必须区分数据通道与格式通道)、[LANG-30](lang-30-str-print-api.md)、[LANG-35](lang-35-unified-variadic-print.md)、[TEST-31](../testing/test31-emit-size-budget.md)、§4.78 |
+| 关联 | [D-039](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-039.md)、[REQ-STROUT-1](../../docs/planning/requirements-pool.md#req-strout-1--字符串出口必须区分数据通道与格式通道)、[LANG-30](lang-30-str-print-api.md)、[LANG-35](lang-35-unified-variadic-print.md)、[TEST-31](../testing/test31-emit-size-budget.md)、§4.78 |
 
 ## 1 决策
 

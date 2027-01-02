@@ -10,7 +10,7 @@
 | 状态 | verified |
 | 负责人 | ARCH（ADR `D-036` 起草，不得缺位）；EDITOR（ADR 签收）；DEV（实施）；REVIEW（复核）；REQ（排期与验收） |
 | 交付窗口 | **v1.2.0（tag 前）**——所有者 2026-11-29 明确纳入本窗口；本项落地后 tag 才可打 |
-| 处置证据 | ADR [`D-036`](../../docs/decisions/D-036.md) **已无条件签收**（`2cc89385`；起草 `c048cd43`，补待修 `6aa0d11f`）；两条待修已关闭：D3.5 层头跳过 `is_map`、`--emit-map` 取 (b) 只输出 core 一条 |
+| 处置证据 | ADR [`D-036`](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-036.md) **已无条件签收**（`2cc89385`；起草 `c048cd43`，补待修 `6aa0d11f`）；两条待修已关闭：D3.5 层头跳过 `is_map`、`--emit-map` 取 (b) 只输出 core 一条 |
 
 ## 1 问题
 
@@ -93,8 +93,8 @@ spec 新增一节（内置层宿主映射 + `CharStr`）、`glossary` 加「宿�
 ## 6 关联
 
 - [language-spec §4.22 / §4.31](../../docs/language-spec.md)（变参与函数指针）
-- [D-032](../../docs/decisions/D-032.md)（内部层 C 边界 allow——`lib/core` 允许直接 `#include`）
-- [D-030](../../docs/decisions/D-030.md)（`print` / `println`）
+- [D-032](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-032.md)（内部层 C 边界 allow——`lib/core` 允许直接 `#include`）
+- [D-030](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-030.md)（`print` / `println`）
 - [requirements-pool REQ-CHARSTR-1](../../docs/planning/requirements-pool.md)
 
 ## 7 处置（DEV，2026-11-29）

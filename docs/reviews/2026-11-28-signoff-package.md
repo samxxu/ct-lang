@@ -11,17 +11,17 @@
 | S8r2 + S8 尾（差异清单 §5） | [2026-11-27-s8-ir2-diff-list.md](2026-11-27-s8-ir2-diff-list.md#5-签字) | `0e2edb15` |
 | S8 最终收尾（§7） | [2026-11-27-s8-closeout-lmodule.md](2026-11-27-s8-closeout-lmodule.md#7-签字) | `0e2edb15` |
 | S8b 生成 C 可读性（§3.7） | [dogfooding.md](../planning/dogfooding.md) | `0e2edb15` |
-| D-030（`Str.print` / `println`） | [D-030.md](../decisions/D-030.md)（`accepted`） | `0e2edb15` |
-| D-032（内部层 C 边界豁免） | [D-032.md](../decisions/D-032.md)（`accepted`） | `bdc505fe` |
+| D-030（`Str.print` / `println`） | [D-030.md](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-030.md)（`accepted`） | `0e2edb15` |
+| D-032（内部层 C 边界豁免） | [D-032.md](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-032.md)（`accepted`） | `bdc505fe` |
 
 ## 2 已签：D-032（设计 + 实施复核索引）
 
 **设计**：已签 `accepted`（REVIEW 2026-11-28，T-8 非作者席位），状态行见
-[D-032.md](../decisions/D-032.md)。
+[D-032.md](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-032.md)。
 
 **实施复核索引**（原始输出不复制，按需回查）：
 
-- 判据与正负例：[D-032 §6](../decisions/D-032.md)（`--show-c-boundary` 四个正例、三个负例、
+- 判据与正负例：[D-032 §6](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-032.md)（`--show-c-boundary` 四个正例、三个负例、
   `leaks` 对齐、shim 74 → 3）；
 - 只读实测与门禁末行：[评估 §1](2026-11-28-review-priority-assessment.md)；
 - 评审判断：E-V3-10 实现证据成立，可出正式结论。

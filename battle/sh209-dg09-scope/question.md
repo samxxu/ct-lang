@@ -30,8 +30,8 @@ DG-09 前五片按“一个文件一片”把值形态的文件级 `g_*` 收进�
 
 - 触发：B-5（用户指令或 §7.2 的 B-1…B-5）。
 - 当前 HEAD：`3e6d11b8b`。
-- 相关 Issue/CR：[SH-209](../../issues/selfhost/sh209-arch-hygiene-backlog.md)、[D-116](../../docs/decisions/D-116.md)、
-  battle `sh209-dg09-receiver`、[D-112](../../docs/decisions/D-112.md)（路线型判决先例）。
+- 相关 Issue/CR：[SH-209](../../issues/selfhost/sh209-arch-hygiene-backlog.md)、[D-116](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-116.md)、
+  battle `sh209-dg09-receiver`、[D-112](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-112.md)（路线型判决先例）。
 
 ## 逐条判据（J-1…）
 

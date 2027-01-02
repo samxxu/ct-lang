@@ -4,7 +4,7 @@
 | --- | --- |
 | 状态 | **approved 草案**（USER 2026-12-14 批准；OO 收口时按此直接开工，不再逐项裁决） |
 | 范围 | OO 收口后队列九族：SH-199~206、SH-207、SH-209、SH-195、SH-190、LANG-62、LANG-73 全线、M3–M5、REQ-CAP-CONV-1 |
-| 依据 | [2026-12-14 狗粮化评审](../reviews/2026-12-14-selfhost-dogfooding-review.md)、pass-3 审计（[D-098](../decisions/D-098.md)）、[LANG-73](../../issues/lang/lang-73-file-type-family.md) 四问结论 |
+| 依据 | [2026-12-14 狗粮化评审](../reviews/2026-12-14-selfhost-dogfooding-review.md)、pass-3 审计（[D-098](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-098.md)）、[LANG-73](../../issues/lang/lang-73-file-type-family.md) 四问结论 |
 
 ## 排序原则
 
@@ -18,7 +18,7 @@
 
 | 波次 | 内容 | 依赖 |
 | --- | --- | --- |
-| **急件包 12-16～24**（USER 2026-12-15 裁定置顶："OO 化一完成就可以着手，比较急"） | **LANG-73 编译器支持包**：①✅ **编译器检查 1a 已交付**（2026-12-16，`1e13c2a72`：`.type.ct` 禁自由函数 + `.trait.ct` 内容白名单；1b import-kind 白名单延期，battle `lang73-compiler-check` 裁定）②[SH-207](../../issues/selfhost/sh207-types-ledger-reclass.md) 重分类**已延期为 P2 2027-07-06 起**（与 ARCH 2026-12-15 初裁对齐；1b 的硬前置）③OO 门禁子节灰度（[D-099](../decisions/D-099.md) 方案 C：check-all 硬链 + T-7 负例 + 注入必红） | OO S7 收口（本周） |
+| **急件包 12-16～24**（USER 2026-12-15 裁定置顶："OO 化一完成就可以着手，比较急"） | **LANG-73 编译器支持包**：①✅ **编译器检查 1a 已交付**（2026-12-16，`1e13c2a72`：`.type.ct` 禁自由函数 + `.trait.ct` 内容白名单；1b import-kind 白名单延期，battle `lang73-compiler-check` 裁定）②[SH-207](../../issues/selfhost/sh207-types-ledger-reclass.md) 重分类**已延期为 P2 2027-07-06 起**（与 ARCH 2026-12-15 初裁对齐；1b 的硬前置）③OO 门禁子节灰度（[D-099](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-099.md) 方案 C：check-all 硬链 + T-7 负例 + 注入必红） | OO S7 收口（本周） |
 | **P0 已在途（微调）** | **M1 尾段顺延**：急件包插 M1 窗头部，M1 四卡（SH-156/153/155/165-166）改 12-25～01-02 完成，M2（01-01～12）不动；**P1 三小卡**（SH-199/200/190）随 M1/M2 批间空隙**随批清**（D-12 先例），不占独立窗 | 急件包完成 |
 | **P1 → 并入随批清** | （见上，不再独立设窗） | — |
 | **P2+P3 → 正式窗（2026-12-16 撞车修正版，USER 批准）** | [SH-201](../../issues/selfhost/sh201-map-int-overflow-silent-truncation.md)（**01-13～16，并入审计快赢包**——与 SH-188 同族溢出，硬前置同包先清）→ **LANG-73 迁移批次**（**02-09～03-06**，M1/M2/M3 段：编译器特性同窗；**迁移不做格式化**——只换扩展名不改布局（USER 2026-12-15 裁定不变），**03-06 收口含首次全量 fmt 锁形**（源码线独占半窗；fmt MVP 已于 01-22～28 定形，[D-35](task-dispatch-2026-12-13.md) 修正 D-34：1 月源码线全满，锁形不能与 SH-154/B3-A3 并行）；SH-195 03-09 起在锁形基线上）→ [SH-195](../../issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md) **D4→D3→D2**（**03-09～04-24**，build_pkg 域优先）→ [SH-209](../../issues/selfhost/sh209-arch-hygiene-backlog.md)（**04-27～05-08**；DG-14 随迁移段） | M2 RC 分类（01-12）；SH-188/201（快赢包内先清）；**1 月已批准窗不占用**（01-26～02-08 = B3/A3 + SH-170～174 + LANG-65 + SH-189） |

@@ -18,7 +18,7 @@
 
 ## 1. D-032 / E-V3-10：证据已齐，可出正式结论
 
-设计已 [accepted](../decisions/D-032.md)（`bdc505fe`），实现提交在 main：
+设计已 [accepted](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-032.md)（`bdc505fe`），实现提交在 main：
 
 | 片 | 提交 | 内容 |
 | --- | --- | --- |

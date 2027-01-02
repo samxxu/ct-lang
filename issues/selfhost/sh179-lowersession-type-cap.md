@@ -12,7 +12,7 @@ confirmed-by: REV `review-p42`（S0-07）
 
 ## 来源
 
-B6b 三条容量红之一：[oo-pre-reds.md](../../docs/planning/oo-pre-reds.md) #3、[D-087](../../docs/decisions/D-087.md) §9.2、[任务板](../../docs/planning/oo-task-board.md) S0-07。
+B6b 三条容量红之一：[oo-pre-reds.md](../../docs/planning/oo-pre-reds.md) #3、[D-087](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-087.md) §9.2、[任务板](../../docs/planning/oo-task-board.md) S0-07。
 决定口径：结构拆分 / companion，不接受 baseline 放宽。
 
 ## 复现（HEAD `c38f415f7`）
@@ -101,7 +101,7 @@ bash test/ir/run.sh <ct-ast>                          # 0，影子不变
 ## 关联
 
 - 同族：[SH-152](sh152-type-level-oo-gate.md)、[SH-126](sh126-selfhost-large-unit-split-backlog.md)、[SH-180](sh180-pkginstall-type-cap.md)（同型）。
-- 上游：[D-087](../../docs/decisions/D-087.md) §9.2、[pre-reds](../../docs/planning/oo-pre-reds.md)、[任务板](../../docs/planning/oo-task-board.md)。
+- 上游：[D-087](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-087.md) §9.2、[pre-reds](../../docs/planning/oo-pre-reds.md)、[任务板](../../docs/planning/oo-task-board.md)。
 - 来源修复：`35b53d06a`（SH-156）。
 
 ## 处置（DEV，2026-12-15/16）—— LowerSession 容量从 160 降到 86
@@ -163,7 +163,7 @@ ok   LowerSession methods 86 <= 86
 结构拆分（四批，160→86）完成后 kind 仍为 `row`；这是分类滞后，不是容量问题。
 按 D-100 / SH-180 建立的唯一合法路径 `--amend --decision` 完成第二步：
 
-- 决定 [D-101](../../docs/decisions/D-101.md)（沿用 ARCH 2026-12-12 预签的
+- 决定 [D-101](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-101.md)（沿用 ARCH 2026-12-12 预签的
   `row→session` / `keep-instance`）；
 - `python3 tools/type_cap_report.py --amend --decision D-101` → 两处 TSV 的 kind
   均 `row→session`，pin 数值 **7 / 160 未动**；

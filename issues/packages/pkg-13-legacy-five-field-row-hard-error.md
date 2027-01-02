@@ -12,7 +12,7 @@
 
 ## 裁定
 
-[D-014](../../docs/decisions/D-014.md) 第 5 条：五字段旧行**按行立即硬错**——请求的 spec 命中五字段行即失败；
+[D-014](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-014.md) 第 5 条：五字段旧行**按行立即硬错**——请求的 spec 命中五字段行即失败；
 索引中其余六字段行照常可用。契约 I12 已同步改写。
 
 ## 影响
@@ -46,7 +46,7 @@ ctc: index row for 'acme/util 1.0.0' is legacy (five fields); a six-field row is
 
 ## 关联
 
-- [D-014](../../docs/decisions/D-014.md)、[PKG-12](pkg-12-contract-v1-doc-gaps.md)
+- [D-014](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-014.md)、[PKG-12](pkg-12-contract-v1-doc-gaps.md)
 - [ct-pkg-index.md](../../docs/ct-pkg-index.md) §2/§3 需同步旧行为描述
 
 ## 处置（DEV，v0-PH-83 S83b，2026-11-21）

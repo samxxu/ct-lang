@@ -5,7 +5,7 @@
 | 模块 | `selfhost/ct-ast/grammar/ParseUnit.h.ct` |
 | 严重度 | P2（当前被使用顺序掩蔽；编译器新增告警面） |
 | 状态 | **verified** |
-| 窗口 | **OO 会话 S5.5 批次尾立即修**（本批次自身回归，1 行；不占源码线排期窗——[D-098](../../docs/decisions/D-098.md) 唯一例外） |
+| 窗口 | **OO 会话 S5.5 批次尾立即修**（本批次自身回归，1 行；不占源码线排期窗——[D-098](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-098.md) 唯一例外） |
 | 锚点 | `e761a603e`（v1.7.11 线 HEAD），2026-12-13 |
 | 来源 | pass-3 审计 F-08（GCC 12 `-O1 -Wall` 新告警；本地抽验属实） |
 

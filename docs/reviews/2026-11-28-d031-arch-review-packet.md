@@ -22,7 +22,7 @@
 | REQ 验收 | [LANG-31 issue §7](../../issues/lang/lang-31-const-key-fold.md#7-验收记录req2026-11-28)：8 条探针 + `examples/70` 输出 `7 9` |
 | 生成 C 形态 | `p["x"]` 与手写 `p.x` 同形；LIR 与 `--ir=off` 逐字节一致；无 `get(`、无 `__ct_*` |
 | 门禁 | `check-goldens-ast` 25/25、`check-seed` 两轮、`check-warnings` 622/0、`test/ir` 15 checks |
-| 规范 | [spec §4.79](../language-spec.md)（触发 / 优先级 / 诊断 / C 形态）、[D-031](../decisions/D-031.md) |
+| 规范 | [spec §4.79](../language-spec.md)（触发 / 优先级 / 诊断 / C 形态）、[D-031](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-031.md) |
 
 ## 3 请重点看的边界与风险
 
@@ -67,7 +67,7 @@
 
 ## 6 关联
 
-- [D-031](../decisions/D-031.md)（被审定对象）、[spec §4.79](../language-spec.md)
+- [D-031](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-031.md)（被审定对象）、[spec §4.79](../language-spec.md)
 - [LANG-31 issue §7](../../issues/lang/lang-31-const-key-fold.md#7-验收记录req2026-11-28)（验收证据）
 - [探针 `test/ast/lang31_const_key.sh`](../../test/ast/lang31_const_key.sh)、
   [样例 `examples/70_const_key_fold`](../../examples/70_const_key_fold)

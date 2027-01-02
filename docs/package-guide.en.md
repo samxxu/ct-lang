@@ -153,7 +153,7 @@ and the parent's keys do not spill into the subpackage; when no manifest or key 
 `c-boundary` is strict and `leaks` is warn. The built-in layer's `lib/core/ct.pkg` therefore
 covers the whole subtree including `utf16/`; `selfhost/ct-ast/ct.pkg` and `lib/core/ct.pkg` are
 the only two explicit `allow`s in the repository, not path special cases. The consumer default
-is still strict ([D-032（中文）](decisions/D-032.md), [language-spec §4.66](language-spec.en.md)).
+is still strict ([D-032（中文）](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-032.md), [language-spec §4.66](language-spec.en.md)).
 
 `leaks` is read by `ct build` / `ct compile` / `ct check` and resolved from the same source as
 `c-boundary` (D-032; package root covers the subtree, parent keys do not spill; language spec
@@ -189,7 +189,7 @@ An official package has the identity `publisher = ct` and the canonical name `ct
 lines and store paths are both `ct/<name>`). This build **has no built-in official pin table**
 and resolves no external package by name; every source must be given explicitly.
 
-Resolution rules (the pin part of [D-010（中文）](decisions/D-010.md) was removed from this
+Resolution rules (the pin part of [D-010（中文）](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-010.md) was removed from this
 build):
 
 | Input | Resolution |
@@ -210,7 +210,7 @@ name version publisher git-url tag sha256:<64 hex>
 An old five-field line (`name version git-url tag sha256:<hex>`, without `publisher`) is a
 **per-line hard error**: a request that hits one fails and suggests the six-field form, while
 the other six-field lines in the index are unaffected (contract v1, item 5 of
-[D-014（中文）](decisions/D-014.md)); the generator side has stopped producing them. Fields and
+[D-014（中文）](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-014.md)); the generator side has stopped producing them. Fields and
 the trust model are in [ct-pkg-index](ct-pkg-index.en.md).
 
 The digest is computed with the same algorithm as `ct.lock` (sort by path, then feed every
@@ -248,7 +248,7 @@ ct index verify ./index --json   # 同一判定，CI 可解析（退出码 0/1/2
 
 An index line has **six fields**: `name version publisher git-url tag sha256:<64 lowercase
 hex>`.
-**An old five-field line is a per-line hard error** (item 5 of [D-014（中文）](decisions/D-014.md)):
+**An old five-field line is a per-line hard error** (item 5 of [D-014（中文）](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-014.md)):
 when `ct get`'s request resolution hits one it fails
 (`index row for '<spec> <version>' is legacy (five fields); a six-field row is required`),
 while six-field lines in the same file keep working; `ct index verify` scans the whole index and
@@ -361,7 +361,7 @@ Therefore:
 - To shrink the final program, add `-ffunction-sections -fdata-sections -Wl,--gc-sections`
   (ELF) or `-Wl,-dead_strip` (macOS) on the **consumer** side; do not ask the library author to
   shrink the archive.
-- Authority: [D-038（中文）](decisions/D-038.md) §2.5.
+- Authority: [D-038（中文）](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-038.md) §2.5.
 
 ## 6. Common failures
 

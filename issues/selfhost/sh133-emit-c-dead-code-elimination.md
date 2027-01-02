@@ -10,14 +10,14 @@
 | 窗口 | **v1.2.6**（代码生成批，2026-12-04 追加；不晚于 `1.3.0`） |
 | 负责人 | DEV（TGraph/emit）；REV（可达性口径与 golden 签收）；VERIFY（体积/符号证据） |
 | 依据 | 3 行 `String` 程序 `--emit-c=single` 产 **636 行**；同程序 `multi` = 用户 28 + `ct_runtime.c` 610 + `ct_runtime.h` 92；`"hello".println()` 仅 20 行。根因是活性只到单元级、发射器整单元输出 |
-| 关联 | [SH-134](sh134-core-unit-split.md)、[SH-135](sh135-default-build-dead-code-elimination.md)、[TEST-31](../testing/test31-emit-size-budget.md)、[TEST-32](../testing/test32-lib-contract-full-surface.md)、[REQ-EMITSIZE-1](../../docs/planning/requirements-pool.md)、[D-038](../../docs/decisions/D-038.md)、[SH-130](sh130-single-file-emit-layout.md)、[生成 C 质量评审](../../docs/reviews/2026-12-02-generated-c-quality-review.md) |
+| 关联 | [SH-134](sh134-core-unit-split.md)、[SH-135](sh135-default-build-dead-code-elimination.md)、[TEST-31](../testing/test31-emit-size-budget.md)、[TEST-32](../testing/test32-lib-contract-full-surface.md)、[REQ-EMITSIZE-1](../../docs/planning/requirements-pool.md)、[D-038](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-038.md)、[SH-130](sh130-single-file-emit-layout.md)、[生成 C 质量评审](../../docs/reviews/2026-12-02-generated-c-quality-review.md) |
 
 ## 1 范围
 
 1. **只裁运行时的函数/方法（内置层）**：`is_builtin_unit` 为真的单元里，从「入口 + 用户单元引用」不可达的自由函数、固有 `impl` 方法与 trait `impl` 方法不进入 `--emit-c` 产物（`multi` 与 `single` 同口径）；vtable 是独立对象，口径见第 4 条。
 2. **用户单元完整保留**：`main` 之外的 `pub` 函数、用户 `impl` 方法一律照发，C 宿主仍可直接调用；本卡不裁用户代码。
 3. **声明与定义一起裁**：`ct_runtime.h` / single 文件头段只声明实际保留的运行时符号，避免「有声明、无定义」。
-4. **vtable 槽裁剪**：`--emit-c` 的 `multi` / `single` 对内置层与用户单元的 vtable 同口径裁剪——无任何接口派发的整表不发射；有派发时只初始化可达槽（C 指定初始化器缺省槽为 `NULL`，调用点必须保证不命中）。`--lib` 的 vtable 整表全量；默认 `ct build` 只裁内置层的表。口径与 [TEST-31](../testing/test31-emit-size-budget.md) §1.5 的用户 trait 夹具及 [D-038](../../docs/decisions/D-038.md) §2.5 规则 1 一致（2026-12-04 REV 复核后由 EDITOR 修订，见 §8.3）。
+4. **vtable 槽裁剪**：`--emit-c` 的 `multi` / `single` 对内置层与用户单元的 vtable 同口径裁剪——无任何接口派发的整表不发射；有派发时只初始化可达槽（C 指定初始化器缺省槽为 `NULL`，调用点必须保证不命中）。`--lib` 的 vtable 整表全量；默认 `ct build` 只裁内置层的表。口径与 [TEST-31](../testing/test31-emit-size-budget.md) §1.5 的用户 trait 夹具及 [D-038](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-038.md) §2.5 规则 1 一致（2026-12-04 REV 复核后由 EDITOR 修订，见 §8.3）。
 5. **`--lib` 不裁**：契约面全量为所有已加载单元 + 所有 `pub` + 实例/vtable，本项目不读取 keep-set；由 [TEST-32](../testing/test32-lib-contract-full-surface.md) 守卫。
 6. **默认 `ct build` 不在此卡**：自用可执行产物的裁剪见 [SH-135](sh135-default-build-dead-code-elimination.md)；两卡共用同一 keep-set。
 7. **普通 `ct build`（不带 `--emit-c`）的每单元 `.c` 本卡不改**，避免与逐字节口径冲突。
@@ -94,7 +94,7 @@
 
 - **错删风险**：函数指针、raw C 文本、shim 间接调用、静态初始化器。处置：§3.1 的根 + `approximate` 保守规则；A6 行为对比。
 - **C 宿主直接调用运行时 API**：`--emit-c` 不是稳定 ABI；声明面会随裁剪缩小。需要整面时用 `--lib`。在 CHANGELOG「已知边界」写明。
-- **逐字节口径**：本卡明确放弃 `--emit-c` 产物的逐字节不变（这正是目的）；授权见 [D-038](../../docs/decisions/D-038.md)。普通 `ct build` 不改，`--lib` ABI 不改；不把 B-3 的导出布局豁免外溢到运行时/普通代码生成。
+- **逐字节口径**：本卡明确放弃 `--emit-c` 产物的逐字节不变（这正是目的）；授权见 [D-038](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-038.md)。普通 `ct build` 不改，`--lib` ABI 不改；不把 B-3 的导出布局豁免外溢到运行时/普通代码生成。
 - 依赖 [TEST-31](../testing/test31-emit-size-budget.md) 提供预算夹具；没有门禁就不收口。
 - 与 [SH-134](sh134-core-unit-split.md) 的顺序：本卡先做；拆分是实测后的条件项。
 
@@ -176,7 +176,7 @@ keep-set 落在发射产物的 decl 级名字闭包（`RuntimeAmalgam.h.ct` 的 
 原 §1.4「仅对内置层的表生效」与 TEST-31 §1.5 的用户 trait 夹具、D-038 §2.5 规则 1
 及实现（`--emit-c` 裁用户表）冲突。按 REV 建议修订 §1.4、不回退实现：`--emit-c`
 两种形态都裁用户表；`--lib` 整表全量；默认 `ct build` 只裁内置层。修订后卡文与
-[TEST-31](../testing/test31-emit-size-budget.md) / [D-038](../../docs/decisions/D-038.md) 一致。
+[TEST-31](../testing/test31-emit-size-budget.md) / [D-038](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-038.md) 一致。
 
 ### 8.4 红证 sha 登记 U4：侧支提交，逐文件相同
 

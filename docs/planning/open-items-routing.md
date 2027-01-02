@@ -9,7 +9,7 @@
 | --- | --- |
 | 状态 | **评估完成，待派工**；只落文档，不改实现 |
 | 基线 | `v0.53.1`（`3337ac7a`）；写作时 HEAD `fe16bfe3`（LANG-5 方法形态已提交、未 bump） |
-| 规则 | [D-005](../decisions/D-005.md)：bug 走 patch，新特性走 phase，拒绝只补文档，缺证据补夹具 |
+| 规则 | [D-005](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-005.md)：bug 走 patch，新特性走 phase，拒绝只补文档，缺证据补夹具 |
 | 本轮窄范围 | **只讨论内置 `Vec` / `Map` 上的 `[]` 与 `?.` 两类访问形态**；JSON 只是消费者，不作论证前提 |
 | 工作树 | 其它会话正在改 `TypeCheck` / `Emitter` / `main` / `Driver` / `Pkg` / `test/pkg` / `test/ast/263`；本评估未触碰 |
 
@@ -243,7 +243,7 @@ LANG-9 单独发，期间冻结其它 header/Emitter 改动。
 
 ## 7 落库
 
-- 规则：[D-005](../decisions/D-005.md)；AGENTS §6.8 引用。
+- 规则：[D-005](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-005.md)；AGENTS §6.8 引用。
 - 本评估：`docs/planning/open-items-routing.md`。
 - 新条目：[SH-76](../../issues/selfhost/sh76-builtin-layer-missing-misdiagnosis.md)（内置层缺失误诊）、
   [SH-77](../../issues/selfhost/sh77-abi-hash-name-only.md)（ABI_HASH 仅名字，拒绝）、

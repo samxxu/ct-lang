@@ -118,7 +118,7 @@ S1 起 `publisher` + `ns-root` 是 store 与 lock v2 的必填身份；写 `ns-r
 **v1.2 起缺键即 strict**：新包写 `c-boundary = strict` 是显式声明，旧包在 `ct migrate` 时自动获得
 `c-boundary = allow`（见语言规范 §4.66、本文 §8）。
 
-**包根覆盖子树（D-032）。** `c-boundary` 与 `leaks` 共用同一套作用域：从单元所在目录**向上**找最近的 `ct.pkg`，该 manifest 即单元所属包的包根，其键作用于整棵子树；向上查找止于单元的**所属根**（`-I` 根或内置层根），不越过、不走到文件系统根。子目录自带 `ct.pkg` 时**以最近者为准**，父包的键不外溢到子包；找不到 manifest 或键时 `c-boundary` 为 strict、`leaks` 为 warn。内置层 `lib/core/ct.pkg` 因此覆盖含 `utf16/` 的整棵子树；`selfhost/ct-ast/ct.pkg` 与 `lib/core/ct.pkg` 是仓库内仅有的两处显式 `allow`，不是路径特判。消费者默认仍是 strict（[D-032](decisions/D-032.md)、[language-spec §4.66](language-spec.md)）。
+**包根覆盖子树（D-032）。** `c-boundary` 与 `leaks` 共用同一套作用域：从单元所在目录**向上**找最近的 `ct.pkg`，该 manifest 即单元所属包的包根，其键作用于整棵子树；向上查找止于单元的**所属根**（`-I` 根或内置层根），不越过、不走到文件系统根。子目录自带 `ct.pkg` 时**以最近者为准**，父包的键不外溢到子包；找不到 manifest 或键时 `c-boundary` 为 strict、`leaks` 为 warn。内置层 `lib/core/ct.pkg` 因此覆盖含 `utf16/` 的整棵子树；`selfhost/ct-ast/ct.pkg` 与 `lib/core/ct.pkg` 是仓库内仅有的两处显式 `allow`，不是路径特判。消费者默认仍是 strict（[D-032](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-032.md)、[language-spec §4.66](language-spec.md)）。
 
 `leaks` 由 `ct build` / `ct compile` / `ct check` 读取，与 `c-boundary` 同源解析（D-032；包根覆盖子树，父键不外溢；语言规范 §4.72）：`error` 时本包的
 `potential leak` 诊断与 `Box<X>` 字段直接环告警升为构建失败，写任何 `.c` 之前退出；缺键、
@@ -144,7 +144,7 @@ MVS（取满足范围的最低版本）。
 官方包的身份是 `publisher = ct`，规范名 `ct/std`（锁行与 store 路径都是 `ct/<name>`）。本构建
 **没有内置官方 pin 表**，也不按名字解析任何外部包；每个来源都必须显式给出。
 
-解析规则（[D-010](decisions/D-010.md) 的 pin 部分已由本构建移除）：
+解析规则（[D-010](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-010.md) 的 pin 部分已由本构建移除）：
 
 | 输入 | 解析 |
 | --- | --- |
@@ -161,7 +161,7 @@ name version publisher git-url tag sha256v2:<64 hex>
 ```
 
 五字段旧行（`name version git-url tag sha256v2:<hex>`，无 `publisher`）**按行硬错**：请求命中即失败并
-提示六字段，索引里其余六字段行不受影响（契约 v1，[D-014](decisions/D-014.md) 第 5 条）；
+提示六字段，索引里其余六字段行不受影响（契约 v1，[D-014](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-014.md) 第 5 条）；
 生成端已停止产出。字段与信任模型见 [ct-pkg-index](ct-pkg-index.md)。
 
 摘要按 `ct.lock` 的同一算法计算（按路径排序后把每个文件的相对路径与内容汇入单流 SHA-256）。
@@ -195,7 +195,7 @@ ct index verify ./index --json   # 同一判定，CI 可解析（退出码 0/1/2
 ```
 
 索引行是 **六字段** `name version publisher git-url tag sha256v2:<64 lowercase hex>`。
-**五字段旧行按行硬错**（[D-014](decisions/D-014.md) 第 5 条）：`ct get` 的请求解析命中旧行即失败
+**五字段旧行按行硬错**（[D-014](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-014.md) 第 5 条）：`ct get` 的请求解析命中旧行即失败
 （`index row for '<spec> <version>' is legacy (five fields); a six-field row is required`），
 同一文件里的六字段行照常可用；`ct index verify` 扫描整份索引，逐行给出行号与类别
 （`legacy-five-field` / `field-count` / `identity` / `tag-version` / `digest` / `duplicate`）。
@@ -282,13 +282,13 @@ vtable 都发进归档，**不按库内部的调用图裁剪**。同一个 `libX
 - 不要把 `nm` 的“符号很多”当成缺陷。`--lib` 的 `nm -g` 面 ⊋ 导出面，只有 `.abi.h` 是 ABI（见上一条）。
 - 想减小最终程序：在**消费者**侧加 `-ffunction-sections -fdata-sections -Wl,--gc-sections`
   （ELF）或 `-Wl,-dead_strip`（macOS）；不要让库作者把归档裁小。
-- 口径依据：[D-038](decisions/D-038.md) §2.5。
+- 口径依据：[D-038](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-038.md) §2.5。
 
 ### 5.2 trait 方法的 C ABI 适配（v1.4.0）
 
 > `v1.4.0` 起，impl 方法可以标 `ABI` 进入 `.abi.h`；这是 §5 的 **additive** 扩展。
 > 既有 `pub` 导出面、既有 `.abi.h` 声明与 `ABI_VERSION` 不变。完整契约见
-> [D-055](decisions/D-055.md) 与 [spec §4.57.1](language-spec.md#4571-trait-方法的-c-abi-适配v140)。
+> [D-055](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-055.md) 与 [spec §4.57.1](language-spec.md#4571-trait-方法的-c-abi-适配v140)。
 
 **标记。** `ABI` 写在 impl 方法定义的第一个 token，`pub` / `static` 按既有顺序跟在
 后面。它只影响 C 出口，不改变 Ct 可见性。trait impl 仍不能写 `pub`；固有方法可以

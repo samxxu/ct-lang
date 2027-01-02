@@ -6,7 +6,7 @@
 | 定性 | 文档缺口（契约 v1 已立，部分判据原文未入库） |
 | 严重度 | Medium |
 | 锚点 | v0.79.0（2026-11-20） |
-| 文件 | [ct-pkg-get-contract.md](../../docs/planning/ct-pkg-get-contract.md) §6.1、[D-014](../../docs/decisions/D-014.md) |
+| 文件 | [ct-pkg-get-contract.md](../../docs/planning/ct-pkg-get-contract.md) §6.1、[D-014](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-014.md) |
 | 状态 | verified |
 | 处置证据 | **verified（REV 复核，2026-11-22，HEAD `38cd4ae4`）** |
 
@@ -30,7 +30,7 @@
 
 ## 关联
 
-- [D-014](../../docs/decisions/D-014.md)、[评估](../../docs/reviews/2026-11-20-pkg-contract-proposal-eval.md)
+- [D-014](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-014.md)、[评估](../../docs/reviews/2026-11-20-pkg-contract-proposal-eval.md)
 - [SH-80](../selfhost/sh80-pkg-check-criteria-narrow.md)（本仓只承诺 PK-1/2/5/8 的裁定）
 
 ## 证据（DEV，v0-PH-83 S83a，2026-11-21）

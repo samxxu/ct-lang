@@ -58,7 +58,7 @@
 - [v1-PH-0](../../docs/phases/v1-PH-0/card.md)（v1.0 收口）
 - [v1 路线](../../docs/planning/v1-release-plan.md)（v1.1 train 表）
 - [AGENTS §6.7](../../AGENTS.md#L139-L148)（V-2/V-3/V-4）
-- [D-021](../../docs/decisions/D-021.md)（JSON 树方案 B 与唤醒条件）
+- [D-021](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-021.md)（JSON 树方案 B 与唤醒条件）
 
 
 ## 7. 复核（REV，2026-11-24）

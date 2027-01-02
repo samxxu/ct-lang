@@ -8,7 +8,7 @@
 | 基线 | `3e489ec74`；`v1.7.0` 之后 |
 | 窗口 | 2026-12-10 ～ 12-17（提前启动；原 12-11） |
 | 约束 | **不改 `selfhost/**`**；只改 `tools/**` 与 `test/ref1/check_type_caps.py` |
-| 依据 | [REF-3c 计划](ref3c-free-function-closeout.md) §2.4 · [D-067](../decisions/D-067.md) |
+| 依据 | [REF-3c 计划](ref3c-free-function-closeout.md) §2.4 · [D-067](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-067.md) |
 
 ## 1 启动快照
 

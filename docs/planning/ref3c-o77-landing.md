@@ -5,7 +5,7 @@
 | 编号 | `REF-3c-O77-LANDING-1`（O7.7 落地记录；无 phase 号、不 bump、不打 tag、不 push） |
 | 状态 | **已交付（2026-12-11）**：27 个单元的 197 条未标自由函数 → 0；`free_fn_check` 474 → **277**（O7.7 出口）；`pure` 26（未动）、`callback` 74、`ffi` 21、`entry` 5 |
 | 基线 | `e720fb002`（O7.6 收口后 HEAD；v1.7.0） |
-| 依据 | [REF-3c 计划](ref3c-free-function-closeout.md) · [D-067](../decisions/D-067.md) · [O7.0 裁定](../design/ref3c-o70-rulings.md) · [O7.6 落地记录](ref3c-o76-landing.md) |
+| 依据 | [REF-3c 计划](ref3c-free-function-closeout.md) · [D-067](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-067.md) · [O7.0 裁定](../design/ref3c-o70-rulings.md) · [O7.6 落地记录](ref3c-o76-landing.md) |
 | 性质 | selfhost 结构重构；不改用户语法、C ABI、诊断文本/诊断码、goldens 期望、版本 |
 | 复现 | §9 |
 

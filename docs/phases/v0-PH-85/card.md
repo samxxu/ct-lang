@@ -8,7 +8,7 @@ version-minor: 85
 > **状态：完成**（2026-11-21 收口；`v0.85.0`；S85a–S85d 交付；E85-2 **有条件通过（D-018）**；REV 打回 F1–F4 修复见 §7.7）。
 > **签收：EDITOR 2026-11-21**（主编统一签收；卡作者 REQ）。
 > **施工闸门**：v0-PH-84 已收口（含 S84e 文档一致性，`10c23c77`），闸门已过。
-> **前置**：v0-PH-84（ADT/match + 文档一致性）；[D-017](../../decisions/D-017.md)、D1–D9。
+> **前置**：v0-PH-84（ADT/match + 文档一致性）；[D-017](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-017.md)、D1–D9。
 > **布局说明**：phase-ID 迁移已执行（DOC-74 / DOC-83，D-019），本卡位于 `docs/phases/v0-PH-85/card.md`。
 
 ## 0 卡片字段（冻结）
@@ -268,7 +268,7 @@ $ # 语料回归：test/cases 25/25（compile-only 计入），0 失败
 
 | # | 项 | 现状 | 去向 |
 | --- | --- | --- | --- |
-| 1 | spike 的“整子系统新语法等价重写” | **未覆盖**：只重写了结构（方法拆分），没有迁移 `Str` token 视图、没有 `?`/`errdefer`（词法器无错误通道/无资源）；按 R85-1 记为**门不通过**，E85-2 按 [D-018](../../decisions/D-018.md) 记**有条件通过** | v0-PH-86 按 per-function 拆（punct → number → quoted/pp_line → Str 视图），每段独立红绿；不承诺整体重写 |
+| 1 | spike 的“整子系统新语法等价重写” | **未覆盖**：只重写了结构（方法拆分），没有迁移 `Str` token 视图、没有 `?`/`errdefer`（词法器无错误通道/无资源）；按 R85-1 记为**门不通过**，E85-2 按 [D-018](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-018.md) 记**有条件通过** | v0-PH-86 按 per-function 拆（punct → number → quoted/pp_line → Str 视图），每段独立红绿；不承诺整体重写 |
 | 2 | M0 只搬“不依赖宿主类型”的自由函数 | 方法、带 `struct X *` 参数的函数、`size_t` 参数的 SHA 组都留在宿主（`p85_m0.md` §2 表）；80 个单元级函数只搬了 63 个 | v0-PH-86–88 的切片逐项处理；`Sha256` 组可单列一个小任务 |
 | 3 | A 机制只接 B 的 `--types` 判定 | `--semantics`（CFG/own）不在本卡；`warn` 的发现走 stderr 文本，不进 `--diagnostics=json` | v1.1 S2（A 默认强制）时扩展 JSON 与语义层 |
 | 4 | A 的默认强制 | 本卡只交付机制，默认 `off`（卡 §1.5） | v1.1 S2；v1.0 只要求 FP=0 证据 |
@@ -351,7 +351,7 @@ HEAD 上仍是 `827 bodies, 842 functions, 11 declared S85d edits`（4 个 S85d 
 
 #### F3 E85-2 口径（DOC-82）
 
-新增 [D-018](../../decisions/D-018.md)（REVIEW 签收、EDITOR 批准；T-8 要求 decision 由非作者签收）：E85-2 = spike 已执行 + 度量 +
+新增 [D-018](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-018.md)（REVIEW 签收、EDITOR 批准；T-8 要求 decision 由非作者签收）：E85-2 = spike 已执行 + 度量 +
 逐字节 + sharp edge + **明确门结论**；整子系统新语法重写按 R85-1 移交 v0-PH-86 的
 per-function 切片。卡 §3（E85-2 行）、§8、`AGENTS.md`、`docs/history/phase-log.md`、
 `docs/roadmap.md`、`docs/session-map.md` 六处统一为“**E85-2 有条件通过（D-018）**”，

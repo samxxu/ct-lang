@@ -18,12 +18,12 @@
 - **非标准 attribute（2026-12-28 计量更正）**：当前 HEAD 生成 C **1,102 行 / 1,129 次 / 62 文件**
   （卡面旧计 824 行是 v1.7.11 口径；旧示例 `main.c:565` 不适用于 HEAD）；发射源 89 次/14 文件、
   `lib/core/Str.shim.h` 43 处、test 437 次/55 文件。原方向「包 `#ifdef __GNUC__` 宏」保留为历史
-  建议但本轮未授权；battle `sh192-attributes` 判 B、[D-114](../../docs/decisions/D-114.md)：
+  建议但本轮未授权；battle `sh192-attributes` 判 B、[D-114](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-114.md)：
   非 GNU 编译器范围外、本轮不宏化，见下节；
 - **CT_ROR 宏**：`Pkg.shim.h` `#define CT_ROR(x,n)` 双求值 + `n==0` 时移位 UB
   隐患（卡面旧计 12 个调用点；2026-12-27 DEV 实测 main `718f67ddf` 的
   `PkgStore.type.ct` 实为 10 处，均安全，无活动 bug）；宜改 `static inline` 助手；
-- **pass-3 并入三项（2026-12-13，[D-098](../../docs/decisions/D-098.md)）**：
+- **pass-3 并入三项（2026-12-13，[D-098](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-098.md)）**：
   ①`Parser.c` 6 处未查 `n += snprintf(...)`（:5214-5290，被 7B 词法后缀掩蔽，防御性 P3）；
   ②`Str.shim.h:159` 32 KiB C99 VLA（`-Wvla`/MSVC/小栈目标不兼容，宜 1 KiB 栈 + malloc 回退）；
   ③trimmer 重复发射 `__attribute__((unused)) __attribute__((unused))`（ShellWriter 40+ 函数，
@@ -151,7 +151,7 @@ Parser snprintf / VLA / 重复 attribute）不动，卡片保持 open。
 ## 前置声明切片处置（2026-12-27，battle `sh192-fwddecl` 判 A）
 
 - 路线 **A**（按单元引用裁剪、保持生成单元自足）获 EDITOR 判决；B（集中 `ct_fwd.h`）不采，
-  C 不采；[D-112](../../docs/decisions/D-112.md) 记录。当前基线 `e6be5fb23`：282,019 行 /
+  C 不采；[D-112](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-112.md) 记录。当前基线 `e6be5fb23`：282,019 行 /
   9,555,399 B，其中前置 142,290 行（50.45%）/ 3,543,735 B；目标 < 10% 总行数。
 - 本轮只判路线，未改源码；实施 owner=DEV，按 D-64 窗口 01-19～01-23。A 不改 `.abi.h` /
   `ct_runtime.*` / `--emit-c` 产物集/自包含口径；实施回归需覆盖 128/128 `.c`、130/130 `.h`
@@ -231,7 +231,7 @@ Parser snprintf / VLA / 重复 attribute）不动，卡片保持 open。
 ## 保留标识符处置（2026-12-28，battle `sh192-reserved-ids` C′）
 
 - battle 判 **C（最小修订）**：不迁移 `__ct_*` 命名族，A（全量 → `ct_int_*`）被拒、B 不采；记录
-  [D-113](../../docs/decisions/D-113.md)。
+  [D-113](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-113.md)。
 - 计量更正：当前生成 C 中词首 `__ct_` 标识符为 **0**（26 个词首命中全在字符串字面量；子串 146）；
   卡面 1,834 是 v1.7.11 子串计数 1,860 减去 26 个词首命中，不是 HEAD 标识符数。
 - 真正残留：181 个 `__*_vptr` 成员名（7,495 次）、`__attribute__` 924 等，以及文件作用域
@@ -244,7 +244,7 @@ Parser snprintf / VLA / 重复 attribute）不动，卡片保持 open。
 
 - battle 判 **B**：生成 C 的 `__attribute__((unused))` 本轮保持原样，不实施 `CT_UNUSED` 宏化；
   非 GNU 编译器支持按 [requirements-pool](../../docs/planning/requirements-pool.md) 登记为
-  out-of-scope/P3；A/A′ 不采，C 不采。记录 [D-114](../../docs/decisions/D-114.md)。
+  out-of-scope/P3；A/A′ 不采，C 不采。记录 [D-114](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-114.md)。
 - 计量：当前 HEAD 生成 C 1,102 行/1,129 次/62 文件；发射源 89 次/14 文件；`Str.shim.h` 43 处；
   卡面 824 为 v1.7.11 旧口径。生成 C 仍含 constructor/visibility/`__atomic_*`/GNU 语句表达式/VLA，
   仅宏化 `unused` 不能达成“非 GNU 严格编译路径”。
@@ -258,7 +258,7 @@ Parser snprintf / VLA / 重复 attribute）不动，卡片保持 open。
 
 - battle 判 **A（有条件/路线）**：181 个 `__<low>_vptr` 成员名（7,495 次/96 seed 文件，`.abi.h`
   0 命中）拟改为 `ct_<low>_vptr`；B 不采为最终处置、C 不采。记录
-  [D-115](../../docs/decisions/D-115.md)；**本轮零实施**，D 待 REQ/EDITOR 签收、USER 联签与另锚窗口。
+  [D-115](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-115.md)；**本轮零实施**，D 待 REQ/EDITOR 签收、USER 联签与另锚窗口。
 - 硬前置：USER 联签 + 另窗（不得占 01-19～01-23）；实施须同批更新 spec/测试/goldens/p39 r8/
   seed 两段自举/p88/census/`abi_adapter`，并包含 `ct_<low>_vptr` 与用户字段同名撞车检查与负例。
 - 不夹带 D-111 VLA、D-114 attribute/非 GNU、D-113 `__ct_*`、D-112 前置声明；SH-192 仍 open，

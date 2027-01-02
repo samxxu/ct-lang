@@ -10,7 +10,7 @@
 | 窗口 | **v1.2.6**（代码生成批；排在 [SH-133](sh133-emit-c-dead-code-elimination.md) 之后） |
 | 负责人 | DEV（`br_emit` / 计划传递）；REV（keep-set 口径与 golden）；VERIFY（缓存/符号证据） |
 | 依据 | 默认 `ct build` 仍按单元整发：`hello_str` 在用到的 `String.c` 里带全部约 30 个方法。自用产物（给用户运行）没有 ABI 义务，应当裁到入口可达集；`--lib` 是契约面，保持全量 |
-| 关联 | [SH-133](sh133-emit-c-dead-code-elimination.md)、[TEST-31](../testing/test31-emit-size-budget.md)、[TEST-32](../testing/test32-lib-contract-full-surface.md)、[D-038](../../docs/decisions/D-038.md)、[REQ-EMITSIZE-1](../../docs/planning/requirements-pool.md) |
+| 关联 | [SH-133](sh133-emit-c-dead-code-elimination.md)、[TEST-31](../testing/test31-emit-size-budget.md)、[TEST-32](../testing/test32-lib-contract-full-surface.md)、[D-038](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-038.md)、[REQ-EMITSIZE-1](../../docs/planning/requirements-pool.md) |
 
 ## 1 范围
 

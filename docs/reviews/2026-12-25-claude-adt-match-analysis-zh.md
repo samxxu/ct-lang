@@ -11,7 +11,7 @@
 > **2026-12-25 仓内核对注**（译稿落库时逐项验证）：
 > ① §5.3「违约承诺」成立：[language-spec §4.75 L4101](../language-spec.md#475-发射器的判别式切片与自举不动点轮数v0-ph-88实现内部) 原文确为
 > 「视图是过渡拼写，v1.2 的 Typed IR 把节点树本身改成 ADT 后可直接匹配」，而 TIR/LIR 实际照抄扁平行设计。
-> ② §5.2「D32 出处」成立：[D-032](../decisions/D-032.md) 实为 C 边界 manifest 豁免决策，与节点池无关；
+> ② §5.2「D32 出处」成立：[D-032](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-032.md) 实为 C 边界 manifest 豁免决策，与节点池无关；
 > 「D32」实出自 [v0-PH-9 卡](../phases/v0-PH-9/card.md)「节点形状（D32）」与 phase9-review——
 > antigravity 两份文档同样把 D-032 误引为 arena 布局契约。
 > ③ §5.2 引文成立：[dogfooding.md L42](../planning/dogfooding.md#L42) 与
@@ -116,7 +116,7 @@ match ((NodeKind){ .tag = k }) {
 - [dogfooding.md §2 D4 / §4](../planning/dogfooding.md#L42) 与
   [s8b-remaining-construction.md](../design/s8b-remaining-construction.md#L14) 写明：
   「节点池 `kind` 不改 ADT（D32 布局契约不动）」。
-- 「D32」不是 `D-xxx` 决策（[D-032](../decisions/D-032.md) 讲的是 C 边界 manifest）。
+- 「D32」不是 `D-xxx` 决策（[D-032](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-032.md) 讲的是 C 边界 manifest）。
   它上溯到一个 phase-9 评审项（「节点表示（D32）：struct Node 池 + kind」，见
   [v0-PH-9 卡](../phases/v0-PH-9/card.md)）。一个 2 年前的设计选择被当作冻结契约引用，
   而在 ADT 出现后从未重新裁定过。

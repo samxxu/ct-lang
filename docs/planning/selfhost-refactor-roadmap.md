@@ -85,7 +85,7 @@
 | ID | 任务 | 产出 | 前置 | 验收 | 席位 |
 | --- | --- | --- | --- | --- | --- |
 | R1-1 | **先拆** `Module`（56 字段/6,529 行）为 `Program`/`UnitTable`/`MapTable` 等 | 拆分后的类型 | R0-4 | 每类型 ≤40 字段 | DEV |
-| R1-2 | 抽出 `program/`（`Unit`/`MapTable`/`MapBind`/`Call`；`Boundary` 留 `build/`，见 [D-041](../decisions/D-041.md)） | 新目录与 import 重写 | R1-1 | 目录与类型落位 | DEV |
+| R1-2 | 抽出 `program/`（`Unit`/`MapTable`/`MapBind`/`Call`；`Boundary` 留 `build/`，见 [D-041](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-041.md)） | 新目录与 import 重写 | R1-1 | 目录与类型落位 | DEV |
 | R1-3 | `emit` 去 `frontend::module`；反向依赖门禁 | 零反向 import | R1-2 | `grep` = 0；layering 绿 | DEV |
 | R1-4 | `module.toml` + `module_check --check --recursive` | 14 份模块声明（先建已有模块） | R1-2 | 递归检查绿 | ARCH / DEV |
 | R1-5 | `unit-name-lint` 递归 + `fn_size` 前缀 + `direct_read_check` | 三个门禁脚本 | R0-2 | 脚本可跑、基线在案 | DEV |
@@ -130,8 +130,8 @@
 | R5-1 | **先拆** `lw_expr_body` 910、`em_expr_mcall` 663 | 函数拆分 | R4-5 | ≤250 行 | DEV |
 | R5-2 | **先拆** `Emitter`（73 字段/6,016 行）与 `Lower` | writer 拆分 | R5-1 | ≤12 字段/≤15 方法 | DEV |
 | R5-3 | `lw_pw_*` 打印器归 `emit`；`g_lir_out` 退场 | 打印器归位 | R5-2 | `g_lir_out` = 0 | DEV |
-| R5-4 | `OwnershipAnalyzer` 由 emit/LIR 双消费 | 单一份所有权决策 | R5-3 | 重复决策删除（W5 豁免，后移 W6 R6-4a；[D-047](../decisions/D-047.md)） | DEV |
-| R5-5 | P4 证据与签收 | P4 报告 | R5-1/R5-2/R5-3（R5-4 后移 W6，[D-047](../decisions/D-047.md)） | 「P4 交付」 | VERIFY / EDITOR |
+| R5-4 | `OwnershipAnalyzer` 由 emit/LIR 双消费 | 单一份所有权决策 | R5-3 | 重复决策删除（W5 豁免，后移 W6 R6-4a；[D-047](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-047.md)） | DEV |
+| R5-5 | P4 证据与签收 | P4 报告 | R5-1/R5-2/R5-3（R5-4 后移 W6，[D-047](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-047.md)） | 「P4 交付」 | VERIFY / EDITOR |
 
 ### W6 P5 构建/CLI/包与收口
 
@@ -140,16 +140,16 @@
 | R6-1 | **先拆** `Driver::run` 868 为 `Command` + 子命令 | 命令类型 | R5-5 | ≤250 行 | DEV |
 | R6-2 | `build` 只做编排；`Module` 收口 | 编排层 | R6-1 | 依赖只到 program/semantics/emit/lir；**未做，转 R6-2c 独立立项** | DEV |
 | R6-3 | `pkg` 证据化增量（不新增子模块） | 包模块 | R6-1 | co-change <0.4 才增 | DEV |
-| R6-4a | **先做** R5-4 后移：`OwnershipAnalyzer` 单 owner（[D-047](../decisions/D-047.md)） | 统一 return-place 决策 + 两个表示适配器 | R6-3 | D-047 §4 A1–A6；1,477/1,511 与 87 语料不变 | DEV |
+| R6-4a | **先做** R5-4 后移：`OwnershipAnalyzer` 单 owner（[D-047](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-047.md)） | 统一 return-place 决策 + 两个表示适配器 | R6-3 | D-047 §4 A1–A6；1,477/1,511 与 87 语料不变 | DEV |
 | R6-4 | 全量 DoD 复跑与 G1 判定（G1 已由 2026-12-06 REV 按 D-040 D2 判定；P5 交付待 R6-2c） | DoD 报告 | R6-4a/R6-3；R6-2 转 R6-2c 独立立项 | 「G1 交付」；类型 ≤12/12；函数 ≤250 | VERIFY / EDITOR / REQ |
 | R6-5 | 文件大小评估（改造后，不作为本阶段门禁） | 评估报告 | R6-4 | 另行裁定 | REQ |
 | R6-2d | full DoD 尾项：`--opaque` 方法计数 / ArenaOps 8→5、`--exports` facade 口径、`--two-instance` 与夹具 | 工具 + 14 份 module.toml + 25 份夹具 | R6-2c | 三命令 rc=0；check-all/seed/REF-1/J-7 绿；生成头外部函数与 singleton 双实例债保留 | DEV |
 
-> R6-4a 由 [D-047](../decisions/D-047.md) 授权（R5-4 从 W5 后移），**排在 R6-4 之前**：
+> R6-4a 由 [D-047](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-047.md) 授权（R5-4 从 W5 后移），**排在 R6-4 之前**：
 > R6-4a 未结清，R6-4 不得写「G1 交付」。W6 重排任务不改变该位置约束。
 
 > **W6/G1 判定（2026-12-06，记录式）**：**G1 交付成立**——按
-> [D-040](../decisions/D-040.md) D2 的四项结构判据（14 目录 + 每模块
+> [D-040](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-040.md) D2 的四项结构判据（14 目录 + 每模块
 > `module.toml` + 无反向 import + 旧目录消失），E5-7 命令列六项与
 > `check_revdep --expect 0 --no-whitelist` 全部 rc=0。**R6-2 的 `build` deps 4
 > 不属于 G1 必要条件**，是 P5 后续，转 [R6-2c 独立立项](ref1-r6-2c-project.md)；
@@ -172,7 +172,7 @@
 > 74 个角色入口 / 2,014 处调用点迁移、收口）已整体移出 REF-1，由
 > [REF-2 / v1.3.4 计划](ref2-v134-plan.md) 承接。本路线不再排期这四波，也不把它们作为
 > REF-1 的退出判据；REF-1 的完成口径与登记例外见 [工作流卡](ref1-workstream.md)、
-> [D-052](../decisions/D-052.md) 与 [D-053](../decisions/D-053.md)。
+> [D-052](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-052.md) 与 [D-053](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-053.md)。
 >
 > **完成（2026-12-07）**：REF-2 W9–W12 全部交付，版本 `1.3.4`（仓库内交付，tag 待用户）。
 > `--externals` 6/5/10（cap + 只降不升基线）、`--two-instance` 30 / 6 真构造、
@@ -196,7 +196,7 @@
 > **W5 的 E5-6 口径（2026-12-05）**：`fn_size --all --max 250` 是 §2.2 与 D-040 §4 的
 > **W6 终局**；W5 判「本波触及对象」（三个巨函数 + 打印器切片 + 本波类型）。基线
 > `ff1d13a2a` 有 29 个 >250，W5 结清 4 个，HEAD 余 25 个清单外存量归 W6——W5 不因该命令
-> 字面红而回退，也不宣称全树 250 已达成。R5-4 由 [D-047](../decisions/D-047.md) 后移
+> 字面红而回退，也不宣称全树 250 已达成。R5-4 由 [D-047](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-047.md) 后移
 > W6 的 R6-4a（R6-4 前结清），见 §3 W6 表。
 
 > 任一判据未过，不得开下一波；不允许用“下一波顺手补”过波。

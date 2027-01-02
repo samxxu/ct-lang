@@ -23,7 +23,7 @@ REV 复核（[报告](../reviews/2026-12-03-q7-rev.md)）。
 TEST-31 / TEST-32；SH-134 `rejected`）。tag `v1.3.0` 指向 `994b604ef`，GitHub Release
 含 linux-x64、源码包、SHA256 与签名。完整任务、退出判据与后续边界见
 [v1-PH-3 卡](../phases/v1-PH-3/card.md) · [LANG-52](../../issues/lang/lang-52-print-data-channel.md)
-· [D-039](../decisions/D-039.md) · [roadmap](../roadmap.md)。
+· [D-039](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-039.md) · [roadmap](../roadmap.md)。
 
 ## 0.2 v1.3.1（已发布，2026-12-04）：v1-PH-3 第二阶段
 
@@ -75,7 +75,7 @@ v1.0 = AST-only + 去掉旧管线 + B 检查器可用（opt-in）；v1.1 = 先�
 **建议 v1.0 选 A 或 B；不要在没有 seed 的情况下删 L0。** L1/L2 可以移除/归档，L0 或生成 seed
 必须保留。若“旧代码”指 L1/L2 旧管线，v1.0 可以做到；若连 L0 也删，必须选 B 并接受生成物入库。
 
-> **已裁定（2026-11-23，[D-022](../decisions/D-022.md)）：选 B 严格档。**
+> **已裁定（2026-11-23，[D-022](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-022.md)）：选 B 严格档。**
 > `bootstrap/ct-ast/` 冻结 ct-ast 自身生成的 C（27 个 `.c`、约 50,945 行 / 2.3 MB），每个 release
 > 重新生成；`install.sh` 直接 `cc seed → ct`；L1/L2 退出构建与门禁；L0 保留为参考 seed、不进构建。
 > A 案实测不成立（L0 无 `import`）；B′（冻 L2 的 C）也不成立（L2 对 ADT/`match` 静默透传）。
@@ -233,7 +233,7 @@ A 是**终局**，但 v1.1 只承诺“strict profile 可强制”，不承诺�
 ### 2.7 单元切分 M0/M1（D-017 已定）
 
 > 提案 v3 的落点：**M0 粗切并入 v0-PH-85，R 不变，M1 落 v1.1**。
-> 完整裁定见 [D-017](../decisions/D-017.md)、[评估](../reviews/2026-11-21-unit-split-eval.md)。
+> 完整裁定见 [D-017](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-017.md)、[评估](../reviews/2026-11-21-unit-split-eval.md)。
 
 - **时序**：v0-PH-84 ADT → v0-PH-85 inventory+spike + **M0 粗切** + A 机制 → v0-PH-86–88 R → v1.0 → v1.1 S1 **M1 精细切分** → S2 A；
 - **M0**：按子系统粗切 5–6 个单元，不做精细分类；目的是降低 R 期间 diff 噪声；
@@ -291,7 +291,7 @@ A 是**终局**，但 v1.1 只承诺“strict profile 可强制”，不承诺�
 | v1.2 全局默认 strict（V1 欠账） | `v1-PH-2 / S9` | v1.2 train | 默认翻转；`selfhost/`、`lib/core/` 迁到边界单元并零 allow；`examples`/`test` 能迁则迁、C 互操作用例显式 allow；`ct migrate` 为旧包写 `c-boundary = allow` |
 | v1.2 源码狗粮化 | `v1-PH-2 / S8b` | v1.2 train | 用最新特性压缩 selfhost `.ct`（方法化/容器化/`?`/`String`/`match`）；用户语料生成 C 逐字节不变，生成 C 只要求可读（[dogfooding](../planning/dogfooding.md)） |
 | v1.2 样例与文档去指针化 | `v1-PH-2 / S8c` | v1.2 train | 每个特性 ≥1 样例（example + test + doc）；非 C 互操作样例去 `char *`/`->`/`malloc`；README/tutorial/guide/idioms/snippets 同步（[TEST-27](../../issues/testing/test27-feature-examples-pointer-free.md)） |
-| v1.7 指针型临时接收者 | [`v1-PH-7`](../phases/v1-PH-7/card.md) | **v1.7.0** | 语言行为放宽（MINOR）：只放行指针型临时接收者，值型临时量仍拒；`E-LOWER-001` 文案/码与 C ABI 不变；解冻 REF-3c O7.6（[LANG-61](../../issues/lang/lang-61-method-on-temporary.md) / [D-064](../decisions/D-064.md)）。**已收口（2026-12-10；未打 tag / 未 push）**，E7-1…E7-6 见卡 §3/§6 |
+| v1.7 指针型临时接收者 | [`v1-PH-7`](../phases/v1-PH-7/card.md) | **v1.7.0** | 语言行为放宽（MINOR）：只放行指针型临时接收者，值型临时量仍拒；`E-LOWER-001` 文案/码与 C ABI 不变；解冻 REF-3c O7.6（[LANG-61](../../issues/lang/lang-61-method-on-temporary.md) / [D-064](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-064.md)）。**已收口（2026-12-10；未打 tag / 未 push）**，E7-1…E7-6 见卡 §3/§6 |
 
 > **v1-PH-2 已开卡（2026-11-25，规划中）**：所有者同日裁定**不再单开 v1.3/v1.4/v1.5**，
 > 存量欠账全部折进 [卡 §2](../phases/v1-PH-2/card.md) 的 S0–S10：**S1a-0 放开容量上限 →

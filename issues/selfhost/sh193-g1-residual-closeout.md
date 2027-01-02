@@ -5,7 +5,7 @@
 | 模块 | grammar / tir / OO 迁移 |
 | 严重度 | **P1**（硬门禁 SH-137/SH-152 在 HEAD 为红；S3 批次"done+REV PASS"与 g1 红矛盾） |
 | 状态 | **verified** |
-| 窗口 | **D-1 收口后立即**（S4 批次尾随批清；[D-095](../../docs/decisions/D-095.md)） |
+| 窗口 | **D-1 收口后立即**（S4 批次尾随批清；[D-095](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-095.md)） |
 | 锚点 | `17deab1cd`（v1.7.11 线），2026-12-13 |
 | 来源 | 独立狗粮化分析报告核查 + 本地官方口径复跑 |
 
@@ -28,7 +28,7 @@
   目前只调 `check.sh g0` / `g8`（L43-50），g1 不在其中——S2/S3 批次因此在
   "`check-all` 10 门绿"的假绿下提交。修复 = 硬链接入 `bash tools/check.sh g1`
   （紧随 g0 之后），此后任何会话跑 check-all 都强制过 g1；
-- 批次卡验收清单必须含 g1 双门禁（[D-095](../../docs/decisions/D-095.md) §2.4）。
+- 批次卡验收清单必须含 g1 双门禁（[D-095](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-095.md) §2.4）。
 
 ## 验收
 
@@ -37,7 +37,7 @@
 - **负例（治标检验）**：人为在 `.h.ct` 加一条自由函数 / 在 trait 签名引一个 host 类型 →
   `check-all` 必须红（证明 g1 已在硬链内），随后撤销恢复；
 - `check-ast` 0 failed；seed 两轮逐字节；
-- g1 从此纳入批次卡验收清单（[D-095](../../docs/decisions/D-095.md) §2.4）。
+- g1 从此纳入批次卡验收清单（[D-095](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-095.md) §2.4）。
 
 ## 处置（DEV，2026-12-14）
 

@@ -39,7 +39,7 @@ $ git log --oneline e6b634a31..HEAD | wc -l
   说明“先做后补定义”正是半吊子的来源。
 - 有利于 A：规模事实见 [selfhost/ct-ast/frontend/parse/Expr.h.ct:1](../../selfhost/ct-ast/frontend/parse/Expr.h.ct)（7,106 行）、
   [selfhost/ct-ast/frontend/module/Module.h.ct:1](../../selfhost/ct-ast/frontend/module/Module.h.ct)（6,511 行）。
-- **不利于己方**：[D-038](../../docs/decisions/D-038.md) 已授权 `--emit-c` 放弃逐字节不变；
+- **不利于己方**：[D-038](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-038.md) 已授权 `--emit-c` 放弃逐字节不变；
   因此 B-6 的“生成 C 逐字节”只能作为**重构期内部安全网**，不能写成对外契约，也不能扩大解释。
 - **不利于己方**：[language-spec.md:1890](../../docs/language-spec.md) 与
   [language-spec.md:2933](../../docs/language-spec.md) 明确“不做 supertrait / 接口组合”；

@@ -5,7 +5,7 @@
 | 编号 | `REF-3c-O78-O711-LANDING-1`（O7.8–O7.11 合并落地记录；无 phase 号、不 bump、不打 tag、不 push） |
 | 状态 | **已交付（2026-12-11）**：四批 29 个 baseline unit 的 277 条未标自由函数 → **0**（加 O7.11 的 3 个 tagged-only unit，共 32 个 unit）；`pure` 26 → **0**；`ct-free-baseline.tsv` 只剩注释头 |
 | 基线 | `1bf5dd640`（O7.7 收口后 HEAD；v1.7.0；277 条 / 30 unit） |
-| 依据 | [REF-3c 计划](ref3c-free-function-closeout.md) · [D-067](../decisions/D-067.md) · [O7.0 裁定](../design/ref3c-o70-rulings.md) · [O7.7 落地记录](ref3c-o77-landing.md) |
+| 依据 | [REF-3c 计划](ref3c-free-function-closeout.md) · [D-067](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-067.md) · [O7.0 裁定](../design/ref3c-o70-rulings.md) · [O7.7 落地记录](ref3c-o77-landing.md) |
 | 性质 | selfhost 结构重构；不改用户语法、C ABI、诊断文本/码、goldens 期望、版本 |
 | 复现 | §6 |
 

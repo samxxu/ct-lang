@@ -15,7 +15,7 @@ $ grep -n "c-boundary" docs/package-guide.md | head -3
 
 ## E2 — 锚点（含不利于己方）
 
-- 有利于 A：[D-011.md:33](../../docs/decisions/D-011.md#L33)（`--debug-leaks` 只报未配对计数，不叫环检测）；
+- 有利于 A：[D-011.md:33](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-011.md#L33)（`--debug-leaks` 只报未配对计数，不叫环检测）；
   [phase81.md:64](../../docs/design/phase81.md#L64)（E81-5 同口径）。
 - **不利于己方**：`box<T>` 尚未落地，PH-82 的环检测只能等 PH-81 收口；
   [Expr.h.ct:1172](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L1172) 目前只有类型名判断，没有存储/释放实现。

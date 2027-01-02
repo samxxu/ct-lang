@@ -3,7 +3,7 @@
 - 日期：2026-12-31
 - 试行段：2026-12-30 14:22（首次派发）→ 2026-12-31 16:04（本报告时点），约 26 小时
 - 数据源：`.temp/dev-loop.log`（派发/完成时戳）、git 提交账、CI run 记录、心跳日志
-- 关联：[D-122](../decisions/D-122.md)（轮次制）、[D-128](../decisions/D-128.md)（队列机制）、[D-119](../decisions/D-119.md)（捆绑）
+- 关联：[D-122](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-122.md)（轮次制）、[D-128](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-128.md)（队列机制）、[D-119](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-119.md)（捆绑）
 
 ## 1 四项监控指标（D-123 主验收口径）
 
@@ -48,7 +48,7 @@ D-72～D-77 人工排期（每项 2～6 天），加速比 ≈ 5～8×。
 2. 建议将试行转**常态运行**（四指标改为持续采集，01-31 起按周滚动而非一次性报告）；
 3. ~~待 USER 批~~ **已批（2026-12-31）**：**迁移级任务（全库 sweep）禁止单提交，
    必须按 D-119 分片**——本次唯一深红的结构性根因；连同轮次制转常态、done 判据
-   顺序硬化、验证线运行环境自适应四项一并落库（[D-131](../decisions/D-131.md)，
+   顺序硬化、验证线运行环境自适应四项一并落库（[D-131](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-131.md)，
    任务书 `tools/dev-prompt.md` 纪律节同步）；
 4. 遗留观察项：launchd 重启风暴根因、PI token 消耗持续监控（summary-only 纪律 +
    thinking 分档已缓解）。

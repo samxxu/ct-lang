@@ -30,7 +30,7 @@ confirmed-by: USER（2027-01-01 D-134 三裁定：15 模块 / B 定窗 2 天 / �
 - **P2 试点**：M3 为首场域切片战役——W3 主线（D-104 阶梯全落 tir/lir）、
   W1/W2/W4 同步 unsafe 边界各自域面、FMT-LOCK2 主干收口；试点复盘后全面推广。
   **实跑更新（2027-01-01）**：M3/FMT-LOCK2 单席完成；双席并行按
-  [D-137](../../docs/decisions/D-137.md) 启动——本地 main 跳 W1（MULTIWS-SEATSPLIT
+  [D-137](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-137.md) 启动——本地 main 跳 W1（MULTIWS-SEATSPLIT
   实施）、云端阿里云上海 = W1 固定域（影子自检 CLOUD-SHADOW-1 先行），
   SH-195 首批域片为合并窗端到端首演。
 

@@ -12,7 +12,7 @@ confirmed-by: REV `review-p42`（S0-07）
 
 ## 来源
 
-B6b 三条容量红之一：[oo-pre-reds.md](../../docs/planning/oo-pre-reds.md) #4、[D-087](../../docs/decisions/D-087.md) §9.2、[任务板](../../docs/planning/oo-task-board.md) S0-07。
+B6b 三条容量红之一：[oo-pre-reds.md](../../docs/planning/oo-pre-reds.md) #4、[D-087](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-087.md) §9.2、[任务板](../../docs/planning/oo-task-board.md) S0-07。
 决定口径：结构拆分 / companion，不接受 baseline 放宽。
 
 ## 复现（HEAD `c38f415f7`）
@@ -89,7 +89,7 @@ bash test/pkg/run.sh                                 # 0，包管理行为不变
 ## 关联
 
 - 同族：[SH-179](sh179-lowersession-type-cap.md)（同型）、[SH-152](sh152-type-level-oo-gate.md)。
-- 上游：[D-087](../../docs/decisions/D-087.md) §9.2、[pre-reds](../../docs/planning/oo-pre-reds.md)、[任务板](../../docs/planning/oo-task-board.md)。
+- 上游：[D-087](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-087.md) §9.2、[pre-reds](../../docs/planning/oo-pre-reds.md)、[任务板](../../docs/planning/oo-task-board.md)。
 - 来源修复：`d77a0e401`（SH-175）。
 
 ## 处置（DEV，2026-12-14，D-099 裁定二授权先行；kind amend 未做，卡保持 open）
@@ -164,7 +164,7 @@ kind amend」是**错的**，已删除。实际情况是：
   在 `docs/design/oo-type-spec.tsv:147` 预先签署（`kind_after=session`、
   `action=keep-instance`）。
 - **程序上有偏离**——`--amend --decision` 机制当时并不存在，本批直接改了两处 TSV，
-  只在提交正文里写了审计依据。现在补签 [D-100](../../docs/decisions/D-100.md)，
+  只在提交正文里写了审计依据。现在补签 [D-100](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-100.md)，
   它**认受内容、不认受方法**。
 
 **遗留**（不再由 SH-180 承担，登记为后续项）：

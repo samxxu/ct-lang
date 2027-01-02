@@ -22,7 +22,7 @@ SH-192 卡指出生成 C 仍含约 1,834 处 `__ct_*` 双下划线标识符（IS
 
 - 触发：B-5（用户指令或 §7.2 的 B-1…B-5）。
 - 当前 HEAD：`bdf4a8db0`。
-- 相关 Issue/CR：[SH-192](../../issues/selfhost/sh192-codegen-hygiene-backlog.md)、[D-002](../../docs/decisions/D-002.md)、[D-031](../../docs/decisions/D-031.md)、[D-064](../../docs/decisions/D-064.md)、[D-112](D-112.md)（前置声明 A，独立）。
+- 相关 Issue/CR：[SH-192](../../issues/selfhost/sh192-codegen-hygiene-backlog.md)、[D-002](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-002.md)、[D-031](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-031.md)、[D-064](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-064.md)、[D-112](D-112.md)（前置声明 A，独立）。
 
 ## 逐条判据（J-1…）
 

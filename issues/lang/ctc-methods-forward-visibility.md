@@ -51,8 +51,8 @@ methods Counter {
 ## 关联
 
 [SH-209](../selfhost/sh209-arch-hygiene-backlog.md)（DG-09 塌缩）·
-[D-107](../../docs/decisions/D-107.md)（触发式改名链尾）·
-[D-137](../../docs/decisions/D-137.md)（裁定七 seat-map）· USER 2027-01-02 裁 A
+[D-107](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-107.md)（触发式改名链尾）·
+[D-137](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-137.md)（裁定七 seat-map）· USER 2027-01-02 裁 A
 
 
 ## 处置（DEV，2027-01-02）

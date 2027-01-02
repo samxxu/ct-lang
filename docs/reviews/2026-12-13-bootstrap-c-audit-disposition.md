@@ -6,7 +6,7 @@
 | 报告基线 | `cdaad5296`（`ct v1.7.11`，248 文件，8.91 MB / 267,276 行） |
 | 报告环境 | Debian 12 x86_64，GCC 12.2.0，1 vCPU，954 MiB RAM |
 | 本地核查环境 | macOS（Apple clang 21），同基线 + 当前 worktree 双版本复测 |
-| 处置决定 | [D-094](../decisions/D-094.md)（USER 2026-12-13 签） |
+| 处置决定 | [D-094](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-094.md)（USER 2026-12-13 签） |
 | 立案 | SH-183～192（10 张新卡）+ SH-155 / LANG-64 证据回填 |
 
 ## 1 报告结论（原样概括）
@@ -58,5 +58,5 @@ check-seed: OK (123 .c + 125 .h, two rebuild rounds byte-identical, hand-edit ne
 
 ## 5 立案与窗口
 
-见 [D-094](../decisions/D-094.md) §2/§3 与 [master-schedule](https://github.com/samxxu/ct-governance/blob/main/docs/planning/master-schedule.md) §5.2/§5.3：
+见 [D-094](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-094.md) §2/§3 与 [master-schedule](https://github.com/samxxu/ct-governance/blob/main/docs/planning/master-schedule.md) §5.2/§5.3：
 快赢包 01-13～14（GATE-SEC 窗前置段）、SH-189 02-07～08、SH-190/191/192 触发式。

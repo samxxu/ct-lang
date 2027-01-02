@@ -400,7 +400,7 @@ exit=0
 
 ### 3.1 有利 B
 
-- **合同原文**：[D-013.md:33](../../docs/decisions/D-013.md#L33)「重新赋值：先 retain 右值，再
+- **合同原文**：[D-013.md:33](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-013.md#L33)「重新赋值：先 retain 右值，再
   release 旧值；」——USER 2026-11-20 签收，**没有**「仅当已初始化 / 仅直线代码」的限定。
 - **issue 仍 reopened**：[issue:4](../../issues/selfhost/sh102-p80-auto-retain-not-implemented.md#L4)、
   R6a [issue:380-417](../../issues/selfhost/sh102-p80-auto-retain-not-implemented.md#L380-L417)、

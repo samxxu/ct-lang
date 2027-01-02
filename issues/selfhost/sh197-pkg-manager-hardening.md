@@ -3,7 +3,7 @@
 | 项 | 值 |
 | --- | --- |
 | 模块 | `selfhost/ct-ast/pkg/PkgMeta.h.ct`、`pkg/PkgInstall.h.ct`、`pkg/PkgGit.h.ct`、`source/Sh.h.ct` |
-| 严重度 | **P2 → 子项 2 升 P1**（pass-3 并发实跑 rc=0 静默跨包 SHA 污染，[D-098](../../docs/decisions/D-098.md)；窗口不变仍在快赢包） |
+| 严重度 | **P2 → 子项 2 升 P1**（pass-3 并发实跑 rc=0 静默跨包 SHA 污染，[D-098](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-098.md)；窗口不变仍在快赢包） |
 | 状态 | **verified** |
 > **状态更新（2026-12-22 planning 线径行，账实核查）**：验收项逐条对应提交 82d8feaa5（红证四子项负例）、d46f67b3c（修复四项加固；`test/security` 13 探针 PASS 由 SH-198 处置同期复核确认）；REV 复核窗签收挂账。
 | 窗口 | **01-13～15**（审计快赢包扩容，pass-2 审计 2026-12-13 USER 批准） |

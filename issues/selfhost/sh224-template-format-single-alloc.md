@@ -53,14 +53,14 @@ struct String s = ct_str_format(parts);
 | # | 判据 |
 | --- | --- |
 | A1 | 探针产物 `.format()` 路径 = `Str` 视图片段数组 + **一次 `ct_str_format` 调用**；三类字符串占位（CharStr/String/Str）降层后统一为 `Str` 视图（运行时无类型分支）；无内联 `ct_str_alloc`/`ct_str_append` 链、0 处 `realloc(`、无 `.cstr()` 降级拷贝、无逐调用点生成的 helper 函数；输出与现实现逐字节一致 |
-| A2 | golden 重 pin 按 [D-48](../../docs/decisions/D-48.md)① 默认授权（发射器改动 + 验证通过即 pin，不停等） |
+| A2 | golden 重 pin 按 [D-48](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-48.md)① 默认授权（发射器改动 + 验证通过即 pin，不停等） |
 | A3 | seed 两轮逐字节 + check-all 绿；`ct_str_append`/`ct_str_append_int` 运行时函数保留（其他调用方仍用） |
 | A4 | 段数压力夹具（如 8/16/32 段模板）编译产物 malloc 计数 = 1（计数探针或源码审查记录）；`ct_str_format` 位于手写 C（`lib/core`），非 Ct 生成 |
 
 ## 约束
 
 - 依赖：SH-165 的 `Str.printf`/`String.printf` 删除收口后动工（同一发射区域，避免冲突）
-- 发射器改动带 golden 变更——T-7 红证/重 pin 纪律不变（[D-47](../../docs/decisions/D-47.md) 质量墙）
+- 发射器改动带 golden 变更——T-7 红证/重 pin 纪律不变（[D-47](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-47.md) 质量墙）
 - 不做倍增扩容等运行时改造（那是 `ct_str_append` 通用语义，非本卡范围；若需另行立卡）
 
 ## 处置（DEV，2026-12-22）

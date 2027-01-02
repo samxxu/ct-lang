@@ -5,8 +5,8 @@
 | 评估对象 | 外部提案《提示词：CT 语言组 —— 包管理契约与原生实现》（2026-11-20 收，仓外文件） |
 | 评估方 | REQ（主张人） |
 | 日期 | 2026-11-20 |
-| 结论 | **方向受理、整包不受理**：拆成契约/测试/分发三轨；七项异议已由用户逐条裁定，见 [D-014](../decisions/D-014.md) |
-| 关联 | [D-010](../decisions/D-010.md)、[D-014](../decisions/D-014.md)、[契约 v1](../planning/ct-pkg-get-contract.md)、[ct-pkg](../ct-pkg.md)、[ct-pkg-index](../ct-pkg-index.md)、[battle index-pkg-1](../../battle/index-pkg-1/verdict.md)、[SH-80](../../issues/selfhost/sh80-pkg-check-criteria-narrow.md) |
+| 结论 | **方向受理、整包不受理**：拆成契约/测试/分发三轨；七项异议已由用户逐条裁定，见 [D-014](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-014.md) |
+| 关联 | [D-010](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-010.md)、[D-014](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-014.md)、[契约 v1](../planning/ct-pkg-get-contract.md)、[ct-pkg](../ct-pkg.md)、[ct-pkg-index](../ct-pkg-index.md)、[battle index-pkg-1](../../battle/index-pkg-1/verdict.md)、[SH-80](../../issues/selfhost/sh80-pkg-check-criteria-narrow.md) |
 
 ## 1. 提案主张
 
@@ -24,7 +24,7 @@
 | 契约 v1 | [ct-pkg-get-contract.md](../planning/ct-pkg-get-contract.md) 已是两端规范文本（I1–I12、制品、命令、校验矩阵、归属） | 约七成已存在，应补齐而非另立文档 |
 | 索引六字段 / 五字段兼容 | [ct-pkg-index.md](../ct-pkg-index.md) 已写；契约 §3.2 已写 | 已覆盖，需按 D-014 第 5 条改旧行行为 |
 | digest 算法 | 契约 I6 有文字定义 | **缺伪代码与测试向量**，本轮补齐 |
-| `ct pkg check` | 只承诺 **PK-1/2/5/8**（[D-010](../decisions/D-010.md)、[SH-80](../../issues/selfhost/sh80-pkg-check-criteria-narrow.md)、[post-58 计划](../planning/post-58-phase-sequence.md)） | 提案“覆盖全部”是需求变更，按 D-014 第 2 条先做归属矩阵 |
+| `ct pkg check` | 只承诺 **PK-1/2/5/8**（[D-010](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-010.md)、[SH-80](../../issues/selfhost/sh80-pkg-check-criteria-narrow.md)、[post-58 计划](../planning/post-58-phase-sequence.md)） | 提案“覆盖全部”是需求变更，按 D-014 第 2 条先做归属矩阵 |
 | 发布/索引脚本 | 归 `ct-pkg/index`；[ct-pkg](../ct-pkg.md) §5 明确不进 `ct` 二进制 | 提案第 2 节推翻现状，按 D-014 第 1 条维持 B′ |
 | CI 二进制 | 当前 `install.sh` 拉源码构建；无 Linux x64 产物流水线 | 真缺口，按 D-014 第 6 条做最小产物 |
 
@@ -69,7 +69,7 @@
 | 交付 | 归属 | 落点 |
 | --- | --- | --- |
 | 契约 v1（digest 向量、spec 语法、单索引、MVS、归属矩阵、旧行硬错） | REQ | [契约](../planning/ct-pkg-get-contract.md)，本轮 |
-| 评估与裁定记录 | REQ | 本文 + [D-014](../decisions/D-014.md)，本轮 |
+| 评估与裁定记录 | REQ | 本文 + [D-014](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-014.md)，本轮 |
 | 契约缺口跟踪 | REQ | [PKG-12](../../issues/packages/pkg-12-contract-v1-doc-gaps.md) |
 | 五字段按行硬错 + 发布前置 | REQ/DEV | [PKG-13](../../issues/packages/pkg-13-legacy-five-field-row-hard-error.md) |
 | `ct index verify` + Linux x64 产物（v0-PH-83） | DEV | [PKG-14](../../issues/packages/pkg-14-ph83-index-verify-and-binary.md) |

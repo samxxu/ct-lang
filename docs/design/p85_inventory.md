@@ -5,7 +5,7 @@
 > 数字，`test/ast/p85_inventory.sh` 逐行比对，**文档漂移即红**。
 > M0 之前的基线（函数体哈希集合、产物集合、旧→新映射）见
 > [p85_m0.md](p85_m0.md)；spike 见 [p85_spike.md](p85_spike.md)。
-> 依据：[D-017](../decisions/D-017.md) A2/A3/A4/B1、[phase85.md](../phases/v0-PH-85/card.md) §1.2。
+> 依据：[D-017](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-017.md) A2/A3/A4/B1、[phase85.md](../phases/v0-PH-85/card.md) §1.2。
 
 ## 0 方法与抽查口径
 

@@ -46,7 +46,7 @@ SH-195 卡顶对 D4 的验收是「判定核心改 `match`，行为不变；seed
 - 当前 HEAD：`732218dc3`。
 - 相关：[SH-195 卡](../../issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md)、
   [D-78](../../docs/planning/task-dispatch-2026-12-13.md)、
-  [D-104](../../docs/decisions/D-104.md)、
+  [D-104](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-104.md)、
   [SH-230](../../issues/selfhost/sh230-dogfood-metrics-adt-signals.md)、
   `tools/dogfood_metrics.py`、`tools/gates/dogfood-adt-baseline.json`、checker-sh195
   结论（卡内 2026-12-26「复核」节）。

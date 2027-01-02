@@ -38,11 +38,11 @@ version-minor: 3
 | 闸 | 内容 | 现状 |
 | --- | --- | --- |
 | 前置版本 | `v1.2.6` tag（`d4e7b5990`）已发布 | 已满足 |
-| ABI 决策 | [D-037](../../decisions/D-037.md) 定 C；LANG-51 的 `blocked-by` 已清 | 已满足 |
-| DCE 决策 | [D-038](../../decisions/D-038.md) 授权 `--emit-c` 放弃逐字节不变；契约面不裁 | 已满足 |
-| 字符串出口 | [D-039](../../decisions/D-039.md) 数据/格式拆分 accepted | 已满足 |
+| ABI 决策 | [D-037](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-037.md) 定 C；LANG-51 的 `blocked-by` 已清 | 已满足 |
+| DCE 决策 | [D-038](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-038.md) 授权 `--emit-c` 放弃逐字节不变；契约面不裁 | 已满足 |
+| 字符串出口 | [D-039](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-039.md) 数据/格式拆分 accepted | 已满足 |
 | 发布前置 | `release-preflight` 通过；`v1.3.0` 在 `PUBLISH_TAGS` 白名单 | 已满足 |
-| 第二阶段前置 | `v1.3.0` 已发布；[D-038](../../decisions/D-038.md) 授权自用面裁剪；契约面全量 | 已满足 |
+| 第二阶段前置 | `v1.3.0` 已发布；[D-038](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-038.md) 授权自用面裁剪；契约面全量 | 已满足 |
 | 回退 | 每个 S 独立提交；`--emit-c` 可回退 D-038；`--lib` 不受影响；第二阶段 S10 的缓存摘要未定型前不得合入 | 设计 |
 
 ## 2 第一阶段任务（v1.3.0，已完成）
@@ -50,7 +50,7 @@ version-minor: 3
 | 任务 | 交付 | 状态 | 证据 |
 | --- | --- | --- | --- |
 | S1 | 导出头分类器：完整布局 / 不透明 tag；唯一布局 owner；删除 `#ifdef CT_UNIT_PRIVATE` 双视图；按值拒绝与递归/重复 include 诊断 | 完成 | [LANG-51](../../../issues/lang/lang-51-exported-header-generic-layout.md) `verified`；`lang51` 40/41 通过（唯一失败为基线已有的 macOS `leaks`） |
-| S2 | 规范与 ADR：§4.11.2 / §4.51 改写；D-037 口径落地；LANG-9 历史定性更正 | 完成 | [D-037](../../decisions/D-037.md) · [D-039](../../decisions/D-039.md) · `check-docs: OK` |
+| S2 | 规范与 ADR：§4.11.2 / §4.51 改写；D-037 口径落地；LANG-9 历史定性更正 | 完成 | [D-037](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-037.md) · [D-039](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-039.md) · `check-docs: OK` |
 | S3 | 字符串出口拆分：`print`/`println` 数据通道；`printf` 格式通道；`CharStr` 映射 C；删除 `ct_str_emit_cstr`/`ct_str_write_cstr` | 完成 | [LANG-52](../../../issues/lang/lang-52-print-data-channel.md) `verified`；`lang30` / `lang32` / `lang33` / `lang35` 通过 |
 | S4 | 自用面 DCE：`--emit-c` 与默认 build 裁运行时死函数；vtable 槽按可达性；`--lib` 不裁 | 完成 | [SH-133](../../../issues/selfhost/sh133-emit-c-dead-code-elimination.md) / [SH-135](../../../issues/selfhost/sh135-default-build-dead-code-elimination.md) / [SH-136](../../../issues/selfhost/sh136-mappro-reach-overflow.md) `verified`；`hello_str` 636 → 99 行 |
 | S5 | 契约面守卫：`--lib` 全量；两个内部调用图不同的库变体 `nm` 集合与 `.abi.h` 一致 | 完成 | [TEST-32](../../../issues/testing/test32-lib-contract-full-surface.md) `verified`；[`package-guide.md` §5.1](../../package-guide.md) |

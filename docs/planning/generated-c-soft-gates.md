@@ -3,7 +3,7 @@
 | 项 | 值 |
 | --- | --- |
 | 编号 | `CQ-1`（维护工作流，不占 phase、不 bump） |
-| 状态 | **已交付（2026-12-31，BOOT-C-QUALITY B3/CQ-1；[D-084](../decisions/D-084.md)）** |
+| 状态 | **已交付（2026-12-31，BOOT-C-QUALITY B3/CQ-1；[D-084](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-084.md)）** |
 | 性质 | 生成 C 的可读性/可维护性报告；**不阻断构建** |
 | 依据 | 2026-12-08 外部评审 §5 |
 | 非目标 | 不把主观指标塞进 G3/goldens；不改生成语义 |

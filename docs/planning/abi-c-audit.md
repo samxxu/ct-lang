@@ -3,16 +3,16 @@
 | 项 | 值 |
 | --- | --- |
 | 基线 | `v1.7.0` tag `d667b3d7d` 的生成 C |
-| Owner | 见 [D-086](../decisions/D-086.md)：dev-v136 / evidence-p39-2 / review-p42 |
+| Owner | 见 [D-086](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-086.md)：dev-v136 / evidence-p39-2 / review-p42 |
 | 状态 | 已交付（2026-12-31，ABI-AUDIT-A3）：`selfhost/check-abi-quality.sh` 接 gate 17 |
 | 对象 | `--lib` 生成的 `<base>.abi.c` / `.abi.h` / archive |
 | 门禁 | `selfhost/check-all.sh` 第 17 道 `check-abi-quality.sh` |
 | 原则 | ABI 契约优先；不混普通 C 质量门禁 |
-| 强度 | [D-080](../decisions/D-080.md)：新产物硬零；存量 baseline 只降 |
+| 强度 | [D-080](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-080.md)：新产物硬零；存量 baseline 只降 |
 | 所有权夹具 | [ABI 所有权/错误路径](abi-ownership-fixtures.md) |
-| 符号面 | [D-081](../decisions/D-081.md)：每 fixture 精确 allowlist |
-| baseline | [D-082](../decisions/D-082.md)：稳定 fingerprint + 独立 symbol allowlist |
-| 执行决策 | [D-085](../decisions/D-085.md)：owner/tools 归属 |
+| 符号面 | [D-081](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-081.md)：每 fixture 精确 allowlist |
+| baseline | [D-082](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-082.md)：稳定 fingerprint + 独立 symbol allowlist |
+| 执行决策 | [D-085](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-085.md)：owner/tools 归属 |
 
 ## 1 检查项
 

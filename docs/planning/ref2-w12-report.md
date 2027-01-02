@@ -7,7 +7,7 @@
 | 工作树 | `wt-r2w12`，分支 `issue/r2w12`，W12 基线 `cb47cca17` |
 | 版本 | **1.3.4**（仓库内交付；tag/push 未做，待用户显式指令） |
 | 结论 | **W12 完成；REF-2 完成；全量 DoD 绿；D-052/D-053 登记例外已清偿** |
-| 证据入口 | [REF-2 计划](ref2-v134-plan.md) §3.6 / §4 · [D-054](../decisions/D-054.md) §10 · [D-052](../decisions/D-052.md) §8 · [D-053](../decisions/D-053.md) §8 |
+| 证据入口 | [REF-2 计划](ref2-v134-plan.md) §3.6 / §4 · [D-054](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-054.md) §10 · [D-052](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-052.md) §8 · [D-053](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-053.md) §8 |
 
 ## 0 一句话
 

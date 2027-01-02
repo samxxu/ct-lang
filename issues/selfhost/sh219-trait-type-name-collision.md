@@ -123,7 +123,7 @@ D-64 把 SH-209 提前到 01-19～23，D-37 设计窗 01-27～02-06，D-41「先
 ## 处置（B：限时命名例外，2026-12-25；D-105 / battle `sh219-trait-names`）
 
 battle `sh219-trait-names` 裁判（EDITOR）判 **B**：保留 4 对同名，落盘限时例外，不改源码 /
-seed / loader，不建 `.trait.ct`。依据与边界见 [D-105](../../docs/decisions/D-105.md) 及
+seed / loader，不建 `.trait.ct`。依据与边界见 [D-105](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-105.md) 及
 `battle/sh219-trait-names/verdict.md`。
 
 - 名单（仅这 4 对）：`EmitInvariant`、`ExprBinding`、`ExprTraitInst`、`ExprTry`。

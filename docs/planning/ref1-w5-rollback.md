@@ -7,7 +7,7 @@
 > `TMPDIR=/private/tmp/ref1w5fix-tmp`（仓库外、独立；`/tmp` 在本机是指向 `/private/tmp` 的符号链接，
 > 直接用 `/tmp/...` 作产物路径会触发 `ct_product_open` 的符号链接守卫，见 §5 注）。
 > 关联：[W5 报告](ref1-w5-report.md) · [T-7 映射](ref1-w5-t7-baseline-map.tsv) ·
-> [W5 REV](../reviews/2026-12-05-ref1-w5-rev.md) · [D-047](../decisions/D-047.md)。
+> [W5 REV](../reviews/2026-12-05-ref1-w5-rev.md) · [D-047](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-047.md)。
 
 ## 1 口径与方法
 

@@ -5,8 +5,8 @@
 | 阶段 | `v1-PH-6`（[卡片](../phases/v1-PH-6/card.md)），`v1.6.0` |
 | 基线 | `d523683ac`（tag `v1.5.0`；`CTC_VERSION "1.5.0"`，`selfhost/ct-ast/main.ct`） |
 | 性质 | S0 只读设计 + 决策记录；本提交不改源码 |
-| 依据 | [LANG-59](../../issues/lang/lang-59-import-alias-namespace-host.md) · [LANG-60](../../issues/lang/lang-60-mapping-host-type.md) · [D-058](../decisions/D-058.md) · [阻塞调研](../reviews/2026-12-09-lang59-60-blockers.md) |
-| 决议 | [D-059](../decisions/D-059.md)：alias 行存目标全名 + 种类；import 两条路径探测；type class 只做局部初始化式推断 |
+| 依据 | [LANG-59](../../issues/lang/lang-59-import-alias-namespace-host.md) · [LANG-60](../../issues/lang/lang-60-mapping-host-type.md) · [D-058](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-058.md) · [阻塞调研](../reviews/2026-12-09-lang59-60-blockers.md) |
+| 决议 | [D-059](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-059.md)：alias 行存目标全名 + 种类；import 两条路径探测；type class 只做局部初始化式推断 |
 | 被测编译器 | 冻结 seed 现场构建：`cc -Wall -Wextra -std=c99 -D_DEFAULT_SOURCE -I bootstrap/ct-ast bootstrap/ct-ast/*.c -o /tmp/ctc`，0 warning |
 
 ---

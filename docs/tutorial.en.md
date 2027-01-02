@@ -428,7 +428,7 @@ int main(void)
   `get` both hit → compile-time ambiguity hard error (D031-1); no field hit but a `get` exists
   → fall back to the existing `get` resolution; neither → unknown-field hard error (D031-2).
 - The rule is in [language-spec §4.79](language-spec.en.md#479-constant-key-folding-v1-ph-2-s8a-ct-ast-only);
-  the decision is [D-031（中文）](decisions/D-031.md).
+  the decision is [D-031（中文）](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-031.md).
 
 I2 (interface subscript `s[k]` / `s[k] = v`) is a different mechanism, see §6.1; the
 boundary between them is "struct field read" vs "the trait's `index` method slot", with an
@@ -2844,7 +2844,7 @@ int main(void)
   never touches `va_list`; `char *printf` is C `printf`; only `Str` / `String.printf` goes through
   `ct_str_emit`. `ct_str_emit_cstr` is deleted.
 - The complete specification is [spec §4.78](language-spec.en.md), the ruling is
-  [D-039（中文）](decisions/D-039.md); for the brace template form see §22.2.
+  [D-039（中文）](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-039.md); for the brace template form see §22.2.
 
 ### 22.2 Template literals: the only entry `.format()` (LANG-32 / LANG-37, available since v1.2)
 
@@ -2897,7 +2897,7 @@ int main(void)
   an error in that segment surfaces only at run time, on the caller. A trait and its impl must
   agree on `...` (D035-7), and a closure cannot be passed in the tail (D035-8).
 - Spec: [§4.82](language-spec.en.md) (`.format()` / `print_to`), [§4.83](language-spec.en.md)
-  (variadic methods); decision [D-035（中文）](decisions/D-035.md).
+  (variadic methods); decision [D-035（中文）](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-035.md).
 
 ### 22.3 UTF-16 type pair: `U16String` / `U16Str` (Phase 80, available since v0.80.0)
 

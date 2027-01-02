@@ -5,8 +5,8 @@
 > 性质：**决定稿**。本文件定 `docs/memory-model.md` 的内容、边界与后续依赖；不改源码、不改 issue 状态、不签收。
 > 依据：[LANG-70](../../issues/lang/lang-70-memory-model-spec.md)、[MEM-OWN 路线](../planning/memory-model-roadmap.md)、
 > [线程契约](../threading-contract.md)、[C Shim 契约](../c-shim-contract.md)、
-> spec §4.9 / §4.40 / §4.56 / §4.69 / §4.70 / §4.71、[D-013](../decisions/D-013.md)、[D-016](../decisions/D-016.md)、
-> [D-012](../decisions/D-012.md)、[SH-156](../../issues/selfhost/sh156-struct-drop-not-called.md)、
+> spec §4.9 / §4.40 / §4.56 / §4.69 / §4.70 / §4.71、[D-013](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-013.md)、[D-016](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-016.md)、
+> [D-012](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-012.md)、[SH-156](../../issues/selfhost/sh156-struct-drop-not-called.md)、
 > [SH-153](../../issues/selfhost/sh153-str-live-data-race.md)、[SH-155](../../issues/selfhost/sh155-oom-policy.md)。
 
 | 项 | 值 |
@@ -60,7 +60,7 @@
 ### D2 `Box` / `Rc` 命名关系与 1.x 实现范围
 
 **决定**：1. 1.x 规范名仍是 `Box<T>`；`Rc<T>` 在 **M2** 作为编译期别名加入，与 `Box<T>` 同布局（16 字节）、同 C 符号、同 ABI、同显式 `retain`/`release`，不新增 runtime。2. 1.x **不给 `Box` 加弃用 warning**：它仍是自举与全部既有语料使用的名字；2.0 才硬切为 `Rc<T>` 并报 `write 'Rc<T>'`（按 [LANG-63 政策](../process/breaking-change-policy.md) 的一个 MAJOR 硬切）。3. `Arc<T>` / `Weak<T>` 在 1.x **不实现**：本文件只定语义与布局（`Arc` 16 字节 `{cb, ptr}`，控制块 `{atomic int strong; atomic int weak;}`；`Weak` 8 字节 `{cb}`），2.0 实现；1.x 写 `Arc<…>` / `Weak<…>` 是未声明类型，M2 起加一条「not available in 1.x; lands in 2.0」的显式诊断。4. `Weak` 只配 `Arc`；**不提供** `Weak` 配 `Rc`/`Box`。`Rc` 的环仍由作者手工破环，编译器只保留 `leaks` 的直接环告警（D-012），不引入运行期环回收。
-**理由**：`Box` 实际是 RC（[D-016](../decisions/D-016.md) §1），改名方向正确；但 1.x 内再做一次 `box → Box → Rc` 的改名会违反 LANG-63 的弃用窗，且 `Box<T>` 跨单元尚不支持（D-016 §7），`Arc`/`Weak` 需要原子控制块与跨单元泛型句柄，M2 两周窗口做不出可承诺的并发类型；`Rc` 别名沿用 LANG-24 的内建类型拼写别名机制，不需要新语法。
+**理由**：`Box` 实际是 RC（[D-016](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-016.md) §1），改名方向正确；但 1.x 内再做一次 `box → Box → Rc` 的改名会违反 LANG-63 的弃用窗，且 `Box<T>` 跨单元尚不支持（D-016 §7），`Arc`/`Weak` 需要原子控制块与跨单元泛型句柄，M2 两周窗口做不出可承诺的并发类型；`Rc` 别名沿用 LANG-24 的内建类型拼写别名机制，不需要新语法。
 **替代方案**：1.x 直接硬改名 `Box`→`Rc`（否决：破坏所有消费者，需要 MAJOR）；永远只留 `Box`（否决：名字继续误导，LANG-67 不闭环）；M2 做单单元 `Arc`/`Weak` 并声称可跨线程（否决：跨单元不可用，是半成品承诺）；给 `Rc` 配 `Weak`（否决：非原子控制块无法安全支持弱引用）。
 **影响**：本计划**改判 MEM-OWN M2**：M2 只交付 `Rc` 别名，`Arc`/`Weak` 移到 2.0；LANG-67 的验收「Rc/Arc/Weak 正例」拆成 M2 的 `Rc` 正例与 2.0 的 `Arc`/`Weak` 正例。落点 `docs/memory-model.md` §3、LANG-67、spec §4.71；需 USER 签字（§7-2/§7-3）。
 

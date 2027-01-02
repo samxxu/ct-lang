@@ -2,7 +2,7 @@
 
 | 项 | 值 |
 | --- | --- |
-| 评估对象 | [LANG-28](../../issues/lang/lang-28-json-tree-b.md) 的 B1–B8 实施；设计见 [D-021](../decisions/D-021.md) |
+| 评估对象 | [LANG-28](../../issues/lang/lang-28-json-tree-b.md) 的 B1–B8 实施；设计见 [D-021](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-021.md) |
 | 触发 | [LANG-27](../../issues/lang/lang-27-container-cascade.md) 已 verified（2026-11-23）；30 天窗口截止 2026-12-23，本轮提前于 2026-11-24 完成 |
 | 基线 | 本 worktree HEAD `74ed75f6`；v1.0.0 seed 编译器 `bootstrap/ct-ast`（`CTC_VERSION "1.0.0"`） |
 | 方法 | 用 seed 实测五个最小探针；只读核对生成 C 与 `lib/core`；临时产物在 `.temp/p4/`（未入库）；不改代码、不改 D-021、不重开 PKG-24 |
@@ -12,7 +12,7 @@
 > 本报告是 [DOC-99](../../issues/docs/doc-99-v11-prework-tracker.md) P-4 的交付物，回链
 > [LANG-27](../../issues/lang/lang-27-container-cascade.md) /
 > [LANG-28](../../issues/lang/lang-28-json-tree-b.md) /
-> [D-021](../decisions/D-021.md) /
+> [D-021](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-021.md) /
 > [PKG-24](../../issues/packages/pkg-24-json-node-arena.md)。
 > 结论只决定“是否现在切 B”，不改变 D-021 的设计文本，也不重开 PKG-24 的外部排期。
 
@@ -267,7 +267,7 @@ B-C1/C2/C3/C6 都依赖 B3 的 retain/release 胶水，而 §2.2 已证明当前
 - [LANG-27 容器级联](../../issues/lang/lang-27-container-cascade.md)（已 verified；本轮的
   `p_lang27_cascade` 基线）
 - [LANG-28 JSON 树方案 B](../../issues/lang/lang-28-json-tree-b.md)（本报告更新其 `blocked-by`）
-- [D-021 JSON 树方案 B 设计](../decisions/D-021.md)（B1–B8；本轮不改）
+- [D-021 JSON 树方案 B 设计](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-021.md)（B1–B8；本轮不改）
 - [PKG-24 arena + 索引](../../issues/packages/pkg-24-json-node-arena.md)（rejected，外部仓；不重开）
 - [DOC-99 P-4](../../issues/docs/doc-99-v11-prework-tracker.md)（本报告的跟踪卡）
 - [JSON v1.1 提案评估](2026-11-23-json-v11-proposal-eval.md)（B 方案的前置评估）

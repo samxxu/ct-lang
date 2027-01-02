@@ -3,7 +3,7 @@
 baseline: c3f2e0ea
 
 > 日期：2026-11-20；DEV（隔离原型 `/tmp/p74`，由 [run.sh](run.sh) 重建）
-> 原型补丁：[prototype.patch](prototype.patch)；[D-013](../../../decisions/D-013.md) §1.3。
+> 原型补丁：[prototype.patch](prototype.patch)；[D-013](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-013.md) §1.3。
 > 主仓未改 `selfhost/**`、`lib/std/**`、`test/**`；本文件只记录消费者清单与实测结果。
 
 ## 0. 结论

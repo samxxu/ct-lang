@@ -6,7 +6,7 @@
 | 定性 | 能力缺口（v1.0 包体系收尾） |
 | 严重度 | Medium |
 | 锚点 | v0.83.3（2026-11-21） |
-| 文件 | [ct-pkg-get-contract.md](../../docs/planning/ct-pkg-get-contract.md)、[D-014](../../docs/decisions/D-014.md)、[PKG-14](pkg-14-ph83-index-verify-and-binary.md) |
+| 文件 | [ct-pkg-get-contract.md](../../docs/planning/ct-pkg-get-contract.md)、[D-014](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-014.md)、[PKG-14](pkg-14-ph83-index-verify-and-binary.md) |
 | 状态 | verified |
 | 处置证据 | **accepted（2026-11-23 所有者放开：v1.0 入口优先；按本卡 §1–§5 直接开工，不再以冻结窗口为由延后；负责人 DEV）** |
 
@@ -28,7 +28,7 @@ test/pkg/fixtures/thirdparty/
 
 - 包内容**只保留证明安装/构建所需的最小面**：不引入真实第三方包的完整功能，不复制其源码历史；
 - `url` 必须是**离线可解析**的本地形式（本地 git 仓 / `file://` / 契约允许的本地路径）；
-  具体形式由 DEV 按 [D-014](../../docs/decisions/D-014.md) 与 [契约 v1](../../docs/planning/ct-pkg-get-contract.md) 选，
+  具体形式由 DEV 按 [D-014](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-014.md) 与 [契约 v1](../../docs/planning/ct-pkg-get-contract.md) 选，
   但必须在 `README.md` 记录，并保证干净环境可重放；
 - 六字段行必须与契约 v1 的字段顺序/大小写一致；摘要写进 README 与索引行，两处一致。
 
@@ -96,7 +96,7 @@ test/pkg/fixtures/thirdparty/
 
 ## 关联
 
-- [D-014](../../docs/decisions/D-014.md)、[PKG-13](pkg-13-legacy-five-field-row-hard-error.md)、[v1 路线 §1.5](../../docs/planning/v1-release-plan.md#L57-L71)
+- [D-014](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-014.md)、[PKG-13](pkg-13-legacy-five-field-row-hard-error.md)、[v1 路线 §1.5](../../docs/planning/v1-release-plan.md#L57-L71)
 
 ## §复核与处置（REV，2026-11-22，HEAD `38cd4ae4`）
 

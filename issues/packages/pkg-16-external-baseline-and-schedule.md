@@ -11,7 +11,7 @@
 | 窗口 | **v1.3.5（已提前完成，2026-12-07）**：C-1…C-3 已书面确认并回填契约 §11/§12 |
 | 处置证据 | **verified（2026-12-07）**：index 仓书面回复 C-1…C-3；五字段旧行 2026-11-20 已清零，index CI 当前不调用 `ct`，产物消费接受 `ct-linux-x64.tar.gz + .sha256` 且按具体版本固定 |
 | 负责人 | REQ（对外索取）；EDITOR（契约 §11/§12 回填） |
-| 关联 | [PKG-13](pkg-13-legacy-five-field-row-hard-error.md)、[PKG-14](pkg-14-ph83-index-verify-and-binary.md)、[D-014](../../docs/decisions/D-014.md) |
+| 关联 | [PKG-13](pkg-13-legacy-five-field-row-hard-error.md)、[PKG-14](pkg-14-ph83-index-verify-and-binary.md)、[D-014](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-014.md) |
 
 ## 1 边界（2026-12-07 重定界）
 

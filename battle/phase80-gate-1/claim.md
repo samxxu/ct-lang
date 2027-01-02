@@ -129,9 +129,9 @@ S5a 只增内建类型 + 保留旧类型，旧 `lib/std/Str.h.ct` 的 `{char *da
 
 | 条款 | 结论 |
 | --- | --- |
-| D-011 §3.3「未过前不开施工卡」（[docs/decisions/D-011.md:44](../../docs/decisions/D-011.md#L44)） | **字面冲突**（E2 不利项）。但 plan 以「各卡按自己的入口收窄」执行，PH-78/79 均以原型（非全量）开工并收口（[docs/planning/pointer-free-phase-plan.md:26](../../docs/planning/pointer-free-phase-plan.md#L26)、[:31](../../docs/planning/pointer-free-phase-plan.md#L31)）；A 请求同一口径，不是新例外 |
-| D-011 §5「具体开卡仍待 J-6 证据通过」（[:61](../../docs/decisions/D-011.md#L61)） | 卡已开（准备态）；争的是「施工」。D-011 未区分二者，需裁判解释 |
-| D-011「契约文本未落地不得进入实现」（[:64](../../docs/decisions/D-011.md#L64)） | 借用视图契约已定稿（[docs/proposals/pointer-free-v2.md:144](../../docs/proposals/pointer-free-v2.md#L144)），PH-79 已按四位置白名单落地并收口 |
+| D-011 §3.3「未过前不开施工卡」（[docs/decisions/D-011.md:44](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-011.md#L44)） | **字面冲突**（E2 不利项）。但 plan 以「各卡按自己的入口收窄」执行，PH-78/79 均以原型（非全量）开工并收口（[docs/planning/pointer-free-phase-plan.md:26](../../docs/planning/pointer-free-phase-plan.md#L26)、[:31](../../docs/planning/pointer-free-phase-plan.md#L31)）；A 请求同一口径，不是新例外 |
+| D-011 §5「具体开卡仍待 J-6 证据通过」（[:61](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-011.md#L61)） | 卡已开（准备态）；争的是「施工」。D-011 未区分二者，需裁判解释 |
+| D-011「契约文本未落地不得进入实现」（[:64](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-011.md#L64)） | 借用视图契约已定稿（[docs/proposals/pointer-free-v2.md:144](../../docs/proposals/pointer-free-v2.md#L144)），PH-79 已按四位置白名单落地并收口 |
 | T-7 | 满足：每项任务 `test(...) 红` → 实现，K-2 提供 `baseline` |
 | 版本 | 满足：S5a/S5b 同一 MINOR，不单独 bump（[docs/planning/pointer-free-phase-plan.md:106](../../docs/planning/pointer-free-phase-plan.md#L106)）；`version-minor=80` 不动 |
 | `g8-phase-freeze` | 满足：A′ 不改 `tasks`/E80/`version-minor`；K-5 把并存折进既有任务验收 |
@@ -269,8 +269,8 @@ $ awk 'NR>=13&&NR<=18||NR==107{printf "%d:%s\n", NR, $0}' docs/planning/j6-evide
    项目当前状态明写禁止，A 要改的正是这句话所描述的状态。
 2. [docs/design/phase80.md:5](../../docs/design/phase80.md#L5)、[:7](../../docs/design/phase80.md#L7)、
    [:56](../../docs/design/phase80.md#L56)：P-7.4 全量被写成「前置」「施工前补齐」。
-3. [docs/decisions/D-011.md:44](../../docs/decisions/D-011.md#L44)：J-6/J-7/J-8 未过前不开施工卡；
-   [:63](../../docs/decisions/D-011.md#L63)：证据任务全部完成后才决定是否开第一张施工卡。
+3. [docs/decisions/D-011.md:44](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-011.md#L44)：J-6/J-7/J-8 未过前不开施工卡；
+   [:63](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-011.md#L63)：证据任务全部完成后才决定是否开第一张施工卡。
 4. [docs/proposals/pointer-free-v2.md:272](../../docs/proposals/pointer-free-v2.md#L272)、[:187](../../docs/proposals/pointer-free-v2.md#L187)：
    P-7.4 =「S5 全量（施工前）」；「S5 全量原型在 S5 施工卡开工前补齐」。
 5. [docs/planning/j6-evidence/p73/evidence.md:281](../../docs/planning/j6-evidence/p73/evidence.md#L281)：「P-7.4 在 S5 施工卡前补齐」；
@@ -307,7 +307,7 @@ $ awk 'NR>=13&&NR<=18||NR==107{printf "%d:%s\n", NR, $0}' docs/planning/j6-evide
 ## E5 — 对 B 最强论点的 steelman
 
 **B 最强原文**：「证据门槛仍是硬门：J-6/J-7/J-8 未过前不开施工卡」
-（[docs/decisions/D-011.md:44](../../docs/decisions/D-011.md#L44)）；「P-7.4 | S5 全量（施工前）」
+（[docs/decisions/D-011.md:44](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-011.md#L44)）；「P-7.4 | S5 全量（施工前）」
 （[docs/proposals/pointer-free-v2.md:272](../../docs/proposals/pointer-free-v2.md#L272)）；卡头「前置：P-7.3 最小垂直切片
 + P-7.4 全量」（[docs/design/phase80.md:7](../../docs/design/phase80.md#L7)）。三点字面一致，且都是同一权威链上的
 上位文件；单看任意一条，A 都不成立。

@@ -9,7 +9,7 @@
 | J | 结论 | 依据 |
 | --- | --- | --- |
 | J-1 配置键 | **A** | `strict` 已是 `c-boundary` 的取值；新造 `leaks` 两档（`warn` / `error`），默认 `warn`，存量包不变（[package-guide.md:89](../../docs/package-guide.md#L89)） |
-| J-2 L3 处置 | **A** | 句柄按值复制、无根注册；不能可靠区分环与长生命周期对象。`--debug-leaks` 只报计数（[D-011.md:33](../../docs/decisions/D-011.md#L33)、[phase81.md:64](../../docs/design/phase81.md#L64)） |
+| J-2 L3 处置 | **A** | 句柄按值复制、无根注册；不能可靠区分环与长生命周期对象。`--debug-leaks` 只报计数（[D-011.md:33](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-011.md#L33)、[phase81.md:64](../../docs/design/phase81.md#L64)） |
 | J-3 豁免语法 | **A** | 用 `/* ct: allow-cycle */`，挂在 struct 声明行；`ct check` 报告 suppressed 点。属性语法不存在，不在本卡单开 |
 | J-4 默认级别/限深 | **A** | 默认 warning；`leaks = error` 时升 error；仅 `box<X>` 字段、限深 3 条边。容器/泛型/接口/typedef 不计 |
 
@@ -31,6 +31,6 @@
 ## 4 后续动作
 
 - 建立 [phase82.md](../../docs/design/phase82.md)：L1 + L2 + L4，单卡 `v0.82.0`；
-- 写入 [D-012](../../docs/decisions/D-012.md)；
+- 写入 [D-012](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-012.md)；
 - roadmap：Phase 82 行；v1.0 顺延到 PH-82 之后；
 - 不改 `--debug-leaks`、不改 D-011 J-4c。

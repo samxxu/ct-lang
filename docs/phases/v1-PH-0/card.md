@@ -8,7 +8,7 @@ version-minor: 0
 > **状态：完成（v1.0.0，2026-11-24）**。seed cutover、S0.5 字面 `match`、J-6 清零、全量 FP=0、gate 13 与版本收口均已落地。
 > **签收：** EDITOR 2026-11-24（主编统一签收，依据收口提交 `17fb2e0b`、证据 `356d5849` 与 §6 全表）；
 > 独立 REVIEW 复核待补（不影响已完成状态）。
-> **前置**：v0-PH-88 收口（`v0.88.3`）；[D-022](../../decisions/D-022.md)（seed = 冻结 ct-ast 生成的 C）。
+> **前置**：v0-PH-88 收口（`v0.88.3`）；[D-022](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-022.md)（seed = 冻结 ct-ast 生成的 C）。
 > **编号**：`v1-PH-0`，`version-minor = 0`；phase-ID 迁移已执行（DOC-74 / DOC-83，D-019），本卡位于 `docs/phases/v1-PH-0/card.md`。
 
 ## 0 卡片字段（冻结）
@@ -27,7 +27,7 @@ version-minor: 0
 
 ## 1 seed 裁定（已定，不再讨论）
 
-按 [D-022](../../decisions/D-022.md)：
+按 [D-022](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-022.md)：
 
 1. seed = `bootstrap/ct-ast/`（27 个 `.c` + 26 个头，约 50,945 行 / 2.3 MB），由收口版 ct-ast 生成，
    每个 release tag 重新生成一次；只读，手改由 gate 13 判红。
@@ -86,7 +86,7 @@ version-minor: 0
 
 ## 5 关联
 
-- [D-022](../../decisions/D-022.md)（seed 策略）
+- [D-022](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-022.md)（seed 策略）
 - [v1 路线](../../planning/v1-release-plan.md) §1.2–§1.5
 - [SH-105](../../../issues/selfhost/sh105-goldens-static-freeze.md)（静态 goldens）
 - [SH-104](../../../issues/selfhost/sh104-j6-evidence-ledger.md)（J-6 台账）

@@ -4,7 +4,7 @@
 | --- | --- |
 | 状态 | **设计已定（D-058，2026-12-09）；实现等 `v1.6.0` 开卡** |
 | 性质 | 类型系统能力（MINOR），不是 1.5.x patch |
-| 决策 | [D-058](../decisions/D-058.md)：静态 type class + 单态化 |
+| 决策 | [D-058](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-058.md)：静态 type class + 单态化 |
 | 目标 | `CharStr cs = "some char";` 推断具体宿主 `char *`，方法静态映射 |
 | 非目标 | 不做运行时接口值、fat pointer、异构容器 |
 

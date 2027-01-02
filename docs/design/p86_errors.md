@@ -2,8 +2,8 @@
 
 > **交付物**：S86c（`p86_errors`）。基线 `1e2c30f7`，v0.86.0。
 > **范围**：词法器与 token 消费路径的错误出口；诊断文本逐字不变。
-> **前置**：[phase86 卡](../phases/v0-PH-86/card.md) §2 S86c、[D-017](../decisions/D-017.md) A1/B4、
-> [D-018](../decisions/D-018.md)、[p85_spike](p85_spike.md) §3 sharp edge 5。
+> **前置**：[phase86 卡](../phases/v0-PH-86/card.md) §2 S86c、[D-017](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-017.md) A1/B4、
+> [D-018](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-018.md)、[p85_spike](p85_spike.md) §3 sharp edge 5。
 
 ## 1 判据
 

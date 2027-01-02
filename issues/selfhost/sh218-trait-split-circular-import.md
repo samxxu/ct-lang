@@ -214,7 +214,7 @@ $ ct build --emit-c main.ct -o out      # main.ct: import lib::Two;
 用 `--trace-expand` 式的路径追踪（或在 `parse_trait` 入口打点）确认
 `pub trait` 的真实调用链，再决定计数器放在哪一层。
 
-## 收口（2026-12-25；battle `sh218-trait-split` 判 B / [D-106](../../docs/decisions/D-106.md)）
+## 收口（2026-12-25；battle `sh218-trait-split` 判 B / [D-106](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-106.md)）
 
 battle `sh218-trait-split` 裁判（EDITOR）对 J-1～J-6 逐条判定后判 **B**：SH-218 已由
 LANG-73 形态 + D-39 解决；不拆 `PkgStore`（A 违背 D-39/D-37），也不无限期等待（C）。
@@ -226,7 +226,7 @@ battle 归档 `battle/sh218-trait-split/`（claim/counter/verify/verdict/closed�
   DEV 侧收口记录。
 - 不关闭/不修改：SH-219（D-105 限时例外）、SH-220（`Ops` 改名）、SH-209/D-37 折叠、
   `FieldRowOps` 改名（归 SH-220）。
-- 触发与失效条件见 [D-106](../../docs/decisions/D-106.md) 与 battle verdict §4.3/§6。
+- 触发与失效条件见 [D-106](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-106.md) 与 battle verdict §4.3/§6。
 
 ## 最终复核（REV，2026-12-27）—— 通过，verified
 

@@ -46,7 +46,7 @@ forbidden: selfhost/**, test/**, bootstrap/**, docs/**
   但卡面仍写“未开工”）。
 - 相关材料：[v1-PH-3 卡](../../docs/phases/v1-PH-3/card.md) · [LANG-53](../../issues/lang/lang-53-emit-c-cleanup.md) ·
   [SH-126](../../issues/selfhost/sh126-selfhost-large-unit-split-backlog.md) ·
-  [D-038](../../docs/decisions/D-038.md) · [D-034](../../docs/decisions/D-034.md) ·
+  [D-038](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-038.md) · [D-034](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-034.md) ·
   上一场 [unit-parity-1](../unit-parity-1/verdict.md)（B-5 留 owner，作为“半吊子”先例）。
 - 排期不在本场裁定范围：按 AGENTS §0.6，排期是评审会之后的 REQ/EDITOR 动作；本场只裁
   “完成定义、路径与验收”。

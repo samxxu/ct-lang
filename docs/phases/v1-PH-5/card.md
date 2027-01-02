@@ -7,7 +7,7 @@ version-minor: 5
 
 > **状态：✅ 完成（2026-12-09）；v1.5.0 已发布（tag `v1.5.0` → `ca225dc25`）。**
 > **性质**：破坏性语言语法变更（硬切 `Type.name` → `Type::name`）+ 首个试点（Arena）。
-> **依据**：[D-057](../../decisions/D-057.md)（已签发）、[ARCH 方案 §2–§6](../../design/static-method-unify.md)。
+> **依据**：[D-057](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-057.md)（已签发）、[ARCH 方案 §2–§6](../../design/static-method-unify.md)。
 > **范围**：只做 D-057 的已确认决议（Q1–Q4）；不并入 LANG-58 / REF-4。
 > **版本位**：`1.5.0`（`MINOR = 5`），破坏性 MINOR，不升 MAJOR（先例 `v1.3.0`）。
 > **Owner**：REQ（卡/验收）· ARCH（S0 契约）· DEV（S1–S4）· VERIFY（C1–C13 证据）· REVIEW（签收）。

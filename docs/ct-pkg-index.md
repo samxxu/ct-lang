@@ -24,13 +24,13 @@
 | 形态 | 字段 | 当前地位 |
 | --- | --- | --- |
 | **六字段**（现行） | `name version publisher git-url tag sha256v2:<hex>` | 能落共享 store；外部 `std` 行示例为六字段（本仓不再内置该行） |
-| **五字段**（旧行） | `name version git-url tag sha256v2:<hex>` | **按行硬错**（[D-014](decisions/D-014.md) 第 5 条）：请求命中即失败，提示六字段；其余六字段行不受影响 |
+| **五字段**（旧行） | `name version git-url tag sha256v2:<hex>` | **按行硬错**（[D-014](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-014.md) 第 5 条）：请求命中即失败，提示六字段；其余六字段行不受影响 |
 
 > SH-175（v1.7.6）起摘要为 `sha256v2:`（长度前缀框架）。旧 `sha256:` 是
 > v1 摘要，仍可解析但会被明确报告为 legacy；索引必须重新生成，lock 由
 > `ct migrate` 重钉。
 
-实现现状（v0.83.0）：`ct get` 的索引查找命中五字段旧行即硬错（[D-014](decisions/D-014.md)
+实现现状（v0.83.0）：`ct get` 的索引查找命中五字段旧行即硬错（[D-014](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-014.md)
 第 5 条）；`ct index verify` 只读扫描整份索引，逐行报出旧行与坏行（契约 v1 §4.4，
 [v0-PH-83](phases/v0-PH-83/card.md)）。生成端已停止产出五字段新行；index 仓清零旧行是发布前置。
 

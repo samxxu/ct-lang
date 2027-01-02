@@ -7,7 +7,7 @@
 | 严重度 | Medium（输出契约/依赖面） |
 | 优先级 | P1 |
 | 状态 | verified |
-| 依据 | [D-008](../../docs/decisions/D-008.md) |
+| 依据 | [D-008](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-008.md) |
 | 文件 | `selfhost/ct-ast/frontend/parse/**`、`backend/emit/Emitter.h.ct`、`frontend/module/Module.h.ct`、`test/ast/**` |
 
 ## 现象

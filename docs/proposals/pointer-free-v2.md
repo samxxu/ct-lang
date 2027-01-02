@@ -2,7 +2,7 @@
 
 
 > **状态：当前版**（2026-11-20；取代 [archive/pointer-free-v1.md](archive/pointer-free-v1.md)）。
-> **裁定链**：[D-011](../decisions/D-011.md) 为当前 ADR；[battle pointer-free-1](../../battle/pointer-free-1/verdict.md)
+> **裁定链**：[D-011](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-011.md) 为当前 ADR；[battle pointer-free-1](../../battle/pointer-free-1/verdict.md)
 > 为历史证据，卡头已标 `superseded-by: D-011`。
 > **2026-11-20 追加裁定**：字符串编码、字面量与下标规则见[附录 C](#附录-c--2026-11-20-追加裁定字符串与下标)；
 > 与附录 B 冲突时以附录 C 为准。

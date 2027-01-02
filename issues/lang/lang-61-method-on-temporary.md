@@ -9,8 +9,8 @@
 | 状态 | **verified** |
 | 提出 | USER（2026-12-10，REF-3c O7.0 B5 改判：`Symbols` 方法化 + 放宽 method-on-temporary） |
 | 窗口 | `v1-PH-7`，provisional `2026-12-18 ～ 12-24`（见 §7；不夹带进 REF-3c） |
-| 决策 | [D-064](../../docs/decisions/D-064.md)：只放宽指针型临时接收者 |
-| 依赖 | [D-045](../../docs/decisions/D-045.md) 的 `Symbols` 十槽对外面；REF-3c O7.6 冻结等本卡 |
+| 决策 | [D-064](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-064.md)：只放宽指针型临时接收者 |
+| 依赖 | [D-045](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-045.md) 的 `Symbols` 十槽对外面；REF-3c O7.6 冻结等本卡 |
 | owner | ARCH（规则/边界）；DEV（parser/AST/emit）；REQ（验收口径）；REV（复核） |
 
 ## 1 现象
@@ -52,7 +52,7 @@ int at = s->sym_scope()->find_var(name)->slot;
 
 ## 3 期望
 
-**只放宽指针型临时接收者的方法调用，值型临时量维持原规则**（[D-064](../../docs/decisions/D-064.md) §2）：
+**只放宽指针型临时接收者的方法调用，值型临时量维持原规则**（[D-064](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-064.md) §2）：
 
 ```ct
 // 全部允许（接收者静态类型是 T *，且根是已存在的存储）

@@ -3,7 +3,7 @@
 | 项 | 值 |
 | --- | --- |
 | 状态 | 方案（2026-12-10），待 A1 实现 |
-| 依据 | [D-055](../decisions/D-055.md) D5–D7 · [D-080](../decisions/D-080.md) |
+| 依据 | [D-055](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-055.md) D5–D7 · [D-080](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-080.md) |
 | 目标 | 证明 ABI wrapper 不隐藏所有权；构造/析构由作者配对；错误路径不清理 |
 | 门禁 | `check-abi-quality.sh`，A1 接入 |
 

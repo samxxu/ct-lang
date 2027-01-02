@@ -8,7 +8,7 @@ version-minor: 88
 > **状态：完成**（2026-11-21 收口；`v0.88.0`；E88-1 部分通过，承接见 §3.1）。
 > **签收：EDITOR 2026-11-21**（主编统一签收；卡作者 REQ）；收口复核待 REVIEW（§7）。
 > **施工闸门**：v0-PH-87 已收口（`47a8f786`，REV PASS）；S88a–S88d 已施工。
-> **前置**：v0-PH-87；[D-017](../../decisions/D-017.md)（两级判据、自举轮数参数化）。
+> **前置**：v0-PH-87；[D-017](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-017.md)（两级判据、自举轮数参数化）。
 > **布局说明**：phase-ID 迁移已执行（DOC-74 / DOC-83，D-019），本卡位于 `docs/phases/v0-PH-88/card.md`。
 
 ## 0 卡片字段（冻结）

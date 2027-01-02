@@ -4,7 +4,7 @@
 | --- | --- |
 | 状态 | **approved**（2026-11-21 用户裁定：A/B/C 口径；A1+A2 批准开工；B/C 四行锁死为门禁） |
 | 日期 | 2026-11-21 |
-| 依据 | 用户 2026-11-21 裁决；[D-014](../decisions/D-014.md)；[契约 v1](ct-pkg-get-contract.md)；[PKG-18](../../issues/packages/pkg-18-native-ct-index-refresh.md) |
+| 依据 | 用户 2026-11-21 裁决；[D-014](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-014.md)；[契约 v1](ct-pkg-get-contract.md)；[PKG-18](../../issues/packages/pkg-18-native-ct-index-refresh.md) |
 | 范围 | 消费侧 `ct get` / `ct index verify` / `ct install` + `ct.lock`；**不碰** `ct-pkg/index` 仓 |
 | 冻结口径 | 主线只收 bugfix、本清单 approved 条目与重写切片；特性一律 v1.1 |
 | 工单 | 总跟踪 [PKG-21](../../issues/packages/pkg-21-ct-pkg-index-refactor-ruling.md)；A1 → [PKG-19](../../issues/packages/pkg-19-get-index-field-count.md)；A2 → [PKG-20](../../issues/packages/pkg-20-get-index-row-identity.md) |

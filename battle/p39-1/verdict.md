@@ -9,7 +9,7 @@
 | 轮次 | 2（T2 主张/反证 + T3 交叉质证），未用第 3 轮 |
 | 判决 | **`verdict: rejected`**（主张席 A 不满足全部判据）；`rejected` ≠ B 成立 |
 | §7.10 出口 | 第 1 项：产出 [`C-proposal.md`](C-proposal.md)（C 方案），走一次单方案评审 |
-| ADR | [`docs/decisions/D-001.md`](../../docs/decisions/D-001.md) |
+| ADR | [`docs/decisions/D-001.md`](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-001.md) |
 
 ---
 

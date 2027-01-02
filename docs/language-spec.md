@@ -276,7 +276,7 @@ impl（trait impl、固有 impl）、泛型 struct / impl / 函数
 | 层 | 路径 | 角色 | 随版本更新 |
 | --- | --- | --- | --- |
 | 安装入口 | `selfhost/ct-ast/main.ct` | 用户拿到的 `ct` / `ctc`；唯一开发主线，本文描述的全部语言特性都在这里实现 | 是 |
-| 冻结 seed | `bootstrap/ct-ast/**` | 由 ct-ast 自身发射的 C（[D-022](decisions/D-022.md)）；`install.sh` 用宿主 `cc` 编译 seed 得到 `ct`，只用于冷启动 | 否；发版时由 `selfhost/gen-seed.sh` 重生成 |
+| 冻结 seed | `bootstrap/ct-ast/**` | 由 ct-ast 自身发射的 C（[D-022](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-022.md)）；`install.sh` 用宿主 `cc` 编译 seed 得到 `ct`，只用于冷启动 | 否；发版时由 `selfhost/gen-seed.sh` 重生成 |
 
 构建链：`bootstrap/ct-ast` --(cc)--> `ct` --(`ct build`)--> 重建自身。没有第二套解析器或行重写
 管线参与安装、CI 或门禁；seed 与安装入口同源（同一份 ct-ast 源码的产物），差异只在生成时点。
@@ -928,13 +928,13 @@ C 名（如 `uart1`），命名空间宿主的 `h` 是宿主路径（如 `hal`�
   `ct build` / `ct compile` 打 `warning:` 并以 0 退出，`ct check` 同一条记录升为 `error:` 并以 1
   退出；`"abc".len()`、`char buf[8]; buf.fill('a', 8)` 零诊断。标注只是契约，不改变 vtable、mangled
   名、recipe 或生成的 C。`mut` 只对类型宿主（有接收者）有意义；命名空间宿主的方法写它不产生
-  诊断，也没有可检查的接收者。裁决见 [D-023](decisions/D-023.md)。
+  诊断，也没有可检查的接收者。裁决见 [D-023](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-023.md)。
 - **声明点类型证据（SH-60 / D-60-2）**：`.m.ct` trait 方法签名（返回类型与参数）里的类型名必须是
   C 内建类型词、本单元或已 import 单元声明的类型 / 别名、由本单元 `#include` 的标准头提供的
   typedef（如 `#include <time.h>` 后的 `time_t`），或同单元 `pub type X = <C 拼写>;` 声明的别名；
   显式 `struct` / `union` / `enum` tag 拼写放行。`#include` 本身不是证据（编译器不解析 C 头），
   裸未知名字在声明点报 `error: unknown type '<X>' in a .m.ct trait signature`；项目头里的 typedef
-  用 `pub type` 起同义词后使用（§4.42）。判据见 [D-024](decisions/D-024.md)。
+  用 `pub type` 起同义词后使用（§4.42）。判据见 [D-024](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-024.md)。
 - **限定调用消解同类型多映射**（P20-01）：两个包把同名方法绑到同一宿主类型时（如都把 `len` 绑到
   `char *`），未限定的 `value.m(args)` 会因两个候选报歧义；写成 `a::ALen::len(value, args)` 只保留
   该 trait 的映射。限定名按符号名规则拼接（`a::ALen` → `a_ALen`），最后一段必须是该静态 trait 的
@@ -2651,7 +2651,7 @@ ct-ast 不再有“语言上限”表。计数表从初始容量开始、按需�
   `<file>:<line>: runtime check: null vtable in call to '<method>'` abort。默认关闭，关闭时产物不变。
   guard 要求接收者稳定：`--runtime-checks` 下，索引/基址子树含 call/post/pre/assign 或接收者为未物化 call 时，
   编译器以 `error: runtime checks need a stable receiver; bind it to a local first` 拒绝（`arr[0]` / `arr[i]` /
-  已 hoist 的 `make()` 放行）；列号沿用 `fail_from` 的 1。详见 [D-003](decisions/D-003.md)。
+  已 hoist 的 `make()` 放行）；列号沿用 `fail_from` 的 1。详见 [D-003](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-003.md)。
 - 退出码：`0` 成功；`1` 语法 / I/O 错误、`ct check` 下的语义发现，或 `ct build` 的 impl 签名漂移。
 
 ## 10. L2 独有：模块系统与诊断（本文不描述其语法）
@@ -3117,7 +3117,7 @@ Cache/MPU），仍必须叠加：
 - **`Str`**：借用视图内建于 `lib/core/Str.h.ct`（SH-120 起）；会分配 owning `String` 的 `impl Str { String to_string() / String concat(Str) }` 在 `lib/core/String.h.ct`，避免 `Str -> String` 的反向边。布局 `{ const char *ptr; int len; }`（LANG-47 起 `ptr` 为 `const char *`；字段偏移与 16 字节 LP64 布局不变），`len` 是契约（保留内嵌 `\0`，不依赖结尾 NUL）。API：`str_slice(s, start, n)` / `str_compare(a, b)`（`Str.h.ct`）；方法 `to_string()`（独立副本）、`concat(Str)`（新 owning `String`，单次 malloc，空串 / `\0` / refs 语义与旧自由函数逐字节一致）、`retain()`（共享缓冲 `refs + 1`）、`release()` 释放并置 `ptr=0,len=0`。LANG-38 删除了旧自由函数 `str_dup` / `str_dup_len` / `str_concat`（无兼容别名）：`str_dup(s)` → `s.to_string()`、`str_dup_len(p, n)` → `ct_str_alloc(p, n)`、`str_concat(a, b)` → `a.concat(b)`。`impl Drop for Str` 释放 buffer；`free(0)` 是 no-op，故零值 `Str` 可安全 drop。
 - **所有权形态**：`Str` 是值句柄，按值传递浅拷贝指针（不自动深拷贝，需显式 `retain()`）；`own Str *p = malloc(sizeof(struct Str)); ...; delete p;` 由 `Drop` 释放 buffer 再 free 结构体并置空指针。`Option<T>` / `Result<T,E>` 已加 `use Drop`，其 `none()` / `ok()` / `err()` 工厂零初始化未使用的 payload，使无条件胶水安全释放。
 - **与 std 包 `CharStr` 的关系**：`std::str::CharStr` 是挂在 `char *` 上的方法层 trait（由外部 `std` 包提供 `CharStr.m.ct`；
-  std 0.20.0 起旧名 `String` 已删除，见 [D-025](decisions/D-025.md)），
+  std 0.20.0 起旧名 `String` 已删除，见 [D-025](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-025.md)），
   不是 `Str` 的子类型、别名或构造器；本仓内建 `Str` 是长度前缀的低层值句柄，二者不重复、无继承关系。
   `String` → `CharStr` 归 ct-pkg `std` 侧处置，Ct 侧不改 `Str`。
 
@@ -3137,7 +3137,7 @@ Cache/MPU），仍必须叠加：
 
 > 本节是 §4.57 的 **additive** 扩展：既有 `pub` 导出面、既有 `.abi.h` 声明与
 > `ABI_VERSION` 不变；未写 `ABI` 的项目生成面不变。完整决策与实现边界见
-> [D-055](decisions/D-055.md)。
+> [D-055](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-055.md)。
 
 **标记形式。** `ABI` 只写在 **impl 方法定义** 的第一个 token：trait impl 与固有 impl
 都可以；`pub` / `static` 仍按既有顺序跟在 `ABI` 之后。`ABI` 不是保留字：它只在方法头
@@ -3235,7 +3235,7 @@ wrapper、不拥有 `self`，失败返回 `NULL`；`ct_StepObj_free` 只释放 w
 trait/接口值；`Box<T>`；按值 struct/union/ADT；`Vec`/`Map`/`Option`/`Result`/`Str`/
 `String`/`U16Str`/`U16String`；`own`；变参方法；函数指针返回；ADT/泛型 receiver。
 诊断文本形状为 `'<name>' cannot be ABI-exported: <reason>`（receiver/重载/撞名各有
-专用文本，见 [D-055](decisions/D-055.md) §2 D8）；诊断码在 S2 实现时登记，ADR 不预先
+专用文本，见 [D-055](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-055.md) §2 D8）；诊断码在 S2 实现时登记，ADR 不预先
 编造未实现的码。
 
 **bridge 与 `.abi.h`。** 每个非 `pub` 的 `ABI` 方法在定义单元生成 hidden bridge
@@ -4297,7 +4297,7 @@ v1.1 映射层。绑定点裸写只查 `as` / `to`，绝不会回退到 `decode`
 ## 4.77 函子签名糖 `(A, B) => R`（v1-PH-2 S3，仅 ct-ast）
 
 > **状态：D-029 已定，S3 落地。** 本节是签名糖的权威语法；实现与零成本判据见
-> [D-029](decisions/D-029.md)。本节不放宽函数指针的既有边界。
+> [D-029](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-029.md)。本节不放宽函数指针的既有边界。
 
 **语法。** 在类型位置，`(A, B) => R` 是 `R (*)(A, B)` 的另一种书写：
 
@@ -4467,7 +4467,7 @@ scope，按既有「标识符 + `.` + 方法名」高亮即可（[editors/README
 ## 4.79 常量键折叠（v1-PH-2 S8a，仅 ct-ast）
 
 > **状态：已冻结（v1.2）：ARCH 技术审定 2026-11-28、EDITOR 签收 2026-11-28（附条件 C1–C4
-> 见 [D-031](decisions/D-031.md) §8）。** LANG-31 实现已落地并经 REQ 验收（2026-11-28）。
+> 见 [D-031](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-031.md) §8）。** LANG-31 实现已落地并经 REQ 验收（2026-11-28）。
 > 本节是触发条件、优先级、诊断与 C 形态的权威定义；裁定与备选见 D-031。
 
 **触发。** 读形态 `recv["name"]` 在同时满足下列条件时折叠为 `recv.name`：
@@ -4517,7 +4517,7 @@ scope，按既有「标识符 + `.` + 方法名」高亮即可（[editors/README
 ## 4.80 接口值下标（v1.2 / D-034，仅 ct-ast）
 
 > **状态：已冻结（v1.2）：ARCH 起草 2026-11-28、EDITOR 签收 2026-11-28。**
-> 语义权威是 [D-034](decisions/D-034.md)；实现形状、诊断落点与夹具命名见
+> 语义权威是 [D-034](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-034.md)；实现形状、诊断落点与夹具命名见
 > [i2-implementation-notes](design/i2-implementation-notes.md)。阶段一（只读）对应
 > `E-V3-9e`，阶段二（写入）对应 `E-V3-9f`，两阶段都在 v1.2 落地。
 
@@ -4633,7 +4633,7 @@ trait 继承 / 关联类型 / `Indexable` 这类专用 trait 名、编译器合�
 
 ## 4.81 内置层宿主映射与 `CharStr`（LANG-33 / D-036，仅 ct-ast）
 
-> **状态：v1.2。** 语义权威是 [D-036](decisions/D-036.md)；本窗口的实现切片是
+> **状态：v1.2。** 语义权威是 [D-036](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-036.md)；本窗口的实现切片是
 > [LANG-33](../issues/lang/lang-33-charstr-into-core.md) S1–S3。`core` 仍不是保留字
 > （§4.51.1）。
 
@@ -4723,7 +4723,7 @@ v1.6.0 起 `CharStr` 还可按 **静态 type class** 在局部声明处物化；
 
 > **状态：v1.2。** LANG-32 建立模板；LANG-37 按所有者裁定把**唯一模板入口**收口到
 > 字面量接收者的 `.format()`（返回 `String`），`print` / `println` 回归纯透传。
-> 签名、渲染表与错误面以本节为准；裁定与备选见 [D-035](decisions/D-035.md)。
+> 签名、渲染表与错误面以本节为准；裁定与备选见 [D-035](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-035.md)。
 
 **触发。** 只有**普通字符串字面量**接收者上的 `.format()` 进入模板解析；字面量含占位或不含
 占位均可（不含占位时等价 `to_string()` 的拷贝）。`print` / `println` / `printf` 不再解析
@@ -4931,7 +4931,7 @@ int main(void)
 
 静态 mapping trait（`map trait T for type H`）是**约束（type class）**，不是运行时类型。
 物化位置有两处：**局部声明 + 初始化式**（宿主从初始化式静态类型匹配，单宿主作回退；
-[D-058](decisions/D-058.md) / [D-059](decisions/D-059.md)）与**字段声明**（LANG-75：单宿主由
+[D-058](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-058.md) / [D-059](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-059.md)）与**字段声明**（LANG-75：单宿主由
 声明直接取宿主，无需初始化式；多宿主字段为固定硬错）：
 
 ```ct

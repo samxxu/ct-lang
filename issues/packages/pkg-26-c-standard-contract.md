@@ -56,7 +56,7 @@
 - 优先级：显式 `--std` 与包声明冲突时谁赢；是否允许“包要求高于用户选择”时硬错。
 - 传递：`c11` + `gnu99` 的合成规则；锁是否记录“解析后的标准”还是“各包声明”。
 - 安全：`c-std` 用枚举而不是自由字符串；`cflags` 已有 shell 元字符拒绝逻辑，需复用。
-- ABI：`--lib` 导出头若含 `_Atomic`，消费方的标准要求属于头文件契约，需与 [D-038](../../docs/decisions/D-038.md) / LANG-51 一起看。
+- ABI：`--lib` 导出头若含 `_Atomic`，消费方的标准要求属于头文件契约，需与 [D-038](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-038.md) / LANG-51 一起看。
 
 ## 交叉引用
 

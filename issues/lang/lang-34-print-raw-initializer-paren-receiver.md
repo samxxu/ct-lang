@@ -6,7 +6,7 @@
 | 定性 | 缺陷（LANG-32 REV F13；F10 raw 初值扫描的残余覆盖，不是 F1/F7 修复引入的回归） |
 | 严重度 | **Low（P3）**——只在复合初值里再套冗余分组括号时触发，不阻断 v1.2.0 tag |
 | 锚点 | `a0a56661`（2026-11-29） |
-| 依据 | [2026-11-29-lang32-rev2.md](../../docs/reviews/2026-11-29-lang32-rev2.md) §2 F13（REV 独立复核）；[D-035](../../docs/decisions/D-035.md) D2.7（模板调用必须是完整表达式语句，值位置报 D035-3b） |
+| 依据 | [2026-11-29-lang32-rev2.md](../../docs/reviews/2026-11-29-lang32-rev2.md) §2 F13（REV 独立复核）；[D-035](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-035.md) D2.7（模板调用必须是完整表达式语句，值位置报 D035-3b） |
 | 状态 | verified |
 | 负责人 | REQ（排期）；DEV（修）；REVIEW（复核） |
 | 处置证据 | 红证 `b4850ac6` / 修复 `a6eb6ccc` / 处置记录 `bcb6fca0`（当前分支；与 `issue/lang34` 的 `085c78a0` / `66544728` / `f0df3f28` **树逐字节相同**，见 §6.4）；[REV 复核](../../docs/reviews/2026-11-29-lang34-rev.md)（`4a5aa198`，2026-11-29）判 `fixed → verified`：六例 `compile`/`check` 均 rc 1、各恰一条 D035-3b、列落字面量 `"`、无产物；调用/逗号组不误报；门禁 `check-all: OK (8 hard gates green)`、`lang32_r2` 20 / `lang32_t` 40 / `lang32_v` 22 / `lang33` OK、`check-ast` 1800/0/6、`check-warnings` 630/0、goldens 25/25、g1/g6/g8 OK；**闭环签收**（EDITOR 2026-11-29，见 §7） |
@@ -48,7 +48,7 @@ f10_paren.c:771:25: error: member reference base type 'char[6]' is not a structu
 
 1. **推荐**：`tmpl_raw_receiver` 复用 F1 的分组剥离规则（改动局部，可加进 `lang32_t` 的 F10 负例），
    修完按 6.6 T-7 补红证；
-2. 或由 ARCH 在 [D-035](../../docs/decisions/D-035.md) errata 明确排除「复合初值内括号接收者」形态
+2. 或由 ARCH 在 [D-035](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-035.md) errata 明确排除「复合初值内括号接收者」形态
    （需 ARCH 定，不由编辑/DEV 代改 ADR）；
 3. 若 tag 前不修，需在发布说明或 errata 登记排除范围；本 issue 保持 `open` 供 REQ 排期。
 
@@ -56,7 +56,7 @@ f10_paren.c:771:25: error: member reference base type 'char[6]' is not a structu
 
 - [LANG-32 §9/§10](lang-32-variadic-methods-and-print-template.md)（F10 四例已关闭；F13 为残余）
 - [2026-11-29-lang32-rev2.md](../../docs/reviews/2026-11-29-lang32-rev2.md) §2 F13、§6 未覆盖声明第 9 条
-- [D-035](../../docs/decisions/D-035.md) D2.7、§11 errata
+- [D-035](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-035.md) D2.7、§11 errata
 
 ## 6 处置（DEV，2026-11-29；LANG-34 / REV F13）
 

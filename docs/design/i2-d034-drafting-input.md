@@ -5,7 +5,7 @@
 > [AGENTS §0.7](../../AGENTS.md#07-主编签收项目加严t-8) 签收；REQ 之后排期。
 > **不代笔、不代签**：本包只把已裁定项、待选项与验收映射摆齐，技术判断与条文由 ARCH 落。
 >
-> **状态：已完结（2026-11-28）**——ARCH 已据此起草 [D-034](../decisions/D-034.md)，技术结论以
+> **状态：已完结（2026-11-28）**——ARCH 已据此起草 [D-034](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-034.md)，技术结论以
 > D-034 为准；本包只作输入留档（§5 记录决策理由），**待 EDITOR 签收 D-034**。
 
 ## 1 已由所有者裁定、不得在 D-034 中改动
@@ -51,8 +51,8 @@
 | [RFC 评估 §3.1/§3.1.1](../reviews/2026-11-27-indexable-rfc-evaluation.md) | 四问裁定、样例写法、D-028 (i)/(ii) 边界（§3.1.1 有 2026-11-28 键类型更正注） | 不重开已裁定的四问 |
 | [I2-C1](i2-interface-subscript-construction.md) §1/§3 | 施工切片 I2-1…I2-5、每片判据 | 不在 D-034 里排期 |
 | [I2-C1](i2-interface-subscript-construction.md) §10 | 验收清单 A1–A9 / B1–B5 | 不在 D-034 里复述验收步骤 |
-| [D-028](../decisions/D-028.md) | 固有 `get` / `set` 的匹配规则 | 不改变 D-028 已发布行为（除非选 D1=(ii)） |
-| [D-013](../decisions/D-013.md) | 字符串/值的所有权口径 | 不另立所有权模型 |
+| [D-028](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-028.md) | 固有 `get` / `set` 的匹配规则 | 不改变 D-028 已发布行为（除非选 D1=(ii)） |
+| [D-013](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-013.md) | 字符串/值的所有权口径 | 不另立所有权模型 |
 
 ## 5 ARCH 起草时填这张表（D-034 正文用）
 
@@ -79,7 +79,7 @@
 
 ## 7 关联
 
-- [D-028](../decisions/D-028.md)、[D-013](../decisions/D-013.md)
+- [D-028](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-028.md)、[D-013](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-013.md)
 - [RFC 评估](../reviews/2026-11-27-indexable-rfc-evaluation.md)（§3.1 裁定、§3.1.1 样例）
 - [I2-C1](i2-interface-subscript-construction.md)（切片、验收、风险）
 - [s10 队列 Q-8](../phases/v1-PH-2/s10-closeout.md#12-收口后队列2026-11-28)

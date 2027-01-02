@@ -10,7 +10,7 @@
 | 相 | 版本 | 结论 | 关键证据 | 遗留 |
 | --- | --- | --- | --- | --- |
 | v0-PH-84 | v0.84.0 / v0.84.1 | **通过**（首轮打回 F1/F2，v0.84.1 修 typedef 别名） | `p84_layout` 26/0、`p84_match` 13/0、`p84_syntax` 14/0；[REV 复核](../reviews/2026-11-21-phase84-rev-verdict.md) §9 | S84e 全量文档审计归 DOC-77/78/79 |
-| v0-PH-85 | v0.85.0 | **通过（E85-2 有条件，D-018）** | inventory 27 单元/842 函数/0 环；词法器 spike 391→425 行、语料逐字节、零告警；M0 六个粗切单元 body-hash 827 全保留；A 机制 `off`/`warn`/`error` | 单切片 spike 未证明“整子系统新语法重写门”，v0-PH-86 改 per-function；[D-018](../decisions/D-018.md) |
+| v0-PH-85 | v0.85.0 | **通过（E85-2 有条件，D-018）** | inventory 27 单元/842 函数/0 环；词法器 spike 391→425 行、语料逐字节、零告警；M0 六个粗切单元 body-hash 827 全保留；A 机制 `off`/`warn`/`error` | 单切片 spike 未证明“整子系统新语法重写门”，v0-PH-86 改 per-function；[D-018](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-018.md) |
 | v0-PH-86 | v0.86.0 | **通过** | token 改源缓冲 `TokView`（`toktext` 728→0）；345 条诊断逐字；66 语料逐字节；[REV 复核](../reviews/2026-11-21-phase86-rev-verdict.md) | `?`/errdefer 在 ct-ast 源码不可用（L2 不下降）→ [battle/p86-errorpath](../../battle/p86-errorpath/verdict.md) 采 A：错误出口清单 |
 | v0-PH-87 | v0.87.0 | **通过；E87-2 部分通过**（字面 `match` 未落地，REV 追签 battle A） | 解析器 13 切片/14 kind、检查器 15/20，单判别；66 语料逐字节；345 诊断逐字；dogfood 10 条同一类 FP | 字面 `match` 移交 v0-PH-88（再由 v0-PH-88 写死承接目标）；FP 待立案；切片互换变异探针未红（N-1） |
 | v0-PH-88 | v0.88.0 | **通过；E88-1 部分通过**（字面 `match` 按 battle 承接，见 §2） | 发射器 76 切片、判别式各读 1 次；66 语料逐字节；345 诊断逐字；fixpoint 2/3 轮逐字节；[p88_metrics](p88_metrics.md) | 见 §2 |

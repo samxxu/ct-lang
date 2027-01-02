@@ -137,7 +137,7 @@ R4-1b（批次边界）。证据见 [回滚演练](ref1-w4-rollback.md)。
 | 不透明 | `python3 tools/module_check.py --opaque --leaves Symbols` | 绿（`Symbols` 9 字段、0 方法面外露） |
 | 类型上限 | `python3 tools/module_check.py --limits --fields 15 --methods 10 --type Symbols --type TModule …` | 绿（`Symbols` 9/10；`TModule` 6；9 记录 ≤14；`Tir*` 与 3 grammar 记录 ≤15） |
 | 直读棘轮 | `python3 tools/direct_read_check.py --check --max 5500` | 绿（2,261/5,500；`->sym->` 0） |
-| 函数口径 | `python3 tools/fn_size.py --all --max 300` | 本波新增/改名 31 个最大 200；14 个存量 >300 函数被机械改写（行数未增），按 W3 [D-046](../decisions/D-046.md) 的机械 call-site 先例**不计入「本波函数」**（EDITOR/REQ 记录式裁定）；全树 21 个 >300 归 W5/W6 |
+| 函数口径 | `python3 tools/fn_size.py --all --max 300` | 本波新增/改名 31 个最大 200；14 个存量 >300 函数被机械改写（行数未增），按 W3 [D-046](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-046.md) 的机械 call-site 先例**不计入「本波函数」**（EDITOR/REQ 记录式裁定）；全树 21 个 >300 归 W5/W6 |
 | dogfood | `python3 tools/dogfood_metrics.py --check` | 绿（19 域） |
 | p88 度量 | `bash test/ast/p88_metrics.sh <新编译器>` | 9/9（W4 终值发射 C 134,660 → 135,802；R4-1/R4-3 两片中间值 133,016 → 134,004） |
 | 分层 | `python3 tools/layering_check.py --check` | 绿 |

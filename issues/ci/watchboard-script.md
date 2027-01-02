@@ -46,7 +46,7 @@ L3  升级处理：规划席（GLM 5.3 flash）按脚本输出的建议执行换
 
 ## 关联
 
-[D-137 裁定七](../../docs/decisions/D-137.md)（自动换防）· Schedule 任务
+[D-137 裁定七](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-137.md)（自动换防）· Schedule 任务
 "双席口粮看板"（4684f66b，降频为兜底）
 
 ## 处置（DEV，2027-01-02）

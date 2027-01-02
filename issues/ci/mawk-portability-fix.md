@@ -60,5 +60,5 @@ NEW_MATCH:### 20. y
 
 ## 关联
 
-[D-137](../../docs/decisions/D-137.md)（裁定五：云端四线口径）·
+[D-137](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-137.md)（裁定五：云端四线口径）·
 CLOUD-SHADOW-1（发现源）· M3 试点复盘（云端席首项发现）

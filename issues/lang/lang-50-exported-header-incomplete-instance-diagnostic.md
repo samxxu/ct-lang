@@ -10,7 +10,7 @@
 | 窗口 | **v1.2.6 第一批，本批第一张卡** |
 | 负责人 | DEV（frontend/typecheck + EmitHeader 规划）；ARCH（§4.51 诊断口径）；VERIFY（负例/退出码）；REV（不误伤既有形态） |
 | 依据 | `pub struct Holder { Vec<String> v; } use Drop;` 生成头只有 `struct Vec_String;`，完整定义在 `x.c` 的 `#include "x.h"` 之后，消费方 cc 报 `field has incomplete type` |
-| 关联 | [D-037](../../docs/decisions/D-037.md)（ABI 方向 C）、[battle/abi-direction-1](../../battle/abi-direction-1/question.md)、[LANG-51](lang-51-exported-header-generic-layout.md)（C 落地，本卡是其前置）、[LANG-28](lang-28-json-tree-b.md)、§4.51 2615-2616 / 2670-2671、§4.11.2 |
+| 关联 | [D-037](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-037.md)（ABI 方向 C）、[battle/abi-direction-1](../../battle/abi-direction-1/question.md)、[LANG-51](lang-51-exported-header-generic-layout.md)（C 落地，本卡是其前置）、[LANG-28](lang-28-json-tree-b.md)、§4.51 2615-2616 / 2670-2671、§4.11.2 |
 
 ## 1 目标
 
@@ -52,7 +52,7 @@
 
 ## 4 规范同步（验收项）
 
-- [§4.11.2](../../docs/language-spec.md#4112-字段级可见性lang-9--v0-ph-73) 与 [§4.51](../../docs/language-spec.md#451-泛型-struct固有方法与内置容器phase-29) 已按 [D-037](../../docs/decisions/D-037.md) 改写：导出头只有「完整布局」或「只有 tag」两种形态，不存在字段不全的定义。
+- [§4.11.2](../../docs/language-spec.md#4112-字段级可见性lang-9--v0-ph-73) 与 [§4.51](../../docs/language-spec.md#451-泛型-struct固有方法与内置容器phase-29) 已按 [D-037](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-037.md) 改写：导出头只有「完整布局」或「只有 tag」两种形态，不存在字段不全的定义。
 - 本卡落地后，诊断与规范一致；任何文档/卡片不得声称 `Vec<UserStruct>` / `Map<String,UserStruct>` 已支持，直到 LANG-51 完成。
 
 ## 5 验收判据

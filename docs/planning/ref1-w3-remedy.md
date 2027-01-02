@@ -4,7 +4,7 @@
 > 本报告登记 B1/B2/B3 的闭合、T-7 逐条映射与记录式签收，不冒充独立复核或自然人签名**。
 > REF-1 归 `v1-PH-3` 第三阶段维护工作流；版本保持 **`1.3.1`**；不 bump、不 tag、不 push。
 > 主报告：[W3 报告](ref1-w3-report.md)；复核：[W3 REV](../reviews/2026-12-05-ref1-w3-rev.md)；
-> 决策：[D-046](../decisions/D-046.md)；卡：[REF-1 工作流](ref1-workstream.md)。
+> 决策：[D-046](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-046.md)；卡：[REF-1 工作流](ref1-workstream.md)。
 > 整改轮代码提交 `6cadb74f4`；文档提交 `ae450775f`；本报告钉 sha 提交见 `git log -1`。
 
 ## 0 结论
@@ -16,7 +16,7 @@ B1（D4.4 范围 8 个 `backend/emit` 文件）、B2（`ct_OwnHost` 26 字段 vs
 
 | ID | 状态 | 处置 | 证据 |
 | --- | --- | --- | --- |
-| B1 | **闭合（记录式）** | [D-046](../decisions/D-046.md) 的 8 文件机械 call-site 例外；白名单机器可查 | §1；J-7 两端 3/3；无发射语句/goldens/LIR 改动 |
+| B1 | **闭合（记录式）** | [D-046](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-046.md) 的 8 文件机械 call-site 例外；白名单机器可查 | §1；J-7 两端 3/3；无发射语句/goldens/LIR 改动 |
 | B2 | **闭合** | `semantics/module.toml rows=["ct_OwnHost"]`；`module_check` 按 `(module,type)` 读 rows 并与 `types.tsv kind=row` 交叉校验 | §2；`--limits … --type ct_OwnHost` rc=0 |
 | B3 | **闭合（映射）** | 31 行「原 baseline → 实际父提交」映射；父子 31/31；不改写历史 | §3；`ref1-w3-t7-baseline-map.tsv` |
 | B4 | **保持** | 342 为准；345/343 是陈旧文字 | §6 |

@@ -137,7 +137,7 @@ SH-218/219 两张卡）；复核期间未改源码或其他卡。
 
 ## 基线复测（2026-12-31，计划线 REV 核对）
 
-源码面剧变（LANG-74 methods 全库迁移 `94bf84394`、DG-09 阶段 II 收口 `b:130→1`（[D-129](../../docs/decisions/D-129.md)）、首次锁形 LOCK-SHAPE1）之后实测：五信号**零漂移**，pin `63/32/2156/0/0` 不变、无需重钉。
+源码面剧变（LANG-74 methods 全库迁移 `94bf84394`、DG-09 阶段 II 收口 `b:130→1`（[D-129](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-129.md)）、首次锁形 LOCK-SHAPE1）之后实测：五信号**零漂移**，pin `63/32/2156/0/0` 不变、无需重钉。
 
 - 实测：`tools/gates/dogfood_adt_check.py . --report` 五行 live=pin，判定 OK；
 - 交叉核验：独立 `grep -rE 'match \(\([A-Z][A-Za-z]*\)\{' selfhost --include='*.ct'` = 63，与 `synthetic_match_cast` 一致；扫描对象为当前树（selfhost 最新提交 = CI-HEAD-FIX `a93a40c0b`）；

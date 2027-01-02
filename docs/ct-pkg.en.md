@@ -44,7 +44,7 @@ layer (`lib/core`) and never resolve or embed an external package.
 | Generate / refresh the index | The generator and CI of the `ct-pkg/index` repository | The index repository | A new package enters the index after its first valid release; the client does not scan organisations |
 | Read-only preflight | `ct pkg check <dir>` (native check, aligned with PK-1/2/5/8 of `package-check.sh`) | The `ct` binary | Checks the manifest / `ns-root` / `c-boundary` etc.; **not a publish API** |
 
-The boundary of `ct pkg` was finalised by [D-010（中文）](decisions/D-010.md) as **B′**:
+The boundary of `ct pkg` was finalised by [D-010（中文）](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-010.md) as **B′**:
 `ct pkg` is an alias of `ct install`, and `ct pkg check <dir>` is a native read-only check; no
 `package.sh` pass-through is done. DOC-73 earlier described `ct pkg check` as "transitional";
 that wording was superseded by the B′ finalisation of v0-PH-77 / D-010.

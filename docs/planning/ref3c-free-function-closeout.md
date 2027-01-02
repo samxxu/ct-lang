@@ -165,7 +165,7 @@ O7.0 的工具/口径/壳登记已落地（[落地记录](ref3c-o70-landing.md)�
 ### 2.4 O7.0 前置（开工前必须完成）
 
 > O7.0 不缩任何 unit 的基线，只修口径与裁定；允许改 `test/ref1/check_type_caps.py`（计数口径）与 `tools/**` 的只读校验/汇总脚本，**不改 `selfhost/**` 源码**。
-> 2026-12-10 [D-067](../decisions/D-067.md) 已裁定 B1–B4、B6–B12；B5 由所有者 2026-12-10 改判为方法化（§2.4 B5 行），规则细节转 [LANG-61](../../issues/lang/lang-61-method-on-temporary.md) / [D-064](../decisions/D-064.md)。
+> 2026-12-10 [D-067](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-067.md) 已裁定 B1–B4、B6–B12；B5 由所有者 2026-12-10 改判为方法化（§2.4 B5 行），规则细节转 [LANG-61](../../issues/lang/lang-61-method-on-temporary.md) / [D-064](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-064.md)。
 >
 > **2026-12-10 落地结果**：B1 工具与 66 行 only-down 基线、B7/B10 口径、free/type 汇总、14 宿主/121 方法 companion 壳登记已落地；companion **源码壳本批不做**（`module_check --types` 用不认识固有 impl 的 `method_count` 判空壳），归 O7.1/O7.5 unit commit。9 项结论见 [O7.0 落地记录](ref3c-o70-landing.md) §1。
 
@@ -509,7 +509,7 @@ python3 test/docs/check-docs.py
 
 | # | 风险 | 证据 / 根因 | 处理 |
 | ---: | --- | --- | --- |
-| R1 | method-on-temporary | `type-level-exceptions.tsv` 的 10 条 `Symbols` `ffi` 例外：`sym_scope(s)->find_var(...)` 在方法化后变成对指针型临时量调用，AST 路径报 “a method call on a temporary”（`EmitWriters.h.ct:1862`）；1,058 处链式调用 | B5 已裁方法化（2026-12-10）；规则由 [LANG-61](../../issues/lang/lang-61-method-on-temporary.md) / [D-064](../decisions/D-064.md) 放宽“指针型临时接收者”，值型仍拒；1,058 处源码不改；**不**落局部绑定、**不**保留 facade；O7.6 冻结至 LANG-61 落地 |
+| R1 | method-on-temporary | `type-level-exceptions.tsv` 的 10 条 `Symbols` `ffi` 例外：`sym_scope(s)->find_var(...)` 在方法化后变成对指针型临时量调用，AST 路径报 “a method call on a temporary”（`EmitWriters.h.ct:1862`）；1,058 处链式调用 | B5 已裁方法化（2026-12-10）；规则由 [LANG-61](../../issues/lang/lang-61-method-on-temporary.md) / [D-064](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-064.md) 放宽“指针型临时接收者”，值型仍拒；1,058 处源码不改；**不**落局部绑定、**不**保留 facade；O7.6 冻结至 LANG-61 落地 |
 | R2 | trait/类型方法上限 | `check_type_caps.py` 的 8 个 pinned 类型上限 12 字段/12 方法；当前 HEAD 对 `Stmt` 报 `methods 15 > 12`（既有红） | O7.7 开工前先裁定 `Stmt` 的既有红；新方法优先进子对象/静态 namespace；不得把行为类型改回 `row` 逃逸 |
 | R3 | 递归方法 | Ct 固有方法没有方法前向声明，不能自递归（`grammar/StmtCore.type.ct:115-116`）。HEAD 上仍有 **12 个单元**的活跃递归：O7.2 `OwnershipPlanner`（`sb_expr_is_zero`/`sb_expr_type_text`/`sb_ret_place_unsafe`/`sb_rhs_fresh`/`sb_rhs_place` 自递归；`adt_owns` ⇄ `adt_own_kind`）、`TypeInfer`（`tc_expr_type` ⇄ `tc_expr_addr`/`tc_expr_ctype`/`tc_expr_deref`/`tc_expr_index`/`tc_expr_member_or_arrow`）；O7.3 `LowerTypes`（8 个自递归：`lw_adt_owns`/`lw_ret_is_fresh`/`lw_ret_unsafe_place`/`lw_spelling_glue`/`lw_struct_needs_init`/`lw_tir_rhs_place`/`lw_vptr_items`/`lw_vptr_stmts`）、`LowerExpr`（`lw_expr` ⇄ `lw_expr_body` ⇄ `lw_eb_*`；`lw_expr_actual` ⇄ `lw_eb_call*`；`lw_hoist_scan` ⇄ `lw_hoist_scan_body`）、`LowerStmt`（`lw_one_stmt` ⇄ 17 个 `lw_stmt_*`；`lw_one_stmt` → `lw_block_stmt` → `lw_block_finish` → `lw_fill_block` → `lw_one_stmt`）、`CleanupPlanner`（`lw_lir_mentions`/`lw_lir_returns`）；O7.4 `TModule`（`tmod_type`）、`TGraph`（`tg_dfs`）；O7.5 `LirPrint`（`lw_pw_*` ⇄ `lw_pws_*`）、`EmitterQuery`（`default_missing_field_text`）、`EmitterMapText`（`map_repeatable`）；O7.7 `Parser`（`trait_default_edges`）。`map_fold_num`/`closure_walk` 已在 HEAD 解决（前者是 `trait StmtSwitch` 方法，后者是 `Expr` 方法 + 显式栈），不再是风险项 | 统一规则：同单元互递归 ⇒ 挂 `use` trait 拿 proto；纯自递归 ⇒ 显式栈（`Vec<int>` 逆序压栈）；必须保持 DFS 顺序与输出逐字；每个单元在 unit 卡里点名本次走哪条 |
 | R4 | 回调/入口/ABI 误判 | `ct_OwnHost` 的 14 个函数指针、`oh_*`、`main`、`ct_pkg_*`、`ct_amalgam_*` 是真实 C 面 | 只标 `callback`/`entry`/`ffi`；不做业务方法化；生成的 `<base>.abi.c` 不写 tag |

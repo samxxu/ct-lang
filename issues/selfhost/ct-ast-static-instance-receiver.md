@@ -8,7 +8,7 @@
 | 触发 | 2026-12-28 DG-09 第二片（`ScratchNs` 迁移）实测 |
 | 锚点 | main `c615e9393` |
 | owner | DEV（emitter），排在 DG-09 第二片 A′ 重做之后，不占 SH-209 窗口 |
-| 立项 | battle `sh209-dg09-receiver` / [D-116](../../docs/decisions/D-116.md) |
+| 立项 | battle `sh209-dg09-receiver` / [D-116](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-116.md) |
 
 ## 现象
 

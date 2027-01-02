@@ -49,7 +49,7 @@ J-6 行、`stable-subset` 三档、`capabilities.tsv` 条目、`idioms` briefing
 
 ## 处置（REQ，2026-11-22）：ADR 完成，实现 deferred 到 v1.1
 
-- ADR：[D-020](../../docs/decisions/D-020.md)（绑定点、两档、查找顺序、歧义、表达式禁区、`--types`、回滚）。
+- ADR：[D-020](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-020.md)（绑定点、两档、查找顺序、歧义、表达式禁区、`--types`、回滚）。
 - 触发：`v1-PH-1` 开卡（v1.1）；先做 S0 容量核算，再实现四类绑定点 + 负例。
 - 本卡「连带义务」在实现落地后再登记，当前不写成既定事实。
 
@@ -76,12 +76,12 @@ v1.1 切片已落：声明/赋值/`return` 三类绑定点 + `as<T>`/`.to<T>()` 
 
 > 归属：[DOC-99](../docs/doc-99-v11-prework-tracker.md) P-3。**不 bump 版本、不写代码。**
 
-**先纠正一个前提**：ADR 已经存在（[D-020](../../docs/decisions/D-020.md)），P-3 不是“再写一份 ADR”，
+**先纠正一个前提**：ADR 已经存在（[D-020](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-020.md)），P-3 不是“再写一份 ADR”，
 而是**核对 D-020 是否覆盖剩余三项**，不够就出增量修订。
 
 ### 输入
 
-- [D-020](../../docs/decisions/D-020.md) 的六项必写：查找顺序、歧义、默认档、表达式禁区、与 `--types`
+- [D-020](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-020.md) 的六项必写：查找顺序、歧义、默认档、表达式禁区、与 `--types`
   的关系、回滚；
 - 本卡「实现进度」里的剩余三项：`out` 实参写回、`decode<T>` 边界、`CT_BINDING_CONVERSION=0`；
 - 已落切片的行为基线：声明/赋值/`return` 三类绑定点、`as<T>`/`.to<T>()`、映射 trait、歧义与未 import 诊断。

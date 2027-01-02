@@ -28,7 +28,7 @@
 
 ## 1 D-050：类型门禁口径修订
 
-[D-050](../decisions/D-050.md)（REQ/EDITOR 记录式签收）撤掉两个总数硬门：
+[D-050](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-050.md)（REQ/EDITOR 记录式签收）撤掉两个总数硬门：
 
 - E5-7 的 **108** 是 D-040 D1 的 `.ct` **单元**容量口径（树今天 110 个单元），
   也被模块切分写成设计级估算；它不是 `types.tsv` 的声明行数。

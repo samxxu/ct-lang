@@ -173,18 +173,18 @@ S10 提交里的收口记录（卡 §7 或流水账）必须回答，缺一不�
 
 | # | 事项 | 状态 | 写者 / 批者 | 前置 | 依据 |
 | --- | --- | --- | --- | --- | --- |
-| Q-1 | D-032 设计签收（内部层 C 边界豁免） | **已完成** | REV | 无（ADR 已 `proposed`） | [D-032](../../decisions/D-032.md)、[签收包](../../reviews/2026-11-28-signoff-package.md) |
+| Q-1 | D-032 设计签收（内部层 C 边界豁免） | **已完成** | REV | 无（ADR 已 `proposed`） | [D-032](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-032.md)、[签收包](../../reviews/2026-11-28-signoff-package.md) |
 | Q-2 | D032-C1 实施 M1（`c_boundary_for`/`leaks_for` 同源解析 + 两处 `ct.pkg`） | **已完成**（`feb6caa5`） | DEV | — | [施工卡](../../design/d032-internal-c-boundary-construction.md) |
 | Q-3 | D032-C1 实施 M2（selfhost 63 个 shim 退场） | **已完成**（`981f2ee9`，66 → 3） | DEV | — | 同上 |
 | Q-4 | D032-C1 实施 M3（lib/core 8 个 shim 退场，含 utf16 子树） | **已完成**（`653dec09`，8 → 0；seed 5 → 3；REQ 验收见下） | DEV | Q-3 | 同上 |
 | Q-5 | S8B-REM-1 R1/R2（Pkg 2 处、Symbols 17 处） | **已完成**（`6ba2a627`、`1d93fd77`） | DEV | 无 | [S8B 施工卡](../../design/s8b-remaining-construction.md)、[审计表](../../design/s8b-rem-audit.tsv) |
 | Q-6 | S8B-REM-1 R3/R4（取值 API、lock 字段）与 R5–R7（三大表）、R8（判别式） | **已完成**（R3 `e23338db`、R4 `75fcb698`、R5 `9a0312a0`、R6 `3026f9bb`、R7 `233727d5`、R8 `bd252782`；realloc 96→87） | DEV | **无**（R1/R2 审计已由 REQ 复核；c/d 类由 DEV 自判，REQ 事后验收） | 同上 §3、[审计表](../../design/s8b-rem-audit.tsv) |
-| Q-7 | S8「拼写表迁 `LModulePlan`」 | **ADR 已无条件签收**（`D-033` `accepted`，`23eaab8d`）；实施排 `v1-PH-3`（v1.3.0） | ARCH 起草（已完成）→ **EDITOR 签收（已完成）** → REQ 排实施切片 → DEV | 无（实施前置 S8B R8 已完成） | [D-033](../../decisions/D-033.md)、[REQ-SPELL-1](../../planning/requirements-pool.md)、差异清单 §3d |
+| Q-7 | S8「拼写表迁 `LModulePlan`」 | **ADR 已无条件签收**（`D-033` `accepted`，`23eaab8d`）；实施排 `v1-PH-3`（v1.3.0） | ARCH 起草（已完成）→ **EDITOR 签收（已完成）** → REQ 排实施切片 → DEV | 无（实施前置 S8B R8 已完成） | [D-033](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-033.md)、[REQ-SPELL-1](../../planning/requirements-pool.md)、差异清单 §3d |
 | Q-8 | I2 接口值下标（两阶段） | **已完成**（I2-1…I2-5 已落；REQ 验收 2026-11-28 通过；余 REV 报告入库与 EDITOR 状态） | ARCH 起草 `D-034`（已 accepted）→ EDITOR 签收 → REQ 排期 → DEV（已交付） | 施工卡 [I2-C1](../../design/i2-interface-subscript-construction.md) §9；起草输入见 [D-034 输入包](../../design/i2-d034-drafting-input.md) | [REQ-I2-1](../../planning/requirements-pool.md)、[RFC 评估 §3.1](../../reviews/2026-11-27-indexable-rfc-evaluation.md) |
 | Q-9 | dist 产物冒烟 | **已完成**（`0911029a`；本地方案 B 复跑通过，见下注） | DEV（CI/构建） | 无 | 卡 §7.3；口径见本节末注 |
 | Q-10 | `v1.2.0` annotated tag + release | 待开（仅所有者） | 所有者 | 收口提交已推送；§7.5 五项校验 | 卡 §7.5 |
 | Q-11 | TEST-27 / DESIGN-1 状态 | **已完成**（EDITOR 签收 2026-11-28：两 issue 均 `verified`；依据 [REVIEW 复核报告](../../reviews/2026-11-28-q11-test27-design1.md)） | **REV 出评审结论 → EDITOR 签状态**（T-8：状态词由 REVIEW 写、EDITOR 签） | 证据包 | 本文 §1 |
-| Q-12 | LANG-31（常量键折叠，I1） | **已完成**（D-031 accepted + issue verified；附条件 C1–C4 补测 `4df6568a`，`check-ast 1754/0`） | DEV 初稿 → ARCH 技术审定（已完成）→ **EDITOR 签收** → REQ 排期 → DEV（T1–T5 已完成） | spec §4.79（已落）；D-031 §8 附条件已补；签收口径已对齐（`f0ce1746` + `b4f3a568`） | [D-031](../../decisions/D-031.md)、[LANG-31](../../../issues/lang/lang-31-const-key-fold.md)、[REQ-INDEXFOLD-1](../../planning/requirements-pool.md) |
+| Q-12 | LANG-31（常量键折叠，I1） | **已完成**（D-031 accepted + issue verified；附条件 C1–C4 补测 `4df6568a`，`check-ast 1754/0`） | DEV 初稿 → ARCH 技术审定（已完成）→ **EDITOR 签收** → REQ 排期 → DEV（T1–T5 已完成） | spec §4.79（已落）；D-031 §8 附条件已补；签收口径已对齐（`f0ce1746` + `b4f3a568`） | [D-031](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-031.md)、[LANG-31](../../../issues/lang/lang-31-const-key-fold.md)、[REQ-INDEXFOLD-1](../../planning/requirements-pool.md) |
 | Q-13 | 补 S8b R1/R2 的收官报告节（`dogfooding` §3.8：LOC/`snprintf` 前后、审计表引用） | **已完成**（`9eb519c4`） | DEV | **无** | [S8B 施工卡](../../design/s8b-remaining-construction.md) §4 第 6 条 |
 | Q-14 | T-8 门禁允许 EDITOR 签收 ADR（B1） | **已完成**（`f0ce1746`；待 EDITOR 审核） | REQ（所有者 2026-11-28 授权直接修复）→ EDITOR | 无 | 本节 Q-12 注；`test/docs/check-docs.py` |
 | Q-15 | ADR 规范对齐（B2：`AGENTS §0.7` + 规范矩阵 + sha pin） | **已完成**（`b4f3a568`；待 EDITOR 审核） | REQ（所有者授权直接修复）→ EDITOR | 外部主规范副本需 EDITOR 后续同步（见注） | `AGENTS.md`、`docs/spec/ai-coding-workflow.md` |
@@ -224,7 +224,7 @@ S10 提交里的收口记录（卡 §7 或流水账）必须回答，缺一不�
 > 三条路径，逐条清单由 S1 冻结。本条等待 ARCH **不阻塞** S8B R3–R8 与 I1。
 >
 > **Q-7 状态更新（2026-11-29）**：实施前置 **S8B-REM-1 R8 已完成**（`bd252782`）；
-> **阶段 0 已交付**——[`D-033`](../../decisions/D-033.md) 由 ARCH 起草（`004d74ab`，222 行，`proposed`），
+> **阶段 0 已交付**——[`D-033`](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-033.md) 由 ARCH 起草（`004d74ab`，222 行，`proposed`），
 > 现等 **EDITOR 签收**。ARCH 实测推翻了一个旧口径：三条路径里只有 `write_abi_header` 有 13 处直接
 > `sym->`；`emit_adt_life_defs` 与 `emit_map_prologues` 是 **0 处直接读取**，经 `ct_adts` 等共享 helper
 > 间接取字面量——所以 S3/S4 的工作量在 helper 的入参改造，不在函数体替换。
@@ -305,7 +305,7 @@ S10 提交里的收口记录（卡 §7 或流水账）必须回答，缺一不�
 > **Q-12 ARCH 审定结果（2026-11-28，子 Agent 执行 ARCH 角色）**：**接受、附条件 C1–C4**
 > （临时量负例、`&p["x"]` 正例、前向声明探针、歧义仅“匹配且可见”的 private / 参数类型负例），
 > R2 判定可接受（25 条用户语料 + 83 条 IR 语料零命中），要求把该 breaking 写入迁移项与 release note。
-> 结论见 [D-031 §8](../../decisions/D-031.md)；附条件探针由 DEV 补、登记在
+> 结论见 [D-031 §8](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-031.md)；附条件探针由 DEV 补、登记在
 > [LANG-31 issue §7](../../../issues/lang/lang-31-const-key-fold.md#7-验收记录req2026-11-28)，不影响本次验收结论。
 >
 > **实施记录（2026-11-28，`0911029a`）**：`ci.yml` 新增 "distribution artefact smoke (Q-9)"
@@ -336,9 +336,9 @@ S10 提交里的收口记录（卡 §7 或流水账）必须回答，缺一不�
 | # | 项 | 状态 | 负责 | 证据 / 命令 |
 | --- | --- | --- | --- | --- |
 | A1 | I1 `LANG-31` 实现 T1–T5 | ✅ | DEV | `93b1bc2c`/`0c10bd2d`/`27becd9a`/`1ede1dce`；REQ 验收见 [issue §7](../../../issues/lang/lang-31-const-key-fold.md#7-验收记录req2026-11-28) |
-| A2 | `D-031` ARCH 技术审定 + EDITOR 签收 | ✅ | EDITOR | `D-031` 已 `accepted`：ARCH 技术审定 2026-11-28（附条件 C1–C4，[§8](../../decisions/D-031.md)）；EDITOR 2026-11-28 签收（非作者席位） |
+| A2 | `D-031` ARCH 技术审定 + EDITOR 签收 | ✅ | EDITOR | `D-031` 已 `accepted`：ARCH 技术审定 2026-11-28（附条件 C1–C4，[§8](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-031.md)）；EDITOR 2026-11-28 签收（非作者席位） |
 | A3 | `LANG-31` issue 转 `verified` | ✅ | EDITOR | issue 状态 `verified`（2026-11-28，依据 [§7](../../../issues/lang/lang-31-const-key-fold.md#7-验收记录req2026-11-28) + D-031 §8）；附条件 C1–C4 由 DEV 后续补测，不阻塞 |
-| A4 | `D-034` 起草 + 签收 | ✅ | EDITOR | [D-034](../../decisions/D-034.md) 已 `accepted`：ARCH 起草 2026-11-28（D1=(i) 分裂、D1–D10 定案）；EDITOR 2026-11-28 签收 |
+| A4 | `D-034` 起草 + 签收 | ✅ | EDITOR | [D-034](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-034.md) 已 `accepted`：ARCH 起草 2026-11-28（D1=(i) 分裂、D1–D10 定案）；EDITOR 2026-11-28 签收 |
 | A5 | I2 阶段一（只读，`E-V3-9e`） | ✅ | DEV | I2-1 `335967e0`/`38827fd1`、I2-2 `3c97e841`/`53a36b38`、I2-3 `0edda589`/`83f94ab7`；REQ 验收：`i2/syntax 7/7`、`i2/index 9/9`、goldens 25/25、warning 635/0、`test/ir` 15、example 71 一致 |
 | A6 | I2 阶段二（写入，`E-V3-9f`） | ✅ | DEV | I2-4 `80ebe52f`/`e0ca032f`；`i2/write 7/7`（`void set(K,V) index`、只读 trait 写入=编译期硬错）；REV 附条件 F1/F2 已由 D-034 §8 errata 处置 |
 | A7 | I2 文档（spec 新节 / 矩阵 / stable-subset） | ✅ | REQ/DEV | spec §4.80 `c78b5e86`；glossary、矩阵第 27 行、stable-subset 冻结行、tutorial §6.1 |

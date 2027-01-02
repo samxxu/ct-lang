@@ -7,7 +7,7 @@
 | 严重度 | **P1**（`ct` 退 0，`cc` 退 1；影响所有只调用层函数而不写类型名的程序） |
 | 状态 | verified |
 | 锚点 | `v0.63.0`（`369a2606`） |
-| 承诺出处 | [REQ-HW-011](../../docs/planning/hardware-readiness-requirements.md)；[battle/hw-2 判决](../../battle/hw-2/verdict.md)、[D-007](../../docs/decisions/D-007.md) |
+| 承诺出处 | [REQ-HW-011](../../docs/planning/hardware-readiness-requirements.md)；[battle/hw-2 判决](../../battle/hw-2/verdict.md)、[D-007](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-007.md) |
 
 ## 现象
 
@@ -67,7 +67,7 @@ out/d.c:7:12: error: call to undeclared function 'str_len'; ISO C99 and later do
 ## 关联
 
 - [battle/hw-2](../../battle/hw-2/verdict.md)：J-1/J-2 均不成立，判决 `rejected`；
-- [D-007](../../docs/decisions/D-007.md)：决策记录（含失效条件）；
+- [D-007](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-007.md)：决策记录（含失效条件）；
 - [v0-PH-64 卡 §5](../../docs/phases/v0-PH-64/card.md)：T2 的证据行需在 fix 收口时追加注记。
 
 ## 复核（REV，2026-11-17）

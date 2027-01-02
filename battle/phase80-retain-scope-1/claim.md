@@ -295,7 +295,7 @@ exit=0
 
 ### 3.2 不利于 A（必须计入）
 
-- **U1 合同是 USER 签收的无条件句**：[D-013.md:33](../../docs/decisions/D-013.md#L33)
+- **U1 合同是 USER 签收的无条件句**：[D-013.md:33](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-013.md#L33)
   「重新赋值：先 retain 右值，再 release 旧值；」没有“仅当已初始化”的限定。A 要成立，必须先拿到
   USER 对限定版的签字（C-A3）；battle 判决本身不能替 USER 改合同。
 - **U2 上一轮 REV 已明确拒绝“已登记边界”作为收口依据**：
@@ -360,7 +360,7 @@ exit=0
 
 **B 最强论点（原文）**：
 
-1. [D-013.md:33](../../docs/decisions/D-013.md#L33)：「重新赋值：先 retain 右值，再 release 旧值；」——
+1. [D-013.md:33](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-013.md#L33)：「重新赋值：先 retain 右值，再 release 旧值；」——
    USER 2026-11-20 签收的 C-6 合同，无「已初始化」限定。
 2. [verdict:1018-1020](../../docs/reviews/2026-11-20-phase80-rev-verdict.md#L1018-L1020)：「这不是卡
    §7.9 明列的边界……而是 D-013 §3『字段赋值 / 重新赋值』的字面反例。」

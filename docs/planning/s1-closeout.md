@@ -6,7 +6,7 @@
 | 作者 | GLM（排期/文档执行者；[handoff](glm-handoff.md) H-02） |
 | 范围 | S1-05、S1-06 的收口口径与证据归集 |
 | 签收 | **已签**：S1-06 复核 REV `review-p42`（2026-12-12）；S1 收口 EDITOR `judge-p39-2`（2026-12-12） |
-| 依据 | [任务板](oo-task-board.md) §4 S1-03 交接记录 · [SH-181](../../issues/selfhost/sh181-strict-boundary-test-helpers.md) · [D-087](../decisions/D-087.md) §3 |
+| 依据 | [任务板](oo-task-board.md) §4 S1-03 交接记录 · [SH-181](../../issues/selfhost/sh181-strict-boundary-test-helpers.md) · [D-087](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-087.md) §3 |
 
 ## 1 S1 已完成部分（汇总）
 

@@ -6,7 +6,7 @@
 | 严重度 | P2（长期架构） |
 | 状态 | **open** |
 | 锚点 | `v1.7.0`，2026-12-11 |
-| 触发 | deferred（[D-088](../../docs/decisions/D-088.md) 四触发条件，满足其一即排窗） |
+| 触发 | deferred（[D-088](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-088.md) 四触发条件，满足其一即排窗） |
 | 窗口 | **P4 队列**（D-088 触发条件之一满足即定序；M3 收口后批间空隙优先——M3 provisional 05-11～05-29；D-24 2026-12-16 USER 批准） |
 | 来源 | [现代性评估](../../docs/reviews/2026-12-11-antigravity-modernity-evaluation.md) |
 

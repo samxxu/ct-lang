@@ -20,7 +20,7 @@ version-minor: 80
 > （回填 = v0-PH-81 收口），P-7.4-6 已在 S5b 用外部/独立副本 dry-run 关闭；C-7 回滚演练见 §7.7。
 > **前置**：P-7.3 最小垂直切片；v0-PH-79 切片表示收口 ✅；D-013 已签收。
 > **布局说明**：phase-ID 迁移已执行（DOC-74 / DOC-83，D-019），本卡位于 `docs/phases/v0-PH-80/card.md`。
-> **依据**：[提案 v2 §3/附录 C](../../proposals/pointer-free-v2.md)、[D-011](../../decisions/D-011.md)、
+> **依据**：[提案 v2 §3/附录 C](../../proposals/pointer-free-v2.md)、[D-011](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-011.md)、
 > [phase 安排](../../planning/pointer-free-phase-plan.md)。
 
 ## 0 卡片字段（冻结）
@@ -437,7 +437,7 @@ $ ./ret   -> after return s=2 r=2 / r after caller release data0=114            
 
 #### 7.9.7 字段 release 的登记边界（D-015，v0.80.3）
 
-按 [D-015](../../decisions/D-015.md) 的硬错路线，字段位置分三类：**自动 release**（确定定义）、
+按 [D-015](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-015.md) 的硬错路线，字段位置分三类：**自动 release**（确定定义）、
 **硬错**（无法证明）、**登记泄漏**（不可精确的别名形状）。逐条：
 
 | 形状 | 处置 | 去向 / 证据 |

@@ -84,7 +84,7 @@ AST 套件单跑就要 50–77 分钟）。
 ubuntu-gcc 85 分钟、ubuntu-clang-smoke 89 分钟、**macos-clang 130 分钟**，三个 job 全部
 success。本次改动后，SH-231 阶段 II 的 CI 队列重新有了完整的三平台绿证据。
 
-## 处置方向（2026-12-29 已裁决，battle `sh231-ci-budget` 判 C′ / [D-118](../../docs/decisions/D-118.md)）
+## 处置方向（2026-12-29 已裁决，battle `sh231-ci-budget` 判 C′ / [D-118](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-118.md)）
 
 > **USER 委托 battle 裁决（2026-12-29"你 battle 解决一下吧"）**。REQ/REV 取证与判词：
 > 红证 = `check-ast.sh` 11,062 行 / ~742 接入点 / 近月 152 commits 修改（只增不减实锤）

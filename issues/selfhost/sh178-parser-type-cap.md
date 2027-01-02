@@ -12,7 +12,7 @@ confirmed-by: REV `review-p42`（S0-07）
 
 ## 来源
 
-B6b 三条容量红之一：[oo-pre-reds.md](../../docs/planning/oo-pre-reds.md) #2、[D-087](../../docs/decisions/D-087.md) §9.2、[任务板](../../docs/planning/oo-task-board.md) S0-07。
+B6b 三条容量红之一：[oo-pre-reds.md](../../docs/planning/oo-pre-reds.md) #2、[D-087](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-087.md) §9.2、[任务板](../../docs/planning/oo-task-board.md) S0-07。
 决定口径：采用结构拆分 / companion，不接受 baseline 放宽（[pre-reds](../../docs/planning/oo-pre-reds.md)）。
 
 ## 复现（HEAD `c38f415f7`）
@@ -94,7 +94,7 @@ bash selfhost/check-ast.sh                       # 0 failed
 ## 关联
 
 - 同族：[SH-152](sh152-type-level-oo-gate.md)（类型级对象边界）、[SH-126](sh126-selfhost-large-unit-split-backlog.md)（大单元拆分）。
-- 上游：[D-087](../../docs/decisions/D-087.md) §9.2、[pre-reds](../../docs/planning/oo-pre-reds.md)、[任务板](../../docs/planning/oo-task-board.md)。
+- 上游：[D-087](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-087.md) §9.2、[pre-reds](../../docs/planning/oo-pre-reds.md)、[任务板](../../docs/planning/oo-task-board.md)。
 - 来源修复：`0ce3280a4`（SH-158）。
 
 ## 盘点（2026-12-14，S7-02 前置输入）

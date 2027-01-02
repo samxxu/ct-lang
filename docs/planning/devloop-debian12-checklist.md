@@ -1,8 +1,8 @@
 # dev-loop Debian 12 迁移清单（DEVLOOP-DEBIAN12）
 
 > 中文。对应卡面 [devloop-debian12-migration](../../issues/ci/devloop-debian12-migration.md)，
-> 口径依据 [D-131](../decisions/D-131.md)（验证线环境自适应）与
-> [D-137](../decisions/D-137.md)（双席并行 + 云端席启动程序）。
+> 口径依据 [D-131](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-131.md)（验证线环境自适应）与
+> [D-137](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-137.md)（双席并行 + 云端席启动程序）。
 
 ## A3 服务器环境清单
 
@@ -64,7 +64,7 @@ $ systemctl status com.ctlang.dev-loop.service com.ctlang.dev-loop.path
 ## 迁移记录（2027-01-02）
 
 - 切换日：2027-01-02（阿里云上海 Debian 12，云端 W1 席）。
-- 云端席影子自检 CLOUD-SHADOW-1 记录见 [D-137 附录二](../decisions/D-137.md)
+- 云端席影子自检 CLOUD-SHADOW-1 记录见 [D-137 附录二](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-137.md)
   （Debian 12 / gcc-12 12.2.0 / pi 1.12.0 / `git ls-remote` 可读 /
   systemd `ctlang-dev-loop-W1.service` active + heartbeat timer /
   只读门禁与夹具全绿；并发现 MAWK-FIX 已有独立卡）。

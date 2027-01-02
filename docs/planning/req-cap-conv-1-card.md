@@ -8,7 +8,7 @@
 | 性质 | **无 phase、不 bump**；只做 selfhost 结构收敛，不改语言特性、C ABI、诊断码/文本、用户可见行为、goldens 期望 |
 | 基线 | `v1.6.0` 线；计数基线取 `type-cap-baseline.tsv` 的 O7.0 快照 |
 | 依赖 | **O7.0 的 `tools/type_cap_report.py` 与 `tools/gates/type-cap-baseline.tsv`（`type-cap-baseline`）落地**；此前无法给出“真实方法数”与 only-down 基线，本卡不开工 |
-| 依据 | [D-067](../decisions/D-067.md) §2 B1 · [O7.0 裁定](../design/ref3c-o70-rulings.md) §1 · [REF-3c](ref3c-free-function-closeout.md) §2.4 B1 · [需求池](requirements-pool.md) |
+| 依据 | [D-067](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-067.md) §2 B1 · [O7.0 裁定](../design/ref3c-o70-rulings.md) §1 · [REF-3c](ref3c-free-function-closeout.md) §2.4 B1 · [需求池](requirements-pool.md) |
 | 卡外关系 | **不是 REF-3c 的出口，不由 REF-3c 承接**；REF-3c 只要求新增/增长面 ≤12，存量收敛在本卡 |
 | 估时 | **70–130 个工作日（C0 复核后重估）**（基数见 §3）；provisional `2027-07-06` 起，不承诺结束日期 |
 
@@ -98,7 +98,7 @@
 | ---: | --- | --- | --- |
 | R1 | 方法上限 | `check_type_caps` 的 `CAP = 12` 只对新增面可判；存量 31 型远超（`ParseSupport 84`、`Expr 71`） | 以 `type_cap_report` 真实计数为准；拆分后每型单独复核，不以 gate 旧的失真数字为依据 |
 | R2 | 递归 | 方法与自由函数一样不能自递归（Ct 固有方法无方法前向声明）；`LowerTypes`/`LowerExpr`/`LowerStmt`/`Parser` 等 12 个单元存在活跃递归 | 沿用 REF-3c 的规则：同单元互递归挂 `use` trait 拿 proto，纯自递归改显式栈；保持 DFS 顺序与输出逐字 |
-| R3 | method-on-temporary | 拆分/方法化会把部分调用变成对指针型临时接收者的调用（`EmitWriters.h.ct:1862` 一类） | 依赖 [LANG-61](../../issues/lang/lang-61-method-on-temporary.md) / [D-064](../decisions/D-064.md) 的接收者规则；超出规则面的调用点先停批，不夹带语言改动 |
+| R3 | method-on-temporary | 拆分/方法化会把部分调用变成对指针型临时接收者的调用（`EmitWriters.h.ct:1862` 一类） | 依赖 [LANG-61](../../issues/lang/lang-61-method-on-temporary.md) / [D-064](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-064.md) 的接收者规则；超出规则面的调用点先停批，不夹带语言改动 |
 | R4 | seed 漂移 | 拆分改内部 C 符号名与发射行数，seed 是冻结自举物 | `gen-seed.sh` + `MANIFEST` 与 unit 同 commit；每批两轮 `check-seed.sh`；报告中列出符号变更 |
 | R5 | 与 REF-3c 同文件单写者 | 两卡会触碰同一批 `selfhost/ct-ast` 文件；REF-3c O7.x 在 2027-04 前占队列 | 按 [selfhost 单写者队列](selfhost-writer-queue.md) 串行；本卡在 REF-3c.11 收口后开窗，不并行改同一 subsystem |
 

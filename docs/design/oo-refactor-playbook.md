@@ -1,6 +1,6 @@
 # OO 重构 Playbook（2026-12-11）
 
-> 状态：规则文本已定；批量改造授权见 [D-087](../decisions/D-087.md)（2026-12-11，EDITOR 代签；USER 授权）。
+> 状态：规则文本已定；批量改造授权见 [D-087](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-087.md)（2026-12-11，EDITOR 代签；USER 授权）。
 
 ## 1 目的
 

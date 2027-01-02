@@ -1,6 +1,6 @@
 # REF-1 — selfhost 重构 W0–W6（完成，带登记例外；W9–W12 已移出 REF-2）
 
-> **状态：REF-1 完成（带登记例外，2026-12-07，用户选 A）**：W0 已收口；W1「P0 交付」、W2「P1 交付」、W3「P2 交付」、W4「P3 交付」、W5「P4 交付」（记录式，2026-12-05）已达成；W6 判「G1 交付」（记录式，2026-12-06）；R6-2c（build deps 11→4）S1–S6 已交付、R6-2d 尾项已交付（2026-12-07）。**登记例外**：[D-052](../decisions/D-052.md) 把 `Symbols` 生成头外部函数签为 **112 只降不升**（D-045 的 10 是 REF-2 终局）；[D-053](../decisions/D-053.md) 把 `--two-instance` 的完成证据限定为 **25 行类型夹具**（真 `*_new` 双实例归 REF-2）。**W9–W12 与 E5-8 已移出 REF-1**，由 [REF-2 / v1.3.4 计划](ref2-v134-plan.md) 承接；**REF-2 W12（2026-12-07）已清偿两条例外**（Symbols 10、30/6 真双实例、全量 DoD 绿），REF-1 的历史完成口径不回改。
+> **状态：REF-1 完成（带登记例外，2026-12-07，用户选 A）**：W0 已收口；W1「P0 交付」、W2「P1 交付」、W3「P2 交付」、W4「P3 交付」、W5「P4 交付」（记录式，2026-12-05）已达成；W6 判「G1 交付」（记录式，2026-12-06）；R6-2c（build deps 11→4）S1–S6 已交付、R6-2d 尾项已交付（2026-12-07）。**登记例外**：[D-052](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-052.md) 把 `Symbols` 生成头外部函数签为 **112 只降不升**（D-045 的 10 是 REF-2 终局）；[D-053](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-053.md) 把 `--two-instance` 的完成证据限定为 **25 行类型夹具**（真 `*_new` 双实例归 REF-2）。**W9–W12 与 E5-8 已移出 REF-1**，由 [REF-2 / v1.3.4 计划](ref2-v134-plan.md) 承接；**REF-2 W12（2026-12-07）已清偿两条例外**（Symbols 10、30/6 真双实例、全量 DoD 绿），REF-1 的历史完成口径不回改。
 > **REF-1 是维护工作流，不占 phase、不 bump 版本；完成时版本 `1.3.3`（HEAD `c4918eecc`）；REF-2 收口版本 `1.3.4`。**
 > **性质**：REF-1 是 selfhost 重构（方案 P0–P5 的波门），不是新语言特性批；不改用户语法、C ABI、诊断码。
 > **Owner**：REQ（工作流口径/版本）· ARCH（方案/ADR/边界）· DEV（实现）· VERIFY（红证/验收）·
@@ -25,7 +25,7 @@
 | 闸 | 内容 | 现状 |
 | --- | --- | --- |
 | 前置版本 | `v1.3.1` 已发布（tag → `2d444630f`）；`v1.3.2` 已发布（`f6c3c331f`）；`v1.3.3` 已发布（tag → `e7cfb33f5`）；`v1-PH-3` 已收口 | 已满足 |
-| 决策 | [D-040](../decisions/D-040.md)（D1–D4 + G1 澄清）已 accepted；[D-046](../decisions/D-046.md)（P2 机械 call-site 例外）记录式 accepted；[D-047](../decisions/D-047.md)（R5-4 后移 W6）记录式 accepted；[D-052](../decisions/D-052.md)/[D-053](../decisions/D-053.md)（REF-1 登记例外）记录式 accepted | 已满足（D-046/D-047/用户自然人补签待） |
+| 决策 | [D-040](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-040.md)（D1–D4 + G1 澄清）已 accepted；[D-046](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-046.md)（P2 机械 call-site 例外）记录式 accepted；[D-047](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-047.md)（R5-4 后移 W6）记录式 accepted；[D-052](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-052.md)/[D-053](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-053.md)（REF-1 登记例外）记录式 accepted | 已满足（D-046/D-047/用户自然人补签待） |
 | 治理物 | [J-1 spec](ref1-j1-spec.md) · [J-8/J-11/J-12](ref1-governance.md) · 卡/账本/roadmap | 已落，签收待补 |
 | 编号 | 归 `v1-PH-3` 第三阶段；不新增 phase | 已改 |
 | 版本 | **不 bump**；完成时 1.3.3；不需要 V-1 偏离 | 已确认 |
@@ -52,7 +52,7 @@
 > W9–W12（替代 SH-126 B3 的 ADR、22 registry / 真双实例、74 入口 / 2,014 调用迁移、收口）
 > 已于 2026-12-07 整体移出 REF-1，归 [REF-2 / v1.3.4 计划](ref2-v134-plan.md)；本卡不再持有
 > 这些任务，也不把它们作为 REF-1 的退出判据。REF-1 的未达项由
-> [D-052](../decisions/D-052.md)（Symbols 112 只降不升）与 [D-053](../decisions/D-053.md)
+> [D-052](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-052.md)（Symbols 112 只降不升）与 [D-053](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-053.md)
 > （`--two-instance` 25 行夹具）登记为例外，REF-2 承接 10 与真双实例的终局。
 
 ## 3 退出判据
@@ -90,15 +90,15 @@
 
 > **REF-1 完成口径（EDITOR/REQ 记录式，2026-12-07；用户选 A）**：REF-1 判
 > **「完成（带登记例外）」**：E5-1…E5-7 按记录式证据成立（E5-7 六项 + 反向 import 0）；
-> [D-052](../decisions/D-052.md) 把 `Symbols` 生成头外部函数签为 **112 只降不升**
-> （D-045 的 10 归 REF-2 W11/W12），[D-053](../decisions/D-053.md) 把 `--two-instance`
+> [D-052](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-052.md) 把 `Symbols` 生成头外部函数签为 **112 只降不升**
+> （D-045 的 10 归 REF-2 W11/W12），[D-053](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-053.md) 把 `--two-instance`
 > 的完成证据限定为 **25 行类型夹具**（真 `*_new` 双实例归 REF-2 W10）。**不写「全量 DoD
 > 全绿」、不写「重构完成」**：例外是登记债，不是已达成项；E5-8/W9–W12 移出 REF-1。
 > 时点：HEAD `c4918eecc`，版本 `1.3.3`，不 bump/tag/push。用户 2026-12-07 选择 A
 > （签收例外完成 REF-1）。
 
 > **E5-6 口径（EDITOR/REQ 记录式，2026-12-05）**：E5-6 的 `fn_size.py --all --max 250`
-> 是 [D-040](../decisions/D-040.md) §4 与 [路线 §2.2](selfhost-refactor-roadmap.md) 的
+> 是 [D-040](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-040.md) §4 与 [路线 §2.2](selfhost-refactor-roadmap.md) 的
 > **W6 全量终局口径**；W5 按路线 §2.2「本波触及对象」判。实测：基线 `ff1d13a2a` 有
 > **29** 个 >250，W5 结清 4 个（R5-1 的 `lw_expr_body`/`em_expr_mcall`、R5-3 的
 > `lw_pw_expr`/`lw_pw_stmt`），HEAD `44bcc4514` 余 **25** 个清单外存量，全部归 W6。
@@ -110,7 +110,7 @@
 > + 反向 import** 判定，HEAD `3f7fbe48b` 全部 rc=0：14 目录/14 `module.toml`、
 > 111 单元/14 模块/0 环、`types.tsv` 308 行/无空壳、`--limits 12/12` 零违规、
 > 2,125 函数 ≤250、四类直读 0、`check_revdep --expect 0 --no-whitelist` observed=0。
-> **R6-2c（build deps 11→4）不属于 [D-040](../decisions/D-040.md) D2 的 G1 四项**
+> **R6-2c（build deps 11→4）不属于 [D-040](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-040.md) D2 的 G1 四项**
 > （14 目录 + 每模块 `module.toml` + 无反向 import + 旧目录消失），它是路线 R6-2
 > 的 P5 后续，转 [R6-2c 独立立项](ref1-r6-2c-project.md)；因此 **G1 交付成立，
 > 但 R6-2c 未做、不签「P5 交付」、不声称收口**（本段为 2026-12-06 时点；
@@ -144,7 +144,7 @@
 
 | 项 | 交付物 | 状态 |
 | --- | --- | --- |
-| R0-1 | [D-040](../decisions/D-040.md)（D1–D4，盖用户 2026-12-04 批准事实） | ✅ 已落；EDITOR 落盘待签 |
+| R0-1 | [D-040](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-040.md)（D1–D4，盖用户 2026-12-04 批准事实） | ✅ 已落；EDITOR 落盘待签 |
 | R0-2 | [ref1-j1-spec](ref1-j1-spec.md)（三脚本规格 + J-4 迁移面） | ✅ 已落；VERIFY 复算待签 |
 | R0-3 | [ref1-governance](ref1-governance.md)（J-8 / J-11 / J-12） | ✅ 已落；EDITOR 签收待补 |
 | R0-4 | 本工作流 + 账本行 + roadmap 行（W0 已收口（2026-12-04）） | ✅ 已落；REQ 已签收 |
@@ -166,7 +166,7 @@
   `--two-instance`；版本仍 **1.3.2**；生成头外部函数与 singleton 双实例债如实保留，
   仍不写「重构完成」（完成前时点记录）。
 - 2026-12-07：**REF-1 完成（带登记例外，用户选 A）**；完成时版本 **1.3.3**；
-  [D-052](../decisions/D-052.md) 签 Symbols 112 只降不升、[D-053](../decisions/D-053.md)
+  [D-052](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-052.md) 签 Symbols 112 只降不升、[D-053](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-053.md)
   签 `--two-instance` 25 行夹具；W9–W12/E5-8 移出至 [REF-2 / v1.3.4](ref2-v134-plan.md)；
   仍不写「全量 DoD 全绿」/「重构完成」，不 bump/tag/push。
 
@@ -185,7 +185,7 @@
   绿；但 D-045 的生成头外部函数计数与 singleton host 的真双实例构造仍是设计债，
   D1 参考数只记录。不写「重构完成」，不签「P5 交付」。
 - **2026-12-07 REF-1 完成口径**：G1 交付 + R6-2c 完成 + R6-2d 完成；D-045 的
-  Symbols 10 与真双实例由 [D-052](../decisions/D-052.md)/[D-053](../decisions/D-053.md)
+  Symbols 10 与真双实例由 [D-052](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-052.md)/[D-053](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-053.md)
   登记为例外，归 [REF-2](ref2-v134-plan.md)。REF-1 可写「完成（带登记例外）」；
   **「重构完成」仍不写**（全量 DoD 未全绿，例外是登记债）。
 - 判定输入：J-1 三套命令 + J-12 签收行；口头确认/卡面备注/提交正文不能替代。
@@ -204,7 +204,7 @@
 
 - 不在本阶段设文件大小门禁；不按行数硬切文件（D-040 D1）。
 - 不做宿主不透明化；不把叶子完成写成不透明化完成（D-040 D3）。
-- 不把 P2 扩散到 emit/LIR 的发射/降级行为；[D-046](../decisions/D-046.md) 只允许 8 文件机械 call-site；不把 G2 31 写成承诺（D-040 D2/D4）。
+- 不把 P2 扩散到 emit/LIR 的发射/降级行为；[D-046](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-046.md) 只允许 8 文件机械 call-site；不把 G2 31 写成承诺（D-040 D2/D4）。
 - 不用空壳模块、转发层或 `// TODO` 换位置；不为收口放宽阈值。
 - 不为 REF-1 bump 任何版本；版本保持 1.3.2，W6 只判「G1 交付」。
 
@@ -219,17 +219,17 @@
 - 2026-12-05：W4 REVIEW 复核：E5-5 机械判据通过；**W4「P3 交付」（记录式）**——VERIFY/EDITOR/REQ 按证据记录，T-7 映射落库、回滚 6/6、R4-2 口径改 635；用户/自然人补签待，不写「W4 收口」。见 [W4 报告](ref1-w4-report.md)、[回滚演练](ref1-w4-rollback.md)、[W4 REV](../reviews/2026-12-05-ref1-w4-rev.md)。
 - 2026-12-05：W5 REVIEW 复核：E5-6 机械判据通过（巨函数 891→106 / 660→27、`Emitter` 12/14、`LowerSession` 6、`g_lir_out` 0、types 282、直读 2,261/3,000；J-7 3/3、LIR 87/0、check-all 10 道）；**「P4 交付」不签**——R5-4 未做且属 D-040 D4.1/D4.2 的 P4 范围、HEAD 无 D-047，T-7 的 R5-2/R5-3 `baseline` 为旧链（映射 3/3 待 J-12 接受），E5-6 `--all` 字面红，VERIFY/EDITOR/REQ/ARCH 与回滚未齐。只写「P4 部分交付」。见 [W5 报告](ref1-w5-report.md)、[W5 REV](../reviews/2026-12-05-ref1-w5-rev.md)、[T-7 映射](ref1-w5-t7-baseline-map.tsv)。
 - 2026-12-06：W6 继续（worktree `wt-ref1w6b`，基线 `15b14d33d`）：R6-2a（`load_unit` 448→171、`br_options` 367→122）、R6-2b（`Module` 50→12 方法）、R6-DOD（`->sup->` 2,261→0，`CallSite` 容量 2048→4096）、`emit_impls` 532→193 交付；**G1 交付仍未达成**（19 模块/1 cycle、284 类型、49 项类型超限、21 个函数 >250；R6-2c 的 build 依赖收口、14 目录迁移、108 类型与 module cycle 未做）。版本仍 1.3.1，不写「收口」，见 [W6 报告](ref1-w6-report.md)。
-- 2026-12-05：W5 整改轮：**W5「P4 交付」（记录式）**——[D-047](../decisions/D-047.md) 把 R5-4 后移 W6 的 R6-4a（R6-4 前结清），W5 的 R5-4 豁免；T-7 映射由 J-12 接受（父子 3/3、红树 3/3 rc=1）；E5-6 口径按「本波触及对象」，`--all` 字面余 25 个存量归 W6（基线 29 − W5 结清 4）；单批回滚 3/3（[回滚演练](ref1-w5-rollback.md)）；VERIFY/EDITOR/REQ 按证据记录。不写「W5 收口」，用户/自然人补签待。
+- 2026-12-05：W5 整改轮：**W5「P4 交付」（记录式）**——[D-047](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-047.md) 把 R5-4 后移 W6 的 R6-4a（R6-4 前结清），W5 的 R5-4 豁免；T-7 映射由 J-12 接受（父子 3/3、红树 3/3 rc=1）；E5-6 口径按「本波触及对象」，`--all` 字面余 25 个存量归 W6（基线 29 − W5 结清 4）；单批回滚 3/3（[回滚演练](ref1-w5-rollback.md)）；VERIFY/EDITOR/REQ 按证据记录。不写「W5 收口」，用户/自然人补签待。
 - 2026-12-04：W0 五项治理物落盘；本工作流只记录 W0 已收口（2026-12-04），W0 签收（EDITOR/REQ/VERIFY；REVIEW 已于 2026-12-04 签）与
   V-1 deviation 签字仍待补。
-- 2026-12-06：W6 继续（worktree `wt-ref1w6c`，基线 `f95d90c32`）：R6-types 类型口径审计——`kind=row` 按 `types.tsv` 豁免、`--limits` 只约束 value/session/host，超限 49→13；**108 与 284 的口径冲突落 [D-048](../decisions/D-048.md)（proposed，REQ/EDITOR 待裁定）**。R6-cycle 断环：`Verifier` 按 TIR/LIR checkpoint 拆为 `backend/verify/Verifier.h.ct`（tir）与 `backend/lir/LirExpect.type.ct`（lir），8 条环 pin 撤除，`--check --recursive` **1→0 cycle**（109 单元）；D-049 proposed。**G1 交付仍未达成**（`--tree` 红：19 个 module.toml / 旧目录仍在；284 类型；13 项类型超限；21 个函数 >250；R6-2c 与 14 目录迁移未做）。版本仍 1.3.1，不写「收口」，见 [W6c 报告](ref1-w6c-report.md)。
-- 2026-12-06：W6d（worktree `wt-ref1w6d`，基线 `cc48bdff5`）：[D-048](../decisions/D-048.md) 与
-  [D-049](../decisions/D-049.md) 记录式签收。D-048 REQ 裁定选 **B**：①`.ct` 单元数 108–109；
+- 2026-12-06：W6 继续（worktree `wt-ref1w6c`，基线 `f95d90c32`）：R6-types 类型口径审计——`kind=row` 按 `types.tsv` 豁免、`--limits` 只约束 value/session/host，超限 49→13；**108 与 284 的口径冲突落 [D-048](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-048.md)（proposed，REQ/EDITOR 待裁定）**。R6-cycle 断环：`Verifier` 按 TIR/LIR checkpoint 拆为 `backend/verify/Verifier.h.ct`（tir）与 `backend/lir/LirExpect.type.ct`（lir），8 条环 pin 撤除，`--check --recursive` **1→0 cycle**（109 单元）；D-049 proposed。**G1 交付仍未达成**（`--tree` 红：19 个 module.toml / 旧目录仍在；284 类型；13 项类型超限；21 个函数 >250；R6-2c 与 14 目录迁移未做）。版本仍 1.3.1，不写「收口」，见 [W6c 报告](ref1-w6c-report.md)。
+- 2026-12-06：W6d（worktree `wt-ref1w6d`，基线 `cc48bdff5`）：[D-048](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-048.md) 与
+  [D-049](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-049.md) 记录式签收。D-048 REQ 裁定选 **B**：①`.ct` 单元数 108–109；
   ②`types.tsv` 284 行如实钉（只降不升棘轮），108 不再当作声明行数；EDITOR 确认 `kind=row`
   字段与方法一并豁免、`rows` 仍受 `--types` 校验。D-049 EDITOR/REQ 确认按 checkpoint 拆分
   （`Verifier`→tir、`LirExpect`→lir）不改变 14 模块集合。**G1 交付仍未达成**；版本仍 1.3.1。
-- 2026-12-06：W6d（worktree `wt-ref1w6d`，基线 `cc48bdff5`）：[D-048](../decisions/D-048.md) 选 **B**
-  （108 为 `.ct` 单元数、`types.tsv` 284 如实钉）与 [D-049](../decisions/D-049.md) 记录式签收；
+- 2026-12-06：W6d（worktree `wt-ref1w6d`，基线 `cc48bdff5`）：[D-048](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-048.md) 选 **B**
+  （108 为 `.ct` 单元数、`types.tsv` 284 如实钉）与 [D-049](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-049.md) 记录式签收；
   **19 份 module.toml / 4 个旧阶段目录物理迁移为 14 个模块目录**（108 `.h.ct` + `main.ct`，93 条
   namespace、1,148 条旧 import/限定引用重写，`--tree` 绿）；`pkg_index_refresh` 450→≤250。
   **G1 交付仍未达成**：R6-2c 未开工、函数 >250 余 20 个、13 条类型超限未拆；版本仍 1.3.1，
@@ -267,7 +267,7 @@
   总数 56→32）。新增 `tools/ref1-revdep-whitelist.tsv` +
   `tools/layering_check.py` 的白名单/stale 判定 + `test/ref1/check_revdep.py`
   夹具；`grammar → semantics` 进入 `FORBIDDEN`，新反向 import 与 stale 行都红。
-  [D-051](../decisions/D-051.md)（proposed）记录 31 条为“显式承认、只降不升”的债，
+  [D-051](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-051.md)（proposed）记录 31 条为“显式承认、只降不升”的债，
   拆除计划 R6-revdep-2（`mem_path` 纯数据入口）与 R6-invert-checker。**R6-2c 未开工**：
   `build` deps 仍 11，`Module.h.ct` 6,581 行对 7 个非目标模块有 1,024 处限定引用，
   不改 deps 造假。**E5-7 反向 import 项仍红，G1 交付仍未达成**；版本仍 1.3.1，
@@ -290,7 +290,7 @@
   docs/g1/g6/g8 全绿。**「G1 交付」（记录式）按 D-040 D2 四项成立**；
   **R6-2c 不属 G1 必要条件，转 P5 后续独立立项；R6-2c 未做，P5 交付不签。**
   （上条 W8 的「G1 仍不成立」是按 R6-2c 口径的自述；本条按 D-040 D2 纠正。）
-  [D-051](../decisions/D-051.md) 改 accepted（记录式），白名单机制保留为空表守卫。
+  [D-051](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-051.md) 改 accepted（记录式），白名单机制保留为空表守卫。
   `--exports`/`--two-instance` 不在 E5-7 命令列，登记为 G1 后债。版本仍
   1.3.1，不 bump/tag/push；用户/自然人补签待。见
   [G1 REV](../reviews/2026-12-06-ref1-g1-rev.md)。
@@ -344,9 +344,9 @@
   [R6-2c REV](../reviews/2026-12-07-ref1-completion-rev.md)。
 - 2026-12-07：**REF-1 完成（带登记例外，用户选 A）**（worktree `wt-ref2plan`，分支
   `issue/ref2plan`，完成时 HEAD `c4918eecc`，版本 `1.3.3`）：G1 交付（2026-12-06）+
-  R6-2c 完成 + R6-2d 完成已记录；[D-052](../decisions/D-052.md) 把 `Symbols` 生成头
+  R6-2c 完成 + R6-2d 完成已记录；[D-052](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-052.md) 把 `Symbols` 生成头
   外部函数签为 **112 只降不升**（Lexer 6 / Arena 5 已达标；10 归 REF-2），
-  [D-053](../decisions/D-053.md) 把 `--two-instance` 的完成证据限定为 **25 行类型夹具**
+  [D-053](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-053.md) 把 `--two-instance` 的完成证据限定为 **25 行类型夹具**
   （真 `*_new` 双实例归 REF-2 W10）。**W9–W12 与 E5-8 移出 REF-1**，归
   [REF-2 / v1.3.4 计划](ref2-v134-plan.md)；REF-1 只写「完成（带登记例外）」，
   **不写「全量 DoD 全绿」/「重构完成」**。版本 1.3.3 不变，不 bump/tag/push。

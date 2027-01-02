@@ -32,10 +32,10 @@ a build artefact of the `ct-pkg/index` repository.
 | Form | Fields | Current status |
 | --- | --- | --- |
 | **Six fields** (current) | `name version publisher git-url tag sha256:<hex>` | Can land in the shared store; the external `std` example line is six fields (this repository no longer embeds it) |
-| **Five fields** (old line) | `name version git-url tag sha256:<hex>` | A **per-line hard error** (item 5 of [D-014（中文）](decisions/D-014.md)): a request that hits one fails and is told to use six fields; the other six-field lines are unaffected |
+| **Five fields** (old line) | `name version git-url tag sha256:<hex>` | A **per-line hard error** (item 5 of [D-014（中文）](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-014.md)): a request that hits one fails and is told to use six fields; the other six-field lines are unaffected |
 
 Implementation status (v0.83.0): when `ct get`'s index lookup hits an old five-field line it is
-a hard error (item 5 of [D-014（中文）](decisions/D-014.md)); `ct index verify` scans the whole
+a hard error (item 5 of [D-014（中文）](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-014.md)); `ct index verify` scans the whole
 index read-only and reports old and bad lines per line (contract v1 §4.4,
 [v0-PH-83（中文）](phases/v0-PH-83/card.md)). The generator side has stopped producing new
 five-field lines; clearing the old lines in the index repository is a publishing prerequisite.

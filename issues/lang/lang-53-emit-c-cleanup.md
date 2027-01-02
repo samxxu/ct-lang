@@ -8,10 +8,10 @@
 | 锚点 | v1.3.0 发布后复核：U2 用户段 `extern` 声明无定义；compile 模式 `ct hello.ct --emit-c=single` 约 910 行；用户单元仍整发 |
 | 状态 | **verified** |
 | 窗口 | **1.3.1（已交付）**（[v1-PH-3 第二阶段](../../docs/phases/v1-PH-3/card.md)；原 `1.4.0` 已于 2026-12-04 并入，phase 4 暂不排期） |
-| blocked-by | 空（[D-038](../../docs/decisions/D-038.md) 已授权自用面裁剪；`--lib` 契约面不动） |
+| blocked-by | 空（[D-038](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-038.md) 已授权自用面裁剪；`--lib` 契约面不动） |
 | 负责人 | REQ（口径）；DEV（发射器/LModulePlan/缓存）；VERIFY（声明/定义、缓存、体积）；REV（golden 签收） |
 | 依据 | [REQ-EMITSIZE-1](../../docs/planning/requirements-pool.md#req-emitsize-1--生成-c-的体积必须与真实依赖成比例) 的已知边界；[DCE 复核](../../docs/reviews/2026-12-04-dce-batch-rev.md) U2/compile 模式/用户单元三项；[LANG-53 REV 复核](../../docs/reviews/2026-12-04-lang53-rev.md)（`6761f225f`）；[LANG-52](lang-52-print-data-channel.md) 后的 `print/println` 数据路径已无格式化 kernel |
-| 关联 | [SH-133](../selfhost/sh133-emit-c-dead-code-elimination.md)、[SH-135](../selfhost/sh135-default-build-dead-code-elimination.md)、[D-038](../../docs/decisions/D-038.md)、[TEST-31](../testing/test31-emit-size-budget.md)、[TEST-32](../testing/test32-lib-contract-full-surface.md) |
+| 关联 | [SH-133](../selfhost/sh133-emit-c-dead-code-elimination.md)、[SH-135](../selfhost/sh135-default-build-dead-code-elimination.md)、[D-038](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-038.md)、[TEST-31](../testing/test31-emit-size-budget.md)、[TEST-32](../testing/test32-lib-contract-full-surface.md) |
 
 ## 1 背景
 

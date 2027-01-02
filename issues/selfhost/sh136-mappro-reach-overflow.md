@@ -10,7 +10,7 @@
 | 窗口 | v1.2.6 fix（版本位不动，仍 1.2.6；seed 重新生成） |
 | 负责人 | DEV（模块层修复 + seed）；REV（越界/释放路径复核）；VERIFY（sanitizer 红绿） |
 | 依据 | [SH-135](sh135-default-build-dead-code-elimination.md) §9：默认自举构建在 ASan/UBSan 下暴露 `ct_spell_plan_add_mappro` 的 `int reach[MAX_UNITS]` 栈溢出；本卡单独立案修复 |
-| 关联 | [SH-135](sh135-default-build-dead-code-elimination.md)、[SH-126](sh126-selfhost-large-unit-split-backlog.md)（S1a-0 C1 单元表倍增）、[D-033](../../docs/decisions/D-033.md)（Q-7 map prologue） |
+| 关联 | [SH-135](sh135-default-build-dead-code-elimination.md)、[SH-126](sh126-selfhost-large-unit-split-backlog.md)（S1a-0 C1 单元表倍增）、[D-033](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-033.md)（Q-7 map prologue） |
 
 ## 1 现象与根因
 

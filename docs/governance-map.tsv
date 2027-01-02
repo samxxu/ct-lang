@@ -4,7 +4,7 @@
 # 列（TAB 分隔）：local_path	governance_url	state(planned|migrated)
 docs/planning/master-schedule.md	https://github.com/samxxu/ct-governance/blob/main/docs/planning/master-schedule.md	migrated
 docs/modern-oo-gap.md	https://github.com/samxxu/ct-governance/blob/main/docs/modern-oo-gap.md	migrated
-docs/decisions/	https://github.com/samxxu/ct-governance/tree/main/docs/decisions/	planned
+docs/decisions/	https://github.com/samxxu/ct-governance/tree/main/docs/decisions/	migrated
 docs/proposals/	https://github.com/samxxu/ct-governance/tree/main/docs/proposals/	planned
 docs/review/	https://github.com/samxxu/ct-governance/tree/main/docs/review/	planned
 docs/planning/j6-evidence/	https://github.com/samxxu/ct-governance/tree/main/docs/planning/j6-evidence/	planned

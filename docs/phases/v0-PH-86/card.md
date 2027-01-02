@@ -11,7 +11,7 @@ version-minor: 86
 > **签收：EDITOR 2026-11-21**（主编统一签收；卡作者 REQ）。
 > **施工闸门**：v0-PH-85 已收口（v0.85.0，E85-2 有条件通过/D-018）；本卡按 D-018 的
 > per-function 结论执行。
-> **前置**：v0-PH-85；[D-017](../../decisions/D-017.md)（两级判据、token `Str` 生命周期）。
+> **前置**：v0-PH-85；[D-017](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-017.md)（两级判据、token `Str` 生命周期）。
 > **布局说明**：phase-ID 迁移已执行（DOC-74 / DOC-83，D-019），本卡位于 `docs/phases/v0-PH-86/card.md`。
 
 ## 0 卡片字段（冻结）

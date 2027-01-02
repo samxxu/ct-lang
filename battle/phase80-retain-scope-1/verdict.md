@@ -50,7 +50,7 @@
 
 | J | 争点 | 判决 | 依据（条款 / 证据） |
 | --- | --- | --- | --- |
-| J-1 | D-013 §3 的「字段赋值 / 重新赋值」在 HEAD 是否已允许「已登记泄漏」 | **B** | [D-013:33](../../docs/decisions/D-013.md#L33)「重新赋值：先 retain 右值，再 release 旧值；」是 USER 签收的无条件句；`docs/decisions/` 无任何限定字段重赋的记录（§8）。A 的 C-A3 自己也要求「新 decision + USER 签收」，该记录在 HEAD 不存在（A 的 F1 承认） |
+| J-1 | D-013 §3 的「字段赋值 / 重新赋值」在 HEAD 是否已允许「已登记泄漏」 | **B** | [D-013:33](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-013.md#L33)「重新赋值：先 retain 右值，再 release 旧值；」是 USER 签收的无条件句；`docs/decisions/` 无任何限定字段重赋的记录（§8）。A 的 C-A3 自己也要求「新 decision + USER 签收」，该记录在 HEAD 不存在（A 的 F1 承认） |
 | J-2 | A 的「保守 release（无 UAF/SEGV）」在其 HEAD 原型上是否已结构性成立 | **B（未满足）** | A 的 E1-5 只实现 C-A1 的第 1 条（汇合丢弃），`+15/−5`；C-A1 的 owner 化键、基址重绑清除、整结构体赋值清除、箭头基址关闭 / 取址降级、`goto` 硬错均未实现（[claim.md:216-245](claim.md#L216-L245)、[claim.md:392-393](claim.md#L392-L393)）。本席在其原型上实测 `field_shadow` SEGV、`field_ptr live=2`（§1.2）。**A 的“无 UAF”在 HEAD 为假，不只是合同问题** |
 | J-3 | R6a 是否真实 | **双方一致（成立）** | 生成的 C 明确读未初始化字段再 `String_release`（HEAD `field_branch0.c:1813`；§1.2）。运行期是否 SEGV 随栈变化，但“release 未定义存储”是稳定的结构性事实 |
 | J-4 | R6b 是否真实且随迭代增长 | **双方一致（成立）** | 同一组 `field_loop0` / `field_loop_bare`：HEAD `final live=2`，N 次循环泄漏 N−1（§1.2） |
@@ -80,7 +80,7 @@
 
 **(a) A 的收口条件是对 D-013 §3 的改写，不是满足。** D-013 §3 把「字段赋值」放进自动 retain 的
 承诺面，并逐字写「重新赋值：先 retain 右值，再 release 旧值」
-（[D-013:33](../../docs/decisions/D-013.md#L33)）。A 的 C-A2 允许循环重赋 N−1 泄漏，C-A3 要求新
+（[D-013:33](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-013.md#L33)）。A 的 C-A2 允许循环重赋 N−1 泄漏，C-A3 要求新
 decision 把该句限定为「仅当 C-A1 标记成立」；这在 HEAD 没有发生。A 自己把 F1 写成「USER 拒绝签
 C-A3，A 不成立」，所以 A 至多是**有条件方案**，不是 PH-80 现在可以据以收口的判据。裁判不能替 USER
 签，REV 也不能在合同未改时把 SH-102 置 `verified`。

@@ -5,7 +5,7 @@
 > Chinese is normative. This English mirror is informative only; where the two differ,
 > the Chinese text wins.
 >
-> Artefact format since v0-PH-83 · **current version 1.5.0** · contract [§4.4（中文）](planning/ct-pkg-get-contract.md), item 6 of [D-014（中文）](decisions/D-014.md)
+> Artefact format since v0-PH-83 · **current version 1.5.0** · contract [§4.4（中文）](planning/ct-pkg-get-contract.md), item 6 of [D-014（中文）](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-014.md)
 
 Every MINOR release ships one Linux x64 artefact, used by the `ct-pkg/index` CI and by users who
 pin a version without installing from source. The artefact **is not committed to git**

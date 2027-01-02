@@ -465,7 +465,7 @@ p85m0: 4 passed, 0 failed               rc=0
 
 ### R3 F3：D-018 与口径（通过）
 
-[D-018](../decisions/D-018.md) 存在，字段齐全：
+[D-018](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-018.md) 存在，字段齐全：
 
 ```console
 $ sed -n '1,10p' docs/decisions/D-018.md

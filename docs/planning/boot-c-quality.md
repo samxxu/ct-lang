@@ -3,16 +3,16 @@
 | 项 | 值 |
 | --- | --- |
 | 基线 | `v1.7.0` tag `d667b3d7d` 的生成 C |
-| Owner | 见 [D-086](../decisions/D-086.md)：dev-v136 / evidence-p39-2 / review-p42 |
+| Owner | 见 [D-086](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-086.md)：dev-v136 / evidence-p39-2 / review-p42 |
 | 状态 | 已交付（2026-12-31，BOOT-C-B3/CQ-1）：`selfhost/check-c-quality.sh` 接 gate 16 |
 | 对象 | `bootstrap/ct-ast/**/*.c` / `*.h`（不含 `.abi.*`、`.shim.*`、第三方） |
 | 门禁 | `selfhost/check-all.sh` 第 16 道 `check-c-quality.sh` |
 | 原则 | 不手改 bootstrap；finding → emitter/Ct 源；硬/软分离 |
-| B1 策略 | [D-078](../decisions/D-078.md)：基础 -Werror 硬；严格告警 baseline |
-| B2 策略 | [D-079](../decisions/D-079.md)：P1 硬、P2 baseline、unconfirmed 单列 |
-| 算法质量 | [D-083](../decisions/D-083.md)：8 个热点 + ALG + 基准；试点后扩充到所有 |
-| CQ-1 | [D-084](../decisions/D-084.md)：报告+棘轮，不硬红 |
-| 执行决策 | [D-085](../decisions/D-085.md)：禁用 API/CERT 映射/tools 归属/owner |
+| B1 策略 | [D-078](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-078.md)：基础 -Werror 硬；严格告警 baseline |
+| B2 策略 | [D-079](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-079.md)：P1 硬、P2 baseline、unconfirmed 单列 |
+| 算法质量 | [D-083](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-083.md)：8 个热点 + ALG + 基准；试点后扩充到所有 |
+| CQ-1 | [D-084](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-084.md)：报告+棘轮，不硬红 |
+| 执行决策 | [D-085](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-085.md)：禁用 API/CERT 映射/tools 归属/owner |
 
 ## 1 硬门禁
 

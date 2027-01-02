@@ -215,7 +215,7 @@ hard gates 后断言该行必须是 `ok`（skip 即失败），并用 `if: alway
 
 ## 处置（2026-12-16，D-103）
 
-USER 已购 RP2040 Pico（H0 冻结为 REQ-HW-020 pilot 主板，[D-103](../../docs/decisions/D-103.md)）。
+USER 已购 RP2040 Pico（H0 冻结为 REQ-HW-020 pilot 主板，[D-103](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-103.md)）。
 **T22-H 保持 `deferred`**：到货板非 STM32F4 等价板，`dma.c` 的 DMA1 Stream6 寄存器模型
 无法在 RP2040 上原样验收——不移植 scope、不伪造证据。可选收口路径：补购 STM32F4
 Discovery（约 ¥100～150）后按原夹具原样验收（触发条件 1 即满足）。REQ-HW-020 的

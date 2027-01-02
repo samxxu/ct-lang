@@ -1,7 +1,7 @@
 # REF-1 W6（P5）状态报告：R6-2 收口两片、直读归零，G1 交付未达成
 
 > **2026-12-06 终局判定后记**：本报告是 W6 开工片的时点记录。W6 后续经
-> W6b–W8 收口后，独立复核按 [D-040](../decisions/D-040.md) D2 判定
+> W6b–W8 收口后，独立复核按 [D-040](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-040.md) D2 判定
 > **「G1 交付」成立（记录式）**；**R6-2c 不属 G1 必要条件、转 P5 后续**，
 > 未做，故不签「P5 交付」。见 [G1 REV](../reviews/2026-12-06-ref1-g1-rev.md) 与
 > [W8 报告](ref1-w8-report.md)。本报告正文保留当轮结论，不改写历史。
@@ -19,7 +19,7 @@
 | 版本 | **1.3.1 不动**；不 push、不 tag、不改 `CTC_VERSION`、不手改 `bootstrap/` |
 | 时点 | 2026-12-06 |
 | 席位 | DEV（实现与红证）；VERIFY/EDITOR/REQ 记录式待签 |
-| 依据 | [REF-1 卡](ref1-workstream.md) · [路线 §3 W6](selfhost-refactor-roadmap.md) · [D-047](../decisions/D-047.md) |
+| 依据 | [REF-1 卡](ref1-workstream.md) · [路线 §3 W6](selfhost-refactor-roadmap.md) · [D-047](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-047.md) |
 
 ## 0 一片一状态
 

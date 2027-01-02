@@ -14,7 +14,7 @@ confirmed-by: USER（2026-12-31："后续我打算将 pi-agent 放在阿里云�
 
 USER 计划把 pi-agent 从 macMini 迁到阿里云 Debian 12 服务器。macOS 本地运行环境
 （本地 check-all + podman linux-verify + launchd 常驻）随迁移消失；验证线按
-[D-131](../../docs/decisions/D-131.md) 运行环境自适应口径切换（Mac 期五线 →
+[D-131](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-131.md) 运行环境自适应口径切换（Mac 期五线 →
 Debian 期四线：CI 三平台 + 原生 check-all；macos-clang 每推送必跑不可降级）。
 已核实 `tools/dev-loop.sh` 核心逻辑（pidfile / 单实例锁 / pgrep）全 POSIX 可移植，
 macOS 专属仅两处：HALT 时 `osascript` 通知（L119）与注释里的 `launchctl` 闸刀。

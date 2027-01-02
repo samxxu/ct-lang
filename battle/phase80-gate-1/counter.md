@@ -46,11 +46,11 @@
 
 | # | 条款 | 原文要点 | 对 B 的作用 |
 | --- | --- | --- | --- |
-| G-11 | [docs/decisions/D-011.md:44](../../docs/decisions/D-011.md#L44) | 「**证据门槛仍是硬门**：J-6/J-7/J-8 未过前不开施工卡；P-1…P-7 见提案 v2 附录 A」 | 「硬门」是 decision 用词，不是卡作者措辞 |
-| G-12 | [docs/decisions/D-011.md:61](../../docs/decisions/D-011.md#L61) | 「具体开卡仍待 J-6 证据通过」 | 开卡（更不用说施工）仍以证据为条件 |
-| G-13 | [docs/decisions/D-011.md:63](../../docs/decisions/D-011.md#L63) | 「证据任务全部完成后，回到 EDITOR 复核 J-6/J-7/J-8，再决定是否开第一张施工卡」 | 顺序写明：证据全部完成 → EDITOR 复核 → 才决定施工 |
-| G-14 | [docs/decisions/D-011.md:64](../../docs/decisions/D-011.md#L64) | 「若 J-4a/J-4b 的契约文本未落地，`Str`/切片的借用位置规则不得进入实现」 | 借用规则连「进入实现」都不允许，何况先落代码再补证 |
-| G-15 | [docs/decisions/D-011.md:36](../../docs/decisions/D-011.md#L36) | 「J-6 证据 \| **B** \| 无原型、无逐类语料迁移数据、无 ABI 实测」 | J-6 至今未升 A（plan:54 仍写「未过」） |
+| G-11 | [docs/decisions/D-011.md:44](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-011.md#L44) | 「**证据门槛仍是硬门**：J-6/J-7/J-8 未过前不开施工卡；P-1…P-7 见提案 v2 附录 A」 | 「硬门」是 decision 用词，不是卡作者措辞 |
+| G-12 | [docs/decisions/D-011.md:61](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-011.md#L61) | 「具体开卡仍待 J-6 证据通过」 | 开卡（更不用说施工）仍以证据为条件 |
+| G-13 | [docs/decisions/D-011.md:63](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-011.md#L63) | 「证据任务全部完成后，回到 EDITOR 复核 J-6/J-7/J-8，再决定是否开第一张施工卡」 | 顺序写明：证据全部完成 → EDITOR 复核 → 才决定施工 |
+| G-14 | [docs/decisions/D-011.md:64](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-011.md#L64) | 「若 J-4a/J-4b 的契约文本未落地，`Str`/切片的借用位置规则不得进入实现」 | 借用规则连「进入实现」都不允许，何况先落代码再补证 |
+| G-15 | [docs/decisions/D-011.md:36](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-011.md#L36) | 「J-6 证据 \| **B** \| 无原型、无逐类语料迁移数据、无 ABI 实测」 | J-6 至今未升 A（plan:54 仍写「未过」） |
 
 ### 1.3 计划 §1/§3
 
@@ -84,7 +84,7 @@ G-1 到 G-25 来自六份独立文件（phase80/81 两张卡、D-011、plan、�
 
 - [AGENTS.md:468](AGENTS.md#L468)：「"放宽一下" / "跳过门禁" → 拒绝；走 `deviation:` 或改主规范（S7）」；
 - [AGENTS.md:590](AGENTS.md#L590)：「PH-80–82 已开卡准备（施工入口未过，**不落实现代码**）」；
-- [docs/decisions/D-011.md:63](../../docs/decisions/D-011.md#L63)：证据完成后由 EDITOR 复核再决定施工。
+- [docs/decisions/D-011.md:63](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-011.md#L63)：证据完成后由 EDITOR 复核再决定施工。
 
 主张书的 A′（§1.1 + K-1…K-7）实质是一份**新闸门**：它把 P-7.4 的六项移到 S5a 阶段出口，
 把 P-7.5 移到 PH-81 S1a，并允许 S5a 先落实现代码。改写闸门需要 `signer` + `date` 的 decision
@@ -416,9 +416,9 @@ P-7.4 的参数/返回/字段 retain、旧 `Str` 并存、`Map<String>`、跨仓
   [:107](../../docs/design/phase80.md#L107)；
   [phase81.md:5](../../docs/design/phase81.md#L5)、[:6](../../docs/design/phase81.md#L6)；
   [phase82.md:5](../../docs/design/phase82.md#L5)、[:6](../../docs/design/phase82.md#L6)。
-- Decision 硬门：[docs/decisions/D-011.md:44](../../docs/decisions/D-011.md#L44)、
-  [:61](../../docs/decisions/D-011.md#L61)、[:63](../../docs/decisions/D-011.md#L63)、
-  [:64](../../docs/decisions/D-011.md#L64)、[:36](../../docs/decisions/D-011.md#L36)。
+- Decision 硬门：[docs/decisions/D-011.md:44](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-011.md#L44)、
+  [:61](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-011.md#L61)、[:63](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-011.md#L63)、
+  [:64](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-011.md#L64)、[:36](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-011.md#L36)。
 - 计划顺序：[docs/planning/pointer-free-phase-plan.md:27](../../docs/planning/pointer-free-phase-plan.md#L27)、
   [:28](../../docs/planning/pointer-free-phase-plan.md#L28)、
   [:32](../../docs/planning/pointer-free-phase-plan.md#L32)、

@@ -5,7 +5,7 @@
 | 编号 | `REF-3c-O70-LANDING-1`（O7.0 落地记录；不占 phase、不 bump、不打 tag） |
 | 状态 | **工具/口径/壳登记已落地（2026-12-10）；companion 源码壳本批不做（§4 阻塞）；O7.0 未整体收口** |
 | 基线 | `bed998899`（O7.0 开工前 HEAD；`v1.7.0`） |
-| 依据 | [REF-3c 计划](ref3c-free-function-closeout.md) · [D-067](../decisions/D-067.md) · [O7.0 裁定](../design/ref3c-o70-rulings.md) · [阻塞审计](../reviews/2026-12-10-ref3c-blocker-audit.md) |
+| 依据 | [REF-3c 计划](ref3c-free-function-closeout.md) · [D-067](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-067.md) · [O7.0 裁定](../design/ref3c-o70-rulings.md) · [阻塞审计](../reviews/2026-12-10-ref3c-blocker-audit.md) |
 | 性质 | 只改 `test/**`、`tools/**`、`docs/**`；`selfhost/**` 零改动；1,425 条未动 |
 | 复现 | §7 |
 

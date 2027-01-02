@@ -223,7 +223,7 @@ Stage 2 验收：
 
 - [外部评审与惯用卡评估](../../docs/reviews/2026-11-21-v088-external-review-eval.md)
 - [同名核查](../../docs/review/builtin-layer-vs-std-package-name-check.md)
-- [D-014](../../docs/decisions/D-014.md)、[v1 路线](../../docs/planning/v1-release-plan.md)
+- [D-014](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-014.md)、[v1 路线](../../docs/planning/v1-release-plan.md)
 
 ## 复核与排期（2026-11-22）
 

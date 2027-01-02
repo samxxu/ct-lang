@@ -32,7 +32,7 @@ PY
 ## 2 E3：打印受阻（26 个）
 
 这些文件的 `char *` 原本都来自「字符串字段 / 字符串形参 → `printf("%s", …)`」。
-LANG-30（`Str.print()` / `println()`，[spec §4.78](../language-spec.md)、[D-030](../decisions/D-030.md)）
+LANG-30（`Str.print()` / `println()`，[spec §4.78](../language-spec.md)、[D-030](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-030.md)）
 落地后，E3 的 26 个文件里 **22 个已迁**，**4 个保留**（理由见 §2.1；`23_generic_stack`
 于 2026-11-28 改 `Stack<String>`，`char *` 清零，输出逐字节不变）。
 下表是迁移前的判断依据，保留作历史记录：

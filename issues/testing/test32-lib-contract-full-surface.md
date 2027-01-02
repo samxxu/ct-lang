@@ -10,7 +10,7 @@
 | 窗口 | **v1.2.6**（代码生成批；可先于 SH-133 转绿，锁住现状） |
 | 负责人 | TEST（脚本/夹具）；VERIFY（符号快照）；REV（契约面签收） |
 | 依据 | 2026-12-04 实测：只用 `String` 的 lib 仍归档 Vec/Option/Result/Str/String/U16Str/U16String 七单元，`nm` 有 `ct_String_*` 28、`ct_Str_*` 20、`ct_U16String_*` 38；`--lib` 当前已是全量，但无门禁锁住 |
-| 关联 | [D-038](../../docs/decisions/D-038.md)、[SH-133](../selfhost/sh133-emit-c-dead-code-elimination.md)、[SH-135](../selfhost/sh135-default-build-dead-code-elimination.md)、[REQ-EMITSIZE-1](../../docs/planning/requirements-pool.md) |
+| 关联 | [D-038](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-038.md)、[SH-133](../selfhost/sh133-emit-c-dead-code-elimination.md)、[SH-135](../selfhost/sh135-default-build-dead-code-elimination.md)、[REQ-EMITSIZE-1](../../docs/planning/requirements-pool.md) |
 
 ## 1 范围
 

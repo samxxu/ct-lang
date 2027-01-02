@@ -115,7 +115,7 @@ static inline void ct_str_emit(const char *fmt, int n, va_list ap, int newline);
 
 - 前置：[LANG-33](lang-33-charstr-into-core.md)（`CharStr` 已在 `lib/core`，零 import 可用）；
 - 前置：[LANG-32](lang-32-variadic-methods-and-print-template.md)（方法变参 `V` 已 `verified`，`self` 可作 `va_start` 锚点）；
-- ADR：[`D-035`](../../docs/decisions/D-035.md)、[`D-036`](../../docs/decisions/D-036.md)；
+- ADR：[`D-035`](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-035.md)、[`D-036`](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-036.md)；
 - 收口表：C16 / 队列 Q-23（v1.2.0 tag 前）。
 
 ## 7 处置（DEV，2026-11-29；S1 → S2 → S3 → S4，tag 前置）

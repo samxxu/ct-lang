@@ -4,7 +4,7 @@
 | --- | --- |
 | 状态 | **已定（2026-11-23 所有者改判：当前 pre 窗口落地；初值 512、动态增长、65536 安全阀）** |
 | 目标 | 当前 pre 窗口（v1.1 前；2026-11-23 所有者改判，不再等 `v1-PH-1 / S0`） |
-| 依据 | [SH-109](../../issues/selfhost/sh109-max-funcs-capacity.md)、[v1 路线](../planning/v1-release-plan.md)、[D-014](../decisions/D-014.md) 的容量先例 |
+| 依据 | [SH-109](../../issues/selfhost/sh109-max-funcs-capacity.md)、[v1 路线](../planning/v1-release-plan.md)、[D-014](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-014.md) 的容量先例 |
 | 范围 | 只改函数签名表的容量策略；不改语言语义/发射格式/其他上限 |
 
 ## 1. 背景

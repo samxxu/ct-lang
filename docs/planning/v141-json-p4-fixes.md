@@ -5,7 +5,7 @@
 | 版本 | `1.4.1`（PATCH） |
 | 状态 | **已排期（2026-12-08 ～ 12-20）** |
 | 性质 | 所有权/释放路径修复；不改语言语法、不改 C ABI |
-| 来源 | `ct-json/docs/review/2026-12-08-p4-storage-ab-rerun.md` · [D-056](../decisions/D-056.md) |
+| 来源 | `ct-json/docs/review/2026-12-08-p4-storage-ab-rerun.md` · [D-056](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-056.md) |
 | 目标 | 让 B（递归 ADT）在 P-4 同一组探针下零泄漏，再允许 JSON parse/emit |
 | 非目标 | 不实现 JSON；不改 JSON API；不修 R4/R6 设计项 |
 
@@ -34,7 +34,7 @@ R4（ADT retain 表面）和 R6（Map 键告警）不阻塞 P-4，留 v1.4.x 设
 | 12-22 ～ 12-23 | **G-22 / SH-149** | `ct get` 真实消费链只读验证；不阻塞 P-4 |
 | 12-24 | **SH-146 / SH-148 / G-15** | R4 设计、R6 告警口径、借用契约文档；不写代码 |
 
-> R1 的语义已由 [D-056](../decisions/D-056.md) 冻结为 **move**，不再讨论 copy。
+> R1 的语义已由 [D-056](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-056.md) 冻结为 **move**，不再讨论 copy。
 
 ## 3 闸门
 

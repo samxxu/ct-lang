@@ -56,7 +56,7 @@ type_cap_report: decision says row -> session but the tree says session -> sessi
 
 ## 来源
 
-- 由 [D-101](../../docs/decisions/D-101.md)（`LowerSession` kind amend）触发；
+- 由 [D-101](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-101.md)（`LowerSession` kind amend）触发；
 - 工具由 `cb2b8fe01` 引入（SH-180 收口）。
 
 ## 处置（DEV，2026-12-16）

@@ -6,9 +6,9 @@
 | 严重度 | P2（防回潮棘轮；纯门禁、零源码改动、不阻塞在途） |
 | 状态 | **verified** |
 | 证据 | REV 签收（2026-12-18 窗）：注入必红 + 接线 6 检 + T-7 祖先关系，见文末「REV 签收」 |
-| 窗口 | **12-17～12-19（提前，USER 2026-12-16 批准；原 01-22～01-24 作废）**（与 SH-177 同 `tools/` 线窗；[D-095](../../docs/decisions/D-095.md)） |
+| 窗口 | **12-17～12-19（提前，USER 2026-12-16 批准；原 01-22～01-24 作废）**（与 SH-177 同 `tools/` 线窗；[D-095](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-095.md)） |
 | 锚点 | `17deab1cd`，2026-12-13 |
-| 来源 | 独立狗粮化分析报告建议二（[D-095](../../docs/decisions/D-095.md) 采纳） |
+| 来源 | 独立狗粮化分析报告建议二（[D-095](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-095.md) 采纳） |
 
 ## 现状（口径修正 2026-12-14：**基线采用 Mode 3 干净口径**）
 

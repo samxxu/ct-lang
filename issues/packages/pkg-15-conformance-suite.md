@@ -6,7 +6,7 @@
 | 定性 | 能力缺口（无双实现对照基准） |
 | 严重度 | Medium |
 | 锚点 | v0.79.0（2026-11-20） |
-| 文件 | [契约 v1](../../docs/planning/ct-pkg-get-contract.md) §3.3/§9、[D-014](../../docs/decisions/D-014.md) |
+| 文件 | [契约 v1](../../docs/planning/ct-pkg-get-contract.md) §3.3/§9、[D-014](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-014.md) |
 | 状态 | verified |
 | 处置证据 | **verified（REV 复核，2026-11-22，HEAD `38cd4ae4`；`ct-ast` v0.88.2）** |
 

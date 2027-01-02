@@ -5,7 +5,7 @@
 - 关联：[phase88 卡](../../docs/design/phase88.md) §1.1 / §3 E88-1、
   [PH-87 复核 §3.3](../../docs/reviews/2026-11-21-phase87-rev-verdict.md)、
   [battle/p87-kind-match](../p87-kind-match/verdict.md)、
-  [D-017](../../docs/decisions/D-017.md) §2、[D-018](../../docs/decisions/D-018.md)、
+  [D-017](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-017.md) §2、[D-018](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-018.md)、
   [p88 度量](../../docs/history/p88_metrics.md)。
 
 ## 争点

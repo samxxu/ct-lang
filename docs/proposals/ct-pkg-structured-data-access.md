@@ -7,7 +7,7 @@
 | 状态 | **待 CTPKG 评估**（不在本仓实现；本仓只提供语言侧协议） |
 | 目标仓 | CTPKG（外部包仓），建议包名 `ct/data`（官方 publisher `ct`） |
 | 上游评审 | [RFC-0000 评估](../reviews/2026-11-27-indexable-rfc-evaluation.md)（语言侧结论：语法与协议已存在，统一访问层属包层） |
-| 依据 | [spec §4.64](../language-spec.md)（自定义下标）、[D-028](../decisions/D-028.md)、[D-013](../decisions/D-013.md)、[spec §4.70](../language-spec.md)（`String` / `Str`） |
+| 依据 | [spec §4.64](../language-spec.md)（自定义下标）、[D-028](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-028.md)、[D-013](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-013.md)、[spec §4.70](../language-spec.md)（`String` / `Str`） |
 
 ## 0 一句话
 
@@ -157,7 +157,7 @@ ct build examples/data_read.ct -o /tmp/data_read && /tmp/data_read
 ## 9 关联
 
 - [RFC-0000 评估](../reviews/2026-11-27-indexable-rfc-evaluation.md)
-- [spec §4.64](../language-spec.md)（自定义下标协议）、[D-028](../decisions/D-028.md)
-- [spec §4.70](../language-spec.md)（`String` / `Str`）、[D-013](../decisions/D-013.md)
+- [spec §4.64](../language-spec.md)（自定义下标协议）、[D-028](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-028.md)
+- [spec §4.70](../language-spec.md)（`String` / `Str`）、[D-013](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-013.md)
 - [ct-pkg-index-proposal](ct-pkg-index-proposal.md)、[ct-pkg-package-maintainer-rules](ct-pkg-package-maintainer-rules.md)（发布与索引规则）
 - [feature-examples-matrix](../planning/feature-examples-matrix.md)（`Map` / 下标样例现状）

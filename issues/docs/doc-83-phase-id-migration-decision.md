@@ -9,7 +9,7 @@
 | 依据 | [v0.88.0 评审](../../docs/reviews/full-review-v0.88.0.md) P1-3；[phase 迁移 blocker](../../docs/planning/phase-migration-blockers.md)；主规范 1.17.0 PN-1…PN-17 |
 | 状态 | verified |
 | 处置证据 | **延后（2026-11-22，REV）**：D-019 已裁定 A/B/C 并冻结执行时点；迁移于 `v1-PH-0` 开卡前一次原子完成，本轮不做 |
-| blocked-by | 执行触发：`v1-PH-0` 开卡前（主规范裁定已由 [D-019](../../docs/decisions/D-019.md) 给出；负责人 REQ/DEV） |
+| blocked-by | 执行触发：`v1-PH-0` 开卡前（主规范裁定已由 [D-019](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-019.md) 给出；负责人 REQ/DEV） |
 
 ## 现象
 
@@ -56,7 +56,7 @@
 
 **结论：`deferred`，执行触发 `v1-PH-0` 开卡前。**
 
-[D-019](../../docs/decisions/D-019.md) 已对三个 blocker 给出裁定：
+[D-019](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-019.md) 已对三个 blocker 给出裁定：
 
 - **A**：`d=0` 继续，v0-PH-76 起 `MINOR = phase`，迁移不改任何已收口版本号；
 - **B**：迁移到 `docs/phases/v0-PH-<n>/card.md`，但在 `v1-PH-0` 开卡前**一次原子迁移**，

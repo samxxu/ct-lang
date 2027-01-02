@@ -91,4 +91,4 @@
 - [LANG-30](../../issues/lang/lang-30-str-print-api.md)（跟踪条）
 - [pointer-free-exemptions](../planning/pointer-free-exemptions.md)（E3 清单）
 - [TEST-27](../../issues/testing/test27-feature-examples-pointer-free.md)（S8c 交接单）
-- [D-013](../decisions/D-013.md)（String / Str 的复制与引用计数契约）
+- [D-013](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-013.md)（String / Str 的复制与引用计数契约）

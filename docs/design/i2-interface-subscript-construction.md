@@ -3,7 +3,7 @@
 > 中文。REQ 起草 2026-11-28，卡号 `I2-C1`，锚点 `e0a67b8e`。
 > 依据：所有者 2026-11-28 四问裁定（[RFC 评估 §3.1](../reviews/2026-11-27-indexable-rfc-evaluation.md#31-i2-的四个待裁定问题2026-11-28所有者未裁)）、
 > [卡 E-V3-9e / E-V3-9f](../phases/v1-PH-2/card.md)、[REQ-I2-1](../planning/requirements-pool.md)、
-> [D-028](../decisions/D-028.md)、[REQ-INDEXFOLD-1](../planning/requirements-pool.md)（I1，共用解析表）。
+> [D-028](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-028.md)、[REQ-INDEXFOLD-1](../planning/requirements-pool.md)（I1，共用解析表）。
 > **写者：DEV（A 轨道）**；ARCH 先出 `D-034`、EDITOR 签收、REQ 排期；REV 只评审与复核。
 
 ## 1 已定口径（不得在实施中改动）
@@ -40,7 +40,7 @@
 - `o[k]` 且 `o` 的静态类型是接口值 → 在 trait 的 `index` 方法里按**键的实参类型**匹配；
 - 无 `index` 方法 → 硬错：`trait 'T' declares no indexed get; 'o[k]' is not available`；
 - 键类型不匹配 → 硬错并列出该 trait 的 `index` 方法键类型；
-- 诊断文案与诊断码口径以 [D-034 §2](../decisions/D-034.md) 为准：用其冻结文案，**不新增 `E-` 码**
+- 诊断文案与诊断码口径以 [D-034 §2](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-034.md) 为准：用其冻结文案，**不新增 `E-` 码**
   （registry 要求源码字面量与表行同集合，跨席位分提交会红）；DEV 若要编码，须同一提交补 `codes.md`；
 - 多个 `index` 方法（不同键类型）按键分派，与 D-028 一致；
 - **不折叠**：接口值的键即使是字面量也不做 I1 折叠（那是 struct 的路径）；
@@ -151,7 +151,7 @@ REQ 的 spec 同步与 REV 复核都不进 DEV 提交前置。
 
 > REQ 只读验收用；夹具名以 DEV 落地为准（下表给建议名，放在 `test/ast/i2_*`）。
 > 每条都要有「命令 + 末行输出」证据，写入 `E-V3-9e` / `E-V3-9f` 的验收行。
-> **键类型口径以 [D-034](../decisions/D-034.md) §3 为准**：字符串字面量的静态类型是
+> **键类型口径以 [D-034](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-034.md) §3 为准**：字符串字面量的静态类型是
 > `char *`，因此 `s["name"]` 只命中 `get(char *k) index`；`Str get(Str k) index` 不命中
 > 字面量键（可先把键绑定为 `Str` 变量）。
 > **逐字节范围**：A1 / B1 的“生成 C 与显式调用逐字节一致”只对**唯一名（单键）trait** 成立；
