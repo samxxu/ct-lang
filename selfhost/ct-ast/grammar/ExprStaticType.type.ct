@@ -551,7 +551,8 @@ impl ExprStaticType for ExprStaticTypeHost {
                     char ch = self->e->wire.stream.src()[p];
                     int id0 = (ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z')
                               || ch == '_';
-                    if (id0) {
+                    match (1) {
+                        1 if id0 => {
                         int q = p + 1;
                         int gpi, hit = 0;
                         const char *hitn = 0;
@@ -579,7 +580,8 @@ impl ExprStaticType for ExprStaticTypeHost {
                                 "type parameter '%s' cannot be used in an array dimension",
                                 hitn));
                         p = q;
-                    } else if (ch == '/' && self->e->wire.stream.src()[p + 1] == '*') {
+                        }
+                        1 if ch == '/' && self->e->wire.stream.src()[p + 1] == '*' => {
                         /* a block comment is not code: a dimension may carry
                            one, so skip it before tokenising the text */
                         p += 2;
@@ -588,22 +590,28 @@ impl ExprStaticType for ExprStaticTypeHost {
                                     && self->e->wire.stream.src()[p + 1] == '/'))
                             p++;
                         if (self->e->wire.stream.src()[p]) p += 2;
-                    } else if (ch == '[') {
+                        }
+                        1 if ch == '[' => {
                         depth++;
                         p++;
-                    } else if (ch == ']') {
+                        }
+                        1 if ch == ']' => {
                         if (depth == 0) break;
                         depth--;
                         p++;
-                    } else {
+                        }
+                        _ => {
                         p++;
+                        }
                     }
                 }
             }
             self->e->wire.sup->ps_lex_next();
-            if (self->e->wire.stream.peek() == T_NUM) {
+            match (1) {
+                1 if self->e->wire.stream.peek() == T_NUM => {
                 dim = source::ct_internf("[%ld]", self->e->wire.stream.toknum());
-            } else if (self->e->wire.stream.peek() == T_ID) {
+                }
+                1 if self->e->wire.stream.peek() == T_ID => {
                 /* a constant (an enum member) is emitted under its C name; an
                    undeclared macro name stays as written (D-9) */
                 const char *tok = source::InternNs::intern_len(self->e->wire.stream.text_ptr(),
@@ -615,12 +623,15 @@ impl ExprStaticType for ExprStaticTypeHost {
                 else
                     dim = source::ct_internf("[%.*s]", self->e->wire.stream.text_len(),
                                                     self->e->wire.stream.text_ptr());
-            } else if (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("]")) {
+                }
+                1 if self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("]") => {
                 /* `T a[][N]`: an unsized parameter dimension (10.6) */
                 dim = "[]";
                 unsized = 1;
-            } else {
+                }
+                _ => {
                 raw = 1;
+                }
             }
             if (!unsized && !raw) {
                 self->e->wire.sup->ps_lex_next();
@@ -631,7 +642,8 @@ impl ExprStaticType for ExprStaticTypeHost {
                     dim = "";
                 }
             }
-            if (raw) {
+            match (1) {
+                1 if raw => {
                 /* the source text between the brackets (both included) is
                    interned whole, then the lexer re-reads from just past the
                    closing one; the old copy stopped at 160 bytes */
@@ -640,10 +652,13 @@ impl ExprStaticType for ExprStaticTypeHost {
                 d2 = 0;
                 while (self->e->wire.stream.src()[p2]) {
                     char ch = self->e->wire.stream.src()[p2];
-                    if (ch == '[') d2++;
-                    else if (ch == ']') {
+                    match (1) {
+                        1 if ch == '[' => { d2++; }
+                        1 if ch == ']' => {
                         if (d2 == 0) break;
                         d2--;
+                        }
+                        _ => { }
                     }
                     p2++;
                 }
@@ -652,8 +667,11 @@ impl ExprStaticType for ExprStaticTypeHost {
                 if (!dim) return self->e->wire.sup->ps_fail( "out of memory");
                 self->e->wire.stream.set_pos(p2 + 1);
                 self->e->wire.sup->ps_lex_next();
-            } else if (self->e->wire.sup->ps_expect( "]") != 0) {
+                }
+                1 if self->e->wire.sup->ps_expect( "]") != 0 => {
                 return -1;
+                }
+                _ => { }
             }
             if (!dim) return self->e->wire.sup->ps_fail( "out of memory");
             cur = source::InternNs::join((*self->e->wire.arena->node(n)).text3, dim);
@@ -725,12 +743,13 @@ impl ExprStaticType for ExprStaticTypeHost {
                is a type in every type position (`sizeof(Box<T>)`, a cast, a
                field). Recognise only a balanced `<...>` after the name, so
                `Box < 3` / `box < 3` stay comparisons. */
-            if (self->e->wire.stream.tok_is("Arc")
+            match (1) {
+                1 if self->e->wire.stream.tok_is("Arc")
                 || self->e->wire.stream.tok_is("Weak")
                 || ((self->e->wire.stream.tok_is("Box") || self->e->wire.stream.tok_is("box")
                      || self->e->wire.stream.tok_is("Rc"))
                     && (self->e->wire.sym->adt()->regs->tmpl.ct_tmpl_find("Box", -1) >= 0
-                        || self->e->wire.sym->adt()->regs->tmpl.ct_tmpl_find("Rc", self->e->modes.cur_unit) >= 0))) {
+                        || self->e->wire.sym->adt()->regs->tmpl.ct_tmpl_find("Rc", self->e->modes.cur_unit) >= 0)) => {
                 size_t p2 = self->e->wire.stream.pos();
                 int d2 = 0;
                 int closed = 0;
@@ -747,16 +766,16 @@ impl ExprStaticType for ExprStaticTypeHost {
                     }
                 }
                 if (closed) res = 1;
-            } else
-            /* `T` inside its own template body is a type, even though the
-               ALL_CAPS rule below would read it as a macro constant. */
-            if (self->e->slices.instantiate->in_generic && self->e->expr_generic_token()) {
+                }
+                /* `T` inside its own template body is a type, even though the
+                               ALL_CAPS rule below would read it as a macro constant. */
+                1 if self->e->slices.instantiate->in_generic && self->e->expr_generic_token() => {
                 res = 1;
-            } else
-            /* `_Atomic(type)` is a type on its own: the word is a keyword, so
-               the balanced list (and optional stars) is all that stands between
-               it and the cast's closing parenthesis. */
-            if (self->e->wire.stream.tok_is("_Atomic")) {
+                }
+                /* `_Atomic(type)` is a type on its own: the word is a keyword, so
+                               the balanced list (and optional stars) is all that stands between
+                               it and the cast's closing parenthesis. */
+                1 if self->e->wire.stream.tok_is("_Atomic") => {
                 int d = 0;
                 self->e->wire.sup->ps_lex_next();
                 if (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("(")) {
@@ -776,15 +795,17 @@ impl ExprStaticType for ExprStaticTypeHost {
                         self->e->wire.sup->ps_lex_next();
                     res = (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is(")"));
                 }
-            } else
-            /* resolve first: an imported name is a type even though the table
-               only holds its mangled spelling */
-            if (self->e->slices.type_parse->is_type_word(self->e->wire.stream.tok_cstr())) {
+                }
+                /* resolve first: an imported name is a type even though the table
+                               only holds its mangled spelling */
+                1 if self->e->slices.type_parse->is_type_word(self->e->wire.stream.tok_cstr()) => {
                 res = 1;
-            } else if ((rtn = w11_bares_4->resolve_type_text(source::InternNs::intern_len(self->e->wire.stream.text_ptr(), self->e->wire.stream.text_len()))) != 0
-                       && w11_types_5->find_type(rtn) >= 0) {
+                }
+                1 if (rtn = w11_bares_4->resolve_type_text(source::InternNs::intern_len(self->e->wire.stream.text_ptr(), self->e->wire.stream.text_len()))) != 0
+                       && w11_types_5->find_type(rtn) >= 0 => {
                 res = 1;
-            } else {
+                }
+                _ => {
                 /* A type name only a header declares (`time_t`), used in a cast
                    or `sizeof`. A declared variable or function is an operand,
                    and an ALL_CAPS name is a macro constant by the same rule
@@ -809,6 +830,7 @@ impl ExprStaticType for ExprStaticTypeHost {
                     while (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("*"))
                         self->e->wire.sup->ps_lex_next();
                     res = (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is(")"));
+                }
                 }
             }
         }
