@@ -67,12 +67,16 @@ methods StmtRangeScanNs {
         if (spell) *spell = text;
         if (ts->peek() != T_NUM || ts->tokfloat()) return 1;
         p = text;
-        if (p[0] == '0' && (p[1] == 'x' || p[1] == 'X')) {
+        match (1) {
+            1 if p[0] == '0' && (p[1] == 'x' || p[1] == 'X') => {
             base = 16;
             p += 2;
-        } else if (p[0] == '0' && p[1] >= '0' && p[1] <= '7') {
+            }
+            1 if p[0] == '0' && p[1] >= '0' && p[1] <= '7' => {
             base = 8;
             p += 1;
+            }
+            _ => { }
         }
         while ((d = StmtRangeTextNs::range_digit(*p, base)) >= 0) {
             if (v > (LONG_MAX - d) / base) return 2;

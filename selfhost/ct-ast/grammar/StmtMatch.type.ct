@@ -2309,10 +2309,12 @@ impl StmtMatch for StmtMatchHost {
                 }
             }
         }
-        if (adt >= 0) {
+        match (1) {
+            1 if adt >= 0 => {
             /* exhaustiveness: `_` / a root binder is the only catch-all, and a
                guarded arm never counts as coverage (S5) */
-            if (!seen_catch) {
+            match (1) {
+                1 if !seen_catch => {
                 for (i = 0; i < adts[adt].nvariants; i++) {
                     if (covered[i]) continue;
                     if (mention[i])
@@ -2328,16 +2330,20 @@ impl StmtMatch for StmtMatchHost {
                     return StmtMatchNs::pm_cover_done(covered,
                         diag::DiagBanner::sem_error(source::PosNs::new(line, col), msg, PsUtilNs::path()));
                 }
-            } else if (self->e->wire.ex->modes.types_mode && *self->e->wire.ex->modes.types_mode
-                       && ncov == adts[adt].nvariants) {
+                }
+                1 if self->e->wire.ex->modes.types_mode && *self->e->wire.ex->modes.types_mode
+                       && ncov == adts[adt].nvariants => {
                 msg = source::ct_scratch_fmt(
                          "match covers every variant of '%s'; the wildcard arm is unnecessary",
                          adts[adt].name);
                 if (diag::DiagBanner::type_warn(source::PosNs::new(line, col), "", msg, PsUtilNs::path()) != 0) {
                     return StmtMatchNs::pm_cover_done(covered, -1);
                 }
+                }
+                _ => { }
             }
-        } else if (!seen_catch) {
+            }
+            1 if !seen_catch => {
             if (guarded_catch)
                 msg = source::ct_scratch_fmt(
                          "match on '%s' needs a final unguarded '_ => { … }' arm"
@@ -2347,6 +2353,8 @@ impl StmtMatch for StmtMatchHost {
                          "match on '%s' needs a final '_ => { … }' arm", subject);
             return StmtMatchNs::pm_cover_done(covered,
                 diag::DiagBanner::sem_error(source::PosNs::new(line, col), msg, PsUtilNs::path()));
+            }
+            _ => { }
         }
         return StmtMatchNs::pm_cover_done(covered, s);
     }
@@ -2389,10 +2397,13 @@ impl StmtMatchExprOps for StmtMatchHost {
                 while (*p && *p != '\n') p++;
                 continue;
             }
-            if (*p == '(') depth++;
-            else if (*p == ')') {
+            match (1) {
+                1 if *p == '(' => { depth++; }
+                1 if *p == ')' => {
                 depth--;
                 if (depth == 0) { p++; break; }
+                }
+                _ => { }
             }
             p++;
         }
@@ -2619,7 +2630,8 @@ impl StmtMatchExprOps for StmtMatchHost {
         }
         (*self->e->wire.arena->node(s)).text2 = rtype;
         if (!(*self->e->wire.arena->node(s)).text2) return self->e->wire.sup->ps_fail( "out of memory");
-        if (!seen_wild) {
+        match (1) {
+            1 if !seen_wild => {
             for (i = 0; i < adts[adt].nvariants; i++) {
                 if (covered[i]) continue;
                 if (mention[i])
@@ -2633,12 +2645,15 @@ impl StmtMatchExprOps for StmtMatchHost {
                              adts[adt].name, adts[adt].variants[i].name);
                 return diag::DiagBanner::sem_error(source::PosNs::new(line, col), msg, PsUtilNs::path());
             }
-        } else if (self->e->wire.ex->modes.types_mode && *self->e->wire.ex->modes.types_mode && ncov == adts[adt].nvariants) {
+            }
+            1 if self->e->wire.ex->modes.types_mode && *self->e->wire.ex->modes.types_mode && ncov == adts[adt].nvariants => {
             msg = source::ct_scratch_fmt(
                      "match covers every variant of '%s'; the wildcard arm is unnecessary",
                      adts[adt].name);
             if (diag::DiagBanner::type_warn(source::PosNs::new(line, col), "", msg, PsUtilNs::path()) != 0)
                 return -1;
+            }
+            _ => { }
         }
         return s;
     }
