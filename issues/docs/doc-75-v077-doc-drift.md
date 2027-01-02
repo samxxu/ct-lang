@@ -75,7 +75,7 @@ P1 批，不占 phase；纯 docs，除计数脚本外不 bump。
 | D-9 | fixed | [README](../../README.md) §2 常用命令补 `ct check --types` 与 `ct … --emit-model <file\|->` 两行（含 opt-in、默认编译路径不做类型检查的边界） |
 | D-10 | fixed | [architecture](../../docs/architecture.md) 标题改为 L0（主线 ct-ast 见 §0）；新增 §0「四代编译器与本文范围」表，给出 L0 / L1 / L2 / ct-ast 位置与指针（selfhost/README、AGENTS §2、roadmap） |
 | D-11 | fixed | [selfhost/README](../../selfhost/README.md) grammar「40 项断言」→「**169 项断言**」（`python3 editors/vscode/test/check-grammar.py` 实测） |
-| D-12 | fixed | [ct-bare-metal-proposal](../../docs/proposals/ct-bare-metal-proposal.md) 状态改为「已采纳并交付（v0-PH-64，v0.63.0）」，落点改 `phase64` 卡；[docs/README](../../docs/README.md) 同步去掉「待 CT 组评估」 |
+| D-12 | fixed | [ct-bare-metal-proposal](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-bare-metal-proposal.md) 状态改为「已采纳并交付（v0-PH-64，v0.63.0）」，落点改 `phase64` 卡；[docs/README](../../docs/README.md) 同步去掉「待 CT 组评估」 |
 | D-13 | fixed | [language-spec](../../docs/language-spec.md) §4.64 与 §8 三处按实测改写：`ct check` 对键类型不匹配给 error（rc=1），`ct compile` / `ct build` 只给 warning（rc=0，仍发射 `get(0)`）；**按键类型分派仍未实现**，保留 REQ-JSACCESS-1 与包层 `get_idx`（不编造已实现） |
 | —（design window） | deferred | 未开新 phase，窗口未触发；`check-docs` 报 `design window: ok (12/12)`。下次开 phase 前须把 `docs/phases/v0-PH-66/card.md` 退役到 `docs/history/design/`（本次不动，避免提前改变窗口） |
 | —（package-guide 信任模型） | fixed | [package-guide](../../docs/package-guide.md) §4.1：官方 pin 强校验（tag + sha256、默认不读索引；显式索引 `publisher=ct` 是用户显式选择）、第三方索引仅便利（无签名，信任边界 = 索引文件 + 显式 `<publisher>/<name>`） |

@@ -4,7 +4,7 @@
 | --- | --- |
 | 性质 | 需求与计划；本计划不代替卡面。v0-PH-79 已收口（v0.79.0），v0-PH-80–82 已开卡准备（施工入口未过）；不 bump |
 | 日期 | 2026-11-20 |
-| 依据 | [提案 v2](../proposals/pointer-free-v2.md)、[D-011](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-011.md)、[battle pointer-free-1](../../battle/pointer-free-1/verdict.md) |
+| 依据 | [提案 v2](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/pointer-free-v2.md)、[D-011](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-011.md)、[battle pointer-free-1](../../battle/pointer-free-1/verdict.md) |
 | 门槛 | J-6 证据（P-7.1a/P-7.1b/P-7.2/P-7.3）、J-7 成本、J-8 依赖；各卡按自己的入口收窄/等待 |
 | 版本规则 | `phase = MINOR`；v0-PH-78 → v0.78.0，依此类推，无偏移表 |
 

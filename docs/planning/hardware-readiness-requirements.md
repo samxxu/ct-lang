@@ -7,7 +7,7 @@
 | 基线 | `v0.62.0`（`485129c9`）；以 P0/v0-PH-64 开卡时 H0 记录的 sha 为准 |
 | 输入 | Gemini 裸机生成契约提案、ChatGPT 硬件试点提案、[battle hw-1](../../battle/hw-1/verdict.md) |
 | 结论 | 采纳“P0 → v0-PH-64 → pilot”；freestanding 用“每单元 `nm -u` ⊆ 允许集”，不按容器名单；const vtable 全量；pilot 不占 phase |
-| 关联 | [裸机提案](../proposals/ct-bare-metal-proposal.md)、[硬件试点提案](../proposals/ct-hardware-pilot-proposal.md)、[language-spec](../language-spec.md)、[bindings-and-patterns](../bindings-and-patterns.md)、[test/bindings](../../test/bindings/README.md) |
+| 关联 | [裸机提案](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-bare-metal-proposal.md)、[硬件试点提案](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-hardware-pilot-proposal.md)、[language-spec](../language-spec.md)、[bindings-and-patterns](../bindings-and-patterns.md)、[test/bindings](../../test/bindings/README.md) |
 
 ## 0. 结论摘要
 
@@ -143,7 +143,7 @@
 
 #### REQ-HW-020 的 A1–A10 验收清单（转录）
 
-> **权威定义见 [提案 §4](../proposals/ct-hardware-pilot-proposal.md)（`:86-99`）**，
+> **权威定义见 [提案 §4](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-hardware-pilot-proposal.md)（`:86-99`）**，
 > 此处为转录；两处不一致时以提案为准。
 > 转录理由：本节验收栏引用「A1–A10」却不定义，照它验收的人无法核对
 > （battle `p1-a1-a10-definition` 裁定二）。

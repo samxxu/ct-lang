@@ -13,7 +13,7 @@ version-minor: 79
 > **J-6 全量不在本卡入口**（P-1…P-6 证据包未齐）；卡内不据此声称 J-6 已过。
 > P-7.2 为执行方自评证据；本卡实现按 §5 的本地门禁独立签收。
 > **布局说明**：phase-ID 迁移已执行（DOC-74 / DOC-83，D-019），本卡位于 `docs/phases/v0-PH-79/card.md`。
-> **依据**：[提案 v2](../../proposals/pointer-free-v2.md)、[D-011](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-011.md)、
+> **依据**：[提案 v2](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/pointer-free-v2.md)、[D-011](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-011.md)、
 > [phase 安排](../../planning/pointer-free-phase-plan.md)、[P-7.2 证据](../../planning/j6-evidence/p72/evidence.md)。
 
 ## 0 卡片字段（冻结）

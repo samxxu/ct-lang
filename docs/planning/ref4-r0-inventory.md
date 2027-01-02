@@ -6,7 +6,7 @@
 | 日期 | 2026-12-08 |
 | 基线 | `222b11ef0`（v1.4.0 收口） |
 | 性质 | **只读清单**：只扫描 `selfhost/ct-ast/**`，不改源码、不改版本 |
-| 依据 | [REF-4 计划](ref4-pub-declaration-elision.md) · [提案](../proposals/ct-pub-declaration-elision.md) |
+| 依据 | [REF-4 计划](ref4-pub-declaration-elision.md) · [提案](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-pub-declaration-elision.md) |
 | 清单 | [`ref4-r0-pub-declarations.tsv`](ref4-r0-pub-declarations.tsv)（1,471 行，逐行分类） |
 | 生成器 | `python3 tools/ref4_pub_inventory.py .`（只读；输出即上表 TSV） |
 

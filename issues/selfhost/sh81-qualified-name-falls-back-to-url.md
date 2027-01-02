@@ -8,7 +8,7 @@
 | 状态 | verified |
 | 处置证据 | **verified**（2026-11-22，REV：修复 `7b332432`（v0.61.1）；HEAD `38cd4ae4` 重建 ct-ast v0.88.2 复跑 `ct get pub-a/pkg-a@^0.2.0` → `no index resolver for 'pub-a/pkg-a'`，不再拼 URL，rc=1） |
 | 锚点 | v0.60.0（`14a99b27`） |
-| 承诺出处 | [提案 §7 引用方式](../../docs/proposals/ct-pkg-shared-store.md) |
+| 承诺出处 | [提案 §7 引用方式](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-pkg-shared-store.md) |
 
 ## CT 承诺了什么
 
@@ -60,7 +60,7 @@ $ echo $?
 
 - **受理：是**
 - **定性：实现缺陷**——诊断路径错误，不是需求缺口。
-- **依据：** 提案 §7（[ct-pkg-shared-store.md](../../docs/proposals/ct-pkg-shared-store.md)）
+- **依据：** 提案 §7（[ct-pkg-shared-store.md](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-pkg-shared-store.md)）
   定义 `ct get <publisher>/<name>@<range>` 为发布引用方式；§8 的固定错误文案里没有
   「把限定名当 URL」这一项。无对应承诺（「无索引解析器」的错误文案尚未定义）。
 - **优先级 / 落点：** P2；`v0.61.x` patch，不占 phase。无索引时应报解析链缺失，

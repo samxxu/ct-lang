@@ -47,7 +47,7 @@ rc=0
 
 ## 交叉引用
 
-- 提案 [§6](../../docs/proposals/ct-pkg-shared-store.md)、[§12 D3](../../docs/proposals/ct-pkg-shared-store.md)
+- 提案 [§6](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-pkg-shared-store.md)、[§12 D3](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-pkg-shared-store.md)
 - 需求 SP-013 / SP-014
 - [PKG-5](pkg-5-cache-key-bare-name.md)（同名串用的另一半原因）
 

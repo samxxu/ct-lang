@@ -2,7 +2,7 @@
 
 | 项 | 值 |
 | --- | --- |
-| 对象 | [ct-str-char-conversion-proposal.md](../proposals/ct-str-char-conversion-proposal.md) |
+| 对象 | [ct-str-char-conversion-proposal.md](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-str-char-conversion-proposal.md) |
 | 性质 | 设计评审（一轮对抗）；不改实现、不排期、不替项目组做受理决定之外的动作 |
 | 基线 | v0.61.0；提案提交 `8c524c7d` |
 | 评审方式 | 主张席立论并给可验证判据；反证席逐条找反例、边界与代价；裁判席给出结论 |
@@ -170,7 +170,7 @@
 - `data` 为 `const char *`，`Str` 内容只读，要改内容走可变缓冲区再转 `Str`。
 
 本条只放宽「存变量」，不把 `Str` 隐式转换成 `char *`；借用仍通过显式视图 / `find` / 方法获得。
-完整失效矩阵见 [ct-str-builtin-type-proposal.md](../proposals/ct-str-builtin-type-proposal.md) §2.6 / §2.7。
+完整失效矩阵见 [ct-str-builtin-type-proposal.md](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-str-builtin-type-proposal.md) §2.6 / §2.7。
 
 补充（2026-11-16，负责人裁定）：提案 §2.3 的「分配失败终止程序」已被覆盖——产出型操作分配失败时
 取显式失败返回（`bool` 加出参，或等价结果形态）并设置错误码，不终止进程、不返回半成品、不返回空值。

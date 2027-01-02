@@ -5,7 +5,7 @@
 | 编号 | `REF-4`（无 phase 号、不占 MINOR、不 bump） |
 | 状态 | **R4-0 → R4-5 完成（2026-12-08）** |
 | 性质 | 源文件卫生重构；不改语言语义、C ABI、生成 `.h`/`.c` 分离模型 |
-| 依据 | [提案](../proposals/ct-pub-declaration-elision.md) |
+| 依据 | [提案](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-pub-declaration-elision.md) |
 | 前置 | `v1.3.8` 资源路径修复合集收口后，才允许 R4-2 之后的源码修改 |
 | 完成判据 | 样板清理 + 分批清理 + `pub` 导出/ABI/属性验证；全量门禁绿 |
 

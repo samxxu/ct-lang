@@ -7,7 +7,7 @@
 >
 > Describes **what the `index` file of `ct-pkg/index` currently looks like**, how the consumer
 > side resolves it, and which parts are target shapes. The difference between this document and
-> [proposals/ct-pkg-index-proposal.md（中文）](proposals/ct-pkg-index-proposal.md): the proposal
+> [proposals/ct-pkg-index-proposal.md（中文）](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-pkg-index-proposal.md): the proposal
 > is a **target shape awaiting acceptance by the target group**, not the current state; the
 > current state is governed by this document and
 > [ct-pkg-get-contract（中文）](planning/ct-pkg-get-contract.md).
@@ -96,6 +96,6 @@ std 0.20.0 ct https://github.com/ct-pkg/std v0.20.0 sha256:60d2e7dd157facc775e80
 | Client | Explicit `--index` / `CT_INDEX`; no network | Does not change "the client does not scan organisations" |
 
 The target shape, six delivery items and acceptance boundary are in
-[proposals/ct-pkg-index-proposal.md（中文）](proposals/ct-pkg-index-proposal.md); before the
+[proposals/ct-pkg-index-proposal.md（中文）](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-pkg-index-proposal.md); before the
 proposal is accepted and implemented, signing, automatic indexing or any format other than six
 fields **must not** be written up as the current state.

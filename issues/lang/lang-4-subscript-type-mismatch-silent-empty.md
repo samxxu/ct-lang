@@ -53,7 +53,7 @@ error: type 'J' has no subscript matching 'get(int)': candidates are 'char *get(
 ```
 
 （即 `REQ-JSACCESS-1` 的参数类型匹配；见 [requirements-pool.md](../../docs/planning/requirements-pool.md) 与
-[user-index-operator.md](../../docs/proposals/user-index-operator.md) 的 D-IX-6。）
+[user-index-operator.md](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/user-index-operator.md) 的 D-IX-6。）
 
 ## 影响面
 

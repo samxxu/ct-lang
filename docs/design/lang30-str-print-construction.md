@@ -4,7 +4,7 @@
 | --- | --- |
 | 编号 | `LANG-30-C1`（`LANG-30` 的唯一施工切片） |
 | 目标 | 给 `Str` / `String` 加零分配输出入口，解锁 S8c 的 E3 类 26 个样例去指针 |
-| 方案 | [str-print-api](../proposals/str-print-api.md) **方案 A**（所有者 2026-11-27 批准） |
+| 方案 | [str-print-api](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/str-print-api.md) **方案 A**（所有者 2026-11-27 批准） |
 | 负责人 | **DEV**（起草 ADR、实现、自测）；**REVIEW** 复核 + ADR 签收 |
 | 需求侧 | REQ（本卡作者；验收口径见 §4） |
 | 前置 | 一条 ADR（拟 `D-030`，编号写前先核 `docs/decisions/`）；spec 新节（拟 §4.78） |
@@ -35,7 +35,7 @@
 
 | # | 产出 | 负责 | 判据 |
 | --- | --- | --- | --- |
-| P1 | ADR `D-030`：方法 vs 内建函数、为什么只做 stdout、`fwrite` 的声明路径 | DEV 起草，REVIEW 签收 | `docs/decisions/D-030.md` 按 T-8 带非作者 `签收:` 行；结论与 [str-print-api](../proposals/str-print-api.md) 一致 |
+| P1 | ADR `D-030`：方法 vs 内建函数、为什么只做 stdout、`fwrite` 的声明路径 | DEV 起草，REVIEW 签收 | `docs/decisions/D-030.md` 按 T-8 带非作者 `签收:` 行；结论与 [str-print-api](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/str-print-api.md) 一致 |
 | P2 | spec 新节（拟 §4.78）：语法、字节语义、零分配、每条出口的 C 形态 | DEV（与实现同批提交） | `docs/language-spec.md` 目录新增一条可解析的 H3；`check-docs` 绿 |
 
 ## 3 任务分解
@@ -86,7 +86,7 @@
 
 ## 8 关联
 
-- [str-print-api](../proposals/str-print-api.md)（方案对比）
+- [str-print-api](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/str-print-api.md)（方案对比）
 - [REQ-PRINT-1](../planning/requirements-pool.md)（需求池）
 - [LANG-30](../../issues/lang/lang-30-str-print-api.md)（跟踪条）
 - [pointer-free-exemptions](../planning/pointer-free-exemptions.md)（E3 清单）

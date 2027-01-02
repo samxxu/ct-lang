@@ -25,7 +25,7 @@ PH-78（S2 `ref/out`）的首卡范围：
 - 当前 HEAD：`2c87179a`（v0.77.2）。
 - 证据：`/tmp/ct-refout` 的 S2 原型只覆盖普通函数；方法/trait 未验收。
 - 相关：[phase78.md](../../docs/design/phase78.md)、[pointer-free-phase-plan](../../docs/planning/pointer-free-phase-plan.md)、
-  [提案 v2](../../docs/proposals/pointer-free-v2.md)。
+  [提案 v2](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/pointer-free-v2.md)。
 
 ## 逐条判据（J-1…J-5）
 

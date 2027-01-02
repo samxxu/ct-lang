@@ -11,7 +11,7 @@ version-minor: 53
 > **规模**：250–450 行（估；按 v0-PH-52 的 250–470 行量级校准，S0 核对后回填）。
 > **版本**：`v0.53.0`；`version-minor: 53`。
 > **依据**：[第二轮 battle](../../reviews/phase53-optional-chain-battle.md)、
-> [设计记录](../../proposals/phase53-optional-chain-draft.md)、[立项草案](../../proposals/phase53-scope-draft.md)。
+> [设计记录](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/phase53-optional-chain-draft.md)、[立项草案](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/phase53-scope-draft.md)。
 
 ## 0 一句话目标
 
@@ -197,7 +197,7 @@ T-7：S1 红提交是 S2–S5 的祖先；每片提交正文复述 `baseline`、
 | 用户类型 `get` 的指针接收者 | v0-PH-52 明确不做；本卡不扩 |
 | `v[0]` 参数类型匹配 | [REQ-JSACCESS-1](../../planning/requirements-pool.md)，不占相号 |
 | 多级 JSON `v["a"]["b"]` | 包层 `JsonRef` |
-| 前端 DF-1/DF-2/DF-3、B-2/SH-73、ABI 加固 | 需求池 / 后续相；不并入本卡（见 [立项草案 §8](../../proposals/phase53-scope-draft.md)） |
+| 前端 DF-1/DF-2/DF-3、B-2/SH-73、ABI 加固 | 需求池 / 后续相；不并入本卡（见 [立项草案 §8](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/phase53-scope-draft.md)） |
 
 ## 9 风险与回滚
 
@@ -228,10 +228,10 @@ T-7：S1 红提交是 S2–S5 的祖先；每片提交正文复述 `baseline`、
 
 - 本卡即立项草案 Q1 的 **B1 选项**落定：v0-PH-53 施工主题为 `?.` 可选链。
 - 原 `?.` 记录从「记录 / 待商定」转为设计依据，相号不再闲置；见
-  [设计记录](../../proposals/phase53-optional-chain-draft.md)。
+  [设计记录](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/phase53-optional-chain-draft.md)。
 - 草案其余候选**不进本相**：A1 前端 DF-1/2/3、A2 REQ-JSACCESS-1、A3 SH-73、A4 ABI 加固
   留在需求池或后续相候选；C1/C2/C4/C5 留治理项；C3 文档真相随本卡落库一并修正。
-  具体处置表见 [立项草案 §8](../../proposals/phase53-scope-draft.md)。
+  具体处置表见 [立项草案 §8](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/phase53-scope-draft.md)。
 - 本卡不预排 v0-PH-54；后续相由负责人另行立项。
 
 ## 12 冻结与版本

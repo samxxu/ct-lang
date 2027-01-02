@@ -201,7 +201,7 @@ C 没有重载，CT 也没有重载条款；两个方法都发射同名 `J_get`�
 （[requirements-pool.md:76-82](../../docs/planning/requirements-pool.md#L76-L82)），
 `REQ-INDEX-1` 进一步把借用形态与写形态列入（[:110-116](../../docs/planning/requirements-pool.md#L110-L116)）。
 这是**新需求**，不是 bug；但「同名定义不在定义处硬错、拖到 cc」这一层是既有 G-1 的实现缺陷
-（[language-capability-gaps.md:1028-1056](../../docs/proposals/language-capability-gaps.md#L1028-L1056)），
+（[language-capability-gaps.md:1028-1056](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/language-capability-gaps.md#L1028-L1056)），
 应顺手在定义处报硬错。
 
 **最小修法与影响面（5a）**：在 `custom_index_method` 选方法时把「名 + 参数个数」升级为
@@ -351,7 +351,7 @@ clang 给一条 `-Wformat` warning（`format specifies type 'char *' but the arg
 （[language-spec.md:2492](../../docs/language-spec.md#456-drop-与长度前缀字符串-strphase-36仅-ct-ast)）；教程示例也是
 `Str s = str_from("hello");`（[tutorial.md:1609](../../docs/tutorial.md#L1609)）。
 仓库没有隐式转换条款；`F-2` 明确「没有协议化的类型转换」，并建议「永久不做」隐式转换
-（[language-capability-gaps.md:985-1018](../../docs/proposals/language-capability-gaps.md#L985-L1018)）。
+（[language-capability-gaps.md:985-1018](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/language-capability-gaps.md#L985-L1018)）。
 **判 C**。
 
 **9b. 诊断级别：A（bug，已由 LANG-14 修复）。**

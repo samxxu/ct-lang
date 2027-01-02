@@ -54,7 +54,7 @@
 | 方法可变参数 `...`（固有 / 动态 trait 方法；`self` 作锚点；vtable 槽带尾；可变段不检查） | 已冻结 | REQ + ADR；只放宽到方法，不扩到非变参方法；D035-W1 保留到能力稳定 | v1.2.0 起 | spec §4.83；[D-035](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-035.md)、[LANG-32](../issues/lang/lang-32-variadic-methods-and-print-template.md) |
 | 字面量接收者按编译期长度物化为 `Str`（`char *` 候选优先；不推广到任意 `char *`） | 已冻结 | REQ + ADR；只限字面量接收者，不做隐式 `char * → Str` 转换 | v1.2.0 起 | spec §4.82；[D-035](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-035.md) |
 | `c-boundary` 默认 `strict`（无 `#include` 的普通 `.ct` 不受影响；C 互操作显式 allow） | 已冻结 | REQ + ADR；默认值不得回退，迁移便利例外走 manifest/CLI/shim | v1.2.0 起 | spec §1.2、§4.66；[S9](phases/v1-PH-2/card.md) |
-| `MAX_FUNCS` 动态增长（初始 512、倍增、`CAP_LIMIT`=65536 安全阀） | 已冻结 | REQ + ADR；只允许扩大形式上限，不收紧 | v1.2.0 起（S1a-0 已实现动态增长） | spec §7；[提案](proposals/ct-max-funcs-growth.md)；[SH-109](../issues/selfhost/sh109-max-funcs-capacity.md) |
+| `MAX_FUNCS` 动态增长（初始 512、倍增、`CAP_LIMIT`=65536 安全阀） | 已冻结 | REQ + ADR；只允许扩大形式上限，不收紧 | v1.2.0 起（S1a-0 已实现动态增长） | spec §7；[提案](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-max-funcs-growth.md)；[SH-109](../issues/selfhost/sh109-max-funcs-capacity.md) |
 | `lib/core` 目录与 `namespace core` 布局 | 已冻结 | REQ + ADR；根拼写兼容窗已关闭 | v1.2.0 起 | spec §4.51.1；[DOC-87](../issues/docs/doc-87-lib-core-rename.md) |
 | 泄漏策略 `leaks = warn 或 error` 与 `c-boundary = allow 或 strict` 的键名（S9 起默认 strict，显式 allow 仍可用） | 已冻结 | REQ + ADR；默认值不得回退 | v1.2.0 起 | spec §4.72、§4.66；D-012；S9 |
 | `std` 包导入名与单元命名（`std::str::CharStr` 等） | 冻结中 | 包维护者 + 索引记录；std 0.20.0 起无旧名别名（[D-025](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-025.md)） | 已随 PKG-22 发布 | spec §4.51.1、§4.70；[PKG-22](../issues/packages/pkg-22-std-str-charstr-rename.md) |

@@ -46,7 +46,7 @@ ctc: git clone of 'https://someorg/somepkg' failed
 
 ## 交叉引用
 
-- 提案 [§1](../../docs/proposals/ct-pkg-shared-store.md)、[§12 D1](../../docs/proposals/ct-pkg-shared-store.md)
+- 提案 [§1](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-pkg-shared-store.md)、[§12 D1](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-pkg-shared-store.md)
 - 需求 SP-001 / SP-014
 - [PKG-4](pkg-4-duplicate-package-name-silent-first.md)（依赖图内的同名静默）
 

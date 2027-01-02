@@ -3,7 +3,7 @@
 | 项 | 值 |
 | --- | --- |
 | 基线 | `84a7ad07`（v1.1.0-204，2026-11-27） |
-| 评审对象 | [str-print-api 提案](../proposals/str-print-api.md)、[LANG-30](../../issues/lang/lang-30-str-print-api.md)、[REQ-PRINT-1](../planning/requirements-pool.md) |
+| 评审对象 | [str-print-api 提案](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/str-print-api.md)、[LANG-30](../../issues/lang/lang-30-str-print-api.md)、[REQ-PRINT-1](../planning/requirements-pool.md) |
 | 角色 | REVIEW |
 | 结论 | **方向接受（方案 A），但“可实施”结论暂不成立**：`fwrite`/`stdout` 的 C 边界落点没有定到文件与声明；零分配也没有可判据。补齐这两项后可以进 DEV。 |
 

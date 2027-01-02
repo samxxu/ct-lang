@@ -56,7 +56,7 @@
     ```
     行号也已从卡面的 `31:20` 漂到 `30:20`。
   - 不设 `CT_STD_DIR` 时，连 `struct H { Vec<int> *v; };` 都报 `expected a field name`（`/tmp/p46/t.ct`）；
-    这正是 [language-capability-gaps.md](../proposals/language-capability-gaps.md) §5.3 已登记的陷阱，卡面没有吸收。
+    这正是 [language-capability-gaps.md](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/language-capability-gaps.md) §5.3 已登记的陷阱，卡面没有吸收。
 - **影响**：外部 harness 照 §8.1 复跑会认为基线与卡片记录不符，或把「环境问题」当成「卡面错误」，S0 结论不可信。
 - **最小修正建议**：§10.2 加一行 `export CT_STD_DIR=<repo>/lib/std`；七卡 §8.1 改成 `import lib;` 的真实模块名，
   并把「单文件对照」改成自包含文件（不 import），不要用同一份 `main.ct` 两种模式跑。

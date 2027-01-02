@@ -116,4 +116,4 @@ python3 tools/p85_inventory.py --root . corpus-manifest --ct <ct-ast 二进制> 
 - [`v1-PH-2`](../phases/v1-PH-2/card.md)（S8c）
 - [dogfooding](dogfooding.md)（S8b，源码侧；与本矩阵文件集不重叠）
 - [language-spec](../language-spec.md)（每行 § 引用）
-- [pointer-free-v2](../proposals/pointer-free-v2.md)
+- [pointer-free-v2](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/pointer-free-v2.md)

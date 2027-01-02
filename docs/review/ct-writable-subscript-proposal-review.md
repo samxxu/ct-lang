@@ -1,7 +1,7 @@
 # 研判记录 · 容器下标可写与嵌套链提案（语法糖口径）
 
 - 日期：2026-11-15
-- 对象：[ct-writable-subscript-proposal](../proposals/ct-writable-subscript-proposal.md)
+- 对象：[ct-writable-subscript-proposal](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-writable-subscript-proposal.md)
 - 证据基线：HEAD `v0.53.1` 重建 `ct-ast`（`/tmp/cthead`）
 - 形式：逐条反证（主张 → 反证 → 裁定）
 - 结论：**按「下标是 get/put/set 的糖」通过方向**，作为 **v0-PH-62** 立项；吸收 v0-PH-61，不单独先发；

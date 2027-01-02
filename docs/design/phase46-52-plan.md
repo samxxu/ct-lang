@@ -11,9 +11,9 @@
 > **基线**：`/Users/samxx/trae-ws/ct-lang`，规划提交 `94556f29`，`CTC_VERSION "0.44.1"`
 > （`selfhost/ct-ast/main.ct:36`）。工作树有另一条线未提交的 `examples/**` 与 `issues/README.md`，
 > 本文与各卡均不碰。
-> **输入（事实基线）**：[language-capability-gaps.md](../proposals/language-capability-gaps.md)（22 条）、
-> [ct-json-capability-blockers.md](../proposals/ct-json-capability-blockers.md)（J-1–J-6 / N-1–N-13）、
-> [custom-index-protocol.md](../proposals/custom-index-protocol.md)。
+> **输入（事实基线）**：[language-capability-gaps.md](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/language-capability-gaps.md)（22 条）、
+> [ct-json-capability-blockers.md](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-json-capability-blockers.md)（J-1–J-6 / N-1–N-13）、
+> [custom-index-protocol.md](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/custom-index-protocol.md)。
 > **输入（裁定）**：[2026-11-15-deepseek-ct-proposal-review.md](../reviews/2026-11-15-deepseek-ct-proposal-review.md)
 > （语言侧，下称「评审一」）、[ct-json-proposal-review.md](../review/ct-json-proposal-review.md)
 > （JSON 包侧，下称「评审二」）。两份评审的结论**优先于**本文早期版本对 L1 / `?.` 的排法。
@@ -136,7 +136,7 @@
 
 | 项 | 裁定 | 对卡的影响 |
 | --- | --- | --- |
-| 是否立项 | **接**，依据必须是 [custom-index-protocol.md](../proposals/custom-index-protocol.md) 的 `RL1-D*` / `RL1-L*` / `RL1-E*` | 卡内不引 `phase40-draft.md` / `E40-*`（评审一 §1 #4/#5 已判该引用张冠李戴） |
+| 是否立项 | **接**，依据必须是 [custom-index-protocol.md](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/custom-index-protocol.md) 的 `RL1-D*` / `RL1-L*` / `RL1-E*` | 卡内不引 `phase40-draft.md` / `E40-*`（评审一 §1 #4/#5 已判该引用张冠李戴） |
 | 签名匹配 | **方案 A**：方法名 + 参数个数 + 非 `static` | 不实现调用点重载解析；同一类型不能同时有 `get(char*)` 与 `get(int)` |
 | JSON 侧 | `get_idx(int)` 与 `get(char*)` 分名 | `v[0]` 不主张（D52-6）；参数类型匹配归 [REQ-JSACCESS-1](../planning/requirements-pool.md) |
 | 覆盖层级 | **只覆盖单层**；`p[k]`（用户类型指针）保持 C 指针算术 | 新增 RL1-E11：`p["k"]` 的「不做」口径 + 文档/诊断说明 |
@@ -265,9 +265,9 @@
 
 1. 本文 §1 总览、§3 依赖、§8 起手建议、§11 已知缺陷 —— 先确定做什么、先后与坑。
 2. 目标相卡 `docs/design/phase4N.md` —— §0 现状、§2 决策、§3 诊断、§4 切片、§6 验收。
-3. 证据与裁定：[proposals/language-capability-gaps.md](../proposals/language-capability-gaps.md)、
-   [proposals/ct-json-capability-blockers.md](../proposals/ct-json-capability-blockers.md)、
-   [proposals/custom-index-protocol.md](../proposals/custom-index-protocol.md)（仅 v0-PH-52）、
+3. 证据与裁定：[proposals/language-capability-gaps.md](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/language-capability-gaps.md)、
+   [proposals/ct-json-capability-blockers.md](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-json-capability-blockers.md)、
+   [proposals/custom-index-protocol.md](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/custom-index-protocol.md)（仅 v0-PH-52）、
    [reviews/2026-11-15-deepseek-ct-proposal-review.md](../reviews/2026-11-15-deepseek-ct-proposal-review.md)、
    [review/ct-json-proposal-review.md](../review/ct-json-proposal-review.md)。
 4. 行为规约：[AGENTS.md](../../AGENTS.md)（提交、门禁、版本、T-7 红证）。

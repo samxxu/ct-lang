@@ -8,7 +8,7 @@
 | 状态 | rejected |
 | 处置证据 | rejected（已取消，不受理；2026-11-16 用户裁定） |
 | 锚点 | v0.60.0（`14a99b27`） |
-| 承诺出处 | [提案 §7 字段表](../../docs/proposals/ct-pkg-shared-store.md)、[§9 判据范围](../../docs/proposals/ct-pkg-shared-store.md)、[§7 版本与 tag 一致性](../../docs/proposals/ct-pkg-shared-store.md) |
+| 承诺出处 | [提案 §7 字段表](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-pkg-shared-store.md)、[§9 判据范围](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-pkg-shared-store.md)、[§7 版本与 tag 一致性](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-pkg-shared-store.md) |
 
 ## CT 承诺了什么
 
@@ -68,7 +68,7 @@ ok: 4 criteria
 
 - **受理：否（非问题）**
 - **定性：非问题**——判据边界已由提案明确划出，不是实现与承诺不一致。
-- **依据：** 提案 §9（[ct-pkg-shared-store.md](../../docs/proposals/ct-pkg-shared-store.md)）明确：
+- **依据：** 提案 §9（[ct-pkg-shared-store.md](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-pkg-shared-store.md)）明确：
   「本仓只承诺 `ct pkg check R` 的实现范围：PK-1/2/5/8；其余判据（命名空间一致性、tag 一致、
   依赖全名、离线解析等）由发布侧用自身门禁举证」。§7 字段表把 `licence` 标为**非必填**，
   并写明「约定，工具不解析」。

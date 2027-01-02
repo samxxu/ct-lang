@@ -110,7 +110,7 @@ REQ-HW-023 的三项验收：
 
 ### 为什么还不是完整的真板 P1
 
-A3/A4 属于 pilot **P1**（[提案](proposals/ct-hardware-pilot-proposal.md) 的 H3/H4 工作项），
+A3/A4 属于 pilot **P1**（[提案](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-hardware-pilot-proposal.md) 的 H3/H4 工作项），
 需要：
 
 - A3：板上中断源 + 栈高水位测量（如填充栈后扫描水位线）；
@@ -136,6 +136,6 @@ A3/A4 属于 pilot **P1**（[提案](proposals/ct-hardware-pilot-proposal.md) �
 | [语言规范 §4.53](language-spec.md#453-可选类型检查-ct-check---typesphase-32) | Ct 类型检查的能力边界（REQ-HW-022）；本文是它在**并发/硬件**维度的延伸 |
 | [Pico 硬件开发示范](pico-hardware-guide.md) | 上板流程、USB CDC、构建与烧录 |
 | [C Shim 契约](c-shim-contract.md) | ISR 如何经 shim 接入向量表（`<base>.shim.h` 的写法） |
-| [pilot 提案](proposals/ct-hardware-pilot-proposal.md) | A3/A4 的原始定义与 H3/H4 工作项 |
+| [pilot 提案](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-hardware-pilot-proposal.md) | A3/A4 的原始定义与 H3/H4 工作项 |
 
 - 文档：DEV（2026-12-17，依 REQ-HW-023；A3/A4 未做，原因见 §3）

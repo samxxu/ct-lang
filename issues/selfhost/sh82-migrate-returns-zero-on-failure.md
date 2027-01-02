@@ -8,7 +8,7 @@
 | 状态 | verified |
 | 处置证据 | **verified**（2026-11-22，REV：修复 `7b332432`（v0.61.1）；HEAD `38cd4ae4` 重建 ct-ast v0.88.2 复跑：无 lock → rc=1；缺 `publisher` 的 v1 lock 迁移 → rc=1，不再静默 0） |
 | 锚点 | v0.60.0（`14a99b27`） |
-| 承诺出处 | [需求 SP-029](../../docs/planning/ct-pkg-shared-store-requirements.md)、[提案 §10 S3 验收](../../docs/proposals/ct-pkg-shared-store.md) |
+| 承诺出处 | [需求 SP-029](../../docs/planning/ct-pkg-shared-store-requirements.md)、[提案 §10 S3 验收](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-pkg-shared-store.md) |
 
 ## CT 承诺了什么
 

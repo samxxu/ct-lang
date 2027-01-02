@@ -37,7 +37,7 @@ rc=0
 
 ## 交叉引用
 
-- 提案 [§5](../../docs/proposals/ct-pkg-shared-store.md)、[§12 D5](../../docs/proposals/ct-pkg-shared-store.md)
+- 提案 [§5](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-pkg-shared-store.md)、[§12 D5](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-pkg-shared-store.md)
 - 需求 SP-008 / SP-009 / SP-010
 - [PKG-6](pkg-6-install-does-not-validate-imports.md)（同一套 `-I` 计算应共用）
 

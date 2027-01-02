@@ -9,7 +9,7 @@ version-minor: 54
 
 | 项 | 值 |
 | --- | --- |
-| 依据 | [提案 §10 S0](../../proposals/ct-pkg-shared-store.md)、[需求 SP-002/003/004/018/024/027](../../planning/ct-pkg-shared-store-requirements.md) |
+| 依据 | [提案 §10 S0](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-pkg-shared-store.md)、[需求 SP-002/003/004/018/024/027](../../planning/ct-pkg-shared-store-requirements.md) |
 | 版本位 | v0.54.0–v0.58.0（S0–S3、S5/S6 各一个 MINOR；v0-PH-54 多占 4 个 MINOR，相位表见 [AGENTS §0.3](../../../AGENTS.md#03-偏离项)） |
 | 只动 | `selfhost/ct-ast/tool/pkg/Pkg.h.ct`、`selfhost/ct-ast/main.ct`、`test/pkg/run.sh`、`docs/**` |
 | 不碰 | `selfhost/ct-ast/frontend/**`（含其他会话在改的 `TypeCheck.h.ct`）、`selfhost/l2/**`、golden |

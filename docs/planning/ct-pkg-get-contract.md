@@ -7,7 +7,7 @@
 | 日期 | 初稿 2026-11-19；v1 修订 2026-11-20；v1.4 修订 2026-12-07 |
 | 适用 | ct-lang 的 `ct get` / `ct install` / `ct update` / `ct verify` / `ct.lock`；ct-pkg/index 的 `tools/package.sh` / `refresh-index.sh` / `verify-index.sh` / `index` / `repos.txt` |
 | 不适用 | 包内 API、构建系统、索引 CI 的具体实现细节 |
-| 关联 | [v0-PH-77](../phases/v0-PH-77/card.md)、[包指南](../package-guide.md)、[发布规则提案](../proposals/ct-pkg-package-maintainer-rules.md)、[battle index-pkg-1](../../battle/index-pkg-1/verdict.md)、[battle index-install-1](../../battle/index-install-1/verdict.md) |
+| 关联 | [v0-PH-77](../phases/v0-PH-77/card.md)、[包指南](../package-guide.md)、[发布规则提案](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-pkg-package-maintainer-rules.md)、[battle index-pkg-1](../../battle/index-pkg-1/verdict.md)、[battle index-install-1](../../battle/index-install-1/verdict.md) |
 
 ## 0. 一句话
 

@@ -5,7 +5,7 @@
 | 被评审对象 | 外部来稿《RFC-0000：结构化数据下标访问协议（Indexable Trait）》，2026-11-27 |
 | 评审人 | REQ（主张人） |
 | 结论 | **有条件接受为设计输入；不按原文立项**（约 55% 是现状、25% 与 Ct 取舍冲突、20% 是真增量） |
-| 处置去向 | 语言侧增量：**I1 纳入 v1.2 的 S8a（可砍）**、**I2 不进 v1.2**（架构级，单独立项）；多格式统一层转为包提案，见 [ct-pkg-structured-data-access](../proposals/ct-pkg-structured-data-access.md)。所有者的既有裁定不变：不再单开 v1.3–v1.5/v2.0 规划 |
+| 处置去向 | 语言侧增量：**I1 纳入 v1.2 的 S8a（可砍）**、**I2 不进 v1.2**（架构级，单独立项）；多格式统一层转为包提案，见 [ct-pkg-structured-data-access](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-pkg-structured-data-access.md)。所有者的既有裁定不变：不再单开 v1.3–v1.5/v2.0 规划 |
 | 证据 | [spec §4.64](../language-spec.md)、[D-028](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-028.md)、[D-029](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-029.md)、[D-013](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-013.md)、本文件 §6 的实机探针 |
 
 ## 1 事实核对：已有能力（不必重做）
@@ -179,7 +179,7 @@ int main(void) {
 
 ## 8 关联
 
-- [ct-pkg-structured-data-access](../proposals/ct-pkg-structured-data-access.md)（I3 的包提案，交 CTPKG）
+- [ct-pkg-structured-data-access](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-pkg-structured-data-access.md)（I3 的包提案，交 CTPKG）
 - [spec §4.64](../language-spec.md)（自定义下标协议）
 - [D-028](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-028.md)（下标协议 ADR）、[D-029](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-029.md)（函子签名糖）
 - [adt-patterns §10.5](../design/adt-patterns.md)（`Option` / `Result` 的命名未决）

@@ -162,5 +162,5 @@ Ct 目前没有「结构体引用」这一形态，`ref struct` 只在形参位�
 
 - [TEST-27](../../issues/testing/test27-feature-examples-pointer-free.md)
 - [feature-examples-matrix](feature-examples-matrix.md)（特性维度；本文件是文件维度）
-- [pointer-free-v2](../proposals/pointer-free-v2.md)
+- [pointer-free-v2](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/pointer-free-v2.md)
 - [S8c](../phases/v1-PH-2/card.md)

@@ -223,4 +223,4 @@ parse-time 判定先行，本片只是让裸 `compile` 路径与它对齐；夹�
 - [requirements-pool](requirements-pool.md)（REQ-TYPE-1、REQ-MEM-1 只复评、REQ-MEM-2）
 - [language-spec §4.40](../language-spec.md#440-borrow-与-handbackphase-5-续仅-ct-ast)（`borrow` / `Handback`）
 - [language-spec §4.53](../language-spec.md#453-可选类型检查-ct-check---typesphase-32)（`ct check --types`）
-- [typed-lowered-ir](../proposals/typed-lowered-ir.md)（S1b 的清理边是写入摘要的前置）
+- [typed-lowered-ir](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/typed-lowered-ir.md)（S1b 的清理边是写入摘要的前置）

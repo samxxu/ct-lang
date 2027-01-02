@@ -96,7 +96,7 @@ S5a 的入口是 P-7.3 + PH-79 收口，P-7.4 是 S5b 与收口的门。plan 明
    （[docs/design/phase80.md:63](../../docs/design/phase80.md#L63)），而 §1.1 把同一件事写成 S5a 的内容
    （[:53](../../docs/design/phase80.md#L53)）。要求 S5a 开工前交出 S5a 的产物，等于要求先交付再生产。
 2. **死锁**：P-7.4-7 要求 A.3 全绿，而 A.3.2 的判据含 `box<String>` refcount 轨迹
-   （[docs/proposals/pointer-free-v2.md:228](../../docs/proposals/pointer-free-v2.md#L228)）；`box` 由 PH-81 产出，
+   （[docs/proposals/pointer-free-v2.md:228](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/pointer-free-v2.md#L228)）；`box` 由 PH-81 产出，
    PH-81 的前置是 PH-80 收口，PH-80 收口又要求 P-7.4 全量——形成
    `S5b ← P-7.4-7 ← box<String> ← PH-81 ← PH-80 收口 ← S5b` 的环。按字面执行，列车无法启动。
 3. **可先行项只有一项**：七项中真正不需要实现即可闭合的只有 P-7.4-1（`.data` 类型），
@@ -109,7 +109,7 @@ S5a 开工的硬阻断；它构成 S5b 与 PH-80 收口的硬阻断，这一点�
 ### J-4 P-7.5 是否属于 PH-80 入口集合
 
 **结论：不属于。** A.7 定义 P-7.5 = S1 `box/new`（最后）
-（[docs/proposals/pointer-free-v2.md:273](../../docs/proposals/pointer-free-v2.md#L273)），
+（[docs/proposals/pointer-free-v2.md:273](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/pointer-free-v2.md#L273)），
 phase81 §1.1 把它列为 S1a 入口（[docs/design/phase81.md:46](../../docs/design/phase81.md#L46)）。
 `grep -n "P-7.5" docs/design/phase80.md` 为空（E1-5，exit 1）。唯一交集是 refs 头协议，
 而 P-7.3 已实测 `sizeof(header)=8`、`{refs,aux}` 语义（docs/planning/j6-evidence/p73/evidence.md:222）。
@@ -131,7 +131,7 @@ S5a 只增内建类型 + 保留旧类型，旧 `lib/std/Str.h.ct` 的 `{char *da
 | --- | --- |
 | D-011 §3.3「未过前不开施工卡」（[docs/decisions/D-011.md:44](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-011.md#L44)） | **字面冲突**（E2 不利项）。但 plan 以「各卡按自己的入口收窄」执行，PH-78/79 均以原型（非全量）开工并收口（[docs/planning/pointer-free-phase-plan.md:26](../../docs/planning/pointer-free-phase-plan.md#L26)、[:31](../../docs/planning/pointer-free-phase-plan.md#L31)）；A 请求同一口径，不是新例外 |
 | D-011 §5「具体开卡仍待 J-6 证据通过」（[:61](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-011.md#L61)） | 卡已开（准备态）；争的是「施工」。D-011 未区分二者，需裁判解释 |
-| D-011「契约文本未落地不得进入实现」（[:64](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-011.md#L64)） | 借用视图契约已定稿（[docs/proposals/pointer-free-v2.md:144](../../docs/proposals/pointer-free-v2.md#L144)），PH-79 已按四位置白名单落地并收口 |
+| D-011「契约文本未落地不得进入实现」（[:64](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-011.md#L64)） | 借用视图契约已定稿（[docs/proposals/pointer-free-v2.md:144](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/pointer-free-v2.md#L144)），PH-79 已按四位置白名单落地并收口 |
 | T-7 | 满足：每项任务 `test(...) 红` → 实现，K-2 提供 `baseline` |
 | 版本 | 满足：S5a/S5b 同一 MINOR，不单独 bump（[docs/planning/pointer-free-phase-plan.md:106](../../docs/planning/pointer-free-phase-plan.md#L106)）；`version-minor=80` 不动 |
 | `g8-phase-freeze` | 满足：A′ 不改 `tasks`/E80/`version-minor`；K-5 把并存折进既有任务验收 |
@@ -261,7 +261,7 @@ $ awk 'NR>=13&&NR<=18||NR==107{printf "%d:%s\n", NR, $0}' docs/planning/j6-evide
 - [docs/design/phase80.md:93](../../docs/design/phase80.md#L93)：E80-7 把 P-7.4 的内容分给 S5a/S5b。
 - [docs/planning/pointer-free-phase-plan.md:8](../../docs/planning/pointer-free-phase-plan.md#L8)：各卡按自己的入口收窄。
 - [docs/planning/pointer-free-phase-plan.md:26](../../docs/planning/pointer-free-phase-plan.md#L26)：PH-79 入口只要求原型、不要求 J-6 全量（先例）。
-- [docs/proposals/pointer-free-v2.md:273](../../docs/proposals/pointer-free-v2.md#L273)：P-7.5 = S1 `box/new`（最后）。
+- [docs/proposals/pointer-free-v2.md:273](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/pointer-free-v2.md#L273)：P-7.5 = S1 `box/new`（最后）。
 
 **不利于己方（本席主动列出，不回避）**：
 
@@ -271,7 +271,7 @@ $ awk 'NR>=13&&NR<=18||NR==107{printf "%d:%s\n", NR, $0}' docs/planning/j6-evide
    [:56](../../docs/design/phase80.md#L56)：P-7.4 全量被写成「前置」「施工前补齐」。
 3. [docs/decisions/D-011.md:44](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-011.md#L44)：J-6/J-7/J-8 未过前不开施工卡；
    [:63](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-011.md#L63)：证据任务全部完成后才决定是否开第一张施工卡。
-4. [docs/proposals/pointer-free-v2.md:272](../../docs/proposals/pointer-free-v2.md#L272)、[:187](../../docs/proposals/pointer-free-v2.md#L187)：
+4. [docs/proposals/pointer-free-v2.md:272](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/pointer-free-v2.md#L272)、[:187](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/pointer-free-v2.md#L187)：
    P-7.4 =「S5 全量（施工前）」；「S5 全量原型在 S5 施工卡开工前补齐」。
 5. [docs/planning/j6-evidence/p73/evidence.md:281](../../docs/planning/j6-evidence/p73/evidence.md#L281)：「P-7.4 在 S5 施工卡前补齐」；
    [:18](../../docs/planning/j6-evidence/p73/evidence.md#L18)：「不能据此把 A.3 全量或 P-7.4 记为通过」。
@@ -308,7 +308,7 @@ $ awk 'NR>=13&&NR<=18||NR==107{printf "%d:%s\n", NR, $0}' docs/planning/j6-evide
 
 **B 最强原文**：「证据门槛仍是硬门：J-6/J-7/J-8 未过前不开施工卡」
 （[docs/decisions/D-011.md:44](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-011.md#L44)）；「P-7.4 | S5 全量（施工前）」
-（[docs/proposals/pointer-free-v2.md:272](../../docs/proposals/pointer-free-v2.md#L272)）；卡头「前置：P-7.3 最小垂直切片
+（[docs/proposals/pointer-free-v2.md:272](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/pointer-free-v2.md#L272)）；卡头「前置：P-7.3 最小垂直切片
 + P-7.4 全量」（[docs/design/phase80.md:7](../../docs/design/phase80.md#L7)）。三点字面一致，且都是同一权威链上的
 上位文件；单看任意一条，A 都不成立。
 
@@ -325,7 +325,7 @@ $ awk 'NR>=13&&NR<=18||NR==107{printf "%d:%s\n", NR, $0}' docs/planning/j6-evide
    只声称它产出的正是 P-7.4 缺的那部分证据，且 E80-7 会拦住提前收口。
 3. **B 不可执行**：B 的门槛含 P-7.4-7 → A.3.2 → `box<String>` → PH-81 → PH-80 收口，
    成环（E1-6、J-3）。一个永远无法满足的门槛不是门槛；B 必须阶段化，阶段化后即 A。
-4. **门槛目的**：A.8 的目的是「不以设计推理替代实测」（[docs/proposals/pointer-free-v2.md:277](../../docs/proposals/pointer-free-v2.md#L277)）。
+4. **门槛目的**：A.8 的目的是「不以设计推理替代实测」（[docs/proposals/pointer-free-v2.md:277](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/pointer-free-v2.md#L277)）。
    A 不替代实测：K-2 先在 HEAD 重放 P-7.3，S5a 每项仍先红后绿，P-7.4 的产物仍是原始输出。
    差别只在证据与代码的**先后**（同一 phase 内），不在证据的有无——这正是 §1.1 已把两件事
    分给 S5a/S5b 的原因。

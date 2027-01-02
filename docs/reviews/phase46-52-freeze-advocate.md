@@ -502,7 +502,7 @@ E47-2 的「改源缓冲仍可查」仍然成立（而且更强：源 `Str` 被�
 **量级：中偏大。** 五个具体风险：
 
 1. **方案 A 与「`v[0]` 硬错」互相矛盾**。方案 A 的匹配条件是「方法名 + 参数个数 + 非 `static`」
-   （[custom-index-protocol.md](../proposals/custom-index-protocol.md):47-48、:106-115），**不看参数类型**。
+   （[custom-index-protocol.md](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/custom-index-protocol.md):47-48、:106-115），**不看参数类型**。
    若 `JsonValue` 有 `get(char *)`，则 `v[0]` 会命中并展开成 `v.get(0)`（生成 `JsonValue_get(&v, 0)`）。
    字面量 `0` 在 C 里是空指针常量，`cc` 不诊断（变量整数下标才给 int-to-pointer warning）；
    运行到 `Map::get` 的 `k == 0` 分支返回 0
@@ -511,7 +511,7 @@ E47-2 的「改源缓冲仍可查」仍然成立（而且更强：源 `Str` 被�
    `grep` 无实现），不可能靠九条 `RL1-L*` 实现。
 2. **未解析接收者的行为自相矛盾**：D52-5 说「缺协议是硬错，不回退 C 下标」，R52-2 说
    「`static_ctype` 推不出时不静默（硬错而非回退）」，但草案 `RL1-R1` 说「失败保持 C 语义」
-   （[custom-index-protocol.md](../proposals/custom-index-protocol.md):222）。现状也是「推不出就保留
+   （[custom-index-protocol.md](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/custom-index-protocol.md):222）。现状也是「推不出就保留
    C 下标」（`Expr.h.ct:4101-4158`）。三者只能留一个。
 3. **`static_ctype` 的覆盖面**：`f().box[k]`、字段链、union 成员等形态可能推不出；若选「硬错」，
    会把今天合法的 C 下标（如宏/`#ct-raw` 里的数组）误杀。

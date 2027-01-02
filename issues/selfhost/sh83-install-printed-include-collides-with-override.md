@@ -60,7 +60,7 @@ $ echo $?
 
 - **受理：是**
 - **定性：已声明未兑现**——S1 验收写明的「照抄 `-I` 可构建」在 dev override 下不成立。
-- **依据：** 提案 §10 S1 验收（[ct-pkg-shared-store.md](../../docs/proposals/ct-pkg-shared-store.md)）：
+- **依据：** 提案 §10 S1 验收（[ct-pkg-shared-store.md](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-pkg-shared-store.md)）：
   「`ct install` 打印的 `-I` 可直接解析；同版本重装不覆盖」，验收行为「照抄 `ct build` RC=0」；
   SP-008 / SP-015（[需求](../../docs/planning/ct-pkg-shared-store-requirements.md)）分别承诺自动补
   `-I` 与 dev override 双留痕。

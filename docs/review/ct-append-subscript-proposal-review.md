@@ -1,11 +1,11 @@
 # 研判记录 · 追加下标语法提案（`v[] = x`）
 
 - 日期：2026-11-15
-- 对象：[ct-append-subscript-proposal](../proposals/ct-append-subscript-proposal.md)
+- 对象：[ct-append-subscript-proposal](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-append-subscript-proposal.md)
 - 证据基线：HEAD `v0.53.1` 重建 `ct-ast`（`/tmp/cthead`）
 - 形式：逐条反证（主张 → 反证 → 裁定）
 - 结论：**通过方向**，但只在「语句级语法糖、仅 `Vec`、失败即 abort」三条同时成立时通过；
-  「不放开 `v[i] = x`」已被 [v0-PH-62 可写下标提案](../proposals/ct-writable-subscript-proposal.md)
+  「不放开 `v[i] = x`」已被 [v0-PH-62 可写下标提案](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-writable-subscript-proposal.md)
   取代；本提案并入 v0-PH-62 作为 S1 切片，不单独排期。本轮不排 phase 卡、不改 `selfhost/**`
 
 ## 1 主张席

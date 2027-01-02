@@ -3,7 +3,7 @@
 > 命名注记（LANG-24 Stage A）：本文件是历史快照，正文保留当时的 `box<T>` 拼写；v1.0 起规范拼写为 `Box<T>`（见 docs/language-spec.md §1.2）。
 
 
-> 锚点：v0.88.0 / HEAD `10c7e439`（2026-11-21）。判据来源：[pointer-free-v2 附录 A](../../proposals/pointer-free-v2.md#L190-L262) 与 §C.5。
+> 锚点：v0.88.0 / HEAD `10c7e439`（2026-11-21）。判据来源：[pointer-free-v2 附录 A](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/pointer-free-v2.md#L190-L262) 与 §C.5。
 >
 > **状态口径**：`已过` = 有具名可复跑探针/命令且判据可复核；`部分` = 有证据但缺判据的某一半；
 > `缺失` = 没有证据；`阻塞` = 依赖本仓未落地的能力（如迁移 lint），不是“待办”；

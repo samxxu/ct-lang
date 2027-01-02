@@ -104,7 +104,7 @@ S4–S6 各 **≥3 正例 + 9 负例**。合计约 60 条，可按阶段分批�
 ## 7 关联
 
 - [tir-lir-contract](tir-lir-contract.md)（不变量与诊断码草表）
-- [typed-lowered-ir](../proposals/typed-lowered-ir.md) §8（迁移与双跑）
+- [typed-lowered-ir](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/typed-lowered-ir.md) §8（迁移与双跑）
 - [`v1-PH-2`](../phases/v1-PH-2/card.md)（S1b / S2 / S3 / S4–S6）
 - [requirements-pool](../planning/requirements-pool.md)（REQ-INDEX-1、REQ-JSACCESS-1、REQ-FUNCTOR-1、REQ-ADT-PATTERN-1）
 - [TEST-27](../../issues/testing/test27-feature-examples-pointer-free.md)（B 轨道的样例矩阵）

@@ -128,7 +128,7 @@ J-6 台账 34 行推进到 22 已过 / 4 部分 / 3 缺失 / 5 阻塞；剩余�
 
 ## 拆段（REQ，2026-11-23）
 
-问题：J-6 来自 [pointer-free-v2 附录 A](../../docs/proposals/pointer-free-v2.md)，原文把“编译器内置层”
+问题：J-6 来自 [pointer-free-v2 附录 A](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/pointer-free-v2.md)，原文把“编译器内置层”
 与“外部 std 包的 `char *` 迁移”写在同一张判据表里；SH-104 又把“零未决”当 v1.0 退出条件，
 于是外部包发版变成了本仓发布阻塞。本仓构建/测试**不消费 std**（`selfhost/` 无
 `import std::`，`test/std/` 已移除，门禁不 `ct get`），这不是技术依赖。

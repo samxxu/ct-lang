@@ -2,7 +2,7 @@
 
 | 字段 | 值 |
 | --- | --- |
-| 争点 | 两份硬件提案（[裸机生成契约](../../docs/proposals/ct-bare-metal-proposal.md)、[硬件试点](../../docs/proposals/ct-hardware-pilot-proposal.md)）合并后：P0 patch 与 PH-64 的顺序、`--freestanding`/`--alloc` 边界、const vtable 范围、pilot 的定位 |
+| 争点 | 两份硬件提案（[裸机生成契约](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-bare-metal-proposal.md)、[硬件试点](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-hardware-pilot-proposal.md)）合并后：P0 patch 与 PH-64 的顺序、`--freestanding`/`--alloc` 边界、const vtable 范围、pilot 的定位 |
 | 当前 HEAD | `v0.62.0`（`485129c9`）；工作树含未提交的 Pkg 诊断改动，不作为证据 |
 | 触发理由 | 用户要求结合 ChatGPT/Gemini 两份意见开评估会、battle，并形成新需求文档 |
 | proposer | REQ（主张 A） |

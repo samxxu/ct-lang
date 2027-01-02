@@ -1,7 +1,7 @@
 # TIR / LIR 施工契约（S1b 输入）
 
 > 状态：**设计完成，未实施（2026-11-26）**。对应 [DESIGN-1](../../issues/selfhost/design-1-v12-design-pack.md) 的 D1–D3。
-> 上位设计是 [typed-lowered-ir](../proposals/typed-lowered-ir.md)（已通过设计验收）；本文只把它的
+> 上位设计是 [typed-lowered-ir](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/typed-lowered-ir.md)（已通过设计验收）；本文只把它的
 > §2–§5 落成**可施工的字段表、枚举、判定表与诊断草表**，不重复论证，也不声称代码已存在。
 > 任何冲突以提案为准；本文新增的只有「怎么落」的细节。
 
@@ -234,7 +234,7 @@ D5 的 13 个声明/可见性方法与 3 个自由函数搬入 `EmitDecl.h.ct`�
 
 ## 9 关联
 
-- [typed-lowered-ir](../proposals/typed-lowered-ir.md)（上位设计）
+- [typed-lowered-ir](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/typed-lowered-ir.md)（上位设计）
 - [D-026](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-026.md)（IR 前置与中止条件）
 - [lowering-invariants](lowering-invariants.md)（v1.1 的 I1–I6 轻量版，本文是其完整化）
 - [SH-112](../../issues/selfhost/sh112-typed-ir-architecture.md) / [SH-113](../../issues/selfhost/sh113-builtin-live-boundary.md)

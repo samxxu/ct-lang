@@ -10,7 +10,7 @@ version-minor: 52
 > **基线**：本卡最后一次提交；起点为 v0-PH-51 收口提交（连写验收依赖 51）。
 > **规模**：250–470 行。
 > **版本**：`v0.52.0`（若采纳 U-4 A）。
-> **依据**：[custom-index-protocol.md](../../proposals/custom-index-protocol.md) 的 `RL1-*`；**不引** `phase40-draft.md` / `E40-*`。
+> **依据**：[custom-index-protocol.md](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/custom-index-protocol.md) 的 `RL1-*`；**不引** `phase40-draft.md` / `E40-*`。
 
 ## 0 一句话目标
 

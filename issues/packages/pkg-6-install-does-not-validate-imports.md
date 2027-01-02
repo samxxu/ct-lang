@@ -38,12 +38,12 @@ build rc=1
 
 - `ct install` 用 lock 里的 ns-root 离线试解析每个 `dep` 的公开单元；解析不到即失败：
   `ctc: '<publisher>/<name>@<version>' cannot resolve import '<rel>'`。
-- 目标形态见 [提案 §5](../../docs/proposals/ct-pkg-shared-store.md)；包仓侧的 `ns-root` 声明归各包仓，不属于本仓任何 phase。
+- 目标形态见 [提案 §5](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-pkg-shared-store.md)；包仓侧的 `ns-root` 声明归各包仓，不属于本仓任何 phase。
 
 ## 交叉引用
 
 - [PKG-2](pkg-2-ct-install-package-root-import.md)（布局根因，本条的消费端表现）
-- 提案 [§5](../../docs/proposals/ct-pkg-shared-store.md)（`-I` 由 ns-root 决定）
+- 提案 [§5](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-pkg-shared-store.md)（`-I` 由 ns-root 决定）
 - 需求 SP-022
 
 ## 修复排期

@@ -176,7 +176,7 @@ grep: Vec_int_push(&p, 7)   # 形参是 void *self
 
 > 签字方式：用户 2026-11-15 明确「全部按建议值签字」。上表五条即生效，不再逐条回询。
 >
-> **2026-11-15 追加**：`?.` 以 [v0-PH-53 记录](../proposals/phase53-optional-chain-draft.md)占位
+> **2026-11-15 追加**：`?.` 以 [v0-PH-53 记录](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/phase53-optional-chain-draft.md)占位
 > （记录 / 待商定 / 暂不排期），不改变 U-5 的「本轮不排、不承诺实现」结论。
 
 ---

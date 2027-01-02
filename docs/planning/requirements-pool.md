@@ -73,7 +73,7 @@ L4 走契约，L7/L10/L8 拒绝或后置；本池只登记 L1。
 
 ### 方案草案
 
-- [custom-index-protocol.md](../proposals/custom-index-protocol.md)（未立项；v0-PH-40 已由 errdefer 占用，等待 AN 与排期）。
+- [custom-index-protocol.md](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/custom-index-protocol.md)（未立项；v0-PH-40 已由 errdefer 占用，等待 AN 与排期）。
 
 ## REQ-JSACCESS-1 — 自定义下标的参数类型匹配（支持 `v[0]`）
 
@@ -146,7 +146,7 @@ v0-PH-52 的 D52-6 指向本条。
 
 用户裁决（2026-11-15，「Ct 要增加用户类型可定义下标运算符的语言能力，方向是必须支持」）+ ct-json 复评实测。
 承接 `REQ-L1`（v0-PH-52 方案 A 已交付）与 `REQ-JSACCESS-1`（参数类型匹配）。
-设计草案：[user-index-operator.md](../proposals/user-index-operator.md)。
+设计草案：[user-index-operator.md](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/user-index-operator.md)。
 
 ## REQ-ABI-1 — 用 ABI 哈希做导出面校验（评估后不采纳）
 
@@ -464,7 +464,7 @@ v0-PH-52 的 D52-6 指向本条。
 | `last-touched` | 2026-12-07 |
 | `block` | 无（本仓段 J-6 已 29 通过 / 0 缺失 / 0 部分） |
 
-> 方向与契约见 [pointer-free-v2](../proposals/pointer-free-v2.md)，裁定见 [D-011](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-011.md)，
+> 方向与契约见 [pointer-free-v2](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/pointer-free-v2.md)，裁定见 [D-011](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-011.md)，
 > phase 排期见 [pointer-free-phase-plan](pointer-free-phase-plan.md)。实现方案不在本池展开。
 
 ## REQ-STD-COVER-1 — 消费者无需为空 shim 付费（std 覆盖）

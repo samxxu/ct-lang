@@ -277,8 +277,8 @@ LANG-9 单独发，期间冻结其它 header/Emitter 改动。
 
 | 提案 | 文档 | 拟占 | 结论 | 前置 |
 | --- | --- | --- | --- | --- |
-| 模型图导出 | [ct-model-export-proposal](../proposals/ct-model-export-proposal.md) | **v0-PH-59** | 通过方向：新 `--emit-model`，不扩 `--emit-map` 契约；schema 版本化；**字段全量导出（含非 `pub`）**，`visibility` 在 LANG-9 前标 `unknown`（已定） | LANG-9（可见性）；v0-PH-58 之后 |
-| 视图节点注记 | [ct-view-annotation-proposal](../proposals/ct-view-annotation-proposal.md) | **v0-PH-60** | 通过方向：struct 后置 `view` 子句；零 ABI | **v0-PH-59 schema 冻结** |
+| 模型图导出 | [ct-model-export-proposal](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-model-export-proposal.md) | **v0-PH-59** | 通过方向：新 `--emit-model`，不扩 `--emit-map` 契约；schema 版本化；**字段全量导出（含非 `pub`）**，`visibility` 在 LANG-9 前标 `unknown`（已定） | LANG-9（可见性）；v0-PH-58 之后 |
+| 视图节点注记 | [ct-view-annotation-proposal](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-view-annotation-proposal.md) | **v0-PH-60** | 通过方向：struct 后置 `view` 子句；零 ABI | **v0-PH-59 schema 冻结** |
 
 研判记录：[swiftct-mapping-proposal-review](../review/swiftct-mapping-proposal-review.md)；
 决策记录：[static-mapping-feasibility](../design/static-mapping-feasibility.md)。
@@ -299,7 +299,7 @@ v0-PH-60 仍未开卡，等 v0-PH-59 schema 冻结。
 | 性质 | **B 新能力**：`m[k] = v` / `v[i] = x` / 嵌套写是新语法与新语义；其中「朴素嵌套读发出坏 C」是 A 类子项，可先止血 |
 | 现状 | `m["a"]=1` → `a Map subscript is read-only; use put(k, v)`；`v[0]=9` → `read-only; use set(i, v)`；`doc["server"]["host"]="..."` → 生成 `Map_get(&doc,"server")["host"]=...`，cc 报 `array subscript is not an integer`；`m["a"][0]=1` → cc 报 `assigning to 'struct Vec_int' from int`；`?["x"] =` → `optional chain/subscript is not an lvalue` |
 | 语义 | **下标是 get/put/set 的糖**：`m[k]`→`get`、`v[i]`→`get`、`m[k]=v`→`put`、`v[i]=x`→`set`；读侧不存在「越界」，取不到即零值/空；`set` **补齐再写**：`i>=len` 时 `len=max(len,i+1)`，中间洞为零值，`has(i)` 为真；负下标写报错；分配失败 abort；Map 写缺键即创建，NULL 键报错；嵌套读零值传播，嵌套写 Map 建空、Vec 按 set 补齐；洞释放统一在 `__ct_elem_release`（值类型快路径、句柄按类型谓词）；大跨度只 warning（`CT_VEC_GROW_WARN_SPAN`，可调非契约），不拒绝 |
-| 文档 | [提案](../proposals/ct-writable-subscript-proposal.md)、[研判](../review/ct-writable-subscript-proposal-review.md)；v0-PH-61 提案/研判标注「并入 v0-PH-62，作为 S1 切片」 |
+| 文档 | [提案](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-writable-subscript-proposal.md)、[研判](../review/ct-writable-subscript-proposal-review.md)；v0-PH-61 提案/研判标注「并入 v0-PH-62，作为 S1 切片」 |
 | 落点 | **v0-PH-62**；v0-PH-61 的 `v[] = x` 作为 S1；**未排 phase 卡** |
 | 依赖 | 无语言依赖；改 `Expr` / TypeCheck / Emitter，与 TypeCheck/Expr 族串行；与 v0-PH-53/54/57/58/59/60 无依赖 |
 | 边界 | 与 [LANG-16](../../issues/lang/lang-16-diagnostic-position-negative.md)（patch 0.53.16）**互不依赖**：v0-PH-62 管写语义，LANG-16 管位置源与诊断兜底；W1–W22 与 P1–P6 无交叉；仅同改 `Expr.h.ct` 时合并串行 |

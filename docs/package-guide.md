@@ -37,7 +37,7 @@
 ## 1. 一个包长什么样
 
 > 包仓的发布、tag、release dispatch、digest 与索引接入规则（提案，待目标组受理）：
-> [ct-pkg-package-maintainer-rules.md](proposals/ct-pkg-package-maintainer-rules.md)。
+> [ct-pkg-package-maintainer-rules.md](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-pkg-package-maintainer-rules.md)。
 
 包仓库的**根目录是包根**：`ct.pkg` 放在根，源码单元放在清单
 `ns-root` 指定的子目录（`ns-root = .` 时单元与 `ct.pkg` 并列）。消费者拿到的 `-I` 是
@@ -391,7 +391,7 @@ B 只在多实现且方法被每个参与 impl 都标 `ABI` 时出现；单实�
 ## 7. 现状契约与陷阱（改契约前必读）
 
 > 本节记录 **`ct v0.88.1` 的真实行为**（2026-11-21 复核）；2026-11-28 按 v1.2.0 增补 D-032 包根口径，其余条目未重测。机制来源见
-> [提案](proposals/ct-pkg-shared-store.md) 与 [需求定稿](planning/ct-pkg-shared-store-requirements.md)；
+> [提案](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-pkg-shared-store.md) 与 [需求定稿](planning/ct-pkg-shared-store-requirements.md)；
 > 早期版本的差异只在 §8 的兼容期成立。
 
 - **容器读接口是借用视图（G-15）**：包 API 若返回 `Vec.get` / `Map.get` / `Map.entry`

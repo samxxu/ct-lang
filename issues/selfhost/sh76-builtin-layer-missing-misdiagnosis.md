@@ -66,7 +66,7 @@ $ ctc h.ct -o h.c          # struct H { Str s; };
    报 `expected a field name` —— 把「标准库没找到」误诊成「字段名写错」。
 
 第二facet：裸 `Map *m`（无实参）在内置层缺失时**静默放行**并发射 `Map *obj;`，到 `cc` 才报
-`unknown type name`。该行为已在 [language-capability-gaps §9.3](../../docs/proposals/language-capability-gaps.md)
+`unknown type name`。该行为已在 [language-capability-gaps §9.3](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/language-capability-gaps.md)
 与 ct-json 评审 C1 记录，但一直没有 issue。
 
 ## 修复落点

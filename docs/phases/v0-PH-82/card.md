@@ -14,7 +14,7 @@ version-minor: 82
 > **前置**：v0-PH-81 `box<T>` 收口；[D-012](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-012.md) accepted；battle leak-guards-1 closed。
 > **收口**：2026-11-21；收口复核见 §7（DEV `dev-ph82`）。
 > **布局说明**：phase-ID 迁移已执行（DOC-74 / DOC-83，D-019），本卡位于 `docs/phases/v0-PH-82/card.md`。
-> **依据**：[提案草案](../../proposals/leak-guards.md)、[D-012](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-012.md)、
+> **依据**：[提案草案](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/leak-guards.md)、[D-012](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-012.md)、
 > [battle 判决](../../../battle/leak-guards-1/verdict.md)、[D-011](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-011.md) J-4c。
 
 ## 0 卡片字段（冻结）

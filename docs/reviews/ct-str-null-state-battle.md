@@ -2,7 +2,7 @@
 
 | 项 | 值 |
 | --- | --- |
-| 对象 | [ct-str-builtin-type-proposal.md](../proposals/ct-str-builtin-type-proposal.md) 的 §3.6、P3、P6、P7、P8 与 §2.4 方法层 |
+| 对象 | [ct-str-builtin-type-proposal.md](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-str-builtin-type-proposal.md) 的 §3.6、P3、P6、P7、P8 与 §2.4 方法层 |
 | 性质 | 设计评审（一轮对抗，仅文档）；不改实现、不排期 |
 | 基线 | v0.61.1；`Str` 现状见 [Str.h.ct](../../lib/core/Str.h.ct) |
 | 评审方式 | 三条路线各自立论并给可验证判据；反证席逐点攻击；裁判席逐项给结论 |

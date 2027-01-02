@@ -93,7 +93,7 @@ README 的快速开始与实际用法示例仍以 `char *` / `->` 为主，与�
 
 - [`v1-PH-2` S8c](../../docs/phases/v1-PH-2/card.md)
 - [dogfooding](../../docs/planning/dogfooding.md)（源码压缩，S8b）
-- [pointer-free-v2](../../docs/proposals/pointer-free-v2.md)（指针退场方向）
+- [pointer-free-v2](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/pointer-free-v2.md)（指针退场方向）
 - [DOC-94](../docs/doc-94-ct-spelling.md) / [DOC-98](../docs/doc-98-ct-language-name.md)（文档口径先例）
 
 ## 8 交接单（2026-11-27，REQ → TEST/REVIEW）

@@ -3,7 +3,7 @@
 > 中文 · [English](ct-pkg-index.en.md)
 >
 > 说明 `ct-pkg/index` 的 `index` 文件**当前长什么样**、消费端怎么解析、哪些是目标形态。
-> 本文与 [proposals/ct-pkg-index-proposal.md](proposals/ct-pkg-index-proposal.md) 的区别：
+> 本文与 [proposals/ct-pkg-index-proposal.md](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-pkg-index-proposal.md) 的区别：
 > 提案是**待目标组受理的目标形态**，不是现状；现状以本文与
 > [ct-pkg-get-contract](planning/ct-pkg-get-contract.md) 为准。
 > 核对基线：`ct` 0.77.1（2026-11-20）。
@@ -82,5 +82,5 @@ std 0.20.0 ct https://github.com/ct-pkg/std v0.20.0 sha256v2:60d2e7dd157facc775e
 | 客户端 | 显式 `--index` / `CT_INDEX`；不联网 | 不改变「客户端不扫描组织」 |
 
 目标形态、六项交付信息与受理边界见
-[proposals/ct-pkg-index-proposal.md](proposals/ct-pkg-index-proposal.md)；
+[proposals/ct-pkg-index-proposal.md](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-pkg-index-proposal.md)；
 在提案被受理并实现前，**不得**把签名、自动索引或六字段以外的格式写成现状。

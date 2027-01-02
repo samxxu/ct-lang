@@ -19,7 +19,7 @@
 
 ## 最小复现
 
-见 [ct-build-frontend-defects.md §1](../../docs/proposals/ct-build-frontend-defects.md)：510 字节的
+见 [ct-build-frontend-defects.md §1](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-build-frontend-defects.md)：510 字节的
 `#define is_kw(x) …` 在生成物里只剩 159 字节；162 字节且 `* 2` 落在 160 之后的版本则
 `ct` / `cc` / 运行全部 rc=0，返回值从 6 变成 3。
 
@@ -30,8 +30,8 @@
 
 ## 交叉引用
 
-- [DF-1](../../docs/proposals/ct-build-frontend-defects.md)（原始修复单）
-- [G-8](../../docs/proposals/language-capability-gaps.md)（能力缺口总账；该册基线已过期，仅作背景）
+- [DF-1](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-build-frontend-defects.md)（原始修复单）
+- [G-8](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/language-capability-gaps.md)（能力缺口总账；该册基线已过期，仅作背景）
 - [post-58-plan.md](../../docs/planning/post-58-plan.md) §4 第 0 批
 
 ## 修复排期

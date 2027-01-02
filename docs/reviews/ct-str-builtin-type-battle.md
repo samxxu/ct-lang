@@ -2,7 +2,7 @@
 
 | 项 | 值 |
 | --- | --- |
-| 对象 | [ct-str-builtin-type-proposal.md](../proposals/ct-str-builtin-type-proposal.md) |
+| 对象 | [ct-str-builtin-type-proposal.md](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-str-builtin-type-proposal.md) |
 | 性质 | 设计评审（一轮对抗）；不改实现、不排期 |
 | 基线 | v0.61.1；提案草案 `docs/proposals/ct-str-builtin-type-proposal.md` |
 | 评审方式 | 主张席立论并给可验证判据；反证席逐条找反例、边界与代价；裁判席逐项给结论 |

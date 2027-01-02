@@ -67,9 +67,9 @@
 
 | # | 条款 | 原文要点 | 对 B 的作用 |
 | --- | --- | --- | --- |
-| G-22 | [docs/proposals/pointer-free-v2.md:187](../../docs/proposals/pointer-free-v2.md#L187) | 「S5 全量原型在 **S5 施工卡开工前**补齐」 | 「施工卡开工前」= 实现之前 |
-| G-23 | [docs/proposals/pointer-free-v2.md:272](../../docs/proposals/pointer-free-v2.md#L272) | 「P-7.4 \| S5 全量（**施工前**）\| A.3 全绿；跨仓 dry-run」 | P-7.4 的定义自带「施工前」 |
-| G-24 | [docs/proposals/pointer-free-v2.md:273](../../docs/proposals/pointer-free-v2.md#L273) | 「P-7.5 \| S1 `box/new`（最后）\| 句柄协议复用；`new` 仅具名 struct」 | P-7.5 是 PH-81 的原型门槛 |
+| G-22 | [docs/proposals/pointer-free-v2.md:187](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/pointer-free-v2.md#L187) | 「S5 全量原型在 **S5 施工卡开工前**补齐」 | 「施工卡开工前」= 实现之前 |
+| G-23 | [docs/proposals/pointer-free-v2.md:272](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/pointer-free-v2.md#L272) | 「P-7.4 \| S5 全量（**施工前**）\| A.3 全绿；跨仓 dry-run」 | P-7.4 的定义自带「施工前」 |
+| G-24 | [docs/proposals/pointer-free-v2.md:273](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/pointer-free-v2.md#L273) | 「P-7.5 \| S1 `box/new`（最后）\| 句柄协议复用；`new` 仅具名 struct」 | P-7.5 是 PH-81 的原型门槛 |
 | G-25 | [docs/planning/j6-evidence/p73/evidence.md:281](../../docs/planning/j6-evidence/p73/evidence.md#L281) | 「P-7.4 在 S5 施工卡前补齐」 | 证据报告的执行者也这样收口 |
 
 ### 1.5 硬门的读法
@@ -125,7 +125,7 @@ P-7.4 留在 S5b/收口门，这是对**收口门**的尊重；但卡头写的�
 - p73 的 A.3.2 只到显式协议：「按值传参/返回/字段赋值是普通 struct 拷贝，**不会自动 retain**；
   调用方要用 `copy()`/`retain()`」（[docs/planning/j6-evidence/p73/evidence.md:243](../../docs/planning/j6-evidence/p73/evidence.md#L243)）。
   A.3.2 的判据却要求「参数/返回/字段/`Vec<String>`/`box<String>` refcount 轨迹」
-  （[docs/proposals/pointer-free-v2.md:228](../../docs/proposals/pointer-free-v2.md#L228)）。
+  （[docs/proposals/pointer-free-v2.md:228](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/pointer-free-v2.md#L228)）。
 - PH-80 卡的退出判据 **E80-1…E80-8 没有任何一条提到 retain/复制协议**（E1-5：`retain` 在卡面
   0 命中），E80-8 只要求文档三处同步与 `check-all`/ASan 通过。也就是说：若 S5a 带着 p73 的
   「普通拷贝」语义落地，**没有门禁会红**。失败形态取决于一个尚未做的选择：
@@ -202,7 +202,7 @@ P-7.4 留在 S5b/收口门，这是对**收口门**的尊重；但卡头写的�
   参数/返回/字段自动 retain、`Map<...,String>`、旧 `Str` 并存、跨仓 dry-run，都能用同一方法在
   隔离副本里产出原始输出；**6/7 项不依赖 PH-81**。
 - 唯一在定义上依赖 PH-81 的，是 A.3.2 里的 `box<String>` 子项
-  （[docs/proposals/pointer-free-v2.md:228](../../docs/proposals/pointer-free-v2.md#L228)）。正确处置是 EDITOR 签一条
+  （[docs/proposals/pointer-free-v2.md:228](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/pointer-free-v2.md#L228)）。正确处置是 EDITOR 签一条
   gate 修订：把该子项移出 S5a 入口、回填条件 = PH-81 收口，其余六项仍在 S5a 前闭合。
   **这是「阶段化一个 gate 子项」，不是「阶段化证据与代码的顺序」**——前者仍是 B，后者才是 A。
 - 主张书说「一旦阶段化，S5a 的入口就回到 P-7.3，即 A」。这一步是偷换：阶段化的对象不同。
@@ -423,9 +423,9 @@ P-7.4 的参数/返回/字段 retain、旧 `Str` 并存、`Map<String>`、跨仓
   [:28](../../docs/planning/pointer-free-phase-plan.md#L28)、
   [:32](../../docs/planning/pointer-free-phase-plan.md#L32)、
   [:33](../../docs/planning/pointer-free-phase-plan.md#L33)。
-- 提案/证据「施工前」：[docs/proposals/pointer-free-v2.md:187](../../docs/proposals/pointer-free-v2.md#L187)、
-  [:272](../../docs/proposals/pointer-free-v2.md#L272)、
-  [:273](../../docs/proposals/pointer-free-v2.md#L273)；
+- 提案/证据「施工前」：[docs/proposals/pointer-free-v2.md:187](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/pointer-free-v2.md#L187)、
+  [:272](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/pointer-free-v2.md#L272)、
+  [:273](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/pointer-free-v2.md#L273)；
   [docs/planning/j6-evidence/p73/evidence.md:281](../../docs/planning/j6-evidence/p73/evidence.md#L281)。
 - 缺口：自动 retain [docs/planning/j6-evidence/p73/evidence.md:243](../../docs/planning/j6-evidence/p73/evidence.md#L243)；
   `.data` 未裁定 [docs/planning/j6-evidence/p73/evidence.md:247](../../docs/planning/j6-evidence/p73/evidence.md#L247)；
@@ -474,7 +474,7 @@ P-7.4 的参数/返回/字段 retain、旧 `Str` 并存、`Map<String>`、跨仓
 | 参考改动面 | P-7.3 patch：8 文件、+560/−111；同批 parse/emit 目录在 `5736f0d5..HEAD` 已 +1028/−16；3 个文件冲突 | E1-6、[docs/planning/j6-evidence/p73/evidence.md:288](../../docs/planning/j6-evidence/p73/evidence.md#L288) |
 | 迁移语料面 | 21 个 tracked `.ct` 提到 `Str`；12 个调用 `str_slice`/`str_from`/`str_concat`；7 个使用 `Map<Str, …>` | E1-8 |
 | 门禁/版本面 | `check-all` 11 道硬门；5 处 `CTC_VERSION`；`test/ast` 404 个目录；E80-1…8 | `selfhost/check-all.sh`、E1-5 |
-| P-7.4 待补工作 | 7 项：1 项 `.data` decision；4 项隔离副本原型（旧 `Str` 并存、测试迁移清单、`Map`/`str_*` 命名、跨仓 dry-run）；1 项 UTF-8/U16 API 全量清单；1 项 A.3 全量 ASan（其中 `box<String>` 子项待 PH-81 回填） | [phase80.md:62-68](../../docs/design/phase80.md#L62-L68)、[docs/proposals/pointer-free-v2.md:228](../../docs/proposals/pointer-free-v2.md#L228) |
+| P-7.4 待补工作 | 7 项：1 项 `.data` decision；4 项隔离副本原型（旧 `Str` 并存、测试迁移清单、`Map`/`str_*` 命名、跨仓 dry-run）；1 项 UTF-8/U16 API 全量清单；1 项 A.3 全量 ASan（其中 `box<String>` 子项待 PH-81 回填） | [phase80.md:62-68](../../docs/design/phase80.md#L62-L68)、[docs/proposals/pointer-free-v2.md:228](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/pointer-free-v2.md#L228) |
 | 回退 | 卡面只有一句「S5a 可回退到旧 `Str`」，无命令/无 baseline/无演练；参考 patch 是替换式 8 文件 | [phase80.md:107](../../docs/design/phase80.md#L107)、E1-6 |
 | 等待成本 | 不是日历成本：原型在 `/tmp` 隔离副本做，不阻塞产品树（E1-11）；代价是 7 项证据的产出与复核 | E1-11 |
 
@@ -511,7 +511,7 @@ A 最强的是死锁论证，原文：
    同一张表里，78/79 的豁免是写明的，PH-80 没有。这不是「同类事实不同待遇」，而是条款不同；
    A 的「同一口径」请求实际上是在要求把 PH-80 的明文改成 78/79 的明文。
 5. **目的对齐。** A.8 说「不以设计推理替代实测」
-   （[docs/proposals/pointer-free-v2.md:277](../../docs/proposals/pointer-free-v2.md#L277)）。B 不反对实测，反对的是
+   （[docs/proposals/pointer-free-v2.md:277](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/pointer-free-v2.md#L277)）。B 不反对实测，反对的是
    **由被测实现自己产出证据**：S5a 先落代码，再由 S5a 的阶段出口补 P-7.4 证据，等于让实现自证；
    p73 的价值恰恰是「独立副本、先出证据、主仓不动」。证据先行不提高门槛，只是回到卡面写的
    「施工前」。

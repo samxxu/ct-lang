@@ -7,7 +7,7 @@
 | 严重度 | High（裸机上是上电 HardFault，宿主上是段错误） |
 | 状态 | verified |
 | 锚点 | v0.62.0（`485129c9`） |
-| 承诺出处 | [REQ-HW-001/002](../../docs/planning/hardware-readiness-requirements.md)、[裸机提案 §2.1–2.3](../../docs/proposals/ct-bare-metal-proposal.md) |
+| 承诺出处 | [REQ-HW-001/002](../../docs/planning/hardware-readiness-requirements.md)、[裸机提案 §2.1–2.3](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-bare-metal-proposal.md) |
 
 ## 现象
 

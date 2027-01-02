@@ -52,7 +52,7 @@ v1.2（`v1-PH-2`）；先设计，不占 v1.0/v1.1。
 
 ## 设计阶段验收（ARCH/REQ，2026-11-23）
 
-- 提案：[typed-lowered-ir.md](../../docs/proposals/typed-lowered-ir.md) —— IR 形态（TIR/LIR）、
+- 提案：[typed-lowered-ir.md](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/typed-lowered-ir.md) —— IR 形态（TIR/LIR）、
   CFG 与统一清理、emitter 契约、不变量验证器、迁移 / golden / 自举 / 回滚、语义依赖图，
   以及「现状 AST→C」与「IR→C」对照表（提案 §6）。
 - 决策：[D-026](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-026.md) —— 设计选择与被否方案、实施前置（v1.1 稳定、

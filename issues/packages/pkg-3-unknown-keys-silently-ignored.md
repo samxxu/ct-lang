@@ -40,7 +40,7 @@ ctc: cannot resolve import 'beta/Beta'     # rc=1
 
 ## 交叉引用
 
-- 提案 [§3](../../docs/proposals/ct-pkg-shared-store.md)、[§12 D2](../../docs/proposals/ct-pkg-shared-store.md)
+- 提案 [§3](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-pkg-shared-store.md)、[§12 D2](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-pkg-shared-store.md)
 - 需求 SP-002 / SP-003
 - [PKG-2](pkg-2-ct-install-package-root-import.md)（同一个坑的消费端表现）
 

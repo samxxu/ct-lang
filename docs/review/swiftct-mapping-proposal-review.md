@@ -1,8 +1,8 @@
 # 研判记录 · SwiftCT 静态映射两项提案（模型导出 / 视图注记）
 
 - 日期：2026-11-15
-- 对象：[ct-model-export-proposal](../proposals/ct-model-export-proposal.md)、
-  [ct-view-annotation-proposal](../proposals/ct-view-annotation-proposal.md)
+- 对象：[ct-model-export-proposal](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-model-export-proposal.md)、
+  [ct-view-annotation-proposal](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-view-annotation-proposal.md)
 - 证据基线：HEAD `v0.53.1`（`a8f9a113`），`ct-ast` 由 L0→L1→L2→ct-ast 链在 `/tmp/cthead` 重建
 - 形式：逐条反证（主张 → 反证 → 裁定），两席均以可复现证据为准
 - 结论：**两项均进入需求定稿阶段**；模型导出先定稿，注记等模型 schema 冻结后定稿；

@@ -6,7 +6,7 @@
 | 定性 | 容量切片（动态增长；v1.1 前落地） |
 | 严重度 | **P1（当前 pre 窗口；不阻塞 v1.0）** |
 | 锚点 | v0.88.0（2026-11-21） |
-| 依据 | [容量提案](../../docs/proposals/ct-max-funcs-growth.md)；[v0.88.0 评审](../../docs/reviews/full-review-v0.88.0.md) P1-2；[p88_metrics](../../docs/history/p88_metrics.md) §4 #3；[v1 路线](../../docs/planning/v1-release-plan.md) |
+| 依据 | [容量提案](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-max-funcs-growth.md)；[v0.88.0 评审](../../docs/reviews/full-review-v0.88.0.md) P1-2；[p88_metrics](../../docs/history/p88_metrics.md) §4 #3；[v1 路线](../../docs/planning/v1-release-plan.md) |
 | 状态 | verified |
 | 处置证据 | **accepted（2026-11-23 所有者改判：v1.1 前放开固定 512，当前 pre 窗口落地；安全阀 65536 只作 OOM 保护）** |
 
@@ -23,7 +23,7 @@
 ## 决策
 
 `MAX_FUNCS` **改为按需增长（初始 512、安全阀 65536）**，详细改动、L2 冻结层例外、
-门禁与回滚见 [ct-max-funcs-growth.md](../../docs/proposals/ct-max-funcs-growth.md)。
+门禁与回滚见 [ct-max-funcs-growth.md](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-max-funcs-growth.md)。
 
 **2026-11-23 所有者改判**：不再把 512 当功能上限，也不等到 v1.1 `S0`；本切片在当前 pre 窗口
 （v1.1 前）落地。`v1-PH-0` 不再有“新增顶层函数 ≤11”的预算，LANG-24 / LANG-26 也不再受
@@ -45,7 +45,7 @@
 
 ## 关联
 
-- [容量提案](../../docs/proposals/ct-max-funcs-growth.md)
+- [容量提案](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-max-funcs-growth.md)
 - [v1-readiness-1 判决](../../battle/v1-readiness-1/verdict.md)：原 Tier 1，2026-11-21 改落 `v1-PH-1 / S0`；
   2026-11-23 所有者再次改判提前到当前 pre 窗口
 - [v0-PH-88 卡](../../docs/phases/v0-PH-88/card.md) §7.5
@@ -68,7 +68,7 @@ $ grep -rn 'MAX_FUNCS_CAP\|65536' selfhost/ct-ast/frontend/sym/Symbols.h.ct self
 ```
 
 **口径说明**：D-017 是 v1-pre 的单元切分裁定（M0/M1），不裁 `MAX_FUNCS` 容量；容量结论在
-[ct-max-funcs-growth.md](../../docs/proposals/ct-max-funcs-growth.md) 与本条「决策」段，二者一致。
+[ct-max-funcs-growth.md](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-max-funcs-growth.md) 与本条「决策」段，二者一致。
 v0-PH-88 只把 `MAX_IO_CALLS` 512→1024，并把 `MAX_FUNCS` 用量推到 501/512（余 11），不等于本条
 要求的动态增长。
 

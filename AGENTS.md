@@ -629,7 +629,7 @@ AI_ENGINEERING_SPEC=<主规范路径> ...                          # 覆盖默�
 | 重复 → 合并；证据不足 → 待复现 | 保留最早/最完整 ID；不建空 issue |
 | 排期是评审会之后的 REQ/EDITOR 动作 | issue/REQ 均不要求 phase 字段；G6 不因未排期失败 |
 
-> 主规范 CR 见 [feedback-intake-policy](docs/proposals/feedback-intake-policy.md)，待主规范仓受理；
+> 主规范 CR 见 [feedback-intake-policy](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/feedback-intake-policy.md)，待主规范仓受理；
 > 本节的 Ct 执行口径不替代主规范。
 
 #### 0.7 主编签收（项目加严，T-8）

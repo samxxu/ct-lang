@@ -93,7 +93,7 @@ version-minor: 0
 - [SH-117](../../../issues/selfhost/sh117-j6-local-closeout.md)（J-6 本仓段收尾）
 - [SH-118](../../../issues/selfhost/sh118-full-corpus-fp-zero.md)（全量 FP=0 证据）
 - [battle/p88-emit-match](../../../battle/p88-emit-match/verdict.md)（字面 `match` 引入 ct-ast）
-- [编号提案](../../proposals/phase-numbering-major-reset.md)、[迁移 blocker](../../planning/phase-migration-blockers.md)
+- [编号提案](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/phase-numbering-major-reset.md)、[迁移 blocker](../../planning/phase-migration-blockers.md)
 
 ## 6 收口证据（2026-11-24）
 

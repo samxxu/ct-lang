@@ -8,7 +8,7 @@
 | 状态 | verified |
 | 处置证据 | **verified**（2026-11-22，REV：修复 `7b332432`（v0.61.1）；HEAD `38cd4ae4` 重建 ct-ast v0.88.2，含绝对 `-I` 的 README 下 `ct pkg check .` → `ok: 4 criteria`，rc=0） |
 | 锚点 | v0.60.0（`14a99b27`） |
-| 承诺出处 | [提案 §9 判据范围](../../docs/proposals/ct-pkg-shared-store.md)、[需求 SP-024](../../docs/planning/ct-pkg-shared-store-requirements.md) |
+| 承诺出处 | [提案 §9 判据范围](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-pkg-shared-store.md)、[需求 SP-024](../../docs/planning/ct-pkg-shared-store-requirements.md) |
 
 ## CT 承诺了什么
 
@@ -62,7 +62,7 @@ $ echo $?
 - **定性：实现缺陷**——检查范围超出构建输入，把发布文档的示例当成包内容。
 - **依据：** SP-024（[需求](../../docs/planning/ct-pkg-shared-store-requirements.md)）把
   「包内不得出现指向自身绝对路径的 `-I`」列在**发布侧自查**一栏；提案 §9
-  （[ct-pkg-shared-store.md](../../docs/proposals/ct-pkg-shared-store.md)）只声明
+  （[ct-pkg-shared-store.md](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-pkg-shared-store.md)）只声明
   `ct pkg check` 的 PK-1/2/5/8 范围。无对应承诺（扫描的文件集未定义）。
 - **优先级 / 落点：** P2；`v0.61.x` patch。先把扫描范围限定为 `ct.pkg`、`ct.lock`、
   `*.ct`、`*.h.ct` 与构建脚本，再补一条文档示例夹具。

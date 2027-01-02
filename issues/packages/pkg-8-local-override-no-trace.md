@@ -54,7 +54,7 @@ ct build -I other main.ct -o /tmp/p8b && /tmp/p8b
 
 ## 交叉引用
 
-- 提案 [§6](../../docs/proposals/ct-pkg-shared-store.md)
+- 提案 [§6](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-pkg-shared-store.md)
 - 需求 SP-015 / SP-016 / SP-028
 
 ## 修复排期

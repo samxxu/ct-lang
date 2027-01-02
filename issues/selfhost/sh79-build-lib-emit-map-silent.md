@@ -94,7 +94,7 @@ rc=0
 - **不合并**：LANG-10 / v0-PH-58 是**诊断**通道（错误/警告的 JSON 与字段位置）；SH-79 是**代码模型**
   导出（struct/函数/调用图）。消费者与稳定性要求不同。
 - 共同点只有「机器可读输出的信封与版本化」；这条统一口径放到模型导出提案
-  （[ct-model-export-proposal](../../docs/proposals/ct-model-export-proposal.md) §5），
+  （[ct-model-export-proposal](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-model-export-proposal.md) §5），
   不在本 patch 里做。
 
 ## 文件族
