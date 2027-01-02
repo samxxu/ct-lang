@@ -1450,38 +1450,42 @@ impl ShellCellOps for ShellWriter {
             const char *ft = w11_adt_463->struct_field_at(si, fi)->type;
             const char *dims = w11_adt_463->struct_field_at(si, fi)->dims;
             const char *fn = w11_adt_463->struct_field_at(si, fi)->name;
-            if (dims[0]) {
-                /* one dimension of owning elements; a multi-dimensional array is
-                   left to the explicit Drop body (the same rule the Drop glue
-                   follows for pointer arrays). */
-                if (strchr(dims + 1, '[')) continue;
-                if (!self->Box_type_owns(ft, depth + 1)) continue;
-                fprintf(self->ctx->host->env.out,
-                        "    { int _ct_i; for (_ct_i = 0; _ct_i < "
-                        "(int)(sizeof((%s)->%s) / sizeof((%s)->%s[0])); _ct_i++)\n",
-                        expr, fn, expr, fn);
-                if (source::TextNs::reset(&at, &acap, 64) != 0
-                    || source::ct_text_printf(&at, &acap, "&((%s)->%s[_ct_i])",
-                                                expr, fn) != 0) {
-                    source::TextNs::release(&at, &acap);
-                    return -1;
+            match (1) {
+                1 if dims[0] => {
+                    /* one dimension of owning elements; a multi-dimensional array is
+                       left to the explicit Drop body (the same rule the Drop glue
+                       follows for pointer arrays). */
+                    if (strchr(dims + 1, '[')) continue;
+                    if (!self->Box_type_owns(ft, depth + 1)) continue;
+                    fprintf(self->ctx->host->env.out,
+                            "    { int _ct_i; for (_ct_i = 0; _ct_i < "
+                            "(int)(sizeof((%s)->%s) / sizeof((%s)->%s[0])); _ct_i++)\n",
+                            expr, fn, expr, fn);
+                    if (source::TextNs::reset(&at, &acap, 64) != 0
+                        || source::ct_text_printf(&at, &acap, "&((%s)->%s[_ct_i])",
+                                                    expr, fn) != 0) {
+                        source::TextNs::release(&at, &acap);
+                        return -1;
+                    }
+                    if (self->Box_emit_release_at(ft, at, depth + 1) != 0) {
+                        source::TextNs::release(&at, &acap);
+                        return -1;
+                    }
+                    fputs("    }\n", self->ctx->host->env.out);
                 }
-                if (self->Box_emit_release_at(ft, at, depth + 1) != 0) {
-                    source::TextNs::release(&at, &acap);
-                    return -1;
+                1 if self->Box_type_owns(ft, depth + 1) => {
+                    if (source::TextNs::reset(&at, &acap, 64) != 0
+                        || source::ct_text_printf(&at, &acap, "&((%s)->%s)",
+                                                    expr, fn) != 0) {
+                        source::TextNs::release(&at, &acap);
+                        return -1;
+                    }
+                    if (self->Box_emit_release_at(ft, at, depth + 1) != 0) {
+                        source::TextNs::release(&at, &acap);
+                        return -1;
+                    }
                 }
-                fputs("    }\n", self->ctx->host->env.out);
-            } else if (self->Box_type_owns(ft, depth + 1)) {
-                if (source::TextNs::reset(&at, &acap, 64) != 0
-                    || source::ct_text_printf(&at, &acap, "&((%s)->%s)",
-                                                expr, fn) != 0) {
-                    source::TextNs::release(&at, &acap);
-                    return -1;
-                }
-                if (self->Box_emit_release_at(ft, at, depth + 1) != 0) {
-                    source::TextNs::release(&at, &acap);
-                    return -1;
-                }
+                _ => { }
             }
         }
         source::TextNs::release(&at, &acap);
@@ -1987,10 +1991,14 @@ impl ShellGlueOps for ShellWriter {
            LANG-51: once a single layout owner exists, that owner also writes the
            only copy, publishes the prototypes in its header and keeps external
            linkage, so consumers link instead of carrying a static duplicate. */
-        if (ins[ii].layout_owner >= 0) {
-            if (ins[ii].layout_owner != self->ctx->host->view.cur_unit) exported = 0;
-        } else if (self->decl->inst_elem_foreign(ii)) {
-            exported = 0;
+        match (1) {
+            1 if ins[ii].layout_owner >= 0 => {
+                if (ins[ii].layout_owner != self->ctx->host->view.cur_unit) exported = 0;
+            }
+            1 if self->decl->inst_elem_foreign(ii) => {
+                exported = 0;
+            }
+            _ => { }
         }
         {
             struct StructImpl *impls = self->ctx->host->env.sym->adt()->regs->impl.ct_impls(&nimpls);
@@ -2086,14 +2094,20 @@ impl ShellGlueOps for ShellWriter {
         else fputs("(void *self", self->ctx->host->env.out);
         for (k = (*self->ctx->host->env.arena->node(m)).a; k > 0; k = (*self->ctx->host->env.arena->node(k)).next) {
             fputs(statik ? (k == (*self->ctx->host->env.arena->node(m)).a ? "" : ", ") : ", ", self->ctx->host->env.out);
-            if ((*self->ctx->host->env.arena->node(k)).aux == 2 || (*self->ctx->host->env.arena->node(k)).aux == 3) {
-                const char *pbuf;
-                pbuf = source::ct_scratch_fmt("%s *", (*self->ctx->host->env.arena->node(k)).text);
-                if (self->ctx->host->emit_type_name_dims( pbuf, (*self->ctx->host->env.arena->node(k)).text2,
-                                              (*self->ctx->host->env.arena->node(k)).text3) != 0) return -1;
-            } else if (self->ctx->host->emit_type_name_dims( (*self->ctx->host->env.arena->node(k)).text,
-                                                 (*self->ctx->host->env.arena->node(k)).text2,
-                                                 (*self->ctx->host->env.arena->node(k)).text3) != 0) return -1;
+            match (1) {
+                1 if (*self->ctx->host->env.arena->node(k)).aux == 2 || (*self->ctx->host->env.arena->node(k)).aux == 3 => {
+                    const char *pbuf;
+                    pbuf = source::ct_scratch_fmt("%s *", (*self->ctx->host->env.arena->node(k)).text);
+                    if (self->ctx->host->emit_type_name_dims( pbuf, (*self->ctx->host->env.arena->node(k)).text2,
+                                                  (*self->ctx->host->env.arena->node(k)).text3) != 0) return -1;
+                }
+                1 if self->ctx->host->emit_type_name_dims( (*self->ctx->host->env.arena->node(k)).text,
+                                                     (*self->ctx->host->env.arena->node(k)).text2,
+                                                     (*self->ctx->host->env.arena->node(k)).text3) != 0 => {
+                    return -1;
+                }
+                _ => { }
+            }
         }
         /* D-035 D3.4: an instantiated impl's definition carries the tail too;
            without it `va_start` and the trait's vtable slot both fail in cc
@@ -2292,23 +2306,31 @@ impl ShellGlueOps for ShellWriter {
         fprintf(self->ctx->host->env.out,
                 "static void __attribute__((unused)) %s%s_retain(%s *e) {\n",
                 iname, suffix, elem);
-        if (protocol) fprintf(self->ctx->host->env.out, "    *e = %s_retain(e);\n}\n\n", EmitName::export_name(ename));
-        else if (fieldwise) {
-            if (self->elem_emit_life_at(elem, "e", 1, 0) != 0) return -1;
-            fputs("}\n\n", self->ctx->host->env.out);
-        } else fputs("    (void)e;\n}\n\n", self->ctx->host->env.out);
+        match (1) {
+            1 if protocol => { fprintf(self->ctx->host->env.out, "    *e = %s_retain(e);\n}\n\n", EmitName::export_name(ename)); }
+            1 if fieldwise => {
+                if (self->elem_emit_life_at(elem, "e", 1, 0) != 0) return -1;
+                fputs("}\n\n", self->ctx->host->env.out);
+            }
+            _ => { fputs("    (void)e;\n}\n\n", self->ctx->host->env.out); }
+        }
         fprintf(self->ctx->host->env.out,
                 "static void __attribute__((unused)) %s%s_release(%s *e) {\n",
                 iname, suffix, elem);
-        if (protocol && handle)
-            fprintf(self->ctx->host->env.out, "    if (e->h == 0) return;\n    (void)%s_release(e);\n}\n\n",
-                    EmitName::export_name(ename));
-        else if (protocol)
-            fprintf(self->ctx->host->env.out, "    (void)%s_release(e);\n}\n\n", EmitName::export_name(ename));
-        else if (fieldwise) {
-            if (self->elem_emit_life_at(elem, "e", 0, 0) != 0) return -1;
-            fputs("}\n\n", self->ctx->host->env.out);
-        } else fputs("    (void)e;\n}\n\n", self->ctx->host->env.out);
+        match (1) {
+            1 if protocol && handle => {
+                fprintf(self->ctx->host->env.out, "    if (e->h == 0) return;\n    (void)%s_release(e);\n}\n\n",
+                        EmitName::export_name(ename));
+            }
+            1 if protocol => {
+                fprintf(self->ctx->host->env.out, "    (void)%s_release(e);\n}\n\n", EmitName::export_name(ename));
+            }
+            1 if fieldwise => {
+                if (self->elem_emit_life_at(elem, "e", 0, 0) != 0) return -1;
+                fputs("}\n\n", self->ctx->host->env.out);
+            }
+            _ => { fputs("    (void)e;\n}\n\n", self->ctx->host->env.out); }
+        }
         return 0;
     }
 
