@@ -11180,6 +11180,15 @@ else
 fi
 
 echo
+echo "== SH-195 D4a2: emit-B else-if decision chains -> match =="
+if bash test/gates/d4_emit3_elseif.sh "$root" >"$work/sh195d4eb.out" 2>"$work/sh195d4eb.err"; then
+    ok "SH-195 D4a2 emit-B: $(tail -n 1 "$work/sh195d4eb.out")"
+else
+    bad "SH-195 D4a2 emit-B" "$(tail -n 6 "$work/sh195d4eb.out" "$work/sh195d4eb.err" | tr '
+' ' ')"
+fi
+
+echo
 echo "== SH-195 D4a2: symbols/semantics else-if decision chains -> match =="
 if bash test/gates/d4_symsem_elseif.sh "$root" >"$work/sh195d4s.out" 2>"$work/sh195d4s.err"; then
     ok "SH-195 D4a2 symsem: $(tail -n 1 "$work/sh195d4s.out")"
