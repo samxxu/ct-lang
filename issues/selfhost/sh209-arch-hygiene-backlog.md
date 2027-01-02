@@ -200,3 +200,13 @@
   对照：`down` 调用自身（`return self->down(k - 1);`）编译运行成功（输出 `1`）；`odd` 先定义、`even` 后定义时同样在 `odd` 行报 `no method 'even'`。即 ctc 的 `methods` 成员表按声明顺序解析，缺前向声明/前向可见性；现有 180 个单实现 trait 里大量 impl 方法互相调用/递归，直接塌缩会成片触发该硬错。另 D-116（`impl` 内 `static` 经实例句柄调用时原型/定义/调用点判据不同源，`issues/selfhost/ct-ast-static-instance-receiver.md` 仍 open）亦是塌缩前置。两项均属 ctc 编译器能力，按任务书「ctc 固有方法递归前置若缺则按纪律待裁决」停手待裁。
 
 待裁决: SH-209 DG-09「单实现 trait 删除、methods 直接定义」被 ctc 固有方法前向调用硬错阻塞（最小复现：`methods Counter` 内 `even` 调后声明的 `odd` → `no method 'odd' for type 'struct Counter'`；自递归可过；诊断已附卡面）。请裁定：A) 先立独立 ctc 修复单（methods 成员表前向声明/解析 + 同批处理仍 open 的 D-116 static 接收者缺陷），修后按文件/域分片执行 180 个单实现 trait 塌缩；B) 仅允许无前向兄弟调用/无 static 句柄调用的 trait 先塌缩，其余等 ctc 修复；C) 其他。推荐 **A**（一次性解锁全部塌缩，避免 B 留半成品且后续再扫一遍）；本轮不做源码改动、`done` 保持 0。
+
+## 2027-01-02 DG-09 塌缩待裁决收口（USER 裁 A，计划线执行）
+
+- **USER 裁定**：先立独立 ctc 修复单（methods 成员表前向可见性 + D-116 同批），
+  修后全量塌缩；不采 B（半成品甄别路线，双倍成本）。
+- **落库**：①新队列行 `CTC-FWD-METHODS`（think=high，deps=FMT-LOCK2，卡
+  issues/lang/ctc-methods-forward-visibility.md，最小复现红证入卡）；②本卡
+  DG-09 塌缩子项改挂该前置；③DG-10/11/14 三子项不依赖 ctc、pi 让位后继续先行。
+- **SH-220 触发链更新**：SH-220（改名）前置链 = SH-209(塌缩) → ARCH 角色名表，
+  时间随塌缩顺延，逻辑不变。
