@@ -71,3 +71,36 @@ SH-194/195（libc 棘轮）· SH-230（ADT/狗粮信号）· REF-3c · B6 ·
 LANG-69（格式化器归属）· `.type.ct`/`.trait.ct` 提案（另案）·
 [OO-S4](../../docs/planning/oo-refactor-schedule.md)（本战役为其质量前置：
 OO 全程吃到 lint 反馈环）
+
+## 门禁退役路线图（规划线交付，2027-01-02；USER 批"把退役路线图补进 SH-231"）
+
+**原则**：门禁不"取消"而是**逐条退役成薄比对层**——三条件全满足才撤：
+①信号已被 lint 规则覆盖；②baseline 比对接上 `ct lint --ratchet` profile；
+③与旧门禁交叉核对连续两批次无偏差。**入口保留、引擎换芯**：
+`tools/check.sh` 聚合入口（含 `ratchets`）签名不变、PI 收口必跑集一字不改。
+
+### 覆盖矩阵与退役时点
+
+| 门禁（tools/gates/） | 信号 | lint 覆盖 | 退役时点 |
+| --- | --- | --- | --- |
+| `libc_ratchet_check.py` | strcmp/snprintf/malloc/realloc 直调计数 | P1 RULES-1/2 + RATCHET | **P1 收口后首个试点** |
+| `dogfood_adt_check.py`（adt-signals） | else-if 链/合成 cast/负载信号 | P1 RULES-2/3（负载 ADT 只升信号 P2） | P2 |
+| `free_fn_check.py`（g1 内，ct-free baseline） | 首参本包类型指针自由函数 | P1 RULES-3 | P2 |
+| `lang73_census.py` | 分类普查度量 | --report 产出（收口愿景） | **迁移**（产出换芯，非退役）P2 评估 |
+| `charstr_ratchet_check.py` | charstr 专项 pin | P1 无覆盖 | P2+ 评估 |
+| `trait_name_check.py`（trait-names） | Ops 冻结名单/白名单 | 命名规则部分覆盖；名单是治理决策 | **不退役**（折叠清零后再评估） |
+| `fmt_lock_check.py`（fmt-lock） | fmt golden 行为锁形 | 非风格信号 | **不退役** |
+
+**永不退役**（治理/审计门禁，与风格信号无关）：ws-scope、g6 台账、g7 secret、
+g8 版本、g9 spec-pin、g2 acc_map、phase 系列、battle-selftest、source_audit。
+
+### 退役流程（每条一份退役单）
+
+交叉核对两批次无偏差 → 规划线出退役单（门禁名/覆盖证据/偏差记录）→
+**USER 签** → check.sh 该入口内部换芯调 lint profile（签名不变）→ 本卡台账记档。
+
+### 效率账（兑现点）
+
+P1 并行期新增 lint 运行成本、门禁效率不变；**P2 起引擎合并兑现**：
+单次 AST 解析取代 ~6 次重复文本扫描（g1 三扫 + ratchets 四扫中的风格信号部分），
+门禁层只剩 TSV 比对。隐性效率（AI 闭环降返工/降 REV 打回）自 P1 上线起计。
