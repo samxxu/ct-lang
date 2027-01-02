@@ -7868,9 +7868,11 @@ impl EmitMatchOps for EmitMatch {
                     if (!((*q >= '0' && *q <= '9') || (q == eq + 1 && *q == '-')))
                         return 0;
                 nx = semi + 1;
-                if (*nx == '|') p = nx + 1;
-                else if (*nx == 0) p = nx;
-                else return 0;
+                match (1) {
+                    1 if *nx == '|' => { p = nx + 1; }
+                    1 if *nx == 0 => { p = nx; }
+                    _ => { return 0; }
+                }
             }
             ok = 1;
             if (!ok) return 0;
@@ -8045,15 +8047,11 @@ impl EmitMatchOps for EmitMatch {
         path = (*ct_host->env.arena->node(bind)).text4;
         if (!path) path = "";
         if (path[0] != '?') {
-            if (strcmp(path, "*") == 0)
-                (*ct_host->env.arena->node(raw)).text = source::ct_internf(
-                    "(*_ct_match%d)", k);
-            else if (path[0])
-                (*ct_host->env.arena->node(raw)).text = source::ct_internf(
-                    "_ct_match%d%s", k, path);
-            else
-                (*ct_host->env.arena->node(raw)).text = source::ct_internf(
-                    "_ct_match%d", k);
+            match (1) {
+                1 if strcmp(path, "*") == 0 => { (*ct_host->env.arena->node(raw)).text = source::ct_internf( "(*_ct_match%d)", k); }
+                1 if path[0] => { (*ct_host->env.arena->node(raw)).text = source::ct_internf( "_ct_match%d%s", k, path); }
+                _ => { (*ct_host->env.arena->node(raw)).text = source::ct_internf( "_ct_match%d", k); }
+            }
             if (!(*ct_host->env.arena->node(raw)).text) return -1;
             return 0;
         }
@@ -8216,8 +8214,11 @@ impl EmitMatchOps for EmitMatch {
         if (!adts || tagi < 0 || tagi >= nadts)
             return ct_host->fail_from(n, "the ADT row is missing");
         tagfield = "tag";
-        if (adts[tagi].bridge == 1) tagfield = "has";
-        else if (adts[tagi].bridge == 2) tagfield = "ok";
+        match (1) {
+            1 if adts[tagi].bridge == 1 => { tagfield = "has"; }
+            1 if adts[tagi].bridge == 2 => { tagfield = "ok"; }
+            _ => { }
+        }
         k = ct_host->into.ntmp;
         ct_host->into.ntmp++;
         ptr = (*ct_host->env.arena->node(n)).aux;
@@ -8241,8 +8242,11 @@ impl EmitMatchOps for EmitMatch {
             && (*ct_host->env.arena->node(n)).a >= 0
             && (*ct_host->env.arena->node((*ct_host->env.arena->node(n)).a)).kind == N_VAR
             && strcmp((*ct_host->env.arena->node((*ct_host->env.arena->node(n)).a)).text2, "self") == 0;
-        if (self_deref) fputs("*(_self)", ct_host->env.out);
-        else if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
+        match (1) {
+            1 if self_deref => { fputs("*(_self)", ct_host->env.out); }
+            1 if ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0 => { return -1; }
+            _ => { }
+        }
         if (ind >= 0) {
             fputs(");\n", ct_host->env.out);
             if (rnorm[0] && strcmp(rnorm, "void") != 0) {
@@ -8392,24 +8396,28 @@ impl EmitMatchOps for EmitMatch {
                 if (ewns->slices.match->emit_match_arm_ext( arm, ind >= 0 ? ind + 1 : 1, k, 1) != 0) return -1;
                 continue;
             }
-            if (idx < narm - 1) {
-                if ((*ct_host->env.arena->node(arm)).aux & 1)
-                    return ct_host->fail_from(arm, "a wildcard match arm must be the last arm");
-                int exncond;
-                if (ind >= 0) ewns->slices.expr->emit_indent( ind);
-                fputs(idx == 0 ? "if (" : "else if (", ct_host->env.out);
-                ndone = 0;
-                if ((int)(*ct_host->env.arena->node(arm)).num >= 0) {
-                    fprintf(ct_host->env.out, "_ct_match%d%s%s == %d",
-                            k, ptr ? "->" : ".", tagfield, (int)(*ct_host->env.arena->node(arm)).num);
-                    ndone = 1;
+            match (1) {
+                1 if idx < narm - 1 => {
+                    if ((*ct_host->env.arena->node(arm)).aux & 1)
+                        return ct_host->fail_from(arm, "a wildcard match arm must be the last arm");
+                    int exncond;
+                    if (ind >= 0) ewns->slices.expr->emit_indent( ind);
+                    fputs(idx == 0 ? "if (" : "else if (", ct_host->env.out);
+                    ndone = 0;
+                    if ((int)(*ct_host->env.arena->node(arm)).num >= 0) {
+                        fprintf(ct_host->env.out, "_ct_match%d%s%s == %d",
+                                k, ptr ? "->" : ".", tagfield, (int)(*ct_host->env.arena->node(arm)).num);
+                        ndone = 1;
+                    }
+                    if (ewns->slices.match->emit_arm_conds( arm, k, ndone, &exncond) != 0) return -1;
+                    if (!ndone && exncond == 0) fputs("1", ct_host->env.out);
+                    fputs(") ", ct_host->env.out);
                 }
-                if (ewns->slices.match->emit_arm_conds( arm, k, ndone, &exncond) != 0) return -1;
-                if (!ndone && exncond == 0) fputs("1", ct_host->env.out);
-                fputs(") ", ct_host->env.out);
-            } else if (narm > 1) {
-                if (ind >= 0) ewns->slices.expr->emit_indent( ind);
-                fputs("else ", ct_host->env.out);
+                1 if narm > 1 => {
+                    if (ind >= 0) ewns->slices.expr->emit_indent( ind);
+                    fputs("else ", ct_host->env.out);
+                }
+                _ => { }
             }
             if (ewns->slices.match->emit_match_arm( arm, ind >= 0 ? ind : 0, k, ptr) != 0) return -1;
         }
