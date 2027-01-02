@@ -1378,7 +1378,8 @@ pub int write_abi_header( const char *path){
         /* Forward declarations for every named tag in a declaration. */
         ns = 0;
         for (i = 0; i < ne; i++) {
-            if (ekind[i] == 0) {
+            match (1) {
+                1 if ekind[i] == 0 => {
                 fr = lir::LModule::lmod_spell_row(eidx[i]);
                 for (p = -1; p < fr->a; p++) {
                     const char *tp;
@@ -1390,7 +1391,8 @@ pub int write_abi_header( const char *path){
                     }
                     if (EmitHeaderNs::fwd_add(tp, fwd, &ns, 256) != 0) return self->fail("out of memory");
                 }
-            } else if (ekind[i] == 1) {
+            }
+                1 if ekind[i] == 1 => {
                 struct AbiMethod *a = program::AbiPlan::get()->abi_plan_at(eidx[i]);
                 const char *rt = source::ct_internf("struct %s", a->type);
                 if (!rt) return self->fail("out of memory");
@@ -1398,23 +1400,28 @@ pub int write_abi_header( const char *path){
                 if (EmitHeaderNs::fwd_add(a->ret, fwd, &ns, 256) != 0) return self->fail("out of memory");
                 for (p = 0; p < a->nparams; p++)
                     if (EmitHeaderNs::fwd_add(a->ptype[p], fwd, &ns, 256) != 0) return self->fail("out of memory");
-            } else if (ekind[i] == 2) {
+            }
+                1 if ekind[i] == 2 => {
                 const char *rt = source::ct_internf("struct %s",
                         btypes[eidx[i] * ABI_BTYPE_STRIDE + esub[i]]);
                 if (!rt) return self->fail("out of memory");
                 if (EmitHeaderNs::fwd_add(rt, fwd, &ns, 256) != 0) return self->fail("out of memory");
                 if (EmitHeaderNs::fwd_add(source::ct_internf("struct %s", bobj[eidx[i]]),
                                 fwd, &ns, 256) != 0) return self->fail("out of memory");
-            } else if (ekind[i] == 3) {
+            }
+                1 if ekind[i] == 3 => {
                 struct AbiMethod *a = program::AbiPlan::get()->abi_plan_at(bmrow[eidx[i] * ABI_BMETH_STRIDE + esub[i]]);
                 if (EmitHeaderNs::fwd_add(a->ret, fwd, &ns, 256) != 0) return self->fail("out of memory");
                 for (p = 0; p < a->nparams; p++)
                     if (EmitHeaderNs::fwd_add(a->ptype[p], fwd, &ns, 256) != 0) return self->fail("out of memory");
                 if (EmitHeaderNs::fwd_add(source::ct_internf("struct %s", bobj[eidx[i]]),
                                 fwd, &ns, 256) != 0) return self->fail("out of memory");
-            } else if (ekind[i] == 4) {
+            }
+                1 if ekind[i] == 4 => {
                 if (EmitHeaderNs::fwd_add(source::ct_internf("struct %s", bobj[eidx[i]]),
                                 fwd, &ns, 256) != 0) return self->fail("out of memory");
+            }
+                _ => { }
             }
         }
         for (i = 0; i < ns; i++)
