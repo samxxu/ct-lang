@@ -92,6 +92,23 @@ dev-queue/seat-map/workspace-map · issues/ · tools/dev-prompt.md · AGENTS.md 
 docs/phases/ + acc-scope.tsv + 点名契约件 · tools/gates 基线 · docs/reviews/ +
 battle/ · tools/（契约执行器）
 
+### CT-GOV-3 分批迁移收口（2027-01-02）
+
+- **逐目录迁移（ct-lang → ct-governance 同名路径）**：批1 decisions / 批2 proposals /
+  批3 review / 批4 planning/j6-evidence / 批5 history/phase-log.md / 批6 history/reports /
+  批7 session-map.md / 批8 planning 一次性 md（135 件）/ 批9 design 评估件（46 件）。
+- **留仓**：`docs/design/acc-scope.tsv` 点名的 `v043-split-plan.md`、`primitive-methods.md`，
+  以及契约/夹具依赖件（lowering-invariants、tir-lir-*、oo-ddr-schema、p85–p87、
+  sh94/sh128、ddr/、acc-scope.tsv 与各 tsv）；planning 活跃台账/K 约/夹具依赖 19 件留仓。
+- **指针与链接**：`docs/governance-map.tsv` 全 190 条路径 `migrated`（逐目录 + planning/design
+  逐文件）；全仓入站 markdown 链接改写为 ct-governance URL（含 AGENTS.md 11+ 处 phase-log/
+  session-map/proposals/planning 链接）；docs/README 增治理仓指针段。
+- **门禁适配**：check-docs `check_superseded_links` 在 decisions 外置后按 pointer 表跳过；
+  reports 外置后清除 `test/docs/line-anchors.txt` 3 条无引用 HIST 僵尸。
+- **验证**：每批 `python3 test/docs/check-docs.py` rc=0（终态 3846 links / 190 pointers）；
+  `sh test/ast/seedpaths.sh` rc=0；`bash test/gates/ct_gov2_decoupling.sh` rc=0；
+  g0 g1 g2 g4 g5 g6 g8 g9 ratchets 全绿。
+
 ### 门禁遗留包袱（不在本战役，未来另批）
 
 `docs/history/design/`（g4 LEGACY_DIRS）· `docs/spec/ai-coding-workflow.md`
@@ -101,5 +118,5 @@ battle/ · tools/（契约执行器）
 
 - [x] 批A收口（`3760d6e84`）+ 治理仓首推（`a181515`）
 - [x] CT-GOV-2 解耦收口（红→绿 + 夹具全绿；机制与证据见上节）
-- [ ] CT-GOV-3 各目录迁完 + check-docs 绿 + AGENTS.md 链接改写
-- [ ] 收口核账：ct-lang 无死链、治理仓台账与实际一致、双席/门禁零感知
+- [x] CT-GOV-3 各目录迁完 + check-docs 绿 + AGENTS.md 链接改写
+- [x] 收口核账：ct-lang 无死链、治理仓台账与实际一致、双席/门禁零感知

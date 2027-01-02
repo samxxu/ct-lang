@@ -88,6 +88,12 @@ v1.2 窗口冻结的新语法与新口径。每行给规范节、可运行样例
 
 ### 计划与台账
 
+> 治理材料（`decisions/` / `proposals/` / `review/` / `planning/` 一次性件 / `design/` 评估件 /
+> `history/phase-log.md` / `history/reports/` / `session-map.md`）已外置到
+> [ct-governance](https://github.com/samxxu/ct-governance)（`CT-GOV-1`）；本仓路径与治理仓 URL 的
+> 对应关系、迁移状态见 [governance-map.tsv](governance-map.tsv)。
+
+
 | 文档 | 内容 |
 | --- | --- |
 | [roadmap.md](roadmap.md) | 简要阶段表：阶段 / 主题 / 状态 / 收口版本 / 详情入口 |
