@@ -1358,31 +1358,48 @@ impl LirExprOps for LirExpr {
             const char *obuf = temp > 0
                 ? lir::LmodFunc::lmod_temp_name(w->cursor.l, temp, w->flags.tmp_delta) : "";
             fputs("(", w->cursor.out);
-            if (temp > 0) {
-                fprintf(w->cursor.out, "(%s = ", obuf);
-                if (self->kid(e, 0, PW_EXPR) != 0) return -1;
-                fputs(")", w->cursor.out);
-            } else if (self->kid(e, 0, PW_EXPR) != 0) {
-                return -1;
+            match (1) {
+                1 if temp > 0 => {
+                    fprintf(w->cursor.out, "(%s = ", obuf);
+                    if (self->kid(e, 0, PW_EXPR) != 0) return -1;
+                    fputs(")", w->cursor.out);
+                }
+                1 if self->kid(e, 0, PW_EXPR) != 0 => {
+                    return -1;
+                }
+                _ => { }
             }
             fputs(" ? ", w->cursor.out);
-            if (e->op == 1) {
-                if (temp > 0) fputs(obuf, w->cursor.out);
-                else if (self->kid(e, 0, PW_EXPR) != 0) return -1;
-                fprintf(w->cursor.out, "->%s", e->text ? e->text : "");
-            } else if (e->op == 2) {
-                if (temp > 0) fputs(obuf, w->cursor.out);
-                else if (self->kid(e, 0, PW_EXPR) != 0) return -1;
-                fputs("[", w->cursor.out);
-                if (self->kid(e, 1, PW_EXPR) != 0) return -1;
-                fputs("]", w->cursor.out);
-            } else {
-                fprintf(w->cursor.out, "%s_get(", e->text ? e->text : "");
-                if (temp > 0) fputs(obuf, w->cursor.out);
-                else if (self->kid(e, 0, PW_EXPR) != 0) return -1;
-                fputs(", ", w->cursor.out);
-                if (self->kid(e, 1, PW_EXPR) != 0) return -1;
-                fputs(")", w->cursor.out);
+            match (1) {
+                1 if e->op == 1 => {
+                    match (1) {
+                        1 if temp > 0 => { fputs(obuf, w->cursor.out); }
+                        1 if self->kid(e, 0, PW_EXPR) != 0 => { return -1; }
+                        _ => { }
+                    }
+                    fprintf(w->cursor.out, "->%s", e->text ? e->text : "");
+                }
+                1 if e->op == 2 => {
+                    match (1) {
+                        1 if temp > 0 => { fputs(obuf, w->cursor.out); }
+                        1 if self->kid(e, 0, PW_EXPR) != 0 => { return -1; }
+                        _ => { }
+                    }
+                    fputs("[", w->cursor.out);
+                    if (self->kid(e, 1, PW_EXPR) != 0) return -1;
+                    fputs("]", w->cursor.out);
+                }
+                _ => {
+                    fprintf(w->cursor.out, "%s_get(", e->text ? e->text : "");
+                    match (1) {
+                        1 if temp > 0 => { fputs(obuf, w->cursor.out); }
+                        1 if self->kid(e, 0, PW_EXPR) != 0 => { return -1; }
+                        _ => { }
+                    }
+                    fputs(", ", w->cursor.out);
+                    if (self->kid(e, 1, PW_EXPR) != 0) return -1;
+                    fputs(")", w->cursor.out);
+                }
             }
             fputs(" : 0)", w->cursor.out);
             return 0;
