@@ -2561,26 +2561,38 @@ impl DeclEmitOps for DeclWriter {
         for (p = sig->pnode; p >= 0; p = (*self->ctx->host->env.arena->node(p)).next) {
             fputs(", ", self->ctx->host->env.out);
             if ((*self->ctx->host->env.arena->node(p)).text2[0]) {
-                if ((*self->ctx->host->env.arena->node(p)).aux == 2 || (*self->ctx->host->env.arena->node(p)).aux == 3) {
-                    /* S1a-0 C2n-3: `type + " *"` is generated text (`159 + 2`); a
-                       160-byte row could drop the pointer. */
-                    const char *pbuf;
-                    pbuf = source::ct_scratch_fmt("%s *", (*self->ctx->host->env.arena->node(p)).text);
-                    if (self->ctx->host->emit_type_name_dims( pbuf, (*self->ctx->host->env.arena->node(p)).text2,
-                                               (*self->ctx->host->env.arena->node(p)).text3) != 0) return -1;
-                } else if (self->ctx->host->emit_type_name_dims( (*self->ctx->host->env.arena->node(p)).text, (*self->ctx->host->env.arena->node(p)).text2,
-                                                  (*self->ctx->host->env.arena->node(p)).text3) != 0) return -1;
+                match (1) {
+                    1 if (*self->ctx->host->env.arena->node(p)).aux == 2 || (*self->ctx->host->env.arena->node(p)).aux == 3 => {
+                        /* S1a-0 C2n-3: `type + " *"` is generated text (`159 + 2`); a
+                           160-byte row could drop the pointer. */
+                        const char *pbuf;
+                        pbuf = source::ct_scratch_fmt("%s *", (*self->ctx->host->env.arena->node(p)).text);
+                        if (self->ctx->host->emit_type_name_dims( pbuf, (*self->ctx->host->env.arena->node(p)).text2,
+                                                   (*self->ctx->host->env.arena->node(p)).text3) != 0) return -1;
+                    }
+                    1 if self->ctx->host->emit_type_name_dims( (*self->ctx->host->env.arena->node(p)).text, (*self->ctx->host->env.arena->node(p)).text2,
+                                                      (*self->ctx->host->env.arena->node(p)).text3) != 0 => {
+                        return -1;
+                    }
+                    _ => { }
+                }
             } else {
                 uname = source::ct_scratch_fmt("__arg%d", ai);
-                if ((*self->ctx->host->env.arena->node(p)).aux == 2 || (*self->ctx->host->env.arena->node(p)).aux == 3) {
-                    /* S1a-0 C2n-3: `type + " *"` is generated text (`159 + 2`); a
-                       160-byte row could drop the pointer. */
-                    const char *pbuf;
-                    pbuf = source::ct_scratch_fmt("%s *", (*self->ctx->host->env.arena->node(p)).text);
-                    if (self->ctx->host->emit_type_name_dims( pbuf, uname,
-                                               (*self->ctx->host->env.arena->node(p)).text3) != 0) return -1;
-                } else if (self->ctx->host->emit_type_name_dims( (*self->ctx->host->env.arena->node(p)).text, uname,
-                                                  (*self->ctx->host->env.arena->node(p)).text3) != 0) return -1;
+                match (1) {
+                    1 if (*self->ctx->host->env.arena->node(p)).aux == 2 || (*self->ctx->host->env.arena->node(p)).aux == 3 => {
+                        /* S1a-0 C2n-3: `type + " *"` is generated text (`159 + 2`); a
+                           160-byte row could drop the pointer. */
+                        const char *pbuf;
+                        pbuf = source::ct_scratch_fmt("%s *", (*self->ctx->host->env.arena->node(p)).text);
+                        if (self->ctx->host->emit_type_name_dims( pbuf, uname,
+                                                   (*self->ctx->host->env.arena->node(p)).text3) != 0) return -1;
+                    }
+                    1 if self->ctx->host->emit_type_name_dims( (*self->ctx->host->env.arena->node(p)).text, uname,
+                                                      (*self->ctx->host->env.arena->node(p)).text3) != 0 => {
+                        return -1;
+                    }
+                    _ => { }
+                }
             }
             ai++;
         }
