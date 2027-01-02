@@ -705,8 +705,11 @@ methods LowerSession {
     if (LwTypesNs1::lw_is_string_value(sp)) return 0;
     if (LwTypesNs1::lw_spelling_container(sp)) return 0;
     b = sp;
-    if (strncmp(b, "struct ", 7) == 0) b += 7;
-    else if (strncmp(b, "union ", 6) == 0) return 0;
+    match (1) {
+        1 if strncmp(b, "struct ", 7) == 0 => { b += 7; }
+        1 if strncmp(b, "union ", 6) == 0 => { return 0; }
+        _ => { }
+    }
     n = (int)strlen(b);
     while (n > 0 && (b[n - 1] == ' ' || b[n - 1] == '\t' || b[n - 1] == '*')) n--;
     if (n <= 0) return 0;
@@ -735,9 +738,12 @@ methods LowerSession {
     if (self->cursor.m->pools_view()->exprs[lt->kids[0] - 1].type <= 0) return 0;
     bt = self->cursor.m->tmod_cspell(self->cursor.m->pools_view()->exprs[lt->kids[0] - 1].type);
     if (!bt) return 0;
-    if (strncmp(bt, "struct ", 7) == 0) bt += 7;
-    else if (strncmp(bt, "union ", 6) == 0) bt += 6;
-    else if (strncmp(bt, "enum ", 5) == 0) bt += 5;
+    match (1) {
+        1 if strncmp(bt, "struct ", 7) == 0 => { bt += 7; }
+        1 if strncmp(bt, "union ", 6) == 0 => { bt += 6; }
+        1 if strncmp(bt, "enum ", 5) == 0 => { bt += 5; }
+        _ => { }
+    }
     n = (int)strlen(bt);
     while (n > 0 && (bt[n - 1] == ' ' || bt[n - 1] == '*')) n--;
     if (n <= 0 || n >= (int)sizeof(base)) return 0;
@@ -799,9 +805,11 @@ methods LowerSession {
 
     sp = self->cursor.m->tmod_cspell(tir_type);
     if (!sp) return 0;
-    if (strncmp(sp, "struct ", 7) == 0) tag = sp + 7;
-    else if (strncmp(sp, "union ", 6) == 0) tag = sp + 6;
-    else return 0;
+    match (1) {
+        1 if strncmp(sp, "struct ", 7) == 0 => { tag = sp + 7; }
+        1 if strncmp(sp, "union ", 6) == 0 => { tag = sp + 6; }
+        _ => { return 0; }
+    }
     n = (int)strlen(tag);
     while (n > 0 && tag[n - 1] == ' ') n--;
     if (n > 0 && tag[n - 1] == '*') return 0;   /* pointers are handled apart */
@@ -910,8 +918,11 @@ methods LwTypesNs1 {
 
     if (!sp || !sp[0] || cap <= 1) return -1;
     b = sp;
-    if (strncmp(b, "struct ", 7) == 0) b += 7;
-    else if (strncmp(b, "union ", 6) == 0) b += 6;
+    match (1) {
+        1 if strncmp(b, "struct ", 7) == 0 => { b += 7; }
+        1 if strncmp(b, "union ", 6) == 0 => { b += 6; }
+        _ => { }
+    }
     while (*b == ' ' || *b == '\t') b++;
     n = (int)strlen(b);
     {
@@ -987,8 +998,11 @@ methods LwTypesNs2 {
             n = 1;
             p++;
             while (*p && n > 0) {
-                if (*p == '[') n++;
-                else if (*p == ']') n--;
+                match (1) {
+                    1 if *p == '[' => { n++; }
+                    1 if *p == ']' => { n--; }
+                    _ => { }
+                }
                 p++;
             }
             if (n != 0) return 0;
