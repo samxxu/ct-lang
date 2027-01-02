@@ -1,7 +1,7 @@
 ---
 id: CT-GOV-1
 title: "治理材料外置——ct-governance 独立仓（判据：交执行方读的=契约留仓，其余=内部迁出）"
-status: in-progress
+status: open
 area: governance
 severity: P1
 opened: 2027-01-02
