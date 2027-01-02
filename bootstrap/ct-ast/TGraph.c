@@ -737,35 +737,35 @@ void ct_tir_Layers_tg_layers_init(struct tir_Layers *self, struct program_Unit *
         _self->unit[i] = bunit[i];
         _self->base[i] = ((bunit[i] >= 0) ? units[bunit[i]].base : "");
         b = _self->base[i];
-        if (strcmp(b, "Vec") == 0)         {
+        if (ct_Str_eq(ct_Str_from_char_str(b), ct_Str_from_char_str("Vec")))         {
             _self->s_vec = i;
         }
         else         {
-            if (strcmp(b, "Option") == 0)             {
+            if (ct_Str_eq(ct_Str_from_char_str(b), ct_Str_from_char_str("Option")))             {
                 _self->s_option = i;
             }
             else             {
-                if (strcmp(b, "Result") == 0)                 {
+                if (ct_Str_eq(ct_Str_from_char_str(b), ct_Str_from_char_str("Result")))                 {
                     _self->s_result = i;
                 }
                 else                 {
-                    if (strcmp(b, "Box") == 0)                     {
+                    if (ct_Str_eq(ct_Str_from_char_str(b), ct_Str_from_char_str("Box")))                     {
                         _self->s_box = i;
                     }
                     else                     {
-                        if (strcmp(b, "Str") == 0)                         {
+                        if (ct_Str_eq(ct_Str_from_char_str(b), ct_Str_from_char_str("Str")))                         {
                             _self->s_str = i;
                         }
                         else                         {
-                            if (strcmp(b, "String") == 0)                             {
+                            if (ct_Str_eq(ct_Str_from_char_str(b), ct_Str_from_char_str("String")))                             {
                                 _self->s_string = i;
                             }
                             else                             {
-                                if (strcmp(b, "U16Str") == 0)                                 {
+                                if (ct_Str_eq(ct_Str_from_char_str(b), ct_Str_from_char_str("U16Str")))                                 {
                                     _self->s_u16str = i;
                                 }
                                 else                                 {
-                                    if (strcmp(b, "U16String") == 0)                                     {
+                                    if (ct_Str_eq(ct_Str_from_char_str(b), ct_Str_from_char_str("U16String")))                                     {
                                         _self->s_u16string = i;
                                     }
                                 }
@@ -799,10 +799,10 @@ int ct_tir_Layers_tg_slot_fn(struct tir_Layers *self, struct symbols_Symbols * s
     u = (&units[unit]);
     for (i = u->fn_start; i < u->fn_end; i++)     {
         struct symbols_FnRegistry * w11_fns_1 = ct_symbols_Symbols_fns(sym);
-        if ((w11_fns_1->__symbols_fnops_vptr->fn_at(w11_fns_1, i)->name && (strcmp(w11_fns_1->__symbols_fnops_vptr->fn_at(w11_fns_1, i)->name, word) == 0)))         {
+        if ((w11_fns_1->__symbols_fnops_vptr->fn_at(w11_fns_1, i)->name && ct_Str_eq(ct_Str_from_char_str(w11_fns_1->__symbols_fnops_vptr->fn_at(w11_fns_1, i)->name), ct_Str_from_char_str(word))))         {
             return 1;
         }
-        if ((w11_fns_1->__symbols_fnops_vptr->fn_at(w11_fns_1, i)->cname && (strcmp(w11_fns_1->__symbols_fnops_vptr->fn_at(w11_fns_1, i)->cname, word) == 0)))         {
+        if ((w11_fns_1->__symbols_fnops_vptr->fn_at(w11_fns_1, i)->cname && ct_Str_eq(ct_Str_from_char_str(w11_fns_1->__symbols_fnops_vptr->fn_at(w11_fns_1, i)->cname), ct_Str_from_char_str(word))))         {
             return 1;
         }
     }
@@ -956,23 +956,23 @@ int ct_tir_Layers_tg_instances(struct tir_Layers *self, struct tir_TGraph * g, s
         }
         from = ct_tir_TGraph_node(g, GN_UNIT, owner);
         s = (-1);
-        if ((ins[i].tmpl && (strcmp(ins[i].tmpl, "Vec") == 0)))         {
+        if ((ins[i].tmpl && ct_Str_eq(ct_Str_from_char_str(ins[i].tmpl), ct_Str_from_char_str("Vec"))))         {
             s = _self->s_vec;
         }
         else         {
-            if ((ins[i].tmpl && (strcmp(ins[i].tmpl, "Map") == 0)))             {
+            if ((ins[i].tmpl && ct_Str_eq(ct_Str_from_char_str(ins[i].tmpl), ct_Str_from_char_str("Map"))))             {
                 s = _self->s_vec;
             }
             else             {
-                if ((ins[i].tmpl && (strcmp(ins[i].tmpl, "Option") == 0)))                 {
+                if ((ins[i].tmpl && ct_Str_eq(ct_Str_from_char_str(ins[i].tmpl), ct_Str_from_char_str("Option"))))                 {
                     s = _self->s_option;
                 }
                 else                 {
-                    if ((ins[i].tmpl && (strcmp(ins[i].tmpl, "Result") == 0)))                     {
+                    if ((ins[i].tmpl && ct_Str_eq(ct_Str_from_char_str(ins[i].tmpl), ct_Str_from_char_str("Result"))))                     {
                         s = _self->s_result;
                     }
                     else                     {
-                        if ((ins[i].tmpl && (strcmp(ins[i].tmpl, "Box") == 0)))                         {
+                        if ((ins[i].tmpl && ct_Str_eq(ct_Str_from_char_str(ins[i].tmpl), ct_Str_from_char_str("Box"))))                         {
                             s = _self->s_box;
                         }
                     }

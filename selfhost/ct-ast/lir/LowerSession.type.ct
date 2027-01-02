@@ -238,7 +238,7 @@ methods LowerSession {
     if (!name || !name[0]) return -1;
     for (i = self->tables.closure->rows.len() - 1; i >= 0; i--)
         if (self->tables.closure->rows.at(i)->name
-            && strcmp(self->tables.closure->rows.at(i)->name, name) == 0)
+            && Str::eq(Str::from_char_str(self->tables.closure->rows.at(i)->name), Str::from_char_str(name)))
             return self->tables.closure->rows.at(i)->ci;
     return -1;
 }
@@ -408,7 +408,7 @@ methods LowerSession {
     if (!name || !name[0]) return -1;
     for (i = 0; i < self->tables.own->rows.len(); i++)
         if (self->tables.own->rows.at(i)->name
-            && strcmp(self->tables.own->rows.at(i)->name, name) == 0)
+            && Str::eq(Str::from_char_str(self->tables.own->rows.at(i)->name), Str::from_char_str(name)))
             return i;
     return -1;
 }

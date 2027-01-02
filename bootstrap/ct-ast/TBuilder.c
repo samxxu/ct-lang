@@ -365,7 +365,7 @@ static __attribute__((unused)) int ct_tir_TbState_tir_TbStateOps_find_decl(void 
         if (ct_tir_TModule_pools_view(m)->decls[i].kind != kind)         {
             continue;
         }
-        if (strcmp(ct_tir_TModule_pools_view(m)->decls[i].name, name) == 0)         {
+        if (ct_Str_eq(ct_Str_from_char_str(ct_tir_TModule_pools_view(m)->decls[i].name), ct_Str_from_char_str(name)))         {
             return ct_tir_TModule_pools_view(m)->decls[i].id;
         }
     }
@@ -381,7 +381,7 @@ static __attribute__((unused)) int ct_tir_TbState_tir_TbStateOps_find_unit(void 
         return (-1);
     }
     for (i = 0; i < ct_tir_TModule_pools_view(m)->nunits; i++)     {
-        if (strcmp(ct_tir_TModule_pools_view(m)->units[i].name, name) == 0)         {
+        if (ct_Str_eq(ct_Str_from_char_str(ct_tir_TModule_pools_view(m)->units[i].name), ct_Str_from_char_str(name)))         {
             return (i + 1);
         }
     }
@@ -460,7 +460,7 @@ static __attribute__((unused)) int ct_tir_TbState_tir_TbStateOps_find_var(void *
             if (((vid <= 0) || (vid > ct_tir_TModule_body_view(m)->nvars)))             {
                 continue;
             }
-            if (strcmp(ct_tir_TModule_body_view(m)->vars[(vid - 1)].name, name) == 0)             {
+            if (ct_Str_eq(ct_Str_from_char_str(ct_tir_TModule_body_view(m)->vars[(vid - 1)].name), ct_Str_from_char_str(name)))             {
                 return vid;
             }
         }
@@ -1027,7 +1027,7 @@ static __attribute__((unused)) const char * ct_tir_TypeBuilder_tir_TypeBuilderOp
     }
     for (fi = 0; fi < w11_adt_1->__symbols_structops_vptr->struct_at(w11_adt_1, si)->nfields; fi++)     {
         struct symbols_AdtTable * w11_adt_3 = ct_symbols_Symbols_adt(sym);
-        if (strcmp(w11_adt_3->__symbols_structops_vptr->struct_field_at(w11_adt_3, si, fi)->name, field) != 0)         {
+        if ((!ct_Str_eq(ct_Str_from_char_str(w11_adt_3->__symbols_structops_vptr->struct_field_at(w11_adt_3, si, fi)->name), ct_Str_from_char_str(field))))         {
             continue;
         }
         return w11_adt_3->__symbols_structops_vptr->struct_field_at(w11_adt_3, si, fi)->type;
@@ -1093,7 +1093,7 @@ static __attribute__((unused)) const char * ct_tir_TypeBuilder_tir_TypeBuilderOp
         if ((!sl))         {
             continue;
         }
-        if (strcmp(sl, method) != 0)         {
+        if ((!ct_Str_eq(ct_Str_from_char_str(sl), ct_Str_from_char_str(method))))         {
             continue;
         }
         if (slot)         {
@@ -1181,16 +1181,16 @@ static __attribute__((unused)) int ct_tir_TypeBuilder_tir_TypeAuxOps_intrinsic_c
     if (((!name) || (!name[0])))     {
         return BI_NONE;
     }
-    if (((((strcmp(name, "malloc") == 0) || (strcmp(name, "calloc") == 0)) || (strcmp(name, "realloc") == 0)) || (strcmp(name, "free") == 0)))     {
+    if ((((ct_Str_eq(ct_Str_from_char_str(name), ct_Str_from_char_str("malloc")) || ct_Str_eq(ct_Str_from_char_str(name), ct_Str_from_char_str("calloc"))) || ct_Str_eq(ct_Str_from_char_str(name), ct_Str_from_char_str("realloc"))) || ct_Str_eq(ct_Str_from_char_str(name), ct_Str_from_char_str("free"))))     {
         return BI_ALLOC;
     }
-    if (((((((((((((((((((((((((strcmp(name, "printf") == 0) || (strcmp(name, "fprintf") == 0)) || (strcmp(name, "fputs") == 0)) || (strcmp(name, "fputc") == 0)) || (strcmp(name, "puts") == 0)) || (strcmp(name, "putchar") == 0)) || (strcmp(name, "snprintf") == 0)) || (strcmp(name, "vsnprintf") == 0)) || (strcmp(name, "fopen") == 0)) || (strcmp(name, "fclose") == 0)) || (strcmp(name, "fread") == 0)) || (strcmp(name, "fwrite") == 0)) || (strcmp(name, "fgets") == 0)) || (strcmp(name, "getline") == 0)) || (strcmp(name, "fflush") == 0)) || (strcmp(name, "perror") == 0)) || (strcmp(name, "scanf") == 0)) || (strcmp(name, "sscanf") == 0)) || (strcmp(name, "fseek") == 0)) || (strcmp(name, "ftell") == 0)) || (strcmp(name, "feof") == 0)) || (strcmp(name, "ferror") == 0)) || (strcmp(name, "remove") == 0)) || (strcmp(name, "rename") == 0)))     {
+    if ((((((((((((((((((((((((ct_Str_eq(ct_Str_from_char_str(name), ct_Str_from_char_str("printf")) || ct_Str_eq(ct_Str_from_char_str(name), ct_Str_from_char_str("fprintf"))) || ct_Str_eq(ct_Str_from_char_str(name), ct_Str_from_char_str("fputs"))) || ct_Str_eq(ct_Str_from_char_str(name), ct_Str_from_char_str("fputc"))) || ct_Str_eq(ct_Str_from_char_str(name), ct_Str_from_char_str("puts"))) || ct_Str_eq(ct_Str_from_char_str(name), ct_Str_from_char_str("putchar"))) || ct_Str_eq(ct_Str_from_char_str(name), ct_Str_from_char_str("snprintf"))) || ct_Str_eq(ct_Str_from_char_str(name), ct_Str_from_char_str("vsnprintf"))) || ct_Str_eq(ct_Str_from_char_str(name), ct_Str_from_char_str("fopen"))) || ct_Str_eq(ct_Str_from_char_str(name), ct_Str_from_char_str("fclose"))) || ct_Str_eq(ct_Str_from_char_str(name), ct_Str_from_char_str("fread"))) || ct_Str_eq(ct_Str_from_char_str(name), ct_Str_from_char_str("fwrite"))) || ct_Str_eq(ct_Str_from_char_str(name), ct_Str_from_char_str("fgets"))) || ct_Str_eq(ct_Str_from_char_str(name), ct_Str_from_char_str("getline"))) || ct_Str_eq(ct_Str_from_char_str(name), ct_Str_from_char_str("fflush"))) || ct_Str_eq(ct_Str_from_char_str(name), ct_Str_from_char_str("perror"))) || ct_Str_eq(ct_Str_from_char_str(name), ct_Str_from_char_str("scanf"))) || ct_Str_eq(ct_Str_from_char_str(name), ct_Str_from_char_str("sscanf"))) || ct_Str_eq(ct_Str_from_char_str(name), ct_Str_from_char_str("fseek"))) || ct_Str_eq(ct_Str_from_char_str(name), ct_Str_from_char_str("ftell"))) || ct_Str_eq(ct_Str_from_char_str(name), ct_Str_from_char_str("feof"))) || ct_Str_eq(ct_Str_from_char_str(name), ct_Str_from_char_str("ferror"))) || ct_Str_eq(ct_Str_from_char_str(name), ct_Str_from_char_str("remove"))) || ct_Str_eq(ct_Str_from_char_str(name), ct_Str_from_char_str("rename"))))     {
         return BI_IO;
     }
     if ((((((strncmp(name, "str_", 4) == 0) || (strncmp(name, "vec_", 4) == 0)) || (strncmp(name, "map_", 4) == 0)) || (strncmp(name, "option_", 7) == 0)) || (strncmp(name, "result_", 7) == 0)))     {
         return BI_CONTAINER;
     }
-    if (((((((((((((strcmp(name, "strlen") == 0) || (strcmp(name, "strcmp") == 0)) || (strcmp(name, "strncmp") == 0)) || (strcmp(name, "strcpy") == 0)) || (strcmp(name, "strncpy") == 0)) || (strcmp(name, "strchr") == 0)) || (strcmp(name, "strrchr") == 0)) || (strcmp(name, "strstr") == 0)) || (strcmp(name, "memcpy") == 0)) || (strcmp(name, "memset") == 0)) || (strcmp(name, "memmove") == 0)) || (strcmp(name, "memcmp") == 0)))     {
+    if ((((((((((((ct_Str_eq(ct_Str_from_char_str(name), ct_Str_from_char_str("strlen")) || ct_Str_eq(ct_Str_from_char_str(name), ct_Str_from_char_str("strcmp"))) || ct_Str_eq(ct_Str_from_char_str(name), ct_Str_from_char_str("strncmp"))) || ct_Str_eq(ct_Str_from_char_str(name), ct_Str_from_char_str("strcpy"))) || ct_Str_eq(ct_Str_from_char_str(name), ct_Str_from_char_str("strncpy"))) || ct_Str_eq(ct_Str_from_char_str(name), ct_Str_from_char_str("strchr"))) || ct_Str_eq(ct_Str_from_char_str(name), ct_Str_from_char_str("strrchr"))) || ct_Str_eq(ct_Str_from_char_str(name), ct_Str_from_char_str("strstr"))) || ct_Str_eq(ct_Str_from_char_str(name), ct_Str_from_char_str("memcpy"))) || ct_Str_eq(ct_Str_from_char_str(name), ct_Str_from_char_str("memset"))) || ct_Str_eq(ct_Str_from_char_str(name), ct_Str_from_char_str("memmove"))) || ct_Str_eq(ct_Str_from_char_str(name), ct_Str_from_char_str("memcmp"))))     {
         return BI_STRING;
     }
     if (strstr(name, "_retain"))     {
@@ -1897,7 +1897,7 @@ static __attribute__((unused)) int ct_tir_ExprBuilder_tir_ExprBuilderOps_expr(vo
                                     buf[bn++] = ',';
                                     buf[bn++] = ' ';
                                 }
-                                if ((cn && (strcmp(cn, "self") == 0)))                                 {
+                                if ((cn && ct_Str_eq(ct_Str_from_char_str(cn), ct_Str_from_char_str("self"))))                                 {
                                     if (bn < ((int)(sizeof(buf)) - 6))                                     {
                                         memcpy((buf + bn), "_self", 5);
                                         bn += 5;
@@ -3000,14 +3000,14 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderOps_fault(void *s
     if (((!f) || (!f[0])))     {
         return 0;
     }
-    if (strcmp(f, "ir-v1-missing-type") == 0)     {
+    if (ct_Str_eq(ct_Str_from_char_str(f), ct_Str_from_char_str("ir-v1-missing-type")))     {
         eid = ct_tir_TModule_tmod_new_expr(m, TK_LITERAL, st->file, ct_source_PosNs_new(0, 0));
         if (eid < 0)         {
             return (-1);
         }
         return 0;
     }
-    if (strcmp(f, "ir-v2-rvalue-assign") == 0)     {
+    if (ct_Str_eq(ct_Str_from_char_str(f), ct_Str_from_char_str("ir-v2-rvalue-assign")))     {
         lhs = ct_tir_TModule_tmod_new_expr(m, TK_NAME_LOCAL, st->file, ct_source_PosNs_new(0, 0));
         rhs = ct_tir_TModule_tmod_new_expr(m, TK_LITERAL, st->file, ct_source_PosNs_new(0, 0));
         eid = ct_tir_TModule_tmod_new_expr(m, TK_ASSIGN, st->file, ct_source_PosNs_new(0, 0));
@@ -3026,7 +3026,7 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderOps_fault(void *s
         }
         return 0;
     }
-    if (strcmp(f, "ir-v3-unresolved-call") == 0)     {
+    if (ct_Str_eq(ct_Str_from_char_str(f), ct_Str_from_char_str("ir-v3-unresolved-call")))     {
         eid = ct_tir_TModule_tmod_new_expr(m, TK_CALL, st->file, ct_source_PosNs_new(0, 0));
         if (eid < 0)         {
             return (-1);
@@ -3034,7 +3034,7 @@ static __attribute__((unused)) int ct_tir_TBuilder_tir_TBuilderOps_fault(void *s
         ct_tir_TModule_tmod_expr_set_type(m, eid, ct_tir_TModule_tmod_type_void(m));
         return 0;
     }
-    if (((strcmp(f, "ir-v4-open-instance") == 0) || (strcmp(f, "ir-v4-instance-cycle") == 0)))     {
+    if ((ct_Str_eq(ct_Str_from_char_str(f), ct_Str_from_char_str("ir-v4-open-instance")) || ct_Str_eq(ct_Str_from_char_str(f), ct_Str_from_char_str("ir-v4-instance-cycle"))))     {
         if (ct_tir_TModule_tmod_new_inst(m, 0, st->unit) < 0)         {
             return (-1);
         }
@@ -3609,7 +3609,7 @@ struct tir_TirEntry * ct_tir_TirEntry_get(void) {
 int ct_tir_TirEntry_ct_tir_shadow_on(void) {
     const char * e;
     e = getenv("CT_TIR");
-    if ((((e && e[0]) && (strcmp(e, "0") != 0)) && (strcmp(e, "off") != 0)))     {
+    if ((((e && e[0]) && (!ct_Str_eq(ct_Str_from_char_str(e), ct_Str_from_char_str("0")))) && (!ct_Str_eq(ct_Str_from_char_str(e), ct_Str_from_char_str("off")))))     {
         return 1;
     }
     e = getenv("CT_TIR_FAULT");

@@ -207,7 +207,7 @@ methods LowerSession {
                 /* D-034 (I2): a duplicate trait name spells its slot with a
                    key suffix; a unique name is the bare method. */
                 const char *sl = semantics::TraitSlot::ct_trait_slot_text(ti, mi);
-                if (!sl || !t->text || strcmp(sl, t->text) != 0) continue;
+                if (!sl || !t->text || !Str::eq(Str::from_char_str(sl), Str::from_char_str(t->text))) continue;
                 if (idx >= ms->nparams) return 0;
                 return ms->ann_at(idx) == 2 || ms->ann_at(idx) == 3;
             }
@@ -253,11 +253,11 @@ methods LowerSession {
     kk = &self->cursor.l->exprs[kid - 1];
     /* SH-96: `self` is already the receiver pointer in the emitted C, so
        `self.bump(self)` passes `_self`, not `&_self`. */
-    if (kk->kind == LE_NAME && kk->text && strcmp(kk->text, "_self") == 0)
+    if (kk->kind == LE_NAME && kk->text && Str::eq(Str::from_char_str(kk->text), Str::from_char_str("_self")))
         return kid;
     nl = kk->text ? strlen(kk->text) : 0;
     if (kk->kind == LE_MCALL && nl > 4 && strncmp(kk->text, "Vec_", 4) == 0
-        && strcmp(kk->text + nl - 4, "_get") == 0) {
+        && Str::eq(Str::from_char_str(kk->text + nl - 4), Str::from_char_str("_get"))) {
         const char *nn = source::ct_internf("%.*s_at", (int)(nl - 4), kk->text);
         if (!nn) { self->flags.hard = 1; return 0; }
         kk->text = nn;
@@ -311,7 +311,7 @@ methods LowerSession {
     for (i = self->cursor.m->body_view()->nvars - 1; i >= 0; i--) {
         struct Tvar *v = &self->cursor.m->body_view()->vars[i];
         int scope;
-        if (!v->name || strcmp(v->name, name) != 0) continue;
+        if (!v->name || !Str::eq(Str::from_char_str(v->name), Str::from_char_str(name))) continue;
         if (self->flags.func_scope > 0) {
             scope = v->scope;
             while (scope > 0 && scope != self->flags.func_scope)
@@ -414,7 +414,7 @@ methods LowerSession {
 
     if (!row || !field) return "";
     for (i = 0; i < row->nfields; i++)
-        if (row->fields[i].name && strcmp(row->fields[i].name, field) == 0)
+        if (row->fields[i].name && Str::eq(Str::from_char_str(row->fields[i].name), Str::from_char_str(field)))
             return row->fields[i].type ? row->fields[i].type : "";
     return "";
 }
@@ -500,7 +500,7 @@ methods LowerSession {
             while (ne < e0 && (t[ne] == ' ' || t[ne] == '\t')) ne++;
             if (ne >= e0 || t[ne] != '=') return t;
             for (fi = 0; fi < s->nfields; fi++)
-                if (strcmp(s->fields[fi].name, fname) == 0) break;
+                if (Str::eq(Str::from_char_str(s->fields[fi].name), Str::from_char_str(fname))) break;
             if (fi >= s->nfields) return t;
             ne++;
             while (ne < e0 && (t[ne] == ' ' || t[ne] == '\t')) ne++;
@@ -915,7 +915,7 @@ methods LwTypesNs1 {
     const char *b = sp;
     if (!sp) return 0;
     if (strncmp(b, "struct ", 7) == 0) b += 7;
-    return strcmp(b, "Str") == 0 || strcmp(b, "U16Str") == 0;
+    return Str::eq(Str::from_char_str(b), Str::from_char_str("Str")) || Str::eq(Str::from_char_str(b), Str::from_char_str("U16Str"));
 }
 
     pub static int lw_text_long(const char *t)
@@ -1120,9 +1120,9 @@ impl LwTypesRec for LwTypesStep {
             if (t->nkids > 0) {
                 struct Texpr *k = &self->s->cursor.m->pools_view()->exprs[t->kids[0] - 1];
                 if (k->kind == TK_CALL && k->text
-                    && (strcmp(k->text, "get") == 0
-                        || strcmp(k->text, "entry") == 0
-                        || strcmp(k->text, "pop") == 0))
+                    && (Str::eq(Str::from_char_str(k->text), Str::from_char_str("get"))
+                        || Str::eq(Str::from_char_str(k->text), Str::from_char_str("entry"))
+                        || Str::eq(Str::from_char_str(k->text), Str::from_char_str("pop"))))
                     return 1;
             }
             return 0;

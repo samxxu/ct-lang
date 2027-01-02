@@ -805,7 +805,7 @@ static __attribute__((unused)) int ct_tir_TModule_tir_free_param(const char * s)
 /* selfhost/ct-ast/tir/TModule.type.ct:596 */
 static __attribute__((unused)) int ct_tir_TModule_tir_type_kind(const char * s, int free_param) {
     size_t n;
-    if ((((!s) || (!s[0])) || (strcmp(s, "void") == 0)))     {
+    if ((((!s) || (!s[0])) || ct_Str_eq(ct_Str_from_char_str(s), ct_Str_from_char_str("void"))))     {
         return TY_VOID;
     }
     if (free_param)     {
@@ -854,7 +854,7 @@ int ct_tir_TModule_tir_type_intern(struct tir_TModule *self, const char * spelli
         return 0;
     }
     for (i = 0; i < _self->pools.ntypes; i++)     {
-        if (strcmp(_self->pools.types[i].key, key) != 0)         {
+        if ((!ct_Str_eq(ct_Str_from_char_str(_self->pools.types[i].key), ct_Str_from_char_str(key))))         {
             continue;
         }
         if (((!in_template) && _self->pools.types[i].free_param))         {
@@ -937,7 +937,7 @@ int ct_tir_TModule_tmod_type(struct tir_TModule *self, const char * spelling, in
         }
         tname = ct_source_InternNs_intern_len((spelling + i), 1);
     }
-    if (((!tname) || (strcmp(tname, spelling) == 0)))     {
+    if (((!tname) || ct_Str_eq(ct_Str_from_char_str(tname), ct_Str_from_char_str(spelling))))     {
         return id;
     }
     pt = ct_tir_TModule_tir_type_intern(_self, tname, 1, (int *)(0));
@@ -1107,7 +1107,7 @@ int ct_tir_TModule_tmod_file(struct tir_TModule *self, const char * path) {
         path = "";
     }
     for (i = 0; i < _self->files.nfiles; i++)     {
-        if (strcmp(_self->files.files[i], path) == 0)         {
+        if (ct_Str_eq(ct_Str_from_char_str(_self->files.files[i]), ct_Str_from_char_str(path)))         {
             return (i + 1);
         }
     }
@@ -1554,7 +1554,7 @@ int ct_tir_TModule_tmod_find_struct(struct tir_TModule *self, const char * name)
         return 0;
     }
     for (i = 0; i < _self->adt.nstructs; i++)     {
-        if (strcmp(_self->adt.structs[i].name, name) == 0)         {
+        if (ct_Str_eq(ct_Str_from_char_str(_self->adt.structs[i].name), ct_Str_from_char_str(name)))         {
             return _self->adt.structs[i].id;
         }
     }
@@ -1646,7 +1646,7 @@ int ct_tir_TModule_tmod_find_adt(struct tir_TModule *self, const char * name) {
         return 0;
     }
     for (i = 0; i < _self->adt.nadts; i++)     {
-        if (((_self->adt.adts[i].name && (strcmp(_self->adt.adts[i].name, name) == 0)) || (_self->adt.adts[i].full && (strcmp(_self->adt.adts[i].full, name) == 0))))         {
+        if (((_self->adt.adts[i].name && ct_Str_eq(ct_Str_from_char_str(_self->adt.adts[i].name), ct_Str_from_char_str(name))) || (_self->adt.adts[i].full && ct_Str_eq(ct_Str_from_char_str(_self->adt.adts[i].full), ct_Str_from_char_str(name)))))         {
             return _self->adt.adts[i].id;
         }
     }

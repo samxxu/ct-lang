@@ -2225,3 +2225,30 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
   **g7 红**因 `check-warnings.sh` 继承同一批 match 守卫告警（在途 CI-HEAD-FIX，非本片引入）；
   `dogfood_metrics.py --check` 报 `domain lint has no pinned baseline` 亦属继承基线问题
   （未改 lint 域）。
+
+## D3S tir + lir 域（SH195-D3S-IR，2027-01-02，D-136 批清分片）
+
+- 范围：`selfhost/ct-ast/tir/**` 3 个单元 75 处 + `selfhost/ct-ast/lir/**` 8 个单元
+  58 处，合计 **11 文件 / 133 处 Mode 3 干净调用点**；`strcmp(a, b) == 0` / `!= 0`
+  机械改为 `Str::eq(Str::from_char_str(a), Str::from_char_str(b))` / `!Str::eq(...)`，
+  NUL 终止字节比较语义逐字节等价、行为不变（队列行 54+54 为分析期按行旧数，实测
+  tir 54 代码行 / 75 调用点、lir 54 行 / 58 调用点）。
+- 红证（T-7）：`baseline: 2e0a7c37d`，夹具 `test/gates/sh195_d3s_ir.sh`（已接入
+  `selfhost/check-ast.sh` gate 8）。
+  - 命令：`sh test/gates/sh195_d3s_ir.sh .`
+  - 原始输出：`FAIL sh195_d3s_ir: tir/ still has 75 clean strcmp calls; lir/ still has 58 clean strcmp calls; tir/ Str::eq calls = 0 (expected 75); lir/ Str::eq calls = 0 (expected 58)`
+  - 退出码：1
+- 绿证：`sh test/gates/sh195_d3s_ir.sh .` → `sh195_d3s_ir: OK (tir strcmp=0 Str::eq=75, lir strcmp=0 Str::eq=58)`；
+  `sh test/gates/sh195_d3_named_output.sh .temp/ct-d3sir .` → `3 golden corpora byte-identical`；
+  `sh test/ast/p88_metrics.sh .temp/ct-d3sir` → `9 passed, 0 failed`。
+- 棘轮：`tools/gates/libc-ratchet-baseline.tsv` 仅收缩本片 11 个文件的 `strcmp` 列
+  （TBuilder 53→0、TGraph 15→0、TModule 7→0、LModule 2→0、LirExpect 12→0、Lower 4→0、
+  LowerExpr 18→0、LowerSession 2→0、LowerStmt 5→0、LowerTypes 11→0、LwCleanupWalk 4→0），
+  其余列/行不动；`bash tools/check.sh ratchets` 全绿（libc `strcmp=593`、d2-tags B=7 C=10 等）。
+- seed：`bash selfhost/gen-seed.sh` 重签（130 `.c` + 133 `.h` / 157,294 行，仅本片 11 个
+  发射单元 + `MANIFEST.sha256` 变更）；`bash selfhost/check-seed.sh` 的 manifest / 两轮
+  逐字节 / 负例全 OK，仅 warning-free 步因在途继承的 W4 域 `emit/DeclWriter.type.ct:1881`
+  `-Wparentheses-equality` 报红（本片未改该域文件，留 W4/CI-HEAD-FIX）。
+- 门禁：`fmt-lock` OK（1963 `.ct` canonical）；`ws-scope --task SH195-D3S-IR` → OK
+  （W3，11 module-owned）。`dogfood_metrics --check` 报 `domain lint has no pinned baseline`
+  为在途既有红（本片未触 lint 域）。

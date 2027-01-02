@@ -329,14 +329,14 @@ methods Layers {
         self->unit[i] = bunit[i];
         self->base[i] = (bunit[i] >= 0) ? units[bunit[i]].base : "";
         b = self->base[i];
-        if (strcmp(b, "Vec") == 0) self->s_vec = i;
-        else if (strcmp(b, "Option") == 0) self->s_option = i;
-        else if (strcmp(b, "Result") == 0) self->s_result = i;
-        else if (strcmp(b, "Box") == 0) self->s_box = i;
-        else if (strcmp(b, "Str") == 0) self->s_str = i;
-        else if (strcmp(b, "String") == 0) self->s_string = i;
-        else if (strcmp(b, "U16Str") == 0) self->s_u16str = i;
-        else if (strcmp(b, "U16String") == 0) self->s_u16string = i;
+        if (Str::eq(Str::from_char_str(b), Str::from_char_str("Vec"))) self->s_vec = i;
+        else if (Str::eq(Str::from_char_str(b), Str::from_char_str("Option"))) self->s_option = i;
+        else if (Str::eq(Str::from_char_str(b), Str::from_char_str("Result"))) self->s_result = i;
+        else if (Str::eq(Str::from_char_str(b), Str::from_char_str("Box"))) self->s_box = i;
+        else if (Str::eq(Str::from_char_str(b), Str::from_char_str("Str"))) self->s_str = i;
+        else if (Str::eq(Str::from_char_str(b), Str::from_char_str("String"))) self->s_string = i;
+        else if (Str::eq(Str::from_char_str(b), Str::from_char_str("U16Str"))) self->s_u16str = i;
+        else if (Str::eq(Str::from_char_str(b), Str::from_char_str("U16String"))) self->s_u16string = i;
     }
 }
 /* Does `word` name a type `slot` exports? The container unit also owns `Map`. */
@@ -357,8 +357,8 @@ methods Layers {
     u = &units[unit];
     for (i = u->fn_start; i < u->fn_end; i++) {
     struct FnRegistry *w11_fns_1 = sym->fns();
-        if (w11_fns_1->fn_at(i)->name && strcmp(w11_fns_1->fn_at(i)->name, word) == 0) return 1;
-        if (w11_fns_1->fn_at(i)->cname && strcmp(w11_fns_1->fn_at(i)->cname, word) == 0) return 1;
+        if (w11_fns_1->fn_at(i)->name && Str::eq(Str::from_char_str(w11_fns_1->fn_at(i)->name), Str::from_char_str(word))) return 1;
+        if (w11_fns_1->fn_at(i)->cname && Str::eq(Str::from_char_str(w11_fns_1->fn_at(i)->cname), Str::from_char_str(word))) return 1;
     }
     return 0;
 }
@@ -458,11 +458,11 @@ methods Layers {
         if (is_builtin[owner]) continue;
         from = g->node( GN_UNIT, owner);
         s = -1;
-        if (ins[i].tmpl && strcmp(ins[i].tmpl, "Vec") == 0) s = self->s_vec;
-        else if (ins[i].tmpl && strcmp(ins[i].tmpl, "Map") == 0) s = self->s_vec;
-        else if (ins[i].tmpl && strcmp(ins[i].tmpl, "Option") == 0) s = self->s_option;
-        else if (ins[i].tmpl && strcmp(ins[i].tmpl, "Result") == 0) s = self->s_result;
-        else if (ins[i].tmpl && strcmp(ins[i].tmpl, "Box") == 0) s = self->s_box;
+        if (ins[i].tmpl && Str::eq(Str::from_char_str(ins[i].tmpl), Str::from_char_str("Vec"))) s = self->s_vec;
+        else if (ins[i].tmpl && Str::eq(Str::from_char_str(ins[i].tmpl), Str::from_char_str("Map"))) s = self->s_vec;
+        else if (ins[i].tmpl && Str::eq(Str::from_char_str(ins[i].tmpl), Str::from_char_str("Option"))) s = self->s_option;
+        else if (ins[i].tmpl && Str::eq(Str::from_char_str(ins[i].tmpl), Str::from_char_str("Result"))) s = self->s_result;
+        else if (ins[i].tmpl && Str::eq(Str::from_char_str(ins[i].tmpl), Str::from_char_str("Box"))) s = self->s_box;
         if (s >= 0) {
             if (g->edge( from, g->node( GN_LAYER, s),
                             TE_INSTANTIATE, self->base[s], 0) != 0)

@@ -215,8 +215,8 @@ methods LowerSession {
             struct Texpr *it = &self->cursor.m->pools_view()->exprs[s->kids[0] - 1];
             if ((it->kind == TK_CALL || it->kind == TK_INTRINSIC)
                 && it->text
-                && (strcmp(it->text, "malloc") == 0
-                    || strcmp(it->text, "calloc") == 0)) {
+                && (Str::eq(Str::from_char_str(it->text), Str::from_char_str("malloc"))
+                    || Str::eq(Str::from_char_str(it->text), Str::from_char_str("calloc")))) {
                 char stmts[8192];
                 const char *base, *recv;
                 int bl, cs = 0;
@@ -256,7 +256,7 @@ methods LowerSession {
     if (a->kids[0] <= 0 || a->kids[0] > self->cursor.m->pools_view()->nexprs) return 0;
     l = &self->cursor.m->pools_view()->exprs[a->kids[0] - 1];
     return l->kind == TK_NAME_LOCAL && l->text
-           && strcmp(l->text, "_ct_mres") == 0;
+           && Str::eq(Str::from_char_str(l->text), Str::from_char_str("_ct_mres"));
 }
 
     pub int lw_match_bind_stmt(const char *type, const char *name, const char *path, int match_temp, const char *conds)
@@ -1605,7 +1605,7 @@ impl LwStmtRec for LwStmtStep {
         int ret_own, need_retain = 0, void_ret;
         const char *ret_pfx = 0;
         const char *rsp = LmodTypes::lmod_cspell(self->s->cursor.l, self->s->cursor.ret_type);
-        void_ret = self->s->cursor.ret_type > 0 && strcmp(rsp, "void") == 0;
+        void_ret = self->s->cursor.ret_type > 0 && Str::eq(Str::from_char_str(rsp), Str::from_char_str("void"));
         ret_own = (self->s->cursor.ret_type > 0 && LwTypesNs1::lw_spelling_by_value(rsp))
                       ? self->s->lw_own_kind( rsp) : 0;
         if (ret_own)
@@ -1647,7 +1647,7 @@ impl LwStmtRec for LwStmtStep {
             const char *nm = self->s->cursor.m->pools_view()->exprs[s->kids[0] - 1].text;
             for (q = self->s->lw_own_count() - 1; q >= 0; q--)
                 if (self->s->lw_own_at( q)->name
-                    && strcmp(self->s->lw_own_at( q)->name, nm) == 0
+                    && Str::eq(Str::from_char_str(self->s->lw_own_at( q)->name), Str::from_char_str(nm))
                     && self->s->lw_own_at( q)->own
                     && cl->lw_block_within( block, self->s->lw_own_at( q)->block)) {
                     moved = q;

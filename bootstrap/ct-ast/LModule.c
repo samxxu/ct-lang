@@ -644,7 +644,7 @@ int ct_lir_LmodBase_lir_reserve(void * * slot, int * cap, int need, int row) {
 /* selfhost/ct-ast/lir/LModule.type.ct:594 */
 static __attribute__((unused)) int ct_lir_LmodBase_lir_type_kind(const char * s) {
     size_t n;
-    if ((((!s) || (!s[0])) || (strcmp(s, "void") == 0)))     {
+    if ((((!s) || (!s[0])) || ct_Str_eq(ct_Str_from_char_str(s), ct_Str_from_char_str("void"))))     {
         return LTY_VOID;
     }
     if (strstr(s, "(*)"))     {
@@ -744,7 +744,7 @@ int ct_lir_LmodTypes_lmod_type(struct lir_LModule * l, const char * spelling) {
         spelling = "";
     }
     for (i = 0; i < l->ntypes; i++)     {
-        if (strcmp(l->types[i].cspell, spelling) == 0)         {
+        if (ct_Str_eq(ct_Str_from_char_str(l->types[i].cspell), ct_Str_from_char_str(spelling)))         {
             return l->types[i].id;
         }
     }

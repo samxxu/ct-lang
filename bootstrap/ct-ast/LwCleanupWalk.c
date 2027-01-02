@@ -39,10 +39,10 @@ int ct_lir_LwCleanupWalk_lw_cleanup_names(struct lir_LModule * l, int eid, const
         }
         e = (&l->exprs[(cur - 1)]);
         if (e->kind == LE_NAME)         {
-            return (e->text && (strcmp(e->text, name) == 0));
+            return (e->text && ct_Str_eq(ct_Str_from_char_str(e->text), ct_Str_from_char_str(name)));
         }
         if (((e->kind == LE_FIELD) || (e->kind == LE_ARROW)))         {
-            if ((e->text && (strcmp(e->text, name) == 0)))             {
+            if ((e->text && ct_Str_eq(ct_Str_from_char_str(e->text), ct_Str_from_char_str(name))))             {
                 return 1;
             }
             if (((e->kids && (e->nkids > 0)) && (sp < LW_WALK_MAX)))             {
@@ -51,7 +51,7 @@ int ct_lir_LwCleanupWalk_lw_cleanup_names(struct lir_LModule * l, int eid, const
             continue;
         }
         if (((e->kind == LE_CALL) || (e->kind == LE_MCALL)))         {
-            if ((e->text && (strcmp(e->text, name) == 0)))             {
+            if ((e->text && ct_Str_eq(ct_Str_from_char_str(e->text), ct_Str_from_char_str(name))))             {
                 return 1;
             }
             continue;
@@ -82,7 +82,7 @@ int ct_lir_LwCleanupWalk_lw_cleanup_hands(struct lir_LModule * l, int eid, const
         }
         e = (&l->exprs[(cur - 1)]);
         if (e->kind == LE_NAME)         {
-            return (e->text && (strcmp(e->text, name) == 0));
+            return (e->text && ct_Str_eq(ct_Str_from_char_str(e->text), ct_Str_from_char_str(name)));
         }
         if (((e->kind == LE_FIELD) || (e->kind == LE_ARROW)))         {
             continue;

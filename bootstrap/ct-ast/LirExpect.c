@@ -201,7 +201,7 @@ int ct_lir_LverNs1_lver_argtemp(struct lir_LverNs1 *self, struct ast_CallTemps *
             continue;
         }
         for (j = 0; j < i; j++)         {
-            if (((((ct_ast_CallTemps_argtemp_at(ct, j)->temp > 0) && (ct_ast_CallTemps_argtemp_at(ct, j)->temp < ct_ast_Arena_nnode(ar))) && (*ct_ast_Arena_node(ar, ct_ast_CallTemps_argtemp_at(ct, j)->temp)).text2) && (strcmp((*ct_ast_Arena_node(ar, ct_ast_CallTemps_argtemp_at(ct, j)->temp)).text2, nm) == 0)))             {
+            if (((((ct_ast_CallTemps_argtemp_at(ct, j)->temp > 0) && (ct_ast_CallTemps_argtemp_at(ct, j)->temp < ct_ast_Arena_nnode(ar))) && (*ct_ast_Arena_node(ar, ct_ast_CallTemps_argtemp_at(ct, j)->temp)).text2) && ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(ar, ct_ast_CallTemps_argtemp_at(ct, j)->temp)).text2), ct_Str_from_char_str(nm))))             {
                 ct_lir_LverNs1_lfail(_self, 0, 0, ct_source_PosNs_new(0, 0), "E-IR-105", "two argument temporaries share one name");
                 break;
             }
@@ -280,7 +280,7 @@ int ct_lir_LverNs1_lver_declared(struct lir_LverNs1 *self, struct lir_LModule * 
         return 0;
     }
     for (i = 0; i < f->nparams; i++)     {
-        if ((f->params[i].name && (strcmp(f->params[i].name, name) == 0)))         {
+        if ((f->params[i].name && ct_Str_eq(ct_Str_from_char_str(f->params[i].name), ct_Str_from_char_str(name))))         {
             return 1;
         }
     }
@@ -296,7 +296,7 @@ int ct_lir_LverNs1_lver_declared(struct lir_LverNs1 *self, struct lir_LModule * 
                 continue;
             }
             s = (&l->stmts[(b->stmts[j] - 1)]);
-            if ((((s->body.tag == LS_DECL) && s->body.u.Decl.d.name) && (strcmp(s->body.u.Decl.d.name, name) == 0)))             {
+            if ((((s->body.tag == LS_DECL) && s->body.u.Decl.d.name) && ct_Str_eq(ct_Str_from_char_str(s->body.u.Decl.d.name), ct_Str_from_char_str(name))))             {
                 return 1;
             }
         }
@@ -377,13 +377,13 @@ void ct_lir_LverNs1_lver_fault(struct lir_LverNs1 *self, struct lir_LModule * l,
     (void)_self;
     int i;
     int j;
-    if (strcmp(key, "ir-v5-temp-cross-scope") == 0)     {
+    if (ct_Str_eq(ct_Str_from_char_str(key), ct_Str_from_char_str("ir-v5-temp-cross-scope")))     {
         if (l->ntemps > 0)         {
             l->temps[0].decl_block = 0;
         }
         return;
     }
-    if (strcmp(key, "ir-v6-cleanup-mismatch") == 0)     {
+    if (ct_Str_eq(ct_Str_from_char_str(key), ct_Str_from_char_str("ir-v6-cleanup-mismatch")))     {
         for (i = 0; i < l->nblocks; i++)         {
             struct lir_Lblock * b = (&l->blocks[i]);
             if (b->ntermc > 0)             {
@@ -397,7 +397,7 @@ void ct_lir_LverNs1_lver_fault(struct lir_LverNs1 *self, struct lir_LModule * l,
         }
         return;
     }
-    if (strcmp(key, "ir-v7-errdefer-normal") == 0)     {
+    if (ct_Str_eq(ct_Str_from_char_str(key), ct_Str_from_char_str("ir-v7-errdefer-normal")))     {
         struct lir_Lcleanup * c = 0;
         for (j = 0; j < l->ncleanups; j++)         {
             if (l->cleanups[j].kind == CL_ERRDEFER)             {
@@ -432,7 +432,7 @@ void ct_lir_LverNs1_lver_fault(struct lir_LverNs1 *self, struct lir_LModule * l,
         }
         return;
     }
-    if (strcmp(key, "ir-v9-dangling-jump") == 0)     {
+    if (ct_Str_eq(ct_Str_from_char_str(key), ct_Str_from_char_str("ir-v9-dangling-jump")))     {
         for (i = 0; i < l->nfuncs; i++)         {
             struct lir_Lfunc * f = (&l->funcs[i]);
             int j;
@@ -473,12 +473,12 @@ void ct_lir_LverNs1_lver_fault(struct lir_LverNs1 *self, struct lir_LModule * l,
         }
         return;
     }
-    if (strcmp(key, "ir-v10-raw-local") == 0)     {
+    if (ct_Str_eq(ct_Str_from_char_str(key), ct_Str_from_char_str("ir-v10-raw-local")))     {
         int rid = ct_lir_LmodFunc_lmod_new_rawc(l, LR_INTRINSIC, 0, "_ct_secret_helper()");
         (void)(rid);
         return;
     }
-    if (strcmp(key, "ir-v8-double-drop") == 0)     {
+    if (ct_Str_eq(ct_Str_from_char_str(key), ct_Str_from_char_str("ir-v8-double-drop")))     {
         for (i = 0; i < l->nfuncs; i++)         {
             struct lir_Lfunc * f = (&l->funcs[i]);
             const char * name = 0;
@@ -719,7 +719,7 @@ int ct_lir_LverNs2_lver_v5(struct lir_LverNs2 *self, struct lir_LModule * l) {
         for (j = 0; j < i; j++)         {
             int fj = ct_lir_LverNs2_lver_temp_func(_self, l, l->temps[j].decl_block);
             int fi2 = ct_lir_LverNs2_lver_temp_func(_self, l, t->decl_block);
-            if ((((l->temps[j].name && t->name) && (fj == fi2)) && (strcmp(l->temps[j].name, t->name) == 0)))             {
+            if ((((l->temps[j].name && t->name) && (fj == fi2)) && ct_Str_eq(ct_Str_from_char_str(l->temps[j].name), ct_Str_from_char_str(t->name))))             {
                 ct_lir_LverNs1_lfail(_self->owner, l, 0, ct_source_PosNs_new(0, 0), "E-IR-105", "two temporaries share one name");
                 break;
             }
@@ -861,7 +861,7 @@ int ct_lir_LverNs2_lver_v8_set(struct lir_LverNs2 *self, struct lir_LModule * l,
                 continue;
             }
             p = (&l->stmts[(ids[j] - 1)]);
-            if (((p->body.tag == LS_DROP) && (strcmp(ct_lir_LverNs1_lver_drop_object(_self->owner, l, p), ct_lir_LverNs1_lver_drop_object(_self->owner, l, s)) == 0)))             {
+            if (((p->body.tag == LS_DROP) && ct_Str_eq(ct_Str_from_char_str(ct_lir_LverNs1_lver_drop_object(_self->owner, l, p)), ct_Str_from_char_str(ct_lir_LverNs1_lver_drop_object(_self->owner, l, s)))))             {
                 ct_lir_LverNs1_lfail(_self->owner, l, file, srcpos, "E-IR-108", "the exit drops the same object twice");
                 break;
             }
@@ -962,7 +962,7 @@ int ct_lir_LverNs2_lver_v9(struct lir_LverNs2 *self, struct lir_LModule * l) {
                 continue;
             }
             b = (&l->blocks[(f->blocks[j] - 1)]);
-            if ((((((b->term == LT_RETURN) && (b->ret_expr > 0)) && (f->ret > 0)) && (!b->term_err)) && (strcmp(ct_lir_LmodTypes_lmod_cspell(l, f->ret), "void") == 0)))             {
+            if ((((((b->term == LT_RETURN) && (b->ret_expr > 0)) && (f->ret > 0)) && (!b->term_err)) && ct_Str_eq(ct_Str_from_char_str(ct_lir_LmodTypes_lmod_cspell(l, f->ret)), ct_Str_from_char_str("void"))))             {
                 ct_lir_LverNs1_lfail(_self->owner, l, b->span.file, ct_source_PosNs_new(b->span.line, b->span.col), "E-IR-109", "a void function returns a value");
             }
             for (k = 0; k < b->nstmts; k++)             {

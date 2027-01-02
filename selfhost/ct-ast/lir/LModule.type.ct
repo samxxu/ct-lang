@@ -595,7 +595,7 @@ methods LmodBase {
 {
     size_t n;
 
-    if (!s || !s[0] || strcmp(s, "void") == 0) return LTY_VOID;
+    if (!s || !s[0] || Str::eq(Str::from_char_str(s), Str::from_char_str("void"))) return LTY_VOID;
     if (strstr(s, "(*)")) return LTY_FN;
     if (strncmp(s, "struct ", 7) == 0) return LTY_STRUCT;
     if (strncmp(s, "union ", 6) == 0) return LTY_UNION;
@@ -658,7 +658,7 @@ methods LmodTypes {
 
     if (!spelling) spelling = "";
     for (i = 0; i < l->ntypes; i++)
-        if (strcmp(l->types[i].cspell, spelling) == 0) return l->types[i].id;
+        if (Str::eq(Str::from_char_str(l->types[i].cspell), Str::from_char_str(spelling))) return l->types[i].id;
     if (l->ntypes >= CAP_LIMIT) return -1;
     if (LmodBase::lir_reserve((void **)&l->types, &l->tcap, l->ntypes + 1,
                     (int)sizeof(struct Ltype)) != 0) return -1;

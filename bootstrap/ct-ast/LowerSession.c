@@ -1536,7 +1536,7 @@ int ct_lir_LowerSession_lw_closure_var(struct lir_LowerSession *self, const char
         return (-1);
     }
     for (i = (ct_Vec_lir__ClosureBinding_len(&_self->tables.closure->rows) - 1); i >= 0; i--)     {
-        if ((ct_Vec_lir__ClosureBinding_at(&_self->tables.closure->rows, i)->name && (strcmp(ct_Vec_lir__ClosureBinding_at(&_self->tables.closure->rows, i)->name, name) == 0)))         {
+        if ((ct_Vec_lir__ClosureBinding_at(&_self->tables.closure->rows, i)->name && ct_Str_eq(ct_Str_from_char_str(ct_Vec_lir__ClosureBinding_at(&_self->tables.closure->rows, i)->name), ct_Str_from_char_str(name))))         {
             return ct_Vec_lir__ClosureBinding_at(&_self->tables.closure->rows, i)->ci;
         }
     }
@@ -1735,7 +1735,7 @@ int ct_lir_LowerSession_lw_sb_find(struct lir_LowerSession *self, const char * n
         return (-1);
     }
     for (i = 0; i < ct_Vec_lir__OwnLocal_len(&_self->tables.own->rows); i++)     {
-        if ((ct_Vec_lir__OwnLocal_at(&_self->tables.own->rows, i)->name && (strcmp(ct_Vec_lir__OwnLocal_at(&_self->tables.own->rows, i)->name, name) == 0)))         {
+        if ((ct_Vec_lir__OwnLocal_at(&_self->tables.own->rows, i)->name && ct_Str_eq(ct_Str_from_char_str(ct_Vec_lir__OwnLocal_at(&_self->tables.own->rows, i)->name), ct_Str_from_char_str(name))))         {
             return i;
         }
     }

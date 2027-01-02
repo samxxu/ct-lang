@@ -296,12 +296,12 @@ methods LowerSession {
 
     if (!t || t->op != 2 || t->nkids < 1) return 0;
     member = t->text;
-    if (!member || (strcmp(member, "release") != 0 && strcmp(member, "drop") != 0)) {
+    if (!member || (!Str::eq(Str::from_char_str(member), Str::from_char_str("release")) && !Str::eq(Str::from_char_str(member), Str::from_char_str("drop")))) {
         if (!t->target_key) return 0;
         dot = strrchr(t->target_key, '.');
         if (!dot) return 0;
         member = dot + 1;
-        if (strcmp(member, "release") != 0 && strcmp(member, "drop") != 0) return 0;
+        if (!Str::eq(Str::from_char_str(member), Str::from_char_str("release")) && !Str::eq(Str::from_char_str(member), Str::from_char_str("drop"))) return 0;
     }
     ri = t->kids[0];
     if (ri <= 0 || ri > self->cursor.m->pools_view()->nexprs) return 0;
@@ -326,7 +326,7 @@ methods LowerSession {
         for (di = 0; di < self->cursor.m->pools_view()->ndecls; di++)
             if (self->cursor.m->pools_view()->decls[di].body > 0
                 && self->cursor.m->pools_view()->decls[di].name
-                && strcmp(self->cursor.m->pools_view()->decls[di].name, ntext) == 0) {
+                && Str::eq(Str::from_char_str(self->cursor.m->pools_view()->decls[di].name), Str::from_char_str(ntext))) {
                 ntext = LwExprNs::lw_export_c_name(ntext);
                 break;
             }
@@ -335,10 +335,10 @@ methods LowerSession {
     if (t->member && t->member[0])
         self->cursor.l->exprs[e - 1].text = t->member;
     if (t->kind == TK_NAME_LOCAL && t->text
-        && strcmp(t->text, "self") == 0 && self->flags.func_has_self)
+        && Str::eq(Str::from_char_str(t->text), Str::from_char_str("self")) && self->flags.func_has_self)
         self->cursor.l->exprs[e - 1].text = "_self";
     self->cursor.l->exprs[e - 1].type = self->lw_type( t->type);
-    if (t->text && strcmp(t->text, "$") == 0) {
+    if (t->text && Str::eq(Str::from_char_str(t->text), Str::from_char_str("$"))) {
         /* the range initialiser's index placeholder */
         self->cursor.l->exprs[e - 1].kind = LE_RANGEK;
         return e;
@@ -447,7 +447,7 @@ methods LowerSession {
                         && (int)strlen(self->cursor.m->pools_view()->decls[di].name) == j - i
                         && strncmp(self->cursor.m->pools_view()->decls[di].name, t + i, (size_t)(j - i)) == 0) {
                         const char *nm = self->cursor.m->pools_view()->decls[di].name;
-                        if (strcmp(nm, "main") != 0 && strncmp(nm, "ct_", 3) != 0
+                        if (!Str::eq(Str::from_char_str(nm), Str::from_char_str("main")) && strncmp(nm, "ct_", 3) != 0
                             && strncmp(nm, "_ct_", 4) != 0
                             && strncmp(nm, "__ct_", 5) != 0) {
                             b[o++] = 'c'; b[o++] = 't'; b[o++] = '_';
@@ -560,7 +560,7 @@ methods LwExprNs {
     const char *m;
 
     if (!name || !name[0]) return name;
-    if (strcmp(name, "main") == 0) return name;
+    if (Str::eq(Str::from_char_str(name), Str::from_char_str("main"))) return name;
     if (strncmp(name, "ct_", 3) == 0 || strncmp(name, "_ct_", 4) == 0
         || strncmp(name, "__ct_", 5) == 0) return name;
     m = strstr(name, "__ct");
@@ -735,9 +735,9 @@ impl LwStepOps for LwStep {
                owning row for it. This printer does not model that move, so the
                function stays on the AST body. */
             if (t->op == 2 && t->text && t->nkids >= 1
-                && (strcmp(t->text, "set") == 0
-                    || strcmp(t->text, "set_ok") == 0
-                    || strcmp(t->text, "set_err") == 0)
+                && (Str::eq(Str::from_char_str(t->text), Str::from_char_str("set"))
+                    || Str::eq(Str::from_char_str(t->text), Str::from_char_str("set_ok"))
+                    || Str::eq(Str::from_char_str(t->text), Str::from_char_str("set_err")))
                 && t->kids[0] > 0 && t->kids[0] <= st->cursor.m->pools_view()->nexprs) {
                 const char *rt = st->cursor.m->tmod_cspell(st->cursor.m->pools_view()->exprs[t->kids[0] - 1].type);
                 if (rt && !strchr(rt, '*')
@@ -863,7 +863,7 @@ for (i = 0; i < t->nkids; i++) {
         int need_ref = 1;
         if (kk->kind == LE_MCALL && nl > 4
             && strncmp(kk->text, "Vec_", 4) == 0
-            && strcmp(kk->text + nl - 4, "_get") == 0) {
+            && Str::eq(Str::from_char_str(kk->text + nl - 4), Str::from_char_str("_get"))) {
             const char *nn = source::ct_internf(
                 "%.*s_at", (int)(nl - 4), kk->text);
             if (!nn) { st->flags.hard = 1; return 0; }
@@ -981,7 +981,7 @@ return e;
                 if (LwTypesNs1::lw_spelling_container(csp)) {
                     const char *rw = st->lw_rewrite_struct_init( csp, ck->text, (int)strlen(ck->text));
                     if (!rw) { st->lw_abort( "Lcompoundinit"); return 0; }
-                    if (strcmp(rw, ck->text) != 0) {
+                    if (!Str::eq(Str::from_char_str(rw), Str::from_char_str(ck->text))) {
                         /* owning field from a place: the rewritten
                            text carries the retain */
                         rewritten = rw;
@@ -1076,7 +1076,7 @@ return e;
             && t->kids[0] <= st->cursor.m->pools_view()->nexprs
             && st->cursor.m->pools_view()->exprs[t->kids[0] - 1].kind == TK_NAME_LOCAL
             && st->cursor.m->pools_view()->exprs[t->kids[0] - 1].text
-            && strcmp(st->cursor.m->pools_view()->exprs[t->kids[0] - 1].text, "self") == 0)
+            && Str::eq(Str::from_char_str(st->cursor.m->pools_view()->exprs[t->kids[0] - 1].text), Str::from_char_str("self")))
             arrow = 1;
         e = LmodBody::lmod_new_expr(st->cursor.l, arrow ? LE_ARROW : LE_FIELD,
                           t->span.file, source::PosNs::new(t->span.line, t->span.col));
@@ -1319,7 +1319,7 @@ return e;
     ety = st->lw_struct_field_type( otag, "err");
     rerr = st->lw_struct_field_type( rtag, "err");
     if (!vty[0] || !ety[0] || !rerr[0]
-        || strcmp(ety, rerr) != 0) {
+        || !Str::eq(Str::from_char_str(ety), Str::from_char_str(rerr))) {
         st->lw_abort( "L7704");
         return 0;
     }
@@ -1356,7 +1356,7 @@ return e;
     if (t->kind == TK_ADDR && t->nkids >= 1) {
         struct Texpr *kc = &st->cursor.m->pools_view()->exprs[t->kids[0] - 1];
         if (kc->kind == TK_CALL && kc->text
-            && strcmp(kc->text, "get") == 0
+            && Str::eq(Str::from_char_str(kc->text), Str::from_char_str("get"))
             && kc->target_key && strncmp(kc->target_key, "Vec", 3) == 0) {
             int kid = self->lw_expr( t->kids[0]);
             struct Lexpr *le;
@@ -1366,7 +1366,7 @@ return e;
             le = &st->cursor.l->exprs[kid - 1];
             nl = le->text ? strlen(le->text) : 0;
             if (le->kind == LE_MCALL && nl > 4
-                && strcmp(le->text + nl - 4, "_get") == 0) {
+                && Str::eq(Str::from_char_str(le->text + nl - 4), Str::from_char_str("_get"))) {
                 const char *nn = source::ct_internf("%.*s_at",
                                                            (int)(nl - 4),
                                                            le->text);

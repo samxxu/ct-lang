@@ -536,7 +536,7 @@ impl TbStateOps for TbState {
         if (!name) return 0;
         for (i = m->pools_view()->ndecls - 1; i >= 0; i--) {
             if (m->pools_view()->decls[i].kind != kind) continue;
-            if (strcmp(m->pools_view()->decls[i].name, name) == 0) return m->pools_view()->decls[i].id;
+            if (Str::eq(Str::from_char_str(m->pools_view()->decls[i].name), Str::from_char_str(name))) return m->pools_view()->decls[i].id;
         }
         return 0;
     }
@@ -548,7 +548,7 @@ impl TbStateOps for TbState {
 
         if (!name) return -1;
         for (i = 0; i < m->pools_view()->nunits; i++)
-            if (strcmp(m->pools_view()->units[i].name, name) == 0) return i + 1;
+            if (Str::eq(Str::from_char_str(m->pools_view()->units[i].name), Str::from_char_str(name))) return i + 1;
         return -1;
     }
 
@@ -604,7 +604,7 @@ impl TbStateOps for TbState {
             for (j = m->body_view()->scopes[i].nvars - 1; j >= 0; j--) {
                 vid = m->body_view()->scopes[i].vars[j];
                 if (vid <= 0 || vid > m->body_view()->nvars) continue;
-                if (strcmp(m->body_view()->vars[vid - 1].name, name) == 0) return vid;
+                if (Str::eq(Str::from_char_str(m->body_view()->vars[vid - 1].name), Str::from_char_str(name))) return vid;
             }
         }
         return 0;
@@ -961,7 +961,7 @@ impl TypeBuilderOps for TypeBuilder {
         if (si < 0) return (const char *)0;
         for (fi = 0; fi < w11_adt_1->struct_at(si)->nfields; fi++) {
         struct AdtTable *w11_adt_3 = sym->adt();
-            if (strcmp(w11_adt_3->struct_field_at(si, fi)->name, field) != 0) continue;
+            if (!Str::eq(Str::from_char_str(w11_adt_3->struct_field_at(si, fi)->name), Str::from_char_str(field))) continue;
             return w11_adt_3->struct_field_at(si, fi)->type;
         }
         return (const char *)0;
@@ -1017,7 +1017,7 @@ impl TypeBuilderOps for TypeBuilder {
                method spelling, exactly as before. */
             const char *sl = semantics::TraitSlot::ct_trait_slot_text(ti, mi);
             if (!sl) continue;
-            if (strcmp(sl, method) != 0) continue;
+            if (!Str::eq(Str::from_char_str(sl), Str::from_char_str(method))) continue;
             if (slot) *slot = mi;
             return sym->adt()->traits[ti].m[mi].ret;
         }
@@ -1071,32 +1071,32 @@ impl TypeAuxOps for TypeBuilder {
     int intrinsic_class(const char *name)
     {
         if (!name || !name[0]) return BI_NONE;
-        if (strcmp(name, "malloc") == 0 || strcmp(name, "calloc") == 0
-            || strcmp(name, "realloc") == 0 || strcmp(name, "free") == 0)
+        if (Str::eq(Str::from_char_str(name), Str::from_char_str("malloc")) || Str::eq(Str::from_char_str(name), Str::from_char_str("calloc"))
+            || Str::eq(Str::from_char_str(name), Str::from_char_str("realloc")) || Str::eq(Str::from_char_str(name), Str::from_char_str("free")))
             return BI_ALLOC;
-        if (strcmp(name, "printf") == 0 || strcmp(name, "fprintf") == 0
-            || strcmp(name, "fputs") == 0 || strcmp(name, "fputc") == 0
-            || strcmp(name, "puts") == 0 || strcmp(name, "putchar") == 0
-            || strcmp(name, "snprintf") == 0 || strcmp(name, "vsnprintf") == 0
-            || strcmp(name, "fopen") == 0 || strcmp(name, "fclose") == 0
-            || strcmp(name, "fread") == 0 || strcmp(name, "fwrite") == 0
-            || strcmp(name, "fgets") == 0 || strcmp(name, "getline") == 0
-            || strcmp(name, "fflush") == 0 || strcmp(name, "perror") == 0
-            || strcmp(name, "scanf") == 0 || strcmp(name, "sscanf") == 0
-            || strcmp(name, "fseek") == 0 || strcmp(name, "ftell") == 0
-            || strcmp(name, "feof") == 0 || strcmp(name, "ferror") == 0
-            || strcmp(name, "remove") == 0 || strcmp(name, "rename") == 0)
+        if (Str::eq(Str::from_char_str(name), Str::from_char_str("printf")) || Str::eq(Str::from_char_str(name), Str::from_char_str("fprintf"))
+            || Str::eq(Str::from_char_str(name), Str::from_char_str("fputs")) || Str::eq(Str::from_char_str(name), Str::from_char_str("fputc"))
+            || Str::eq(Str::from_char_str(name), Str::from_char_str("puts")) || Str::eq(Str::from_char_str(name), Str::from_char_str("putchar"))
+            || Str::eq(Str::from_char_str(name), Str::from_char_str("snprintf")) || Str::eq(Str::from_char_str(name), Str::from_char_str("vsnprintf"))
+            || Str::eq(Str::from_char_str(name), Str::from_char_str("fopen")) || Str::eq(Str::from_char_str(name), Str::from_char_str("fclose"))
+            || Str::eq(Str::from_char_str(name), Str::from_char_str("fread")) || Str::eq(Str::from_char_str(name), Str::from_char_str("fwrite"))
+            || Str::eq(Str::from_char_str(name), Str::from_char_str("fgets")) || Str::eq(Str::from_char_str(name), Str::from_char_str("getline"))
+            || Str::eq(Str::from_char_str(name), Str::from_char_str("fflush")) || Str::eq(Str::from_char_str(name), Str::from_char_str("perror"))
+            || Str::eq(Str::from_char_str(name), Str::from_char_str("scanf")) || Str::eq(Str::from_char_str(name), Str::from_char_str("sscanf"))
+            || Str::eq(Str::from_char_str(name), Str::from_char_str("fseek")) || Str::eq(Str::from_char_str(name), Str::from_char_str("ftell"))
+            || Str::eq(Str::from_char_str(name), Str::from_char_str("feof")) || Str::eq(Str::from_char_str(name), Str::from_char_str("ferror"))
+            || Str::eq(Str::from_char_str(name), Str::from_char_str("remove")) || Str::eq(Str::from_char_str(name), Str::from_char_str("rename")))
             return BI_IO;
         if (strncmp(name, "str_", 4) == 0 || strncmp(name, "vec_", 4) == 0
             || strncmp(name, "map_", 4) == 0 || strncmp(name, "option_", 7) == 0
             || strncmp(name, "result_", 7) == 0)
             return BI_CONTAINER;
-        if (strcmp(name, "strlen") == 0 || strcmp(name, "strcmp") == 0
-            || strcmp(name, "strncmp") == 0 || strcmp(name, "strcpy") == 0
-            || strcmp(name, "strncpy") == 0 || strcmp(name, "strchr") == 0
-            || strcmp(name, "strrchr") == 0 || strcmp(name, "strstr") == 0
-            || strcmp(name, "memcpy") == 0 || strcmp(name, "memset") == 0
-            || strcmp(name, "memmove") == 0 || strcmp(name, "memcmp") == 0)
+        if (Str::eq(Str::from_char_str(name), Str::from_char_str("strlen")) || Str::eq(Str::from_char_str(name), Str::from_char_str("strcmp"))
+            || Str::eq(Str::from_char_str(name), Str::from_char_str("strncmp")) || Str::eq(Str::from_char_str(name), Str::from_char_str("strcpy"))
+            || Str::eq(Str::from_char_str(name), Str::from_char_str("strncpy")) || Str::eq(Str::from_char_str(name), Str::from_char_str("strchr"))
+            || Str::eq(Str::from_char_str(name), Str::from_char_str("strrchr")) || Str::eq(Str::from_char_str(name), Str::from_char_str("strstr"))
+            || Str::eq(Str::from_char_str(name), Str::from_char_str("memcpy")) || Str::eq(Str::from_char_str(name), Str::from_char_str("memset"))
+            || Str::eq(Str::from_char_str(name), Str::from_char_str("memmove")) || Str::eq(Str::from_char_str(name), Str::from_char_str("memcmp")))
             return BI_STRING;
         if (strstr(name, "_retain")) return BI_RETAIN;
         if (strstr(name, "_release")) return BI_RELEASE;
@@ -1706,7 +1706,7 @@ impl ExprBuilderOps for ExprBuilder {
                         for (q = 0; q < cl->ncap && q < 16; q++) {
                             const char *cn = cl->cap_name[q];
                             if (q > 0) { buf[bn++] = ','; buf[bn++] = ' '; }
-                            if (cn && strcmp(cn, "self") == 0) {
+                            if (cn && Str::eq(Str::from_char_str(cn), Str::from_char_str("self"))) {
                                 if (bn < (int)sizeof(buf) - 6) {
                                     memcpy(buf + bn, "_self", 5);
                                     bn += 5;
@@ -2575,12 +2575,12 @@ impl TBuilderOps for TBuilder {
         m = st->m;
         f = getenv("CT_TIR_FAULT");
         if (!f || !f[0]) return 0;
-        if (strcmp(f, "ir-v1-missing-type") == 0) {
+        if (Str::eq(Str::from_char_str(f), Str::from_char_str("ir-v1-missing-type"))) {
             eid = m->tmod_new_expr(TK_LITERAL, st->file, source::PosNs::new(0, 0));
             if (eid < 0) return -1;
             return 0;
         }
-        if (strcmp(f, "ir-v2-rvalue-assign") == 0) {
+        if (Str::eq(Str::from_char_str(f), Str::from_char_str("ir-v2-rvalue-assign"))) {
             lhs = m->tmod_new_expr(TK_NAME_LOCAL, st->file, source::PosNs::new(0, 0));
             rhs = m->tmod_new_expr(TK_LITERAL, st->file, source::PosNs::new(0, 0));
             eid = m->tmod_new_expr(TK_ASSIGN, st->file, source::PosNs::new(0, 0));
@@ -2593,14 +2593,14 @@ impl TBuilderOps for TBuilder {
             if (m->tmod_expr_add_kid(eid, rhs) != 0) return -1;
             return 0;
         }
-        if (strcmp(f, "ir-v3-unresolved-call") == 0) {
+        if (Str::eq(Str::from_char_str(f), Str::from_char_str("ir-v3-unresolved-call"))) {
             eid = m->tmod_new_expr(TK_CALL, st->file, source::PosNs::new(0, 0));
             if (eid < 0) return -1;
             m->tmod_expr_set_type(eid, m->tmod_type_void());
             return 0;
         }
-        if (strcmp(f, "ir-v4-open-instance") == 0
-            || strcmp(f, "ir-v4-instance-cycle") == 0) {
+        if (Str::eq(Str::from_char_str(f), Str::from_char_str("ir-v4-open-instance"))
+            || Str::eq(Str::from_char_str(f), Str::from_char_str("ir-v4-instance-cycle"))) {
             if (m->tmod_new_inst(0, st->unit) < 0) return -1;
             return 0;
         }
@@ -3052,7 +3052,7 @@ pub static struct TirEntry *get()
     const char *e;
 
     e = getenv("CT_TIR");
-    if (e && e[0] && strcmp(e, "0") != 0 && strcmp(e, "off") != 0) return 1;
+    if (e && e[0] && !Str::eq(Str::from_char_str(e), Str::from_char_str("0")) && !Str::eq(Str::from_char_str(e), Str::from_char_str("off"))) return 1;
     e = getenv("CT_TIR_FAULT");
     if (e && e[0]) return 1;
     return 0;

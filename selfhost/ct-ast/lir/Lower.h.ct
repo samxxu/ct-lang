@@ -426,8 +426,8 @@ methods LwHostNs1 {
 
     e = getenv("CT_LIR");
     if (!e || !e[0]) return 0;
-    if (strcmp(e, "0") == 0 || strcmp(e, "off") == 0) return 0;
-    if (strcmp(e, "shadow") == 0) return 2;
+    if (Str::eq(Str::from_char_str(e), Str::from_char_str("0")) || Str::eq(Str::from_char_str(e), Str::from_char_str("off"))) return 0;
+    if (Str::eq(Str::from_char_str(e), Str::from_char_str("shadow"))) return 2;
     return 1;
 }
 
@@ -880,7 +880,7 @@ methods LowerSession {
                 self->flags.hard = 1;
                 return 0;
             }
-            if (d->is_method && v->name && strcmp(v->name, "self") == 0)
+            if (d->is_method && v->name && Str::eq(Str::from_char_str(v->name), Str::from_char_str("self")))
                 self->flags.func_has_self = 1;
         }
     }

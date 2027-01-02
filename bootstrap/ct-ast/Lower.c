@@ -394,10 +394,10 @@ int ct_lir_LwHostNs1_lw_env_switch(struct lir_LwHostNs1 *self) {
     if (((!e) || (!e[0])))     {
         return 0;
     }
-    if (((strcmp(e, "0") == 0) || (strcmp(e, "off") == 0)))     {
+    if ((ct_Str_eq(ct_Str_from_char_str(e), ct_Str_from_char_str("0")) || ct_Str_eq(ct_Str_from_char_str(e), ct_Str_from_char_str("off"))))     {
         return 0;
     }
-    if (strcmp(e, "shadow") == 0)     {
+    if (ct_Str_eq(ct_Str_from_char_str(e), ct_Str_from_char_str("shadow")))     {
         return 2;
     }
     return 1;
@@ -799,7 +799,7 @@ int ct_lir_LowerSession_lw_lower_func(struct lir_LowerSession *self, int decl) {
                 _self->flags.hard = 1;
                 return 0;
             }
-            if (((d->is_method && v->name) && (strcmp(v->name, "self") == 0)))             {
+            if (((d->is_method && v->name) && ct_Str_eq(ct_Str_from_char_str(v->name), ct_Str_from_char_str("self"))))             {
                 _self->flags.func_has_self = 1;
             }
         }

@@ -187,7 +187,7 @@ static int ct_lir_LwTypesStep_lir_LwTypesRec_lw_ret_is_fresh(void *self, int tei
             {
                 if (t->nkids > 0)                 {
                     struct tir_Texpr * k = (&ct_tir_TModule_pools_view(_self->s->cursor.m)->exprs[(t->kids[0] - 1)]);
-                    if ((((k->kind == TK_CALL) && k->text) && (((strcmp(k->text, "get") == 0) || (strcmp(k->text, "entry") == 0)) || (strcmp(k->text, "pop") == 0))))                     {
+                    if ((((k->kind == TK_CALL) && k->text) && ((ct_Str_eq(ct_Str_from_char_str(k->text), ct_Str_from_char_str("get")) || ct_Str_eq(ct_Str_from_char_str(k->text), ct_Str_from_char_str("entry"))) || ct_Str_eq(ct_Str_from_char_str(k->text), ct_Str_from_char_str("pop")))))                     {
                         return 1;
                     }
                 }
@@ -647,7 +647,7 @@ int ct_lir_LowerSession_lw_method_param_ref(struct lir_LowerSession *self, struc
             for (mi = 0; mi < ct_symbols_Symbols_adt(sym)->traits[ti].nm; mi++)             {
                 struct symbols_MethodSig * ms = (&ct_symbols_Symbols_adt(sym)->traits[ti].m[mi]);
                 const char * sl = ct_semantics_TraitSlot_ct_trait_slot_text(ti, mi);
-                if ((((!sl) || (!t->text)) || (strcmp(sl, t->text) != 0)))                 {
+                if ((((!sl) || (!t->text)) || (!ct_Str_eq(ct_Str_from_char_str(sl), ct_Str_from_char_str(t->text)))))                 {
                     continue;
                 }
                 if (idx >= ms->nparams)                 {
@@ -700,11 +700,11 @@ int ct_lir_LowerSession_lw_actual_ref(struct lir_LowerSession *self, struct tir_
         return kid;
     }
     kk = (&_self->cursor.l->exprs[(kid - 1)]);
-    if ((((kk->kind == LE_NAME) && kk->text) && (strcmp(kk->text, "_self") == 0)))     {
+    if ((((kk->kind == LE_NAME) && kk->text) && ct_Str_eq(ct_Str_from_char_str(kk->text), ct_Str_from_char_str("_self"))))     {
         return kid;
     }
     nl = (kk->text ? strlen(kk->text) : 0);
-    if (((((kk->kind == LE_MCALL) && (nl > 4)) && (strncmp(kk->text, "Vec_", 4) == 0)) && (strcmp(((kk->text + nl) - 4), "_get") == 0)))     {
+    if (((((kk->kind == LE_MCALL) && (nl > 4)) && (strncmp(kk->text, "Vec_", 4) == 0)) && ct_Str_eq(ct_Str_from_char_str(((kk->text + nl) - 4)), ct_Str_from_char_str("_get"))))     {
         const char * nn = ct_source_ct_internf("%.*s_at", (int)((nl - 4)), kk->text);
         if ((!nn))         {
             _self->flags.hard = 1;
@@ -782,7 +782,7 @@ int ct_lir_LowerSession_lw_name_is_ref(struct lir_LowerSession *self, const char
     for (i = (ct_tir_TModule_body_view(_self->cursor.m)->nvars - 1); i >= 0; i--)     {
         struct tir_Tvar * v = (&ct_tir_TModule_body_view(_self->cursor.m)->vars[i]);
         int scope;
-        if (((!v->name) || (strcmp(v->name, name) != 0)))         {
+        if (((!v->name) || (!ct_Str_eq(ct_Str_from_char_str(v->name), ct_Str_from_char_str(name)))))         {
             continue;
         }
         if (_self->flags.func_scope > 0)         {
@@ -921,7 +921,7 @@ const char * ct_lir_LowerSession_lw_struct_field_type(struct lir_LowerSession *s
         return "";
     }
     for (i = 0; i < row->nfields; i++)     {
-        if ((row->fields[i].name && (strcmp(row->fields[i].name, field) == 0)))         {
+        if ((row->fields[i].name && ct_Str_eq(ct_Str_from_char_str(row->fields[i].name), ct_Str_from_char_str(field))))         {
             return (row->fields[i].type ? row->fields[i].type : "");
         }
     }
@@ -1057,7 +1057,7 @@ const char * ct_lir_LowerSession_lw_rewrite_struct_init(struct lir_LowerSession 
                 return t;
             }
             for (fi = 0; fi < s->nfields; fi++)             {
-                if (strcmp(s->fields[fi].name, fname) == 0)                 {
+                if (ct_Str_eq(ct_Str_from_char_str(s->fields[fi].name), ct_Str_from_char_str(fname)))                 {
                     break;
                 }
             }
@@ -1642,7 +1642,7 @@ int ct_lir_LwTypesNs1_lw_spelling_view(const char * sp) {
     if (strncmp(b, "struct ", 7) == 0)     {
         b += 7;
     }
-    return ((strcmp(b, "Str") == 0) || (strcmp(b, "U16Str") == 0));
+    return (ct_Str_eq(ct_Str_from_char_str(b), ct_Str_from_char_str("Str")) || ct_Str_eq(ct_Str_from_char_str(b), ct_Str_from_char_str("U16Str")));
 }
 
 /* selfhost/ct-ast/lir/LowerTypes.type.ct:921 */

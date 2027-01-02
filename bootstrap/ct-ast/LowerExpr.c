@@ -258,7 +258,7 @@ static int ct_lir_LwStep_lir_LwStepOps_lw_eb_call(void *self, struct tir_Texpr *
     struct lir_LwStep *_self = self;
     struct lir_LowerSession * st = _self->s;
     ct_lir_LowerSession_lw_explicit_release(st, t);
-    if (((((((t->op == 2) && t->text) && (t->nkids >= 1)) && (((strcmp(t->text, "set") == 0) || (strcmp(t->text, "set_ok") == 0)) || (strcmp(t->text, "set_err") == 0))) && (t->kids[0] > 0)) && (t->kids[0] <= ct_tir_TModule_pools_view(st->cursor.m)->nexprs)))     {
+    if (((((((t->op == 2) && t->text) && (t->nkids >= 1)) && ((ct_Str_eq(ct_Str_from_char_str(t->text), ct_Str_from_char_str("set")) || ct_Str_eq(ct_Str_from_char_str(t->text), ct_Str_from_char_str("set_ok"))) || ct_Str_eq(ct_Str_from_char_str(t->text), ct_Str_from_char_str("set_err")))) && (t->kids[0] > 0)) && (t->kids[0] <= ct_tir_TModule_pools_view(st->cursor.m)->nexprs)))     {
         const char * rt = ct_tir_TModule_tmod_cspell(st->cursor.m, ct_tir_TModule_pools_view(st->cursor.m)->exprs[(t->kids[0] - 1)].type);
         if (((rt && (!strchr(rt, '*'))) && (strstr(rt, "Option_") || strstr(rt, "Result_"))))         {
             ct_lir_LowerSession_lw_abort(st, "Lsetmove");
@@ -370,7 +370,7 @@ static int ct_lir_LwStep_lir_LwStepOps_lw_eb_call_generic(void *self, struct tir
             struct lir_Lexpr * kk = (&st->cursor.l->exprs[(kid - 1)]);
             size_t nl = (kk->text ? strlen(kk->text) : 0);
             int need_ref = 1;
-            if (((((kk->kind == LE_MCALL) && (nl > 4)) && (strncmp(kk->text, "Vec_", 4) == 0)) && (strcmp(((kk->text + nl) - 4), "_get") == 0)))             {
+            if (((((kk->kind == LE_MCALL) && (nl > 4)) && (strncmp(kk->text, "Vec_", 4) == 0)) && ct_Str_eq(ct_Str_from_char_str(((kk->text + nl) - 4)), ct_Str_from_char_str("_get"))))             {
                 const char * nn = ct_source_ct_internf("%.*s_at", (int)((nl - 4)), kk->text);
                 if ((!nn))                 {
                     st->flags.hard = 1;
@@ -508,7 +508,7 @@ static int ct_lir_LwStep_lir_LwStepOps_lw_eb_compound(void *self, struct tir_Tex
                             ct_lir_LowerSession_lw_abort(st, "Lcompoundinit");
                             return 0;
                         }
-                        if (strcmp(rw, ck->text) != 0)                         {
+                        if ((!ct_Str_eq(ct_Str_from_char_str(rw), ct_Str_from_char_str(ck->text))))                         {
                             rewritten = rw;
                             rw_kid = i;
                             continue;
@@ -609,7 +609,7 @@ static int ct_lir_LwStep_lir_LwStepOps_lw_eb_field(void *self, struct tir_Texpr 
     }
     {
         int arrow = (t->op == 2);
-        if ((((((((!arrow) && st->flags.func_has_self) && (t->kids[0] > 0)) && (t->kids[0] <= ct_tir_TModule_pools_view(st->cursor.m)->nexprs)) && (ct_tir_TModule_pools_view(st->cursor.m)->exprs[(t->kids[0] - 1)].kind == TK_NAME_LOCAL)) && ct_tir_TModule_pools_view(st->cursor.m)->exprs[(t->kids[0] - 1)].text) && (strcmp(ct_tir_TModule_pools_view(st->cursor.m)->exprs[(t->kids[0] - 1)].text, "self") == 0)))         {
+        if ((((((((!arrow) && st->flags.func_has_self) && (t->kids[0] > 0)) && (t->kids[0] <= ct_tir_TModule_pools_view(st->cursor.m)->nexprs)) && (ct_tir_TModule_pools_view(st->cursor.m)->exprs[(t->kids[0] - 1)].kind == TK_NAME_LOCAL)) && ct_tir_TModule_pools_view(st->cursor.m)->exprs[(t->kids[0] - 1)].text) && ct_Str_eq(ct_Str_from_char_str(ct_tir_TModule_pools_view(st->cursor.m)->exprs[(t->kids[0] - 1)].text), ct_Str_from_char_str("self"))))         {
             arrow = 1;
         }
         e = ct_lir_LmodBody_lmod_new_expr(st->cursor.l, (arrow ? LE_ARROW : LE_FIELD), t->span.file, ct_source_PosNs_new(t->span.line, t->span.col));
@@ -917,7 +917,7 @@ static int ct_lir_LwStep_lir_LwStepOps_lw_eb_try(void *self, struct tir_Texpr * 
         vty = ct_lir_LowerSession_lw_struct_field_type(st, otag, "value");
         ety = ct_lir_LowerSession_lw_struct_field_type(st, otag, "err");
         rerr = ct_lir_LowerSession_lw_struct_field_type(st, rtag, "err");
-        if (((((!vty[0]) || (!ety[0])) || (!rerr[0])) || (strcmp(ety, rerr) != 0)))         {
+        if (((((!vty[0]) || (!ety[0])) || (!rerr[0])) || (!ct_Str_eq(ct_Str_from_char_str(ety), ct_Str_from_char_str(rerr)))))         {
             ct_lir_LowerSession_lw_abort(st, "L7704");
             return 0;
         }
@@ -952,7 +952,7 @@ static int ct_lir_LwStep_lir_LwStepOps_lw_eb_unary(void *self, struct tir_Texpr 
     int i;
     if (((t->kind == TK_ADDR) && (t->nkids >= 1)))     {
         struct tir_Texpr * kc = (&ct_tir_TModule_pools_view(st->cursor.m)->exprs[(t->kids[0] - 1)]);
-        if ((((((kc->kind == TK_CALL) && kc->text) && (strcmp(kc->text, "get") == 0)) && kc->target_key) && (strncmp(kc->target_key, "Vec", 3) == 0)))         {
+        if ((((((kc->kind == TK_CALL) && kc->text) && ct_Str_eq(ct_Str_from_char_str(kc->text), ct_Str_from_char_str("get"))) && kc->target_key) && (strncmp(kc->target_key, "Vec", 3) == 0)))         {
             int kid = _self->__lir_lwstepops_vptr->lw_expr(_self, t->kids[0]);
             struct lir_Lexpr * le;
             size_t nl;
@@ -961,7 +961,7 @@ static int ct_lir_LwStep_lir_LwStepOps_lw_eb_unary(void *self, struct tir_Texpr 
             }
             le = (&st->cursor.l->exprs[(kid - 1)]);
             nl = (le->text ? strlen(le->text) : 0);
-            if ((((le->kind == LE_MCALL) && (nl > 4)) && (strcmp(((le->text + nl) - 4), "_get") == 0)))             {
+            if ((((le->kind == LE_MCALL) && (nl > 4)) && ct_Str_eq(ct_Str_from_char_str(((le->text + nl) - 4)), ct_Str_from_char_str("_get"))))             {
                 const char * nn = ct_source_ct_internf("%.*s_at", (int)((nl - 4)), le->text);
                 if ((!nn))                 {
                     st->flags.hard = 1;
@@ -1619,7 +1619,7 @@ int ct_lir_LowerSession_lw_explicit_release(struct lir_LowerSession *self, struc
         return 0;
     }
     member = t->text;
-    if (((!member) || ((strcmp(member, "release") != 0) && (strcmp(member, "drop") != 0))))     {
+    if (((!member) || ((!ct_Str_eq(ct_Str_from_char_str(member), ct_Str_from_char_str("release"))) && (!ct_Str_eq(ct_Str_from_char_str(member), ct_Str_from_char_str("drop"))))))     {
         if ((!t->target_key))         {
             return 0;
         }
@@ -1628,7 +1628,7 @@ int ct_lir_LowerSession_lw_explicit_release(struct lir_LowerSession *self, struc
             return 0;
         }
         member = (dot + 1);
-        if (((strcmp(member, "release") != 0) && (strcmp(member, "drop") != 0)))         {
+        if (((!ct_Str_eq(ct_Str_from_char_str(member), ct_Str_from_char_str("release"))) && (!ct_Str_eq(ct_Str_from_char_str(member), ct_Str_from_char_str("drop")))))         {
             return 0;
         }
     }
@@ -1659,7 +1659,7 @@ int ct_lir_LowerSession_lw_eb_name(struct lir_LowerSession *self, struct tir_Tex
     if ((((t->kind == TK_NAME_GLOBAL) && ntext) && ntext[0]))     {
         int di;
         for (di = 0; di < ct_tir_TModule_pools_view(_self->cursor.m)->ndecls; di++)         {
-            if ((((ct_tir_TModule_pools_view(_self->cursor.m)->decls[di].body > 0) && ct_tir_TModule_pools_view(_self->cursor.m)->decls[di].name) && (strcmp(ct_tir_TModule_pools_view(_self->cursor.m)->decls[di].name, ntext) == 0)))             {
+            if ((((ct_tir_TModule_pools_view(_self->cursor.m)->decls[di].body > 0) && ct_tir_TModule_pools_view(_self->cursor.m)->decls[di].name) && ct_Str_eq(ct_Str_from_char_str(ct_tir_TModule_pools_view(_self->cursor.m)->decls[di].name), ct_Str_from_char_str(ntext))))             {
                 ntext = ct_lir_LwExprNs_lw_export_c_name(ntext);
                 break;
             }
@@ -1669,11 +1669,11 @@ int ct_lir_LowerSession_lw_eb_name(struct lir_LowerSession *self, struct tir_Tex
     if ((t->member && t->member[0]))     {
         _self->cursor.l->exprs[(e - 1)].text = t->member;
     }
-    if (((((t->kind == TK_NAME_LOCAL) && t->text) && (strcmp(t->text, "self") == 0)) && _self->flags.func_has_self))     {
+    if (((((t->kind == TK_NAME_LOCAL) && t->text) && ct_Str_eq(ct_Str_from_char_str(t->text), ct_Str_from_char_str("self"))) && _self->flags.func_has_self))     {
         _self->cursor.l->exprs[(e - 1)].text = "_self";
     }
     _self->cursor.l->exprs[(e - 1)].type = ct_lir_LowerSession_lw_type(_self, t->type);
-    if ((t->text && (strcmp(t->text, "$") == 0)))     {
+    if ((t->text && ct_Str_eq(ct_Str_from_char_str(t->text), ct_Str_from_char_str("$"))))     {
         _self->cursor.l->exprs[(e - 1)].kind = LE_RANGEK;
         return e;
     }
@@ -1794,7 +1794,7 @@ const char * ct_lir_LowerSession_lw_rewrite_raw(struct lir_LowerSession *self, c
                 for (di = 0; di < ct_tir_TModule_pools_view(_self->cursor.m)->ndecls; di++)                 {
                     if (((((ct_tir_TModule_pools_view(_self->cursor.m)->decls[di].body > 0) && ct_tir_TModule_pools_view(_self->cursor.m)->decls[di].name) && ((int)(strlen(ct_tir_TModule_pools_view(_self->cursor.m)->decls[di].name)) == (j - i))) && (strncmp(ct_tir_TModule_pools_view(_self->cursor.m)->decls[di].name, (t + i), (size_t)((j - i))) == 0)))                     {
                         const char * nm = ct_tir_TModule_pools_view(_self->cursor.m)->decls[di].name;
-                        if (((((strcmp(nm, "main") != 0) && (strncmp(nm, "ct_", 3) != 0)) && (strncmp(nm, "_ct_", 4) != 0)) && (strncmp(nm, "__ct_", 5) != 0)))                         {
+                        if (((((!ct_Str_eq(ct_Str_from_char_str(nm), ct_Str_from_char_str("main"))) && (strncmp(nm, "ct_", 3) != 0)) && (strncmp(nm, "_ct_", 4) != 0)) && (strncmp(nm, "__ct_", 5) != 0)))                         {
                             b[o++] = 'c';
                             b[o++] = 't';
                             b[o++] = '_';
@@ -1909,7 +1909,7 @@ const char * ct_lir_LwExprNs_lw_export_c_name(const char * name) {
     if (((!name) || (!name[0])))     {
         return name;
     }
-    if (strcmp(name, "main") == 0)     {
+    if (ct_Str_eq(ct_Str_from_char_str(name), ct_Str_from_char_str("main")))     {
         return name;
     }
     if ((((strncmp(name, "ct_", 3) == 0) || (strncmp(name, "_ct_", 4) == 0)) || (strncmp(name, "__ct_", 5) == 0)))     {
