@@ -6317,7 +6317,7 @@ impl ExprTemplateExpandOps for Expr {
         const char *method;
         char *flat, *seg, *name, *path;
         int segcap = 0, namecap = 0, pathcap = 0, flatcap = 0;
-        char one[2];
+        Vec<char> one;
 
         if (!self->slices.tmpl->tmpl_is_carrier(tn))
             return self->wire.sup->ps_fail( "internal: a template carrier lost its marker");
@@ -6361,7 +6361,7 @@ impl ExprTemplateExpandOps for Expr {
             source::TextNs::release(&path, &pathcap);
             return self->wire.sup->ps_fail( "out of memory");
         }
-        one[1] = 0;
+        one.set(1, 0);
         err = 0;
         i = 0;
         while (flat[i] && !err) {
@@ -6376,11 +6376,11 @@ impl ExprTemplateExpandOps for Expr {
                     err = 1;
                     break;
                 }
-                one[0] = flat[i];
-                if (source::TextNs::cat(&seg, &segcap, one) != 0) { err = 1; break; }
+                one.set(0, flat[i]);
+                if (source::TextNs::cat(&seg, &segcap, one.at(0)) != 0) { err = 1; break; }
                 if (flat[i + 1]) {
-                    one[0] = flat[i + 1];
-                    if (source::TextNs::cat(&seg, &segcap, one) != 0) { err = 1; break; }
+                    one.set(0, flat[i + 1]);
+                    if (source::TextNs::cat(&seg, &segcap, one.at(0)) != 0) { err = 1; break; }
                     i += 2;
                 } else {
                     i++;
@@ -6389,8 +6389,8 @@ impl ExprTemplateExpandOps for Expr {
             }
             if (c == '{') {
                 if (flat[i + 1] == '{') {
-                    one[0] = '{';
-                    if (source::TextNs::cat(&seg, &segcap, one) != 0) { err = 1; break; }
+                    one.set(0, '{');
+                    if (source::TextNs::cat(&seg, &segcap, one.at(0)) != 0) { err = 1; break; }
                     i += 2;
                     continue;
                 }
@@ -6420,9 +6420,9 @@ impl ExprTemplateExpandOps for Expr {
                 while ((flat[i] >= 'a' && flat[i] <= 'z')
                        || (flat[i] >= 'A' && flat[i] <= 'Z')
                        || (flat[i] >= '0' && flat[i] <= '9') || flat[i] == '_') {
-                    one[0] = flat[i];
-                    if (source::TextNs::cat(&name, &namecap, one) != 0
-                        || source::TextNs::cat(&path, &pathcap, one) != 0) {
+                    one.set(0, flat[i]);
+                    if (source::TextNs::cat(&name, &namecap, one.at(0)) != 0
+                        || source::TextNs::cat(&path, &pathcap, one.at(0)) != 0) {
                         err = 1;
                         break;
                     }
@@ -6465,9 +6465,9 @@ impl ExprTemplateExpandOps for Expr {
                     while ((flat[i] >= 'a' && flat[i] <= 'z')
                            || (flat[i] >= 'A' && flat[i] <= 'Z')
                            || (flat[i] >= '0' && flat[i] <= '9') || flat[i] == '_') {
-                        one[0] = flat[i];
-                        if (source::TextNs::cat(&name, &namecap, one) != 0
-                            || source::TextNs::cat(&path, &pathcap, one) != 0) {
+                        one.set(0, flat[i]);
+                        if (source::TextNs::cat(&name, &namecap, one.at(0)) != 0
+                            || source::TextNs::cat(&path, &pathcap, one.at(0)) != 0) {
                             err = 1;
                             break;
                         }
@@ -6525,8 +6525,8 @@ impl ExprTemplateExpandOps for Expr {
             }
             if (c == '}') {
                 if (flat[i + 1] == '}') {
-                    one[0] = '}';
-                    if (source::TextNs::cat(&seg, &segcap, one) != 0) { err = 1; break; }
+                    one.set(0, '}');
+                    if (source::TextNs::cat(&seg, &segcap, one.at(0)) != 0) { err = 1; break; }
                     i += 2;
                     continue;
                 }
@@ -6534,8 +6534,8 @@ impl ExprTemplateExpandOps for Expr {
                 err = 1;
                 break;
             }
-            one[0] = c;
-            if (source::TextNs::cat(&seg, &segcap, one) != 0) { err = 1; break; }
+            one.set(0, c);
+            if (source::TextNs::cat(&seg, &segcap, one.at(0)) != 0) { err = 1; break; }
             i++;
         }
 

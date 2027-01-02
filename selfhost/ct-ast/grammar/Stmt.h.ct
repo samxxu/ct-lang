@@ -1281,12 +1281,13 @@ impl StmtBraceOps for StmtBrace {
         const char *s;
         char *buf = 0;
         int cap = 0, i = 0;
-        char one[2];
+        Vec<char> one;
 
         *out = "";
         if (n < 0) return 0;
         if ((*h_e->wire.arena->node(n)).kind != N_STR) return 0;
         if (source::TextNs::init(&buf, &cap, 32) != 0) return 0;
+        one.set(1, 0);
         s = ast::StrPool::get()->at( (*h_e->wire.arena->node(n)).num);
         while (s[i]) {
             int c;
@@ -1346,9 +1347,8 @@ impl StmtBraceOps for StmtBrace {
                     source::TextNs::release(&buf, &cap);
                     return 1;           /* strcmp stops at the first NUL */
                 }
-                one[0] = (char)c;
-                one[1] = 0;
-                if (source::TextNs::cat(&buf, &cap, one) != 0) goto fail;
+                one.set(0, (char)c);
+                if (source::TextNs::cat(&buf, &cap, one.at(0)) != 0) goto fail;
             }
         }
         *out = source::InternNs::intern(buf);
