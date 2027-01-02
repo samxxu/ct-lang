@@ -543,8 +543,8 @@ pub struct ExprTypesHost {
        defer stack and the `own` list are live only during parsing) and read by
        the emitter through `expr_get`. A node with no cleanup records -1. */
     int  ntry_cleanup;
-    int  try_cleanup_node[512];
-    int  try_cleanup_head[512];
+    Vec<int> try_cleanup_node;
+    Vec<int> try_cleanup_head;
 } use ExprTypes, ExprTry;
 
 

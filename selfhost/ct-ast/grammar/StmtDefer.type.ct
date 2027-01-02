@@ -418,8 +418,8 @@ impl StmtDeferOps for StmtDefer {
         if (self->e->slices.defer->defer_prepend(n, 0, 1) != 0) return -1;
         head = (*self->e->wire.arena->node(n)).b;
         (*self->e->wire.arena->node(n)).b = -1;
-        ex->slices.types->try_cleanup_node[ex->slices.types->ntry_cleanup] = n;
-        ex->slices.types->try_cleanup_head[ex->slices.types->ntry_cleanup] = head;
+        ex->slices.types->try_cleanup_node.set(ex->slices.types->ntry_cleanup, n);
+        ex->slices.types->try_cleanup_head.set(ex->slices.types->ntry_cleanup, head);
         ex->slices.types->ntry_cleanup++;
         return 0;
     }
