@@ -824,9 +824,12 @@ impl ShellHeaderOps for ShellWriter {
         if (strchr(type, '*') || strchr(type, '[') || strchr(type, '(')) return 0;
         b = type;
         while (*b == ' ' || *b == '\t') b++;
-        if (strncmp(b, "struct ", 7) == 0) b += 7;
-        else if (strncmp(b, "union ", 6) == 0) b += 6;
-        else if (strncmp(b, "enum ", 5) == 0) b += 5;
+        match (1) {
+            1 if strncmp(b, "struct ", 7) == 0 => { b += 7; }
+            1 if strncmp(b, "union ", 6) == 0 => { b += 6; }
+            1 if strncmp(b, "enum ", 5) == 0 => { b += 5; }
+            _ => { }
+        }
         while (*b == ' ' || *b == '\t') b++;
         jj = self->ctx->host->env.sym->adt()->regs->inst.ct_inst_find(b);
         if (jj >= 0) {
@@ -889,9 +892,12 @@ impl ShellHeaderOps for ShellWriter {
             b = ct;
             while (*b == ' ' || *b == '\t') b++;
             tagged = 0;
-            if (strncmp(b, "struct ", 7) == 0) { b += 7; tagged = 1; }
-            else if (strncmp(b, "union ", 6) == 0) { b += 6; tagged = 1; }
-            else if (strncmp(b, "enum ", 5) == 0) { b += 5; tagged = 1; }
+            match (1) {
+                1 if strncmp(b, "struct ", 7) == 0 => { b += 7; tagged = 1; }
+                1 if strncmp(b, "union ", 6) == 0 => { b += 6; tagged = 1; }
+                1 if strncmp(b, "enum ", 5) == 0 => { b += 5; tagged = 1; }
+                _ => { }
+            }
             while (*b == ' ' || *b == '\t') b++;
             /* a by-value instance argument contributes its own display spelling */
             jj = self->ctx->host->env.sym->adt()->regs->inst.ct_inst_find(b);
@@ -960,9 +966,12 @@ impl ShellHeaderOps for ShellWriter {
             b = ct;
             while (*b == ' ' || *b == '\t') b++;
             tagged = 0;
-            if (strncmp(b, "struct ", 7) == 0) { b += 7; tagged = 1; }
-            else if (strncmp(b, "union ", 6) == 0) { b += 6; tagged = 1; }
-            else if (strncmp(b, "enum ", 5) == 0) { b += 5; tagged = 1; }
+            match (1) {
+                1 if strncmp(b, "struct ", 7) == 0 => { b += 7; tagged = 1; }
+                1 if strncmp(b, "union ", 6) == 0 => { b += 6; tagged = 1; }
+                1 if strncmp(b, "enum ", 5) == 0 => { b += 5; tagged = 1; }
+                _ => { }
+            }
             while (*b == ' ' || *b == '\t') b++;
             jj = self->ctx->host->env.sym->adt()->regs->inst.ct_inst_find(b);
             if (jj >= 0) {
@@ -1245,27 +1254,35 @@ impl ShellHeaderWriteOps for ShellWriter {
                 /* LANG-51: the complete-layout instance rows are interleaved with
                    the exported type rows, so a by-value field sees its instance
                    definition before the struct that embeds it. */
-                if (self->ctx->plan->row_kind(r) == LPS_INST
-                    && self->ctx->plan->row_hdr(r) == 1) {
-                    if (self->decl->inst_emit_one(self->ctx->plan->row_node(r)) != 0)
-                        return -1;
-                } else if (self->ctx->plan->row_kind(r) == LPS_TYPE
-                           && (self->ctx->plan->row_aux(r) & 1)) {
-                    /* LANG-51 / D-037: a mixed-visibility exported type is opaque;
-                       its header form is the tag `emit_struct_fwd` already wrote. */
-                    {
-                    struct AdtTable *w11_adt_508 = self->ctx->host->env.sym->adt();
-                        int si_h = w11_adt_508->find_struct((*self->ctx->host->env.arena->node(self->ctx->plan->row_node(r))).text2);
-                        if (si_h >= 0
-                            && w11_adt_508->struct_mixed_vis(si_h))
-                            continue;
+                int row_inst_hdr = self->ctx->plan->row_kind(r) == LPS_INST
+                                   && self->ctx->plan->row_hdr(r) == 1;
+                int row_type_opaque = self->ctx->plan->row_kind(r) == LPS_TYPE
+                                      && (self->ctx->plan->row_aux(r) & 1) != 0;
+                int row_global_vis = self->ctx->plan->row_kind(r) == LPS_GLOBAL
+                                     && (self->ctx->plan->row_aux(r) & 3) != 0;
+                match (1) {
+                    1 if row_inst_hdr => {
+                        if (self->decl->inst_emit_one(self->ctx->plan->row_node(r)) != 0)
+                            return -1;
                     }
-                    if (self->decl->emit_type_decl(self->ctx->plan->row_node(r), 0, 1) != 0)
-                        return -1;
-                } else if (self->ctx->plan->row_kind(r) == LPS_GLOBAL
-                           && (self->ctx->plan->row_aux(r) & 3)) {
-                    if (self->decl->emit_global_extern(self->ctx->plan->row_node(r)) != 0)
-                        return -1;
+                    1 if row_type_opaque => {
+                        /* LANG-51 / D-037: a mixed-visibility exported type is opaque;
+                           its header form is the tag `emit_struct_fwd` already wrote. */
+                        {
+                        struct AdtTable *w11_adt_508 = self->ctx->host->env.sym->adt();
+                            int si_h = w11_adt_508->find_struct((*self->ctx->host->env.arena->node(self->ctx->plan->row_node(r))).text2);
+                            if (si_h >= 0
+                                && w11_adt_508->struct_mixed_vis(si_h))
+                                continue;
+                        }
+                        if (self->decl->emit_type_decl(self->ctx->plan->row_node(r), 0, 1) != 0)
+                            return -1;
+                    }
+                    1 if row_global_vis => {
+                        if (self->decl->emit_global_extern(self->ctx->plan->row_node(r)) != 0)
+                            return -1;
+                    }
+                    _ => { }
                 }
             }
         }
@@ -1324,10 +1341,13 @@ impl ShellCellOps for ShellWriter {
             return 0;
         }
         b = ctype;
-        if (strncmp(b, "struct ", 7) == 0) b += 7;
-        else if (strncmp(b, "union ", 6) == 0 || strncmp(b, "enum ", 5) == 0) {
-            fprintf(self->ctx->host->env.out, "    *(%s) = *(%s);\n", dst, src);
-            return 0;
+        match (1) {
+            1 if strncmp(b, "struct ", 7) == 0 => { b += 7; }
+            1 if strncmp(b, "union ", 6) == 0 || strncmp(b, "enum ", 5) == 0 => {
+                fprintf(self->ctx->host->env.out, "    *(%s) = *(%s);\n", dst, src);
+                return 0;
+            }
+            _ => { }
         }
         base = semantics::OwnType::base_type_text(b);
         if (!base) return 0;
