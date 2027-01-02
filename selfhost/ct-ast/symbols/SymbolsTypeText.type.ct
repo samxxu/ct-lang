@@ -417,12 +417,15 @@ methods TypeInstNs {
         }
         while (*p) {
             const char *rep = "";
-            if (*p == '*') rep = "_p";
-            else if (*p == ' ') rep = "_";
-            else if (*p == '_') rep = "__";
-            else if (*p == '<') rep = "_l";
-            else if (*p == '>') rep = "_r";
-            else if (*p == ',') rep = "_c";
+            match (1) {
+                1 if *p == '*' => { rep = "_p"; }
+                1 if *p == ' ' => { rep = "_"; }
+                1 if *p == '_' => { rep = "__"; }
+                1 if *p == '<' => { rep = "_l"; }
+                1 if *p == '>' => { rep = "_r"; }
+                1 if *p == ',' => { rep = "_c"; }
+                _ => { }
+            }
             if (rep[0]) {
                 if (source::TextNs::cat(&buf, &cap, rep) != 0) goto fail;
             } else {
@@ -612,8 +615,11 @@ methods TypeInstNs {
                 seg = p + 1;
                 continue;
             }
-            if (*p == '<') depth++;
-            else if (*p == '>') depth--;
+            match (1) {
+                1 if *p == '<' => { depth++; }
+                1 if *p == '>' => { depth--; }
+                _ => { }
+            }
         }
         *na = n;
         return n > 0;
@@ -627,20 +633,25 @@ methods TypeInstNs {
         const char *p = arg;
         const char *rep;
 
-        if (strncmp(p, "struct ", 7) == 0) {
-            p += 7;
-        } else if (strncmp(p, "union ", 6) == 0) {
-            if (n + 3 > cap) return -1;
-            out[n] = 'u';
-            out[n + 1] = '_';
-            n += 2;
-            p += 6;
-        } else if (strncmp(p, "enum ", 5) == 0) {
-            if (n + 3 > cap) return -1;
-            out[n] = 'e';
-            out[n + 1] = '_';
-            n += 2;
-            p += 5;
+        match (1) {
+            1 if strncmp(p, "struct ", 7) == 0 => {
+                p += 7;
+            }
+            1 if strncmp(p, "union ", 6) == 0 => {
+                if (n + 3 > cap) return -1;
+                out[n] = 'u';
+                out[n + 1] = '_';
+                n += 2;
+                p += 6;
+            }
+            1 if strncmp(p, "enum ", 5) == 0 => {
+                if (n + 3 > cap) return -1;
+                out[n] = 'e';
+                out[n + 1] = '_';
+                n += 2;
+                p += 5;
+            }
+            _ => { }
         }
         while (*p) {
             rep = "";
