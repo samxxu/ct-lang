@@ -650,18 +650,22 @@ impl ExprInstantiateCallOps for ExprInstantiateHost {
                        struct's argument names (`Iter_int`). */
                     char *cuse = source::Scratch::get()->scratch_alloc(TEXT_LIMIT);
                     if (!cuse) return self->e->wire.sup->ps_fail( "out of memory");
-                    if (is_builtin) {
+                    match (1) {
+                        1 if is_builtin => {
                     struct AdtTable *w11_adt_136 = self->e->wire.sym->adt();
                         if (Str::eq(Str::from_char_str(im3[ii3].use), Str::from_char_str("Drop")))
                             w11_adt_136->struct_at(si2)->has_drop_impl = 1;
                         /* Handback has no vptr either; the flag is read by the
                            prototype emission like for non-generic impls. */
-                    } else if (w11_aliases_135->impl_use_concrete(im3[ii3].use,
+                        }
+                        1 if w11_aliases_135->impl_use_concrete(im3[ii3].use,
                             nargs, args, cargs, self->e->modes.cur_unit,
-                            cuse, TEXT_LIMIT) != 0) {
+                            cuse, TEXT_LIMIT) != 0 => {
                         return self->e->wire.sup->ps_fail( "type is too long");
-                    } else {
+                        }
+                        _ => {
                         self->e->wire.sup->ps_adopt_use( enc, cuse);
+                        }
                     }
                 }
         }
@@ -903,24 +907,30 @@ impl ExprInstantiateCallOps for ExprInstantiateHost {
         depth = 1;
         while (self->e->wire.stream.peek() != T_EOF) {
             if (self->e->wire.stream.peek() == T_PUNCT) {
-                if (self->e->wire.stream.tok_is("<")) {
+                match (1) {
+                    1 if self->e->wire.stream.tok_is("<") => {
                     depth++;
-                } else if (self->e->wire.stream.tok_is(">") && depth > 0) {
+                    }
+                    1 if self->e->wire.stream.tok_is(">") && depth > 0 => {
                     depth--;
                     if (depth == 0) {
                         self->e->wire.sup->ps_lex_next();
                         break;
                     }
-                } else if (self->e->wire.stream.tok_is(">>") && depth > 1) {
+                    }
+                    1 if self->e->wire.stream.tok_is(">>") && depth > 1 => {
                     depth -= 2;
                     if (depth == 0) {
                         self->e->wire.sup->ps_lex_next();
                         break;
                     }
-                } else if (self->e->wire.stream.tok_is(";") || self->e->wire.stream.tok_is("{")
+                    }
+                    1 if self->e->wire.stream.tok_is(";") || self->e->wire.stream.tok_is("{")
                            || self->e->wire.stream.tok_is("}") || self->e->wire.stream.tok_is("(")
-                           || self->e->wire.stream.tok_is(")") || self->e->wire.stream.tok_is("=")) {
+                           || self->e->wire.stream.tok_is(")") || self->e->wire.stream.tok_is("=") => {
                     break;
+                    }
+                    _ => { }
                 }
             }
             self->e->wire.sup->ps_lex_next();

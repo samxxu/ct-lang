@@ -377,8 +377,11 @@ impl ExprClosure for ExprClosureHost {
         lp = -1;
         rp = -1;
         for (n = 0; n < hn; n++) {
-            if (t[n] == '(') lp = (int)n;
-            else if (t[n] == ')') rp = (int)n;
+            match (1) {
+                1 if t[n] == '(' => { lp = (int)n; }
+                1 if t[n] == ')' => { rp = (int)n; }
+                _ => { }
+            }
         }
         if (lp < 0 || rp <= lp + 1) return 0;
         plist = source::InternNs::intern_len(t + lp + 1, rp - lp - 1);

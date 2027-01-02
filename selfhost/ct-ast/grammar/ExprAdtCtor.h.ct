@@ -149,28 +149,37 @@ impl ExprNew for ExprAdtCtor {
         save_text_ptr = self->e->wire.stream.text_ptr(); save_text_len = self->e->wire.stream.text_len();
         self->e->wire.sup->ps_lex_next();
         res = 0;
-        if (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("{")) {
+        match (1) {
+            1 if self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("{") => {
             res = 1;                        /* malformed, but still `new` */
-        } else if (self->e->wire.stream.peek() != T_ID) {
+            }
+            1 if self->e->wire.stream.peek() != T_ID => {
             res = 0;
-        } else if (self->e->wire.stream.tok_is("struct")
+            }
+            1 if self->e->wire.stream.tok_is("struct")
                    || self->e->wire.stream.tok_is("union")
-                   || self->e->wire.stream.tok_is("enum")) {
+                   || self->e->wire.stream.tok_is("enum") => {
             res = 1;
-        } else if (self->e->slices.type_parse->is_type_word(self->e->wire.stream.tok_cstr())) {
+            }
+            1 if self->e->slices.type_parse->is_type_word(self->e->wire.stream.tok_cstr()) => {
             res = 1;
-        } else if (self->e->wire.stream.tok_is("Box") || self->e->wire.stream.tok_is("box")) {
+            }
+            1 if self->e->wire.stream.tok_is("Box") || self->e->wire.stream.tok_is("box") => {
             res = 1;
-        } else if (self->e->wire.sym->adt()->regs->tmpl.ct_tmpl_find(self->e->wire.stream.tok_cstr(), self->e->modes.cur_unit) >= 0) {
+            }
+            1 if self->e->wire.sym->adt()->regs->tmpl.ct_tmpl_find(self->e->wire.stream.tok_cstr(), self->e->modes.cur_unit) >= 0 => {
             res = 1;
-        } else if (w11_alias_export_18->find_type_alias(self->e->wire.stream.tok_cstr()) >= 0) {
+            }
+            1 if w11_alias_export_18->find_type_alias(self->e->wire.stream.tok_cstr()) >= 0 => {
             res = 1;
-        } else {
+            }
+            _ => {
         struct BareTable *w11_bares_53 = self->e->wire.sym->bares();
             const char *rn = w11_bares_53->resolve_type_text(source::InternNs::intern_len(self->e->wire.stream.text_ptr(), self->e->wire.stream.text_len()));
             struct TypeTable *w11_types_54 = self->e->wire.sym->types();
             if (rn && w11_types_54->find_type(rn) >= 0)
                 res = 1;
+            }
         }
         self->e->wire.stream.set_tok(save_tok);
         self->e->wire.stream.set_toknum(save_num);
@@ -341,12 +350,15 @@ impl ExprNew for ExprAdtCtor {
             depth = 0;
             for (;;) {
                 if (!*p) return 0;
-                if (*p == '<') depth++;
-                else if (*p == '>') {
+                match (1) {
+                    1 if *p == '<' => { depth++; }
+                    1 if *p == '>' => {
                     depth--;
                     p++;
                     if (depth == 0) break;
                     continue;
+                    }
+                    _ => { }
                 }
                 p++;
             }
