@@ -2023,7 +2023,6 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
   `DEV_LOOP_TASK_ID=SH195-D3-PM bash tools/check.sh ws-scope` → OK（W1，0 changed）。
 - 纯文档 + 台账，未改编译器源码，无需 seed/golden 重签。
 
-<<<<<<< Updated upstream
 ## D3S grammar 域（SH195-D3S-GRAMMAR，2027-01-02，D-136 批清分片）
 
 - 范围：`selfhost/ct-ast/grammar/**` 28 个单元 454 行 / 538 个 Mode 3 干净调用点；
@@ -2044,7 +2043,6 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
   只降不升），其余列不动；`bash tools/check.sh ratchets` 全绿（strcmp=901）。
 - 门禁：`fmt-lock`（1962 canonical）、`lang73_census --check-expected`（24 rows）、
   `g0/g1/g2/g4/g6/g7/g8/g9`、`ws-scope --task SH195-D3S-GRAMMAR`（W1，58 changed）全绿。
-=======
 ## D3S Symbols + Semantics 域（SH195-D3S-SYMSEM，2027-01-02，D-136 批清分片）
 
 - 范围：`selfhost/ct-ast/symbols/**` 8 行源（92 个干净调用点）+ `selfhost/ct-ast/semantics/**`
@@ -2067,7 +2065,6 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
   TypeInfer.c / TypeInitRewrite.c` + `MANIFEST.sha256`；`sh195_d3_named_output` → 3 golden
   corpora byte-identical。
 - 门禁：`bash tools/check.sh ws-scope --task SH195-D3S-SYMSEM` → OK（W2，8 module-owned）。
->>>>>>> Stashed changes
 
 ## D4a Emit/EmitWriters 簇（SH195-D4A-EMIT，2027-01-02，D-136 批清分片）
 
@@ -2100,3 +2097,35 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
 - 门禁：`ratchets`（tag_elseif_chains 25→13）、`fmt-lock`（1962 canonical）、
   `g0/g1/g2/g4/g6/g8/g9` 绿；`ws-scope --task SH195-D4A-EMIT` → OK
   （W4，0 module-owned）；`gh` 三平台 CI 以本次推送 run 为准。
+
+## D4a2 grammar + lex 域（SH195-D4A2-GRAMMAR，2027-01-02，D-136 批清分片）
+
+- 范围：`selfhost/ct-ast/grammar/**` 余簇 121 链 + `selfhost/ct-ast/lex/**` 3 链，
+  按 D-119 ≤5 链/片分 16 切片（红→绿成对提交，`de408a65c`…`dfe724268`），机械改为
+  `match (1)` 语句（整数主语 + 守卫保持原顺序；无 else 支保留空 `_` 臂），源码形态
+  改动、行为不变。终态 grammar/lex `else if` = 0/0。
+- 夹具：`test/gates/d4_grammar_elseif.sh`（阈值 109/3→0/0）已接入
+  `selfhost/check-ast.sh` gate 8；`sh test/gates/sh195_metrics_consumers.sh .` →
+  `OK (78 fixtures)`。
+- 守卫修复（种子可编译）：D4a2 转换后 `match` 守卫中的分组括号不被冻结 seed 编译器
+  接受（红证：seed 编译当前源报 `selfhost/ct-ast/lex/Lexer.type.ct:319:39: error:
+  expected a parameter name`，rc=1）；按既有口径把条件提取为局部变量、去分组括号，
+  并对 `ExprStaticType.type.ct` 的 `self->e->wire.sym->adt()->...` 链抽取
+  `struct AdtTable *w11_adt` 局部（7 个 grammar/lex 源文件；其中 `ExprStaticType`
+  改后 seed 编译器可解析并通过语义检查，源码形态、行为不变）。
+- 绿证：`sh test/gates/d4_grammar_elseif.sh .` →
+  `d4_grammar_elseif: OK (grammar else-if=0 <= 0; lex else-if=0 <= 0)`；
+  `bash selfhost/check-seed.sh` → `OK (129 .c + 132 .h, two rebuild rounds
+  byte-identical, hand-edit negative red)`（重签 129 `.c` + 132 `.h` / 155,720 行）；
+  `sh test/gates/sh195_d3_named_output.sh /tmp/ctbuild/ct-new .` →
+  `3 golden corpora byte-identical`；`sh test/ast/p88_metrics.sh` 重 pin
+  `emitted_after` 140057→141330 后 9 passed / 0 failed；`tools/dogfood_metrics.py --check`
+  OK（grammar/lex 域 `switch=0`，`match` 增量、`synthetic_match_cast` 未增）。
+- 重 pin：`tools/gates/lang73-census.tsv` 语法域 5 行 `.h.ct` 行数（随 D4a2
+  变化；rebase 合并窗再收 `emit/EmitWriters.h.ct` 9213→9422）；
+  `docs/history/p88_metrics.md` header `emitted_after=141330`（合并窗实测）。
+- 门禁：`g0/g1/g2/g4/g6/g7/g8/g9`、`ratchets`（charstr 6816 / libc strcmp=726
+  realloc=17 snprintf=0；d2-tags B=7 C=10）、`fmt-lock`（1962 canonical）、
+  `ws-scope` 全绿（域 W1）。
+- 同批修：解掉 `7c94ae706` 误提交的冲突标记（`selfhost/check-ast.sh` 与卡面保留
+  D3S-GRAMMAR + D3S-SYMSEM 两段），恢复 gate 8 可执行。
