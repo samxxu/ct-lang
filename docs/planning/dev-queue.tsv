@@ -65,7 +65,7 @@ SH195-D4A2-EMIT-B	issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md	D4a2 余�
 SH195-D4A2-BUILD	issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md	D4a2 余量：build 簇 48 处（同上口径）	01-02起（随批）	FMT-LOCK2	0	low	W4
 SH195-D4A2-GRAMMAR	issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md	D4a2 余量：grammar 余簇 121 + lex 3 处（07:35 普查；云端席 W1 续粮；同 D4a 口径）	01-02起（随批）	FMT-LOCK2	1	low	W1
 SH195-D4A2-PKGCLI	issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md	D4a2 余量：pkg 64 + cli 22 处（同上口径）	01-02起（随批）	FMT-LOCK2	0	low	W6
-SH195-D4A2-IR	issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md	D4a2 余量：lir 45 + tir 17 处（同上口径）	01-02起（随批）	FMT-LOCK2	0	low	W3
+SH195-D4A2-IR	issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md	D4a2 余量：lir 45 + tir 17 处（同上口径）	01-02起（随批）	FMT-LOCK2	1	low	W3
 SH195-D4A2-SYMSEM	issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md	D4a2 余量：symbols 35 + semantics 28 处（同上口径；SYMSEM 在途完成后接）	01-02起（随批）	SH195-D3S-SYMSEM	1	low	W2
 SH195-D4A2	issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md	D4a2 收口行：W5 零头 12 处甄别（source 5/diag 3/lex 3/main 1）+ 全战役 census 终态重 pin + 合并窗收	01-02起（随批）	SH195-D4A2-GRAMMAR	0	low	multi
 LANG-80-D4B	issues/lang/lang-80-d4b-payload-adt-match.md	D4b 载荷 ADT/match 语义：synthetic_match_cast 63→0、payload_adt_enums/payload_match_arms 落地（D-109 C′）	01-02起	FMT-LOCK2	0	high	W3
