@@ -1166,9 +1166,11 @@ pub int write_map( const char *dest, int prog, int u){
             }
             self->emit_json_str( f, r->t2);
             fputs("\",\"host\":\"", f);
-            if (r->b & LMP_MAP_TYPE_HOST) fputs("type", f);
-            else if (r->b & LMP_MAP_NS_HOST) fputs("namespace", f);
-            else fputs("instance", f);
+            match (1) {
+                1 if r->b & LMP_MAP_TYPE_HOST => { fputs("type", f); }
+                1 if r->b & LMP_MAP_NS_HOST => { fputs("namespace", f); }
+                _ => { fputs("instance", f); }
+            }
             if (r->b & LMP_MAP_TYPE_HOST) {
                 fputs("\",\"type\":\"", f);
                 self->emit_json_str( f, r->t3);
@@ -1323,7 +1325,8 @@ pub int write_abi_header( const char *path){
             }
             h = (h ^ 0x1fUL) * 16777619UL;
             h = h & 0xffffffffUL;
-            if (ekind[i] == 0) {
+            match (1) {
+                1 if ekind[i] == 0 => {
                 struct LSpellRow *fr0 = lir::LModule::lmod_spell_row(eidx[i]);
                 const char *rt0 = fr0->t2;
                 while (*rt0) {
@@ -1347,7 +1350,8 @@ pub int write_abi_header( const char *path){
                     h = (h ^ 0x1cUL) * 16777619UL;
                     h = h & 0xffffffffUL;
                 }
-            } else if (ekind[i] == 1) {
+            }
+                1 if ekind[i] == 1 => {
                 struct AbiMethod *a0 = program::AbiPlan::get()->abi_plan_at(eidx[i]);
                 const char *rt1 = a0->ret;
                 while (*rt1) {
@@ -1367,6 +1371,8 @@ pub int write_abi_header( const char *path){
                     h = (h ^ 0x1cUL) * 16777619UL;
                     h = h & 0xffffffffUL;
                 }
+            }
+                _ => { }
             }
         }
         /* Forward declarations for every named tag in a declaration. */
