@@ -152,19 +152,21 @@ methods EmitHeaderNs {
 
             if (!n) continue;
             k = n->kind;
-            if (k == N_IF) kind = "if";
-            else if (k == N_SWITCH) kind = "switch";
-            else if (k == N_MATCH) kind = "match";
-            else if (k == N_FOR) kind = "for";
-            else if (k == N_WHILE) kind = "while";
-            else if (k == N_CALL) kind = "call";
-            else if (k == N_FIELD) kind = "field";
-            else if (k == N_INDEX) kind = "subscript";
-            else if (k == N_CAST) kind = "cast";
-            else if (k == N_RET) kind = "return";
-            else if (k == N_GOTO) kind = "goto";
-            else if (k == N_ASSIGN) kind = "assignment";
-            else continue;
+            match (1) {
+                1 if k == N_IF => { kind = "if"; }
+                1 if k == N_SWITCH => { kind = "switch"; }
+                1 if k == N_MATCH => { kind = "match"; }
+                1 if k == N_FOR => { kind = "for"; }
+                1 if k == N_WHILE => { kind = "while"; }
+                1 if k == N_CALL => { kind = "call"; }
+                1 if k == N_FIELD => { kind = "field"; }
+                1 if k == N_INDEX => { kind = "subscript"; }
+                1 if k == N_CAST => { kind = "cast"; }
+                1 if k == N_RET => { kind = "return"; }
+                1 if k == N_GOTO => { kind = "goto"; }
+                1 if k == N_ASSIGN => { kind = "assignment"; }
+                _ => { continue; }
+            }
             if (!first) fputc(',', f);
             first = 0;
             fprintf(f, "{\"id\":\"%d\",\"kind\":\"%s\",\"file\":\"", li, kind);
