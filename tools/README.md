@@ -35,7 +35,7 @@ python3 tools/migrate_lint.py --format json            # 机器可读
   `.m.ct`/shim 同目录、`map trait`、`#ct-raw`、`lib/**`、负例/历史夹具把 C 边界站点归入 `keep`，
   不计入三档百分比。
 - 三档定义、规则表、最新百分比与清单：见
-  [docs/planning/j6-evidence/p1_3_lint.md](../docs/planning/j6-evidence/p1_3_lint.md)。
+  [docs/planning/j6-evidence/p1_3_lint.md](https://github.com/samxxu/ct-governance/blob/main/docs/planning/j6-evidence/p1_3_lint.md)。
 - `tools/check.sh g4` 会跑 `--selftest`；`tools/check.sh lint` 跑自测 + 汇总。
 
 改规则时先改 `--selftest` 的夹具（正例 + 反例），再跑 `tools/check.sh g4` 与 `lint`。

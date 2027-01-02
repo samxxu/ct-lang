@@ -6,7 +6,7 @@
 | 定性 | 证据缺口（v1.0 闸门 E-V1-6） |
 | 严重度 | Medium |
 | 锚点 | `78477712`（2026-11-24） |
-| 依据 | [J-6 台账](../../docs/planning/j6-evidence/ledger.md) 本仓段 3 缺失 / 3 部分；[SH-104](sh104-j6-evidence-ledger.md)（台账与拆段） |
+| 依据 | [J-6 台账](https://github.com/samxxu/ct-governance/blob/main/docs/planning/j6-evidence/ledger.md) 本仓段 3 缺失 / 3 部分；[SH-104](sh104-j6-evidence-ledger.md)（台账与拆段） |
 | 状态 | verified |
 | 处置证据 | **accepted（2026-11-24 所有者同意开卡；承接 SH-104 未闭合的本仓段证据）** |
 
@@ -31,7 +31,7 @@ SH-104 已验证的是**台账结构、外部段拆出与 check-docs 断言**；
 - **不混改**：P-3.5 若需要改编译器行为（拒绝隐式转换），先另立 bug 卡并在本卡记指针，
   不在本卡同时做“改行为 + 补夹具”；
 - 夹具一律走既有探针目录与命名（`test/ast/p80_retain*` 等），不新造框架；
-- 每行闭合时在同一次提交里更新 [台账](../../docs/planning/j6-evidence/ledger.md) 的状态、
+- 每行闭合时在同一次提交里更新 [台账](https://github.com/samxxu/ct-governance/blob/main/docs/planning/j6-evidence/ledger.md) 的状态、
   指针与 `<!-- j6:counts -->`；`check-docs` 必须绿。
 
 ## 3. 验收
@@ -50,7 +50,7 @@ SH-104 已验证的是**台账结构、外部段拆出与 check-docs 断言**；
 
 ## 5. 关联
 
-- [J-6 台账](../../docs/planning/j6-evidence/ledger.md)
+- [J-6 台账](https://github.com/samxxu/ct-governance/blob/main/docs/planning/j6-evidence/ledger.md)
 - [SH-104](sh104-j6-evidence-ledger.md)（台账/拆段；verified 范围不含本条）
 - [v1-PH-0](../../docs/phases/v1-PH-0/card.md)（E-V1-6）
 - [spec §4.68](../../docs/language-spec.md#468-ref--out-参数phase-78仅-ct-ast)

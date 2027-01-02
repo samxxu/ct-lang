@@ -55,7 +55,7 @@ v1.0 的硬门禁是“**全量语料 FP=0**”（D2 = B+），但仓里只有�
 - [v1 路线 §2.4](../../docs/planning/v1-release-plan.md)（A 的机制 / 证据 / 默认值）
 - [SH-115](sh115-b-plus-strengthening.md)（B+ 强化与默认 `warn`）
 - [SH-117](sh117-j6-local-closeout.md)（同批的 J-6 本仓段证据）
-- [J-6 台账](../../docs/planning/j6-evidence/ledger.md)（P-1.1 基线口径）
+- [J-6 台账](https://github.com/samxxu/ct-governance/blob/main/docs/planning/j6-evidence/ledger.md)（P-1.1 基线口径）
 
 ## 复核（REV，2026-11-24）
 

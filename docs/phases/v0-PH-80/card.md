@@ -69,7 +69,7 @@ U16Str jc = js[0];                 /* UTF-16 code unit 视图，只读 */
 
 ### 1.2 P-7.4 入口证据清单（施工前补齐）
 
-P-7.3 最小切片已 rebase 到 `5736f0d5` 并重放 **16/16**，产物 [`j6-evidence/p73/p73-rebased-5736f0d5.patch`](../../planning/j6-evidence/p73/p73-rebased-5736f0d5.patch)；它替换了旧 `lib/std/Str.h.ct`，只作 S5a 参考，不直接合并。
+P-7.3 最小切片已 rebase 到 `5736f0d5` 并重放 **16/16**，产物 [`j6-evidence/p73/p73-rebased-5736f0d5.patch`](https://github.com/samxxu/ct-governance/blob/main/docs/planning/j6-evidence/p73/p73-rebased-5736f0d5.patch)；它替换了旧 `lib/std/Str.h.ct`，只作 S5a 参考，不直接合并。
 
 | # | 项 | 通过方式 |
 | --- | --- | --- |

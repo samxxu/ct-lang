@@ -14,7 +14,7 @@ version-minor: 79
 > P-7.2 为执行方自评证据；本卡实现按 §5 的本地门禁独立签收。
 > **布局说明**：phase-ID 迁移已执行（DOC-74 / DOC-83，D-019），本卡位于 `docs/phases/v0-PH-79/card.md`。
 > **依据**：[提案 v2](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/pointer-free-v2.md)、[D-011](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-011.md)、
-> [phase 安排](../../planning/pointer-free-phase-plan.md)、[P-7.2 证据](../../planning/j6-evidence/p72/evidence.md)。
+> [phase 安排](../../planning/pointer-free-phase-plan.md)、[P-7.2 证据](https://github.com/samxxu/ct-governance/blob/main/docs/planning/j6-evidence/p72/evidence.md)。
 
 ## 0 卡片字段（冻结）
 
@@ -54,7 +54,7 @@ ro[0] = 1;               /* error：只读切片 */
 
 ### 1.1 原型边界
 
-P-7.2 已证（见 [证据](../../planning/j6-evidence/p72/evidence.md)）：`T[] = {ptr,len}`、数组→切片、子切片、`foreach`、`s[i]` 越界 trap、`s.get(i)`（越界返回 0 指针）、`const T[]` 写硬错、A.4 十类放置、返回局部视图 lint。补丁在 [`j6-evidence/p72/p72.patch`](../../planning/j6-evidence/p72/p72.patch)；已 rebase 到 `ca3354a5` 并重放 **25/25**，产物 [`p72-rebased-ca3354a5.patch`](../../planning/j6-evidence/p72/p72-rebased-ca3354a5.patch)，DEV 可直接移植。
+P-7.2 已证（见 [证据](https://github.com/samxxu/ct-governance/blob/main/docs/planning/j6-evidence/p72/evidence.md)）：`T[] = {ptr,len}`、数组→切片、子切片、`foreach`、`s[i]` 越界 trap、`s.get(i)`（越界返回 0 指针）、`const T[]` 写硬错、A.4 十类放置、返回局部视图 lint。补丁在 [`j6-evidence/p72/p72.patch`](https://github.com/samxxu/ct-governance/blob/main/docs/planning/j6-evidence/p72/p72.patch)；已 rebase 到 `ca3354a5` 并重放 **25/25**，产物 [`p72-rebased-ca3354a5.patch`](https://github.com/samxxu/ct-governance/blob/main/docs/planning/j6-evidence/p72/p72-rebased-ca3354a5.patch)，DEV 可直接移植。
 
 本卡首轮不覆盖（明确不做，避免收口争议）：`s.field[i]` 与 `f().get(i)` 的链式 place；`int[] s; s = a;` 后置赋值；`Vec.as_slice`（需要 pointer+len 构造器，E79 不含）；`box` 的存储语义（v0-PH-81）。这些如要纳入，必须回到本卡改 E79 判据。
 

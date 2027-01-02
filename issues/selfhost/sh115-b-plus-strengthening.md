@@ -47,7 +47,7 @@ v0-PH-85 只把 B 已有的判定（赋值/初值/`return`/`$` 目标/实参）�
 - v0-PH-85 机制（`--check-level=off|warn|error`）；
 - [SH-60](sh60-mct-signature-types-decorative.md)、[LANG-19](../lang/lang-19-function-pointer-call-args-unchecked.md)；
 - [v1-release-plan](../../docs/planning/v1-release-plan.md) §2.4、D2 证据；
-- [J-6 台账](../../docs/planning/j6-evidence/ledger.md)。
+- [J-6 台账](https://github.com/samxxu/ct-governance/blob/main/docs/planning/j6-evidence/ledger.md)。
 
 
 ## 复核（REV，2026-11-23）

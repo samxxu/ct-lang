@@ -45,7 +45,7 @@ C Shim 一等模式）的判断与仓库实际一致；对证据等级（Renode 
 1. **“建议建立 capability registry”已经存在。** 仓库已有
    [capabilities.tsv](../capabilities.tsv)（20 项能力 → spec 节号）、
    [stable-subset.md](../stable-subset.md)（28 条冻结分档）、
-   [J-6 证据台账](../planning/j6-evidence/ledger.md)（34 项）。真正的缺口不是“没有表”，
+   [J-6 证据台账](https://github.com/samxxu/ct-governance/blob/main/docs/planning/j6-evidence/ledger.md)（34 项）。真正的缺口不是“没有表”，
    而是“issue 状态 / 回归测试 / 首个支持版本”还没有并进同一张机器可读表；J-6 正在做前两项。
 
 2. **“C ABI 尚未实现、只停留在讨论”不准确。** `--lib` 与 `.abi.h` 已经实现；当前实现是

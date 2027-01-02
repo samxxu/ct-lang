@@ -13,7 +13,7 @@
 
 ## 进展（2026-11-21）
 
-台账已落 [docs/planning/j6-evidence/ledger.md](../../docs/planning/j6-evidence/ledger.md)：
+台账已落 [docs/planning/j6-evidence/ledger.md](https://github.com/samxxu/ct-governance/blob/main/docs/planning/j6-evidence/ledger.md)：
 
 - 34 行 = P-1.1…P-1.4 / P-2.1…P-2.5 / P-3.1…P-3.8 / P-4.1…P-4.6 /
   P-5.1…P-5.7 / P-6.1…P-6.4（含附录 §C.5 的追加项）；P-7.x 原型与 P-8.1 不进闸门。
@@ -58,7 +58,7 @@ roadmap 自标“J-6 未过”；J-3/J-4/J-5 也缺逐张核对。
 
 **已落地（HEAD `38cd4ae4`）**：
 
-- [docs/planning/j6-evidence/ledger.md](../../docs/planning/j6-evidence/ledger.md) 34 行
+- [docs/planning/j6-evidence/ledger.md](https://github.com/samxxu/ct-governance/blob/main/docs/planning/j6-evidence/ledger.md) 34 行
   （P-1.1…P-6.4，含 §C.5 追加项），状态枚举四态、最小可判证据非空、`阻塞` 必须写依据；
 - `test/docs/check-docs.py:514` 的 `check_j6_ledger` 对 34 个 ID 做机校，并在 `:678` 接入；
 - 平台结论仍为 **15 已过 / 9 部分 / 5 缺失 / 5 阻塞**（台账头部原文）。
@@ -85,8 +85,8 @@ High。本批不改台账内容，只把状态从笼统 `open` 收敛到 `deferr
 
 | 判据 | 证据 |
 | --- | --- |
-| P-1.2 逐文件 CSV | [p1_2.csv](../../docs/planning/j6-evidence/p1_2.csv)（1381 行 + 表头，6 列）；生成器 [gen_p1_2.py](../../docs/planning/j6-evidence/gen_p1_2.py)，命令：`python3 docs/planning/j6-evidence/gen_p1_2.py > docs/planning/j6-evidence/p1_2.csv` |
-| P-2.5 全量语料 parse | `selfhost/check-all.sh` 第 8 道：`== summary: 1581 passed, 0 failed, 5 skipped ==`；编译器源与 `a0ce8ef1` 逐字节相同（`git diff` 0 行），golden 差异见 [goldens-l1-vs-ast.md](../../docs/planning/j6-evidence/goldens-l1-vs-ast.md) |
+| P-1.2 逐文件 CSV | [p1_2.csv](https://github.com/samxxu/ct-governance/blob/main/docs/planning/j6-evidence/p1_2.csv)（1381 行 + 表头，6 列）；生成器 [gen_p1_2.py](https://github.com/samxxu/ct-governance/blob/main/docs/planning/j6-evidence/gen_p1_2.py)，命令：`python3 docs/planning/j6-evidence/gen_p1_2.py > docs/planning/j6-evidence/p1_2.csv` |
+| P-2.5 全量语料 parse | `selfhost/check-all.sh` 第 8 道：`== summary: 1581 passed, 0 failed, 5 skipped ==`；编译器源与 `a0ce8ef1` 逐字节相同（`git diff` 0 行），golden 差异见 [goldens-l1-vs-ast.md](https://github.com/samxxu/ct-governance/blob/main/docs/planning/j6-evidence/goldens-l1-vs-ast.md) |
 | P-3.7 U16 工厂 | `test/ast/p80_methods/prog.ct` + `prog.expected.out` 第 38–41 行（`from_utf8` / `from_utf16` / `String.from_utf16` / `to_utf8` / `to_utf16`） |
 | P-3.8 U16 方法集 | `p80_methods` 期望输出第 16–21 行（越界 / 负下标 / `get(99)` 空视图）；`neg_u16_write.ct` 写硬错 |
 | P-4.3 `Str` 逃逸 lint | `test/ast/p106_str_escape.sh`（SH-106 verified），接入 `selfhost/check-ast.sh:1354` |

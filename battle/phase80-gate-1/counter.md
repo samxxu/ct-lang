@@ -70,7 +70,7 @@
 | G-22 | [docs/proposals/pointer-free-v2.md:187](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/pointer-free-v2.md#L187) | 「S5 全量原型在 **S5 施工卡开工前**补齐」 | 「施工卡开工前」= 实现之前 |
 | G-23 | [docs/proposals/pointer-free-v2.md:272](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/pointer-free-v2.md#L272) | 「P-7.4 \| S5 全量（**施工前**）\| A.3 全绿；跨仓 dry-run」 | P-7.4 的定义自带「施工前」 |
 | G-24 | [docs/proposals/pointer-free-v2.md:273](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/pointer-free-v2.md#L273) | 「P-7.5 \| S1 `box/new`（最后）\| 句柄协议复用；`new` 仅具名 struct」 | P-7.5 是 PH-81 的原型门槛 |
-| G-25 | [docs/planning/j6-evidence/p73/evidence.md:281](../../docs/planning/j6-evidence/p73/evidence.md#L281) | 「P-7.4 在 S5 施工卡前补齐」 | 证据报告的执行者也这样收口 |
+| G-25 | [docs/planning/j6-evidence/p73/evidence.md:281](https://github.com/samxxu/ct-governance/blob/main/docs/planning/j6-evidence/p73/evidence.md#L281) | 「P-7.4 在 S5 施工卡前补齐」 | 证据报告的执行者也这样收口 |
 
 ### 1.5 硬门的读法
 
@@ -103,12 +103,12 @@ P-7.4 留在 S5b/收口门，这是对**收口门**的尊重；但卡头写的�
 - 旧 `Str` 的公开 ABI 是 `{ char *data; int len; }` + `impl Drop` 释放 buffer + `release()` 置
   `data=0,len=-1`（[language-spec.md:2594](../../docs/language-spec.md#456-drop-与长度前缀字符串-strphase-36仅-ct-ast)、
   [lib/std/Str.h.ct:18](../../lib/core/Str.h.ct#L18)）；新 `String` 是 16 字节句柄 + 隐藏 8 字节
-  `{refs,aux}` 头（[docs/planning/j6-evidence/p73/evidence.md:222](../../docs/planning/j6-evidence/p73/evidence.md#L222)、提案 Q4），
+  `{refs,aux}` 头（[docs/planning/j6-evidence/p73/evidence.md:222](https://github.com/samxxu/ct-governance/blob/main/docs/planning/j6-evidence/p73/evidence.md#L222)、提案 Q4），
   `ptr` 指向头之后。**同样是 16 字节，指针语义与释放契约不同**：旧代码若直接读写 `s.data`、
   手工拼 `Str`，或依赖 `str_c_str`/`str_slice` 的调用点，都不是「换一个类型名」能覆盖的。
 - P-7.4-1 的 `.data` 类型尚未裁定。p73 的原型把它做成只读 `Str` 视图，并明说这是相对提案拼写的
   偏离：「P-7.4 需要决定最终是 `const char *` + lint，还是保留视图类型」
-  （[docs/planning/j6-evidence/p73/evidence.md:247](../../docs/planning/j6-evidence/p73/evidence.md#L247)）。若 S5a 先落 `p80_cstr`，
+  （[docs/planning/j6-evidence/p73/evidence.md:247](https://github.com/samxxu/ct-governance/blob/main/docs/planning/j6-evidence/p73/evidence.md#L247)）。若 S5a 先落 `p80_cstr`，
   这个未裁定的类型就会在 Emitter/TypeCheck 里定形；以后改裁定 = 重发所有字面量静态块
   （p73 实测每块 `8 + sizeof(literal)` 字节）+ C 边界 + golden 全量回流。v0.x 内的 ABI 决定是
   单向门，先落代码等于把单向门提前关上。
@@ -123,7 +123,7 @@ P-7.4 留在 S5b/收口门，这是对**收口门**的尊重；但卡头写的�
 ### 2.2 自动 retain：没有判据，复制语义悬空
 
 - p73 的 A.3.2 只到显式协议：「按值传参/返回/字段赋值是普通 struct 拷贝，**不会自动 retain**；
-  调用方要用 `copy()`/`retain()`」（[docs/planning/j6-evidence/p73/evidence.md:243](../../docs/planning/j6-evidence/p73/evidence.md#L243)）。
+  调用方要用 `copy()`/`retain()`」（[docs/planning/j6-evidence/p73/evidence.md:243](https://github.com/samxxu/ct-governance/blob/main/docs/planning/j6-evidence/p73/evidence.md#L243)）。
   A.3.2 的判据却要求「参数/返回/字段/`Vec<String>`/`box<String>` refcount 轨迹」
   （[docs/proposals/pointer-free-v2.md:228](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/pointer-free-v2.md#L228)）。
 - PH-80 卡的退出判据 **E80-1…E80-8 没有任何一条提到 retain/复制协议**（E1-5：`retain` 在卡面
@@ -136,14 +136,14 @@ P-7.4 留在 S5b/收口门，这是对**收口门**的尊重；但卡头写的�
     drop 会二次释放，除非 release 另有守卫；
   - 选「自动 retain」→ 需要参数/返回/字段的 move/copy glue，正是 p73 §8 说「会引入 move/copy
     语义，不能在当前最小切片里诚实声称」的那部分
-    （[docs/planning/j6-evidence/p73/evidence.md:263](../../docs/planning/j6-evidence/p73/evidence.md#L263)）。
+    （[docs/planning/j6-evidence/p73/evidence.md:263](https://github.com/samxxu/ct-governance/blob/main/docs/planning/j6-evidence/p73/evidence.md#L263)）。
 - 这不是风格问题：这三种选择都是用户可见的所有权契约。P-7.4-7 就是为它设的证据门；跳过它，
   S5a 交付的是一个「有 `Drop`、但复制协议未定义」的公开类型。
 
 ### 2.3 UTF-16：占位类型变成产品类型
 
 - p73 的 `U16String` 是**占位**：「没有 UTF-16 值、工厂或方法；只保留『隐式字面量转换 = 硬错』
-  的负例」（[docs/planning/j6-evidence/p73/evidence.md:251](../../docs/planning/j6-evidence/p73/evidence.md#L251)）；patch 里就是一个
+  的负例」（[docs/planning/j6-evidence/p73/evidence.md:251](https://github.com/samxxu/ct-governance/blob/main/docs/planning/j6-evidence/p73/evidence.md#L251)）；patch 里就是一个
   `{ char *ptr; int len; }` 的 nominal struct（E1-9），`from_utf8` 只出现在错误消息里。
 - PH-80 的退出判据要求 `U16String` **仅工厂**、`U16String[i]` 只读单 code unit、U16 核心 JS 方法
   snake_case（[phase80.md:88-92](../../docs/design/phase80.md#L88-L92)），P-7.4-5 要求「UTF-8
@@ -156,11 +156,11 @@ P-7.4 留在 S5b/收口门，这是对**收口门**的尊重；但卡头写的�
 
 - p73 是**替换** `lib/std/Str.h.ct`，不是并存：「旧 owning `Str`、`str_from`/`str_slice` 等函数、
   `Map<Str,V>` 的 key 块都不再存在……既有测试套件没有全绿」
-  （[docs/planning/j6-evidence/p73/evidence.md:242](../../docs/planning/j6-evidence/p73/evidence.md#L242)）；报告自己写「只作 PH-80 参考，
-  不直接当 S5a 合并」（[docs/planning/j6-evidence/p73/evidence.md:289](../../docs/planning/j6-evidence/p73/evidence.md#L289)）。
+  （[docs/planning/j6-evidence/p73/evidence.md:242](https://github.com/samxxu/ct-governance/blob/main/docs/planning/j6-evidence/p73/evidence.md#L242)）；报告自己写「只作 PH-80 参考，
+  不直接当 S5a 合并」（[docs/planning/j6-evidence/p73/evidence.md:289](https://github.com/samxxu/ct-governance/blob/main/docs/planning/j6-evidence/p73/evidence.md#L289)）。
   本仓 tracked `.ct` 里 21 个文件提到 `Str`、12 个调用 `str_slice`/`str_from`/`str_concat`、
   7 个使用 `Map<Str, …>`（E1-8）。这些就是 P-7.4-2/3/4 要逐项记录的对象。
-- P-3.6 跨仓 dry-run 完全未做（[docs/planning/j6-evidence/p73/evidence.md:227](../../docs/planning/j6-evidence/p73/evidence.md#L227)），
+- P-3.6 跨仓 dry-run 完全未做（[docs/planning/j6-evidence/p73/evidence.md:227](https://github.com/samxxu/ct-governance/blob/main/docs/planning/j6-evidence/p73/evidence.md#L227)），
   而 P-7.4-6 要的正是外部消费者 dry-run；`std::str::String` 又是
   外部 `std` 包提供的 trait（[lib/std/README.md:10](../../lib/core/README.md#L10)），仓内已有消费者
   `import std::str::String`（[examples/wave1-demo/src/main.ct:7](../../examples/wave1-demo/src/main.ct#L7)）。
@@ -198,7 +198,7 @@ P-7.4 留在 S5b/收口门，这是对**收口门**的尊重；但卡头写的�
 
 - p73 自己就是原型方法的样板：`git archive` 到 `/tmp/p73`、在那里打 patch、跑
   `test/p73/run.sh`，主仓只落报告与 patch、不改源码
-  （[docs/planning/j6-evidence/p73/evidence.md:47-52](../../docs/planning/j6-evidence/p73/evidence.md#L47-L52)）。P-7.4 的
+  （[docs/planning/j6-evidence/p73/evidence.md:47-52](https://github.com/samxxu/ct-governance/blob/main/docs/planning/j6-evidence/p73/evidence.md#L47-L52)）。P-7.4 的
   参数/返回/字段自动 retain、`Map<...,String>`、旧 `Str` 并存、跨仓 dry-run，都能用同一方法在
   隔离副本里产出原始输出；**6/7 项不依赖 PH-81**。
 - 唯一在定义上依赖 PH-81 的，是 A.3.2 里的 `box<String>` 子项
@@ -426,12 +426,12 @@ P-7.4 的参数/返回/字段 retain、旧 `Str` 并存、`Map<String>`、跨仓
 - 提案/证据「施工前」：[docs/proposals/pointer-free-v2.md:187](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/pointer-free-v2.md#L187)、
   [:272](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/pointer-free-v2.md#L272)、
   [:273](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/pointer-free-v2.md#L273)；
-  [docs/planning/j6-evidence/p73/evidence.md:281](../../docs/planning/j6-evidence/p73/evidence.md#L281)。
-- 缺口：自动 retain [docs/planning/j6-evidence/p73/evidence.md:243](../../docs/planning/j6-evidence/p73/evidence.md#L243)；
-  `.data` 未裁定 [docs/planning/j6-evidence/p73/evidence.md:247](../../docs/planning/j6-evidence/p73/evidence.md#L247)；
-  UTF-16 占位 [docs/planning/j6-evidence/p73/evidence.md:251](../../docs/planning/j6-evidence/p73/evidence.md#L251)；
-  旧 `Str` 替换 [docs/planning/j6-evidence/p73/evidence.md:242](../../docs/planning/j6-evidence/p73/evidence.md#L242)；
-  「不直接当 S5a 合并」[docs/planning/j6-evidence/p73/evidence.md:289](../../docs/planning/j6-evidence/p73/evidence.md#L289)。
+  [docs/planning/j6-evidence/p73/evidence.md:281](https://github.com/samxxu/ct-governance/blob/main/docs/planning/j6-evidence/p73/evidence.md#L281)。
+- 缺口：自动 retain [docs/planning/j6-evidence/p73/evidence.md:243](https://github.com/samxxu/ct-governance/blob/main/docs/planning/j6-evidence/p73/evidence.md#L243)；
+  `.data` 未裁定 [docs/planning/j6-evidence/p73/evidence.md:247](https://github.com/samxxu/ct-governance/blob/main/docs/planning/j6-evidence/p73/evidence.md#L247)；
+  UTF-16 占位 [docs/planning/j6-evidence/p73/evidence.md:251](https://github.com/samxxu/ct-governance/blob/main/docs/planning/j6-evidence/p73/evidence.md#L251)；
+  旧 `Str` 替换 [docs/planning/j6-evidence/p73/evidence.md:242](https://github.com/samxxu/ct-governance/blob/main/docs/planning/j6-evidence/p73/evidence.md#L242)；
+  「不直接当 S5a 合并」[docs/planning/j6-evidence/p73/evidence.md:289](https://github.com/samxxu/ct-governance/blob/main/docs/planning/j6-evidence/p73/evidence.md#L289)。
 - 命名/迁移：[language-spec.md:2596](../../docs/language-spec.md#456-drop-与长度前缀字符串-strphase-36仅-ct-ast)、
   [lib/std/README.md:10](../../lib/core/README.md#L10)、
   [examples/wave1-demo/src/main.ct:7](../../examples/wave1-demo/src/main.ct#L7)。
@@ -440,14 +440,14 @@ P-7.4 的参数/返回/字段 retain、旧 `Str` 并存、`Map<String>`、跨仓
 **不利于己方（本席主动列出，不回避）**：
 
 1. **P-7.3 不是零基础。** A.3.1（16 字节句柄 + 8 字节头）与 A.3.3（字面量/immortal/Drop）已通过，
-   6 正 6 负 + ASan + build 模式 16/16（[docs/planning/j6-evidence/p73/evidence.md:13](../../docs/planning/j6-evidence/p73/evidence.md#L13)）；
+   6 正 6 负 + ASan + build 模式 16/16（[docs/planning/j6-evidence/p73/evidence.md:13](https://github.com/samxxu/ct-governance/blob/main/docs/planning/j6-evidence/p73/evidence.md#L13)）；
    S5a 的布局、字面量、不可变下标、`.data`/`cstr` 核心行为已有实测底本。本席若声称「S5a 全部未证」
    就是错的；B 只主张「未证的那部分（自动 retain/U16/并存/迁移）不能靠先落代码补」。
 2. **卡内 §1.1 确实支持 A 的读法。** [phase80.md:53](../../docs/design/phase80.md#L53) 逐字写
    S5a 入口 =「P-7.3；PH-79 收口」。B 的读法依赖卡头/§1.2/plan/提案整体优先；这是本席最薄的一处，
    若裁判按「§1.1 是 task 级具体条款」判，B 在 PH-80 上输（F-1）。
 3. **`.data`/`cstr` 已被原型部分验证。** `p80_cstr` 的核心行为（只读、子视图、`cstr()` 补 NUL、
-   4 个负例）在 p73 已有原始输出（[docs/planning/j6-evidence/p73/evidence.md:225](../../docs/planning/j6-evidence/p73/evidence.md#L225)），
+   4 个负例）在 p73 已有原始输出（[docs/planning/j6-evidence/p73/evidence.md:225](https://github.com/samxxu/ct-governance/blob/main/docs/planning/j6-evidence/p73/evidence.md#L225)），
    所以 §2.1 是「裁定缺失」风险，不是「能力未证」风险。B 不夸大。
 4. **PH-81 的关键字风险很可能很低，但未测。** tracked `.ct` 中命中 `new` 的 16 个文件里，
    抽查到的非注释样本是英文注释（E1-8；示例 [lib/std/Str.h.ct:68](../../lib/core/Str.h.ct#L68)）；
@@ -471,7 +471,7 @@ P-7.4 的参数/返回/字段 retain、旧 `Str` 并存、`Map<String>`、跨仓
 
 | 项 | 量化 | 出处 |
 | --- | --- | --- |
-| 参考改动面 | P-7.3 patch：8 文件、+560/−111；同批 parse/emit 目录在 `5736f0d5..HEAD` 已 +1028/−16；3 个文件冲突 | E1-6、[docs/planning/j6-evidence/p73/evidence.md:288](../../docs/planning/j6-evidence/p73/evidence.md#L288) |
+| 参考改动面 | P-7.3 patch：8 文件、+560/−111；同批 parse/emit 目录在 `5736f0d5..HEAD` 已 +1028/−16；3 个文件冲突 | E1-6、[docs/planning/j6-evidence/p73/evidence.md:288](https://github.com/samxxu/ct-governance/blob/main/docs/planning/j6-evidence/p73/evidence.md#L288) |
 | 迁移语料面 | 21 个 tracked `.ct` 提到 `Str`；12 个调用 `str_slice`/`str_from`/`str_concat`；7 个使用 `Map<Str, …>` | E1-8 |
 | 门禁/版本面 | `check-all` 11 道硬门；5 处 `CTC_VERSION`；`test/ast` 404 个目录；E80-1…8 | `selfhost/check-all.sh`、E1-5 |
 | P-7.4 待补工作 | 7 项：1 项 `.data` decision；4 项隔离副本原型（旧 `Str` 并存、测试迁移清单、`Map`/`str_*` 命名、跨仓 dry-run）；1 项 UTF-8/U16 API 全量清单；1 项 A.3 全量 ASan（其中 `box<String>` 子项待 PH-81 回填） | [phase80.md:62-68](../../docs/design/phase80.md#L62-L68)、[docs/proposals/pointer-free-v2.md:228](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/pointer-free-v2.md#L228) |

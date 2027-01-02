@@ -2,7 +2,7 @@
 
 本目录是 `ct-ast` 发射器的**静态期望**，每个 `test/cases/*.ct` 对应一份 `<case>.c`。
 它不是 L1 的 `.expected.c`：两代发射器在注释丢弃、`const` vtable、指针空格、
-前向声明与原型位置上不同（见 [goldens-l1-vs-ast.md](../../../docs/planning/j6-evidence/goldens-l1-vs-ast.md)）。
+前向声明与原型位置上不同（见 [goldens-l1-vs-ast.md](https://github.com/samxxu/ct-governance/blob/main/docs/planning/j6-evidence/goldens-l1-vs-ast.md)）。
 本门禁不读 `selfhost/l1` / `selfhost/l2`，L1/L2 退役后仍可独立运行。
 
 ## 生成

@@ -72,8 +72,8 @@ S5a 的入口是 P-7.3 + PH-79 收口，P-7.4 是 S5b 与收口的门。plan 明
 
 **结论：足以支撑「开工」，不足以支撑「收口」。** P-7.3 的硬断言已实测：`String`/`Str` 16 字节、
 头 8 字节、`refs=-1`、Drop/ASan、不可变下标、`.data`/`cstr` 负例，6 正 6 负 16/16
-（[docs/planning/j6-evidence/p73/evidence.md:13](../../docs/planning/j6-evidence/p73/evidence.md#L13)、
-[:107](../../docs/planning/j6-evidence/p73/evidence.md#L107)）。S5a 的剩余项是 U16、方法集、
+（[docs/planning/j6-evidence/p73/evidence.md:13](https://github.com/samxxu/ct-governance/blob/main/docs/planning/j6-evidence/p73/evidence.md#L13)、
+[:107](https://github.com/samxxu/ct-governance/blob/main/docs/planning/j6-evidence/p73/evidence.md#L107)）。S5a 的剩余项是 U16、方法集、
 字面量期望类型绑定——与已验证部分同构，不是未知机制。
 **但入口证据自身已过期**：`git apply --check` 在当前 HEAD 失败（3 个文件冲突，E1-4），
 即「P-7.3 已过」只在 `5736f0d5` 上成立。故 K-2 是 A 的第一条义务，不是附加项。
@@ -273,10 +273,10 @@ $ awk 'NR>=13&&NR<=18||NR==107{printf "%d:%s\n", NR, $0}' docs/planning/j6-evide
    [:63](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-011.md#L63)：证据任务全部完成后才决定是否开第一张施工卡。
 4. [docs/proposals/pointer-free-v2.md:272](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/pointer-free-v2.md#L272)、[:187](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/pointer-free-v2.md#L187)：
    P-7.4 =「S5 全量（施工前）」；「S5 全量原型在 S5 施工卡开工前补齐」。
-5. [docs/planning/j6-evidence/p73/evidence.md:281](../../docs/planning/j6-evidence/p73/evidence.md#L281)：「P-7.4 在 S5 施工卡前补齐」；
-   [:18](../../docs/planning/j6-evidence/p73/evidence.md#L18)：「不能据此把 A.3 全量或 P-7.4 记为通过」。
+5. [docs/planning/j6-evidence/p73/evidence.md:281](https://github.com/samxxu/ct-governance/blob/main/docs/planning/j6-evidence/p73/evidence.md#L281)：「P-7.4 在 S5 施工卡前补齐」；
+   [:18](https://github.com/samxxu/ct-governance/blob/main/docs/planning/j6-evidence/p73/evidence.md#L18)：「不能据此把 A.3 全量或 P-7.4 记为通过」。
 6. E1-4：P-7.3 patch 在 `6665f01a` 上不能无冲突重放，且 A.3.2 只到显式协议
-   （[docs/planning/j6-evidence/p73/evidence.md:223](../../docs/planning/j6-evidence/p73/evidence.md#L223)）——「入口已过」
+   （[docs/planning/j6-evidence/p73/evidence.md:223](https://github.com/samxxu/ct-governance/blob/main/docs/planning/j6-evidence/p73/evidence.md#L223)）——「入口已过」
    的时效与覆盖面都弱于卡头措辞。
 
 ## E3 — 可证伪预测
@@ -320,8 +320,8 @@ $ awk 'NR>=13&&NR<=18||NR==107{printf "%d:%s\n", NR, $0}' docs/planning/j6-evide
    PH-79「不要求 J-6 全量」见 [:26](../../docs/planning/pointer-free-phase-plan.md#L26)）。裁判若不追认这两张卡的开工，
    规则对同类事实不可预期；若追认，就应给出与 A 相同的阶段化解释。
 2. **让步**：P-7.3 的证据不覆盖 P-7.4，也不能覆盖旧 `Str` 并存与自动 retain
-   （[docs/planning/j6-evidence/p73/evidence.md:18](../../docs/planning/j6-evidence/p73/evidence.md#L18)、
-   [:223](../../docs/planning/j6-evidence/p73/evidence.md#L223)）。本席不声称 S5a 一开工就已达标，
+   （[docs/planning/j6-evidence/p73/evidence.md:18](https://github.com/samxxu/ct-governance/blob/main/docs/planning/j6-evidence/p73/evidence.md#L18)、
+   [:223](https://github.com/samxxu/ct-governance/blob/main/docs/planning/j6-evidence/p73/evidence.md#L223)）。本席不声称 S5a 一开工就已达标，
    只声称它产出的正是 P-7.4 缺的那部分证据，且 E80-7 会拦住提前收口。
 3. **B 不可执行**：B 的门槛含 P-7.4-7 → A.3.2 → `box<String>` → PH-81 → PH-80 收口，
    成环（E1-6、J-3）。一个永远无法满足的门槛不是门槛；B 必须阶段化，阶段化后即 A。
