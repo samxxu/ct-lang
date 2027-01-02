@@ -440,17 +440,19 @@ methods LverNs2 {
     if (!nm) return 0;
     if (strncmp(nm, "_ct_", 4) != 0) return 0;
     p = nm + 4;
-    if (strncmp(p, "tmp", 3) == 0) p += 3;
-    else if (strncmp(p, "recv", 4) == 0) p += 4;
-    else if (strncmp(p, "opt", 3) == 0) p += 3;
-    else if (strncmp(p, "retval", 6) == 0) p += 6;
-    else if (strncmp(p, "ret", 3) == 0) p += 3;
-    else if (strncmp(p, "sret", 4) == 0) p += 4;
-    else if (strncmp(p, "new", 3) == 0) p += 3;
-    else if (*p == 'q') p += 1;
-    else if (strncmp(p, "match", 5) == 0) p += 5;
-    else if (strncmp(p, "sold", 4) == 0) p += 4;
-    else return 0;
+    match (1) {
+        1 if strncmp(p, "tmp", 3) == 0 => { p += 3; }
+        1 if strncmp(p, "recv", 4) == 0 => { p += 4; }
+        1 if strncmp(p, "opt", 3) == 0 => { p += 3; }
+        1 if strncmp(p, "retval", 6) == 0 => { p += 6; }
+        1 if strncmp(p, "ret", 3) == 0 => { p += 3; }
+        1 if strncmp(p, "sret", 4) == 0 => { p += 4; }
+        1 if strncmp(p, "new", 3) == 0 => { p += 3; }
+        1 if *p == 'q' => { p += 1; }
+        1 if strncmp(p, "match", 5) == 0 => { p += 5; }
+        1 if strncmp(p, "sold", 4) == 0 => { p += 4; }
+        _ => { return 0; }
+    }
     if (!*p) return 0;
     while (*p) {
         if (*p < '0' || *p > '9') return 0;
@@ -525,12 +527,16 @@ methods LverNs2 {
             if (f->blocks[j] <= 0 || f->blocks[j] > l->nblocks) continue;
             b = &l->blocks[f->blocks[j] - 1];
             if (b->ret_temp <= 0) continue;
-            if (b->ret_temp > l->ntemps) {
-                self->owner->lfail(l, b->span.file, source::PosNs::new(b->span.line, b->span.col), "E-IR-105",
-                      "a return names a temporary that does not exist");
-            } else if (l->temps[b->ret_temp - 1].decl_block != b->id) {
-                self->owner->lfail(l, b->span.file, source::PosNs::new(b->span.line, b->span.col), "E-IR-105",
-                      "a temporary is used outside its declaring block");
+            match (1) {
+                1 if b->ret_temp > l->ntemps => {
+                    self->owner->lfail(l, b->span.file, source::PosNs::new(b->span.line, b->span.col), "E-IR-105",
+                          "a return names a temporary that does not exist");
+                }
+                1 if l->temps[b->ret_temp - 1].decl_block != b->id => {
+                    self->owner->lfail(l, b->span.file, source::PosNs::new(b->span.line, b->span.col), "E-IR-105",
+                          "a temporary is used outside its declaring block");
+                }
+                _ => { }
             }
         }
     }
@@ -712,14 +718,18 @@ methods LverNs2 {
                 if (b->stmts[k] <= 0 || b->stmts[k] > l->nstmts) continue;
                 s = &l->stmts[b->stmts[k] - 1];
                 if (s->body.tag != LS_JUMP) continue;
-                if (s->body.u.Jump.j.target <= 0 || s->body.u.Jump.j.target > l->nblocks) {
-                    self->owner->lfail(l, s->span.file, source::PosNs::new(s->span.line, s->span.col),
-                          "E-IR-109", "jump target block does not exist");
-                } else if (!self->owner->lver_loop_kind(l->blocks[s->body.u.Jump.j.target - 1].kind)
-                           && !(l->blocks[s->body.u.Jump.j.target - 1].kind == LB_SWITCH
-                                && s->body.u.Jump.j.aux == LJ_BREAK)) {
-                    self->owner->lfail(l, s->span.file, source::PosNs::new(s->span.line, s->span.col),
-                          "E-IR-109", "break/continue targets a non-loop block");
+                match (1) {
+                    1 if s->body.u.Jump.j.target <= 0 || s->body.u.Jump.j.target > l->nblocks => {
+                        self->owner->lfail(l, s->span.file, source::PosNs::new(s->span.line, s->span.col),
+                              "E-IR-109", "jump target block does not exist");
+                    }
+                    1 if self->owner->lver_loop_kind(l->blocks[s->body.u.Jump.j.target - 1].kind) => { }
+                    1 if l->blocks[s->body.u.Jump.j.target - 1].kind == LB_SWITCH
+                           && s->body.u.Jump.j.aux == LJ_BREAK => { }
+                    _ => {
+                        self->owner->lfail(l, s->span.file, source::PosNs::new(s->span.line, s->span.col),
+                              "E-IR-109", "break/continue targets a non-loop block");
+                    }
                 }
             }
         }
