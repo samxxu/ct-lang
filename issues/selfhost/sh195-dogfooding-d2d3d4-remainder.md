@@ -2129,3 +2129,25 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
   `ws-scope` 全绿（域 W1）。
 - 同批修：解掉 `7c94ae706` 误提交的冲突标记（`selfhost/check-ast.sh` 与卡面保留
   D3S-GRAMMAR + D3S-SYMSEM 两段），恢复 gate 8 可执行。
+
+## D3 战役收口（SH195-D3，2027-01-02，D-136 批清分片）
+
+- 队列行所写「余量散簇约 62 处」与 `SH195-D3-GRAMMAR`（grammar 135）/`SH195-D3-PM`
+  （StmtMatch 43 + Parser 29）同为 2026-12-14 分析期旧数；D3 的 `snprintf` 已在切片
+  ①–⑫ 清零（2026-12-27 收口，命名输出逐字节夹具 `test/gates/sh195_d3_named_output.sh`
+  入 `check-ast` gate 8），HEAD 复核 `dogfood_metrics --print-main` 16 域 `snprintf=0`，
+  `libc-ratchet` 亦 `snprintf=0`。本行无源码改动。
+- `strcmp` 池（SH-194 基线 1,442）分片补录已在队列行 `SH195-D3S-*`（GRAMMAR/EMIT/
+  SYMSEM/PKGCLI/IR/MISC）；已收口 GRAMMAR/SYMSEM/MISC，余量按 Mode 3 干净调用点实测
+  726：emit 273 + build 104、pkg 137 + cli 79、tir 75 + lir 58，分别由 `SH195-D3S-EMIT`
+  （W4）、`SH195-D3S-PKGCLI`（W6）、`SH195-D3S-IR`（W3）承接，**不在此处 sweep**。
+- 验证：`sh test/gates/d3_snprintf_zero.sh .` → `d3_snprintf_zero: OK (all 16 domains
+  snprintf=0)`；`d3_grammar_snprintf{,2,3,4}.sh` / `d3_emit_snprintf{,2}.sh` /
+  `d3_lir_snprintf.sh` / `d3_plain_copy.sh` / `d3_formatted_copy.sh` / `d3_dead_wrappers.sh` /
+  `d3_diag_snprintf.sh` 全 OK；`sh selfhost/seed-ct.sh build /tmp/ct-ast-sh195` 后
+  `sh test/gates/sh195_d3_named_output.sh /tmp/ct-ast-sh195 .` → `3 golden corpora
+  byte-identical`。
+- 门禁：`bash tools/check.sh ratchets` 全绿（charstr 6816 / libc `strcmp=726`、
+  `realloc=17`、`snprintf=0`；d2-tags B=7 C=10；ADT/trait-name 绿）、`dogfood_metrics
+  --check` 绿、`fmt-lock` 绿；`g0/g1/g2/g4/g6/g8/g9`、`ws-scope` 全绿。
+- 纯文档 + 台账，未改编译器源码，无需 seed/golden 重签。

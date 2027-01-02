@@ -50,7 +50,7 @@ SH195-D4A-STMT	issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md	D4a：Stmt/S
 SH195-D4A	issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md	D4a 战役收口：全域片 done + 余量约 464 处分片补录 + 合并窗收（D4b 语义另卡 LANG-80-D4B）	01-02起（随批）	SH195-D4A-STMT	0	low	multi
 SH195-D3-GRAMMAR	issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md	D3 命名构建：grammar 簇 snprintf 135 处（命名输出逐字节不变，SH-194 口径）	01-02起（随批）	FMT-LOCK2	1	low	W1
 SH195-D3-PM	issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md	D3：StmtMatch 43 + Parser 29 处	01-02起（随批）	FMT-LOCK2	1	low	W1
-SH195-D3	issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md	D3 战役收口：余量散簇约 62 处 + strcmp 1,442→Str::eq 池分片补录 + 合并窗收	01-02起（随批）	SH195-D3-PM	0	low	multi
+SH195-D3	issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md	D3 战役收口：余量散簇约 62 处 + strcmp 1,442→Str::eq 池分片补录 + 合并窗收	01-02起（随批）	SH195-D3-PM	1	low	multi
 SH195-D2-SYMBOLS	issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md	D2 容器化：Symbols 15 处 27 增长点（D-045 保留 6 row 裸数组不动；D-83 射程：A 档元素数组）	01-02起（随批）	FMT-LOCK2	1	low	W2
 SH195-D2-EMIT	issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md	D2：EmitWriters 7 处	01-02起（随批）	FMT-LOCK2	0	low	W4
 SH195-D2	issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md	D2 战役收口：余量散簇约 72 处分片补录 + 合并窗收（Arena 池=TIR/LIR/Symbols stride 永久射程外）	01-02起（随批）	SH195-D2-EMIT	0	low	multi
