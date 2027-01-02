@@ -33,7 +33,7 @@ int ct_semantics_TypeInitRewriteNs_tc_type_has_array_init(struct semantics_TypeC
 int ct_semantics_TypeInitRewriteNs_tc_init_item_text(struct semantics_TypeCheck * self_, const char * stype, const char * item, char * out, int cap);
 int ct_semantics_TypeInitRewriteNs_tc_rewrite_init_names(struct semantics_TypeCheck * self_, const char * in, char * out, int cap);
 int ct_semantics_TypeInitRewriteNs_tc_rewrite_init_text(struct semantics_TypeCheck * self_, const char * stype, const char * raw, char * * out, int * ocap);
-/* selfhost/ct-ast/semantics/TypeInitRewrite.type.ct:505 */
+/* selfhost/ct-ast/semantics/TypeInitRewrite.type.ct:520 */
 static int ct_semantics_TypeInitRewriteNs_semantics_ct_TypeInitRewriteOps_tc_needs_init_rec(void *self, struct semantics_TypeCheck * self_, const char * type) {
     struct semantics_TypeInitRewriteNs *_self = self;
     const char * base;
@@ -347,12 +347,27 @@ int ct_semantics_TypeInitRewriteNs_tc_rewrite_init_names(struct semantics_TypeCh
             out[w] = c;
             w++;
             i++;
-            if (((c == '.') || (c == '>')))             {
-                last = ((c == '.') ? "." : ">");
+            int _ct_match783 __attribute__((unused)) = (1);
+            int _ct_matched783 __attribute__((unused)) = 0;
+            if (!_ct_matched783 && (_ct_match783 == 1)) {
+                if (((c == '.') || (c == '>'))) {
+                    _ct_matched783 = 1;
+                                        {
+                        last = ((c == '.') ? "." : ">");
+                    }
+                }
             }
-            else             {
-                if (((((c != ' ') && (c != '\t')) && (c != '\n')) && (c != '\r')))                 {
-                    last = "";
+            if (!_ct_matched783 && (_ct_match783 == 1)) {
+                if (((((c != ' ') && (c != '\t')) && (c != '\n')) && (c != '\r'))) {
+                    _ct_matched783 = 1;
+                                        {
+                        last = "";
+                    }
+                }
+            }
+            if (!_ct_matched783 && (1)) {
+                _ct_matched783 = 1;
+                                {
                 }
             }
             continue;
@@ -401,12 +416,27 @@ int ct_semantics_TypeInitRewriteNs_tc_rewrite_init_names(struct semantics_TypeCh
             if ((!ct_Str_eq(ct_Str_from_char_str(w11_fns_116->__symbols_fnops_vptr->fn_at(w11_fns_116, fi)->name), ct_Str_from_char_str(id))))             {
                 continue;
             }
-            if (fn_hits == 0)             {
-                fn_cn = w11_fns_116->__symbols_fnops_vptr->fn_at(w11_fns_116, fi)->cname;
+            int _ct_match784 __attribute__((unused)) = (1);
+            int _ct_matched784 __attribute__((unused)) = 0;
+            if (!_ct_matched784 && (_ct_match784 == 1)) {
+                if ((fn_hits == 0)) {
+                    _ct_matched784 = 1;
+                                        {
+                        fn_cn = w11_fns_116->__symbols_fnops_vptr->fn_at(w11_fns_116, fi)->cname;
+                    }
+                }
             }
-            else             {
-                if ((!ct_Str_eq(ct_Str_from_char_str(fn_cn), ct_Str_from_char_str(w11_fns_116->__symbols_fnops_vptr->fn_at(w11_fns_116, fi)->cname))))                 {
-                    fn_bad = 1;
+            if (!_ct_matched784 && (_ct_match784 == 1)) {
+                if ((!ct_Str_eq(ct_Str_from_char_str(fn_cn), ct_Str_from_char_str(w11_fns_116->__symbols_fnops_vptr->fn_at(w11_fns_116, fi)->cname)))) {
+                    _ct_matched784 = 1;
+                                        {
+                        fn_bad = 1;
+                    }
+                }
+            }
+            if (!_ct_matched784 && (1)) {
+                _ct_matched784 = 1;
+                                {
                 }
             }
             fn_hits++;
@@ -439,7 +469,7 @@ int ct_semantics_TypeInitRewriteNs_tc_rewrite_init_names(struct semantics_TypeCh
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/TypeInitRewrite.type.ct:315 */
+/* selfhost/ct-ast/semantics/TypeInitRewrite.type.ct:324 */
 static __attribute__((unused)) int ct_semantics_TypeInitRewriteNs_init_text_reserve(char * * buf, int * cap, int need) {
     int ncap;
     char * grown;
@@ -465,7 +495,7 @@ static __attribute__((unused)) int ct_semantics_TypeInitRewriteNs_init_text_rese
     return 0;
 }
 
-/* selfhost/ct-ast/semantics/TypeInitRewrite.type.ct:333 */
+/* selfhost/ct-ast/semantics/TypeInitRewrite.type.ct:342 */
 int ct_semantics_TypeInitRewriteNs_tc_rewrite_init_text(struct semantics_TypeCheck * self_, const char * stype, const char * raw, char * * out, int * ocap) {
     int len;
     int i;
@@ -524,12 +554,27 @@ int ct_semantics_TypeInitRewriteNs_tc_rewrite_init_text(struct semantics_TypeChe
     for (i = 1; i < (len - 1); i++)     {
         char c = raw[i];
         if (in_str)         {
-            if (((c == '\\') && raw[(i + 1)]))             {
-                i++;
+            int _ct_match785 __attribute__((unused)) = (1);
+            int _ct_matched785 __attribute__((unused)) = 0;
+            if (!_ct_matched785 && (_ct_match785 == 1)) {
+                if (((c == '\\') && raw[(i + 1)])) {
+                    _ct_matched785 = 1;
+                                        {
+                        i++;
+                    }
+                }
             }
-            else             {
-                if (c == '"')                 {
-                    in_str = 0;
+            if (!_ct_matched785 && (_ct_match785 == 1)) {
+                if ((c == '"')) {
+                    _ct_matched785 = 1;
+                                        {
+                        in_str = 0;
+                    }
+                }
+            }
+            if (!_ct_matched785 && (1)) {
+                _ct_matched785 = 1;
+                                {
                 }
             }
             continue;
@@ -538,15 +583,28 @@ int ct_semantics_TypeInitRewriteNs_tc_rewrite_init_text(struct semantics_TypeChe
             in_str = 1;
             continue;
         }
-        if ((((c == '{') || (c == '[')) || (c == '(')))         {
-            depth++;
-        }
-        else         {
-            if ((((c == '}') || (c == ']')) || (c == ')')))             {
-                depth--;
+        int _ct_match786 __attribute__((unused)) = (1);
+        int _ct_matched786 __attribute__((unused)) = 0;
+        if (!_ct_matched786 && (_ct_match786 == 1)) {
+            if ((((c == '{') || (c == '[')) || (c == '('))) {
+                _ct_matched786 = 1;
+                                {
+                    depth++;
+                }
             }
-            else             {
-                if (((c == ',') && (depth == 0)))                 {
+        }
+        if (!_ct_matched786 && (_ct_match786 == 1)) {
+            if ((((c == '}') || (c == ']')) || (c == ')'))) {
+                _ct_matched786 = 1;
+                                {
+                    depth--;
+                }
+            }
+        }
+        if (!_ct_matched786 && (_ct_match786 == 1)) {
+            if (((c == ',') && (depth == 0))) {
+                _ct_matched786 = 1;
+                                {
                     seg = (i - start);
                     memcpy(item, (raw + start), (size_t)(seg));
                     item[seg] = 0;
@@ -573,6 +631,11 @@ int ct_semantics_TypeInitRewriteNs_tc_rewrite_init_text(struct semantics_TypeChe
                     strcat(buf, ",");
                     start = (i + 1);
                 }
+            }
+        }
+        if (!_ct_matched786 && (1)) {
+            _ct_matched786 = 1;
+                        {
             }
         }
     }

@@ -62,7 +62,7 @@ static __attribute__((unused)) int ct_symbols_TypeTextNs_tag_prefix(const char *
 
 /* selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:86 */
 
-/* selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:111 */
+/* selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:113 */
 const char * ct_symbols_TypeTextNs_adt_strip_text(const char * in) {
     const char * b;
     size_t n;
@@ -75,29 +75,48 @@ const char * ct_symbols_TypeTextNs_adt_strip_text(const char * in) {
         n--;
     }
     for (; ; )     {
-        if (((n > 6) && (strncmp(b, "const ", 6) == 0)))         {
-            b += 6;
-            n -= 6;
-        }
-        else         {
-            if (((n > 9) && (strncmp(b, "volatile ", 9) == 0)))             {
-                b += 9;
-                n -= 9;
+        int _ct_match32 __attribute__((unused)) = (1);
+        int _ct_matched32 __attribute__((unused)) = 0;
+        if (!_ct_matched32 && (_ct_match32 == 1)) {
+            if (((n > 6) && (strncmp(b, "const ", 6) == 0))) {
+                _ct_matched32 = 1;
+                                {
+                    b += 6;
+                    n -= 6;
+                }
             }
-            else             {
-                if (((n > 7) && (strncmp(b, "struct ", 7) == 0)))                 {
+        }
+        if (!_ct_matched32 && (_ct_match32 == 1)) {
+            if (((n > 9) && (strncmp(b, "volatile ", 9) == 0))) {
+                _ct_matched32 = 1;
+                                {
+                    b += 9;
+                    n -= 9;
+                }
+            }
+        }
+        if (!_ct_matched32 && (_ct_match32 == 1)) {
+            if (((n > 7) && (strncmp(b, "struct ", 7) == 0))) {
+                _ct_matched32 = 1;
+                                {
                     b += 7;
                     n -= 7;
                 }
-                else                 {
-                    if (((n > 6) && (strncmp(b, "union ", 6) == 0)))                     {
-                        b += 6;
-                        n -= 6;
-                    }
-                    else                     {
-                        break;
-                    }
+            }
+        }
+        if (!_ct_matched32 && (_ct_match32 == 1)) {
+            if (((n > 6) && (strncmp(b, "union ", 6) == 0))) {
+                _ct_matched32 = 1;
+                                {
+                    b += 6;
+                    n -= 6;
                 }
+            }
+        }
+        if (!_ct_matched32 && (1)) {
+            _ct_matched32 = 1;
+                        {
+                break;
             }
         }
         while (((n > 0) && (((*b) == ' ') || ((*b) == '\t'))))         {
@@ -108,7 +127,7 @@ const char * ct_symbols_TypeTextNs_adt_strip_text(const char * in) {
     return ct_source_InternNs_intern_len(b, (int)(n));
 }
 
-/* selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:138 */
+/* selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:142 */
 const char * ct_symbols_TypeTextNs_generic_subst_text(const char * in, const char * word, const char * repl) {
     char * buf = 0;
     int cap = 0;
@@ -151,7 +170,7 @@ const char * ct_symbols_TypeTextNs_generic_subst_text(const char * in, const cha
         return (const char *)(0);
 }
 
-/* selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:172 */
+/* selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:176 */
 int ct_symbols_TypeTextNs_type_canon(const char * in, char * out, int cap) {
     int n = 0;
     int sp = 0;
@@ -194,7 +213,7 @@ int ct_symbols_TypeTextNs_type_canon(const char * in, char * out, int cap) {
     return 0;
 }
 
-/* selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:208 */
+/* selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:212 */
 const char * ct_symbols_TypeTextNs_type_canon_text(const char * in) {
     char * buf = 0;
     int cap = 0;
@@ -244,7 +263,7 @@ const char * ct_symbols_TypeTextNs_type_canon_text(const char * in) {
         return (const char *)(0);
 }
 
-/* selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:248 */
+/* selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:252 */
 int ct_symbols_TypeTextNs_is_container(const char * type) {
     size_t n;
     if (type == 0)     {
@@ -266,7 +285,7 @@ int ct_symbols_TypeTextNs_is_container(const char * type) {
     return 0;
 }
 
-/* selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:264 */
+/* selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:268 */
 int ct_symbols_TypeTextNs_is_string_value(const char * type) {
     const char * b;
     size_t n;
@@ -296,7 +315,7 @@ int ct_symbols_TypeTextNs_is_string_value(const char * type) {
     return 0;
 }
 
-/* selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:284 */
+/* selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:288 */
 const char * ct_symbols_TypeTextNs_impl_arg_canon(const char * arg) {
     const char * s = arg;
     char * out;
@@ -304,8 +323,8 @@ const char * ct_symbols_TypeTextNs_impl_arg_canon(const char * arg) {
     if (strncmp(s, "struct ", 7) == 0)     {
         s += 7;
     }
-    struct source_Scratch * _ct_tmp31 = ct_source_Scratch_get();
-    out = ct_source_Scratch_scratch_alloc(_ct_tmp31, ((int)(strlen(s)) + 1));
+    struct source_Scratch * _ct_tmp33 = ct_source_Scratch_get();
+    out = ct_source_Scratch_scratch_alloc(_ct_tmp33, ((int)(strlen(s)) + 1));
     while ((*s))     {
         if ((((*s) != ' ') && ((*s) != '\t')))         {
             out[n++] = (*s);
@@ -316,17 +335,32 @@ const char * ct_symbols_TypeTextNs_impl_arg_canon(const char * arg) {
     return ct_source_InternNs_intern(out);
 }
 
-/* selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:302 */
+/* selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:306 */
 void ct_symbols_TypeTextNs_meth_host_key(const char * host, char * out, int cap) {
     const char * p;
     int i;
     p = host;
-    if (strncmp(p, "struct ", 7) == 0)     {
-        p += 7;
+    int _ct_match34 __attribute__((unused)) = (1);
+    int _ct_matched34 __attribute__((unused)) = 0;
+    if (!_ct_matched34 && (_ct_match34 == 1)) {
+        if ((strncmp(p, "struct ", 7) == 0)) {
+            _ct_matched34 = 1;
+                        {
+                p += 7;
+            }
+        }
     }
-    else     {
-        if (strncmp(p, "union ", 6) == 0)         {
-            p += 6;
+    if (!_ct_matched34 && (_ct_match34 == 1)) {
+        if ((strncmp(p, "union ", 6) == 0)) {
+            _ct_matched34 = 1;
+                        {
+                p += 6;
+            }
+        }
+    }
+    if (!_ct_matched34 && (1)) {
+        _ct_matched34 = 1;
+                {
         }
     }
     i = 0;
@@ -338,7 +372,7 @@ void ct_symbols_TypeTextNs_meth_host_key(const char * host, char * out, int cap)
     out[i] = 0;
 }
 
-/* selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:329 */
+/* selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:336 */
 int ct_symbols_TypeInstNs_rows_fill(struct Vec_char_p * rows, int need) {
     char * row;
     int cap;
@@ -361,7 +395,7 @@ int ct_symbols_TypeInstNs_rows_fill(struct Vec_char_p * rows, int need) {
     return 0;
 }
 
-/* selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:345 */
+/* selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:352 */
 void ct_symbols_TypeInstNs_rows_free(struct Vec_char_p * rows) {
     int i;
     int cap;
@@ -376,7 +410,7 @@ void ct_symbols_TypeInstNs_rows_free(struct Vec_char_p * rows) {
     }
 }
 
-/* selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:361 */
+/* selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:368 */
 int ct_symbols_TypeInstNs_inst_arg_count(const char * in) {
     const char * p;
     const char * lt;
@@ -399,27 +433,45 @@ int ct_symbols_TypeInstNs_inst_arg_count(const char * in) {
     depth = 1;
     n = 1;
     for (p = (lt + 1); (*p); p++)     {
-        if ((*p) == '<')         {
-            depth++;
-        }
-        else         {
-            if ((*p) == '>')             {
-                depth--;
-                if (depth == 0)                 {
-                    return n;
+        int _ct_match35 __attribute__((unused)) = (1);
+        int _ct_matched35 __attribute__((unused)) = 0;
+        if (!_ct_matched35 && (_ct_match35 == 1)) {
+            if (((*p) == '<')) {
+                _ct_matched35 = 1;
+                                {
+                    depth++;
                 }
             }
-            else             {
-                if ((((*p) == ',') && (depth == 1)))                 {
+        }
+        if (!_ct_matched35 && (_ct_match35 == 1)) {
+            if (((*p) == '>')) {
+                _ct_matched35 = 1;
+                                {
+                    depth--;
+                    if (depth == 0)                     {
+                        return n;
+                    }
+                }
+            }
+        }
+        if (!_ct_matched35 && (_ct_match35 == 1)) {
+            if ((((*p) == ',') && (depth == 1))) {
+                _ct_matched35 = 1;
+                                {
                     n++;
                 }
+            }
+        }
+        if (!_ct_matched35 && (1)) {
+            _ct_matched35 = 1;
+                        {
             }
         }
     }
     return 0;
 }
 
-/* selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:385 */
+/* selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:396 */
 static __attribute__((unused)) const char * ct_symbols_TypeInstNs_enc_one_text(const char * arg) {
     char * buf = 0;
     int cap = 0;
@@ -428,18 +480,31 @@ static __attribute__((unused)) const char * ct_symbols_TypeInstNs_enc_one_text(c
     if (ct_source_TextNs_init((&buf), (&cap), 32) != 0)     {
         return (const char *)(0);
     }
-    if (strncmp(p, "struct ", 7) == 0)     {
-        p += 7;
-    }
-    else     {
-        if (strncmp(p, "union ", 6) == 0)         {
-            p += 6;
-            if (ct_source_TextNs_cat((&buf), (&cap), "u_") != 0)             {
-                goto fail;
+    int _ct_match36 __attribute__((unused)) = (1);
+    int _ct_matched36 __attribute__((unused)) = 0;
+    if (!_ct_matched36 && (_ct_match36 == 1)) {
+        if ((strncmp(p, "struct ", 7) == 0)) {
+            _ct_matched36 = 1;
+                        {
+                p += 7;
             }
         }
-        else         {
-            if (strncmp(p, "enum ", 5) == 0)             {
+    }
+    if (!_ct_matched36 && (_ct_match36 == 1)) {
+        if ((strncmp(p, "union ", 6) == 0)) {
+            _ct_matched36 = 1;
+                        {
+                p += 6;
+                if (ct_source_TextNs_cat((&buf), (&cap), "u_") != 0)                 {
+                    goto fail;
+                }
+            }
+        }
+    }
+    if (!_ct_matched36 && (_ct_match36 == 1)) {
+        if ((strncmp(p, "enum ", 5) == 0)) {
+            _ct_matched36 = 1;
+                        {
                 p += 5;
                 if (ct_source_TextNs_cat((&buf), (&cap), "e_") != 0)                 {
                     goto fail;
@@ -447,34 +512,66 @@ static __attribute__((unused)) const char * ct_symbols_TypeInstNs_enc_one_text(c
             }
         }
     }
+    if (!_ct_matched36 && (1)) {
+        _ct_matched36 = 1;
+                {
+        }
+    }
     while ((*p))     {
         const char * rep = "";
-        if ((*p) == '*')         {
-            rep = "_p";
-        }
-        else         {
-            if ((*p) == ' ')             {
-                rep = "_";
+        int _ct_match37 __attribute__((unused)) = (1);
+        int _ct_matched37 __attribute__((unused)) = 0;
+        if (!_ct_matched37 && (_ct_match37 == 1)) {
+            if (((*p) == '*')) {
+                _ct_matched37 = 1;
+                                {
+                    rep = "_p";
+                }
             }
-            else             {
-                if ((*p) == '_')                 {
+        }
+        if (!_ct_matched37 && (_ct_match37 == 1)) {
+            if (((*p) == ' ')) {
+                _ct_matched37 = 1;
+                                {
+                    rep = "_";
+                }
+            }
+        }
+        if (!_ct_matched37 && (_ct_match37 == 1)) {
+            if (((*p) == '_')) {
+                _ct_matched37 = 1;
+                                {
                     rep = "__";
                 }
-                else                 {
-                    if ((*p) == '<')                     {
-                        rep = "_l";
-                    }
-                    else                     {
-                        if ((*p) == '>')                         {
-                            rep = "_r";
-                        }
-                        else                         {
-                            if ((*p) == ',')                             {
-                                rep = "_c";
-                            }
-                        }
-                    }
+            }
+        }
+        if (!_ct_matched37 && (_ct_match37 == 1)) {
+            if (((*p) == '<')) {
+                _ct_matched37 = 1;
+                                {
+                    rep = "_l";
                 }
+            }
+        }
+        if (!_ct_matched37 && (_ct_match37 == 1)) {
+            if (((*p) == '>')) {
+                _ct_matched37 = 1;
+                                {
+                    rep = "_r";
+                }
+            }
+        }
+        if (!_ct_matched37 && (_ct_match37 == 1)) {
+            if (((*p) == ',')) {
+                _ct_matched37 = 1;
+                                {
+                    rep = "_c";
+                }
+            }
+        }
+        if (!_ct_matched37 && (1)) {
+            _ct_matched37 = 1;
+                        {
             }
         }
         if (rep[0])         {
@@ -501,7 +598,7 @@ static __attribute__((unused)) const char * ct_symbols_TypeInstNs_enc_one_text(c
         return (const char *)(0);
 }
 
-/* selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:427 */
+/* selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:446 */
 const char * ct_symbols_TypeInstNs_inst_encode_text(const char * tmpl, int nargs, char * * args) {
     char * buf = 0;
     int cap = 0;
@@ -548,9 +645,9 @@ const char * ct_symbols_TypeInstNs_inst_encode_text(const char * tmpl, int nargs
         return (const char *)(0);
 }
 
-/* selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:460 */
+/* selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:479 */
 
-/* selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:478 */
+/* selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:497 */
 int ct_symbols_TypeInstNs_row_set(struct Vec_char_p * rows, int i, const char * s) {
     char * p;
     size_t n;
@@ -571,7 +668,7 @@ int ct_symbols_TypeInstNs_row_set(struct Vec_char_p * rows, int i, const char * 
     return 0;
 }
 
-/* selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:496 */
+/* selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:515 */
 int ct_symbols_TypeInstNs_inst_split(const char * in, const char * * name, int * nargs, struct Vec_char_p * args, const char * * tail) {
     const char * p;
     const char * lt;
@@ -608,15 +705,30 @@ int ct_symbols_TypeInstNs_inst_split(const char * in, const char * * name, int *
     gt = lt;
     depth = 0;
     for (; (*gt); gt++)     {
-        if ((*gt) == '<')         {
-            depth++;
-        }
-        else         {
-            if ((*gt) == '>')             {
-                depth--;
-                if (depth == 0)                 {
-                    break;
+        int _ct_match38 __attribute__((unused)) = (1);
+        int _ct_matched38 __attribute__((unused)) = 0;
+        if (!_ct_matched38 && (_ct_match38 == 1)) {
+            if (((*gt) == '<')) {
+                _ct_matched38 = 1;
+                                {
+                    depth++;
                 }
+            }
+        }
+        if (!_ct_matched38 && (_ct_match38 == 1)) {
+            if (((*gt) == '>')) {
+                _ct_matched38 = 1;
+                                {
+                    depth--;
+                    if (depth == 0)                     {
+                        break;
+                    }
+                }
+            }
+        }
+        if (!_ct_matched38 && (1)) {
+            _ct_matched38 = 1;
+                        {
             }
         }
     }
@@ -657,12 +769,27 @@ int ct_symbols_TypeInstNs_inst_split(const char * in, const char * * name, int *
                 b = a;
                 continue;
             }
-            if ((*b) == '<')             {
-                depth++;
+            int _ct_match39 __attribute__((unused)) = (1);
+            int _ct_matched39 __attribute__((unused)) = 0;
+            if (!_ct_matched39 && (_ct_match39 == 1)) {
+                if (((*b) == '<')) {
+                    _ct_matched39 = 1;
+                                        {
+                        depth++;
+                    }
+                }
             }
-            else             {
-                if ((*b) == '>')                 {
-                    depth--;
+            if (!_ct_matched39 && (_ct_match39 == 1)) {
+                if (((*b) == '>')) {
+                    _ct_matched39 = 1;
+                                        {
+                        depth--;
+                    }
+                }
+            }
+            if (!_ct_matched39 && (1)) {
+                _ct_matched39 = 1;
+                                {
                 }
             }
             b++;
@@ -675,7 +802,7 @@ int ct_symbols_TypeInstNs_inst_split(const char * in, const char * * name, int *
     return 0;
 }
 
-/* selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:561 */
+/* selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:586 */
 int ct_symbols_TypeInstNs_impl_pat_split(const char * pat, const char * * name, struct Vec_char_p * args, int * na) {
     const char * lt = strchr(pat, '<');
     const char * end;
@@ -725,12 +852,27 @@ int ct_symbols_TypeInstNs_impl_pat_split(const char * pat, const char * * name, 
             seg = (p + 1);
             continue;
         }
-        if ((*p) == '<')         {
-            depth++;
+        int _ct_match40 __attribute__((unused)) = (1);
+        int _ct_matched40 __attribute__((unused)) = 0;
+        if (!_ct_matched40 && (_ct_match40 == 1)) {
+            if (((*p) == '<')) {
+                _ct_matched40 = 1;
+                                {
+                    depth++;
+                }
+            }
         }
-        else         {
-            if ((*p) == '>')             {
-                depth--;
+        if (!_ct_matched40 && (_ct_match40 == 1)) {
+            if (((*p) == '>')) {
+                _ct_matched40 = 1;
+                                {
+                    depth--;
+                }
+            }
+        }
+        if (!_ct_matched40 && (1)) {
+            _ct_matched40 = 1;
+                        {
             }
         }
     }
@@ -738,9 +880,9 @@ int ct_symbols_TypeInstNs_impl_pat_split(const char * pat, const char * * name, 
     return (n > 0);
 }
 
-/* selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:602 */
+/* selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:630 */
 
-/* selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:650 */
+/* selfhost/ct-ast/symbols/SymbolsTypeText.type.ct:686 */
 const char * ct_symbols_TypeInstNs_type_key_low(const char * in) {
     char * raw = 0;
     char * w = 0;
@@ -785,42 +927,75 @@ const char * ct_symbols_TypeInstNs_type_key_low(const char * in) {
     }
     pooled = 0;
     if ((((strchr(raw, '*') == 0) && (strchr(raw, '[') == 0)) && (strchr(raw, '(') == 0)))     {
-        if ((ct_Str_eq(ct_Str_from_char_str(raw), ct_Str_from_char_str("signed")) || ct_Str_eq(ct_Str_from_char_str(raw), ct_Str_from_char_str("signedint"))))         {
-            pooled = ct_source_InternNs_intern("int");
-        }
-        else         {
-            if (ct_Str_eq(ct_Str_from_char_str(raw), ct_Str_from_char_str("unsignedint")))             {
-                pooled = ct_source_InternNs_intern("unsigned");
+        int _ct_match43 __attribute__((unused)) = (1);
+        int _ct_matched43 __attribute__((unused)) = 0;
+        if (!_ct_matched43 && (_ct_match43 == 1)) {
+            if ((ct_Str_eq(ct_Str_from_char_str(raw), ct_Str_from_char_str("signed")) || ct_Str_eq(ct_Str_from_char_str(raw), ct_Str_from_char_str("signedint")))) {
+                _ct_matched43 = 1;
+                                {
+                    pooled = ct_source_InternNs_intern("int");
+                }
             }
-            else             {
-                if (((ct_Str_eq(ct_Str_from_char_str(raw), ct_Str_from_char_str("longint")) || ct_Str_eq(ct_Str_from_char_str(raw), ct_Str_from_char_str("signedlong"))) || ct_Str_eq(ct_Str_from_char_str(raw), ct_Str_from_char_str("signedlongint"))))                 {
+        }
+        if (!_ct_matched43 && (_ct_match43 == 1)) {
+            if (ct_Str_eq(ct_Str_from_char_str(raw), ct_Str_from_char_str("unsignedint"))) {
+                _ct_matched43 = 1;
+                                {
+                    pooled = ct_source_InternNs_intern("unsigned");
+                }
+            }
+        }
+        if (!_ct_matched43 && (_ct_match43 == 1)) {
+            if (((ct_Str_eq(ct_Str_from_char_str(raw), ct_Str_from_char_str("longint")) || ct_Str_eq(ct_Str_from_char_str(raw), ct_Str_from_char_str("signedlong"))) || ct_Str_eq(ct_Str_from_char_str(raw), ct_Str_from_char_str("signedlongint")))) {
+                _ct_matched43 = 1;
+                                {
                     pooled = ct_source_InternNs_intern("long");
                 }
-                else                 {
-                    if (ct_Str_eq(ct_Str_from_char_str(raw), ct_Str_from_char_str("unsignedlongint")))                     {
-                        pooled = ct_source_InternNs_intern("unsignedlong");
-                    }
-                    else                     {
-                        if (((ct_Str_eq(ct_Str_from_char_str(raw), ct_Str_from_char_str("longlongint")) || ct_Str_eq(ct_Str_from_char_str(raw), ct_Str_from_char_str("signedlonglong"))) || ct_Str_eq(ct_Str_from_char_str(raw), ct_Str_from_char_str("signedlonglongint"))))                         {
-                            pooled = ct_source_InternNs_intern("longlong");
-                        }
-                        else                         {
-                            if (ct_Str_eq(ct_Str_from_char_str(raw), ct_Str_from_char_str("unsignedlonglongint")))                             {
-                                pooled = ct_source_InternNs_intern("unsignedlonglong");
-                            }
-                            else                             {
-                                if (((ct_Str_eq(ct_Str_from_char_str(raw), ct_Str_from_char_str("shortint")) || ct_Str_eq(ct_Str_from_char_str(raw), ct_Str_from_char_str("signedshort"))) || ct_Str_eq(ct_Str_from_char_str(raw), ct_Str_from_char_str("signedshortint"))))                                 {
-                                    pooled = ct_source_InternNs_intern("short");
-                                }
-                                else                                 {
-                                    if (ct_Str_eq(ct_Str_from_char_str(raw), ct_Str_from_char_str("unsignedshortint")))                                     {
-                                        pooled = ct_source_InternNs_intern("unsignedshort");
-                                    }
-                                }
-                            }
-                        }
-                    }
+            }
+        }
+        if (!_ct_matched43 && (_ct_match43 == 1)) {
+            if (ct_Str_eq(ct_Str_from_char_str(raw), ct_Str_from_char_str("unsignedlongint"))) {
+                _ct_matched43 = 1;
+                                {
+                    pooled = ct_source_InternNs_intern("unsignedlong");
                 }
+            }
+        }
+        if (!_ct_matched43 && (_ct_match43 == 1)) {
+            if (((ct_Str_eq(ct_Str_from_char_str(raw), ct_Str_from_char_str("longlongint")) || ct_Str_eq(ct_Str_from_char_str(raw), ct_Str_from_char_str("signedlonglong"))) || ct_Str_eq(ct_Str_from_char_str(raw), ct_Str_from_char_str("signedlonglongint")))) {
+                _ct_matched43 = 1;
+                                {
+                    pooled = ct_source_InternNs_intern("longlong");
+                }
+            }
+        }
+        if (!_ct_matched43 && (_ct_match43 == 1)) {
+            if (ct_Str_eq(ct_Str_from_char_str(raw), ct_Str_from_char_str("unsignedlonglongint"))) {
+                _ct_matched43 = 1;
+                                {
+                    pooled = ct_source_InternNs_intern("unsignedlonglong");
+                }
+            }
+        }
+        if (!_ct_matched43 && (_ct_match43 == 1)) {
+            if (((ct_Str_eq(ct_Str_from_char_str(raw), ct_Str_from_char_str("shortint")) || ct_Str_eq(ct_Str_from_char_str(raw), ct_Str_from_char_str("signedshort"))) || ct_Str_eq(ct_Str_from_char_str(raw), ct_Str_from_char_str("signedshortint")))) {
+                _ct_matched43 = 1;
+                                {
+                    pooled = ct_source_InternNs_intern("short");
+                }
+            }
+        }
+        if (!_ct_matched43 && (_ct_match43 == 1)) {
+            if (ct_Str_eq(ct_Str_from_char_str(raw), ct_Str_from_char_str("unsignedshortint"))) {
+                _ct_matched43 = 1;
+                                {
+                    pooled = ct_source_InternNs_intern("unsignedshort");
+                }
+            }
+        }
+        if (!_ct_matched43 && (1)) {
+            _ct_matched43 = 1;
+                        {
             }
         }
     }

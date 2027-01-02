@@ -281,11 +281,11 @@ static int ct_emit_Emitter_emit_EmitInvariant_invariant_check(void *self, int pr
         run = (-1);
         er = (-1);
         nj = (-1);
-        int _ct_match378 __attribute__((unused)) = (1);
-        int _ct_matched378 __attribute__((unused)) = 0;
-        if (!_ct_matched378 && (_ct_match378 == 1)) {
+        int _ct_match404 __attribute__((unused)) = (1);
+        int _ct_matched404 __attribute__((unused)) = 0;
+        if (!_ct_matched404 && (_ct_match404 == 1)) {
             if ((((strcmp(fault, "cleanup-jump") == 0) || (strcmp(fault, "cleanup-cycle") == 0)) || (strcmp(fault, "cleanup-drop-first") == 0))) {
-                _ct_matched378 = 1;
+                _ct_matched404 = 1;
                                 {
                     for (i = 0; i < ct_ast_Arena_nnode(_self->env.arena); i++)                     {
                         int k = (*ct_ast_Arena_node(_self->env.arena, i)).kind;
@@ -304,19 +304,19 @@ static int ct_emit_Emitter_emit_EmitInvariant_invariant_check(void *self, int pr
                         while ((*ct_ast_Arena_node(_self->env.arena, tail)).next >= 0)                         {
                             tail = (*ct_ast_Arena_node(_self->env.arena, tail)).next;
                         }
-                        int _ct_match379 __attribute__((unused)) = (1);
-                        int _ct_matched379 __attribute__((unused)) = 0;
-                        if (!_ct_matched379 && (_ct_match379 == 1)) {
+                        int _ct_match405 __attribute__((unused)) = (1);
+                        int _ct_matched405 __attribute__((unused)) = 0;
+                        if (!_ct_matched405 && (_ct_match405 == 1)) {
                             if ((strcmp(fault, "cleanup-cycle") == 0)) {
-                                _ct_matched379 = 1;
+                                _ct_matched405 = 1;
                                                                 {
                                     (*ct_ast_Arena_node(_self->env.arena, (*ct_ast_Arena_node(_self->env.arena, j)).b)).next = (*ct_ast_Arena_node(_self->env.arena, j)).b;
                                 }
                             }
                         }
-                        if (!_ct_matched379 && (_ct_match379 == 1)) {
+                        if (!_ct_matched405 && (_ct_match405 == 1)) {
                             if ((strcmp(fault, "cleanup-jump") == 0)) {
-                                _ct_matched379 = 1;
+                                _ct_matched405 = 1;
                                                                 {
                                     for (i = 0; i < ct_ast_Arena_nnode(_self->env.arena); i++)                                     {
                                         if (((i != j) && ((*ct_ast_Arena_node(_self->env.arena, i)).kind == N_RET)))                                         {
@@ -330,9 +330,9 @@ static int ct_emit_Emitter_emit_EmitInvariant_invariant_check(void *self, int pr
                                 }
                             }
                         }
-                        if (!_ct_matched379 && (_ct_match379 == 1)) {
+                        if (!_ct_matched405 && (_ct_match405 == 1)) {
                             if (((del >= 0) && (run >= 0))) {
-                                _ct_matched379 = 1;
+                                _ct_matched405 = 1;
                                                                 {
                                     (*ct_ast_Arena_node(_self->env.arena, j)).b = del;
                                     (*ct_ast_Arena_node(_self->env.arena, del)).next = run;
@@ -340,8 +340,8 @@ static int ct_emit_Emitter_emit_EmitInvariant_invariant_check(void *self, int pr
                                 }
                             }
                         }
-                        if (!_ct_matched379 && (1)) {
-                            _ct_matched379 = 1;
+                        if (!_ct_matched405 && (1)) {
+                            _ct_matched405 = 1;
                                                         {
                             }
                         }
@@ -349,9 +349,9 @@ static int ct_emit_Emitter_emit_EmitInvariant_invariant_check(void *self, int pr
                 }
             }
         }
-        if (!_ct_matched378 && (_ct_match378 == 1)) {
+        if (!_ct_matched404 && (_ct_match404 == 1)) {
             if ((strcmp(fault, "errdefer-normal") == 0)) {
-                _ct_matched378 = 1;
+                _ct_matched404 = 1;
                                 {
                     for (i = 0; i < ct_ast_Arena_nnode(_self->env.arena); i++)                     {
                         int k = (*ct_ast_Arena_node(_self->env.arena, i)).kind;
@@ -378,18 +378,18 @@ static int ct_emit_Emitter_emit_EmitInvariant_invariant_check(void *self, int pr
                 }
             }
         }
-        if (!_ct_matched378 && (1)) {
-            _ct_matched378 = 1;
+        if (!_ct_matched404 && (1)) {
+            _ct_matched404 = 1;
                         {
             }
         }
     }
     for (i = (*ct_ast_Arena_node(_self->env.arena, prog)).a; i >= 0; i = (*ct_ast_Arena_node(_self->env.arena, i)).next)     {
-        int _ct_match380 __attribute__((unused)) = (1);
-        int _ct_matched380 __attribute__((unused)) = 0;
-        if (!_ct_matched380 && (_ct_match380 == 1)) {
+        int _ct_match406 __attribute__((unused)) = (1);
+        int _ct_matched406 __attribute__((unused)) = 0;
+        if (!_ct_matched406 && (_ct_match406 == 1)) {
             if (((*ct_ast_Arena_node(_self->env.arena, i)).kind == N_FUNC)) {
-                _ct_matched380 = 1;
+                _ct_matched406 = 1;
                                 {
                     if (_self->__emit_emitinvariant_vptr->invariant_scan(_self, (*ct_ast_Arena_node(_self->env.arena, i)).b, 0) != 0)                     {
                         return (-1);
@@ -397,9 +397,9 @@ static int ct_emit_Emitter_emit_EmitInvariant_invariant_check(void *self, int pr
                 }
             }
         }
-        if (!_ct_matched380 && (_ct_match380 == 1)) {
+        if (!_ct_matched406 && (_ct_match406 == 1)) {
             if (((*ct_ast_Arena_node(_self->env.arena, i)).kind == N_IMPL)) {
-                _ct_matched380 = 1;
+                _ct_matched406 = 1;
                                 {
                     for (j = (*ct_ast_Arena_node(_self->env.arena, i)).a; j >= 0; j = (*ct_ast_Arena_node(_self->env.arena, j)).next)                     {
                         if ((((*ct_ast_Arena_node(_self->env.arena, j)).kind == N_FUNC) && (_self->__emit_emitinvariant_vptr->invariant_scan(_self, (*ct_ast_Arena_node(_self->env.arena, j)).b, 0) != 0)))                         {
@@ -409,8 +409,8 @@ static int ct_emit_Emitter_emit_EmitInvariant_invariant_check(void *self, int pr
                 }
             }
         }
-        if (!_ct_matched380 && (1)) {
-            _ct_matched380 = 1;
+        if (!_ct_matched406 && (1)) {
+            _ct_matched406 = 1;
                         {
             }
         }

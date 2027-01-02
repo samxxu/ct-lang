@@ -389,44 +389,44 @@ void ct_lex_Lexer_scan_digit(struct lex_Lexer *self, int c) {
     _self->token.tokfloat = 0;
     _self->token.tokovf = 0;
     ct_lex_Lexer_suffix(_self, _self->cursor.pos, 0);
-    int _ct_match72 __attribute__((unused)) = (1);
-    int _ct_matched72 __attribute__((unused)) = 0;
-    if (!_ct_matched72 && (_ct_match72 == 1)) {
+    int _ct_match86 __attribute__((unused)) = (1);
+    int _ct_matched86 __attribute__((unused)) = 0;
+    if (!_ct_matched86 && (_ct_match86 == 1)) {
         if ((((c == '0') && (_self->cursor.src[(_self->cursor.pos + 1)] == 'x')) || ((c == '0') && (_self->cursor.src[(_self->cursor.pos + 1)] == 'X')))) {
-            _ct_matched72 = 1;
+            _ct_matched86 = 1;
                         {
                 _self->cursor.pos += 2;
                 for (; ; )                 {
                     char h = _self->cursor.src[_self->cursor.pos];
                     int dv;
-                    int _ct_match73 __attribute__((unused)) = (1);
-                    int _ct_matched73 __attribute__((unused)) = 0;
-                    if (!_ct_matched73 && (_ct_match73 == 1)) {
+                    int _ct_match87 __attribute__((unused)) = (1);
+                    int _ct_matched87 __attribute__((unused)) = 0;
+                    if (!_ct_matched87 && (_ct_match87 == 1)) {
                         if (((h >= '0') && (h <= '9'))) {
-                            _ct_matched73 = 1;
+                            _ct_matched87 = 1;
                                                         {
                                 dv = (h - '0');
                             }
                         }
                     }
-                    if (!_ct_matched73 && (_ct_match73 == 1)) {
+                    if (!_ct_matched87 && (_ct_match87 == 1)) {
                         if (((h >= 'a') && (h <= 'f'))) {
-                            _ct_matched73 = 1;
+                            _ct_matched87 = 1;
                                                         {
                                 dv = ((h - 'a') + 10);
                             }
                         }
                     }
-                    if (!_ct_matched73 && (_ct_match73 == 1)) {
+                    if (!_ct_matched87 && (_ct_match87 == 1)) {
                         if (((h >= 'A') && (h <= 'F'))) {
-                            _ct_matched73 = 1;
+                            _ct_matched87 = 1;
                                                         {
                                 dv = ((h - 'A') + 10);
                             }
                         }
                     }
-                    if (!_ct_matched73 && (1)) {
-                        _ct_matched73 = 1;
+                    if (!_ct_matched87 && (1)) {
+                        _ct_matched87 = 1;
                                                 {
                             break;
                         }
@@ -437,9 +437,9 @@ void ct_lex_Lexer_scan_digit(struct lex_Lexer *self, int c) {
             }
         }
     }
-    if (!_ct_matched72 && (_ct_match72 == 1)) {
+    if (!_ct_matched86 && (_ct_match86 == 1)) {
         if ((((c == '0') && (_self->cursor.src[(_self->cursor.pos + 1)] >= '0')) && (_self->cursor.src[(_self->cursor.pos + 1)] <= '7'))) {
-            _ct_matched72 = 1;
+            _ct_matched86 = 1;
                         {
                 _self->cursor.pos++;
                 while (((_self->cursor.src[_self->cursor.pos] >= '0') && (_self->cursor.src[_self->cursor.pos] <= '7')))                 {
@@ -449,8 +449,8 @@ void ct_lex_Lexer_scan_digit(struct lex_Lexer *self, int c) {
             }
         }
     }
-    if (!_ct_matched72 && (1)) {
-        _ct_matched72 = 1;
+    if (!_ct_matched86 && (1)) {
+        _ct_matched86 = 1;
                 {
             int isflt = 0;
             while (((_self->cursor.src[_self->cursor.pos] >= '0') && (_self->cursor.src[_self->cursor.pos] <= '9')))             {

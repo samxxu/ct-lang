@@ -62,28 +62,28 @@ int ct_grammar_StmtRangeScanNs_range_bound_value_text(struct lex_TokenStream * t
         return 1;
     }
     p = text;
-    int _ct_match445 __attribute__((unused)) = (1);
-    int _ct_matched445 __attribute__((unused)) = 0;
-    if (!_ct_matched445 && (_ct_match445 == 1)) {
+    int _ct_match471 __attribute__((unused)) = (1);
+    int _ct_matched471 __attribute__((unused)) = 0;
+    if (!_ct_matched471 && (_ct_match471 == 1)) {
         if ((((p[0] == '0') && (p[1] == 'x')) || ((p[0] == '0') && (p[1] == 'X')))) {
-            _ct_matched445 = 1;
+            _ct_matched471 = 1;
                         {
                 base = 16;
                 p += 2;
             }
         }
     }
-    if (!_ct_matched445 && (_ct_match445 == 1)) {
+    if (!_ct_matched471 && (_ct_match471 == 1)) {
         if ((((p[0] == '0') && (p[1] >= '0')) && (p[1] <= '7'))) {
-            _ct_matched445 = 1;
+            _ct_matched471 = 1;
                         {
                 base = 8;
                 p += 1;
             }
         }
     }
-    if (!_ct_matched445 && (1)) {
-        _ct_matched445 = 1;
+    if (!_ct_matched471 && (1)) {
+        _ct_matched471 = 1;
                 {
         }
     }

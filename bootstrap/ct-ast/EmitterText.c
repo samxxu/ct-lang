@@ -135,26 +135,26 @@ int ct_emit_EmitTextNs_is_place(const char * e) {
             n = 1;
             p++;
             while (((*p) && (n > 0)))             {
-                int _ct_match336 __attribute__((unused)) = (1);
-                int _ct_matched336 __attribute__((unused)) = 0;
-                if (!_ct_matched336 && (_ct_match336 == 1)) {
+                int _ct_match350 __attribute__((unused)) = (1);
+                int _ct_matched350 __attribute__((unused)) = 0;
+                if (!_ct_matched350 && (_ct_match350 == 1)) {
                     if (((*p) == '[')) {
-                        _ct_matched336 = 1;
+                        _ct_matched350 = 1;
                                                 {
                             n++;
                         }
                     }
                 }
-                if (!_ct_matched336 && (_ct_match336 == 1)) {
+                if (!_ct_matched350 && (_ct_match350 == 1)) {
                     if (((*p) == ']')) {
-                        _ct_matched336 = 1;
+                        _ct_matched350 = 1;
                                                 {
                             n--;
                         }
                     }
                 }
-                if (!_ct_matched336 && (1)) {
-                    _ct_matched336 = 1;
+                if (!_ct_matched350 && (1)) {
+                    _ct_matched350 = 1;
                                         {
                     }
                 }
@@ -194,8 +194,8 @@ int ct_emit_EmitTextNs_view_ret(const char * t) {
 int ct_emit_EmitTextNs_has_adt(struct symbols_Symbols * sym, int u, int pub_only) {
     int i;
     int n;
-    struct symbols_AdtTable * _ct_tmp337 = ct_symbols_Symbols_adt(sym);
-    struct symbols_Adt * adts = _ct_tmp337->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp337->regs->adt, (&n));
+    struct symbols_AdtTable * _ct_tmp351 = ct_symbols_Symbols_adt(sym);
+    struct symbols_Adt * adts = _ct_tmp351->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp351->regs->adt, (&n));
     for (i = 0; (adts && (i < n)); i++)     {
         if (adts[i].owner != u)         {
             continue;
@@ -225,11 +225,11 @@ int ct_emit_EmitTextNs_has_elem_groups(const char * t) {
             }
             continue;
         }
-        int _ct_match338 __attribute__((unused)) = (1);
-        int _ct_matched338 __attribute__((unused)) = 0;
-        if (!_ct_matched338 && (_ct_match338 == 1)) {
+        int _ct_match352 __attribute__((unused)) = (1);
+        int _ct_matched352 __attribute__((unused)) = 0;
+        if (!_ct_matched352 && (_ct_match352 == 1)) {
             if ((t[i] == '{')) {
-                _ct_matched338 = 1;
+                _ct_matched352 = 1;
                                 {
                     depth++;
                     if (depth == 2)                     {
@@ -238,16 +238,16 @@ int ct_emit_EmitTextNs_has_elem_groups(const char * t) {
                 }
             }
         }
-        if (!_ct_matched338 && (_ct_match338 == 1)) {
+        if (!_ct_matched352 && (_ct_match352 == 1)) {
             if ((t[i] == '}')) {
-                _ct_matched338 = 1;
+                _ct_matched352 = 1;
                                 {
                     depth--;
                 }
             }
         }
-        if (!_ct_matched338 && (1)) {
-            _ct_matched338 = 1;
+        if (!_ct_matched352 && (1)) {
+            _ct_matched352 = 1;
                         {
             }
         }
@@ -264,14 +264,14 @@ const char * ct_emit_EmitTextNs_ret_ctype(struct symbols_Symbols * sym, int inst
     int j;
     struct symbols_StructInst * ins;
     struct symbols_StructTmpl * tps;
-    struct symbols_AdtTable * _ct_tmp339 = ct_symbols_Symbols_adt(sym);
-    ins = _ct_tmp339->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp339->regs->inst, (&k));
+    struct symbols_AdtTable * _ct_tmp353 = ct_symbols_Symbols_adt(sym);
+    ins = _ct_tmp353->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp353->regs->inst, (&k));
     if ((((!ins) || (inst < 0)) || (inst >= k)))     {
         return (const char *)(0);
     }
     ti = ins[inst].tmpl_row;
-    struct symbols_AdtTable * _ct_tmp340 = ct_symbols_Symbols_adt(sym);
-    tps = _ct_tmp340->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp340->regs->tmpl, (&tn));
+    struct symbols_AdtTable * _ct_tmp354 = ct_symbols_Symbols_adt(sym);
+    tps = _ct_tmp354->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp354->regs->tmpl, (&tn));
     cur = (text ? text : "");
     if (((ti >= 0) && tps))     {
         for (j = 0; j < tps[ti].ntparams; j++)         {
