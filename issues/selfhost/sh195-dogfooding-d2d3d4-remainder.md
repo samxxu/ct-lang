@@ -2068,3 +2068,35 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
   corpora byte-identical。
 - 门禁：`bash tools/check.sh ws-scope --task SH195-D3S-SYMSEM` → OK（W2，8 module-owned）。
 >>>>>>> Stashed changes
+
+## D4a Emit/EmitWriters 簇（SH195-D4A-EMIT，2027-01-02，D-136 批清分片）
+
+按 D-136 / D-131 分片（≤5 条决策链/片，禁 sweep）把 `emit/EmitWriters.h.ct`
+的 58 条 if/else-if 决策链（代码 `else if` 117 处；另有 2 处 C 字符串字面量
+`"else if ("` 非判定链）机械改为 `match` 语句（整数主语 `1` + 守卫保留原条件
+顺序；无 else 支保留空 `_` 臂；源码形态改动、行为不变）。
+
+- 红→绿切片（红提交 → 绿提交）：`165794ba8`→`4ad1c4f2e`、
+  `99b6ff96f`→`7330d17b7`、`d4b7fd2da`→`65d6d2115`、
+  `58eab3907`→`c4f9d3c28`、`6fab3762e`→`2792074f3`、
+  `ab431991c`→`cbb11879b`、`c9e94feda`→`e54e54b74`、
+  `27b1e4048`→`bfdc8e9cb`、`b32d2951e`→`626b55c47`、
+  `50440f598`→`ddc70f52d`、`a0ff28823`→`4fe2ba892`、
+  `eb3ba3685`→`0c99445cd`。
+- 夹具：`test/gates/d4_emit_elseif.sh`（剥离注释/字符串/字符字面量后统计
+  代码 `else if`，上限 117→111→91→62→49→44→38→32→26→21→16→12→0；
+  已入 D4 夹具聚合，消费者 77 fixtures）。
+- 守卫适配（行为等价）：两处 `*s == '\\' && *(s + 1)` 写作 `s[1]`（match 守卫
+  解析限制）；5 条含分组括号布尔子式的链（`cv2`/`fi`/`bm2`/`has`/`mm2` 判定）
+  按等价无分组臂拆分，保留原短路求值顺序与重复库调用次数。
+- 绿证：`sh test/gates/d4_emit_elseif.sh .` → `OK (else-if=0 <= 0)`；
+  `bash selfhost/check-seed.sh`：seed manifest/round 1/round 2（129 `.c` + 132 `.h`
+  / 154,447 行，两轮逐字节）OK；**warning-free 步 FAIL 属在途继承问题**——
+  match 守卫发射 `if ((cond))` 触发 clang `-Wparentheses-equality`，基线
+  （D4a Expr/Stmt/Parser 之后、本任务之前）即已红，留 W1/CI-HEAD-FIX 统一修；
+  本片转换增加同类守卫但未改发射器。`emitted_after` 138992→140057；
+  `lang73-census` 重 pin（EmitWriters.h.ct 9213→9422 行）；
+  `dogfood_metrics --check` 绿。
+- 门禁：`ratchets`（tag_elseif_chains 25→13）、`fmt-lock`（1962 canonical）、
+  `g0/g1/g2/g4/g6/g8/g9` 绿；`ws-scope --task SH195-D4A-EMIT` → OK
+  （W4，0 module-owned）；`gh` 三平台 CI 以本次推送 run 为准。
