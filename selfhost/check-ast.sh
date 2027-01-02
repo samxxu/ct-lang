@@ -11118,19 +11118,26 @@ else
 fi
 
 echo
-<<<<<<< Updated upstream
 echo "== SH-195 D3S-GRAMMAR: grammar strcmp -> Str::eq slice =="
 if bash test/gates/sh195_d3s_grammar.sh "$root" >"$work/sh195d3sg.out" 2>"$work/sh195d3sg.err"; then
     ok "SH-195 D3S-GRAMMAR: $(tail -n 1 "$work/sh195d3sg.out")"
 else
     bad "SH-195 D3S-GRAMMAR" "$(tail -n 6 "$work/sh195d3sg.out" "$work/sh195d3sg.err" | tr '\n' ' ')"
-=======
+fi
+
 echo "== SH-195 D3S-SYMSEM: symbols + semantics strcmp -> Str::eq slice =="
 if bash test/gates/sh195_d3s_symsem.sh "$root" >"$work/sh195d3ss.out" 2>"$work/sh195d3ss.err"; then
     ok "SH-195 D3S-SYMSEM: $(tail -n 1 "$work/sh195d3ss.out")"
 else
     bad "SH-195 D3S-SYMSEM" "$(tail -n 6 "$work/sh195d3ss.out" "$work/sh195d3ss.err" | tr '\n' ' ')"
->>>>>>> Stashed changes
+fi
+
+echo
+echo "== SH-195 D4a2: grammar/lex else-if decision chains -> match =="
+if bash test/gates/d4_grammar_elseif.sh "$root" >"$work/sh195d4g.out" 2>"$work/sh195d4g.err"; then
+    ok "SH-195 D4a2 grammar/lex: $(tail -n 1 "$work/sh195d4g.out")"
+else
+    bad "SH-195 D4a2 grammar/lex" "$(tail -n 6 "$work/sh195d4g.out" "$work/sh195d4g.err" | tr '\n' ' ')"
 fi
 
 echo
