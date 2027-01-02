@@ -1854,6 +1854,12 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
   `emitted_after` 137020→137728（含 M4 合并）；`lang73-census` 重 pin（Expr.h.ct 8218→8353 行）；
   `bash tools/check.sh ratchets` 全绿；`dogfood_metrics --print-main` grammar 域
   `switch=0`、`match` 8→50、`synthetic_match_cast` 未增（51）。
+- CI run 锚点补记（CLANG-PAREN-FIX / D-63 裁定）：本片 CI 红为发射器 match 守卫
+  双层括号（`if ((cond))` → clang `-Wparentheses-equality`）所致、非本片引入；随
+  CLANG-PAREN-FIX（`a75aa6e83`+`a96987053`）收口，统一 run `53308511211`
+  （head `a96987053`）：clang 面目标项全绿（macos `check-warnings: 781 ok, 0 failed`；
+  clang-smoke `L0 suite` success），run 整体仍 red 为他域既有门禁遗留（逐项归因见
+  `issues/ci/clang-paren-fix.md` 处置段）。
 
 ## D3S strcmp→Str::eq 池（2027-01-02，D-136 域片；MISC 收口核账）
 
@@ -1940,6 +1946,11 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
   `emitted_after`（rebase 后）138629；`lang73-census` 重 pin（Parser.h.ct 7575→7746 行）；
   `bash tools/check.sh ratchets` 全绿；`dogfood_metrics --check` / `g1` 绿；
   `dogfood_metrics --print-main` grammar 域 `switch=0`、`match` 50→80。
+- CI run 锚点补记（CLANG-PAREN-FIX / D-63 裁定）：本片 CI 红为发射器 match 守卫
+  双层括号所致、非本片引入；随 CLANG-PAREN-FIX 收口，统一 run `53308511211`
+  （head `a96987053`）：clang 面目标项全绿（macos `check-warnings: 781 ok, 0 failed`；
+  clang-smoke `L0 suite` success），run 整体仍 red 为他域既有门禁遗留（逐项归因见
+  `issues/ci/clang-paren-fix.md` 处置段）。
 
 ## D2 Symbols 域（SH195-D2-SYMBOLS，2027-01-02，D-136 批清分片）
 
@@ -1983,6 +1994,11 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
   `bash tools/check.sh ratchets` 全绿（`tag_elseif_chains` 28→25，只降）；
   `dogfood_metrics --check` 绿；`dogfood_metrics --print-main` grammar 域
   `switch=0`、`match` 80→103。
+- CI run 锚点补记（CLANG-PAREN-FIX / D-63 裁定）：本片 CI 红为发射器 match 守卫
+  双层括号所致、非本片引入；随 CLANG-PAREN-FIX 收口，统一 run `53308511211`
+  （head `a96987053`）：clang 面目标项全绿（macos `check-warnings: 781 ok, 0 failed`；
+  clang-smoke `L0 suite` success），run 整体仍 red 为他域既有门禁遗留（逐项归因见
+  `issues/ci/clang-paren-fix.md` 处置段）。
 
 ## D3 grammar 域核账（SH195-D3-GRAMMAR，2027-01-02，D-136 批清分片）
 
@@ -2129,6 +2145,11 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
   `ws-scope` 全绿（域 W1）。
 - 同批修：解掉 `7c94ae706` 误提交的冲突标记（`selfhost/check-ast.sh` 与卡面保留
   D3S-GRAMMAR + D3S-SYMSEM 两段），恢复 gate 8 可执行。
+- CI run 锚点补记（CLANG-PAREN-FIX / D-63 裁定）：本片 CI 红为发射器 match 守卫
+  双层括号所致、非本片引入；随 CLANG-PAREN-FIX 收口，统一 run `53308511211`
+  （head `a96987053`）：clang 面目标项全绿（macos `check-warnings: 781 ok, 0 failed`；
+  clang-smoke `L0 suite` success），run 整体仍 red 为他域既有门禁遗留（逐项归因见
+  `issues/ci/clang-paren-fix.md` 处置段）。
 
 ## D3 战役收口（SH195-D3，2027-01-02，D-136 批清分片）
 
