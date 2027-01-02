@@ -129,8 +129,11 @@ static int bc_cycle_Box_target(struct Symbols *sym, int si, int fi)
     int bx, pi, n, ti;
     struct AdtTable *w11_adt_370 = sym->adt();
     t = w11_adt_370->struct_field_at(si, fi)->type;
-    if (strncmp(t, "struct Box_", 11) == 0) t += 7;
-    else if (strncmp(t, "Box_", 4) != 0) return -1;
+    match (1) {
+        1 if strncmp(t, "struct Box_", 11) == 0 => { t += 7; }
+        1 if strncmp(t, "Box_", 4) != 0 => { return -1; }
+        _ => { }
+    }
     if (!BuildChecksNs::bc_cycle_is_builtin_Box(sym, t)) return -1;
     bx = w11_adt_370->find_struct(t);
     if (bx < 0 || !w11_adt_370->struct_at(bx)->is_inst) return -1;
@@ -148,8 +151,11 @@ static int bc_cycle_Box_target(struct Symbols *sym, int si, int fi)
     ptype = program::BuildApiNs::prog_intern_len(t, n);
     if (!ptype) return -1;
     t = ptype;
-    if (strncmp(t, "struct ", 7) == 0) t += 7;
-    else if (strncmp(t, "union ", 6) == 0) t += 6;
+    match (1) {
+        1 if strncmp(t, "struct ", 7) == 0 => { t += 7; }
+        1 if strncmp(t, "union ", 6) == 0 => { t += 6; }
+        _ => { }
+    }
     ti = w11_adt_370->find_struct(t);
     if (ti < 0) return -1;
     if (!w11_adt_370->struct_at(ti)->defined) return -1;
@@ -388,8 +394,11 @@ pub static int build_checks_lib_scan(struct Program *prog, struct RunOptions *op
                     const char *tp = k < 0 ? w11_fns_129->fn_at(fi)->ret
                                            : w11_fns_129->fn_ptype(fi, k);
                     const char *base = tp;
-                    if (strncmp(base, "struct ", 7) == 0) base += 7;
-                    else if (strncmp(base, "union ", 6) == 0) base += 6;
+                    match (1) {
+                        1 if strncmp(base, "struct ", 7) == 0 => { base += 7; }
+                        1 if strncmp(base, "union ", 6) == 0 => { base += 6; }
+                        _ => { }
+                    }
                     if (strstr(tp, "own ")) {
                         msg = program::prog_fmt("%sown", msg);
                         bad = 1;
@@ -741,8 +750,11 @@ static const char *bca_type_reason(struct Symbols *sym, const char *tp)
     if (!tp || !tp[0]) return "unknown type";
     if (strncmp(tp, "own ", 4) == 0 || strstr(tp, " own ")) return "own";
     base = tp;
-    if (strncmp(base, "struct ", 7) == 0) base += 7;
-    else if (strncmp(base, "union ", 6) == 0) base += 6;
+    match (1) {
+        1 if strncmp(base, "struct ", 7) == 0 => { base += 7; }
+        1 if strncmp(base, "union ", 6) == 0 => { base += 6; }
+        _ => { }
+    }
     if (strstr(base, "_iface")) return "trait value";
     aliases = sym->aliases()->table;
     if (aliases && aliases->find_trait(base) >= 0) return "trait value";
@@ -848,22 +860,26 @@ static int bca_one_method(struct Program *prog, struct Symbols *sym,
                                       mname), path);
         }
     }
-    if (ti >= 0) {
-        if (strchr(trait, '<') != 0)
-            return DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(dline, dcol),
-                "an ABI method cannot be generic", path);
-        symbol = BuildChecksAbiNs::bca_sym(tag, source::ct_internf("%s_%s", trait, mname), "");
-        cname = BuildChecksAbiNs::bca_sym(tag, mname, "");
-        bridge = source::ct_internf("ct_abi_bridge_%s_%s_%s", tag, trait, mname);
-        is_pub = 0;
-    } else if (is_pub) {
-        symbol = BuildChecksAbiNs::bca_sym(tag, mname, "");
-        cname = symbol;
-        bridge = "";
-    } else {
-        symbol = BuildChecksAbiNs::bca_sym(tag, mname, "");
-        cname = symbol;
-        bridge = source::ct_internf("ct_abi_bridge_%s_%s", tag, mname);
+    match (1) {
+        1 if ti >= 0 => {
+            if (strchr(trait, '<') != 0)
+                return DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(dline, dcol),
+                    "an ABI method cannot be generic", path);
+            symbol = BuildChecksAbiNs::bca_sym(tag, source::ct_internf("%s_%s", trait, mname), "");
+            cname = BuildChecksAbiNs::bca_sym(tag, mname, "");
+            bridge = source::ct_internf("ct_abi_bridge_%s_%s_%s", tag, trait, mname);
+            is_pub = 0;
+        }
+        1 if is_pub => {
+            symbol = BuildChecksAbiNs::bca_sym(tag, mname, "");
+            cname = symbol;
+            bridge = "";
+        }
+        _ => {
+            symbol = BuildChecksAbiNs::bca_sym(tag, mname, "");
+            cname = symbol;
+            bridge = source::ct_internf("ct_abi_bridge_%s_%s", tag, mname);
+        }
     }
     if (!symbol || !cname || !bridge)
         return DiagWarnNs::diagapi_sem_error(program::BuildApiNs::prog_pos(dline, dcol),
