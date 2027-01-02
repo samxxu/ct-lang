@@ -179,15 +179,20 @@ impl ExprOptional for ExprOptionalHost {
         stext_ptr = self->e->wire.stream.text_ptr(); stext_len = self->e->wire.stream.text_len();
         ssuf_ptr = self->e->wire.stream.suffix_ptr(); ssuf_len = self->e->wire.stream.suffix_len();
         self->e->wire.sup->ps_lex_next();
-        if (self->e->wire.stream.peek() == T_NUM && self->e->wire.stream.tok_first() == '.') {
+        match (1) {
+            1 if self->e->wire.stream.peek() == T_NUM && self->e->wire.stream.tok_first() == '.' => {
             kind = 0;
-        } else if (self->e->wire.stream.peek() == T_PUNCT
-                   && self->e->wire.stream.tok_is(".")) {
+            }
+            1 if self->e->wire.stream.peek() == T_PUNCT
+                   && self->e->wire.stream.tok_is(".") => {
             self->e->wire.sup->ps_lex_next();
             if (self->e->wire.stream.peek() == T_ID) kind = 1;
-        } else if (self->e->wire.stream.peek() == T_PUNCT
-                   && self->e->wire.stream.tok_is("[")) {
+            }
+            1 if self->e->wire.stream.peek() == T_PUNCT
+                   && self->e->wire.stream.tok_is("[") => {
             kind = 2;
+            }
+            _ => { }
         }
         self->e->wire.stream.set_pos(sp);
         self->e->wire.stream.set_bol(sbol);

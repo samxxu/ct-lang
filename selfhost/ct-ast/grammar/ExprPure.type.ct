@@ -61,7 +61,8 @@ methods ExprPureNs {
         int depth = 0;
         while (ts->src()[p]) {
             char c = ts->src()[p];
-            if (c == '"' || c == '\'') {
+            match (1) {
+                1 if c == '"' || c == '\'' => {
                 char q = c;
                 p++;
                 while (ts->src()[p] && ts->src()[p] != q) {
@@ -69,26 +70,34 @@ methods ExprPureNs {
                     p++;
                 }
                 if (ts->src()[p]) p++;
-            } else if (c == '/' && ts->src()[p + 1] == '*') {
+                }
+                1 if c == '/' && ts->src()[p + 1] == '*' => {
                 p += 2;
                 while (ts->src()[p] && !(ts->src()[p] == '*' && ts->src()[p + 1] == '/')) p++;
                 if (ts->src()[p]) p += 2;
-            } else if (c == '/' && ts->src()[p + 1] == '/') {
+                }
+                1 if c == '/' && ts->src()[p + 1] == '/' => {
                 while (ts->src()[p] && ts->src()[p] != '\n') p++;
-            } else if (c == '(' || c == '[' || c == '{') {
+                }
+                1 if c == '(' || c == '[' || c == '{' => {
                 depth++;
                 p++;
-            } else if (c == ')' || c == '}') {
+                }
+                1 if c == ')' || c == '}' => {
                 if (depth > 0) depth--;
                 p++;
-            } else if (c == ']') {
+                }
+                1 if c == ']' => {
                 if (depth == 0) return 0;
                 depth--;
                 p++;
-            } else if (c == '.' && ts->src()[p + 1] == '.' && depth == 0) {
+                }
+                1 if c == '.' && ts->src()[p + 1] == '.' && depth == 0 => {
                 return 1;
-            } else {
+                }
+                _ => {
                 p++;
+                }
             }
         }
         return 0;
@@ -216,9 +225,11 @@ methods ExprPureNs {
         ucount = 0;
         lcount = 0;
         for (k = 0; k < sn; k++) {
-            if (suf[k] == 'u' || suf[k] == 'U') ucount++;
-            else if (suf[k] == 'l' || suf[k] == 'L') lcount++;
-            else return (const char *)0;
+            match (1) {
+                1 if suf[k] == 'u' || suf[k] == 'U' => { ucount++; }
+                1 if suf[k] == 'l' || suf[k] == 'L' => { lcount++; }
+                _ => { return (const char *)0; }
+            }
         }
         all_zero = 1;
         for (k = j; k < suf_at; k++)
