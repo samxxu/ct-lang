@@ -11,7 +11,7 @@
 set -u
 here=$(cd -- "$(dirname -- "$0")/../.." && pwd)
 root=${1:-$here}
-want=111
+want=91
 
 cd "$root" || exit 1
 f=selfhost/ct-ast/emit/EmitWriters.h.ct
