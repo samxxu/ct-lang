@@ -6005,10 +6005,11 @@ impl EmitTryOps for EmitTry {
         si = w11_adt_441->find_struct(otag);
         for (fi = 0; si >= 0 && fi < w11_adt_441->struct_at(si)->nfields; fi++) {
         struct AdtTable *w11_adt_443 = ct_host->env.sym->adt();
-            if (strcmp(w11_adt_443->struct_field_at(si, fi)->name, "value") == 0)
-                vty = w11_adt_443->struct_field_at(si, fi)->type;
-            else if (strcmp(w11_adt_443->struct_field_at(si, fi)->name, "err") == 0)
-                ety = w11_adt_443->struct_field_at(si, fi)->type;
+            match (1) {
+                1 if strcmp(w11_adt_443->struct_field_at(si, fi)->name, "value") == 0 => { vty = w11_adt_443->struct_field_at(si, fi)->type; }
+                1 if strcmp(w11_adt_443->struct_field_at(si, fi)->name, "err") == 0 => { ety = w11_adt_443->struct_field_at(si, fi)->type; }
+                _ => { }
+            }
         }
         if (strcmp(ct_host->fails.cur_ret, "void") != 0) {
             rtag = ct_host->emit_try_result_tag( ct_host->fails.cur_ret);
@@ -6050,55 +6051,59 @@ impl EmitTryOps for EmitTry {
         /* SH-156: the `?` error edge is an emitter-owned return; a local
            `use Drop` host dies here like it does on a source `return err:`.
            The payload factory retains before the host Drop runs. */
-        if (strcmp(ct_host->fails.cur_ret, "void") == 0) {
-            if (!vd_alias) {
+        match (1) {
+            1 if strcmp(ct_host->fails.cur_ret, "void") == 0 => {
+                if (!vd_alias) {
+                    ewns->slices.expr->emit_indent( ind + 1);
+                    if (ct_host->try_release_payload(ety, qt, "err") != 0) return -1;
+                    fputs("\n", ct_host->env.out);
+                }
                 ewns->slices.expr->emit_indent( ind + 1);
-                if (ct_host->try_release_payload(ety, qt, "err") != 0) return -1;
-                fputs("\n", ct_host->env.out);
+                fprintf(ct_host->env.out, "%s = (%s){0};\n", qt, opty);
+                if (vd) {
+                    if (own_host()->sb_value_drop_from( 0, ind + 1) != 0) return -1;
+                }
+                ewns->slices.expr->emit_indent( ind + 1);
+                fputs("return;\n", ct_host->env.out);
             }
-            ewns->slices.expr->emit_indent( ind + 1);
-            fprintf(ct_host->env.out, "%s = (%s){0};\n", qt, opty);
-            if (vd) {
-                if (own_host()->sb_value_drop_from( 0, ind + 1) != 0) return -1;
-            }
-            ewns->slices.expr->emit_indent( ind + 1);
-            fputs("return;\n", ct_host->env.out);
-        } else if (ety[0]) {
-            ewns->slices.expr->emit_indent( ind + 1);
-            fprintf(ct_host->env.out, "%s _ct_e%d = %s.err;\n", ety, q, qt);
-            ewns->slices.expr->emit_indent( ind + 1);
-            fprintf(ct_host->env.out, "%s = (%s){0};\n", qt, opty);
-            /* LANG-72: `Result::err(_ct_eN)` retains the payload once; the copy
-               `_ct_eN` holds is ours to release. Build the return value first,
-               then drop `_ct_eN`, so the payload lives exactly as long as the
-               returned result. */
-            rq = ct_host->into.ntmp++;
-            ewns->slices.expr->emit_indent( ind + 1);
-            fprintf(ct_host->env.out, "struct %s _ct_ret%d = ct_%s_err(_ct_e%d);\n",
-                    rtag, rq, rtag, q);
-            if (vd) {
-                if (own_host()->sb_value_drop_from( 0, ind + 1) != 0) return -1;
-            }
-            ewns->slices.expr->emit_indent( ind + 1);
-            {
-                char *eq = source::ct_scratch_fmt("_ct_e%d", q);
-                if (ct_host->try_release_payload(ety, eq, "") != 0) return -1;
-                fputs("\n", ct_host->env.out);
-            }
-            ewns->slices.expr->emit_indent( ind + 1);
-            fprintf(ct_host->env.out, "return _ct_ret%d;\n", rq);
-        } else {
-            if (vd) {
+            1 if ety[0] => {
+                ewns->slices.expr->emit_indent( ind + 1);
+                fprintf(ct_host->env.out, "%s _ct_e%d = %s.err;\n", ety, q, qt);
+                ewns->slices.expr->emit_indent( ind + 1);
+                fprintf(ct_host->env.out, "%s = (%s){0};\n", qt, opty);
+                /* LANG-72: `Result::err(_ct_eN)` retains the payload once; the copy
+                   `_ct_eN` holds is ours to release. Build the return value first,
+                   then drop `_ct_eN`, so the payload lives exactly as long as the
+                   returned result. */
                 rq = ct_host->into.ntmp++;
                 ewns->slices.expr->emit_indent( ind + 1);
-                fprintf(ct_host->env.out, "struct %s _ct_ret%d = ct_%s_err(%s.err);\n",
-                        rtag, rq, rtag, qt);
-                if (own_host()->sb_value_drop_from( 0, ind + 1) != 0) return -1;
+                fprintf(ct_host->env.out, "struct %s _ct_ret%d = ct_%s_err(_ct_e%d);\n",
+                        rtag, rq, rtag, q);
+                if (vd) {
+                    if (own_host()->sb_value_drop_from( 0, ind + 1) != 0) return -1;
+                }
+                ewns->slices.expr->emit_indent( ind + 1);
+                {
+                    char *eq = source::ct_scratch_fmt("_ct_e%d", q);
+                    if (ct_host->try_release_payload(ety, eq, "") != 0) return -1;
+                    fputs("\n", ct_host->env.out);
+                }
                 ewns->slices.expr->emit_indent( ind + 1);
                 fprintf(ct_host->env.out, "return _ct_ret%d;\n", rq);
-            } else {
-                ewns->slices.expr->emit_indent( ind + 1);
-                fprintf(ct_host->env.out, "return ct_%s_err(%s.err);\n", rtag, qt);
+            }
+            _ => {
+                if (vd) {
+                    rq = ct_host->into.ntmp++;
+                    ewns->slices.expr->emit_indent( ind + 1);
+                    fprintf(ct_host->env.out, "struct %s _ct_ret%d = ct_%s_err(%s.err);\n",
+                            rtag, rq, rtag, qt);
+                    if (own_host()->sb_value_drop_from( 0, ind + 1) != 0) return -1;
+                    ewns->slices.expr->emit_indent( ind + 1);
+                    fprintf(ct_host->env.out, "return _ct_ret%d;\n", rq);
+                } else {
+                    ewns->slices.expr->emit_indent( ind + 1);
+                    fprintf(ct_host->env.out, "return ct_%s_err(%s.err);\n", rtag, qt);
+                }
             }
         }
         ewns->slices.expr->emit_indent( ind);
@@ -6376,15 +6381,19 @@ impl EmitFuncOps for EmitFunc {
         struct FnRegistry *w11_fns_144 = ct_host->env.sym->fns();
             int dfi = w11_fns_144->find_func((*ct_host->env.arena->node(n)).text2);
             int dstatic = (*ct_host->env.arena->node(n)).aux;
-            if (dfi >= 0) {
-            struct FnRegistry *w11_fns_145 = ct_host->env.sym->fns();
-                if (!w11_fns_145->fn_at(dfi)->is_pub
-                    && !w11_fns_145->fn_at(dfi)->is_extern
-                    && strcmp((*ct_host->env.arena->node(n)).text2, "main") != 0)
+            match (1) {
+                1 if dfi >= 0 => {
+                struct FnRegistry *w11_fns_145 = ct_host->env.sym->fns();
+                    if (!w11_fns_145->fn_at(dfi)->is_pub
+                        && !w11_fns_145->fn_at(dfi)->is_extern
+                        && strcmp((*ct_host->env.arena->node(n)).text2, "main") != 0)
+                        dstatic = 1;
+                }
+                1 if (*ct_host->env.arena->node(n)).d == 0
+                       && strcmp((*ct_host->env.arena->node(n)).text2, "main") != 0 => {
                     dstatic = 1;
-            } else if ((*ct_host->env.arena->node(n)).d == 0
-                       && strcmp((*ct_host->env.arena->node(n)).text2, "main") != 0) {
-                dstatic = 1;
+                }
+                _ => { }
             }
             if (dstatic) fputs("static __attribute__((unused)) ", ct_host->env.out);
         }
@@ -6425,17 +6434,20 @@ impl EmitFuncOps for EmitFunc {
             first = 1;
             while (c > 0) {
                 if (!first) fputs(", ", ct_host->env.out);
-                if ((*ct_host->env.arena->node(c)).aux == 2
-                    || (*ct_host->env.arena->node(c)).aux == 3) {
-                    const char *pbuf;
-                    pbuf = source::ct_scratch_fmt("%s *", (*ct_host->env.arena->node(c)).text);
-                    if (ewns->slices.expr->emit_type_name_dims( pbuf, (*ct_host->env.arena->node(c)).text2,
-                                                  (*ct_host->env.arena->node(c)).text3) != 0)
-                        return -1;
-                } else if (ewns->slices.expr->emit_type_name_dims( (*ct_host->env.arena->node(c)).text,
+                match (1) {
+                    1 if (*ct_host->env.arena->node(c)).aux == 2
+                    || (*ct_host->env.arena->node(c)).aux == 3 => {
+                        const char *pbuf;
+                        pbuf = source::ct_scratch_fmt("%s *", (*ct_host->env.arena->node(c)).text);
+                        if (ewns->slices.expr->emit_type_name_dims( pbuf, (*ct_host->env.arena->node(c)).text2,
+                                                      (*ct_host->env.arena->node(c)).text3) != 0)
+                            return -1;
+                    }
+                    1 if ewns->slices.expr->emit_type_name_dims( (*ct_host->env.arena->node(c)).text,
                                                      (*ct_host->env.arena->node(c)).text2,
-                                                     (*ct_host->env.arena->node(c)).text3) != 0)
-                    return -1;
+                                                     (*ct_host->env.arena->node(c)).text3) != 0 => { return -1; }
+                    _ => { }
+                }
                 if ((*ct_host->env.arena->node(c)).attr >= 0)
                     {
                         fprintf(ct_host->env.out, " %s",
@@ -6554,23 +6566,24 @@ impl EmitFuncOps for EmitFunc {
                reference here. */
             int refactory = rek == N_MCALL
                             && (*ct_host->env.arena->node(re)).aux == 11;
-            if (srk && re >= 0 && rek != N_VAR && !refactory)
-                semantics::OwnType::sb_autodrop_mark_expr(own_host(), re);
-            else if (!srk && re >= 0 && EmitTextNs::view_ret(ct_host->fails.cur_ret))
-                semantics::OwnType::sb_autodrop_mark_expr(own_host(), re);
-            else if (!srk && re >= 0) {
-                /* LANG-44: a container return keeps the old move shape (no
-                   retain on the way out), so the local handle is handed to the
-                   caller instead of being released here; a non-bare expression
-                   may carry a view of it and keeps the whole local alive (leak,
-                   never dangle). */
-                int ce = re;
-                if ((*ct_host->env.arena->node(ce)).kind == N_VAR) {
-                    int ci = semantics::OwnFind::sb_find(own_host(), (*ct_host->env.arena->node(ce)).text2);
-                    if (ci >= 0 && semantics::OwnSession::sb_adrop_row(own_host(), ci)) semantics::OwnSession::sb_own_row_set(own_host(), ci, 0);
-                } else if (semantics::OwnType::sb_container_autodrop_type(own_host(), ct_host->fails.cur_ret)) {
-                    semantics::OwnType::sb_autodrop_mark_expr(own_host(), ce);
+            match (1) {
+                1 if srk && re >= 0 && rek != N_VAR && !refactory => { semantics::OwnType::sb_autodrop_mark_expr(own_host(), re); }
+                1 if !srk && re >= 0 && EmitTextNs::view_ret(ct_host->fails.cur_ret) => { semantics::OwnType::sb_autodrop_mark_expr(own_host(), re); }
+                1 if !srk && re >= 0 => {
+                    /* LANG-44: a container return keeps the old move shape (no
+                       retain on the way out), so the local handle is handed to the
+                       caller instead of being released here; a non-bare expression
+                       may carry a view of it and keeps the whole local alive (leak,
+                       never dangle). */
+                    int ce = re;
+                    if ((*ct_host->env.arena->node(ce)).kind == N_VAR) {
+                        int ci = semantics::OwnFind::sb_find(own_host(), (*ct_host->env.arena->node(ce)).text2);
+                        if (ci >= 0 && semantics::OwnSession::sb_adrop_row(own_host(), ci)) semantics::OwnSession::sb_own_row_set(own_host(), ci, 0);
+                    } else if (semantics::OwnType::sb_container_autodrop_type(own_host(), ct_host->fails.cur_ret)) {
+                        semantics::OwnType::sb_autodrop_mark_expr(own_host(), ce);
+                    }
                 }
+                _ => { }
             }
         }
         /* an escape: a borrowed-string function hands back a `Str` view

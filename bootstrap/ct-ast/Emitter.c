@@ -419,8 +419,8 @@ static int ct_emit_Emitter_emit_EmitOps_emit_unit(void *self, int u) {
     _self->fails.failcol = 0;
     _self->gen.gprefix = _self->view.units[u].nsprefix;
     path = ct_source_ct_scratch_fmt("%s/%s.c", (*_self->abi.outdir), _self->view.units[u].base);
-    struct source_Scratch * _ct_tmp872 = ct_source_Scratch_get();
-    f = ct_source_Scratch_product_open(_ct_tmp872, path, "w");
+    struct source_Scratch * _ct_tmp877 = ct_source_Scratch_get();
+    f = ct_source_Scratch_product_open(_ct_tmp877, path, "w");
     if ((!f))     {
         return _self->__emit_emitops_vptr->fail(_self, "cannot write the output file (a symbolic link or non-regular file is in the way)");
     }
