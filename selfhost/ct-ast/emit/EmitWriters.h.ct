@@ -4700,21 +4700,30 @@ impl EmitExprKindOps for EmitExprKind {
         fputs(" ? ", ct_host->env.out);
         match (1) {
             1 if (*ct_host->env.arena->node(n)).aux == 1 => {
-                if (use_temp) fputs((*ct_host->env.arena->node(n)).text3, ct_host->env.out);
-                else if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
+                match (1) {
+                    1 if use_temp => { fputs((*ct_host->env.arena->node(n)).text3, ct_host->env.out); }
+                    1 if ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0 => { return -1; }
+                    _ => { }
+                }
                 fprintf(ct_host->env.out, "->%s", (*ct_host->env.arena->node(n)).text);
             }
             1 if (*ct_host->env.arena->node(n)).aux == 2 => {
-                if (use_temp) fputs((*ct_host->env.arena->node(n)).text3, ct_host->env.out);
-                else if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
+                match (1) {
+                    1 if use_temp => { fputs((*ct_host->env.arena->node(n)).text3, ct_host->env.out); }
+                    1 if ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0 => { return -1; }
+                    _ => { }
+                }
                 fputs("[", ct_host->env.out);
                 if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).b) != 0) return -1;
                 fputs("]", ct_host->env.out);
             }
             _ => {
                 fprintf(ct_host->env.out, "%s_get(", EmitName::export_name((*ct_host->env.arena->node(n)).text));
-                if (use_temp) fputs((*ct_host->env.arena->node(n)).text3, ct_host->env.out);
-                else if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
+                match (1) {
+                    1 if use_temp => { fputs((*ct_host->env.arena->node(n)).text3, ct_host->env.out); }
+                    1 if ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0 => { return -1; }
+                    _ => { }
+                }
                 fputs(", ", ct_host->env.out);
                 if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).b) != 0) return -1;
                 fputs(")", ct_host->env.out);
@@ -5278,12 +5287,16 @@ impl EmitCallOps for EmitCall {
        the whole notice). The qualified form (`Trait::m(recv, ...)`) still
        selects one trait above, so the package binding stays usable. */
     if (cand2 >= 0) {
-        if (ct_host->maps.maps->at(cand)->is_builtin) {
-            cand2 = -1;
-        } else if (ct_host->maps.maps->at(cand2)->is_builtin) {
-            cand = cand2;
-            bind = bind2;
-            cand2 = -1;
+        match (1) {
+            1 if ct_host->maps.maps->at(cand)->is_builtin => {
+                cand2 = -1;
+            }
+            1 if ct_host->maps.maps->at(cand2)->is_builtin => {
+                cand = cand2;
+                bind = bind2;
+                cand2 = -1;
+            }
+            _ => { }
         }
     }
     if (cand2 >= 0) {
@@ -5325,12 +5338,11 @@ impl EmitCallTailOps for EmitCallTail {
     tg = ct_host->gen.gtarg.get(0);
     tl = strlen(tg);
     while (tl > 0 && (tg[tl - 1] == ' ' || tg[tl - 1] == '*')) tl--;
-    if (tl > 7 && strncmp(tg, "struct ", 7) == 0)
-        base = source::InternNs::intern_len(tg + 7, (int)tl - 7);
-    else if (tl > 6 && strncmp(tg, "union ", 6) == 0)
-        base = source::InternNs::intern_len(tg + 6, (int)tl - 6);
-    else
-        base = source::InternNs::intern_len(tg, (int)tl);
+    match (1) {
+        1 if tl > 7 && strncmp(tg, "struct ", 7) == 0 => { base = source::InternNs::intern_len(tg + 7, (int)tl - 7); }
+        1 if tl > 6 && strncmp(tg, "union ", 6) == 0 => { base = source::InternNs::intern_len(tg + 6, (int)tl - 6); }
+        _ => { base = source::InternNs::intern_len(tg, (int)tl); }
+    }
     if (!base) return ct_host->fail_from(n, "out of memory");
     struct AdtTable *w11_adt_425 = ct_host->env.sym->adt();
     si = w11_adt_425->find_struct(base);
