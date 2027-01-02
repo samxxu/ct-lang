@@ -1552,6 +1552,14 @@ else
     bad "lang74 methods/impl split" "$(cat "$work/lang74.out" "$work/lang74.err" | head -8)"
 fi
 
+# CTC-FWD-METHODS: methods member table forward visibility + D-116 static
+# method receiver consistency (instance handle call emits a static call).
+if bash test/ast/ctc_fwd_methods.sh "$work/ct-ast" >"$work/ctcfwd.out" 2>"$work/ctcfwd.err"; then
+    ok "ctc_fwd_methods ($(tail -1 "$work/ctcfwd.out"))"
+else
+    bad "ctc_fwd_methods" "$(cat "$work/ctcfwd.out" "$work/ctcfwd.err" | head -8)"
+fi
+
 # SH-226: the standard-stream handles are callable under the strict C boundary
 # (language-spec §4.82), and an undeclared C function is still refused.
 if bash test/ast/sh226_stdout_handles.sh "$work/ct-ast" >"$work/sh226.out" 2>"$work/sh226.err"; then
