@@ -227,10 +227,14 @@ pub static int tc_rewrite_init_names(struct TypeCheck *self_, const char *in, ch
                 out[w] = c;
                 w++;
                 i++;
-                if (c == '.' || c == '>') {
-                    last = (c == '.') ? "." : ">";
-                } else if (c != ' ' && c != '\t' && c != '\n' && c != '\r') {
-                    last = "";
+                match (1) {
+                    1 if c == '.' || c == '>' => {
+                        last = (c == '.') ? "." : ">";
+                    }
+                    1 if c != ' ' && c != '\t' && c != '\n' && c != '\r' => {
+                        last = "";
+                    }
+                    _ => { }
                 }
                 continue;
             }
