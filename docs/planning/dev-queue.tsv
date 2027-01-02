@@ -88,5 +88,5 @@ SH126-S11-GB1	issues/selfhost/sh126-selfhost-large-unit-split-backlog.md	S11 棘
 SH126-S11-GB2	issues/selfhost/sh126-selfhost-large-unit-split-backlog.md	S11 棘轮·grammar 池 2/5：ExprCore.type.ct 7 + ExprPure.type.ct 2 + ExprTypeParse.type.ct 2 = 11 处（同 GB1 口径）	01-02起（随批）	FMT-LOCK2	1	low	W1
 SH126-S11-GB3	issues/selfhost/sh126-selfhost-large-unit-split-backlog.md	S11 棘轮·grammar 池 3/5：Expr.h.ct 6 + Stmt.h.ct 5 = 11 处（同 GB1 口径）	01-02起（随批）	FMT-LOCK2	1	low	W1
 SH126-S11-GB4	issues/selfhost/sh126-selfhost-large-unit-split-backlog.md	S11 棘轮·grammar 池 4/5：ExprTypeText.type.ct 6 + StmtMatch.type.ct 2 + StmtSwitch.type.ct 2 + StmtLoop.type.ct 1 = 11 处（同 GB1 口径）	01-02起（随批）	FMT-LOCK2	1	low	W1
-SH126-S11-GB5	issues/selfhost/sh126-selfhost-large-unit-split-backlog.md	S11 棘轮·grammar 池 5/5：CallSite.type.ct 4 + MapBuild.h.ct 2 + ParseSupport.h.ct 2 = 8 处（同 GB1 口径）	01-02起（随批）	FMT-LOCK2	0	low	W1
+SH126-S11-GB5	issues/selfhost/sh126-selfhost-large-unit-split-backlog.md	S11 棘轮·grammar 池 5/5：CallSite.type.ct 4 + MapBuild.h.ct 2 + ParseSupport.h.ct 2 = 8 处（同 GB1 口径）	01-02起（随批）	FMT-LOCK2	1	low	W1
 SH126-S11-CLOSE	issues/selfhost/sh126-selfhost-large-unit-split-backlog.md	S11 fixed_buf/array_field 池收口：grammar 57 处全清核账（lex/ast 本为 0）+ dogfood 棘轮基线重 pin + 合并窗收	01-02起（随批）	SH126-S11-GB5	0	low	multi
