@@ -78,3 +78,21 @@ CI run `53231987885`（job `164852152852` macos-clang）；Ct v1.9.0。
 - `AGENTS.md` §6.4 G7「安全机械项」：`check-warnings` 零告警属 G7 判据
 - `AGENTS.md` §8.3 收口三件套 / D-63：推送后 CI 三 job 全绿才算收口
 - `AGENTS.md` §9.8 DB-1/DB-5：只登记不代改他域（本报告只登记，不代改 W4）
+
+## 7 附录：`ubuntu-clang-smoke` 的 `L0 suite` 是同一根因（153 条）
+
+同一 run（`53231987885`）的 `ubuntu-clang-smoke` 失败步 `L0 suite`，
+日志里 **153 条** `-Wparentheses-equality`，失败行 `FAIL  build: warnings`：
+
+```console
+$ grep -c parentheses-equality .temp/ci-ubuntuclang.log   # CI 日志取回本地
+153
+selfhost/ct-ast/emit/EmitWriters.h.ct:2183:66: warning: equality comparison with extraneous parentheses
+selfhost/ct-ast/emit/EmitWriters.h.ct:2191:66: warning: …
+… （同族：EmitWriters 2183/2191/2199/2207/2215/2820/3145/3177 …）
+```
+
+即：**一个根因（match 臂条件双层括号）同时打红两条线** ——
+`macos-clang` 的 G7 与 `ubuntu-clang-smoke` 的 L0 suite。
+gcc 侧（`ubuntu-gcc`、Debian 云端席本地）不报警 → 只有 clang 面能看到。
+修复位置仍在 W4 发射侧（`emit/LirPrint.type.ct` + `emit/EmitWriters.h.ct`）。
