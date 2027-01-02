@@ -337,8 +337,11 @@ methods EmitHeaderNs {
                     if (strcmp(b->type, btypes[g * ABI_BTYPE_STRIDE + t]) != 0) continue;
                     if (strcmp(b->method, a0->method) == 0) { found = k; break; }
                 }
-                if (found < 0) all = 0;
-                else if (!EmitHeaderNs::sig_same(a0, program::AbiPlan::get()->abi_plan_at(found))) all = 0;
+                match (1) {
+                    1 if found < 0 => { all = 0; }
+                    1 if !EmitHeaderNs::sig_same(a0, program::AbiPlan::get()->abi_plan_at(found)) => { all = 0; }
+                    _ => { }
+                }
             }
             if (!all) continue;
             if (nm >= ABI_BMETH_STRIDE) return -1;
@@ -452,7 +455,8 @@ pub int emit_vtable_fwd( int prog){
             if (self->env.plan->row_unit(r) != u) continue;
             kind = self->env.plan->row_kind(r);
             si = self->env.plan->row_node(r);
-            if (kind == LPS_VTBLFWD) {
+            match (1) {
+                1 if kind == LPS_VTBLFWD => {
             struct AdtTable *w11_adt_514 = self->env.sym->adt();
                 if (si < 0 || si >= self->env.sym->adt()->nstructs) continue;
                 tname = self->env.plan->row_text(r);
@@ -464,7 +468,8 @@ pub int emit_vtable_fwd( int prog){
                     fprintf(self->env.out, "static const struct %s_vtbl %s __attribute__((unused));\n",
                             tname, EmitName::export_join(w11_adt_514->struct_at(si)->name,
                                                   tname, "_vtable"));
-            } else if (kind == LPS_DROPPROTO) {
+            }
+                1 if kind == LPS_DROPPROTO => {
             struct AdtTable *w11_adt_516 = self->env.sym->adt();
                 if (si < 0 || si >= self->env.sym->adt()->nstructs) continue;
                 /* LANG-53 S2: in compile mode the Drop prototype is layer /
@@ -472,20 +477,28 @@ pub int emit_vtable_fwd( int prog){
                    it instead of being rooted by its own declaration. */
                 if (self->view.cur_unit < 0 && self->view.self_trim)
                     fputs("/*@ct-lib*/\n", self->env.out);
-                if (self->env.plan->row_aux(r) == 2)
-                    fprintf(self->env.out, "void ct_%s_Drop_drop(void *self);\n",
-                            w11_adt_516->struct_at(si)->name);
-                else if (self->env.plan->row_aux(r) == 3)
-                    fprintf(self->env.out, "extern void ct_%s_Drop_drop(void *self);\n",
-                            w11_adt_516->struct_at(si)->name);
-                else
-                    fprintf(self->env.out, "static void __attribute__((unused)) ct_%s_Drop_drop(void *self);\n",
-                            w11_adt_516->struct_at(si)->name);
-            } else if (kind == LPS_HANDBAK) {
+                match (1) {
+                    1 if self->env.plan->row_aux(r) == 2 => {
+                        fprintf(self->env.out, "void ct_%s_Drop_drop(void *self);\n",
+                                w11_adt_516->struct_at(si)->name);
+                    }
+                    1 if self->env.plan->row_aux(r) == 3 => {
+                        fprintf(self->env.out, "extern void ct_%s_Drop_drop(void *self);\n",
+                                w11_adt_516->struct_at(si)->name);
+                    }
+                    _ => {
+                        fprintf(self->env.out, "static void __attribute__((unused)) ct_%s_Drop_drop(void *self);\n",
+                                w11_adt_516->struct_at(si)->name);
+                    }
+                }
+            }
+                1 if kind == LPS_HANDBAK => {
                 if (si < 0 || si >= self->env.sym->adt()->nstructs) continue;
                 struct AdtTable *w11_adt_517 = self->env.sym->adt();
                 fprintf(self->env.out, "static void __attribute__((unused)) ct_%s_Handback_handback(void *self);\n",
                         w11_adt_517->struct_at(si)->name);
+            }
+                _ => { }
             }
         }
         if (self->env.sym->adt()->nstructs) fputs("\n", self->env.out);
