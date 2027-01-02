@@ -11166,6 +11166,14 @@ else
 fi
 
 echo
+echo "== SH-195 D4a2: symbols/semantics else-if decision chains -> match =="
+if bash test/gates/d4_symsem_elseif.sh "$root" >"$work/sh195d4s.out" 2>"$work/sh195d4s.err"; then
+    ok "SH-195 D4a2 symsem: $(tail -n 1 "$work/sh195d4s.out")"
+else
+    bad "SH-195 D4a2 symsem" "$(tail -n 6 "$work/sh195d4s.out" "$work/sh195d4s.err" | tr '\n' ' ')"
+fi
+
+echo
 echo "== SH-195 D3: named output byte-identical (codegen goldens) =="
 if bash test/gates/sh195_d3_named_output.sh "$work/ct-ast" >"$work/sh195d3.out" 2>"$work/sh195d3.err"; then
     ok "SH-195 D3 named output: $(tail -n 1 "$work/sh195d3.out")"
