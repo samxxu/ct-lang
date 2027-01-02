@@ -329,14 +329,17 @@ methods Layers {
         self->unit[i] = bunit[i];
         self->base[i] = (bunit[i] >= 0) ? units[bunit[i]].base : "";
         b = self->base[i];
-        if (Str::eq(Str::from_char_str(b), Str::from_char_str("Vec"))) self->s_vec = i;
-        else if (Str::eq(Str::from_char_str(b), Str::from_char_str("Option"))) self->s_option = i;
-        else if (Str::eq(Str::from_char_str(b), Str::from_char_str("Result"))) self->s_result = i;
-        else if (Str::eq(Str::from_char_str(b), Str::from_char_str("Box"))) self->s_box = i;
-        else if (Str::eq(Str::from_char_str(b), Str::from_char_str("Str"))) self->s_str = i;
-        else if (Str::eq(Str::from_char_str(b), Str::from_char_str("String"))) self->s_string = i;
-        else if (Str::eq(Str::from_char_str(b), Str::from_char_str("U16Str"))) self->s_u16str = i;
-        else if (Str::eq(Str::from_char_str(b), Str::from_char_str("U16String"))) self->s_u16string = i;
+        match (1) {
+            1 if Str::eq(Str::from_char_str(b), Str::from_char_str("Vec")) => { self->s_vec = i; }
+            1 if Str::eq(Str::from_char_str(b), Str::from_char_str("Option")) => { self->s_option = i; }
+            1 if Str::eq(Str::from_char_str(b), Str::from_char_str("Result")) => { self->s_result = i; }
+            1 if Str::eq(Str::from_char_str(b), Str::from_char_str("Box")) => { self->s_box = i; }
+            1 if Str::eq(Str::from_char_str(b), Str::from_char_str("Str")) => { self->s_str = i; }
+            1 if Str::eq(Str::from_char_str(b), Str::from_char_str("String")) => { self->s_string = i; }
+            1 if Str::eq(Str::from_char_str(b), Str::from_char_str("U16Str")) => { self->s_u16str = i; }
+            1 if Str::eq(Str::from_char_str(b), Str::from_char_str("U16String")) => { self->s_u16string = i; }
+            _ => { }
+        }
     }
 }
 /* Does `word` name a type `slot` exports? The container unit also owns `Map`. */
@@ -458,11 +461,14 @@ methods Layers {
         if (is_builtin[owner]) continue;
         from = g->node( GN_UNIT, owner);
         s = -1;
-        if (ins[i].tmpl && Str::eq(Str::from_char_str(ins[i].tmpl), Str::from_char_str("Vec"))) s = self->s_vec;
-        else if (ins[i].tmpl && Str::eq(Str::from_char_str(ins[i].tmpl), Str::from_char_str("Map"))) s = self->s_vec;
-        else if (ins[i].tmpl && Str::eq(Str::from_char_str(ins[i].tmpl), Str::from_char_str("Option"))) s = self->s_option;
-        else if (ins[i].tmpl && Str::eq(Str::from_char_str(ins[i].tmpl), Str::from_char_str("Result"))) s = self->s_result;
-        else if (ins[i].tmpl && Str::eq(Str::from_char_str(ins[i].tmpl), Str::from_char_str("Box"))) s = self->s_box;
+        match (1) {
+            1 if ins[i].tmpl && Str::eq(Str::from_char_str(ins[i].tmpl), Str::from_char_str("Vec")) => { s = self->s_vec; }
+            1 if ins[i].tmpl && Str::eq(Str::from_char_str(ins[i].tmpl), Str::from_char_str("Map")) => { s = self->s_vec; }
+            1 if ins[i].tmpl && Str::eq(Str::from_char_str(ins[i].tmpl), Str::from_char_str("Option")) => { s = self->s_option; }
+            1 if ins[i].tmpl && Str::eq(Str::from_char_str(ins[i].tmpl), Str::from_char_str("Result")) => { s = self->s_result; }
+            1 if ins[i].tmpl && Str::eq(Str::from_char_str(ins[i].tmpl), Str::from_char_str("Box")) => { s = self->s_box; }
+            _ => { }
+        }
         if (s >= 0) {
             if (g->edge( from, g->node( GN_LAYER, s),
                             TE_INSTANTIATE, self->base[s], 0) != 0)
@@ -473,11 +479,16 @@ methods Layers {
         for (s = 0; s < self->n; s++) {
             int hit = 0;
 
-            if (s == self->s_str)
-                hit = self->tg_word(ins[i].ctype.get(0), "Str") || self->tg_word(ins[i].carg.get(0), "Str");
-            else if (s == self->s_u16string)
-                hit = self->tg_word(ins[i].ctype.get(0), "U16String")
-                      || self->tg_word(ins[i].carg.get(0), "U16String");
+            match (1) {
+                1 if s == self->s_str => {
+                    hit = self->tg_word(ins[i].ctype.get(0), "Str") || self->tg_word(ins[i].carg.get(0), "Str");
+                }
+                1 if s == self->s_u16string => {
+                    hit = self->tg_word(ins[i].ctype.get(0), "U16String")
+                          || self->tg_word(ins[i].carg.get(0), "U16String");
+                }
+                _ => { }
+            }
             if (!hit) continue;
             if (g->edge( from, g->node( GN_LAYER, s),
                             TE_INSTANTIATE, self->base[s], 0) != 0)

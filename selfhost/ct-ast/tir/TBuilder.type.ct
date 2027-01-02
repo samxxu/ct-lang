@@ -1706,17 +1706,21 @@ impl ExprBuilderOps for ExprBuilder {
                         for (q = 0; q < cl->ncap && q < 16; q++) {
                             const char *cn = cl->cap_name[q];
                             if (q > 0) { buf[bn++] = ','; buf[bn++] = ' '; }
-                            if (cn && Str::eq(Str::from_char_str(cn), Str::from_char_str("self"))) {
-                                if (bn < (int)sizeof(buf) - 6) {
-                                    memcpy(buf + bn, "_self", 5);
-                                    bn += 5;
+                            match (1) {
+                                1 if cn && Str::eq(Str::from_char_str(cn), Str::from_char_str("self")) => {
+                                    if (bn < (int)sizeof(buf) - 6) {
+                                        memcpy(buf + bn, "_self", 5);
+                                        bn += 5;
+                                    }
                                 }
-                            } else if (cn) {
-                                int cl2 = (int)strlen(cn);
-                                if (bn + cl2 < (int)sizeof(buf)) {
-                                    memcpy(buf + bn, cn, (size_t)cl2);
-                                    bn += cl2;
+                                1 if cn => {
+                                    int cl2 = (int)strlen(cn);
+                                    if (bn + cl2 < (int)sizeof(buf)) {
+                                        memcpy(buf + bn, cn, (size_t)cl2);
+                                        bn += cl2;
+                                    }
                                 }
+                                _ => { }
                             }
                         }
                     }
