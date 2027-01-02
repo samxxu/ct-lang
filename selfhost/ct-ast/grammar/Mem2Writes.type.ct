@@ -360,12 +360,16 @@ methods Mem2WritesNs {
                 msg = source::ct_scratch_fmt(
                          "call to '%s': parameter '%s' is stored outside the call (write at line %ld); declare the parameter 'borrow'",
                          w11_fns_36->fn_at(callee)->name, pname ? pname : "?", wline);
-                if (check_mode) {
+                match (1) {
+                    1 if check_mode => {
                     diag::DiagBanner::sem_error(source::PosNs::new(cc->line, 1), msg, path);
                     errors++;
-                } else if (types_level > 0) {
+                    }
+                    1 if types_level > 0 => {
                     if (diag::DiagBanner::type_fail(source::PosNs::new(cc->line, 1), msg, path) != 0)
                         errors++;
+                    }
+                    _ => { }
                 }
             }
         }

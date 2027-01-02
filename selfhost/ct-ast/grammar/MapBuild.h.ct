@@ -1017,11 +1017,14 @@ impl MapBuildParseOps for MapBuild {
         c = (unsigned char)src[i];
         if (c == 0) return (char *)0;
         if (q == 0 && depth == 0 && c == ';') break;
-        if (q == 0 && (c == '"' || c == '\'')) q = c;
-        else if (q != 0 && c == q) q = 0;
-        else if (q != 0 && c == '\\' && src[i + 1]) i++;
-        else if (q == 0 && c == '(') depth++;
-        else if (q == 0 && c == ')') depth--;
+        match (1) {
+            1 if q == 0 && (c == '"' || c == '\'') => { q = c; }
+            1 if q != 0 && c == q => { q = 0; }
+            1 if q != 0 && c == '\\' && src[i + 1] => { i++; }
+            1 if q == 0 && c == '(' => { depth++; }
+            1 if q == 0 && c == ')' => { depth--; }
+            _ => { }
+        }
         i++;
     }
     end = i;
@@ -1043,7 +1046,8 @@ impl MapBuildParseOps for MapBuild {
     (void)host_type;
 
 ns_host = 0;
-if (self->stream.peek() == T_ID && self->stream.tok_is("instance")) {
+match (1) {
+    1 if self->stream.peek() == T_ID && self->stream.tok_is("instance") => {
     if (is_static)
         return self->sup->ps_fail( "a .m.ct unit cannot bind a trait to an instance");
     self->sup->ps_lex_next();
@@ -1077,7 +1081,8 @@ if (self->stream.peek() == T_ID && self->stream.tok_is("instance")) {
     /* `Var.cname` is already a pool text (S1a-0 C2p-5), so the C
        spelling is copied by pointer, never cut by a caller row. */
     icn = w11_scope_308->var_at(k)->cname;
-} else if (self->stream.peek() == T_ID && self->stream.tok_is("namespace")) {
+    }
+    1 if self->stream.peek() == T_ID && self->stream.tok_is("namespace") => {
     /* SH-20: the host is a namespace, not an object. Nothing is declared,
        so the binding names its symbols after the namespace path and the
        interface value's self is NULL (the wrapper never uses it). */
@@ -1114,7 +1119,8 @@ if (self->stream.peek() == T_ID && self->stream.tok_is("instance")) {
         return diag::DiagBanner::sem_error(source::PosNs::new(line, col),
             "a static trait for a namespace host must be declared in that namespace",
             PsUtilNs::path());
-} else if (self->stream.peek() == T_ID && self->stream.tok_is("type")) {
+    }
+    1 if self->stream.peek() == T_ID && self->stream.tok_is("type") => {
     /* `map trait T for type <ctype>`: the first binding parameter is the
        receiver, matched against the call site's static type. Only a
        mapping unit may declare one. */
@@ -1137,8 +1143,10 @@ if (self->stream.peek() == T_ID && self->stream.tok_is("instance")) {
         return self->sup->ps_fail( "expected a type after 'for type'");
     inst = host_type;
     icn = host_type;
-} else {
+    }
+    _ => {
     return self->sup->ps_fail( "expected 'instance', 'namespace' or 'type'");
+    }
 }
     *is_static_p = is_static;
     *ns_host_p = ns_host;

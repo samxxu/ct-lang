@@ -523,10 +523,13 @@ methods PsUtilNs {
     if (!b) return "";
     for (;;) {
         while (*b == ' ' || *b == '\t') b++;
-        if (strncmp(b, "struct ", 7) == 0) b += 7;
-        else if (strncmp(b, "union ", 6) == 0) b += 6;
-        else if (strncmp(b, "enum ", 5) == 0) b += 5;
-        else if (strncmp(b, "const ", 6) == 0) { b += 6; continue; }
+        match (1) {
+            1 if strncmp(b, "struct ", 7) == 0 => { b += 7; }
+            1 if strncmp(b, "union ", 6) == 0 => { b += 6; }
+            1 if strncmp(b, "enum ", 5) == 0 => { b += 5; }
+            1 if strncmp(b, "const ", 6) == 0 => { b += 6; continue; }
+            _ => { }
+        }
         return b;
     }
 }
@@ -946,15 +949,16 @@ pub int ps_fail( const char *msg){
         /* `5.foo` leaves `foo`, but `5.f` is already a suffixed float and
            leaves `oo`; accept the optional float suffix before matching the
            `.` that the numeric scanner consumed. */
-        if (src && n >= 2 && src[n - 1] == '.'
-            && src[n - 2] >= '0' && src[n - 2] <= '9')
-            d = n - 2;
-        else if (src && n >= 3
+        match (1) {
+            1 if src && n >= 2 && src[n - 1] == '.'
+            && src[n - 2] >= '0' && src[n - 2] <= '9' => { d = n - 2; }
+            1 if src && n >= 3
                  && (src[n - 1] == 'f' || src[n - 1] == 'F'
                      || src[n - 1] == 'l' || src[n - 1] == 'L')
                  && src[n - 2] == '.'
-                 && src[n - 3] >= '0' && src[n - 3] <= '9')
-            d = n - 3;
+                 && src[n - 3] >= '0' && src[n - 3] <= '9' => { d = n - 3; }
+            _ => { }
+        }
         if (d >= 0)
             msg = "a numeric literal followed by '.' is a float; add a space for a method call";
     }
