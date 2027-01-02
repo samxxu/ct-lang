@@ -4067,45 +4067,50 @@ impl EmitInlineOps for EmitInline {
             }
         if (nk == N_DECL) {
             int iv = (*ct_host->env.arena->node(n)).a;
-            if (iv >= 0) {
-                int ik = (*ct_host->env.arena->node(iv)).kind;
-                /* S8B-REM-1 R8 / D4: the four initializer node kinds are one
-                   subject; the remaining `else` (a plain initializer expression)
-                   is the wildcard arm. */
-                match ((NodeKind){ .tag = ik }) {
-                    NodeKind.NK_INIT_RANGE() => {
-                        if (ewns->slices.init->emit_range_init( iv) != 0) return -1;
-                    }
-                    NodeKind.NK_INIT_BRACE() => {
-                        if (ewns->slices.init->emit_brace_init( iv) != 0) return -1;
-                    }
-                    NodeKind.NK_INIT_MBRACE() => {
-                        if (ewns->slices.init->emit_map_brace_init( iv) != 0) return -1;
-                    }
-                    NodeKind.NK_RAW() => {
-                        if (ewns->slices.init->emit_raw_init( iv, (*ct_host->env.arena->node(n)).text,
-                                                (*ct_host->env.arena->node(n)).text3, 1) != 0) return -1;
-                    }
-                    _ => {
-                        fputs(" = ", ct_host->env.out);
-                        if (ewns->slices.expr->emit_expr( iv) != 0) return -1;
+            match (1) {
+                1 if iv >= 0 => {
+                    int ik = (*ct_host->env.arena->node(iv)).kind;
+                    /* S8B-REM-1 R8 / D4: the four initializer node kinds are one
+                       subject; the remaining `else` (a plain initializer expression)
+                       is the wildcard arm. */
+                    match ((NodeKind){ .tag = ik }) {
+                        NodeKind.NK_INIT_RANGE() => {
+                            if (ewns->slices.init->emit_range_init( iv) != 0) return -1;
+                        }
+                        NodeKind.NK_INIT_BRACE() => {
+                            if (ewns->slices.init->emit_brace_init( iv) != 0) return -1;
+                        }
+                        NodeKind.NK_INIT_MBRACE() => {
+                            if (ewns->slices.init->emit_map_brace_init( iv) != 0) return -1;
+                        }
+                        NodeKind.NK_RAW() => {
+                            if (ewns->slices.init->emit_raw_init( iv, (*ct_host->env.arena->node(n)).text,
+                                                    (*ct_host->env.arena->node(n)).text3, 1) != 0) return -1;
+                        }
+                        _ => {
+                            fputs(" = ", ct_host->env.out);
+                            if (ewns->slices.expr->emit_expr( iv) != 0) return -1;
+                        }
                     }
                 }
-            } else if (symbols::TypeTextNs::is_string_value((*ct_host->env.arena->node(n)).text)
+                1 if symbols::TypeTextNs::is_string_value((*ct_host->env.arena->node(n)).text)
                        && !(*ct_host->env.arena->node(n)).text3[0]
-                       && (*ct_host->env.arena->node(n)).aux != 1) {
-                /* SH-102: a bare handle is a null handle, so a scope release
-                   of a declaration this writer does not track (a multiple
-                   declarator or a `for` initialiser) is still safe. */
-                fputs(" = { 0 }", ct_host->env.out);
-            } else if (ct_host->gen.init->type_needs_init((*ct_host->env.arena->node(n)).text) && !(*ct_host->env.arena->node(n)).text3[0]) {
-                fputs(" = { ", ct_host->env.out);
-                if (ct_host->gen.init->emit_vptr_items("", (*ct_host->env.arena->node(n)).text) != 0) return -1;
-                struct AdtTable *w11_adt_444 = ct_host->env.sym->adt();
-                if (ct_host->gen.init->emit_field_vptrs(w11_adt_444->find_struct(strncmp((*ct_host->env.arena->node(n)).text, "struct ", 7) == 0
-                            ? (*ct_host->env.arena->node(n)).text + 7 : (*ct_host->env.arena->node(n)).text),
-                        ct_host->gen.init->type_has_vptr((*ct_host->env.arena->node(n)).text), 0, 0) < 0) return -1;
-                fputs(" }", ct_host->env.out);
+                       && (*ct_host->env.arena->node(n)).aux != 1 => {
+                    /* SH-102: a bare handle is a null handle, so a scope release
+                       of a declaration this writer does not track (a multiple
+                       declarator or a `for` initialiser) is still safe. */
+                    fputs(" = { 0 }", ct_host->env.out);
+                }
+                1 if ct_host->gen.init->type_needs_init((*ct_host->env.arena->node(n)).text) && !(*ct_host->env.arena->node(n)).text3[0] => {
+                    fputs(" = { ", ct_host->env.out);
+                    if (ct_host->gen.init->emit_vptr_items("", (*ct_host->env.arena->node(n)).text) != 0) return -1;
+                    struct AdtTable *w11_adt_444 = ct_host->env.sym->adt();
+                    if (ct_host->gen.init->emit_field_vptrs(w11_adt_444->find_struct(strncmp((*ct_host->env.arena->node(n)).text, "struct ", 7) == 0
+                                ? (*ct_host->env.arena->node(n)).text + 7 : (*ct_host->env.arena->node(n)).text),
+                            ct_host->gen.init->type_has_vptr((*ct_host->env.arena->node(n)).text), 0, 0) < 0) return -1;
+                    fputs(" }", ct_host->env.out);
+                }
+                _ => { }
             }
             /* `aux == 2`: an auto-dropped declaration whose name is shadowed
                where some release runs. The private alias addresses the object
@@ -4352,16 +4357,19 @@ impl EmitExprKindOps for EmitExprKind {
            is the same whole-struct copy as a statement; run the same guard. */
         if (own_host()->sb_struct_assign_check( n) != 0) return -1;
         const char *aop = " = ";
-        if ((*ct_host->env.arena->node(n)).aux == 1) aop = " += ";
-        else if ((*ct_host->env.arena->node(n)).aux == 2) aop = " -= ";
-        else if ((*ct_host->env.arena->node(n)).aux == 3) aop = " *= ";
-        else if ((*ct_host->env.arena->node(n)).aux == 4) aop = " /= ";
-        else if ((*ct_host->env.arena->node(n)).aux == 5) aop = " %= ";
-        else if ((*ct_host->env.arena->node(n)).aux == 6) aop = " &= ";
-        else if ((*ct_host->env.arena->node(n)).aux == 7) aop = " |= ";
-        else if ((*ct_host->env.arena->node(n)).aux == 8) aop = " ^= ";
-        else if ((*ct_host->env.arena->node(n)).aux == 9) aop = " <<= ";
-        else if ((*ct_host->env.arena->node(n)).aux == 10) aop = " >>= ";
+        match (1) {
+            1 if (*ct_host->env.arena->node(n)).aux == 1 => { aop = " += "; }
+            1 if (*ct_host->env.arena->node(n)).aux == 2 => { aop = " -= "; }
+            1 if (*ct_host->env.arena->node(n)).aux == 3 => { aop = " *= "; }
+            1 if (*ct_host->env.arena->node(n)).aux == 4 => { aop = " /= "; }
+            1 if (*ct_host->env.arena->node(n)).aux == 5 => { aop = " %= "; }
+            1 if (*ct_host->env.arena->node(n)).aux == 6 => { aop = " &= "; }
+            1 if (*ct_host->env.arena->node(n)).aux == 7 => { aop = " |= "; }
+            1 if (*ct_host->env.arena->node(n)).aux == 8 => { aop = " ^= "; }
+            1 if (*ct_host->env.arena->node(n)).aux == 9 => { aop = " <<= "; }
+            1 if (*ct_host->env.arena->node(n)).aux == 10 => { aop = " >>= "; }
+            _ => { }
+        }
         fputs("(", ct_host->env.out);
         if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
         fputs(aop, ct_host->env.out);
@@ -4385,23 +4393,26 @@ impl EmitExprKindOps for EmitExprKind {
             return 0;
         }
         op = "+";
-        if ((*ct_host->env.arena->node(n)).aux == B_SUB) op = "-";
-        else if ((*ct_host->env.arena->node(n)).aux == B_MUL) op = "*";
-        else if ((*ct_host->env.arena->node(n)).aux == B_DIV) op = "/";
-        else if ((*ct_host->env.arena->node(n)).aux == B_MOD) op = "%";
-        else if ((*ct_host->env.arena->node(n)).aux == B_LT) op = "<";
-        else if ((*ct_host->env.arena->node(n)).aux == B_GT) op = ">";
-        else if ((*ct_host->env.arena->node(n)).aux == B_LE) op = "<=";
-        else if ((*ct_host->env.arena->node(n)).aux == B_GE) op = ">=";
-        else if ((*ct_host->env.arena->node(n)).aux == B_EQ) op = "==";
-        else if ((*ct_host->env.arena->node(n)).aux == B_NE) op = "!=";
-        else if ((*ct_host->env.arena->node(n)).aux == B_AND) op = "&&";
-        else if ((*ct_host->env.arena->node(n)).aux == B_OR) op = "||";
-        else if ((*ct_host->env.arena->node(n)).aux == B_XOR) op = "^";
-        else if ((*ct_host->env.arena->node(n)).aux == B_BAND) op = "&";
-        else if ((*ct_host->env.arena->node(n)).aux == B_BOR) op = "|";
-        else if ((*ct_host->env.arena->node(n)).aux == B_SHL) op = "<<";
-        else if ((*ct_host->env.arena->node(n)).aux == B_SHR) op = ">>";
+        match (1) {
+            1 if (*ct_host->env.arena->node(n)).aux == B_SUB => { op = "-"; }
+            1 if (*ct_host->env.arena->node(n)).aux == B_MUL => { op = "*"; }
+            1 if (*ct_host->env.arena->node(n)).aux == B_DIV => { op = "/"; }
+            1 if (*ct_host->env.arena->node(n)).aux == B_MOD => { op = "%"; }
+            1 if (*ct_host->env.arena->node(n)).aux == B_LT => { op = "<"; }
+            1 if (*ct_host->env.arena->node(n)).aux == B_GT => { op = ">"; }
+            1 if (*ct_host->env.arena->node(n)).aux == B_LE => { op = "<="; }
+            1 if (*ct_host->env.arena->node(n)).aux == B_GE => { op = ">="; }
+            1 if (*ct_host->env.arena->node(n)).aux == B_EQ => { op = "=="; }
+            1 if (*ct_host->env.arena->node(n)).aux == B_NE => { op = "!="; }
+            1 if (*ct_host->env.arena->node(n)).aux == B_AND => { op = "&&"; }
+            1 if (*ct_host->env.arena->node(n)).aux == B_OR => { op = "||"; }
+            1 if (*ct_host->env.arena->node(n)).aux == B_XOR => { op = "^"; }
+            1 if (*ct_host->env.arena->node(n)).aux == B_BAND => { op = "&"; }
+            1 if (*ct_host->env.arena->node(n)).aux == B_BOR => { op = "|"; }
+            1 if (*ct_host->env.arena->node(n)).aux == B_SHL => { op = "<<"; }
+            1 if (*ct_host->env.arena->node(n)).aux == B_SHR => { op = ">>"; }
+            _ => { }
+        }
         fputs("(", ct_host->env.out);
         if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
         fprintf(ct_host->env.out, " %s ", op);
@@ -4584,12 +4595,11 @@ impl EmitExprKindOps for EmitExprKind {
         if (owner < 0 || !(*ct_host->env.arena->node(owner)).text3[0])
             return ct_host->fail_from(n, "an 'into' receiver was not promoted");
         nm = (*ct_host->env.arena->node(owner)).text3;
-        if ((*ct_host->env.arena->node(n)).aux == 1)
-            fputs(nm, ct_host->env.out);
-        else if ((*ct_host->env.arena->node(owner)).aux == 2)
-            fprintf(ct_host->env.out, "(*%s)", nm);
-        else
-            fputs(nm, ct_host->env.out);
+        match (1) {
+            1 if (*ct_host->env.arena->node(n)).aux == 1 => { fputs(nm, ct_host->env.out); }
+            1 if (*ct_host->env.arena->node(owner)).aux == 2 => { fprintf(ct_host->env.out, "(*%s)", nm); }
+            _ => { fputs(nm, ct_host->env.out); }
+        }
         return 0;
     }
     int em_expr_member(int n, int nk)
@@ -4674,14 +4684,18 @@ impl EmitExprKindOps for EmitExprKind {
 
         int use_temp = (*ct_host->env.arena->node(n)).text3[0] != 0;
         fputs("(", ct_host->env.out);
-        if (use_temp) {
-            fputs("(", ct_host->env.out);
-            fputs((*ct_host->env.arena->node(n)).text3, ct_host->env.out);
-            fputs(" = ", ct_host->env.out);
-            if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
-            fputs(")", ct_host->env.out);
-        } else if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) {
-            return -1;
+        match (1) {
+            1 if use_temp => {
+                fputs("(", ct_host->env.out);
+                fputs((*ct_host->env.arena->node(n)).text3, ct_host->env.out);
+                fputs(" = ", ct_host->env.out);
+                if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
+                fputs(")", ct_host->env.out);
+            }
+            1 if ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0 => {
+                return -1;
+            }
+            _ => { }
         }
         fputs(" ? ", ct_host->env.out);
         if ((*ct_host->env.arena->node(n)).aux == 1) {
