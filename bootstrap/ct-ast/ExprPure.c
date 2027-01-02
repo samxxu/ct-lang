@@ -242,7 +242,8 @@ const char * ct_grammar_ExprPureNs_bplus_lit_type_text(const char * s, int n, in
     int k;
     int ucount;
     int lcount;
-    char suf[8];
+    int has_f;
+    int has_u;
     (*is_zero) = 0;
     if (n <= 0)     {
         return (const char *)(0);
@@ -292,31 +293,38 @@ const char * ct_grammar_ExprPureNs_bplus_lit_type_text(const char * s, int n, in
         }
     }
     suf_at = i;
-    sn = 0;
     while (((i < n) && ((((((s[i] == 'u') || (s[i] == 'U')) || (s[i] == 'l')) || (s[i] == 'L')) || (s[i] == 'f')) || (s[i] == 'F'))))     {
-        if ((sn + 1) >= (int)(sizeof(suf)))         {
+        if ((i - suf_at) >= 7)         {
             return (const char *)(0);
         }
-        suf[sn] = s[i];
-        sn++;
         i++;
     }
-    suf[sn] = 0;
+    sn = (i - suf_at);
     if (i != n)     {
         return (const char *)(0);
     }
-    if ((((dots || exps) || (strchr(suf, 'f') != 0)) || (strchr(suf, 'F') != 0)))     {
-        if (((strchr(suf, 'u') != 0) || (strchr(suf, 'U') != 0)))         {
+    has_f = 0;
+    has_u = 0;
+    for (k = 0; k < sn; k++)     {
+        if (((s[(suf_at + k)] == 'f') || (s[(suf_at + k)] == 'F')))         {
+            has_f = 1;
+        }
+        if (((s[(suf_at + k)] == 'u') || (s[(suf_at + k)] == 'U')))         {
+            has_u = 1;
+        }
+    }
+    if (((dots || exps) || has_f))     {
+        if (has_u)         {
             return (const char *)(0);
         }
         if (sn == 0)         {
             return "double";
         }
-        if (((sn == 1) && ((suf[0] == 'f') || (suf[0] == 'F'))))         {
+        if (((sn == 1) && ((s[suf_at] == 'f') || (s[suf_at] == 'F'))))         {
             return "float";
         }
         for (k = 0; k < sn; k++)         {
-            if (((suf[k] != 'l') && (suf[k] != 'L')))             {
+            if (((s[(suf_at + k)] != 'l') && (s[(suf_at + k)] != 'L')))             {
                 return (const char *)(0);
             }
         }
@@ -328,7 +336,7 @@ const char * ct_grammar_ExprPureNs_bplus_lit_type_text(const char * s, int n, in
         int _ct_match108 __attribute__((unused)) = (1);
         int _ct_matched108 __attribute__((unused)) = 0;
         if (!_ct_matched108 && (_ct_match108 == 1)) {
-            if (((suf[k] == 'u') || (suf[k] == 'U'))) {
+            if (((s[(suf_at + k)] == 'u') || (s[(suf_at + k)] == 'U'))) {
                 _ct_matched108 = 1;
                                 {
                     ucount++;
@@ -336,7 +344,7 @@ const char * ct_grammar_ExprPureNs_bplus_lit_type_text(const char * s, int n, in
             }
         }
         if (!_ct_matched108 && (_ct_match108 == 1)) {
-            if (((suf[k] == 'l') || (suf[k] == 'L'))) {
+            if (((s[(suf_at + k)] == 'l') || (s[(suf_at + k)] == 'L'))) {
                 _ct_matched108 = 1;
                                 {
                     lcount++;

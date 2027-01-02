@@ -314,8 +314,8 @@ struct grammar_ExprCallCheck {
 };
 struct grammar_ExprClosureHost {
     struct grammar_Expr * e;
-    int cl_stack[16];
-    int cl_pstart[16];
+    struct Vec_int cl_stack;
+    struct Vec_int cl_pstart;
     int ncl_stack;
     int into_ok;
     int into_node;
@@ -327,9 +327,9 @@ struct grammar_ExprClosureHost {
 struct grammar_ExprSubscriptHost {
     struct grammar_Expr * e;
     int nview;
-    int view_vi[64];
-    int view_cvi[64];
-    int view_bad[64];
+    struct Vec_int view_vi;
+    struct Vec_int view_cvi;
+    struct Vec_int view_bad;
     int niter;
     const char * iter[8];
     const struct grammar_ExprSubscript_vtbl *__grammar_exprsubscript_vptr;
@@ -351,8 +351,8 @@ struct grammar_ExprTypesHost {
     int static_init;
     int try_ban;
     int ntry_cleanup;
-    int try_cleanup_node[512];
-    int try_cleanup_head[512];
+    struct Vec_int try_cleanup_node;
+    struct Vec_int try_cleanup_head;
     const struct grammar_ExprTypes_vtbl *__grammar_exprtypes_vptr;
     const struct grammar_ExprTry_vtbl *__grammar_exprtry_vptr;
 };

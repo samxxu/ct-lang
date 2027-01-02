@@ -48,6 +48,7 @@ struct symbols_AliasTable;
 struct symbols_AliasExport;
 struct symbols_AdtTable;
 struct symbols_CNameTable;
+struct Vec_char;
 struct grammar_Expr;
 struct grammar_ExprTypeParseHost;
 struct grammar_ExprTypeParseNs;

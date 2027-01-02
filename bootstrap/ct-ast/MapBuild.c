@@ -73,10 +73,10 @@ static int ct_grammar_MapBuild_grammar_MapBuildOps_check_call(void *self, char *
     if (argcap < 2)     {
         argcap = 2;
     }
-    struct source_Scratch * _ct_tmp454 = ct_source_Scratch_get();
-    arg = ct_source_Scratch_scratch_alloc(_ct_tmp454, argcap);
     struct source_Scratch * _ct_tmp455 = ct_source_Scratch_get();
-    root = ct_source_Scratch_scratch_alloc(_ct_tmp455, argcap);
+    arg = ct_source_Scratch_scratch_alloc(_ct_tmp455, argcap);
+    struct source_Scratch * _ct_tmp456 = ct_source_Scratch_get();
+    root = ct_source_Scratch_scratch_alloc(_ct_tmp456, argcap);
     p = bb->call;
     for (; ; )     {
         if ((((((*p) == ' ') || ((*p) == '\t')) || ((*p) == '\n')) || ((*p) == '\r')))         {
@@ -154,26 +154,26 @@ static int ct_grammar_MapBuild_grammar_MapBuildOps_check_call(void *self, char *
                 p++;
                 continue;
             }
-            int _ct_match456 __attribute__((unused)) = (1);
-            int _ct_matched456 __attribute__((unused)) = 0;
-            if (!_ct_matched456 && (_ct_match456 == 1)) {
+            int _ct_match457 __attribute__((unused)) = (1);
+            int _ct_matched457 __attribute__((unused)) = 0;
+            if (!_ct_matched457 && (_ct_match457 == 1)) {
                 if (((*p) == '(')) {
-                    _ct_matched456 = 1;
+                    _ct_matched457 = 1;
                                         {
                         depth++;
                     }
                 }
             }
-            if (!_ct_matched456 && (_ct_match456 == 1)) {
+            if (!_ct_matched457 && (_ct_match457 == 1)) {
                 if (((*p) == ')')) {
-                    _ct_matched456 = 1;
+                    _ct_matched457 = 1;
                                         {
                         depth--;
                     }
                 }
             }
-            if (!_ct_matched456 && (1)) {
-                _ct_matched456 = 1;
+            if (!_ct_matched457 && (1)) {
+                _ct_matched457 = 1;
                                 {
                 }
             }
@@ -297,8 +297,8 @@ static int ct_grammar_MapBuild_grammar_MapBuildOps_check_call(void *self, char *
 /* selfhost/ct-ast/grammar/MapBuild.h.ct:337 */
 static int ct_grammar_MapBuild_grammar_MapBuildOps_rewrite_globals(void *self, const char * s, const char * * out) {
     struct grammar_MapBuild *_self = self;
-    struct source_Scratch * _ct_tmp457 = ct_source_Scratch_get();
-    char * o = ct_source_Scratch_scratch_alloc(_ct_tmp457, TEXT_LIMIT);
+    struct source_Scratch * _ct_tmp458 = ct_source_Scratch_get();
+    char * o = ct_source_Scratch_scratch_alloc(_ct_tmp458, TEXT_LIMIT);
     int i = 0;
     int n = 0;
     int prev;
@@ -617,8 +617,8 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_parse(void *self, int un
         }
         rtrait = rtrait_t;
     }
-    struct symbols_AliasExport * _ct_tmp458 = ct_symbols_Symbols_aliases(_self->sym);
-    ti = _ct_tmp458->table->__symbols_traitops_vptr->find_trait(_ct_tmp458->table, rtrait);
+    struct symbols_AliasExport * _ct_tmp459 = ct_symbols_Symbols_aliases(_self->sym);
+    ti = _ct_tmp459->table->__symbols_traitops_vptr->find_trait(_ct_tmp459->table, rtrait);
     if (ti < 0)     {
         return ct_grammar_ParseSupport_ps_fail(_self->sup, "map of an unknown trait");
     }
@@ -639,27 +639,27 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_parse(void *self, int un
     if (_self->__grammar_mapbuildparseops_vptr->host(_self, ti, (&is_static), (&ns_host), (&inst), (&icn), (&hostpath), (&hostcn), (&host_type), ct_source_PosNs_new(line, col), (&type_host)) != 0)     {
         return (-1);
     }
-    int _ct_match459 __attribute__((unused)) = (1);
-    int _ct_matched459 __attribute__((unused)) = 0;
-    if (!_ct_matched459 && (_ct_match459 == 1)) {
+    int _ct_match460 __attribute__((unused)) = (1);
+    int _ct_matched460 __attribute__((unused)) = 0;
+    if (!_ct_matched460 && (_ct_match460 == 1)) {
         if (is_static) {
-            _ct_matched459 = 1;
+            _ct_matched460 = 1;
                         {
                 prefix = "";
                 vt = "";
             }
         }
     }
-    if (!_ct_matched459 && (_ct_match459 == 1)) {
+    if (!_ct_matched460 && (_ct_match460 == 1)) {
         if (((ns_host && (strncmp(rtrait, icn, strlen(icn)) == 0)) && (rtrait[strlen(icn)] == '_'))) {
-            _ct_matched459 = 1;
+            _ct_matched460 = 1;
                         {
                 prefix = rtrait;
             }
         }
     }
-    if (!_ct_matched459 && (1)) {
-        _ct_matched459 = 1;
+    if (!_ct_matched460 && (1)) {
+        _ct_matched460 = 1;
                 {
             prefix = ct_source_ct_internf("%s_%s", icn, rtrait);
             if ((!prefix))             {
@@ -987,19 +987,19 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_check_static_call(void *
             }
             continue;
         }
-        int _ct_match460 __attribute__((unused)) = (1);
-        int _ct_matched460 __attribute__((unused)) = 0;
-        if (!_ct_matched460 && (_ct_match460 == 1)) {
+        int _ct_match461 __attribute__((unused)) = (1);
+        int _ct_matched461 __attribute__((unused)) = 0;
+        if (!_ct_matched461 && (_ct_match461 == 1)) {
             if (((*p) == '(')) {
-                _ct_matched460 = 1;
+                _ct_matched461 = 1;
                                 {
                     depth++;
                 }
             }
         }
-        if (!_ct_matched460 && (_ct_match460 == 1)) {
+        if (!_ct_matched461 && (_ct_match461 == 1)) {
             if (((*p) == ')')) {
-                _ct_matched460 = 1;
+                _ct_matched461 = 1;
                                 {
                     depth--;
                     p++;
@@ -1010,8 +1010,8 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_check_static_call(void *
                 }
             }
         }
-        if (!_ct_matched460 && (1)) {
-            _ct_matched460 = 1;
+        if (!_ct_matched461 && (1)) {
+            _ct_matched461 = 1;
                         {
             }
         }
@@ -1091,11 +1091,11 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_check_static_call(void *
             after_sizeof = ct_Str_eq(ct_Str_from_char_str(prev), ct_Str_from_char_str("sizeof"));
             after_inc = (ct_Str_eq(ct_Str_from_char_str(prev), ct_Str_from_char_str("++")) || ct_Str_eq(ct_Str_from_char_str(prev), ct_Str_from_char_str("--")));
             i = ct_grammar_MapBuildNs_mapb_param_index(b, tok);
-            int _ct_match461 __attribute__((unused)) = (1);
-            int _ct_matched461 __attribute__((unused)) = 0;
-            if (!_ct_matched461 && (_ct_match461 == 1)) {
+            int _ct_match462 __attribute__((unused)) = (1);
+            int _ct_matched462 __attribute__((unused)) = 0;
+            if (!_ct_matched462 && (_ct_match462 == 1)) {
                 if ((i >= 0)) {
-                    _ct_matched461 = 1;
+                    _ct_matched462 = 1;
                                         {
                         if ((after_inc || after_sizeof))                         {
                             if (after_inc)                             {
@@ -1132,9 +1132,9 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_check_static_call(void *
                     }
                 }
             }
-            if (!_ct_matched461 && (_ct_match461 == 1)) {
+            if (!_ct_matched462 && (_ct_match462 == 1)) {
                 if ((ct_Str_eq(ct_Str_from_char_str(tok), ct_Str_from_char_str("sizeof")) || ct_grammar_MapBuildNs_mapb_type_word(tok))) {
-                    _ct_matched461 = 1;
+                    _ct_matched462 = 1;
                                         {
                         if (ct_Str_eq(ct_Str_from_char_str(tok), ct_Str_from_char_str("sizeof")))                         {
                             const char * r = p;
@@ -1161,15 +1161,15 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_check_static_call(void *
                     }
                 }
             }
-            if (!_ct_matched461 && (_ct_match461 == 1)) {
+            if (!_ct_matched462 && (_ct_match462 == 1)) {
                 if (((((!seen_callee) || member) || after_type) || ct_grammar_MapBuildNs_mapb_all_caps(tok))) {
-                    _ct_matched461 = 1;
+                    _ct_matched462 = 1;
                                         {
                     }
                 }
             }
-            if (!_ct_matched461 && (1)) {
-                _ct_matched461 = 1;
+            if (!_ct_matched462 && (1)) {
+                _ct_matched462 = 1;
                                 {
                     return ct_grammar_ParseSupport_ps_fail(_self->sup, ct_source_ct_scratch_fmt("map recipe names '%s' but it is not a binding parameter", tok));
                 }
@@ -1218,50 +1218,50 @@ static char * ct_grammar_MapBuild_grammar_MapBuildParseOps_capture(void *self, i
         if ((((q == 0) && (depth == 0)) && (c == ';')))         {
             break;
         }
-        int _ct_match462 __attribute__((unused)) = (1);
-        int _ct_matched462 __attribute__((unused)) = 0;
-        if (!_ct_matched462 && (_ct_match462 == 1)) {
+        int _ct_match463 __attribute__((unused)) = (1);
+        int _ct_matched463 __attribute__((unused)) = 0;
+        if (!_ct_matched463 && (_ct_match463 == 1)) {
             if ((((q == 0) && (c == '"')) || ((q == 0) && (c == '\'')))) {
-                _ct_matched462 = 1;
+                _ct_matched463 = 1;
                                 {
                     q = c;
                 }
             }
         }
-        if (!_ct_matched462 && (_ct_match462 == 1)) {
+        if (!_ct_matched463 && (_ct_match463 == 1)) {
             if (((q != 0) && (c == q))) {
-                _ct_matched462 = 1;
+                _ct_matched463 = 1;
                                 {
                     q = 0;
                 }
             }
         }
-        if (!_ct_matched462 && (_ct_match462 == 1)) {
+        if (!_ct_matched463 && (_ct_match463 == 1)) {
             if ((((q != 0) && (c == '\\')) && src[(i + 1)])) {
-                _ct_matched462 = 1;
+                _ct_matched463 = 1;
                                 {
                     i++;
                 }
             }
         }
-        if (!_ct_matched462 && (_ct_match462 == 1)) {
+        if (!_ct_matched463 && (_ct_match463 == 1)) {
             if (((q == 0) && (c == '('))) {
-                _ct_matched462 = 1;
+                _ct_matched463 = 1;
                                 {
                     depth++;
                 }
             }
         }
-        if (!_ct_matched462 && (_ct_match462 == 1)) {
+        if (!_ct_matched463 && (_ct_match463 == 1)) {
             if (((q == 0) && (c == ')'))) {
-                _ct_matched462 = 1;
+                _ct_matched463 = 1;
                                 {
                     depth--;
                 }
             }
         }
-        if (!_ct_matched462 && (1)) {
-            _ct_matched462 = 1;
+        if (!_ct_matched463 && (1)) {
+            _ct_matched463 = 1;
                         {
             }
         }
@@ -1271,8 +1271,8 @@ static char * ct_grammar_MapBuild_grammar_MapBuildParseOps_capture(void *self, i
     while (((end > start) && ((((src[(end - 1)] == ' ') || (src[(end - 1)] == '\t')) || (src[(end - 1)] == '\n')) || (src[(end - 1)] == '\r'))))     {
         end--;
     }
-    struct source_Scratch * _ct_tmp463 = ct_source_Scratch_get();
-    buf = ct_source_Scratch_scratch_alloc(_ct_tmp463, ((end - start) + 1));
+    struct source_Scratch * _ct_tmp464 = ct_source_Scratch_get();
+    buf = ct_source_Scratch_scratch_alloc(_ct_tmp464, ((end - start) + 1));
     if (end > start)     {
         memcpy(buf, (src + start), (size_t)((end - start)));
     }
@@ -1297,11 +1297,11 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_host(void *self, int ti,
     const char * host_type = (*host_type_p);
     (void)(host_type);
     ns_host = 0;
-    int _ct_match464 __attribute__((unused)) = (1);
-    int _ct_matched464 __attribute__((unused)) = 0;
-    if (!_ct_matched464 && (_ct_match464 == 1)) {
+    int _ct_match465 __attribute__((unused)) = (1);
+    int _ct_matched465 __attribute__((unused)) = 0;
+    if (!_ct_matched465 && (_ct_match465 == 1)) {
         if (((ct_lex_TokenStream_peek(&_self->stream) == T_ID) && ct_lex_TokenStream_tok_is(&_self->stream, "instance"))) {
-            _ct_matched464 = 1;
+            _ct_matched465 = 1;
                         {
                 if (is_static)                 {
                     return ct_grammar_ParseSupport_ps_fail(_self->sup, "a .m.ct unit cannot bind a trait to an instance");
@@ -1335,9 +1335,9 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_host(void *self, int ti,
             }
         }
     }
-    if (!_ct_matched464 && (_ct_match464 == 1)) {
+    if (!_ct_matched465 && (_ct_match465 == 1)) {
         if (((ct_lex_TokenStream_peek(&_self->stream) == T_ID) && ct_lex_TokenStream_tok_is(&_self->stream, "namespace"))) {
-            _ct_matched464 = 1;
+            _ct_matched465 = 1;
                         {
                 ct_grammar_ParseSupport_ps_lex_next(_self->sup);
                 if (ct_lex_TokenStream_peek(&_self->stream) != T_ID)                 {
@@ -1385,9 +1385,9 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_host(void *self, int ti,
             }
         }
     }
-    if (!_ct_matched464 && (_ct_match464 == 1)) {
+    if (!_ct_matched465 && (_ct_match465 == 1)) {
         if (((ct_lex_TokenStream_peek(&_self->stream) == T_ID) && ct_lex_TokenStream_tok_is(&_self->stream, "type"))) {
-            _ct_matched464 = 1;
+            _ct_matched465 = 1;
                         {
                 if ((!is_static))                 {
                     return ct_grammar_ParseSupport_ps_fail(_self->sup, "a type host is only allowed in a .m.ct unit");
@@ -1410,8 +1410,8 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_host(void *self, int ti,
             }
         }
     }
-    if (!_ct_matched464 && (1)) {
-        _ct_matched464 = 1;
+    if (!_ct_matched465 && (1)) {
+        _ct_matched465 = 1;
                 {
             return ct_grammar_ParseSupport_ps_fail(_self->sup, "expected 'instance', 'namespace' or 'type'");
         }

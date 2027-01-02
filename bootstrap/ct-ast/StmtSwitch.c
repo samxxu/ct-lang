@@ -150,8 +150,8 @@ static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_map_fold_num(void *self,
     if (((b < (-1099511627776L)) || (b > 1099511627776L)))     {
         return 0;
     }
-    int _ct_match547 __attribute__((unused)) = (nd->aux);
-    switch ((int)_ct_match547) {
+    int _ct_match548 __attribute__((unused)) = (nd->aux);
+    switch ((int)_ct_match548) {
         case 1:
             {
                 (*out) = (a + b);

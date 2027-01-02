@@ -113,6 +113,7 @@ struct symbols_AliasTable;
 struct symbols_AliasExport;
 struct symbols_AdtTable;
 struct symbols_CNameTable;
+struct Vec_char;
 struct grammar_Expr;
 struct grammar_ExprTypeParseHost;
 struct grammar_ExprTypeParseNs;
@@ -135,7 +136,7 @@ int ct_grammar_Expr_tp_align(struct grammar_Expr *, char * out, int cap, int * n
 int ct_grammar_Expr_tp_qualified(struct grammar_Expr *, char * out, int cap, int * np);
 int ct_grammar_Expr_tp_ident_bare(struct grammar_Expr *, char * out, int cap, int * np);
 static const char * grammar_g_expr_inst_override = 0;
-/* selfhost/ct-ast/grammar/ExprTypeParse.type.ct:1096 */
+/* selfhost/ct-ast/grammar/ExprTypeParse.type.ct:1100 */
 static int ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_functor_type_ahead(void *self) {
     struct grammar_ExprTypeParseHost *_self = self;
     if (((ct_lex_TokenStream_peek(&_self->e->wire.stream) != T_PUNCT) || (!ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "("))))     {
@@ -147,14 +148,14 @@ static int ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_functor_type_ahead
     return ct_grammar_Expr_functor_arrow_on_line(_self->e);
 }
 
-/* selfhost/ct-ast/grammar/ExprTypeParse.type.ct:1107 */
+/* selfhost/ct-ast/grammar/ExprTypeParse.type.ct:1111 */
 static int ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_is_type_word(void *self, const char * w) {
     struct grammar_ExprTypeParseHost *_self = self;
     (void)(_self->e);
     return (((((((((((((((((((((((((((((((((ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("void")) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("char"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("short"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("int"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("long"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("float"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("double"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("signed"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("unsigned"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("_Bool"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("bool"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("const"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("volatile"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("restrict"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("__restrict"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("__restrict__"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("struct"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("union"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("enum"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("size_t"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("ssize_t"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("ptrdiff_t"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("wchar_t"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("va_list"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("int8_t"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("int16_t"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("int32_t"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("int64_t"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("uint8_t"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("uint16_t"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("uint32_t"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("uint64_t"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("FILE"))) || ct_Str_eq(ct_Str_from_char_str(w), ct_Str_from_char_str("DIR")));
 }
 
-/* selfhost/ct-ast/grammar/ExprTypeParse.type.ct:1129 */
+/* selfhost/ct-ast/grammar/ExprTypeParse.type.ct:1133 */
 static int ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_type_append(void *self, char * out, int cap, int * n, const char * tok) {
     struct grammar_ExprTypeParseHost *_self = self;
     int w;
@@ -174,7 +175,7 @@ static int ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_type_append(void *
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/ExprTypeParse.type.ct:1144 */
+/* selfhost/ct-ast/grammar/ExprTypeParse.type.ct:1148 */
 static int ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_parse_type(void *self, char * out, int cap) {
     struct grammar_ExprTypeParseHost *_self = self;
     int n;
@@ -263,7 +264,7 @@ static int ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_parse_type(void *s
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/ExprTypeParse.type.ct:1250 */
+/* selfhost/ct-ast/grammar/ExprTypeParse.type.ct:1254 */
 static int ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_parse_type_text(void *self, const char * * out) {
     struct grammar_ExprTypeParseHost *_self = self;
     char * buf;
@@ -291,7 +292,7 @@ static int ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_parse_type_text(vo
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/ExprTypeParse.type.ct:1271 */
+/* selfhost/ct-ast/grammar/ExprTypeParse.type.ct:1275 */
 static int ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_parse_inst_type(void *self, char * out, int cap) {
     struct grammar_ExprTypeParseHost *_self = self;
     const char * tname;
@@ -503,7 +504,7 @@ static int ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_parse_inst_type(vo
     return _ct_retval269;
 }
 
-/* selfhost/ct-ast/grammar/ExprTypeParse.type.ct:1469 */
+/* selfhost/ct-ast/grammar/ExprTypeParse.type.ct:1473 */
 static int ct_grammar_ExprTypeParseHost_grammar_ExprTypeParse_parse_inst_type_text(void *self, const char * * out) {
     struct grammar_ExprTypeParseHost *_self = self;
     char * buf;
@@ -1614,12 +1615,17 @@ int ct_grammar_Expr_tp_ident_bare(struct grammar_Expr *self, char * out, int cap
     ti = w11_types_3->__symbols_typeops_vptr->find_type(w11_types_3, rname);
     if (ti < 0)     {
         {
-            char apath[1024];
+            struct Vec_char apath = { 0 };
             int aline = 0;
             struct symbols_AliasExport * w11_alias_export_3 = ct_symbols_Symbols_aliases(_self->wire.sym);
-            if (w11_alias_export_3->__symbols_typealiasops_vptr->find_global_type_alias(w11_alias_export_3, ct_lex_TokenStream_tok_cstr(&_self->wire.stream), apath, sizeof(apath), (&aline)) == 0)             {
-                return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, ct_source_ct_internf("type alias '%s' is declared in %s:%d but this unit does not import it", ct_lex_TokenStream_tok_cstr(&_self->wire.stream), apath, aline));
+            ct_Vec_char_set(&apath, 1023, 0);
+            if (w11_alias_export_3->__symbols_typealiasops_vptr->find_global_type_alias(w11_alias_export_3, ct_lex_TokenStream_tok_cstr(&_self->wire.stream), ct_Vec_char_at(&apath, 0), ct_Vec_char_len(&apath), (&aline)) == 0)             {
+                rname = ct_source_ct_internf("type alias '%s' is declared in %s:%d but this unit does not import it", ct_lex_TokenStream_tok_cstr(&_self->wire.stream), ct_Vec_char_at(&apath, 0), aline);
+                ct_Vec_char_release(&apath);
+                int _ct_retval279 = ct_grammar_ParseSupport_ps_fail(_self->wire.sup, rname);
+                return _ct_retval279;
             }
+            ct_Vec_char_release(&apath);
         }
         if ((ct_grammar_ParseSupport_ps_map_sig(_self->wire.sup) && ((n == 0) || ct_grammar_ExprTypeParseNs_type_only_qualifiers(out))))         {
             if ((!ct_grammar_ParseSupport_map_std_typedef(_self->wire.sup, ct_lex_TokenStream_tok_cstr(&_self->wire.stream))))             {
@@ -1646,8 +1652,8 @@ int ct_grammar_Expr_tp_ident_bare(struct grammar_Expr *self, char * out, int cap
         }
         return 0;
     }
-    int _ct_match279 __attribute__((unused)) = (ct_symbols_Symbols_types(_self->wire.sym)->types[ti].kind);
-    switch ((int)_ct_match279) {
+    int _ct_match280 __attribute__((unused)) = (ct_symbols_Symbols_types(_self->wire.sym)->types[ti].kind);
+    switch ((int)_ct_match280) {
         case 1:
             {
                 if (_self->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(_self->slices.type_parse, out, cap, (&n), "struct") != 0)                 {

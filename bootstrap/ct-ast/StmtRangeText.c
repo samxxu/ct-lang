@@ -107,10 +107,10 @@ int ct_grammar_StmtRangeTextNs_map_brace_target_text(struct symbols_Symbols * sy
     if (strpbrk(base, " *[("))     {
         return 0;
     }
-    struct symbols_AdtTable * _ct_tmp466 = ct_symbols_Symbols_adt(sym);
-    ins = _ct_tmp466->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp466->regs->inst, 0);
     struct symbols_AdtTable * _ct_tmp467 = ct_symbols_Symbols_adt(sym);
-    ii = _ct_tmp467->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp467->regs->inst, base);
+    ins = _ct_tmp467->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp467->regs->inst, 0);
+    struct symbols_AdtTable * _ct_tmp468 = ct_symbols_Symbols_adt(sym);
+    ii = _ct_tmp468->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp468->regs->inst, base);
     if (((!ins) || (ii < 0)))     {
         return 0;
     }
@@ -178,50 +178,50 @@ int ct_grammar_StmtRangeTextNs_range_dim_value(const char * dims, long * out) {
 const char * ct_grammar_StmtRangeTextNs_range_element_spelling_text(const char * type) {
     const char * p = type;
     for (; ; )     {
-        int _ct_match468 __attribute__((unused)) = (1);
-        int _ct_matched468 __attribute__((unused)) = 0;
-        if (!_ct_matched468 && (_ct_match468 == 1)) {
+        int _ct_match469 __attribute__((unused)) = (1);
+        int _ct_matched469 __attribute__((unused)) = 0;
+        if (!_ct_matched469 && (_ct_match469 == 1)) {
             if ((strncmp(p, "static ", 7) == 0)) {
-                _ct_matched468 = 1;
+                _ct_matched469 = 1;
                                 {
                     p += 7;
                 }
             }
         }
-        if (!_ct_matched468 && (_ct_match468 == 1)) {
+        if (!_ct_matched469 && (_ct_match469 == 1)) {
             if ((strncmp(p, "const ", 6) == 0)) {
-                _ct_matched468 = 1;
+                _ct_matched469 = 1;
                                 {
                     p += 6;
                 }
             }
         }
-        if (!_ct_matched468 && (_ct_match468 == 1)) {
+        if (!_ct_matched469 && (_ct_match469 == 1)) {
             if ((strncmp(p, "extern ", 7) == 0)) {
-                _ct_matched468 = 1;
+                _ct_matched469 = 1;
                                 {
                     p += 7;
                 }
             }
         }
-        if (!_ct_matched468 && (_ct_match468 == 1)) {
+        if (!_ct_matched469 && (_ct_match469 == 1)) {
             if ((strncmp(p, "volatile ", 9) == 0)) {
-                _ct_matched468 = 1;
+                _ct_matched469 = 1;
                                 {
                     p += 9;
                 }
             }
         }
-        if (!_ct_matched468 && (_ct_match468 == 1)) {
+        if (!_ct_matched469 && (_ct_match469 == 1)) {
             if ((strncmp(p, "register ", 9) == 0)) {
-                _ct_matched468 = 1;
+                _ct_matched469 = 1;
                                 {
                     p += 9;
                 }
             }
         }
-        if (!_ct_matched468 && (1)) {
-            _ct_matched468 = 1;
+        if (!_ct_matched469 && (1)) {
+            _ct_matched469 = 1;
                         {
                 break;
             }
@@ -248,10 +248,10 @@ int ct_grammar_StmtRangeTextNs_range_vec_target_text(struct symbols_Symbols * sy
     if (strpbrk(base, " *[("))     {
         return 0;
     }
-    struct symbols_AdtTable * _ct_tmp469 = ct_symbols_Symbols_adt(sym);
-    ins = _ct_tmp469->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp469->regs->inst, 0);
     struct symbols_AdtTable * _ct_tmp470 = ct_symbols_Symbols_adt(sym);
-    ii = _ct_tmp470->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp470->regs->inst, base);
+    ins = _ct_tmp470->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp470->regs->inst, 0);
+    struct symbols_AdtTable * _ct_tmp471 = ct_symbols_Symbols_adt(sym);
+    ii = _ct_tmp471->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp471->regs->inst, base);
     if (((!ins) || (ii < 0)))     {
         return 0;
     }

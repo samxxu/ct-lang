@@ -401,8 +401,8 @@ static int ct_grammar_StmtDefer_grammar_StmtDeferOps_try_attach(void *self, int 
     }
     head = (*ct_ast_Arena_node(_self->e->wire.arena, n)).b;
     (*ct_ast_Arena_node(_self->e->wire.arena, n)).b = (-1);
-    ex->slices.types->try_cleanup_node[ex->slices.types->ntry_cleanup] = n;
-    ex->slices.types->try_cleanup_head[ex->slices.types->ntry_cleanup] = head;
+    ct_Vec_int_set(&ex->slices.types->try_cleanup_node, ex->slices.types->ntry_cleanup, n);
+    ct_Vec_int_set(&ex->slices.types->try_cleanup_head, ex->slices.types->ntry_cleanup, head);
     ex->slices.types->ntry_cleanup++;
     return 0;
 }

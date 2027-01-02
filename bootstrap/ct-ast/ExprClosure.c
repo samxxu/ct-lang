@@ -469,8 +469,8 @@ static int ct_grammar_ExprClosureHost_grammar_ExprClosure_parse_closure(void *se
     if (_self->e->slices.closure->ncl_stack >= 16)     {
         return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "a closure is nested too deeply (limit 16)");
     }
-    _self->e->slices.closure->cl_stack[_self->e->slices.closure->ncl_stack] = ci;
-    _self->e->slices.closure->cl_pstart[_self->e->slices.closure->ncl_stack] = pstart;
+    ct_Vec_int_set(&_self->e->slices.closure->cl_stack, _self->e->slices.closure->ncl_stack, ci);
+    ct_Vec_int_set(&_self->e->slices.closure->cl_pstart, _self->e->slices.closure->ncl_stack, pstart);
     _self->e->slices.closure->ncl_stack++;
     _self->e->slices.types->try_ban++;
     if (((ct_lex_TokenStream_peek(&_self->e->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "{")))     {
@@ -500,7 +500,7 @@ static int ct_grammar_ExprClosureHost_grammar_ExprClosure_parse_closure(void *se
     if (ct_grammar_Expr_closure_walk_mutate(_self->e, ci, body) != 0)     {
         return (-1);
     }
-    if (((_self->e->slices.closure->ncl_stack > 0) && (_self->e->slices.closure->cl_stack[(_self->e->slices.closure->ncl_stack - 1)] == ci)))     {
+    if (((_self->e->slices.closure->ncl_stack > 0) && (ct_Vec_int_get(&_self->e->slices.closure->cl_stack, (_self->e->slices.closure->ncl_stack - 1)) == ci)))     {
         _self->e->slices.closure->ncl_stack--;
     }
     struct symbols_Scope * w11_scope_53 = ct_symbols_Symbols_scope(_self->e->wire.sym);
@@ -588,11 +588,11 @@ int ct_grammar_Expr_closure_capture_add(struct grammar_Expr *self, int ci, int v
     }
     c->ncap++;
     for (k = (_self->slices.closure->ncl_stack - 2); k >= 0; k--)     {
-        int oi = _self->slices.closure->cl_stack[k];
+        int oi = ct_Vec_int_get(&_self->slices.closure->cl_stack, k);
         struct symbols_Closure * oc = (&ct_symbols_Symbols_scope(_self->wire.sym)->closures[oi]);
         int j;
         int dup = 0;
-        if (vi >= _self->slices.closure->cl_pstart[k])         {
+        if (vi >= ct_Vec_int_get(&_self->slices.closure->cl_pstart, k))         {
             continue;
         }
         for (j = 0; j < oc->ncap; j++)         {
