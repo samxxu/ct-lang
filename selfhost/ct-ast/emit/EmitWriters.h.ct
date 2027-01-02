@@ -6576,11 +6576,15 @@ impl EmitFuncOps for EmitFunc {
                        may carry a view of it and keeps the whole local alive (leak,
                        never dangle). */
                     int ce = re;
-                    if ((*ct_host->env.arena->node(ce)).kind == N_VAR) {
-                        int ci = semantics::OwnFind::sb_find(own_host(), (*ct_host->env.arena->node(ce)).text2);
-                        if (ci >= 0 && semantics::OwnSession::sb_adrop_row(own_host(), ci)) semantics::OwnSession::sb_own_row_set(own_host(), ci, 0);
-                    } else if (semantics::OwnType::sb_container_autodrop_type(own_host(), ct_host->fails.cur_ret)) {
-                        semantics::OwnType::sb_autodrop_mark_expr(own_host(), ce);
+                    match (1) {
+                        1 if (*ct_host->env.arena->node(ce)).kind == N_VAR => {
+                            int ci = semantics::OwnFind::sb_find(own_host(), (*ct_host->env.arena->node(ce)).text2);
+                            if (ci >= 0 && semantics::OwnSession::sb_adrop_row(own_host(), ci)) semantics::OwnSession::sb_own_row_set(own_host(), ci, 0);
+                        }
+                        1 if semantics::OwnType::sb_container_autodrop_type(own_host(), ct_host->fails.cur_ret) => {
+                            semantics::OwnType::sb_autodrop_mark_expr(own_host(), ce);
+                        }
+                        _ => { }
                     }
                 }
                 _ => { }
@@ -6634,21 +6638,25 @@ impl EmitFuncOps for EmitFunc {
         /* SH-102: the value first, then its own reference, then the other
            handles' releases below. A parser materialisation (`rtv`) already
            read the value above, so only its retain is left. */
-        if (sret >= 0 && rtv < 0) {
-            ewns->slices.expr->emit_indent( ind);
-            fprintf(ct_host->env.out, "%s _ct_retval%d = ", ct_host->fails.cur_ret, sret);
-            if (ewns->slices.expr->emit_value_for( ct_host->fails.cur_ret, (*ct_host->env.arena->node(n)).a) != 0)
-                return -1;
-            fputs(";\n", ct_host->env.out);
-            if (sretain) {
+        match (1) {
+            1 if sret >= 0 && rtv < 0 => {
+                ewns->slices.expr->emit_indent( ind);
+                fprintf(ct_host->env.out, "%s _ct_retval%d = ", ct_host->fails.cur_ret, sret);
+                if (ewns->slices.expr->emit_value_for( ct_host->fails.cur_ret, (*ct_host->env.arena->node(n)).a) != 0)
+                    return -1;
+                fputs(";\n", ct_host->env.out);
+                if (sretain) {
+                    ewns->slices.expr->emit_indent( ind);
+                    fprintf(ct_host->env.out, "_ct_retval%d = %s_retain(&_ct_retval%d);\n",
+                            sret, EmitName::export_name(rpfx), sret);
+                }
+            }
+            1 if sretain && rtv >= 0 => {
                 ewns->slices.expr->emit_indent( ind);
                 fprintf(ct_host->env.out, "_ct_retval%d = %s_retain(&_ct_retval%d);\n",
-                        sret, EmitName::export_name(rpfx), sret);
+                        rtv, EmitName::export_name(rpfx), rtv);
             }
-        } else if (sretain && rtv >= 0) {
-            ewns->slices.expr->emit_indent( ind);
-            fprintf(ct_host->env.out, "_ct_retval%d = %s_retain(&_ct_retval%d);\n",
-                    rtv, EmitName::export_name(rpfx), rtv);
+            _ => { }
         }
         /* the parser hangs the scope's releases off `b`; they run at the
            return's own indentation, before the value leaves (SH-33) */
@@ -6735,11 +6743,15 @@ impl EmitControlOps for EmitControl {
             return -1;
         /* SH-131 A3: a condition with a format / owning argument action becomes
            statements plus an `int` temporary, evaluated once before the `if`. */
-        if (ewns->slices.cond->cond_has_hoist( (*ct_host->env.arena->node(n)).a)) {
-            if (ewns->slices.cond->lower_cond_to_var( (*ct_host->env.arena->node(n)).a, ind) != 0)
+        match (1) {
+            1 if ewns->slices.cond->cond_has_hoist( (*ct_host->env.arena->node(n)).a) => {
+                if (ewns->slices.cond->lower_cond_to_var( (*ct_host->env.arena->node(n)).a, ind) != 0)
+                    return -1;
+            }
+            1 if ewns->slices.hoist->hoist_expr( (*ct_host->env.arena->node(n)).a, ind) != 0 => {
                 return -1;
-        } else if (ewns->slices.hoist->hoist_expr( (*ct_host->env.arena->node(n)).a, ind) != 0) {
-            return -1;
+            }
+            _ => { }
         }
         ewns->slices.expr->emit_indent( ind);
         fputs("if (", ct_host->env.out);
@@ -6892,36 +6904,40 @@ impl EmitControlOps for EmitControl {
         ct_host->into.ntmp++;
         ewns->slices.expr->emit_indent( ind);
         fputs("{\n", ct_host->env.out);
-        if (faux == 3) {
-            /* P-7.2: a slice carries its own length; the view is
-               address-taken once and every element read goes through the
-               checked helper, so the loop cannot run past the view. */
-            ewns->slices.expr->emit_indent( ind + 1);
-            fprintf(ct_host->env.out, "struct _ct_slice *_ct_foreach_c_%d = &(", k);
-            if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
-            fputs(");\n", ct_host->env.out);
-            ewns->slices.expr->emit_indent( ind + 1);
-            fprintf(ct_host->env.out, "int _ct_foreach_n_%d = _ct_foreach_c_%d->len;\n",
-                    k, k);
-        } else if (faux == 1 || faux == 2) {
-            /* Phase 29 (D29-13): a built-in container snapshots its length
-               once and reads each element through the inherent `get` /
-               `entry`, so modifying the container in the body cannot run
-               the loop past the snapshot. */
-            ewns->slices.expr->emit_indent( ind + 1);
-            fprintf(ct_host->env.out, "struct %s *_ct_foreach_c_%d = &(", fname, k);
-            if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
-            fputs(");\n", ct_host->env.out);
-            ewns->slices.expr->emit_indent( ind + 1);
-            fprintf(ct_host->env.out, "int _ct_foreach_n_%d = %s_len(_ct_foreach_c_%d);\n",
-                    k, EmitName::export_name(fname), k);
-        } else {
-            ewns->slices.expr->emit_indent( ind + 1);
-            fprintf(ct_host->env.out, "int _ct_foreach_n_%d = (int)(sizeof(", k);
-            if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
-            fputs(") / sizeof((", ct_host->env.out);
-            if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
-            fputs(")[0]));\n", ct_host->env.out);
+        match (1) {
+            1 if faux == 3 => {
+                /* P-7.2: a slice carries its own length; the view is
+                   address-taken once and every element read goes through the
+                   checked helper, so the loop cannot run past the view. */
+                ewns->slices.expr->emit_indent( ind + 1);
+                fprintf(ct_host->env.out, "struct _ct_slice *_ct_foreach_c_%d = &(", k);
+                if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
+                fputs(");\n", ct_host->env.out);
+                ewns->slices.expr->emit_indent( ind + 1);
+                fprintf(ct_host->env.out, "int _ct_foreach_n_%d = _ct_foreach_c_%d->len;\n",
+                        k, k);
+            }
+            1 if faux == 1 || faux == 2 => {
+                /* Phase 29 (D29-13): a built-in container snapshots its length
+                   once and reads each element through the inherent `get` /
+                   `entry`, so modifying the container in the body cannot run
+                   the loop past the snapshot. */
+                ewns->slices.expr->emit_indent( ind + 1);
+                fprintf(ct_host->env.out, "struct %s *_ct_foreach_c_%d = &(", fname, k);
+                if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
+                fputs(");\n", ct_host->env.out);
+                ewns->slices.expr->emit_indent( ind + 1);
+                fprintf(ct_host->env.out, "int _ct_foreach_n_%d = %s_len(_ct_foreach_c_%d);\n",
+                        k, EmitName::export_name(fname), k);
+            }
+            _ => {
+                ewns->slices.expr->emit_indent( ind + 1);
+                fprintf(ct_host->env.out, "int _ct_foreach_n_%d = (int)(sizeof(", k);
+                if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
+                fputs(") / sizeof((", ct_host->env.out);
+                if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
+                fputs(")[0]));\n", ct_host->env.out);
+            }
         }
         ewns->slices.expr->emit_indent( ind + 1);
         fprintf(ct_host->env.out,
@@ -6934,23 +6950,15 @@ impl EmitControlOps for EmitControl {
             fprintf(ct_host->env.out, "int i = _ct_foreach_i_%d;\n", k);
         }
         ewns->slices.expr->emit_indent( ind + 2);
-        if (faux == 1)
-            fprintf(ct_host->env.out,
-                    "%s item = %s_get(_ct_foreach_c_%d, _ct_foreach_i_%d);\n",
-                    (*ct_host->env.arena->node(n)).text, EmitName::export_name(fname), k, k);
-        else if (faux == 2)
-            fprintf(ct_host->env.out,
-                    "%s item = %s_entry(_ct_foreach_c_%d, _ct_foreach_i_%d);\n",
-                    (*ct_host->env.arena->node(n)).text, EmitName::export_name(fname), k, k);
-        else if (faux == 3)
-            fprintf(ct_host->env.out,
-                    "%s item = (*(%s *)_ct_slice_at(_ct_foreach_c_%d, _ct_foreach_i_%d, sizeof(%s)));\n",
-                    (*ct_host->env.arena->node(n)).text, (*ct_host->env.arena->node(n)).text,
-                    k, k, (*ct_host->env.arena->node(n)).text);
-        else {
-            fprintf(ct_host->env.out, "%s item = (", (*ct_host->env.arena->node(n)).text);
-            if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
-            fprintf(ct_host->env.out, ")[_ct_foreach_i_%d];\n", k);
+        match (1) {
+            1 if faux == 1 => { fprintf(ct_host->env.out, "%s item = %s_get(_ct_foreach_c_%d, _ct_foreach_i_%d);\n", (*ct_host->env.arena->node(n)).text, EmitName::export_name(fname), k, k); }
+            1 if faux == 2 => { fprintf(ct_host->env.out, "%s item = %s_entry(_ct_foreach_c_%d, _ct_foreach_i_%d);\n", (*ct_host->env.arena->node(n)).text, EmitName::export_name(fname), k, k); }
+            1 if faux == 3 => { fprintf(ct_host->env.out, "%s item = (*(%s *)_ct_slice_at(_ct_foreach_c_%d, _ct_foreach_i_%d, sizeof(%s)));\n", (*ct_host->env.arena->node(n)).text, (*ct_host->env.arena->node(n)).text, k, k, (*ct_host->env.arena->node(n)).text); }
+            _ => {
+                fprintf(ct_host->env.out, "%s item = (", (*ct_host->env.arena->node(n)).text);
+                if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
+                fprintf(ct_host->env.out, ")[_ct_foreach_i_%d];\n", k);
+            }
         }
         /* `item` and `i` may go unused (`foreach (xs) { puts("x"); }`, or a
            binding hidden by a nested one). A plain `(void)x;` keeps the
