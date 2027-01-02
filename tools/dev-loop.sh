@@ -21,6 +21,9 @@
 #       最高优先级 override（向后兼容）。
 #   - 身份动态注入：任务书按任务行 domain 注入角色头；pi 环境带
 #       DEV_LOOP_TASK_ID / DEV_LOOP_TASK_DOMAIN，ws-scope 据此从任务行取域。
+#   - 派发前 gitsync（DEVLOOP-GITSYNC）：每轮取派发权前先 git fetch +
+#       pull --rebase --autostash，三守卫（pi 在途 / rebase 进行中 / 工作树
+#       不洁）命中即跳过、不碰 WIP；云端 gitsync timer 降为兜底。
 #   - 失败/待裁决让位：未 done 的任务先让位给其他就绪任务轮转；单任务
 #       连续失败达 MAX_FAILS 或卡面登记「待裁决:」后跳过，全队不可推进才停机。
 #
@@ -150,6 +153,35 @@ is_pi_busy() {
         if [ -n "$p" ] && kill -0 "$p" 2>/dev/null; then return 0; fi
     fi
     return 1
+}
+
+git_sync() {
+    # DEVLOOP-GITSYNC: pull remote queue updates before dispatch.
+    # Skips (never touches WIP) when: pi in flight, rebase in progress,
+    # or the worktree is dirty. Network/pull failure falls back to local queue.
+    git -C "$REPO" rev-parse --is-inside-work-tree >/dev/null 2>&1 || return 0
+    if is_pi_busy; then
+        log "gitsync skip: pi 在途"
+        return 0
+    fi
+    local gd
+    gd=$(git -C "$REPO" rev-parse --absolute-git-dir 2>/dev/null) || return 0
+    if [ -d "$gd/rebase-merge" ] || [ -d "$gd/rebase-apply" ]; then
+        log "gitsync skip: rebase 进行中"
+        return 0
+    fi
+    if [ -n "$(git -C "$REPO" status --porcelain 2>/dev/null)" ]; then
+        log "gitsync skip: 工作树不洁"
+        return 0
+    fi
+    if ! git -C "$REPO" fetch --quiet 2>/dev/null; then
+        log "gitsync: fetch 失败（回退本地队列）"
+        return 0
+    fi
+    if ! git -C "$REPO" pull --rebase --autostash --quiet 2>/dev/null; then
+        log "gitsync: pull --rebase 失败（回退本地队列）"
+    fi
+    return 0
 }
 
 row_field() {
@@ -426,6 +458,80 @@ run_selftest() {
     grep -q 'HALT' "$T/repo/.temp/dev-loop-selftest-STATUS.txt" 2>/dev/null \
       || { echo "FAIL A2 HALT status line missing"; rc=1; }
 
+    # DEVLOOP-GITSYNC: dispatch-time fetch+pull --rebase --autostash + three guards
+    mkdir -p "$T/gitrepo/docs/planning"
+    if ! git -C "$T/gitrepo" init -q -b main 2>/dev/null; then
+        git -C "$T/gitrepo" init -q
+        git -C "$T/gitrepo" symbolic-ref HEAD refs/heads/main
+    fi
+    git -C "$T/gitrepo" config user.email selftest@example.invalid
+    git -C "$T/gitrepo" config user.name selftest
+    printf '# queue header\nBASE\t%s\tkind\t-\t-\t0\tlow\tmulti\n' "$T/cardA" \
+        > "$T/gitrepo/docs/planning/dev-queue.tsv"
+    printf 'W1\tlex grammar ast\n' > "$T/gitrepo/docs/planning/workspace-map.tsv"
+    printf 'base\n' > "$T/gitrepo/note.txt"
+    git -C "$T/gitrepo" add -A
+    git -C "$T/gitrepo" commit -qm base
+    git clone -q --bare "$T/gitrepo" "$T/origin.git"
+    git -C "$T/gitrepo" remote add origin "$T/origin.git"
+    git -C "$T/gitrepo" fetch -q origin
+    git -C "$T/gitrepo" branch -q --set-upstream-to=origin/main main
+    git clone -q "$T/origin.git" "$T/peer"
+    git -C "$T/peer" config user.email selftest@example.invalid
+    git -C "$T/peer" config user.name selftest
+
+    peer_add_row() {
+        printf '%s\t%s\tkind\t-\t-\t0\tlow\tmulti\n' "$1" "$T/cardA" \
+            >> "$T/peer/docs/planning/dev-queue.tsv"
+        git -C "$T/peer" commit -qam "add-$1"
+        git -C "$T/peer" push -q origin main
+    }
+    ready_has() {
+        case " $(ordered_ready main | tr '\n' ' ' | sed 's/ $//') " in
+            *" $1 "*) return 0 ;;
+            *) return 1 ;;
+        esac
+    }
+
+    REPO="$T/gitrepo"; QUEUE="$REPO/docs/planning/dev-queue.tsv"
+    LOG="$T/gitsync.log"; PIDFILE="$T/pi-none.pid"
+
+    # positive fixture: remote queue row is pulled before the next dispatch
+    peer_add_row R1
+    git_sync
+    ready_has R1 || { echo "FAIL gitsync pull: R1 not visible"; rc=1; }
+
+    # guard 1: pi in flight -> skip pull, remote row stays unseen
+    peer_add_row R2
+    sleep 30 & gpid=$!
+    echo "$gpid" > "$PIDFILE"
+    git_sync
+    kill "$gpid" 2>/dev/null; wait "$gpid" 2>/dev/null
+    rm -f "$PIDFILE"
+    ready_has R2 && { echo "FAIL gitsync guard pi: R2 pulled while pi busy"; rc=1; }
+    grep -q 'gitsync skip: pi 在途' "$LOG" \
+        || { echo "FAIL gitsync guard pi: skip reason missing"; rc=1; }
+
+    # guard 2: rebase in progress -> skip pull
+    peer_add_row R3
+    mkdir -p "$REPO/.git/rebase-merge"
+    git_sync
+    rmdir "$REPO/.git/rebase-merge"
+    ready_has R3 && { echo "FAIL gitsync guard rebase: R3 pulled during rebase"; rc=1; }
+    grep -q 'gitsync skip: rebase 进行中' "$LOG" \
+        || { echo "FAIL gitsync guard rebase: skip reason missing"; rc=1; }
+
+    # guard 3: dirty worktree -> skip pull, WIP preserved
+    peer_add_row R4
+    printf 'wip\n' >> "$REPO/note.txt"
+    git_sync
+    ready_has R4 && { echo "FAIL gitsync guard dirty: R4 pulled on dirty tree"; rc=1; }
+    grep -q '^wip$' "$REPO/note.txt" \
+        || { echo "FAIL gitsync guard dirty: WIP lost"; rc=1; }
+    grep -q 'gitsync skip: 工作树不洁' "$LOG" \
+        || { echo "FAIL gitsync guard dirty: skip reason missing"; rc=1; }
+    git -C "$REPO" checkout -q -- note.txt
+
     rm -rf "$T"
     if [ "$rc" -eq 0 ]; then
         echo "dev-loop selftest: OK (scheduling/role/yield fixtures)"
@@ -459,6 +565,7 @@ while true; do
         notify "HALT 文件在位 → 退出（删除该文件 + 重载 systemd/launchd 可恢复）"
         exit 0
     fi
+    git_sync
     if is_pi_busy; then
         log "pi 在跑（手工会话或上一任务）→ 等待"
         sleep "$SLEEP_BUSY"

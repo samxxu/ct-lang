@@ -25,6 +25,23 @@ source: 云端席 W1 状态报告（2027-01-02）
 
 ## 验收
 
-- [ ] 两席 loop 均能自主看到队列补录（夹具：远端新行 → 下一趟派发即领）
-- [ ] 守卫夹具：三情形各自跳过 pull、WIP 无损
-- [ ] 本地 launchd 形态零回归；红→绿证据落 `.temp/`
+- [x] 两席 loop 均能自主看到队列补录（夹具：远端新行 → 下一趟派发即领）
+- [x] 守卫夹具：三情形各自跳过 pull、WIP 无损
+- [x] 本地 launchd 形态零回归；红→绿证据落 `.temp/`
+
+## 处置（DEV，2027-01-02）
+
+- `tools/dev-loop.sh` 新增 `git_sync()`，主循环每轮取派发权前调用：
+  `git fetch --quiet` → `git pull --rebase --autostash --quiet`；
+  三守卫（① `is_pi_busy` 在途 pi；② `.git/{rebase-merge,rebase-apply}`；
+  ③ `git status --porcelain` 工作树不洁）任一命中即跳过并记日志、不碰 WIP；
+  fetch/pull 失败回退本地队列，不致死循环。非 git 工作树（selftest 夹具）直接返回。
+- 云端 2 分钟 gitsync timer 保留为兜底（loop 自带后正常不触发）；launchd /
+  systemd 单元文件未改，本地 launchd 形态零回归。
+- 红证（实现前，`.temp/devloop-gitsync-red.txt`，退出码 1）：
+  `tools/dev-loop.sh: line 469: git_sync: command not found` →
+  `FAIL gitsync pull: R1 not visible` + 三条守卫夹具 FAIL →
+  `dev-loop selftest: FAIL`（rc=1）。
+- 绿证（实现后，`.temp/devloop-gitsync-green.txt`，退出码 0）：
+  `dev-loop selftest: OK (scheduling/role/yield fixtures)`（含远端新行拉取
+  正例与三守卫跳过/日志/WIP 无损夹具）。
