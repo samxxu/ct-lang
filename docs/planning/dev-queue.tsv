@@ -82,7 +82,7 @@ DEVLOOP-DEBIAN12	issues/ci/devloop-debian12-migration.md	pi 上云 Debian 12 迁
 M5	issues/lang/lang-78-m5-thread-docs-tsan.md	M5/LANG-78 线程文档 + TSan 夹具	02-07~02-20	M4	0	low	W7
 SH-182	docs/planning/master-schedule.md §5.2	SH-182 方法解析限制修复（方案 A；S4 开工前相对窗，D-132）	02-21~02-27	M5	0	low	W2
 OO-S4	docs/planning/oo-refactor-schedule.md	OO S4–S7 恢复（D-087 程序；D-132 重锚 M5 后；S1-05/06 清账+每批 DDR）	02-28起	SH-182	0	high	multi
-SH126-S11-GB1	issues/selfhost/sh126-selfhost-large-unit-split-backlog.md	S11 棘轮·grammar fixed_buf/array_field 池 1/5：StmtCore.type.ct 16 处（fixed_buf 1+array_field 15；≤5 条/片红→绿、行为逐字节不变；源=docs/proposals/dev-w1-pool-census.md 附录，云端席 W1 续粮）	01-02起（随批）	FMT-LOCK2	0	low	W1
+SH126-S11-GB1	issues/selfhost/sh126-selfhost-large-unit-split-backlog.md	S11 棘轮·grammar fixed_buf/array_field 池 1/5：StmtCore.type.ct 16 处（fixed_buf 1+array_field 15；≤5 条/片红→绿、行为逐字节不变；源=docs/proposals/dev-w1-pool-census.md 附录，云端席 W1 续粮）	01-02起（随批）	FMT-LOCK2	1	low	W1
 SH126-S11-GB2	issues/selfhost/sh126-selfhost-large-unit-split-backlog.md	S11 棘轮·grammar 池 2/5：ExprCore.type.ct 7 + ExprPure.type.ct 2 + ExprTypeParse.type.ct 2 = 11 处（同 GB1 口径）	01-02起（随批）	FMT-LOCK2	0	low	W1
 SH126-S11-GB3	issues/selfhost/sh126-selfhost-large-unit-split-backlog.md	S11 棘轮·grammar 池 3/5：Expr.h.ct 6 + Stmt.h.ct 5 = 11 处（同 GB1 口径）	01-02起（随批）	FMT-LOCK2	0	low	W1
 SH126-S11-GB4	issues/selfhost/sh126-selfhost-large-unit-split-backlog.md	S11 棘轮·grammar 池 4/5：ExprTypeText.type.ct 6 + StmtMatch.type.ct 2 + StmtSwitch.type.ct 2 + StmtLoop.type.ct 1 = 11 处（同 GB1 口径）	01-02起（随批）	FMT-LOCK2	0	low	W1
