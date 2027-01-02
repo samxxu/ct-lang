@@ -370,7 +370,8 @@ methods ExprSubscriptNs {
 
     label = host->slices.subscript->custom_index_label_text(bty);
     if (!label) return host->wire.sup->ps_fail( "out of memory");
-    if (code == CI_PRIVATE) {
+    match (1) {
+        1 if code == CI_PRIVATE => {
         if (writable)
             msg = source::ct_scratch_fmt(
                 "type '%s' has no writable subscript: '%s' is private to its unit",
@@ -379,11 +380,13 @@ methods ExprSubscriptNs {
             msg = source::ct_scratch_fmt(
                 "type '%s' has no subscript: '%s' is private to its unit",
                 label, name);
-    } else if (code == CI_STATIC) {
+        }
+        1 if code == CI_STATIC => {
         msg = source::ct_scratch_fmt(
             "type '%s' has no subscript: '%s' must be an instance method",
             label, name);
-    } else if (code == CI_ARITY) {
+        }
+        1 if code == CI_ARITY => {
         if (writable)
             msg = source::ct_scratch_fmt(
                 "type '%s' has no writable subscript: 'set' must take 2 parameters",
@@ -392,11 +395,13 @@ methods ExprSubscriptNs {
             msg = source::ct_scratch_fmt(
                 "type '%s' has no subscript: 'get' must take 1 parameter",
                 label);
-    } else if (code == CI_INFER) {
+        }
+        1 if code == CI_INFER => {
         msg = source::ct_scratch_fmt(
             "type '%s' has no subscript: cannot infer the subscript type; bind it to a local first",
             label);
-    } else if (code == CI_NOMATCH || code == CI_AMBIG) {
+        }
+        1 if code == CI_NOMATCH || code == CI_AMBIG => {
         cands = ExprSubscriptNs::ci_candidates_text(host,  bty, name, want,
                                    code == CI_AMBIG, idx_node);
         if (!cands) return host->wire.sup->ps_fail( "out of memory");
@@ -416,7 +421,8 @@ methods ExprSubscriptNs {
                     "type '%s' has no subscript matching 'get(%s)': candidates are %s",
                     label, actual, cands);
         }
-    } else {
+        }
+        _ => {
         /* CI_NONAME: the v0-PH-52 L52-1 / L52-2 wording, unchanged. */
         if (writable)
             msg = source::ct_scratch_fmt(
@@ -426,6 +432,7 @@ methods ExprSubscriptNs {
             msg = source::ct_scratch_fmt(
                 "type '%s' has no subscript: declare 'V get(K)' in impl %s",
                 label, label);
+        }
     }
     return diag::DiagBanner::sem_error(srcpos, msg, path);
     }
@@ -654,8 +661,11 @@ impl ExprSubscript for ExprSubscriptHost {
     {
         const char *t = self->e->slices.subscript->custom_index_label_text(bty);
 
-        if (t) source::TextNs::copy_into(out, cap, t);
-        else if (cap > 0) out[0] = 0;
+        match (1) {
+            1 if t => { source::TextNs::copy_into(out, cap, t); }
+            1 if cap > 0 => { out[0] = 0; }
+            _ => { }
+        }
         return 0;
     }
 

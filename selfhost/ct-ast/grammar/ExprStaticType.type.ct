@@ -757,10 +757,13 @@ impl ExprStaticType for ExprStaticTypeHost {
                 if (self->e->wire.stream.src()[p2] == '<') {
                     p2++;
                     while (self->e->wire.stream.src()[p2] && self->e->wire.stream.src()[p2] != '\n') {
-                        if (self->e->wire.stream.src()[p2] == '<') d2++;
-                        else if (self->e->wire.stream.src()[p2] == '>') {
+                        match (1) {
+                            1 if self->e->wire.stream.src()[p2] == '<' => { d2++; }
+                            1 if self->e->wire.stream.src()[p2] == '>' => {
                             if (d2 == 0) { p2++; closed = 1; break; }
                             d2--;
+                            }
+                            _ => { }
                         }
                         p2++;
                     }
@@ -972,15 +975,19 @@ impl ExprStaticType for ExprStaticTypeHost {
         bare = 1;
         for (i = 0; name[i]; i++) {
             int c = (unsigned char)name[i];
-            if (i == 0) {
+            match (1) {
+                1 if i == 0 => {
                 if (!((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || c == '_')) {
                     bare = 0;
                     break;
                 }
-            } else if (!((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')
-                         || (c >= '0' && c <= '9') || c == '_')) {
+                }
+                1 if !((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')
+                         || (c >= '0' && c <= '9') || c == '_') => {
                 bare = 0;
                 break;
+                }
+                _ => { }
             }
         }
         struct TypeTable *w11_types_7 = self->e->wire.sym->types();
@@ -1013,10 +1020,13 @@ impl ExprStaticTypeCtypeOps for ExprStaticTypeHost {
         if (*q != '(') return (const char *)0;
         depth = 0;
         for (; *q; q++) {
-            if (*q == '(') depth++;
-            else if (*q == ')') {
+            match (1) {
+                1 if *q == '(' => { depth++; }
+                1 if *q == ')' => {
                 depth--;
                 if (depth == 0) break;
+                }
+                _ => { }
             }
         }
         if (depth != 0) return (const char *)0;
