@@ -24,7 +24,7 @@ extern void ct_String_Drop_drop(void *self);
 
 const char * ct_emit_Emitter_emit_try_result_tag(struct emit_Emitter *, const char * ctype);
 int ct_emit_Emitter_emit_try_result_cols(struct emit_Emitter *, int inst, char * val, int vcap, char * err, int ecap);
-/* selfhost/ct-ast/emit/EmitterTry.type.ct:89 */
+/* selfhost/ct-ast/emit/EmitterTry.type.ct:92 */
 static int ct_emit_Emitter_emit_EmitterTryOps_try_cleanup(void *self, int n) {
     struct emit_Emitter *_self = self;
     struct grammar_Expr * ex;
@@ -39,7 +39,7 @@ static int ct_emit_Emitter_emit_EmitterTryOps_try_cleanup(void *self, int n) {
     return (-1);
 }
 
-/* selfhost/ct-ast/emit/EmitterTry.type.ct:106 */
+/* selfhost/ct-ast/emit/EmitterTry.type.ct:109 */
 static int ct_emit_Emitter_emit_EmitterTryOps_try_release_payload(void *self, const char * ctype, const char * tmp, const char * field) {
     struct emit_Emitter *_self = self;
     char * base;
@@ -53,8 +53,8 @@ static int ct_emit_Emitter_emit_EmitterTryOps_try_release_payload(void *self, co
     if (((!ctype) || (strncmp(ctype, "struct ", 7) != 0)))     {
         return 0;
     }
-    struct source_Scratch * _ct_tmp364 = ct_source_Scratch_get();
-    base = ct_source_Scratch_scratch_dup(_ct_tmp364, (ctype + 7));
+    struct source_Scratch * _ct_tmp369 = ct_source_Scratch_get();
+    base = ct_source_Scratch_scratch_dup(_ct_tmp369, (ctype + 7));
     {
         size_t bl = strlen(base);
         while (((bl > 0) && ((base[(bl - 1)] == ' ') || (base[(bl - 1)] == '*'))))         {
@@ -70,10 +70,10 @@ static int ct_emit_Emitter_emit_EmitterTryOps_try_release_payload(void *self, co
     if (si < 0)     {
         return 0;
     }
-    struct symbols_AdtTable * _ct_tmp365 = ct_symbols_Symbols_adt(_self->env.sym);
-    inst = _ct_tmp365->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp365->regs->inst, base);
-    struct symbols_AdtTable * _ct_tmp366 = ct_symbols_Symbols_adt(_self->env.sym);
-    ins = _ct_tmp366->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp366->regs->inst, (&ninst));
+    struct symbols_AdtTable * _ct_tmp370 = ct_symbols_Symbols_adt(_self->env.sym);
+    inst = _ct_tmp370->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp370->regs->inst, base);
+    struct symbols_AdtTable * _ct_tmp371 = ct_symbols_Symbols_adt(_self->env.sym);
+    ins = _ct_tmp371->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp371->regs->inst, (&ninst));
     for (n = 0; n < ct_ast_Arena_nnode(_self->env.arena); n++)     {
         if ((*ct_ast_Arena_node(_self->env.arena, n)).kind != N_IMPL)         {
             continue;
@@ -81,12 +81,25 @@ static int ct_emit_Emitter_emit_EmitterTryOps_try_release_payload(void *self, co
         if ((*ct_ast_Arena_node(_self->env.arena, n)).text2[0])         {
             continue;
         }
-        if ((*ct_ast_Arena_node(_self->env.arena, n)).aux == si)         {
-        }
-        else         {
-            if ((((((*ct_ast_Arena_node(_self->env.arena, n)).aux == (-1)) && (inst >= 0)) && (inst < ninst)) && (strcmp((*ct_ast_Arena_node(_self->env.arena, n)).text, ins[inst].tmpl) == 0)))             {
+        int _ct_match372 __attribute__((unused)) = (1);
+        int _ct_matched372 __attribute__((unused)) = 0;
+        if (!_ct_matched372 && (_ct_match372 == 1)) {
+            if (((*ct_ast_Arena_node(_self->env.arena, n)).aux == si)) {
+                _ct_matched372 = 1;
+                                {
+                }
             }
-            else             {
+        }
+        if (!_ct_matched372 && (_ct_match372 == 1)) {
+            if ((((((*ct_ast_Arena_node(_self->env.arena, n)).aux == (-1)) && (inst >= 0)) && (inst < ninst)) && (strcmp((*ct_ast_Arena_node(_self->env.arena, n)).text, ins[inst].tmpl) == 0))) {
+                _ct_matched372 = 1;
+                                {
+                }
+            }
+        }
+        if (!_ct_matched372 && (1)) {
+            _ct_matched372 = 1;
+                        {
                 continue;
             }
         }
@@ -138,8 +151,8 @@ const char * ct_emit_Emitter_emit_try_result_tag(struct emit_Emitter *self, cons
     if (((!ctype) || (!ctype[0])))     {
         return (const char *)(0);
     }
-    struct source_Scratch * _ct_tmp367 = ct_source_Scratch_get();
-    buf = ct_source_Scratch_scratch_dup(_ct_tmp367, ctype);
+    struct source_Scratch * _ct_tmp373 = ct_source_Scratch_get();
+    buf = ct_source_Scratch_scratch_dup(_ct_tmp373, ctype);
     n = strlen(buf);
     while (((n > 0) && ((buf[(n - 1)] == ' ') || (buf[(n - 1)] == '*'))))     {
         if (buf[(n - 1)] == '*')         {
@@ -147,21 +160,36 @@ const char * ct_emit_Emitter_emit_try_result_tag(struct emit_Emitter *self, cons
         }
         buf[--n] = 0;
     }
-    if (strncmp(buf, "struct ", 7) == 0)     {
-        memmove(buf, (buf + 7), (strlen((buf + 7)) + 1));
-    }
-    else     {
-        if (((strncmp(buf, "union ", 6) == 0) || (strncmp(buf, "enum ", 5) == 0)))         {
-            return (const char *)(0);
+    int _ct_match374 __attribute__((unused)) = (1);
+    int _ct_matched374 __attribute__((unused)) = 0;
+    if (!_ct_matched374 && (_ct_match374 == 1)) {
+        if ((strncmp(buf, "struct ", 7) == 0)) {
+            _ct_matched374 = 1;
+                        {
+                memmove(buf, (buf + 7), (strlen((buf + 7)) + 1));
+            }
         }
     }
-    struct symbols_AdtTable * _ct_tmp368 = ct_symbols_Symbols_adt(_self->env.sym);
-    inst = _ct_tmp368->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp368->regs->inst, buf);
+    if (!_ct_matched374 && (_ct_match374 == 1)) {
+        if (((strncmp(buf, "union ", 6) == 0) || (strncmp(buf, "enum ", 5) == 0))) {
+            _ct_matched374 = 1;
+                        {
+                return (const char *)(0);
+            }
+        }
+    }
+    if (!_ct_matched374 && (1)) {
+        _ct_matched374 = 1;
+                {
+        }
+    }
+    struct symbols_AdtTable * _ct_tmp375 = ct_symbols_Symbols_adt(_self->env.sym);
+    inst = _ct_tmp375->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp375->regs->inst, buf);
     if (inst < 0)     {
         return (const char *)(0);
     }
-    struct symbols_AdtTable * _ct_tmp369 = ct_symbols_Symbols_adt(_self->env.sym);
-    ins = _ct_tmp369->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp369->regs->inst, (&ninst));
+    struct symbols_AdtTable * _ct_tmp376 = ct_symbols_Symbols_adt(_self->env.sym);
+    ins = _ct_tmp376->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp376->regs->inst, (&ninst));
     if (((!ins) || (inst >= ninst)))     {
         return (const char *)(0);
     }
@@ -174,14 +202,14 @@ const char * ct_emit_Emitter_emit_try_result_tag(struct emit_Emitter *self, cons
     return ct_source_InternNs_intern(buf);
 }
 
-/* selfhost/ct-ast/emit/EmitterTry.type.ct:66 */
+/* selfhost/ct-ast/emit/EmitterTry.type.ct:69 */
 int ct_emit_Emitter_emit_try_result_cols(struct emit_Emitter *self, int inst, char * val, int vcap, char * err, int ecap) {
     struct emit_Emitter *_self = self;
     int ninst;
     struct symbols_StructInst * ins;
     (void)(_self);
-    struct symbols_AdtTable * _ct_tmp370 = ct_symbols_Symbols_adt(_self->env.sym);
-    ins = _ct_tmp370->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp370->regs->inst, (&ninst));
+    struct symbols_AdtTable * _ct_tmp377 = ct_symbols_Symbols_adt(_self->env.sym);
+    ins = _ct_tmp377->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp377->regs->inst, (&ninst));
     if ((((!ins) || (inst < 0)) || (inst >= ninst)))     {
         return 0;
     }

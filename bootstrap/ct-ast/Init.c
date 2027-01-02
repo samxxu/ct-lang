@@ -269,12 +269,27 @@ static int ct_emit_Init_emit_InitOps_emit_field_vptrs(void *self, int si, int st
         prefix = ct_source_ct_scratch_fmt("%s.%s", ((lvl == 0) ? "" : raw), w11_adt_660->__symbols_structops_vptr->struct_field_at(w11_adt_660, si, fi)->name);
         nsi = w11_adt_660->__symbols_structops_vptr->find_struct(w11_adt_660, ct_emit_InitNs_type_key(ft, 0));
         if (((nsi >= 0) && (w11_adt_660->__symbols_structops_vptr->struct_at(w11_adt_660, nsi)->nuse > 0)))         {
-            if (started == 2)             {
-                fputs(", ", f);
+            int _ct_match71 __attribute__((unused)) = (1);
+            int _ct_matched71 __attribute__((unused)) = 0;
+            if (!_ct_matched71 && (_ct_match71 == 1)) {
+                if ((started == 2)) {
+                    _ct_matched71 = 1;
+                                        {
+                        fputs(", ", f);
+                    }
+                }
             }
-            else             {
-                if (started)                 {
-                    fputs(",\n        ", f);
+            if (!_ct_matched71 && (_ct_match71 == 1)) {
+                if (started) {
+                    _ct_matched71 = 1;
+                                        {
+                        fputs(",\n        ", f);
+                    }
+                }
+            }
+            if (!_ct_matched71 && (1)) {
+                _ct_matched71 = 1;
+                                {
                 }
             }
             if (_self->__emit_initops_vptr->emit_vptr_items(_self, prefix, ft) != 0)             {
@@ -292,7 +307,7 @@ static int ct_emit_Init_emit_InitOps_emit_field_vptrs(void *self, int si, int st
     return started;
 }
 
-/* selfhost/ct-ast/emit/Init.type.ct:310 */
+/* selfhost/ct-ast/emit/Init.type.ct:313 */
 static int ct_emit_Init_emit_InitOps_emit_array_field_vptrs(void *self, int si, const char * recv, int ind) {
     struct emit_Init *_self = self;
     FILE * f = (FILE *)((*_self->out));
@@ -354,7 +369,7 @@ static int ct_emit_Init_emit_InitOps_emit_array_field_vptrs(void *self, int si, 
     return 0;
 }
 
-/* selfhost/ct-ast/emit/Init.type.ct:368 */
+/* selfhost/ct-ast/emit/Init.type.ct:371 */
 static int ct_emit_Init_emit_InitOps_type_needs_nested_init(void *self, const char * type) {
     struct emit_Init *_self = self;
     const char * tb;
@@ -390,7 +405,7 @@ static int ct_emit_Init_emit_InitOps_type_needs_nested_init(void *self, const ch
     return 0;
 }
 
-/* selfhost/ct-ast/emit/Init.type.ct:400 */
+/* selfhost/ct-ast/emit/Init.type.ct:403 */
 static int ct_emit_Init_emit_InitOps_emit_elem_vptrs(void *self, const char * raw, const char * type) {
     struct emit_Init *_self = self;
     FILE * f = (FILE *)((*_self->out));
@@ -510,7 +525,7 @@ void ct_emit_InitNs_bind(void * sym, void * * out) {
     init->out = out;
 }
 
-/* selfhost/ct-ast/emit/Init.type.ct:449 */
+/* selfhost/ct-ast/emit/Init.type.ct:452 */
 struct emit_Init * ct_emit_Init_get(void) {
     static struct emit_Init init_session = { .__emit_initops_vptr = &ct_emit_Init_emit_InitOps_vtable };
     return (&init_session);

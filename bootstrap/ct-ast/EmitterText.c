@@ -135,12 +135,27 @@ int ct_emit_EmitTextNs_is_place(const char * e) {
             n = 1;
             p++;
             while (((*p) && (n > 0)))             {
-                if ((*p) == '[')                 {
-                    n++;
+                int _ct_match336 __attribute__((unused)) = (1);
+                int _ct_matched336 __attribute__((unused)) = 0;
+                if (!_ct_matched336 && (_ct_match336 == 1)) {
+                    if (((*p) == '[')) {
+                        _ct_matched336 = 1;
+                                                {
+                            n++;
+                        }
+                    }
                 }
-                else                 {
-                    if ((*p) == ']')                     {
-                        n--;
+                if (!_ct_matched336 && (_ct_match336 == 1)) {
+                    if (((*p) == ']')) {
+                        _ct_matched336 = 1;
+                                                {
+                            n--;
+                        }
+                    }
+                }
+                if (!_ct_matched336 && (1)) {
+                    _ct_matched336 = 1;
+                                        {
                     }
                 }
                 p++;
@@ -158,7 +173,7 @@ int ct_emit_EmitTextNs_is_place(const char * e) {
     return ((*p) == 0);
 }
 
-/* selfhost/ct-ast/emit/EmitterText.type.ct:142 */
+/* selfhost/ct-ast/emit/EmitterText.type.ct:145 */
 int ct_emit_EmitTextNs_view_ret(const char * t) {
     if (t == 0)     {
         return 0;
@@ -175,12 +190,12 @@ int ct_emit_EmitTextNs_view_ret(const char * t) {
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitterText.type.ct:152 */
+/* selfhost/ct-ast/emit/EmitterText.type.ct:155 */
 int ct_emit_EmitTextNs_has_adt(struct symbols_Symbols * sym, int u, int pub_only) {
     int i;
     int n;
-    struct symbols_AdtTable * _ct_tmp335 = ct_symbols_Symbols_adt(sym);
-    struct symbols_Adt * adts = _ct_tmp335->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp335->regs->adt, (&n));
+    struct symbols_AdtTable * _ct_tmp337 = ct_symbols_Symbols_adt(sym);
+    struct symbols_Adt * adts = _ct_tmp337->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp337->regs->adt, (&n));
     for (i = 0; (adts && (i < n)); i++)     {
         if (adts[i].owner != u)         {
             continue;
@@ -193,7 +208,7 @@ int ct_emit_EmitTextNs_has_adt(struct symbols_Symbols * sym, int u, int pub_only
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitterText.type.ct:165 */
+/* selfhost/ct-ast/emit/EmitterText.type.ct:168 */
 int ct_emit_EmitTextNs_has_elem_groups(const char * t) {
     int i;
     int depth;
@@ -210,22 +225,37 @@ int ct_emit_EmitTextNs_has_elem_groups(const char * t) {
             }
             continue;
         }
-        if (t[i] == '{')         {
-            depth++;
-            if (depth == 2)             {
-                return 1;
+        int _ct_match338 __attribute__((unused)) = (1);
+        int _ct_matched338 __attribute__((unused)) = 0;
+        if (!_ct_matched338 && (_ct_match338 == 1)) {
+            if ((t[i] == '{')) {
+                _ct_matched338 = 1;
+                                {
+                    depth++;
+                    if (depth == 2)                     {
+                        return 1;
+                    }
+                }
             }
         }
-        else         {
-            if (t[i] == '}')             {
-                depth--;
+        if (!_ct_matched338 && (_ct_match338 == 1)) {
+            if ((t[i] == '}')) {
+                _ct_matched338 = 1;
+                                {
+                    depth--;
+                }
+            }
+        }
+        if (!_ct_matched338 && (1)) {
+            _ct_matched338 = 1;
+                        {
             }
         }
     }
     return 0;
 }
 
-/* selfhost/ct-ast/emit/EmitterText.type.ct:189 */
+/* selfhost/ct-ast/emit/EmitterText.type.ct:196 */
 const char * ct_emit_EmitTextNs_ret_ctype(struct symbols_Symbols * sym, int inst, const char * text) {
     const char * cur;
     int ti;
@@ -234,14 +264,14 @@ const char * ct_emit_EmitTextNs_ret_ctype(struct symbols_Symbols * sym, int inst
     int j;
     struct symbols_StructInst * ins;
     struct symbols_StructTmpl * tps;
-    struct symbols_AdtTable * _ct_tmp336 = ct_symbols_Symbols_adt(sym);
-    ins = _ct_tmp336->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp336->regs->inst, (&k));
+    struct symbols_AdtTable * _ct_tmp339 = ct_symbols_Symbols_adt(sym);
+    ins = _ct_tmp339->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp339->regs->inst, (&k));
     if ((((!ins) || (inst < 0)) || (inst >= k)))     {
         return (const char *)(0);
     }
     ti = ins[inst].tmpl_row;
-    struct symbols_AdtTable * _ct_tmp337 = ct_symbols_Symbols_adt(sym);
-    tps = _ct_tmp337->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp337->regs->tmpl, (&tn));
+    struct symbols_AdtTable * _ct_tmp340 = ct_symbols_Symbols_adt(sym);
+    tps = _ct_tmp340->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp340->regs->tmpl, (&tn));
     cur = (text ? text : "");
     if (((ti >= 0) && tps))     {
         for (j = 0; j < tps[ti].ntparams; j++)         {

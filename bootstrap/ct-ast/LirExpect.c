@@ -231,23 +231,23 @@ int ct_lir_LverNs1_lver_cmp(struct lir_LverNs1 *self, struct lir_LModule * l, st
         }
         {
             int sorigin = 0;
-            struct lir_LStmtBody *_ct_match1066 __attribute__((unused)) = ((&s->body));
-            switch (_ct_match1066->tag) {
+            struct lir_LStmtBody *_ct_match1106 __attribute__((unused)) = ((&s->body));
+            switch (_ct_match1106->tag) {
                 case 5:
                     {
-                        struct lir_LRunData r __attribute__((unused)) = _ct_match1066->u.DeferRun.r;
+                        struct lir_LRunData r __attribute__((unused)) = _ct_match1106->u.DeferRun.r;
                         sorigin = r.origin;
                     }
                     break;
                 case 6:
                     {
-                        struct lir_LRunData r __attribute__((unused)) = _ct_match1066->u.ErrDeferRun.r;
+                        struct lir_LRunData r __attribute__((unused)) = _ct_match1106->u.ErrDeferRun.r;
                         sorigin = r.origin;
                     }
                     break;
                 case 4:
                     {
-                        struct lir_LDropData d __attribute__((unused)) = _ct_match1066->u.Drop.d;
+                        struct lir_LDropData d __attribute__((unused)) = _ct_match1106->u.Drop.d;
                         sorigin = d.origin;
                     }
                     break;
@@ -778,23 +778,23 @@ int ct_lir_LverNs2_lver_v7_set(struct lir_LverNs2 *self, struct lir_LModule * l,
             }
             p = (&l->stmts[(ids[j] - 1)]);
             if (p->body.tag == s->body.tag)             {
-                struct lir_LStmtBody *_ct_match1067 __attribute__((unused)) = ((&s->body));
-                switch (_ct_match1067->tag) {
+                struct lir_LStmtBody *_ct_match1107 __attribute__((unused)) = ((&s->body));
+                switch (_ct_match1107->tag) {
                     case 5:
                         {
-                            struct lir_LRunData r __attribute__((unused)) = _ct_match1067->u.DeferRun.r;
+                            struct lir_LRunData r __attribute__((unused)) = _ct_match1107->u.DeferRun.r;
                             sorigin = r.origin;
                         }
                         break;
                     case 6:
                         {
-                            struct lir_LRunData r __attribute__((unused)) = _ct_match1067->u.ErrDeferRun.r;
+                            struct lir_LRunData r __attribute__((unused)) = _ct_match1107->u.ErrDeferRun.r;
                             sorigin = r.origin;
                         }
                         break;
                     case 4:
                         {
-                            struct lir_LDropData d __attribute__((unused)) = _ct_match1067->u.Drop.d;
+                            struct lir_LDropData d __attribute__((unused)) = _ct_match1107->u.Drop.d;
                             sorigin = d.origin;
                         }
                         break;
@@ -803,23 +803,23 @@ int ct_lir_LverNs2_lver_v7_set(struct lir_LverNs2 *self, struct lir_LModule * l,
                             sorigin = 0;
                         }
                 }
-                struct lir_LStmtBody *_ct_match1068 __attribute__((unused)) = ((&p->body));
-                switch (_ct_match1068->tag) {
+                struct lir_LStmtBody *_ct_match1108 __attribute__((unused)) = ((&p->body));
+                switch (_ct_match1108->tag) {
                     case 5:
                         {
-                            struct lir_LRunData r __attribute__((unused)) = _ct_match1068->u.DeferRun.r;
+                            struct lir_LRunData r __attribute__((unused)) = _ct_match1108->u.DeferRun.r;
                             porigin = r.origin;
                         }
                         break;
                     case 6:
                         {
-                            struct lir_LRunData r __attribute__((unused)) = _ct_match1068->u.ErrDeferRun.r;
+                            struct lir_LRunData r __attribute__((unused)) = _ct_match1108->u.ErrDeferRun.r;
                             porigin = r.origin;
                         }
                         break;
                     case 4:
                         {
-                            struct lir_LDropData d __attribute__((unused)) = _ct_match1068->u.Drop.d;
+                            struct lir_LDropData d __attribute__((unused)) = _ct_match1108->u.Drop.d;
                             porigin = d.origin;
                         }
                         break;
