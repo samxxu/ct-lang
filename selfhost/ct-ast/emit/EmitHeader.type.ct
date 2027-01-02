@@ -543,8 +543,12 @@ pub int header_guard( const char *base, char **out){
         m = 3;
         for (i = 0; i < n; i++) {
             char c = base[i];
-            if (c >= 'a' && c <= 'z') c = (char)(c - 'a' + 'A');
-            else if (!((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9'))) c = '_';
+            int not_alnum = !((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9'));
+            match (1) {
+                1 if c >= 'a' && c <= 'z' => { c = (char)(c - 'a' + 'A'); }
+                1 if not_alnum => { c = '_'; }
+                _ => { }
+            }
             buf[m] = c;
             m++;
         }
@@ -558,17 +562,23 @@ pub int header_guard( const char *base, char **out){
 pub int emit_json_str( FILE *f, const char *s){
         (void)self;
         for (; *s; s++) {
-            if (*s == '"' || *s == '\\') {
-                fputc('\\', f);
-                fputc(*s, f);
-            } else if (*s == '\n') {
-                fputs("\\n", f);
-            } else if (*s == '\t') {
-                fputs("\\t", f);
-            } else if ((unsigned char)*s < 0x20) {
-                fputc('?', f);
-            } else {
-                fputc(*s, f);
+            match (1) {
+                1 if *s == '"' || *s == '\\' => {
+                    fputc('\\', f);
+                    fputc(*s, f);
+                }
+                1 if *s == '\n' => {
+                    fputs("\\n", f);
+                }
+                1 if *s == '\t' => {
+                    fputs("\\t", f);
+                }
+                1 if (unsigned char)*s < 0x20 => {
+                    fputc('?', f);
+                }
+                _ => {
+                    fputc(*s, f);
+                }
             }
         }
         return 0;
@@ -1286,8 +1296,12 @@ pub int write_abi_header( const char *path){
             size_t ul = strlen(ub);
             for (i = 0; i < (int)ul; i++) {
                 char c = ub[i];
-                if (c >= 'a' && c <= 'z') c = (char)(c - 'a' + 'A');
-                else if (!((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9'))) c = '_';
+                int not_alnum = !((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9'));
+                match (1) {
+                    1 if c >= 'a' && c <= 'z' => { c = (char)(c - 'a' + 'A'); }
+                    1 if not_alnum => { c = '_'; }
+                    _ => { }
+                }
                 upper[i] = c;
             }
             upper[ul] = 0;
