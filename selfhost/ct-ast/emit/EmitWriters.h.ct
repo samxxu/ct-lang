@@ -5607,101 +5607,110 @@ impl EmitCallTailOps for EmitCallTail {
     {
         int ti_e = -1, mi_e = -1, i_e;
         slot = (*ct_host->env.arena->node(n)).text2;
-        if ((*ct_host->env.arena->node(n)).suffix && (*ct_host->env.arena->node(n)).suffix[0]) {
-            slot = source::ct_internf("%s%s", slot,
-                                             (*ct_host->env.arena->node(n)).suffix);
-            if (!slot) return ct_host->fail("out of memory");
-        } else if ((*ct_host->env.arena->node(n)).aux == 3 || (*ct_host->env.arena->node(n)).aux == 4) {
-        struct AliasTable *w11_aliases_436 = ct_host->env.sym->aliases()->table;
-
-            ti_e = w11_aliases_436->find_trait(tname);
-            for (i_e = 0; ti_e >= 0 && i_e < ct_host->env.sym->adt()->traits[ti_e].nm; i_e++)
-                if (ct_host->env.sym->adt()->traits[ti_e].m[i_e].name
-                    && strcmp(ct_host->env.sym->adt()->traits[ti_e].m[i_e].name,
-                              (*ct_host->env.arena->node(n)).text2) == 0) {
-                    mi_e = i_e;
-                    break;
-                }
-            if (mi_e >= 0) {
-                slot = semantics::TraitSlot::ct_trait_slot_text(ti_e, mi_e);
+        match (1) {
+            1 if (*ct_host->env.arena->node(n)).suffix && (*ct_host->env.arena->node(n)).suffix[0] => {
+                slot = source::ct_internf("%s%s", slot,
+                                                 (*ct_host->env.arena->node(n)).suffix);
                 if (!slot) return ct_host->fail("out of memory");
             }
+            1 if (*ct_host->env.arena->node(n)).aux == 3 || (*ct_host->env.arena->node(n)).aux == 4 => {
+            struct AliasTable *w11_aliases_436 = ct_host->env.sym->aliases()->table;
+
+                ti_e = w11_aliases_436->find_trait(tname);
+                for (i_e = 0; ti_e >= 0 && i_e < ct_host->env.sym->adt()->traits[ti_e].nm; i_e++)
+                    if (ct_host->env.sym->adt()->traits[ti_e].m[i_e].name
+                        && strcmp(ct_host->env.sym->adt()->traits[ti_e].m[i_e].name,
+                                  (*ct_host->env.arena->node(n)).text2) == 0) {
+                        mi_e = i_e;
+                        break;
+                    }
+                if (mi_e >= 0) {
+                    slot = semantics::TraitSlot::ct_trait_slot_text(ti_e, mi_e);
+                    if (!slot) return ct_host->fail("out of memory");
+                }
+            }
+            _ => { }
         }
         if (!slot) return ct_host->fail("out of memory");
     }
-    if ((*ct_host->env.arena->node(n)).aux == 4) {
-        if (ct_host->modes.runtime_checks && *ct_host->modes.runtime_checks) {
-            fputs("((struct ", ct_host->env.out);
-            fputs(tname, ct_host->env.out);
-            fputs("_vtbl *)_ct_vt_guard((void *)(", ct_host->env.out);
-            if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
-            fprintf(ct_host->env.out, ")->vt, __FILE__, %d, \"", (*ct_host->env.arena->node(n)).line);
-            fputs(slot, ct_host->env.out);
-            fputs("\"))->", ct_host->env.out);
-            fputs(slot, ct_host->env.out);
-            fputs("((", ct_host->env.out);
-            if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
-            fputs(")->self", ct_host->env.out);
-        } else {
-            if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
-            fprintf(ct_host->env.out, "->vt->%s(", slot);
-            if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
-            fputs("->self", ct_host->env.out);
+    match (1) {
+        1 if (*ct_host->env.arena->node(n)).aux == 4 => {
+            if (ct_host->modes.runtime_checks && *ct_host->modes.runtime_checks) {
+                fputs("((struct ", ct_host->env.out);
+                fputs(tname, ct_host->env.out);
+                fputs("_vtbl *)_ct_vt_guard((void *)(", ct_host->env.out);
+                if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
+                fprintf(ct_host->env.out, ")->vt, __FILE__, %d, \"", (*ct_host->env.arena->node(n)).line);
+                fputs(slot, ct_host->env.out);
+                fputs("\"))->", ct_host->env.out);
+                fputs(slot, ct_host->env.out);
+                fputs("((", ct_host->env.out);
+                if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
+                fputs(")->self", ct_host->env.out);
+            } else {
+                if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
+                fprintf(ct_host->env.out, "->vt->%s(", slot);
+                if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
+                fputs("->self", ct_host->env.out);
+            }
         }
-    } else if ((*ct_host->env.arena->node(n)).aux == 3) {
-        if (ct_host->modes.runtime_checks && *ct_host->modes.runtime_checks) {
-            fputs("((struct ", ct_host->env.out);
-            fputs(tname, ct_host->env.out);
-            fputs("_vtbl *)_ct_vt_guard((void *)(", ct_host->env.out);
-            if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
-            fprintf(ct_host->env.out, ").vt, __FILE__, %d, \"", (*ct_host->env.arena->node(n)).line);
-            fputs(slot, ct_host->env.out);
-            fputs("\"))->", ct_host->env.out);
-            fputs(slot, ct_host->env.out);
-            fputs("((", ct_host->env.out);
-            if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
-            fputs(").self", ct_host->env.out);
-        } else {
-            if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
-            fprintf(ct_host->env.out, ".vt->%s(", slot);
-            if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
-            fputs(".self", ct_host->env.out);
+        1 if (*ct_host->env.arena->node(n)).aux == 3 => {
+            if (ct_host->modes.runtime_checks && *ct_host->modes.runtime_checks) {
+                fputs("((struct ", ct_host->env.out);
+                fputs(tname, ct_host->env.out);
+                fputs("_vtbl *)_ct_vt_guard((void *)(", ct_host->env.out);
+                if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
+                fprintf(ct_host->env.out, ").vt, __FILE__, %d, \"", (*ct_host->env.arena->node(n)).line);
+                fputs(slot, ct_host->env.out);
+                fputs("\"))->", ct_host->env.out);
+                fputs(slot, ct_host->env.out);
+                fputs("((", ct_host->env.out);
+                if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
+                fputs(").self", ct_host->env.out);
+            } else {
+                if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
+                fprintf(ct_host->env.out, ".vt->%s(", slot);
+                if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
+                fputs(".self", ct_host->env.out);
+            }
         }
-    } else if ((*ct_host->env.arena->node(n)).aux == 2) {
-        if (ct_host->modes.runtime_checks && *ct_host->modes.runtime_checks) {
-            fputs("((struct ", ct_host->env.out);
-            fputs(tname, ct_host->env.out);
-            fputs("_vtbl *)_ct_vt_guard((void *)(", ct_host->env.out);
-            if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
-            fprintf(ct_host->env.out, ")->__%s_vptr, __FILE__, %d, \"", low, (*ct_host->env.arena->node(n)).line);
-            fputs((*ct_host->env.arena->node(n)).text2, ct_host->env.out);
-            fputs("\"))->", ct_host->env.out);
-            fputs((*ct_host->env.arena->node(n)).text2, ct_host->env.out);
-            fputs("((", ct_host->env.out);
-            if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
-            fputs(")", ct_host->env.out);
-        } else {
-            if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
-            fprintf(ct_host->env.out, "->__%s_vptr->%s(", low, (*ct_host->env.arena->node(n)).text2);
-            if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
+        1 if (*ct_host->env.arena->node(n)).aux == 2 => {
+            if (ct_host->modes.runtime_checks && *ct_host->modes.runtime_checks) {
+                fputs("((struct ", ct_host->env.out);
+                fputs(tname, ct_host->env.out);
+                fputs("_vtbl *)_ct_vt_guard((void *)(", ct_host->env.out);
+                if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
+                fprintf(ct_host->env.out, ")->__%s_vptr, __FILE__, %d, \"", low, (*ct_host->env.arena->node(n)).line);
+                fputs((*ct_host->env.arena->node(n)).text2, ct_host->env.out);
+                fputs("\"))->", ct_host->env.out);
+                fputs((*ct_host->env.arena->node(n)).text2, ct_host->env.out);
+                fputs("((", ct_host->env.out);
+                if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
+                fputs(")", ct_host->env.out);
+            } else {
+                if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
+                fprintf(ct_host->env.out, "->__%s_vptr->%s(", low, (*ct_host->env.arena->node(n)).text2);
+                if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
+            }
         }
-    } else {
-        if (ct_host->modes.runtime_checks && *ct_host->modes.runtime_checks) {
-            fputs("((struct ", ct_host->env.out);
-            fputs(tname, ct_host->env.out);
-            fputs("_vtbl *)_ct_vt_guard((void *)(", ct_host->env.out);
-            if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
-            fprintf(ct_host->env.out, ").__%s_vptr, __FILE__, %d, \"", low, (*ct_host->env.arena->node(n)).line);
-            fputs((*ct_host->env.arena->node(n)).text2, ct_host->env.out);
-            fputs("\"))->", ct_host->env.out);
-            fputs((*ct_host->env.arena->node(n)).text2, ct_host->env.out);
-            fputs("(&(", ct_host->env.out);
-            if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
-            fputs(")", ct_host->env.out);
-        } else {
-            if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
-            fprintf(ct_host->env.out, ".__%s_vptr->%s(&", low, (*ct_host->env.arena->node(n)).text2);
-            if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
+        _ => {
+            if (ct_host->modes.runtime_checks && *ct_host->modes.runtime_checks) {
+                fputs("((struct ", ct_host->env.out);
+                fputs(tname, ct_host->env.out);
+                fputs("_vtbl *)_ct_vt_guard((void *)(", ct_host->env.out);
+                if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
+                fprintf(ct_host->env.out, ").__%s_vptr, __FILE__, %d, \"", low, (*ct_host->env.arena->node(n)).line);
+                fputs((*ct_host->env.arena->node(n)).text2, ct_host->env.out);
+                fputs("\"))->", ct_host->env.out);
+                fputs((*ct_host->env.arena->node(n)).text2, ct_host->env.out);
+                fputs("(&(", ct_host->env.out);
+                if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
+                fputs(")", ct_host->env.out);
+            } else {
+                if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
+                fprintf(ct_host->env.out, ".__%s_vptr->%s(&", low, (*ct_host->env.arena->node(n)).text2);
+                if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
+            }
         }
     }
     struct AliasTable *w11_aliases_437 = ct_host->env.sym->aliases()->table;
@@ -5812,10 +5821,11 @@ impl EmitTryOps for EmitTry {
         si = w11_adt_438->find_struct(otag);
         for (fi = 0; si >= 0 && fi < w11_adt_438->struct_at(si)->nfields; fi++) {
         struct AdtTable *w11_adt_440 = ct_host->env.sym->adt();
-            if (strcmp(w11_adt_440->struct_field_at(si, fi)->name, "value") == 0)
-                vty = w11_adt_440->struct_field_at(si, fi)->type;
-            else if (strcmp(w11_adt_440->struct_field_at(si, fi)->name, "err") == 0)
-                ety = w11_adt_440->struct_field_at(si, fi)->type;
+            match (1) {
+                1 if strcmp(w11_adt_440->struct_field_at(si, fi)->name, "value") == 0 => { vty = w11_adt_440->struct_field_at(si, fi)->type; }
+                1 if strcmp(w11_adt_440->struct_field_at(si, fi)->name, "err") == 0 => { ety = w11_adt_440->struct_field_at(si, fi)->type; }
+                _ => { }
+            }
         }
         if (strcmp(ct_host->fails.cur_ret, "void") != 0) {
             rtag = ct_host->emit_try_result_tag( ct_host->fails.cur_ret);
@@ -5859,82 +5869,90 @@ impl EmitTryOps for EmitTry {
            `use Drop` host dies here like it does on a source `return err:`.
            When the operand mentions such a host, its payload factory retains
            first, so the host Drop is emitted after the value exists. */
-        if (strcmp(ct_host->fails.cur_ret, "void") == 0) {
-            /* D44-5: a void function carries no payload; the error is
-               discarded (released when the type owns something). An aliasing
-               operand is released by the host's Drop instead. */
-            if (!vd_alias) {
+        match (1) {
+            1 if strcmp(ct_host->fails.cur_ret, "void") == 0 => {
+                /* D44-5: a void function carries no payload; the error is
+                   discarded (released when the type owns something). An aliasing
+                   operand is released by the host's Drop instead. */
+                if (!vd_alias) {
+                    ewns->slices.expr->emit_indent( 1);
+                    if (ct_host->try_release_payload(ety, qt, "err") != 0) return -1;
+                    fputs("\n", ct_host->env.out);
+                }
                 ewns->slices.expr->emit_indent( 1);
-                if (ct_host->try_release_payload(ety, qt, "err") != 0) return -1;
-                fputs("\n", ct_host->env.out);
+                fprintf(ct_host->env.out, "%s = (%s){0};\n", qt, opty);
+                if (vd) {
+                    if (own_host()->sb_value_drop_from( 0, 1) != 0) return -1;
+                }
+                ewns->slices.expr->emit_indent( 1);
+                fputs("return;\n", ct_host->env.out);
             }
-            ewns->slices.expr->emit_indent( 1);
-            fprintf(ct_host->env.out, "%s = (%s){0};\n", qt, opty);
-            if (vd) {
-                if (own_host()->sb_value_drop_from( 0, 1) != 0) return -1;
-            }
-            ewns->slices.expr->emit_indent( 1);
-            fputs("return;\n", ct_host->env.out);
-        } else if (ety[0]) {
-            ewns->slices.expr->emit_indent( 1);
-            fprintf(ct_host->env.out, "%s _ct_e%d = %s.err;\n", ety, q, qt);
-            ewns->slices.expr->emit_indent( 1);
-            fprintf(ct_host->env.out, "%s = (%s){0};\n", qt, opty);
-            /* LANG-72: `Result::err(_ct_eN)` retains the payload once; the copy
-               `_ct_eN` holds is ours to release, or the payload outlives the
-               returned result. Build the return value first (it owns its own
-               reference), then drop `_ct_eN`. */
-            rq = ct_host->into.ntmp++;
-            ewns->slices.expr->emit_indent( 1);
-            fprintf(ct_host->env.out, "struct %s _ct_ret%d = ct_%s_err(_ct_e%d);\n",
-                    rtag, rq, rtag, q);
-            if (vd) {
-                /* a `use Drop` host dies here; the return value is already
-                   materialised, so its payload factory retains first */
-                if (own_host()->sb_value_drop_from( 0, 1) != 0) return -1;
-            }
-            ewns->slices.expr->emit_indent( 1);
-            if (ct_host->try_release_payload(ety, "_ct_e", "x") != 0) return -1;
-            fputs("\n", ct_host->env.out);
-            ewns->slices.expr->emit_indent( 1);
-            fprintf(ct_host->env.out, "return _ct_ret%d;\n", rq);
-        } else {
-            if (vd) {
+            1 if ety[0] => {
+                ewns->slices.expr->emit_indent( 1);
+                fprintf(ct_host->env.out, "%s _ct_e%d = %s.err;\n", ety, q, qt);
+                ewns->slices.expr->emit_indent( 1);
+                fprintf(ct_host->env.out, "%s = (%s){0};\n", qt, opty);
+                /* LANG-72: `Result::err(_ct_eN)` retains the payload once; the copy
+                   `_ct_eN` holds is ours to release, or the payload outlives the
+                   returned result. Build the return value first (it owns its own
+                   reference), then drop `_ct_eN`. */
                 rq = ct_host->into.ntmp++;
                 ewns->slices.expr->emit_indent( 1);
-                fprintf(ct_host->env.out, "struct %s _ct_ret%d = ct_%s_err(%s.err);\n",
-                        rtag, rq, rtag, qt);
-                if (own_host()->sb_value_drop_from( 0, 1) != 0) return -1;
+                fprintf(ct_host->env.out, "struct %s _ct_ret%d = ct_%s_err(_ct_e%d);\n",
+                        rtag, rq, rtag, q);
+                if (vd) {
+                    /* a `use Drop` host dies here; the return value is already
+                       materialised, so its payload factory retains first */
+                    if (own_host()->sb_value_drop_from( 0, 1) != 0) return -1;
+                }
+                ewns->slices.expr->emit_indent( 1);
+                if (ct_host->try_release_payload(ety, "_ct_e", "x") != 0) return -1;
+                fputs("\n", ct_host->env.out);
                 ewns->slices.expr->emit_indent( 1);
                 fprintf(ct_host->env.out, "return _ct_ret%d;\n", rq);
-            } else {
-                ewns->slices.expr->emit_indent( 1);
-                fprintf(ct_host->env.out, "return ct_%s_err(%s.err);\n", rtag, qt);
+            }
+            _ => {
+                if (vd) {
+                    rq = ct_host->into.ntmp++;
+                    ewns->slices.expr->emit_indent( 1);
+                    fprintf(ct_host->env.out, "struct %s _ct_ret%d = ct_%s_err(%s.err);\n",
+                            rtag, rq, rtag, qt);
+                    if (own_host()->sb_value_drop_from( 0, 1) != 0) return -1;
+                    ewns->slices.expr->emit_indent( 1);
+                    fprintf(ct_host->env.out, "return _ct_ret%d;\n", rq);
+                } else {
+                    ewns->slices.expr->emit_indent( 1);
+                    fprintf(ct_host->env.out, "return ct_%s_err(%s.err);\n", rtag, qt);
+                }
             }
         }
         fputs("}\n", ct_host->env.out);
-        if (ct_host->fails.try_discard) {
-            if (!vd_alias) {
+        match (1) {
+            1 if ct_host->fails.try_discard => {
+                if (!vd_alias) {
+                    ewns->slices.expr->emit_indent( 1);
+                    if (ct_host->try_release_payload(vty, qt, "value") != 0) return -1;
+                    fputs("\n", ct_host->env.out);
+                }
                 ewns->slices.expr->emit_indent( 1);
-                if (ct_host->try_release_payload(vty, qt, "value") != 0) return -1;
-                fputs("\n", ct_host->env.out);
+                fprintf(ct_host->env.out, "%s = (%s){0};\n", qt, opty);
+                ewns->slices.expr->emit_indent( 1);
+                fputs("(void)0;\n", ct_host->env.out);
             }
-            ewns->slices.expr->emit_indent( 1);
-            fprintf(ct_host->env.out, "%s = (%s){0};\n", qt, opty);
-            ewns->slices.expr->emit_indent( 1);
-            fputs("(void)0;\n", ct_host->env.out);
-        } else if (vty[0]) {
-            ewns->slices.expr->emit_indent( 1);
-            fprintf(ct_host->env.out, "%s _ct_v%d = %s.value;\n", vty, q, qt);
-            ewns->slices.expr->emit_indent( 1);
-            fprintf(ct_host->env.out, "%s = (%s){0};\n", qt, opty);
-            ewns->slices.expr->emit_indent( 1);
-            fprintf(ct_host->env.out, "_ct_v%d;\n", q);
-        } else {
-            ewns->slices.expr->emit_indent( 1);
-            fprintf(ct_host->env.out, "%s = (%s){0};\n", qt, opty);
-            ewns->slices.expr->emit_indent( 1);
-            fprintf(ct_host->env.out, "%s.value;\n", qt);
+            1 if vty[0] => {
+                ewns->slices.expr->emit_indent( 1);
+                fprintf(ct_host->env.out, "%s _ct_v%d = %s.value;\n", vty, q, qt);
+                ewns->slices.expr->emit_indent( 1);
+                fprintf(ct_host->env.out, "%s = (%s){0};\n", qt, opty);
+                ewns->slices.expr->emit_indent( 1);
+                fprintf(ct_host->env.out, "_ct_v%d;\n", q);
+            }
+            _ => {
+                ewns->slices.expr->emit_indent( 1);
+                fprintf(ct_host->env.out, "%s = (%s){0};\n", qt, opty);
+                ewns->slices.expr->emit_indent( 1);
+                fprintf(ct_host->env.out, "%s.value;\n", qt);
+            }
         }
         fputs("})", ct_host->env.out);
         return 0;
