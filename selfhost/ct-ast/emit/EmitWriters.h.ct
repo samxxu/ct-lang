@@ -2933,11 +2933,14 @@ impl EmitExprOps for EmitExpr {
 
             if ((*ct_host->env.arena->node(n)).kind == N_BIN && (*ct_host->env.arena->node(n)).aux >= B_LT && (*ct_host->env.arena->node(n)).aux <= B_NE) {
                 op = "<";
-                if ((*ct_host->env.arena->node(n)).aux == B_GT) op = ">";
-                else if ((*ct_host->env.arena->node(n)).aux == B_LE) op = "<=";
-                else if ((*ct_host->env.arena->node(n)).aux == B_GE) op = ">=";
-                else if ((*ct_host->env.arena->node(n)).aux == B_EQ) op = "==";
-                else if ((*ct_host->env.arena->node(n)).aux == B_NE) op = "!=";
+                match (1) {
+                    1 if (*ct_host->env.arena->node(n)).aux == B_GT => { op = ">"; }
+                    1 if (*ct_host->env.arena->node(n)).aux == B_LE => { op = "<="; }
+                    1 if (*ct_host->env.arena->node(n)).aux == B_GE => { op = ">="; }
+                    1 if (*ct_host->env.arena->node(n)).aux == B_EQ => { op = "=="; }
+                    1 if (*ct_host->env.arena->node(n)).aux == B_NE => { op = "!="; }
+                    _ => { }
+                }
                 if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
                 fprintf(ct_host->env.out, " %s ", op);
                 return ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).b);
@@ -3307,20 +3310,24 @@ impl EmitExprOps for EmitExpr {
         fputs(", ", ct_host->env.out);
         if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).b) != 0) return -1;
         fputs(", ", ct_host->env.out);
-        if ((*ct_host->env.arena->node(n)).c >= 0) {
-            if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).c) != 0) return -1;
-        } else if ((*ct_host->env.arena->node(n)).aux == 1) {
-            fputs("(int)(sizeof(", ct_host->env.out);
-            if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
-            fputs(") / sizeof((", ct_host->env.out);
-            if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
-            /* SH-99: the whole `(int)(` cast must close here. The `len`
-               branch above spells the identical `[0]))`. */
-            fputs(")[0]))", ct_host->env.out);
-        } else {
-            fputs("(", ct_host->env.out);
-            if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
-            fputs(").len", ct_host->env.out);
+        match (1) {
+            1 if (*ct_host->env.arena->node(n)).c >= 0 => {
+                if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).c) != 0) return -1;
+            }
+            1 if (*ct_host->env.arena->node(n)).aux == 1 => {
+                fputs("(int)(sizeof(", ct_host->env.out);
+                if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
+                fputs(") / sizeof((", ct_host->env.out);
+                if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
+                /* SH-99: the whole `(int)(` cast must close here. The `len`
+                   branch above spells the identical `[0]))`. */
+                fputs(")[0]))", ct_host->env.out);
+            }
+            _ => {
+                fputs("(", ct_host->env.out);
+                if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
+                fputs(").len", ct_host->env.out);
+            }
         }
         fprintf(ct_host->env.out, ", sizeof(%s), \"%s:%d\")", et, source::Scratch::get()->c_string(ct_host->env.path),
                 (*ct_host->env.arena->node(n)).line);
@@ -3564,29 +3571,35 @@ impl EmitArgTempOps for EmitArgTemp {
                     int tag = (*ct_host->env.arena->node(it)).aux;
                     int a = (*ct_host->env.arena->node(it)).a;
                     ewns->slices.expr->emit_indent( ind + 1);
-                    if (tag == 0) {
-                        fputs("(struct Str){ (char *)", ct_host->env.out);
-                        if (ewns->slices.expr->emit_expr( a) != 0) return -1;
-                        fputs(", (int)(", ct_host->env.out);
-                        if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(it)).b) != 0) return -1;
-                        fputs(") },\n", ct_host->env.out);
-                    } else if (tag == 1 || tag == 2) {
-                        fputs("(struct Str){ (", ct_host->env.out);
-                        if (ewns->slices.expr->emit_expr( a) != 0) return -1;
-                        fputs(").ptr, (", ct_host->env.out);
-                        if (ewns->slices.expr->emit_expr( a) != 0) return -1;
-                        fputs(").len },\n", ct_host->env.out);
-                    } else if (tag == 3) {
-                        /* SH-225 A3: the char * placeholder goes through the
-                           CharStr::as_str mapping (ct_Str_from_char_str). */
-                        fputs("ct_Str_from_char_str((", ct_host->env.out);
-                        if (ewns->slices.expr->emit_expr( a) != 0) return -1;
-                        fputs(")),\n", ct_host->env.out);
-                    } else if (tag == 4 || tag == 5 || tag == 6) {
-                        fprintf(ct_host->env.out,
-                                "(struct Str){ %s_b%d, (int)strlen(%s_b%d) },\n",
-                                tname, si, tname, si);
-                        si++;
+                    match (1) {
+                        1 if tag == 0 => {
+                            fputs("(struct Str){ (char *)", ct_host->env.out);
+                            if (ewns->slices.expr->emit_expr( a) != 0) return -1;
+                            fputs(", (int)(", ct_host->env.out);
+                            if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(it)).b) != 0) return -1;
+                            fputs(") },\n", ct_host->env.out);
+                        }
+                        1 if tag == 1 || tag == 2 => {
+                            fputs("(struct Str){ (", ct_host->env.out);
+                            if (ewns->slices.expr->emit_expr( a) != 0) return -1;
+                            fputs(").ptr, (", ct_host->env.out);
+                            if (ewns->slices.expr->emit_expr( a) != 0) return -1;
+                            fputs(").len },\n", ct_host->env.out);
+                        }
+                        1 if tag == 3 => {
+                            /* SH-225 A3: the char * placeholder goes through the
+                               CharStr::as_str mapping (ct_Str_from_char_str). */
+                            fputs("ct_Str_from_char_str((", ct_host->env.out);
+                            if (ewns->slices.expr->emit_expr( a) != 0) return -1;
+                            fputs(")),\n", ct_host->env.out);
+                        }
+                        1 if tag == 4 || tag == 5 || tag == 6 => {
+                            fprintf(ct_host->env.out,
+                                    "(struct Str){ %s_b%d, (int)strlen(%s_b%d) },\n",
+                                    tname, si, tname, si);
+                            si++;
+                        }
+                        _ => { }
                     }
                 }
                 ewns->slices.expr->emit_indent( ind);
@@ -3660,28 +3673,34 @@ impl EmitArgTempOps for EmitArgTemp {
                  it = (*ct_host->env.arena->node(it)).next) {
                 int tag = (*ct_host->env.arena->node(it)).aux;
                 int a = (*ct_host->env.arena->node(it)).a;
-                if (tag == 0) {
-                    fputs("(struct Str){ (char *)", ct_host->env.out);
-                    if (ewns->slices.expr->emit_expr( a) != 0) return -1;
-                    fputs(", (int)(", ct_host->env.out);
-                    if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(it)).b) != 0) return -1;
-                    fputs(") }, ", ct_host->env.out);
-                } else if (tag == 1 || tag == 2) {
-                    fputs("(struct Str){ (", ct_host->env.out);
-                    if (ewns->slices.expr->emit_expr( a) != 0) return -1;
-                    fputs(").ptr, (", ct_host->env.out);
-                    if (ewns->slices.expr->emit_expr( a) != 0) return -1;
-                    fputs(").len }, ", ct_host->env.out);
-                } else if (tag == 3) {
-                    /* SH-225 A3: CharStr::as_str mapping, not a hand view. */
-                    fputs("ct_Str_from_char_str((", ct_host->env.out);
-                    if (ewns->slices.expr->emit_expr( a) != 0) return -1;
-                    fputs(")), ", ct_host->env.out);
-                } else if (tag == 4 || tag == 5 || tag == 6) {
-                    fprintf(ct_host->env.out,
-                            "(struct Str){ %s_b%d, (int)strlen(%s_b%d) }, ",
-                            tname, si, tname, si);
-                    si++;
+                match (1) {
+                    1 if tag == 0 => {
+                        fputs("(struct Str){ (char *)", ct_host->env.out);
+                        if (ewns->slices.expr->emit_expr( a) != 0) return -1;
+                        fputs(", (int)(", ct_host->env.out);
+                        if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(it)).b) != 0) return -1;
+                        fputs(") }, ", ct_host->env.out);
+                    }
+                    1 if tag == 1 || tag == 2 => {
+                        fputs("(struct Str){ (", ct_host->env.out);
+                        if (ewns->slices.expr->emit_expr( a) != 0) return -1;
+                        fputs(").ptr, (", ct_host->env.out);
+                        if (ewns->slices.expr->emit_expr( a) != 0) return -1;
+                        fputs(").len }, ", ct_host->env.out);
+                    }
+                    1 if tag == 3 => {
+                        /* SH-225 A3: CharStr::as_str mapping, not a hand view. */
+                        fputs("ct_Str_from_char_str((", ct_host->env.out);
+                        if (ewns->slices.expr->emit_expr( a) != 0) return -1;
+                        fputs(")), ", ct_host->env.out);
+                    }
+                    1 if tag == 4 || tag == 5 || tag == 6 => {
+                        fprintf(ct_host->env.out,
+                                "(struct Str){ %s_b%d, (int)strlen(%s_b%d) }, ",
+                                tname, si, tname, si);
+                        si++;
+                    }
+                    _ => { }
                 }
             }
             fputs("{0, -1} }; struct String ", ct_host->env.out);
@@ -3983,16 +4002,19 @@ impl EmitInlineOps for EmitInline {
            used to bypass the statement guard. */
         if (own_host()->sb_struct_assign_check( n) != 0) return -1;
         const char *aop = " = ";
-        if ((*ct_host->env.arena->node(n)).aux == 1) aop = " += ";
-        else if ((*ct_host->env.arena->node(n)).aux == 2) aop = " -= ";
-        else if ((*ct_host->env.arena->node(n)).aux == 3) aop = " *= ";
-        else if ((*ct_host->env.arena->node(n)).aux == 4) aop = " /= ";
-        else if ((*ct_host->env.arena->node(n)).aux == 5) aop = " %= ";
-        else if ((*ct_host->env.arena->node(n)).aux == 6) aop = " &= ";
-        else if ((*ct_host->env.arena->node(n)).aux == 7) aop = " |= ";
-        else if ((*ct_host->env.arena->node(n)).aux == 8) aop = " ^= ";
-        else if ((*ct_host->env.arena->node(n)).aux == 9) aop = " <<= ";
-        else if ((*ct_host->env.arena->node(n)).aux == 10) aop = " >>= ";
+        match (1) {
+            1 if (*ct_host->env.arena->node(n)).aux == 1 => { aop = " += "; }
+            1 if (*ct_host->env.arena->node(n)).aux == 2 => { aop = " -= "; }
+            1 if (*ct_host->env.arena->node(n)).aux == 3 => { aop = " *= "; }
+            1 if (*ct_host->env.arena->node(n)).aux == 4 => { aop = " /= "; }
+            1 if (*ct_host->env.arena->node(n)).aux == 5 => { aop = " %= "; }
+            1 if (*ct_host->env.arena->node(n)).aux == 6 => { aop = " &= "; }
+            1 if (*ct_host->env.arena->node(n)).aux == 7 => { aop = " |= "; }
+            1 if (*ct_host->env.arena->node(n)).aux == 8 => { aop = " ^= "; }
+            1 if (*ct_host->env.arena->node(n)).aux == 9 => { aop = " <<= "; }
+            1 if (*ct_host->env.arena->node(n)).aux == 10 => { aop = " >>= "; }
+            _ => { }
+        }
         if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
         fputs(aop, ct_host->env.out);
         return ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).b);
