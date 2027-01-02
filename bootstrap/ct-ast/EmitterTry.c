@@ -53,8 +53,8 @@ static int ct_emit_Emitter_emit_EmitterTryOps_try_release_payload(void *self, co
     if (((!ctype) || (strncmp(ctype, "struct ", 7) != 0)))     {
         return 0;
     }
-    struct source_Scratch * _ct_tmp396 = ct_source_Scratch_get();
-    base = ct_source_Scratch_scratch_dup(_ct_tmp396, (ctype + 7));
+    struct source_Scratch * _ct_tmp429 = ct_source_Scratch_get();
+    base = ct_source_Scratch_scratch_dup(_ct_tmp429, (ctype + 7));
     {
         size_t bl = strlen(base);
         while (((bl > 0) && ((base[(bl - 1)] == ' ') || (base[(bl - 1)] == '*'))))         {
@@ -70,10 +70,10 @@ static int ct_emit_Emitter_emit_EmitterTryOps_try_release_payload(void *self, co
     if (si < 0)     {
         return 0;
     }
-    struct symbols_AdtTable * _ct_tmp397 = ct_symbols_Symbols_adt(_self->env.sym);
-    inst = _ct_tmp397->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp397->regs->inst, base);
-    struct symbols_AdtTable * _ct_tmp398 = ct_symbols_Symbols_adt(_self->env.sym);
-    ins = _ct_tmp398->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp398->regs->inst, (&ninst));
+    struct symbols_AdtTable * _ct_tmp430 = ct_symbols_Symbols_adt(_self->env.sym);
+    inst = _ct_tmp430->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp430->regs->inst, base);
+    struct symbols_AdtTable * _ct_tmp431 = ct_symbols_Symbols_adt(_self->env.sym);
+    ins = _ct_tmp431->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp431->regs->inst, (&ninst));
     for (n = 0; n < ct_ast_Arena_nnode(_self->env.arena); n++)     {
         if ((*ct_ast_Arena_node(_self->env.arena, n)).kind != N_IMPL)         {
             continue;
@@ -81,24 +81,24 @@ static int ct_emit_Emitter_emit_EmitterTryOps_try_release_payload(void *self, co
         if ((*ct_ast_Arena_node(_self->env.arena, n)).text2[0])         {
             continue;
         }
-        int _ct_match399 __attribute__((unused)) = (1);
-        int _ct_matched399 __attribute__((unused)) = 0;
-        if (!_ct_matched399 && (_ct_match399 == 1)) {
+        int _ct_match432 __attribute__((unused)) = (1);
+        int _ct_matched432 __attribute__((unused)) = 0;
+        if (!_ct_matched432 && (_ct_match432 == 1)) {
             if (((*ct_ast_Arena_node(_self->env.arena, n)).aux == si)) {
-                _ct_matched399 = 1;
+                _ct_matched432 = 1;
                                 {
                 }
             }
         }
-        if (!_ct_matched399 && (_ct_match399 == 1)) {
+        if (!_ct_matched432 && (_ct_match432 == 1)) {
             if ((((((*ct_ast_Arena_node(_self->env.arena, n)).aux == (-1)) && (inst >= 0)) && (inst < ninst)) && ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(_self->env.arena, n)).text), ct_Str_from_char_str(ins[inst].tmpl)))) {
-                _ct_matched399 = 1;
+                _ct_matched432 = 1;
                                 {
                 }
             }
         }
-        if (!_ct_matched399 && (1)) {
-            _ct_matched399 = 1;
+        if (!_ct_matched432 && (1)) {
+            _ct_matched432 = 1;
                         {
                 continue;
             }
@@ -151,8 +151,8 @@ const char * ct_emit_Emitter_emit_try_result_tag(struct emit_Emitter *self, cons
     if (((!ctype) || (!ctype[0])))     {
         return (const char *)(0);
     }
-    struct source_Scratch * _ct_tmp400 = ct_source_Scratch_get();
-    buf = ct_source_Scratch_scratch_dup(_ct_tmp400, ctype);
+    struct source_Scratch * _ct_tmp433 = ct_source_Scratch_get();
+    buf = ct_source_Scratch_scratch_dup(_ct_tmp433, ctype);
     n = strlen(buf);
     while (((n > 0) && ((buf[(n - 1)] == ' ') || (buf[(n - 1)] == '*'))))     {
         if (buf[(n - 1)] == '*')         {
@@ -160,36 +160,36 @@ const char * ct_emit_Emitter_emit_try_result_tag(struct emit_Emitter *self, cons
         }
         buf[--n] = 0;
     }
-    int _ct_match401 __attribute__((unused)) = (1);
-    int _ct_matched401 __attribute__((unused)) = 0;
-    if (!_ct_matched401 && (_ct_match401 == 1)) {
+    int _ct_match434 __attribute__((unused)) = (1);
+    int _ct_matched434 __attribute__((unused)) = 0;
+    if (!_ct_matched434 && (_ct_match434 == 1)) {
         if ((strncmp(buf, "struct ", 7) == 0)) {
-            _ct_matched401 = 1;
+            _ct_matched434 = 1;
                         {
                 memmove(buf, (buf + 7), (strlen((buf + 7)) + 1));
             }
         }
     }
-    if (!_ct_matched401 && (_ct_match401 == 1)) {
+    if (!_ct_matched434 && (_ct_match434 == 1)) {
         if (((strncmp(buf, "union ", 6) == 0) || (strncmp(buf, "enum ", 5) == 0))) {
-            _ct_matched401 = 1;
+            _ct_matched434 = 1;
                         {
                 return (const char *)(0);
             }
         }
     }
-    if (!_ct_matched401 && (1)) {
-        _ct_matched401 = 1;
+    if (!_ct_matched434 && (1)) {
+        _ct_matched434 = 1;
                 {
         }
     }
-    struct symbols_AdtTable * _ct_tmp402 = ct_symbols_Symbols_adt(_self->env.sym);
-    inst = _ct_tmp402->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp402->regs->inst, buf);
+    struct symbols_AdtTable * _ct_tmp435 = ct_symbols_Symbols_adt(_self->env.sym);
+    inst = _ct_tmp435->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp435->regs->inst, buf);
     if (inst < 0)     {
         return (const char *)(0);
     }
-    struct symbols_AdtTable * _ct_tmp403 = ct_symbols_Symbols_adt(_self->env.sym);
-    ins = _ct_tmp403->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp403->regs->inst, (&ninst));
+    struct symbols_AdtTable * _ct_tmp436 = ct_symbols_Symbols_adt(_self->env.sym);
+    ins = _ct_tmp436->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp436->regs->inst, (&ninst));
     if (((!ins) || (inst >= ninst)))     {
         return (const char *)(0);
     }
@@ -208,8 +208,8 @@ int ct_emit_Emitter_emit_try_result_cols(struct emit_Emitter *self, int inst, ch
     int ninst;
     struct symbols_StructInst * ins;
     (void)(_self);
-    struct symbols_AdtTable * _ct_tmp404 = ct_symbols_Symbols_adt(_self->env.sym);
-    ins = _ct_tmp404->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp404->regs->inst, (&ninst));
+    struct symbols_AdtTable * _ct_tmp437 = ct_symbols_Symbols_adt(_self->env.sym);
+    ins = _ct_tmp437->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp437->regs->inst, (&ninst));
     if ((((!ins) || (inst < 0)) || (inst >= ninst)))     {
         return 0;
     }

@@ -52,6 +52,8 @@ struct symbols_AliasExport;
 struct symbols_AdtTable;
 struct symbols_FnRegistry;
 struct lex_Lexer;
+struct Vec_char;
+struct Vec_int;
 struct program_MapTable;
 struct ast_Arena;
 struct ast_StrPool;
@@ -99,7 +101,7 @@ struct grammar_StmtOwnOps_iface {
 struct grammar_StmtBraceOps_vtbl {
     int (*parse_vec_brace_init)(void *, const char *, const char *);
     int (*map_decode_str_text)(void *, int, const char * *);
-    int (*map_dup_key)(void *, int *, int, int, const char * *, int *);
+    int (*map_dup_key)(void *, struct Vec_int *, int, int, const char * *, int *);
     int (*parse_map_brace_init)(void *, const char *, const char *, const char *, const char *);
 };
 struct grammar_StmtBraceOps_iface {

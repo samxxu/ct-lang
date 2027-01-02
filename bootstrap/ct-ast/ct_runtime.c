@@ -615,7 +615,7 @@ struct Str ct_str_view(const char *, int);
 
 int ct_str_compare(struct Str, struct Str);
 struct Str ct_Str_from_char_str(const char * p);
-
+struct Str ct_Str_from_bytes(const char * p, int len);
 int ct_Str_eq(struct Str a, struct Str b);
 
 void ct_str_live_add(int delta);
@@ -1250,7 +1250,12 @@ struct Str ct_Str_from_char_str(const char * p) {
     }
     return ct_str_view(p, ct_str_len(p));
 }
-
+struct Str ct_Str_from_bytes(const char * p, int len) {
+    if (((p == 0) || (len < 0)))     {
+        return ct_str_view(0, 0);
+    }
+    return ct_str_view(p, len);
+}
 int ct_Str_eq(struct Str a, struct Str b) {
     return (ct_str_compare_n(a.ptr, a.len, b.ptr, b.len) == 0);
 }

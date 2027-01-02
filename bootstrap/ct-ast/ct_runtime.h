@@ -670,7 +670,7 @@ struct Result_char_p_int ct_Result_char_p_int_retain(void *self);
 
 int ct_str_compare(struct Str, struct Str);
 struct Str ct_Str_from_char_str(const char * p);
-
+struct Str ct_Str_from_bytes(const char * p, int len);
 int ct_Str_eq(struct Str a, struct Str b);
 
 void ct_String_Drop_drop(void *);

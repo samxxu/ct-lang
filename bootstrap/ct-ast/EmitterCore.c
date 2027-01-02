@@ -121,9 +121,9 @@ int ct_emit_Emitter_emit_user_marker(struct emit_Emitter *self, int n) {
     if (((n < _self->view.units[_self->view.cur_unit].node_start) || (n >= _self->view.units[_self->view.cur_unit].node_end)))     {
         return 0;
     }
-    struct source_Scratch * _ct_tmp360 = ct_source_Scratch_get();
-    struct source_Scratch * _ct_tmp361 = ct_source_Scratch_get();
-    cpath = ct_source_Scratch_comment_string(_ct_tmp360, ct_source_Scratch_stable_path(_ct_tmp361, _self->env.path));
+    struct source_Scratch * _ct_tmp393 = ct_source_Scratch_get();
+    struct source_Scratch * _ct_tmp394 = ct_source_Scratch_get();
+    cpath = ct_source_Scratch_comment_string(_ct_tmp393, ct_source_Scratch_stable_path(_ct_tmp394, _self->env.path));
     fprintf(_self->env.out, "/* %s:%d */\n", cpath, (*ct_ast_Arena_node(_self->env.arena, n)).line);
     return 0;
 }
@@ -140,28 +140,28 @@ void ct_emit_Emitter_emit_raw_c_text(struct emit_Emitter *self, const char * t, 
             i++;
             while (i < len)             {
                 fputc(t[i], _self->env.out);
-                int _ct_match362 __attribute__((unused)) = (1);
-                int _ct_matched362 __attribute__((unused)) = 0;
-                if (!_ct_matched362 && (_ct_match362 == 1)) {
+                int _ct_match395 __attribute__((unused)) = (1);
+                int _ct_matched395 __attribute__((unused)) = 0;
+                if (!_ct_matched395 && (_ct_match395 == 1)) {
                     if (((t[i] == '\\') && ((i + 1) < len))) {
-                        _ct_matched362 = 1;
+                        _ct_matched395 = 1;
                                                 {
                             i++;
                             fputc(t[i], _self->env.out);
                         }
                     }
                 }
-                if (!_ct_matched362 && (_ct_match362 == 1)) {
+                if (!_ct_matched395 && (_ct_match395 == 1)) {
                     if ((t[i] == q)) {
-                        _ct_matched362 = 1;
+                        _ct_matched395 = 1;
                                                 {
                             i++;
                             break;
                         }
                     }
                 }
-                if (!_ct_matched362 && (1)) {
-                    _ct_matched362 = 1;
+                if (!_ct_matched395 && (1)) {
+                    _ct_matched395 = 1;
                                         {
                     }
                 }
@@ -214,26 +214,26 @@ void ct_emit_Emitter_emit_raw_c_text(struct emit_Emitter *self, const char * t, 
             name = ct_source_InternNs_intern_len((t + i), (j - i));
             struct symbols_FnRegistry * w11_fns_131 = ct_symbols_Symbols_fns(_self->env.sym);
             fi = (name ? w11_fns_131->__symbols_fnops_vptr->find_func(w11_fns_131, name) : (-1));
-            int _ct_match363 __attribute__((unused)) = (1);
-            int _ct_matched363 __attribute__((unused)) = 0;
-            if (!_ct_matched363 && (_ct_match363 == 1)) {
+            int _ct_match396 __attribute__((unused)) = (1);
+            int _ct_matched396 __attribute__((unused)) = 0;
+            if (!_ct_matched396 && (_ct_match396 == 1)) {
                 if (((((((((!member) && ct_symbols_Symbols_ctx(_self->env.sym)->self_mode) && name) && (name[0] == 's')) && (name[1] == 'e')) && (name[2] == 'l')) && (name[3] == 'f')) && (name[4] == 0))) {
-                    _ct_matched363 = 1;
+                    _ct_matched396 = 1;
                                         {
                         fputs("_self", _self->env.out);
                     }
                 }
             }
-            if (!_ct_matched363 && (_ct_match363 == 1)) {
+            if (!_ct_matched396 && (_ct_match396 == 1)) {
                 if (((((!member) && (fi >= 0)) && (!w11_fns_131->__symbols_fnops_vptr->fn_at(w11_fns_131, fi)->is_extern)) && (!ct_Str_eq(ct_Str_from_char_str(w11_fns_131->__symbols_fnops_vptr->fn_at(w11_fns_131, fi)->cname), ct_Str_from_char_str("main"))))) {
-                    _ct_matched363 = 1;
+                    _ct_matched396 = 1;
                                         {
                         fputs(ct_emit_EmitName_export_name(name), _self->env.out);
                     }
                 }
             }
-            if (!_ct_matched363 && (1)) {
-                _ct_matched363 = 1;
+            if (!_ct_matched396 && (1)) {
+                _ct_matched396 = 1;
                                 {
                     fwrite((t + i), 1, (size_t)((j - i)), _self->env.out);
                 }

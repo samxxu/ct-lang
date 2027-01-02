@@ -214,9 +214,9 @@ static __attribute__((unused)) int ct_lint_Lint_run_rules(struct lint_Lint * lt)
     f = fopen(ct_Vec_char_at(&lt->registry, 0), "rb");
     if ((!f))     {
         fprintf(stderr, "ct lint: cannot open registry '%s'\n", ct_Vec_char_at(&lt->registry, 0));
-        int _ct_retval1410 = 2;
+        int _ct_retval1467 = 2;
         if (line.h != 0) (void)ct_Vec_char_release(&line);
-        return _ct_retval1410;
+        return _ct_retval1467;
     }
     seen = 0;
     c = fgetc(f);
@@ -229,8 +229,8 @@ static __attribute__((unused)) int ct_lint_Lint_run_rules(struct lint_Lint * lt)
                     ct_Vec_char_release(&line);
                 }
                 fprintf(stderr, "ct lint: malformed registry row\n");
-                int _ct_retval1411 = 1;
-                return _ct_retval1411;
+                int _ct_retval1468 = 1;
+                return _ct_retval1468;
             }
             if (rc > 0)             {
                 seen = (seen + 1);
@@ -250,8 +250,8 @@ static __attribute__((unused)) int ct_lint_Lint_run_rules(struct lint_Lint * lt)
             fclose(f);
             ct_Vec_char_release(&line);
             fprintf(stderr, "ct lint: malformed registry row\n");
-            int _ct_retval1412 = 1;
-            return _ct_retval1412;
+            int _ct_retval1469 = 1;
+            return _ct_retval1469;
         }
         if (rc > 0)         {
             seen = (seen + 1);
@@ -262,17 +262,17 @@ static __attribute__((unused)) int ct_lint_Lint_run_rules(struct lint_Lint * lt)
     fclose(f);
     if (bad)     {
         fprintf(stderr, "ct lint: cannot read registry\n");
-        int _ct_retval1413 = 2;
-        return _ct_retval1413;
+        int _ct_retval1470 = 2;
+        return _ct_retval1470;
     }
     if (seen == 0)     {
         fprintf(stderr, "ct lint: registry carries no rules\n");
-        int _ct_retval1414 = 1;
-        return _ct_retval1414;
+        int _ct_retval1471 = 1;
+        return _ct_retval1471;
     }
     printf("lint: %d rules (schema v1)\n", seen);
-    int _ct_retval1415 = 0;
-    return _ct_retval1415;
+    int _ct_retval1472 = 0;
+    return _ct_retval1472;
 }
 
 /* selfhost/ct-ast/lint/Lint.h.ct:230 */

@@ -453,8 +453,8 @@ static void ct_emit_LirCond_emit_LirCondOps_ind(void *self, int ind, FILE * out)
 static const char * ct_emit_LirCond_emit_LirCondOps_bin_op(void *self, int op) {
     struct emit_LirCond *_self = self;
     (void)_self;
-    int _ct_match1201 __attribute__((unused)) = (op);
-    switch ((int)_ct_match1201) {
+    int _ct_match1258 __attribute__((unused)) = (op);
+    switch ((int)_ct_match1258) {
         case 2:
             {
                 return "-";
@@ -538,8 +538,8 @@ static const char * ct_emit_LirCond_emit_LirCondOps_bin_op(void *self, int op) {
 static const char * ct_emit_LirCond_emit_LirCondOps_assign_op(void *self, int op) {
     struct emit_LirCond *_self = self;
     (void)_self;
-    int _ct_match1202 __attribute__((unused)) = (op);
-    switch ((int)_ct_match1202) {
+    int _ct_match1259 __attribute__((unused)) = (op);
+    switch ((int)_ct_match1259) {
         case 1:
             {
                 return " += ";
@@ -644,11 +644,11 @@ static int ct_emit_LirExpr_emit_LirExprOps_match_ternary(void *self, struct lir_
             return 0;
         }
         st = (&w->cursor.l->stmts[(b->stmts[0] - 1)]);
-        int _ct_match1203 __attribute__((unused)) = (1);
-        int _ct_matched1203 __attribute__((unused)) = 0;
-        if (!_ct_matched1203 && (_ct_match1203 == 1)) {
+        int _ct_match1260 __attribute__((unused)) = (1);
+        int _ct_matched1260 __attribute__((unused)) = 0;
+        if (!_ct_matched1260 && (_ct_match1260 == 1)) {
             if ((st->body.tag == LS_MATCHYIELD)) {
-                _ct_matched1203 = 1;
+                _ct_matched1260 = 1;
                                 {
                     if (st->body.u.MatchYield.y.expr <= 0)                     {
                         return 0;
@@ -656,9 +656,9 @@ static int ct_emit_LirExpr_emit_LirExprOps_match_ternary(void *self, struct lir_
                 }
             }
         }
-        if (!_ct_matched1203 && (_ct_match1203 == 1)) {
+        if (!_ct_matched1260 && (_ct_match1260 == 1)) {
             if (((st->body.tag == LS_ASSIGN) && (st->body.u.Assign.a.rhs > 0))) {
-                _ct_matched1203 = 1;
+                _ct_matched1260 = 1;
                                 {
                     int srhs = st->body.u.Assign.a.rhs;
                     if ((((!w->cursor.l->exprs[(srhs - 1)].text) && (w->cursor.l->exprs[(srhs - 1)].kind != LE_NUM)) && (w->cursor.l->exprs[(srhs - 1)].kind != LE_FNUM)))                     {
@@ -667,8 +667,8 @@ static int ct_emit_LirExpr_emit_LirExprOps_match_ternary(void *self, struct lir_
                 }
             }
         }
-        if (!_ct_matched1203 && (1)) {
-            _ct_matched1203 = 1;
+        if (!_ct_matched1260 && (1)) {
+            _ct_matched1260 = 1;
                         {
                 return 0;
             }
@@ -723,8 +723,8 @@ static int ct_emit_LirExpr_emit_LirExprOps_expr(void *self, int eid, int ctx) {
         return (-1);
     }
     e = (&w->cursor.l->exprs[(eid - 1)]);
-    struct lir_LExprKind _ct_match1204 __attribute__((unused)) = ((struct lir_LExprKind){ .tag = e->kind });
-    switch (_ct_match1204.tag) {
+    struct lir_LExprKind _ct_match1261 __attribute__((unused)) = ((struct lir_LExprKind){ .tag = e->kind });
+    switch (_ct_match1261.tag) {
         case 1:
         case 2:
         case 3:
@@ -826,8 +826,8 @@ static int ct_emit_LirExpr_emit_LirExprOps_expr_0(void *self, struct lir_Lexpr *
     struct emit_LirExpr *_self = self;
     struct lir_LowerSession * w = _self->w;
     (void)(ctx);
-    struct lir_LExprKind _ct_match1205 __attribute__((unused)) = ((struct lir_LExprKind){ .tag = e->kind });
-    switch (_ct_match1205.tag) {
+    struct lir_LExprKind _ct_match1262 __attribute__((unused)) = ((struct lir_LExprKind){ .tag = e->kind });
+    switch (_ct_match1262.tag) {
         case 1:
             {
                 fprintf(w->cursor.out, "%ld%s", e->num, (e->text ? e->text : ""));
@@ -853,8 +853,8 @@ static int ct_emit_LirExpr_emit_LirExprOps_expr_1(void *self, struct lir_Lexpr *
     struct emit_LirExpr *_self = self;
     struct lir_LowerSession * w = _self->w;
     (void)(ctx);
-    struct lir_LExprKind _ct_match1206 __attribute__((unused)) = ((struct lir_LExprKind){ .tag = e->kind });
-    switch (_ct_match1206.tag) {
+    struct lir_LExprKind _ct_match1263 __attribute__((unused)) = ((struct lir_LExprKind){ .tag = e->kind });
+    switch (_ct_match1263.tag) {
         case 36:
             {
                 {
@@ -937,11 +937,11 @@ static int ct_emit_LirExpr_emit_LirExprOps_expr_1(void *self, struct lir_Lexpr *
                         return (-1);
                     }
                     fputs(", ", w->cursor.out);
-                    int _ct_match1207 __attribute__((unused)) = (1);
-                    int _ct_matched1207 __attribute__((unused)) = 0;
-                    if (!_ct_matched1207 && (_ct_match1207 == 1)) {
+                    int _ct_match1264 __attribute__((unused)) = (1);
+                    int _ct_matched1264 __attribute__((unused)) = 0;
+                    if (!_ct_matched1264 && (_ct_match1264 == 1)) {
                         if ((e->nkids > 2)) {
-                            _ct_matched1207 = 1;
+                            _ct_matched1264 = 1;
                                                         {
                                 if (_self->__emit_lirexprops_vptr->kid(_self, e, 2, PW_EXPR) != 0)                                 {
                                     return (-1);
@@ -949,9 +949,9 @@ static int ct_emit_LirExpr_emit_LirExprOps_expr_1(void *self, struct lir_Lexpr *
                             }
                         }
                     }
-                    if (!_ct_matched1207 && (_ct_match1207 == 1)) {
+                    if (!_ct_matched1264 && (_ct_match1264 == 1)) {
                         if ((aux == 1)) {
-                            _ct_matched1207 = 1;
+                            _ct_matched1264 = 1;
                                                         {
                                 fputs("(int)(sizeof(", w->cursor.out);
                                 if (_self->__emit_lirexprops_vptr->kid(_self, e, 0, PW_EXPR) != 0)                                 {
@@ -965,8 +965,8 @@ static int ct_emit_LirExpr_emit_LirExprOps_expr_1(void *self, struct lir_Lexpr *
                             }
                         }
                     }
-                    if (!_ct_matched1207 && (1)) {
-                        _ct_matched1207 = 1;
+                    if (!_ct_matched1264 && (1)) {
+                        _ct_matched1264 = 1;
                                                 {
                             fputs("(", w->cursor.out);
                             if (_self->__emit_lirexprops_vptr->kid(_self, e, 0, PW_EXPR) != 0)                             {
@@ -997,8 +997,8 @@ static int ct_emit_LirExpr_emit_LirExprOps_expr_2(void *self, struct lir_Lexpr *
     int i;
     (void)(i);
     (void)(i);
-    struct lir_LExprKind _ct_match1208 __attribute__((unused)) = ((struct lir_LExprKind){ .tag = e->kind });
-    switch (_ct_match1208.tag) {
+    struct lir_LExprKind _ct_match1265 __attribute__((unused)) = ((struct lir_LExprKind){ .tag = e->kind });
+    switch (_ct_match1265.tag) {
         case 35:
             {
                 const char * sp = (e->text ? e->text : "");
@@ -1008,26 +1008,26 @@ static int ct_emit_LirExpr_emit_LirExprOps_expr_2(void *self, struct lir_Lexpr *
                 int bl;
                 int nuses = 0;
                 int iused = 0;
-                int _ct_match1209 __attribute__((unused)) = (1);
-                int _ct_matched1209 __attribute__((unused)) = 0;
-                if (!_ct_matched1209 && (_ct_match1209 == 1)) {
+                int _ct_match1266 __attribute__((unused)) = (1);
+                int _ct_matched1266 __attribute__((unused)) = 0;
+                if (!_ct_matched1266 && (_ct_match1266 == 1)) {
                     if ((strncmp(tag, "struct ", 7) == 0)) {
-                        _ct_matched1209 = 1;
+                        _ct_matched1266 = 1;
                                                 {
                             tag += 7;
                         }
                     }
                 }
-                if (!_ct_matched1209 && (_ct_match1209 == 1)) {
+                if (!_ct_matched1266 && (_ct_match1266 == 1)) {
                     if ((strncmp(tag, "union ", 6) == 0)) {
-                        _ct_matched1209 = 1;
+                        _ct_matched1266 = 1;
                                                 {
                             tag += 6;
                         }
                     }
                 }
-                if (!_ct_matched1209 && (1)) {
-                    _ct_matched1209 = 1;
+                if (!_ct_matched1266 && (1)) {
+                    _ct_matched1266 = 1;
                                         {
                     }
                 }
@@ -1085,26 +1085,26 @@ static int ct_emit_LirExpr_emit_LirExprOps_expr_2(void *self, struct lir_Lexpr *
             }
         case 34:
             {
-                int _ct_match1210 __attribute__((unused)) = (1);
-                int _ct_matched1210 __attribute__((unused)) = 0;
-                if (!_ct_matched1210 && (_ct_match1210 == 1)) {
+                int _ct_match1267 __attribute__((unused)) = (1);
+                int _ct_matched1267 __attribute__((unused)) = 0;
+                if (!_ct_matched1267 && (_ct_match1267 == 1)) {
                     if ((e->op == 1)) {
-                        _ct_matched1210 = 1;
+                        _ct_matched1267 = 1;
                                                 {
                             fprintf(w->cursor.out, "((struct String){ (char *)ct_str_lit_%ld.d,"" (int)(sizeof(ct_str_lit_%ld.d) - 1) })", e->num, e->num);
                         }
                     }
                 }
-                if (!_ct_matched1210 && (_ct_match1210 == 1)) {
+                if (!_ct_matched1267 && (_ct_match1267 == 1)) {
                     if ((e->op == 2)) {
-                        _ct_matched1210 = 1;
+                        _ct_matched1267 = 1;
                                                 {
                             fprintf(w->cursor.out, "((struct Str){ %s, (int)(sizeof(%s) - 1) })", (e->text ? e->text : ""), (e->text ? e->text : ""));
                         }
                     }
                 }
-                if (!_ct_matched1210 && (1)) {
-                    _ct_matched1210 = 1;
+                if (!_ct_matched1267 && (1)) {
+                    _ct_matched1267 = 1;
                                         {
                         fputs((e->text ? e->text : ""), w->cursor.out);
                     }
@@ -1126,8 +1126,8 @@ static int ct_emit_LirExpr_emit_LirExprOps_expr_3(void *self, struct lir_Lexpr *
     int i;
     (void)(i);
     (void)(i);
-    struct lir_LExprKind _ct_match1211 __attribute__((unused)) = ((struct lir_LExprKind){ .tag = e->kind });
-    switch (_ct_match1211.tag) {
+    struct lir_LExprKind _ct_match1268 __attribute__((unused)) = ((struct lir_LExprKind){ .tag = e->kind });
+    switch (_ct_match1268.tag) {
         case 19:
             {
                 {
@@ -1178,8 +1178,8 @@ static int ct_emit_LirExpr_emit_LirExprOps_expr_4(void *self, struct lir_Lexpr *
     struct emit_LirExpr *_self = self;
     struct lir_LowerSession * w = _self->w;
     (void)(ctx);
-    struct lir_LExprKind _ct_match1212 __attribute__((unused)) = ((struct lir_LExprKind){ .tag = e->kind });
-    switch (_ct_match1212.tag) {
+    struct lir_LExprKind _ct_match1269 __attribute__((unused)) = ((struct lir_LExprKind){ .tag = e->kind });
+    switch (_ct_match1269.tag) {
         case 42:
             {
                 {
@@ -1223,8 +1223,8 @@ static int ct_emit_LirExpr_emit_LirExprOps_expr_5(void *self, struct lir_Lexpr *
     struct emit_LirExpr *_self = self;
     struct lir_LowerSession * w = _self->w;
     (void)(ctx);
-    struct lir_LExprKind _ct_match1213 __attribute__((unused)) = ((struct lir_LExprKind){ .tag = e->kind });
-    if (_ct_match1213.tag == 43)     {
+    struct lir_LExprKind _ct_match1270 __attribute__((unused)) = ((struct lir_LExprKind){ .tag = e->kind });
+    if (_ct_match1270.tag == 43)     {
         {
             if (_self->__emit_lirexprops_vptr->match_ternary(_self, e) > 0)             {
                 return 0;
@@ -1330,8 +1330,8 @@ static int ct_emit_LirExpr_emit_LirExprOps_expr_6(void *self, struct lir_Lexpr *
     struct emit_LirExpr *_self = self;
     struct lir_LowerSession * w = _self->w;
     (void)(ctx);
-    struct lir_LExprKind _ct_match1214 __attribute__((unused)) = ((struct lir_LExprKind){ .tag = e->kind });
-    switch (_ct_match1214.tag) {
+    struct lir_LExprKind _ct_match1271 __attribute__((unused)) = ((struct lir_LExprKind){ .tag = e->kind });
+    switch (_ct_match1271.tag) {
         case 38:
             {
                 {
@@ -1384,19 +1384,19 @@ static int ct_emit_LirExpr_emit_LirExprOps_expr_7(void *self, struct lir_Lexpr *
     struct emit_LirExpr *_self = self;
     struct lir_LowerSession * w = _self->w;
     (void)(ctx);
-    struct lir_LExprKind _ct_match1215 __attribute__((unused)) = ((struct lir_LExprKind){ .tag = e->kind });
-    switch (_ct_match1215.tag) {
+    struct lir_LExprKind _ct_match1272 __attribute__((unused)) = ((struct lir_LExprKind){ .tag = e->kind });
+    switch (_ct_match1272.tag) {
         case 37:
             {
                 {
                     int temp = (int)(e->num);
                     const char * obuf = ((temp > 0) ? ct_lir_LmodFunc_lmod_temp_name(w->cursor.l, temp, w->flags.tmp_delta) : "");
                     fputs("(", w->cursor.out);
-                    int _ct_match1216 __attribute__((unused)) = (1);
-                    int _ct_matched1216 __attribute__((unused)) = 0;
-                    if (!_ct_matched1216 && (_ct_match1216 == 1)) {
+                    int _ct_match1273 __attribute__((unused)) = (1);
+                    int _ct_matched1273 __attribute__((unused)) = 0;
+                    if (!_ct_matched1273 && (_ct_match1273 == 1)) {
                         if ((temp > 0)) {
-                            _ct_matched1216 = 1;
+                            _ct_matched1273 = 1;
                                                         {
                                 fprintf(w->cursor.out, "(%s = ", obuf);
                                 if (_self->__emit_lirexprops_vptr->kid(_self, e, 0, PW_EXPR) != 0)                                 {
@@ -1406,46 +1406,46 @@ static int ct_emit_LirExpr_emit_LirExprOps_expr_7(void *self, struct lir_Lexpr *
                             }
                         }
                     }
-                    if (!_ct_matched1216 && (_ct_match1216 == 1)) {
+                    if (!_ct_matched1273 && (_ct_match1273 == 1)) {
                         if ((_self->__emit_lirexprops_vptr->kid(_self, e, 0, PW_EXPR) != 0)) {
-                            _ct_matched1216 = 1;
+                            _ct_matched1273 = 1;
                                                         {
                                 return (-1);
                             }
                         }
                     }
-                    if (!_ct_matched1216 && (1)) {
-                        _ct_matched1216 = 1;
+                    if (!_ct_matched1273 && (1)) {
+                        _ct_matched1273 = 1;
                                                 {
                         }
                     }
                     fputs(" ? ", w->cursor.out);
-                    int _ct_match1217 __attribute__((unused)) = (1);
-                    int _ct_matched1217 __attribute__((unused)) = 0;
-                    if (!_ct_matched1217 && (_ct_match1217 == 1)) {
+                    int _ct_match1274 __attribute__((unused)) = (1);
+                    int _ct_matched1274 __attribute__((unused)) = 0;
+                    if (!_ct_matched1274 && (_ct_match1274 == 1)) {
                         if ((e->op == 1)) {
-                            _ct_matched1217 = 1;
+                            _ct_matched1274 = 1;
                                                         {
-                                int _ct_match1218 __attribute__((unused)) = (1);
-                                int _ct_matched1218 __attribute__((unused)) = 0;
-                                if (!_ct_matched1218 && (_ct_match1218 == 1)) {
+                                int _ct_match1275 __attribute__((unused)) = (1);
+                                int _ct_matched1275 __attribute__((unused)) = 0;
+                                if (!_ct_matched1275 && (_ct_match1275 == 1)) {
                                     if ((temp > 0)) {
-                                        _ct_matched1218 = 1;
+                                        _ct_matched1275 = 1;
                                                                                 {
                                             fputs(obuf, w->cursor.out);
                                         }
                                     }
                                 }
-                                if (!_ct_matched1218 && (_ct_match1218 == 1)) {
+                                if (!_ct_matched1275 && (_ct_match1275 == 1)) {
                                     if ((_self->__emit_lirexprops_vptr->kid(_self, e, 0, PW_EXPR) != 0)) {
-                                        _ct_matched1218 = 1;
+                                        _ct_matched1275 = 1;
                                                                                 {
                                             return (-1);
                                         }
                                     }
                                 }
-                                if (!_ct_matched1218 && (1)) {
-                                    _ct_matched1218 = 1;
+                                if (!_ct_matched1275 && (1)) {
+                                    _ct_matched1275 = 1;
                                                                         {
                                     }
                                 }
@@ -1453,30 +1453,30 @@ static int ct_emit_LirExpr_emit_LirExprOps_expr_7(void *self, struct lir_Lexpr *
                             }
                         }
                     }
-                    if (!_ct_matched1217 && (_ct_match1217 == 1)) {
+                    if (!_ct_matched1274 && (_ct_match1274 == 1)) {
                         if ((e->op == 2)) {
-                            _ct_matched1217 = 1;
+                            _ct_matched1274 = 1;
                                                         {
-                                int _ct_match1219 __attribute__((unused)) = (1);
-                                int _ct_matched1219 __attribute__((unused)) = 0;
-                                if (!_ct_matched1219 && (_ct_match1219 == 1)) {
+                                int _ct_match1276 __attribute__((unused)) = (1);
+                                int _ct_matched1276 __attribute__((unused)) = 0;
+                                if (!_ct_matched1276 && (_ct_match1276 == 1)) {
                                     if ((temp > 0)) {
-                                        _ct_matched1219 = 1;
+                                        _ct_matched1276 = 1;
                                                                                 {
                                             fputs(obuf, w->cursor.out);
                                         }
                                     }
                                 }
-                                if (!_ct_matched1219 && (_ct_match1219 == 1)) {
+                                if (!_ct_matched1276 && (_ct_match1276 == 1)) {
                                     if ((_self->__emit_lirexprops_vptr->kid(_self, e, 0, PW_EXPR) != 0)) {
-                                        _ct_matched1219 = 1;
+                                        _ct_matched1276 = 1;
                                                                                 {
                                             return (-1);
                                         }
                                     }
                                 }
-                                if (!_ct_matched1219 && (1)) {
-                                    _ct_matched1219 = 1;
+                                if (!_ct_matched1276 && (1)) {
+                                    _ct_matched1276 = 1;
                                                                         {
                                     }
                                 }
@@ -1488,30 +1488,30 @@ static int ct_emit_LirExpr_emit_LirExprOps_expr_7(void *self, struct lir_Lexpr *
                             }
                         }
                     }
-                    if (!_ct_matched1217 && (1)) {
-                        _ct_matched1217 = 1;
+                    if (!_ct_matched1274 && (1)) {
+                        _ct_matched1274 = 1;
                                                 {
                             fprintf(w->cursor.out, "%s_get(", (e->text ? e->text : ""));
-                            int _ct_match1220 __attribute__((unused)) = (1);
-                            int _ct_matched1220 __attribute__((unused)) = 0;
-                            if (!_ct_matched1220 && (_ct_match1220 == 1)) {
+                            int _ct_match1277 __attribute__((unused)) = (1);
+                            int _ct_matched1277 __attribute__((unused)) = 0;
+                            if (!_ct_matched1277 && (_ct_match1277 == 1)) {
                                 if ((temp > 0)) {
-                                    _ct_matched1220 = 1;
+                                    _ct_matched1277 = 1;
                                                                         {
                                         fputs(obuf, w->cursor.out);
                                     }
                                 }
                             }
-                            if (!_ct_matched1220 && (_ct_match1220 == 1)) {
+                            if (!_ct_matched1277 && (_ct_match1277 == 1)) {
                                 if ((_self->__emit_lirexprops_vptr->kid(_self, e, 0, PW_EXPR) != 0)) {
-                                    _ct_matched1220 = 1;
+                                    _ct_matched1277 = 1;
                                                                         {
                                         return (-1);
                                     }
                                 }
                             }
-                            if (!_ct_matched1220 && (1)) {
-                                _ct_matched1220 = 1;
+                            if (!_ct_matched1277 && (1)) {
+                                _ct_matched1277 = 1;
                                                                 {
                                 }
                             }
@@ -1557,8 +1557,8 @@ static int ct_emit_LirExprLeaf_emit_LirExprLeafOps_expr_8(void *self, struct lir
     int i;
     (void)(i);
     (void)(i);
-    struct lir_LExprKind _ct_match1221 __attribute__((unused)) = ((struct lir_LExprKind){ .tag = e->kind });
-    switch (_ct_match1221.tag) {
+    struct lir_LExprKind _ct_match1278 __attribute__((unused)) = ((struct lir_LExprKind){ .tag = e->kind });
+    switch (_ct_match1278.tag) {
         case 5:
             {
                 if (_self->__emit_lirexprleafops_vptr->postfix_base(_self, e, 0) != 0)                 {
@@ -1711,8 +1711,8 @@ static int ct_emit_LirExprLeaf_emit_LirExprLeafOps_expr_9(void *self, struct lir
     struct emit_LirExprLeaf *_self = self;
     struct lir_LowerSession * w = _self->w;
     (void)(ctx);
-    struct lir_LExprKind _ct_match1222 __attribute__((unused)) = ((struct lir_LExprKind){ .tag = e->kind });
-    switch (_ct_match1222.tag) {
+    struct lir_LExprKind _ct_match1279 __attribute__((unused)) = ((struct lir_LExprKind){ .tag = e->kind });
+    switch (_ct_match1279.tag) {
         case 33:
             {
                 {
@@ -1775,8 +1775,8 @@ static int ct_emit_LirExprLeaf_emit_LirExprLeafOps_expr_10(void *self, struct li
     struct emit_LirExprLeaf *_self = self;
     struct lir_LowerSession * w = _self->w;
     (void)(ctx);
-    struct lir_LExprKind _ct_match1223 __attribute__((unused)) = ((struct lir_LExprKind){ .tag = e->kind });
-    switch (_ct_match1223.tag) {
+    struct lir_LExprKind _ct_match1280 __attribute__((unused)) = ((struct lir_LExprKind){ .tag = e->kind });
+    switch (_ct_match1280.tag) {
         case 29:
             {
                 {
@@ -1877,8 +1877,8 @@ static int ct_emit_LirExprLeaf_emit_LirExprLeafOps_expr_11(void *self, struct li
     struct emit_LirExprLeaf *_self = self;
     struct lir_LowerSession * w = _self->w;
     (void)(ctx);
-    struct lir_LExprKind _ct_match1224 __attribute__((unused)) = ((struct lir_LExprKind){ .tag = e->kind });
-    switch (_ct_match1224.tag) {
+    struct lir_LExprKind _ct_match1281 __attribute__((unused)) = ((struct lir_LExprKind){ .tag = e->kind });
+    switch (_ct_match1281.tag) {
         case 27:
             {
                 {
@@ -1938,8 +1938,8 @@ static int ct_emit_LirExprLeaf_emit_LirExprLeafOps_expr_12(void *self, struct li
     int i;
     (void)(i);
     (void)(i);
-    struct lir_LExprKind _ct_match1225 __attribute__((unused)) = ((struct lir_LExprKind){ .tag = e->kind });
-    switch (_ct_match1225.tag) {
+    struct lir_LExprKind _ct_match1282 __attribute__((unused)) = ((struct lir_LExprKind){ .tag = e->kind });
+    switch (_ct_match1282.tag) {
         case 26:
             {
                 {
@@ -1948,11 +1948,11 @@ static int ct_emit_LirExprLeaf_emit_LirExprLeafOps_expr_12(void *self, struct li
                     if (_self->p->ex.__emit_lirexprops_vptr->kid(&_self->p->ex, e, 0, PW_EXPR) != 0)                     {
                         return (-1);
                     }
-                    int _ct_match1226 __attribute__((unused)) = (1);
-                    int _ct_matched1226 __attribute__((unused)) = 0;
-                    if (!_ct_matched1226 && (_ct_match1226 == 1)) {
+                    int _ct_match1283 __attribute__((unused)) = (1);
+                    int _ct_matched1283 __attribute__((unused)) = 0;
+                    if (!_ct_matched1283 && (_ct_match1283 == 1)) {
                         if (((e->op == 0) || (e->op == 1))) {
-                            _ct_matched1226 = 1;
+                            _ct_matched1283 = 1;
                                                         {
                                 fprintf(w->cursor.out, ".__%s_vptr->%s(&", low, (e->text ? e->text : ""));
                                 if (_self->p->ex.__emit_lirexprops_vptr->kid(&_self->p->ex, e, 0, PW_EXPR) != 0)                                 {
@@ -1961,9 +1961,9 @@ static int ct_emit_LirExprLeaf_emit_LirExprLeafOps_expr_12(void *self, struct li
                             }
                         }
                     }
-                    if (!_ct_matched1226 && (_ct_match1226 == 1)) {
+                    if (!_ct_matched1283 && (_ct_match1283 == 1)) {
                         if ((e->op == 2)) {
-                            _ct_matched1226 = 1;
+                            _ct_matched1283 = 1;
                                                         {
                                 fprintf(w->cursor.out, "->__%s_vptr->%s(", low, (e->text ? e->text : ""));
                                 if (_self->p->ex.__emit_lirexprops_vptr->kid(&_self->p->ex, e, 0, PW_EXPR) != 0)                                 {
@@ -1972,9 +1972,9 @@ static int ct_emit_LirExprLeaf_emit_LirExprLeafOps_expr_12(void *self, struct li
                             }
                         }
                     }
-                    if (!_ct_matched1226 && (_ct_match1226 == 1)) {
+                    if (!_ct_matched1283 && (_ct_match1283 == 1)) {
                         if ((e->op == 3)) {
-                            _ct_matched1226 = 1;
+                            _ct_matched1283 = 1;
                                                         {
                                 fprintf(w->cursor.out, ".vt->%s(", (e->text ? e->text : ""));
                                 if (_self->p->ex.__emit_lirexprops_vptr->kid(&_self->p->ex, e, 0, PW_EXPR) != 0)                                 {
@@ -1984,9 +1984,9 @@ static int ct_emit_LirExprLeaf_emit_LirExprLeafOps_expr_12(void *self, struct li
                             }
                         }
                     }
-                    if (!_ct_matched1226 && (_ct_match1226 == 1)) {
+                    if (!_ct_matched1283 && (_ct_match1283 == 1)) {
                         if ((e->op == 4)) {
-                            _ct_matched1226 = 1;
+                            _ct_matched1283 = 1;
                                                         {
                                 fprintf(w->cursor.out, "->vt->%s(", (e->text ? e->text : ""));
                                 if (_self->p->ex.__emit_lirexprops_vptr->kid(&_self->p->ex, e, 0, PW_EXPR) != 0)                                 {
@@ -1996,8 +1996,8 @@ static int ct_emit_LirExprLeaf_emit_LirExprLeafOps_expr_12(void *self, struct li
                             }
                         }
                     }
-                    if (!_ct_matched1226 && (1)) {
-                        _ct_matched1226 = 1;
+                    if (!_ct_matched1283 && (1)) {
+                        _ct_matched1283 = 1;
                                                 {
                             return (-1);
                         }
@@ -2087,16 +2087,16 @@ static int ct_emit_LirExprLeaf_emit_LirExprLeafOps_expr_13(void *self, struct li
     int i;
     (void)(i);
     (void)(i);
-    struct lir_LExprKind _ct_match1227 __attribute__((unused)) = ((struct lir_LExprKind){ .tag = e->kind });
-    if (_ct_match1227.tag == 23)     {
+    struct lir_LExprKind _ct_match1284 __attribute__((unused)) = ((struct lir_LExprKind){ .tag = e->kind });
+    if (_ct_match1284.tag == 23)     {
         fputs("&", w->cursor.out);
         return _self->p->ex.__emit_lirexprops_vptr->kid(&_self->p->ex, e, 0, PW_EXPR);
     }
-    else if (_ct_match1227.tag == 22)     {
+    else if (_ct_match1284.tag == 22)     {
         fprintf(w->cursor.out, "offsetof(%s, %s)", (e->text ? e->text : ""), (e->member ? e->member : ""));
         return 0;
     }
-    else if (((_ct_match1227.tag == 14) || (_ct_match1227.tag == 15)))     {
+    else if (((_ct_match1284.tag == 14) || (_ct_match1284.tag == 15)))     {
         {
             const char * cn = (e->text ? e->text : "");
             if (e->kind == LE_CALL)             {
@@ -2215,11 +2215,11 @@ static int ct_emit_LirStmt_emit_LirStmtOps_block(void *self, int blk, int ind) {
             return (-1);
         }
     }
-    int _ct_match1228 __attribute__((unused)) = (1);
-    int _ct_matched1228 __attribute__((unused)) = 0;
-    if (!_ct_matched1228 && (_ct_match1228 == 1)) {
+    int _ct_match1285 __attribute__((unused)) = (1);
+    int _ct_matched1285 __attribute__((unused)) = 0;
+    if (!_ct_matched1285 && (_ct_match1285 == 1)) {
         if ((b->term == LT_RETURN)) {
-            _ct_matched1228 = 1;
+            _ct_matched1285 = 1;
                         {
                 if (_self->__emit_lirstmtops_vptr->ret(_self, b, (ind + 1)) != 0)                 {
                     return (-1);
@@ -2227,9 +2227,9 @@ static int ct_emit_LirStmt_emit_LirStmtOps_block(void *self, int blk, int ind) {
             }
         }
     }
-    if (!_ct_matched1228 && (_ct_match1228 == 1)) {
+    if (!_ct_matched1285 && (_ct_match1285 == 1)) {
         if ((b->term == LT_GOTO)) {
-            _ct_matched1228 = 1;
+            _ct_matched1285 = 1;
                         {
                 _self->p->cond.__emit_lircondops_vptr->ind(&_self->p->cond, (ind + 1), w->cursor.out);
                 fputs("goto;\n", w->cursor.out);
@@ -2237,8 +2237,8 @@ static int ct_emit_LirStmt_emit_LirStmtOps_block(void *self, int blk, int ind) {
             }
         }
     }
-    if (!_ct_matched1228 && (1)) {
-        _ct_matched1228 = 1;
+    if (!_ct_matched1285 && (1)) {
+        _ct_matched1285 = 1;
                 {
         }
     }
@@ -2354,8 +2354,8 @@ static int ct_emit_LirStmt_emit_LirStmtOps_stmt(void *self, int sid, int ind) {
         return (-1);
     }
     s = (&w->cursor.l->stmts[(sid - 1)]);
-    struct lir_LStmtBody *_ct_match1229 __attribute__((unused)) = ((&s->body));
-    switch (_ct_match1229->tag) {
+    struct lir_LStmtBody *_ct_match1286 __attribute__((unused)) = ((&s->body));
+    switch (_ct_match1286->tag) {
         case 17:
         case 1:
             {
@@ -2445,11 +2445,11 @@ static int ct_emit_LirStmt_emit_LirStmtOps_stmts_only(void *self, int blk, int i
             return (-1);
         }
     }
-    int _ct_match1230 __attribute__((unused)) = (1);
-    int _ct_matched1230 __attribute__((unused)) = 0;
-    if (!_ct_matched1230 && (_ct_match1230 == 1)) {
+    int _ct_match1287 __attribute__((unused)) = (1);
+    int _ct_matched1287 __attribute__((unused)) = 0;
+    if (!_ct_matched1287 && (_ct_match1287 == 1)) {
         if ((b->term == LT_RETURN)) {
-            _ct_matched1230 = 1;
+            _ct_matched1287 = 1;
                         {
                 if (_self->__emit_lirstmtops_vptr->ret(_self, b, ind) != 0)                 {
                     return (-1);
@@ -2457,16 +2457,16 @@ static int ct_emit_LirStmt_emit_LirStmtOps_stmts_only(void *self, int blk, int i
             }
         }
     }
-    if (!_ct_matched1230 && (_ct_match1230 == 1)) {
+    if (!_ct_matched1287 && (_ct_match1287 == 1)) {
         if ((b->term == LT_GOTO)) {
-            _ct_matched1230 = 1;
+            _ct_matched1287 = 1;
                         {
                 return (-1);
             }
         }
     }
-    if (!_ct_matched1230 && (1)) {
-        _ct_matched1230 = 1;
+    if (!_ct_matched1287 && (1)) {
+        _ct_matched1287 = 1;
                 {
         }
     }
@@ -2736,8 +2736,8 @@ const struct emit_LirStmtOps_vtbl ct_emit_LirStmt_emit_LirStmtOps_vtable = {
 static int ct_emit_LirStmtArm_emit_LirStmtArmOps_stmt_0(void *self, struct lir_Lstmt * s, int ind) {
     struct emit_LirStmtArm *_self = self;
     struct lir_LowerSession * w = _self->w;
-    struct lir_LStmtBody *_ct_match1231 __attribute__((unused)) = ((&s->body));
-    switch (_ct_match1231->tag) {
+    struct lir_LStmtBody *_ct_match1288 __attribute__((unused)) = ((&s->body));
+    switch (_ct_match1288->tag) {
         case 17:
             {
                 return 0;
@@ -2748,11 +2748,11 @@ static int ct_emit_LirStmtArm_emit_LirStmtArmOps_stmt_0(void *self, struct lir_L
                     return (-1);
                 }
                 int vptr_loop = (s->body.u.Decl.d.vptr && ((s->body.u.Decl.d.flags & 4) != 0));
-                int _ct_match1232 __attribute__((unused)) = (1);
-                int _ct_matched1232 __attribute__((unused)) = 0;
-                if (!_ct_matched1232 && (_ct_match1232 == 1)) {
+                int _ct_match1289 __attribute__((unused)) = (1);
+                int _ct_matched1289 __attribute__((unused)) = 0;
+                if (!_ct_matched1289 && (_ct_match1289 == 1)) {
                     if (vptr_loop) {
-                        _ct_matched1232 = 1;
+                        _ct_matched1289 = 1;
                                                 {
                             const char * p = s->body.u.Decl.d.vptr;
                             _self->p->cond.__emit_lircondops_vptr->ind(&_self->p->cond, ind, w->cursor.out);
@@ -2774,9 +2774,9 @@ static int ct_emit_LirStmtArm_emit_LirStmtArmOps_stmt_0(void *self, struct lir_L
                         }
                     }
                 }
-                if (!_ct_matched1232 && (_ct_match1232 == 1)) {
+                if (!_ct_matched1289 && (_ct_match1289 == 1)) {
                     if (s->body.u.Decl.d.vptr) {
-                        _ct_matched1232 = 1;
+                        _ct_matched1289 = 1;
                                                 {
                             const char * p = s->body.u.Decl.d.vptr;
                             _self->p->cond.__emit_lircondops_vptr->ind(&_self->p->cond, ind, w->cursor.out);
@@ -2794,8 +2794,8 @@ static int ct_emit_LirStmtArm_emit_LirStmtArmOps_stmt_0(void *self, struct lir_L
                         }
                     }
                 }
-                if (!_ct_matched1232 && (1)) {
-                    _ct_matched1232 = 1;
+                if (!_ct_matched1289 && (1)) {
+                    _ct_matched1289 = 1;
                                         {
                     }
                 }
@@ -2815,8 +2815,8 @@ static int ct_emit_LirStmtArm_emit_LirStmtArmOps_stmt_1(void *self, struct lir_L
     struct lir_LowerSession * w = _self->w;
     int i;
     (void)(i);
-    struct lir_LStmtBody *_ct_match1233 __attribute__((unused)) = ((&s->body));
-    switch (_ct_match1233->tag) {
+    struct lir_LStmtBody *_ct_match1290 __attribute__((unused)) = ((&s->body));
+    switch (_ct_match1290->tag) {
         case 18:
             {
                 {
@@ -2850,8 +2850,8 @@ static int ct_emit_LirStmtArm_emit_LirStmtArmOps_stmt_1(void *self, struct lir_L
 static int ct_emit_LirStmtArm_emit_LirStmtArmOps_stmt_2(void *self, struct lir_Lstmt * s, int ind) {
     struct emit_LirStmtArm *_self = self;
     struct lir_LowerSession * w = _self->w;
-    struct lir_LStmtBody *_ct_match1234 __attribute__((unused)) = ((&s->body));
-    switch (_ct_match1234->tag) {
+    struct lir_LStmtBody *_ct_match1291 __attribute__((unused)) = ((&s->body));
+    switch (_ct_match1291->tag) {
         case 2:
             {
                 if (((s->body.u.Assign.a.sold_temp > 0) || s->body.u.Assign.a.retain_rhs))                 {
@@ -2933,8 +2933,8 @@ static int ct_emit_LirStmtArm_emit_LirStmtArmOps_stmt_2(void *self, struct lir_L
 static int ct_emit_LirStmtArm_emit_LirStmtArmOps_stmt_3(void *self, struct lir_Lstmt * s, int ind) {
     struct emit_LirStmtArm *_self = self;
     struct lir_LowerSession * w = _self->w;
-    struct lir_LStmtBody *_ct_match1235 __attribute__((unused)) = ((&s->body));
-    switch (_ct_match1235->tag) {
+    struct lir_LStmtBody *_ct_match1292 __attribute__((unused)) = ((&s->body));
+    switch (_ct_match1292->tag) {
         case 15:
             {
                 _self->p->cond.__emit_lircondops_vptr->ind(&_self->p->cond, ind, w->cursor.out);
@@ -3022,8 +3022,8 @@ static int ct_emit_LirStmtArm_emit_LirStmtArmOps_stmt_3(void *self, struct lir_L
 static int ct_emit_LirStmtArm_emit_LirStmtArmOps_stmt_4(void *self, struct lir_Lstmt * s, int ind) {
     struct emit_LirStmtArm *_self = self;
     struct lir_LowerSession * w = _self->w;
-    struct lir_LStmtBody *_ct_match1236 __attribute__((unused)) = ((&s->body));
-    if (_ct_match1236->tag == 24)     {
+    struct lir_LStmtBody *_ct_match1293 __attribute__((unused)) = ((&s->body));
+    if (_ct_match1293->tag == 24)     {
         {
             const char * m = ct_lir_LmodFunc_lmod_temp_name(w->cursor.l, s->body.u.Match.m.origin, w->flags.tmp_delta);
             int kn = ct_lir_LmodFunc_lmod_temp_num(w->cursor.l, s->body.u.Match.m.origin, w->flags.tmp_delta);
@@ -3139,8 +3139,8 @@ static int ct_emit_LirStmtArm_emit_LirStmtArmOps_stmt_4(void *self, struct lir_L
 static int ct_emit_LirStmtArm_emit_LirStmtArmOps_stmt_5(void *self, struct lir_Lstmt * s, int ind) {
     struct emit_LirStmtArm *_self = self;
     struct lir_LowerSession * w = _self->w;
-    struct lir_LStmtBody *_ct_match1237 __attribute__((unused)) = ((&s->body));
-    switch (_ct_match1237->tag) {
+    struct lir_LStmtBody *_ct_match1294 __attribute__((unused)) = ((&s->body));
+    switch (_ct_match1294->tag) {
         case 25:
             {
                 {
@@ -3151,11 +3151,11 @@ static int ct_emit_LirStmtArm_emit_LirStmtArmOps_stmt_5(void *self, struct lir_L
                     if (s->body.u.MatchBind.b.aux >= 1)                     {
                         fprintf(w->cursor.out, "ct_%s_retain(&", ((s->body.u.MatchBind.b.fname && s->body.u.MatchBind.b.fname[0]) ? s->body.u.MatchBind.b.fname : ((s->body.u.MatchBind.b.aux == 2) ? "U16String" : "String")));
                     }
-                    int _ct_match1238 __attribute__((unused)) = (1);
-                    int _ct_matched1238 __attribute__((unused)) = 0;
-                    if (!_ct_matched1238 && (_ct_match1238 == 1)) {
+                    int _ct_match1295 __attribute__((unused)) = (1);
+                    int _ct_matched1295 __attribute__((unused)) = 0;
+                    if (!_ct_matched1295 && (_ct_match1295 == 1)) {
                         if ((path[0] == '?')) {
-                            _ct_matched1238 = 1;
+                            _ct_matched1295 = 1;
                                                         {
                                 if (_self->p->cond.__emit_lircondops_vptr->or_bind(&_self->p->cond, m, (path + 1), s->body.u.MatchBind.b.text, w->cursor.out) != 0)                                 {
                                     return (-1);
@@ -3163,16 +3163,16 @@ static int ct_emit_LirStmtArm_emit_LirStmtArmOps_stmt_5(void *self, struct lir_L
                             }
                         }
                     }
-                    if (!_ct_matched1238 && (_ct_match1238 == 1)) {
+                    if (!_ct_matched1295 && (_ct_match1295 == 1)) {
                         if (ct_Str_eq(ct_Str_from_char_str(path), ct_Str_from_char_str("*"))) {
-                            _ct_matched1238 = 1;
+                            _ct_matched1295 = 1;
                                                         {
                                 fprintf(w->cursor.out, "(*%s)", m);
                             }
                         }
                     }
-                    if (!_ct_matched1238 && (1)) {
-                        _ct_matched1238 = 1;
+                    if (!_ct_matched1295 && (1)) {
+                        _ct_matched1295 = 1;
                                                 {
                             fprintf(w->cursor.out, "%s%s", m, path);
                         }
@@ -3227,8 +3227,8 @@ static int ct_emit_LirStmtArm_emit_LirStmtArmOps_stmt_5(void *self, struct lir_L
 static int ct_emit_LirStmtArm_emit_LirStmtArmOps_stmt_6(void *self, struct lir_Lstmt * s, int ind) {
     struct emit_LirStmtArm *_self = self;
     struct lir_LowerSession * w = _self->w;
-    struct lir_LStmtBody *_ct_match1239 __attribute__((unused)) = ((&s->body));
-    switch (_ct_match1239->tag) {
+    struct lir_LStmtBody *_ct_match1296 __attribute__((unused)) = ((&s->body));
+    switch (_ct_match1296->tag) {
         case 26:
             {
                 {
@@ -3309,8 +3309,8 @@ static int ct_emit_LirStmtArm_emit_LirStmtArmOps_stmt_6(void *self, struct lir_L
 static int ct_emit_LirStmtArm_emit_LirStmtArmOps_stmt_7(void *self, struct lir_Lstmt * s, int ind) {
     struct emit_LirStmtArm *_self = self;
     struct lir_LowerSession * w = _self->w;
-    struct lir_LStmtBody *_ct_match1240 __attribute__((unused)) = ((&s->body));
-    switch (_ct_match1240->tag) {
+    struct lir_LStmtBody *_ct_match1297 __attribute__((unused)) = ((&s->body));
+    switch (_ct_match1297->tag) {
         case 4:
             {
                 {
@@ -3355,12 +3355,12 @@ static int ct_emit_LirStmtArm_emit_LirStmtArmOps_stmt_7(void *self, struct lir_L
             break;
         case 5:
             {
-                struct lir_LRunData r __attribute__((unused)) = _ct_match1240->u.DeferRun.r;
+                struct lir_LRunData r __attribute__((unused)) = _ct_match1297->u.DeferRun.r;
                 return _self->p->st.__emit_lirstmtops_vptr->block(&_self->p->st, r.body_blk, ind);
             }
         case 6:
             {
-                struct lir_LRunData r __attribute__((unused)) = _ct_match1240->u.ErrDeferRun.r;
+                struct lir_LRunData r __attribute__((unused)) = _ct_match1297->u.ErrDeferRun.r;
                 return _self->p->st.__emit_lirstmtops_vptr->block(&_self->p->st, r.body_blk, ind);
             }
         default:
@@ -3377,8 +3377,8 @@ static int ct_emit_LirStmtArm_emit_LirStmtArmOps_stmt_8(void *self, struct lir_L
     struct lir_LowerSession * w = _self->w;
     int i;
     (void)(i);
-    struct lir_LStmtBody *_ct_match1241 __attribute__((unused)) = ((&s->body));
-    switch (_ct_match1241->tag) {
+    struct lir_LStmtBody *_ct_match1298 __attribute__((unused)) = ((&s->body));
+    switch (_ct_match1298->tag) {
         case 8:
             {
                 return _self->p->st.__emit_lirstmtops_vptr->block(&_self->p->st, s->body.u.Block.body_blk, ind);
@@ -3450,11 +3450,11 @@ static int ct_emit_LirStmtArm_emit_LirStmtArmOps_stmt_8(void *self, struct lir_L
                 fputs("for (", w->cursor.out);
                 if (s->body.u.For.f.init_stmt > 0)                 {
                     struct lir_Lstmt * is = (&w->cursor.l->stmts[(s->body.u.For.f.init_stmt - 1)]);
-                    int _ct_match1242 __attribute__((unused)) = (1);
-                    int _ct_matched1242 __attribute__((unused)) = 0;
-                    if (!_ct_matched1242 && (_ct_match1242 == 1)) {
+                    int _ct_match1299 __attribute__((unused)) = (1);
+                    int _ct_matched1299 __attribute__((unused)) = 0;
+                    if (!_ct_matched1299 && (_ct_match1299 == 1)) {
                         if ((is->body.tag == LS_DECL)) {
-                            _ct_matched1242 = 1;
+                            _ct_matched1299 = 1;
                                                         {
                                 if (_self->p->st.__emit_lirstmtops_vptr->decl(&_self->p->st, is, ind, 1) != 0)                                 {
                                     return (-1);
@@ -3462,9 +3462,9 @@ static int ct_emit_LirStmtArm_emit_LirStmtArmOps_stmt_8(void *self, struct lir_L
                             }
                         }
                     }
-                    if (!_ct_matched1242 && (_ct_match1242 == 1)) {
+                    if (!_ct_matched1299 && (_ct_match1299 == 1)) {
                         if ((is->body.tag == LS_ASSIGN)) {
-                            _ct_matched1242 = 1;
+                            _ct_matched1299 = 1;
                                                         {
                                 if (_self->p->ex.__emit_lirexprops_vptr->expr(&_self->p->ex, is->body.u.Assign.a.expr, PW_INLINE) != 0)                                 {
                                     return (-1);
@@ -3476,8 +3476,8 @@ static int ct_emit_LirStmtArm_emit_LirStmtArmOps_stmt_8(void *self, struct lir_L
                             }
                         }
                     }
-                    if (!_ct_matched1242 && (1)) {
-                        _ct_matched1242 = 1;
+                    if (!_ct_matched1299 && (1)) {
+                        _ct_matched1299 = 1;
                                                 {
                             if (_self->p->ex.__emit_lirexprops_vptr->expr(&_self->p->ex, is->body.u.Expr.expr, PW_INLINE) != 0)                             {
                                 return (-1);
@@ -3510,8 +3510,8 @@ static int ct_emit_LirStmtArm_emit_LirStmtArmOps_stmt_9(void *self, struct lir_L
     struct lir_LowerSession * w = _self->w;
     int i;
     (void)(i);
-    struct lir_LStmtBody *_ct_match1243 __attribute__((unused)) = ((&s->body));
-    switch (_ct_match1243->tag) {
+    struct lir_LStmtBody *_ct_match1300 __attribute__((unused)) = ((&s->body));
+    switch (_ct_match1300->tag) {
         case 20:
             {
                 {
@@ -3521,11 +3521,11 @@ static int ct_emit_LirStmtArm_emit_LirStmtArmOps_stmt_9(void *self, struct lir_L
                     int k2;
                     _self->p->cond.__emit_lircondops_vptr->ind(&_self->p->cond, ind, w->cursor.out);
                     fputs("{\n", w->cursor.out);
-                    int _ct_match1244 __attribute__((unused)) = (1);
-                    int _ct_matched1244 __attribute__((unused)) = 0;
-                    if (!_ct_matched1244 && (_ct_match1244 == 1)) {
+                    int _ct_match1301 __attribute__((unused)) = (1);
+                    int _ct_matched1301 __attribute__((unused)) = 0;
+                    if (!_ct_matched1301 && (_ct_match1301 == 1)) {
                         if ((s->body.u.Foreach.f.aux == 3)) {
-                            _ct_matched1244 = 1;
+                            _ct_matched1301 = 1;
                                                         {
                                 _self->p->cond.__emit_lircondops_vptr->ind(&_self->p->cond, (ind + 1), w->cursor.out);
                                 fprintf(w->cursor.out, "struct _ct_slice *_ct_foreach_c_%d = &(", k);
@@ -3538,9 +3538,9 @@ static int ct_emit_LirStmtArm_emit_LirStmtArmOps_stmt_9(void *self, struct lir_L
                             }
                         }
                     }
-                    if (!_ct_matched1244 && (_ct_match1244 == 1)) {
+                    if (!_ct_matched1301 && (_ct_match1301 == 1)) {
                         if (((s->body.u.Foreach.f.aux == 1) || (s->body.u.Foreach.f.aux == 2))) {
-                            _ct_matched1244 = 1;
+                            _ct_matched1301 = 1;
                                                         {
                                 _self->p->cond.__emit_lircondops_vptr->ind(&_self->p->cond, (ind + 1), w->cursor.out);
                                 fprintf(w->cursor.out, "struct %s *_ct_foreach_c_%d = &(", fn, k);
@@ -3553,8 +3553,8 @@ static int ct_emit_LirStmtArm_emit_LirStmtArmOps_stmt_9(void *self, struct lir_L
                             }
                         }
                     }
-                    if (!_ct_matched1244 && (1)) {
-                        _ct_matched1244 = 1;
+                    if (!_ct_matched1301 && (1)) {
+                        _ct_matched1301 = 1;
                                                 {
                             _self->p->cond.__emit_lircondops_vptr->ind(&_self->p->cond, (ind + 1), w->cursor.out);
                             fprintf(w->cursor.out, "int _ct_foreach_n_%d = (int)(sizeof(", k);
@@ -3575,34 +3575,34 @@ static int ct_emit_LirStmtArm_emit_LirStmtArmOps_stmt_9(void *self, struct lir_L
                         fprintf(w->cursor.out, "int i = _ct_foreach_i_%d;\n", k);
                     }
                     _self->p->cond.__emit_lircondops_vptr->ind(&_self->p->cond, (ind + 2), w->cursor.out);
-                    int _ct_match1245 __attribute__((unused)) = (1);
-                    int _ct_matched1245 __attribute__((unused)) = 0;
-                    if (!_ct_matched1245 && (_ct_match1245 == 1)) {
+                    int _ct_match1302 __attribute__((unused)) = (1);
+                    int _ct_matched1302 __attribute__((unused)) = 0;
+                    if (!_ct_matched1302 && (_ct_match1302 == 1)) {
                         if ((s->body.u.Foreach.f.aux == 1)) {
-                            _ct_matched1245 = 1;
+                            _ct_matched1302 = 1;
                                                         {
                                 fprintf(w->cursor.out, "%s item = %s_get(_ct_foreach_c_%d, _ct_foreach_i_%d);\n", it, fn, k, k);
                             }
                         }
                     }
-                    if (!_ct_matched1245 && (_ct_match1245 == 1)) {
+                    if (!_ct_matched1302 && (_ct_match1302 == 1)) {
                         if ((s->body.u.Foreach.f.aux == 2)) {
-                            _ct_matched1245 = 1;
+                            _ct_matched1302 = 1;
                                                         {
                                 fprintf(w->cursor.out, "%s item = %s_entry(_ct_foreach_c_%d, _ct_foreach_i_%d);\n", it, fn, k, k);
                             }
                         }
                     }
-                    if (!_ct_matched1245 && (_ct_match1245 == 1)) {
+                    if (!_ct_matched1302 && (_ct_match1302 == 1)) {
                         if ((s->body.u.Foreach.f.aux == 3)) {
-                            _ct_matched1245 = 1;
+                            _ct_matched1302 = 1;
                                                         {
                                 fprintf(w->cursor.out, "%s item = (*(%s *)_ct_slice_at(_ct_foreach_c_%d, _ct_foreach_i_%d, sizeof(%s)));\n", it, it, k, k, it);
                             }
                         }
                     }
-                    if (!_ct_matched1245 && (1)) {
-                        _ct_matched1245 = 1;
+                    if (!_ct_matched1302 && (1)) {
+                        _ct_matched1302 = 1;
                                                 {
                             fprintf(w->cursor.out, "%s item = (", it);
                             if (_self->p->ex.__emit_lirexprops_vptr->expr(&_self->p->ex, s->body.u.Foreach.f.expr, PW_EXPR) != 0)                             {
@@ -3650,8 +3650,8 @@ static int ct_emit_LirStmtArm_emit_LirStmtArmOps_stmt_10(void *self, struct lir_
     struct lir_LowerSession * w = _self->w;
     int i;
     (void)(i);
-    struct lir_LStmtBody *_ct_match1246 __attribute__((unused)) = ((&s->body));
-    switch (_ct_match1246->tag) {
+    struct lir_LStmtBody *_ct_match1303 __attribute__((unused)) = ((&s->body));
+    switch (_ct_match1303->tag) {
         case 19:
             {
                 {
@@ -3775,11 +3775,11 @@ int ct_emit_LirPrinter_try_body(const char * name, void * out, int ind, int ntmp
         w->flags.tmp_delta = ntmp;
         w->cursor.l = l;
         w->cursor.out = (FILE *)(out);
-        int _ct_match1247 __attribute__((unused)) = (1);
-        int _ct_matched1247 __attribute__((unused)) = 0;
-        if (!_ct_matched1247 && (_ct_match1247 == 1)) {
+        int _ct_match1304 __attribute__((unused)) = (1);
+        int _ct_matched1304 __attribute__((unused)) = 0;
+        if (!_ct_matched1304 && (_ct_match1304 == 1)) {
             if (stmts) {
-                _ct_matched1247 = 1;
+                _ct_matched1304 = 1;
                                 {
                     if (pp.st.__emit_lirstmtops_vptr->stmts_only(&pp.st, f->root, ind) != 0)                     {
                         return (-1);
@@ -3787,8 +3787,8 @@ int ct_emit_LirPrinter_try_body(const char * name, void * out, int ind, int ntmp
                 }
             }
         }
-        if (!_ct_matched1247 && (1)) {
-            _ct_matched1247 = 1;
+        if (!_ct_matched1304 && (1)) {
+            _ct_matched1304 = 1;
                         {
                 if (pp.st.__emit_lirstmtops_vptr->block(&pp.st, f->root, ind) != 0)                 {
                     return (-1);

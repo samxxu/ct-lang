@@ -348,32 +348,32 @@ static int ct_grammar_StmtLoopHost_grammar_StmtLoop_parse_foreach(void *self) {
         struct symbols_Scope * w11_scope_73 = ct_symbols_Symbols_scope(_self->e->wire.sym);
         elem = w11_scope_73->__symbols_scopecoreops_vptr->var_at(w11_scope_73, vi)->slice_elem;
     }
-    struct symbols_AdtTable * _ct_tmp540 = ct_symbols_Symbols_adt(_self->e->wire.sym);
-    inst = _ct_tmp540->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp540->regs->inst, iname);
+    struct symbols_AdtTable * _ct_tmp573 = ct_symbols_Symbols_adt(_self->e->wire.sym);
+    inst = _ct_tmp573->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp573->regs->inst, iname);
     if (inst >= 0)     {
-        struct symbols_AdtTable * _ct_tmp541 = ct_symbols_Symbols_adt(_self->e->wire.sym);
-        struct symbols_StructInst * ins = _ct_tmp541->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp541->regs->inst, (&nargs));
-        int _ct_match542 __attribute__((unused)) = (1);
-        int _ct_matched542 __attribute__((unused)) = 0;
-        if (!_ct_matched542 && (_ct_match542 == 1)) {
+        struct symbols_AdtTable * _ct_tmp574 = ct_symbols_Symbols_adt(_self->e->wire.sym);
+        struct symbols_StructInst * ins = _ct_tmp574->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp574->regs->inst, (&nargs));
+        int _ct_match575 __attribute__((unused)) = (1);
+        int _ct_matched575 __attribute__((unused)) = 0;
+        if (!_ct_matched575 && (_ct_match575 == 1)) {
             if (ct_Str_eq(ct_Str_from_char_str(ins[inst].tmpl), ct_Str_from_char_str("Vec"))) {
-                _ct_matched542 = 1;
+                _ct_matched575 = 1;
                                 {
                     aux = 1;
                     elem = ct_Vec_char_p_get(&ins[inst].ctype, 0);
                 }
             }
         }
-        if (!_ct_matched542 && (_ct_match542 == 1)) {
+        if (!_ct_matched575 && (_ct_match575 == 1)) {
             if (ct_Str_eq(ct_Str_from_char_str(ins[inst].tmpl), ct_Str_from_char_str("Map"))) {
-                _ct_matched542 = 1;
+                _ct_matched575 = 1;
                                 {
                     aux = 2;
                 }
             }
         }
-        if (!_ct_matched542 && (1)) {
-            _ct_matched542 = 1;
+        if (!_ct_matched575 && (1)) {
+            _ct_matched575 = 1;
                         {
             }
         }
@@ -472,34 +472,34 @@ static int ct_grammar_StmtLoopHost_grammar_StmtLoop_parse_foreach(void *self) {
         int k0 = (*ct_ast_Arena_node(_self->e->wire.arena, nd)).kind;
         int w11_decl_reserved = ((k0 == N_DECL) && (ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(_self->e->wire.arena, nd)).text2), ct_Str_from_char_str("item")) || ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(_self->e->wire.arena, nd)).text2), ct_Str_from_char_str("i"))));
         int w11_idx_bad = (((((aux != 2) && ((((k0 == N_ASSIGN) || (k0 == N_POST)) || (k0 == N_PRE)) || (k0 == N_ADDR))) && ((*ct_ast_Arena_node(_self->e->wire.arena, nd)).a >= 0)) && ((*ct_ast_Arena_node(_self->e->wire.arena, (*ct_ast_Arena_node(_self->e->wire.arena, nd)).a)).kind == N_VAR)) && ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(_self->e->wire.arena, (*ct_ast_Arena_node(_self->e->wire.arena, nd)).a)).text2), ct_Str_from_char_str("i")));
-        int _ct_match543 __attribute__((unused)) = (1);
-        int _ct_matched543 __attribute__((unused)) = 0;
-        if (!_ct_matched543 && (_ct_match543 == 1)) {
+        int _ct_match576 __attribute__((unused)) = (1);
+        int _ct_matched576 __attribute__((unused)) = 0;
+        if (!_ct_matched576 && (_ct_match576 == 1)) {
             if (w11_decl_reserved) {
-                _ct_matched543 = 1;
+                _ct_matched576 = 1;
                                 {
                     msg = ct_source_ct_scratch_fmt("cannot redeclare the foreach binding '%s'", (*ct_ast_Arena_node(_self->e->wire.arena, nd)).text2);
                 }
             }
         }
-        if (!_ct_matched543 && (_ct_match543 == 1)) {
+        if (!_ct_matched576 && (_ct_match576 == 1)) {
             if ((((aux == 2) && (k0 == N_VAR)) && ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(_self->e->wire.arena, nd)).text2), ct_Str_from_char_str("i")))) {
-                _ct_matched543 = 1;
+                _ct_matched576 = 1;
                                 {
                     msg = "'i' has no meaning in a Map foreach; use item.key / item.value";
                 }
             }
         }
-        if (!_ct_matched543 && (_ct_match543 == 1)) {
+        if (!_ct_matched576 && (_ct_match576 == 1)) {
             if (w11_idx_bad) {
-                _ct_matched543 = 1;
+                _ct_matched576 = 1;
                                 {
                     msg = "the foreach index 'i' is read-only";
                 }
             }
         }
-        if (!_ct_matched543 && (1)) {
-            _ct_matched543 = 1;
+        if (!_ct_matched576 && (1)) {
+            _ct_matched576 = 1;
                         {
                 continue;
             }
@@ -567,19 +567,19 @@ static int ct_grammar_StmtLoopHost_grammar_StmtLoop_range_init_ahead(void *self)
     r = 0;
     while (ct_lex_TokenStream_peek(&_self->e->wire.stream) != T_EOF)     {
         if (ct_lex_TokenStream_peek(&_self->e->wire.stream) == T_PUNCT)         {
-            int _ct_match544 __attribute__((unused)) = (1);
-            int _ct_matched544 __attribute__((unused)) = 0;
-            if (!_ct_matched544 && (_ct_match544 == 1)) {
+            int _ct_match577 __attribute__((unused)) = (1);
+            int _ct_matched577 __attribute__((unused)) = 0;
+            if (!_ct_matched577 && (_ct_match577 == 1)) {
                 if (((ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "(") || ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "[")) || ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "{"))) {
-                    _ct_matched544 = 1;
+                    _ct_matched577 = 1;
                                         {
                         depth++;
                     }
                 }
             }
-            if (!_ct_matched544 && (_ct_match544 == 1)) {
+            if (!_ct_matched577 && (_ct_match577 == 1)) {
                 if (((ct_lex_TokenStream_tok_is(&_self->e->wire.stream, ")") || ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "]")) || ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "}"))) {
-                    _ct_matched544 = 1;
+                    _ct_matched577 = 1;
                                         {
                         if (depth > 0)                         {
                             depth--;
@@ -587,9 +587,9 @@ static int ct_grammar_StmtLoopHost_grammar_StmtLoop_range_init_ahead(void *self)
                     }
                 }
             }
-            if (!_ct_matched544 && (_ct_match544 == 1)) {
+            if (!_ct_matched577 && (_ct_match577 == 1)) {
                 if (ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "..")) {
-                    _ct_matched544 = 1;
+                    _ct_matched577 = 1;
                                         {
                         if (depth == 0)                         {
                             r = 1;
@@ -598,16 +598,16 @@ static int ct_grammar_StmtLoopHost_grammar_StmtLoop_range_init_ahead(void *self)
                     }
                 }
             }
-            if (!_ct_matched544 && (_ct_match544 == 1)) {
+            if (!_ct_matched577 && (_ct_match577 == 1)) {
                 if (((ct_lex_TokenStream_tok_is(&_self->e->wire.stream, ",") && (depth == 0)) || (ct_lex_TokenStream_tok_is(&_self->e->wire.stream, ";") && (depth == 0)))) {
-                    _ct_matched544 = 1;
+                    _ct_matched577 = 1;
                                         {
                         break;
                     }
                 }
             }
-            if (!_ct_matched544 && (1)) {
-                _ct_matched544 = 1;
+            if (!_ct_matched577 && (1)) {
+                _ct_matched577 = 1;
                                 {
                 }
             }
@@ -680,26 +680,26 @@ static int ct_grammar_StmtLoopHost_grammar_StmtLoop_parse_range_init(void *self,
     if (ct_grammar_Stmt_range_element_bad_text(_self->e, (is_vec ? elemtype : type), (is_vec ? "" : (*ct_ast_Arena_node(_self->e->wire.arena, n)).text3), (&why)))     {
         return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), ct_source_ct_scratch_fmt("a range initializer cannot initialize '%s' elements", why), ct_grammar_PsUtilNs_path());
     }
-    int _ct_match545 __attribute__((unused)) = (1);
-    int _ct_matched545 __attribute__((unused)) = 0;
-    if (!_ct_matched545 && (_ct_match545 == 1)) {
+    int _ct_match578 __attribute__((unused)) = (1);
+    int _ct_matched578 __attribute__((unused)) = 0;
+    if (!_ct_matched578 && (_ct_match578 == 1)) {
         if (((ct_lex_TokenStream_peek(&_self->e->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "("))) {
-            _ct_matched545 = 1;
+            _ct_matched578 = 1;
                         {
                 close = ")";
             }
         }
     }
-    if (!_ct_matched545 && (_ct_match545 == 1)) {
+    if (!_ct_matched578 && (_ct_match578 == 1)) {
         if (((ct_lex_TokenStream_peek(&_self->e->wire.stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "{"))) {
-            _ct_matched545 = 1;
+            _ct_matched578 = 1;
                         {
                 close = "}";
             }
         }
     }
-    if (!_ct_matched545 && (1)) {
-        _ct_matched545 = 1;
+    if (!_ct_matched578 && (1)) {
+        _ct_matched578 = 1;
                 {
             return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "expected '(' or '{' after the range bound");
         }
@@ -906,15 +906,15 @@ int ct_grammar_Stmt_pf_foreach_container_elem(struct grammar_Stmt *self, int aux
     int nd;
     int kk;
     const char * enc;
-    struct symbols_AdtTable * _ct_tmp546 = ct_symbols_Symbols_adt(_self->wire.sym);
-    struct symbols_StructInst * ins = _ct_tmp546->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp546->regs->inst, (&nargs));
+    struct symbols_AdtTable * _ct_tmp579 = ct_symbols_Symbols_adt(_self->wire.sym);
+    struct symbols_StructInst * ins = _ct_tmp579->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp579->regs->inst, (&nargs));
     for (kk = 0; kk < ((aux == 1) ? 1 : 2); kk++)     {
         const char * tag = ct_Vec_char_p_get(&ins[inst].ctype, kk);
         int mt = (-1);
         if (((strncmp(tag, "struct ", 7) == 0) && (strchr(tag, '*') == 0)))         {
             tag += 7;
-            struct symbols_AdtTable * _ct_tmp547 = ct_symbols_Symbols_adt(_self->wire.sym);
-            mt = _ct_tmp547->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp547->regs->inst, tag);
+            struct symbols_AdtTable * _ct_tmp580 = ct_symbols_Symbols_adt(_self->wire.sym);
+            mt = _ct_tmp580->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp580->regs->inst, tag);
         }
         if (((mt >= 0) && ct_Str_eq(ct_Str_from_char_str(ct_symbols_Symbols_adt(_self->wire.sym)->regs->inst.__symbols_instops_vptr->ct_insts(&ct_symbols_Symbols_adt(_self->wire.sym)->regs->inst, (&nd))[mt].tmpl), ct_Str_from_char_str("MapEntry"))))         {
             return ct_diag_DiagBanner_sem_error(srcpos, ct_source_ct_scratch_fmt("foreach cannot iterate a container of '%s' (interface, vptr-bearing or container element)", ct_Vec_char_p_get(&ins[inst].ctype, kk)), ct_grammar_PsUtilNs_path());

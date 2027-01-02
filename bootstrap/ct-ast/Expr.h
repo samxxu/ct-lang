@@ -63,6 +63,7 @@ struct symbols_AdtTable;
 struct symbols_FnRegistry;
 struct symbols_CNameTable;
 struct lex_Lexer;
+struct Vec_char;
 struct Vec_int;
 struct program_MapTable;
 struct Vec_program__MapTable;
