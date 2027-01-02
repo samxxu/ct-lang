@@ -547,11 +547,15 @@ impl StmtLoop for StmtLoopHost {
         inst = self->e->wire.sym->adt()->regs->inst.ct_inst_find(iname);
         if (inst >= 0) {
             struct StructInst *ins = self->e->wire.sym->adt()->regs->inst.ct_insts(&nargs);
-            if (Str::eq(Str::from_char_str(ins[inst].tmpl), Str::from_char_str("Vec"))) {
+            match (1) {
+                1 if Str::eq(Str::from_char_str(ins[inst].tmpl), Str::from_char_str("Vec")) => {
                 aux = 1;
                 elem = ins[inst].ctype.get(0);
-            } else if (Str::eq(Str::from_char_str(ins[inst].tmpl), Str::from_char_str("Map"))) {
+                }
+                1 if Str::eq(Str::from_char_str(ins[inst].tmpl), Str::from_char_str("Map")) => {
                 aux = 2;
+                }
+                _ => { }
             }
         }
         if (aux == 1 || aux == 2) {
@@ -682,25 +686,30 @@ impl StmtLoop for StmtLoopHost {
            itself created: the arena grows monotonically while it is parsed. */
         for (nd = body; nd < self->e->wire.arena->nnode(); nd++) {
             int k0 = (*self->e->wire.arena->node(nd)).kind;
-            if (k0 == N_DECL
+            match (1) {
+                1 if k0 == N_DECL
                 && (Str::eq(Str::from_char_str((*self->e->wire.arena->node(nd)).text2), Str::from_char_str("item"))
-                    || Str::eq(Str::from_char_str((*self->e->wire.arena->node(nd)).text2), Str::from_char_str("i")))) {
+                    || Str::eq(Str::from_char_str((*self->e->wire.arena->node(nd)).text2), Str::from_char_str("i"))) => {
                 msg = source::ct_scratch_fmt(
                     "cannot redeclare the foreach binding '%s'",
                     (*self->e->wire.arena->node(nd)).text2);
-            } else if (aux == 2 && k0 == N_VAR
-                       && Str::eq(Str::from_char_str((*self->e->wire.arena->node(nd)).text2), Str::from_char_str("i"))) {
+                }
+                1 if aux == 2 && k0 == N_VAR
+                       && Str::eq(Str::from_char_str((*self->e->wire.arena->node(nd)).text2), Str::from_char_str("i")) => {
                 msg = "'i' has no meaning in a Map foreach; use item.key / item.value";
-            } else if (aux != 2
+                }
+                1 if aux != 2
                        && (k0 == N_ASSIGN || k0 == N_POST || k0 == N_PRE
                            || k0 == N_ADDR)
                        && (*self->e->wire.arena->node(nd)).a >= 0
                        && (*self->e->wire.arena->node((*self->e->wire.arena->node(nd)).a)).kind == N_VAR
                        && Str::eq(Str::from_char_str((*self->e->wire.arena->node((*self->e->wire.arena->node(nd)).a)).text2), Str::from_char_str(
-                                 "i"))) {
+                                 "i")) => {
                 msg = "the foreach index 'i' is read-only";
-            } else {
+                }
+                _ => {
                 continue;
+                }
             }
             self->e->wire.sup->ps_pop_scope();
             return diag::DiagBanner::sem_error(source::PosNs::new((*self->e->wire.arena->node(nd)).line, 1), msg,
@@ -749,18 +758,24 @@ impl StmtLoop for StmtLoopHost {
         r = 0;
         while (self->e->wire.stream.peek() != T_EOF) {
             if (self->e->wire.stream.peek() == T_PUNCT) {
-                if (self->e->wire.stream.tok_is("(") || self->e->wire.stream.tok_is("[") || self->e->wire.stream.tok_is("{")) {
+                match (1) {
+                    1 if self->e->wire.stream.tok_is("(") || self->e->wire.stream.tok_is("[") || self->e->wire.stream.tok_is("{") => {
                     depth++;
-                } else if (self->e->wire.stream.tok_is(")") || self->e->wire.stream.tok_is("]")
-                           || self->e->wire.stream.tok_is("}")) {
+                    }
+                    1 if self->e->wire.stream.tok_is(")") || self->e->wire.stream.tok_is("]")
+                           || self->e->wire.stream.tok_is("}") => {
                     if (depth > 0) depth--;
-                } else if (self->e->wire.stream.tok_is("..")) {
+                    }
+                    1 if self->e->wire.stream.tok_is("..") => {
                     if (depth == 0) {
                         r = 1;
                         break;
                     }
-                } else if ((self->e->wire.stream.tok_is(",") || self->e->wire.stream.tok_is(";")) && depth == 0) {
+                    }
+                    1 if (self->e->wire.stream.tok_is(",") || self->e->wire.stream.tok_is(";")) && depth == 0 => {
                     break;
+                    }
+                    _ => { }
                 }
             }
             self->e->wire.sup->ps_lex_next();
@@ -839,12 +854,16 @@ impl StmtLoop for StmtLoopHost {
            (`4..8 { $ * $ }`); the two mean the same thing, and neither can be
            confused with a declaration's brace list because `..` was already
            consumed. */
-        if (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("(")) {
+        match (1) {
+            1 if self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("(") => {
             close = ")";
-        } else if (self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("{")) {
+            }
+            1 if self->e->wire.stream.peek() == T_PUNCT && self->e->wire.stream.tok_is("{") => {
             close = "}";
-        } else {
+            }
+            _ => {
             return self->e->wire.sup->ps_fail( "expected '(' or '{' after the range bound");
+            }
         }
         self->e->wire.sup->ps_lex_next();
         save_dollar = self->e->wire.ex->slices.types->dollar_ok;

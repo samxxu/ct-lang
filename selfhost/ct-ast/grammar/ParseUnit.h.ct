@@ -737,8 +737,11 @@ methods PuUnit {
             continue;
         }
         if (pucfg->pe_stream.peek() == T_PUNCT) {
-            if (pucfg->pe_stream.tok_is("{")) depth++;
-            else if (pucfg->pe_stream.tok_is("}") && depth > 0) depth--;
+            match (1) {
+                1 if pucfg->pe_stream.tok_is("{") => { depth++; }
+                1 if pucfg->pe_stream.tok_is("}") && depth > 0 => { depth--; }
+                _ => { }
+            }
         }
         if (depth == 0 && pucfg->pe_stream.peek() == T_PUNCT
             && pucfg->pe_stream.tok_is("=")
