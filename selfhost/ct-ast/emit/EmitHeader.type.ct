@@ -1450,7 +1450,8 @@ pub int write_abi_header( const char *path){
         for (i = 0; i < ns; i++) fprintf(f, "%s;\n", fwd[i]);
         if (ns > 0) fputs("\n", f);
         for (i = 0; i < ne; i++) {
-            if (ekind[i] == 0) {
+            match (1) {
+                1 if ekind[i] == 0 => {
                 fr = lir::LModule::lmod_spell_row(eidx[i]);
                 fprintf(f, "%s %s(", fr->t2, ekey[i]);
                 if (fr->a == 0) fputs("void", f);
@@ -1462,17 +1463,20 @@ pub int write_abi_header( const char *path){
                     if (pr->a == 2 || pr->a == 3) fputs(" *", f);
                 }
                 fputs(");\n", f);
-            } else if (ekind[i] == 1) {
+            }
+                1 if ekind[i] == 1 => {
                 struct AbiMethod *a = program::AbiPlan::get()->abi_plan_at(eidx[i]);
                 fprintf(f, "%s %s(", a->ret, a->cname);
                 if (a->nparams == 0 && a->is_static) fputs("void", f);
                 else EmitHeaderNs::write_sig(f, a);
                 fputs(");\n", f);
-            } else if (ekind[i] == 2) {
+            }
+                1 if ekind[i] == 2 => {
                 const char *tn = btypes[eidx[i] * ABI_BTYPE_STRIDE + esub[i]];
                 const char *fn = ekey[i];
                 fprintf(f, "struct %s *%s(struct %s *self);\n", bobj[eidx[i]], fn, tn);
-            } else if (ekind[i] == 3) {
+            }
+                1 if ekind[i] == 3 => {
                 struct AbiMethod *a = program::AbiPlan::get()->abi_plan_at(bmrow[eidx[i] * ABI_BMETH_STRIDE + esub[i]]);
                 fprintf(f, "%s %s(struct %s *self", a->ret, ekey[i], bobj[eidx[i]]);
                 for (j = 0; j < a->nparams; j++) {
@@ -1480,8 +1484,10 @@ pub int write_abi_header( const char *path){
                     EmitHeaderNs::write_param(f, a->ptype[j], a->pname[j], a->pdim[j], a->pann[j]);
                 }
                 fputs(");\n", f);
-            } else {
-                fprintf(f, "void %s(struct %s *self);\n", ekey[i], bobj[eidx[i]]);
+            }
+                _ => {
+                    fprintf(f, "void %s(struct %s *self);\n", ekey[i], bobj[eidx[i]]);
+                }
             }
         }
         fputs("\n#endif\n", f);
