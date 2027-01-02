@@ -1680,7 +1680,6 @@ impl DeclImplOps for DeclWriter {
                             fputs(");\n", self->ctx->host->env.out);
                         }
                     }
-                    }
                     _ => { }
                     }
                 }
