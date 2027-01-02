@@ -312,7 +312,7 @@ impl StmtLoop for StmtLoopHost {
     int parse_loop(void)
     {
         int s, cnt, hi, body, line, col, cls, bi, nb, vi;
-        int bounds[2];
+        Vec<int> bounds;
         const char *t = "";
         const char *ct = "";
         const char *p;
@@ -380,11 +380,11 @@ impl StmtLoop for StmtLoopHost {
            integer (float/double/void) still compiles, converted to `int`, and
            only warns. A spelling this layer cannot classify stays silent: a
            false positive is worse than a miss. */
-        bounds[0] = cnt;
-        bounds[1] = hi;
+        bounds.set(0, cnt);
+        bounds.set(1, hi);
         nb = (hi == -1) ? 1 : 2;
         for (bi = 0; bi < nb; bi++) {
-            int e = bounds[bi];
+            int e = bounds.get(bi);
             /* `int a[4]` and `int *p` spell the same type string, so only the
                symbol table can tell an array bound apart. */
             vi = -1;

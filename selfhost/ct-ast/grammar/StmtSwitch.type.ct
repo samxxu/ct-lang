@@ -253,8 +253,8 @@ impl StmtSwitch for StmtSwitchHost {
         self->e->slices.switch_->switch_depth = self->e->slices.switch_->switch_depth + 1;
         tail = -1;
         {
-        long case_lo[64];
-        long case_hi[64];
+        Vec<long> case_lo;
+        Vec<long> case_hi;
         int ncase = 0;
         int unsafe_here = 0;
         while (self->e->wire.stream.peek() != T_EOF
@@ -308,13 +308,13 @@ impl StmtSwitch for StmtSwitchHost {
                         if (lo <= hi) {
                             int ci;
                             for (ci = 0; ci < ncase; ci++)
-                                if (lo <= case_hi[ci] && hi >= case_lo[ci])
+                                if (lo <= case_hi.get(ci) && hi >= case_lo.get(ci))
                                     return diag::DiagBanner::sem_error(
                                         source::PosNs::new(lab_line, lab_col),
                                         "duplicate case value", PsUtilNs::path());
                             if (ncase < 64) {
-                                case_lo[ncase] = lo;
-                                case_hi[ncase] = hi;
+                                case_lo.set(ncase, lo);
+                                case_hi.set(ncase, hi);
                                 ncase++;
                             }
                         }
