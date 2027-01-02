@@ -83,7 +83,7 @@ issue，而不是像 R6 那样漏在边界清单之外。**
 | 循环重赋 | 允许 N−1 泄漏，登记 | 必须 0 泄漏 |
 | 实现 | 约 5 条局部发射规则（汇合丢弃 / owner 化键 / 重绑清除 / goto 硬错），~50–80 行 | 需字段级支配 / 别名数据流（新分析） |
 | 周期 | 1 个 DEV 轮次（S） | 估不出边界（T-2 的 L/XL，须再拆） |
-| 对 PH-81/82 | 解锁 PH-81 的入口之一（PH-80 收口；[plan:19](../../docs/planning/pointer-free-phase-plan.md#L19)） | 继续阻塞 |
+| 对 PH-81/82 | 解锁 PH-81 的入口之一（PH-80 收口；[plan:19](https://github.com/samxxu/ct-governance/blob/main/docs/planning/pointer-free-phase-plan.md#L19)） | 继续阻塞 |
 
 ## 2 E1 — 证据（可复制命令 + 原始输出）
 

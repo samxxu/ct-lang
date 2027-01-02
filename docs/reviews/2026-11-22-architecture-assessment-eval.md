@@ -60,7 +60,7 @@ C Shim 一等模式）的判断与仓库实际一致；对证据等级（Renode 
 
 4. **P0「默认构建与严格类型检查边界不清」应改写为「口径需要统一」。**
    机制与 CLI 契约都在（`off` 默认、`warn` 不阻断、`error` 阻断），但
-   [v1-release-plan](../planning/v1-release-plan.md) 第 137 行写“v1-pre 窗口内默认 warn”，
+   [v1-release-plan](https://github.com/samxxu/ct-governance/blob/main/docs/planning/v1-release-plan.md) 第 137 行写“v1-pre 窗口内默认 warn”，
    与“CLI 默认 off”读起来像两个默认值。正确表述应是：
    **CLI 默认 `off`；v1-pre 的 CI/发布门禁以 `warn` 跑；v1.1 S2 再把默认升为 `error`。**
    这是本轮评估里最值得马上修的一条内部一致性问题。

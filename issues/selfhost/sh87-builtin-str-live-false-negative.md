@@ -7,7 +7,7 @@
 | 严重度 | **P1**（`ct` 退 0，`cc` 退 1；影响所有只调用层函数而不写类型名的程序） |
 | 状态 | verified |
 | 锚点 | `v0.63.0`（`369a2606`） |
-| 承诺出处 | [REQ-HW-011](../../docs/planning/hardware-readiness-requirements.md)；[battle/hw-2 判决](../../battle/hw-2/verdict.md)、[D-007](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-007.md) |
+| 承诺出处 | [REQ-HW-011](https://github.com/samxxu/ct-governance/blob/main/docs/planning/hardware-readiness-requirements.md)；[battle/hw-2 判决](../../battle/hw-2/verdict.md)、[D-007](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-007.md) |
 
 ## 现象
 

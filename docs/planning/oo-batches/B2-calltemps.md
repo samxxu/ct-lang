@@ -17,8 +17,8 @@
 
 ## 派工明细（H-03，GLM 2026-12-12；不改冻结字段）
 
-> 批内 DEV-day 合计对齐 [oo-refactor-schedule.md](../oo-refactor-schedule.md) §2 的 7–10。
-> 开工闸门：S1 收口（[s1-closeout.md](../s1-closeout.md) §4 四项完成）后开工；S2-02 依赖 S2-01 签收。
+> 批内 DEV-day 合计对齐 [oo-refactor-schedule.md](https://github.com/samxxu/ct-governance/blob/main/docs/planning/oo-refactor-schedule.md) §2 的 7–10。
+> 开工闸门：S1 收口（[s1-closeout.md](https://github.com/samxxu/ct-governance/blob/main/docs/planning/s1-closeout.md) §4 四项完成）后开工；S2-02 依赖 S2-01 签收。
 
 | ID | 任务 | Owner | effort（DEV-day） | 起止 | 依赖 | verify 命令 | 回滚 |
 | --- | --- | --- | --- | --- | --- | --- | --- |

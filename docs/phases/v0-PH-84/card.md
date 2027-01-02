@@ -16,7 +16,7 @@ version-minor: 84
 > **施工闸门**：v0-PH-83 已收口（`v0.83.3`）；本卡是 v1-pre 的第一步，完成后才进 v0-PH-85。
 > **前置**：[D3 裁定](../../reviews/2026-11-21-v1-campaign-eval.md)（最小 ADT 先行）、
 > [LANG-21](../../../issues/lang/lang-21-minimal-adt-match.md)、
-> [v1 路线 §2.3](../../planning/v1-release-plan.md)。
+> [v1 路线 §2.3](https://github.com/samxxu/ct-governance/blob/main/docs/planning/v1-release-plan.md)。
 > **布局说明**：phase-ID 迁移已执行（DOC-74 / DOC-83，D-019），本卡位于 `docs/phases/v0-PH-84/card.md`。
 
 ## 0 卡片字段（冻结）

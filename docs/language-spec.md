@@ -219,7 +219,7 @@ v1-pre 的 CI/发布门禁在 FP=0 前以 `--check-level=warn` 运行、FP=0 后
 依赖它，夹具 `map_unit_cross` 钉住这个方向）；普通 `.ct` 单元不能被 import（`resolve_import`
 明确拒绝，提示改名 `.h.ct`）。`import a::b;` 由 `-I` 根目录解析到对应单元。
 
-**类型文件家族**（LANG-73 / v1-PH-8 起；迁移执行 [D-36](planning/task-dispatch-2026-12-13.md)）：
+**类型文件家族**（LANG-73 / v1-PH-8 起；迁移执行 [D-36](https://github.com/samxxu/ct-governance/blob/main/docs/planning/task-dispatch-2026-12-13.md)）：
 类型声明四后缀——`.trait.ct`（trait 声明）、`.type.ct`（类型声明：struct/union/enum/typedef）、
 `.h.ct`（历史接口文件，兼容保留）、`.m.ct`（实现单元）。导入解析顺序
 `.trait.ct` → `.type.ct` → `.h.ct` → `.m.ct`；**同基名互斥**：同一包内 `X.h.ct` / `X.type.ct` /
@@ -3047,7 +3047,7 @@ Cache/MPU），仍必须叠加：
 3. **人工审查**——尤其是 Ct 不建模的域：中断上下文、DMA 与 CPU 的可见性、内存屏障；
 4. **运行时验证**——sanitizer（主机侧）、真板上的断言与逻辑分析仪。
 
-这条边界在 `v1-PH-8` 期间由 [REQ-HW-022](planning/hardware-readiness-requirements.md)
+这条边界在 `v1-PH-8` 期间由 [REQ-HW-022](https://github.com/samxxu/ct-governance/blob/main/docs/planning/hardware-readiness-requirements.md)
 明确要求写入；P0 pilot 的验收因此包含 `-Wall -Wextra` 编译与静态分析，见
 [test/hardware/p0](../test/hardware/p0/README.md)。
 

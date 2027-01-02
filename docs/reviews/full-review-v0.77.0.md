@@ -115,7 +115,7 @@
 
 | # | 位置 | 现状 | 实际 | 级别 |
 | --- | --- | --- | --- | --- |
-| D-1 | [docs/planning/typecheck-semantic-plan.md:1](../planning/typecheck-semantic-plan.md#L1) | “规划中 / 未开卡”，基线 v0.65.1，版本位 v0-PH-68…71 | v0-PH-68–71 均已收口（v0.67.0–v0.70.0） | **P1** |
+| D-1 | [docs/planning/typecheck-semantic-plan.md:1](https://github.com/samxxu/ct-governance/blob/main/docs/planning/typecheck-semantic-plan.md#L1) | “规划中 / 未开卡”，基线 v0.65.1，版本位 v0-PH-68…71 | v0-PH-68–71 均已收口（v0.67.0–v0.70.0） | **P1** |
 | D-2 | [docs/README.md:41](../README.md#L41) | 类型检查规划（**未开卡**） | 同上 | **P1** |
 | D-3 | [test/README.md:6](../../test/README.md#L6)、[:18](../../test/README.md#L18) | `ast/errors` 141 个；`ast/` 119 个目录 | 295 个负例；299 个目录 | **P1** |
 | D-4 | [docs/tutorial.md:1903](../tutorial.md#L1903) | “16 个可运行示例” | 52 个示例目录 | **P2** |
@@ -172,7 +172,7 @@
 ### 5.3 phase-ID 迁移被 blocker 挂起
 
 - 主规范 1.17.0 已生效（PN-1…PN-17）；仓库仍用裸 `PH-*`，`docs/planning/phase-id-ledger.md`
-  不存在；[phase-migration-blockers.md](../planning/phase-migration-blockers.md#L5) 明确写
+  不存在；[phase-migration-blockers.md](https://github.com/samxxu/ct-governance/blob/main/docs/planning/phase-migration-blockers.md#L5) 明确写
   “**迁移未开始**；先解决 blocker”。
 - Blocker A（旧 major 的 `version-minor` 偏移）、B（卡路径 `docs/design/` vs `docs/phases/`）、
   C（旧卡缺 `phase-id`/`version-minor`）都需要主规范或用户裁定。

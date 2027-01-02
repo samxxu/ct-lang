@@ -35,7 +35,7 @@ version-minor: 4
 | 代码前置 | `v1.3.8` 收口；S2–S5 窗口 2026-12-11 ～ 12-19 | 已满足（tag `v1.3.8` = `ce630326b`）；S2 仍等 S0 签收 |
 | 阻塞 | 无外部包/硬件依赖 | — |
 
-> 源码队列见 [selfhost 单写者队列](../../planning/selfhost-writer-queue.md)；S0 只读/文档可并行。
+> 源码队列见 [selfhost 单写者队列](https://github.com/samxxu/ct-governance/blob/main/docs/planning/selfhost-writer-queue.md)；S0 只读/文档可并行。
 
 ## 2 任务
 

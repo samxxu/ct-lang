@@ -97,7 +97,7 @@ C 按特性拆还会把跨节约束（如 §4.69＋§4.70 的位置白名单）�
 
 ## 关联
 
-- [v1 路线](../../docs/planning/v1-release-plan.md) §2
+- [v1 路线](https://github.com/samxxu/ct-governance/blob/main/docs/planning/v1-release-plan.md) §2
 - [DOC-86](doc-86-readme-v088-rewrite.md)
 - [DOC-89](doc-89-anchor-validation.md)（通用锚点校验）
 

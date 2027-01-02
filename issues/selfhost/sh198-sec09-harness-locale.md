@@ -19,7 +19,7 @@
 ## 修复方向
 
 - 过滤掉 `ct_runtime.c`，或取样本前 `LC_ALL=C`；
-- 属 `test/**`，[DEV 职责](../../docs/planning/task-dispatch-2026-12-13.md)，不触 bootstrap。
+- 属 `test/**`，[DEV 职责](https://github.com/samxxu/ct-governance/blob/main/docs/planning/task-dispatch-2026-12-13.md)，不触 bootstrap。
 
 ## 验收
 

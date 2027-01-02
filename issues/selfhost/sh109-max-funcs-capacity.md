@@ -6,7 +6,7 @@
 | 定性 | 容量切片（动态增长；v1.1 前落地） |
 | 严重度 | **P1（当前 pre 窗口；不阻塞 v1.0）** |
 | 锚点 | v0.88.0（2026-11-21） |
-| 依据 | [容量提案](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-max-funcs-growth.md)；[v0.88.0 评审](../../docs/reviews/full-review-v0.88.0.md) P1-2；[p88_metrics](../../docs/history/p88_metrics.md) §4 #3；[v1 路线](../../docs/planning/v1-release-plan.md) |
+| 依据 | [容量提案](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-max-funcs-growth.md)；[v0.88.0 评审](../../docs/reviews/full-review-v0.88.0.md) P1-2；[p88_metrics](../../docs/history/p88_metrics.md) §4 #3；[v1 路线](https://github.com/samxxu/ct-governance/blob/main/docs/planning/v1-release-plan.md) |
 | 状态 | verified |
 | 处置证据 | **accepted（2026-11-23 所有者改判：v1.1 前放开固定 512，当前 pre 窗口落地；安全阀 65536 只作 OOM 保护）** |
 
@@ -50,7 +50,7 @@
   2026-11-23 所有者再次改判提前到当前 pre 窗口
 - [v0-PH-88 卡](../../docs/phases/v0-PH-88/card.md) §7.5
 - [p88_metrics](../../docs/history/p88_metrics.md) §4 #3、§5
-- [v1 路线](../../docs/planning/v1-release-plan.md) §1.5 / §2.3
+- [v1 路线](https://github.com/samxxu/ct-governance/blob/main/docs/planning/v1-release-plan.md) §1.5 / §2.3
 
 ## 处置（REV/REQ，2026-11-22）
 

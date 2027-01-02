@@ -7,7 +7,7 @@
 > 本文是**现状测量 + 根因判定 + 口径提案**，不改任何 `selfhost/**` 源码。
 > 与 [selfhost-oo-refactor-analysis](2026-11-30-selfhost-oo-refactor-analysis.md)（怎么拆）互补：
 > 本文管**拆进去的代码用什么范式**；执行载体是 [SH-126](../../issues/selfhost/sh126-selfhost-large-unit-split-backlog.md)（v1.3）。
-> 历史施工记录见 [dogfooding](../planning/dogfooding.md)（S8b，已完成 D1–D6 + R1–R8）。
+> 历史施工记录见 [dogfooding](https://github.com/samxxu/ct-governance/blob/main/docs/planning/dogfooding.md)（S8b，已完成 D1–D6 + R1–R8）。
 
 ## 0 结论先行
 
@@ -19,7 +19,7 @@
    `#define` 3,142、`ct_*` 运行时直调 3,321、`g_*` 全局 1,617、定长数组 1,630、
    libc 字符串/内存函数 1,987、`else if` 619、`malloc`/`free` 562、`goto` 176、`#include` 222。
 2. **但不是"零狗粮"**：S8b 已在三个域真用过 `Vec`/`Result`/`?`/`errdefer`/`match`/函子签名
-   （[dogfooding §3.5–§3.8](../planning/dogfooding.md)），trait/impl/match 也已成规模
+   （[dogfooding §3.5–§3.8](https://github.com/samxxu/ct-governance/blob/main/docs/planning/dogfooding.md)），trait/impl/match 也已成规模
    （47/50/22）。examples（9,366 行）与夹具（25,352 行）里这些能力被密集使用——
    **能力是真的、能用的，只是旗舰代码没有吃**。
 3. **狗粮密度对比是难看的量化**：L2 特征使用密度 selfhost ≈ **1.6 处/千行**，
@@ -118,7 +118,7 @@ examples/夹具证明能力可用，selfhost 证明这些能力在旗舰代码�
 
 ### 4.1 验收口径把狗粮化锁成"等价微替换"
 
-[dogfooding](../planning/dogfooding.md) §1 规则 1：**用户语料生成 C 逐字节不变**（goldens 25/25），
+[dogfooding](https://github.com/samxxu/ct-governance/blob/main/docs/planning/dogfooding.md) §1 规则 1：**用户语料生成 C 逐字节不变**（goldens 25/25），
 规则 2：生成 C 只要求可读；§4 非目标：节点池 `kind` 不改 ADT、不为用特性而用。
 这套口径保护用户，副作用是**任何改变发射产物或布局的范式改写都先天违规**。
 结果 S8b 两轮做完 D1–D6 + R1–R8，`String`/`Map`/`Box`/`Drop` 仍是 0——不是 DEV 偷懒，
@@ -191,8 +191,8 @@ SH-126 每批次（B0–B4）的验收在既有 S1–S9 之外新增两条判据
 
 ## 7 关联
 
-- 施工史与旧基线：[dogfooding](../planning/dogfooding.md)、[s8b-remaining-construction](s8b-remaining-construction.md)
+- 施工史与旧基线：[dogfooding](https://github.com/samxxu/ct-governance/blob/main/docs/planning/dogfooding.md)、[s8b-remaining-construction](s8b-remaining-construction.md)
 - 拆分设计（怎么搬）：[selfhost-oo-refactor-analysis](2026-11-30-selfhost-oo-refactor-analysis.md)、[SH-126](../../issues/selfhost/sh126-selfhost-large-unit-split-backlog.md)
 - 能力缺口：[modern-oo-gap](https://github.com/samxxu/ct-governance/blob/main/docs/modern-oo-gap.md)、[LANG-36](../../issues/lang/lang-36-owning-aggregate-container-elements.md)、[LANG-32](../../issues/lang/lang-32-variadic-methods-and-print-template.md)
-- strict 欠账：REQ-STRICT-1（[requirements-pool](../planning/requirements-pool.md)）、[strict-include-audit](../planning/strict-include-audit.md)
+- strict 欠账：REQ-STRICT-1（[requirements-pool](../planning/requirements-pool.md)）、[strict-include-audit](https://github.com/samxxu/ct-governance/blob/main/docs/planning/strict-include-audit.md)
 - 发版链：[s10-closeout](../phases/v1-PH-2/s10-closeout.md) §13（C20/D1/D3）

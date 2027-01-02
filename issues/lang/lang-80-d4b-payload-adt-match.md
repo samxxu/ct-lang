@@ -24,7 +24,7 @@ ADT/match 语义**。D4a 不是语义完成；当前实测：
 
 本卡是 D4b 的**单一 carrier**，承接 63 个 synthetic cast 的清除路径、payload
 enum/arm 目标与 M2–M5 / Wave 1/2 / E6a 的交叉依赖；不进入 SH-195 当前窗的必须
-完成集合，也不并入 D2 的 18 处 B/C 挂账（D2 已按 [D-84](../../docs/planning/task-dispatch-2026-12-13.md)
+完成集合，也不并入 D2 的 18 处 B/C 挂账（D2 已按 [D-84](https://github.com/samxxu/ct-governance/blob/main/docs/planning/task-dispatch-2026-12-13.md)
 与 D-84 附表收口）。
 
 ## 范围
@@ -33,7 +33,7 @@ enum/arm 目标与 M2–M5 / Wave 1/2 / E6a 的交叉依赖；不进入 SH-195 �
   --print` 的 `synthetic_match_cast` per-domain）与逐处替代路径；目标 `0`。
 - payload ADT/match 语义：`payload_adt_enums≥6`、`payload_match_arms≥50`；
   与 [D-104](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-104.md) (a)/(b) 的 AST Node 冻结、TIR/LIR
-  六行载荷 ADT、M2–M5，以及 [D-78](../../docs/planning/task-dispatch-2026-12-13.md)
+  六行载荷 ADT、M2–M5，以及 [D-78](https://github.com/samxxu/ct-governance/blob/main/docs/planning/task-dispatch-2026-12-13.md)
   Wave 1/2、E6a、[LANG-79](lang-79-adt-match-ergonomics-wave0.md)、
   [LANG-15](lang-15-qualified-enum-member-value.md) 对齐。
 - 度量口径：SH-230/tools 线维护五信号与 pin；本卡不改 63/32/2156/0/0。

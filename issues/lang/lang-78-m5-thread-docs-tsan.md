@@ -39,7 +39,7 @@ memory-model-roadmap M5 阶段：线程文档 + TSan，最轻的一步。原 pro
 
 ## 关联
 
-[memory-model-roadmap](../../docs/planning/memory-model-roadmap.md) M5 ·
+[memory-model-roadmap](https://github.com/samxxu/ct-governance/blob/main/docs/planning/memory-model-roadmap.md) M5 ·
 [thread-language-support.md](../docs/planning/thread-language-support.md) ·
 [LANG-70](lang-70-memory-model-spec.md)（D7）·
 [LANG-62](lang-62-lifetime-diagnostics.md)（M4，前置）

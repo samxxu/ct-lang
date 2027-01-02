@@ -7,7 +7,7 @@
 | 状态 | **verified** |
 | 锚点 | `v1.7.0`，2026-12-11 |
 | 窗口 | M0：12-15～12-17 |
-| 来源 | [MEM-OWN](../../docs/planning/memory-model-roadmap.md) |
+| 来源 | [MEM-OWN](https://github.com/samxxu/ct-governance/blob/main/docs/planning/memory-model-roadmap.md) |
 
 ## 目标
 

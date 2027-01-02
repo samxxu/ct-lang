@@ -7,7 +7,7 @@ version-minor: 67
 
 > **状态：完成**（2026-11-18 收口；`v0.66.0`；R1–R5 全绿，R6 收口）。
 > **依据**：[TEST-21](../../../issues/testing/test21-baremetal-renode-stm32f4.md)、
-> [hardware-readiness-requirements](../../planning/hardware-readiness-requirements.md)（REQ-HW-010/011）。
+> [hardware-readiness-requirements](https://github.com/samxxu/ct-governance/blob/main/docs/planning/hardware-readiness-requirements.md)（REQ-HW-010/011）。
 > **前置**：v0-PH-66 收口（`v0.65.1`）；TEST-21 已在 CI 绿。
 > **纪律**：不收口不 bump；tag 按 6.7 V-7；真机项只登记、不代做。
 
@@ -94,7 +94,7 @@ version-minor: 67
 ## 7 迁移备注
 
 phase-ID 迁移（主规范 1.16/1.17 的 `v0-PH-*`）尚未开始（见
-[phase-migration-blockers](../../planning/phase-migration-blockers.md)）。本卡沿用现有
+[phase-migration-blockers](https://github.com/samxxu/ct-governance/blob/main/docs/planning/phase-migration-blockers.md)）。本卡沿用现有
 legacy 布局 `docs/phases/v0-PH-67/card.md`；迁移启动时按 PN-5 机械改名，不单独预迁移。
 
 ## 8 收口对照表（2026-11-18，v0.66.0）

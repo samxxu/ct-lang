@@ -15,7 +15,7 @@
 | --- | --- |
 | 目标 | 把 C/FFI 调用、映射调用、手工内存、`void *` 解引用、内联 C 收进可搜索的 `unsafe` 边界 |
 | 口径 | `unsafe` 是**调用边界标记**，不是 provenance 检查器/沙箱（memory-model §8.3） |
-| 落点 | 本文件；[blocker-resolution-plan](../planning/blocker-resolution-plan.md) §3 已指向本文件（旧名 `design/unsafe-boundary.md` 作废，不另建第二份） |
+| 落点 | 本文件；[blocker-resolution-plan](https://github.com/samxxu/ct-governance/blob/main/docs/planning/blocker-resolution-plan.md) §3 已指向本文件（旧名 `design/unsafe-boundary.md` 作废，不另建第二份） |
 | 强制面 | **只在 strict 单元**（默认）；`c-boundary = allow` 的包是**单元级审计面**（memory-model §8.2、D-032） |
 | 现状 | 1.x 没有 `unsafe` 关键字；strict 已硬错挡掉大部分 C 出口（见 §9.1 实测） |
 | 签字 | 见 §11；本稿不自签 |
@@ -140,7 +140,7 @@ unsafe int worker_entry(void *context)        /* 函数级：整段是 unsafe �
 
 ## 7 迁移窗与步骤
 
-**7.1 窗口**：按 LANG-63 标准窗。M3 目前是 [MEM-OWN 路线](../planning/memory-model-roadmap.md) 的 **milestone，没有 phase 卡片**；窗口起点 = **M3 开卡时**该 phase 的 `version-minor` 对应版本 `v1.<n>.0`。**M3 未开卡前，窗口起点待定（pre-card）**；开卡时把 `n` 写进 phase 卡片并回填本节。本方案不预设 `n`、也不宣称“机械可查”。旧写法（未标 `unsafe` 的 U1–U3 点）继续可编译但报 warning，**至少保持一个完整 MINOR**；`v2.0.0` 起硬错。2.0 形态今天即可验证：`--unsafe-level=error`。
+**7.1 窗口**：按 LANG-63 标准窗。M3 目前是 [MEM-OWN 路线](https://github.com/samxxu/ct-governance/blob/main/docs/planning/memory-model-roadmap.md) 的 **milestone，没有 phase 卡片**；窗口起点 = **M3 开卡时**该 phase 的 `version-minor` 对应版本 `v1.<n>.0`。**M3 未开卡前，窗口起点待定（pre-card）**；开卡时把 `n` 写进 phase 卡片并回填本节。本方案不预设 `n`、也不宣称“机械可查”。旧写法（未标 `unsafe` 的 U1–U3 点）继续可编译但报 warning，**至少保持一个完整 MINOR**；`v2.0.0` 起硬错。2.0 形态今天即可验证：`--unsafe-level=error`。
 
 **7.2 现有代码怎么标**
 1. 跑 `ct build --unsafe-level=warn`，得到 `W-LANG-002/003/004` 清单（这是唯一迁移清单）。

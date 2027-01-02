@@ -2,7 +2,7 @@
 
 | 项 | 值 |
 | --- | --- |
-| 对象 | [源码审计门禁方案](../planning/selfhost-source-audit-gate.md) vs Ct 特性/现代语法 |
+| 对象 | [源码审计门禁方案](https://github.com/samxxu/ct-governance/blob/main/docs/planning/selfhost-source-audit-gate.md) vs Ct 特性/现代语法 |
 | 输入 | [capabilities.tsv](../capabilities.tsv)、[language-spec](../language-spec.md) §4 |
 | 结论 | 现有审计只覆盖“类型所有权 + 部分 C 风格”；多数 CT 特性没有逐项审计项 |
 

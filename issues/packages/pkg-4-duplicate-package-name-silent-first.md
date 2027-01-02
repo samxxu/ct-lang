@@ -43,7 +43,7 @@ rc=0
 
 - 依赖图内同名包（无论发布方）直接硬错：`ctc: package 'alpha' is required twice: <a> and <b>`。
 - 裸名在索引中对应多个发布方时硬错：`ctc: 'alpha' is ambiguous; write <publisher>/<name>`。
-- 判定见 [SP-013](../../docs/planning/ct-pkg-shared-store-requirements.md)。
+- 判定见 [SP-013](https://github.com/samxxu/ct-governance/blob/main/docs/planning/ct-pkg-shared-store-requirements.md)。
 
 ## 交叉引用
 

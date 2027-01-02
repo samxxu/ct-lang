@@ -6,7 +6,7 @@
 | 定性 | 迁移决策（主规范裁定 blocker A/B；本仓执行） |
 | 严重度 | **P1（v1.0 发布，Tier 2）** |
 | 锚点 | v0.88.0（2026-11-21） |
-| 依据 | [v0.88.0 评审](../../docs/reviews/full-review-v0.88.0.md) P1-3；[phase 迁移 blocker](../../docs/planning/phase-migration-blockers.md)；主规范 1.17.0 PN-1…PN-17 |
+| 依据 | [v0.88.0 评审](../../docs/reviews/full-review-v0.88.0.md) P1-3；[phase 迁移 blocker](https://github.com/samxxu/ct-governance/blob/main/docs/planning/phase-migration-blockers.md)；主规范 1.17.0 PN-1…PN-17 |
 | 状态 | verified |
 | 处置证据 | **延后（2026-11-22，REV）**：D-019 已裁定 A/B/C 并冻结执行时点；迁移于 `v1-PH-0` 开卡前一次原子完成，本轮不做 |
 | blocked-by | 执行触发：`v1-PH-0` 开卡前（主规范裁定已由 [D-019](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-019.md) 给出；负责人 REQ/DEV） |
@@ -49,8 +49,8 @@
 ## 关联
 
 - [v1-readiness-1 判决](../../battle/v1-readiness-1/verdict.md)（Tier 2）
-- [phase 迁移 blocker](../../docs/planning/phase-migration-blockers.md)
-- [v1 路线](../../docs/planning/v1-release-plan.md) §2.3
+- [phase 迁移 blocker](https://github.com/samxxu/ct-governance/blob/main/docs/planning/phase-migration-blockers.md)
+- [v1 路线](https://github.com/samxxu/ct-governance/blob/main/docs/planning/v1-release-plan.md) §2.3
 
 ## 复核与延后（2026-11-22，REV）
 

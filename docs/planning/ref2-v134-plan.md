@@ -13,15 +13,15 @@
 | 退出判据 | E6-1…E6-4（§4） |
 | 版本 | **`1.3.4`（已发布，2026-12-07，tag `v1.3.4` → `dce379156`）** |
 | 依据 | [D-052](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-052.md) · [D-053](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-053.md) · [D-054](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-054.md) · [D-045](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-045.md) §4 · [D-040](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-040.md) D3 · [生成头收窄记录](../reviews/2026-12-07-ref1-opaque-externals.md) · [SH-126](../../issues/selfhost/sh126-selfhost-large-unit-split-backlog.md) |
-| 前身 | [REF-1 卡](ref1-workstream.md) §2.1（W9–W12 与 E5-8 已于 2026-12-07 移出）· [REF-1 路线](selfhost-refactor-roadmap.md) |
+| 前身 | [REF-1 卡](https://github.com/samxxu/ct-governance/blob/main/docs/planning/ref1-workstream.md) §2.1（W9–W12 与 E5-8 已于 2026-12-07 移出）· [REF-1 路线](https://github.com/samxxu/ct-governance/blob/main/docs/planning/selfhost-refactor-roadmap.md) |
 
 > **状态口径**：W9 完成 ADR 与基线（[D-054](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-054.md)，2026-12-07）；
 > W10 完成 registry 归 host 与真 `symbols_new`（2026-12-07）；W11 完成 74 入口→9 session
 > facade 与 6 记录方法收口（2026-12-07，`--externals` 90→10）；**W12 完成工具 cap/基线、
 > D-052/D-053 例外移除、全量 DoD 与 v1.3.4 版本落点（2026-12-07）**。
-> REF-1 的完成口径见 [REF-1 卡](ref1-workstream.md)、
+> REF-1 的完成口径见 [REF-1 卡](https://github.com/samxxu/ct-governance/blob/main/docs/planning/ref1-workstream.md)、
 > [D-052](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-052.md) 与 [D-053](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-053.md)；W12 证据见
-> [W12 报告](ref2-w12-report.md)。
+> [W12 报告](https://github.com/samxxu/ct-governance/blob/main/docs/planning/ref2-w12-report.md)。
 
 ## 0 卡片字段（冻结）
 
@@ -51,7 +51,7 @@ E5-8 在本文件重编为 E6-1…E6-4，REF-1 的 E5-1…E5-7 不变。
 
 | # | 条件 | 判据 |
 | --- | --- | --- |
-| 1 | REF-1 完成记录已入库（带 D-052/D-053 例外） | [REF-1 卡](ref1-workstream.md) §9 的记录；D-052/D-053 状态 accepted |
+| 1 | REF-1 完成记录已入库（带 D-052/D-053 例外） | [REF-1 卡](https://github.com/samxxu/ct-governance/blob/main/docs/planning/ref1-workstream.md) §9 的记录；D-052/D-053 状态 accepted |
 | 2 | 基线可复跑 | `HEAD` 的 `--externals` 记录 Lexer 6 / Arena 5 / Symbols 112；`--opaque` 6/1/9；`--two-instance` 25 |
 | 3 | W9 先行 | W9 的 ADR accepted 前，W10 不得开工；W10 前，W11 不得开工。**D-054 已于 2026-12-07 accepted，W10 的进入条件只剩本表第 1/2/4/5 条**；W10/W11 的开工仍需逐波红证，不由 W9 代签 |
 | 4 | 版本不预留 | `v1.3.4` 只是“下一个可用 patch”的候选；issues fix 可先用 patch 并顺延 |
@@ -67,7 +67,7 @@ E5-8 在本文件重编为 E6-1…E6-4，REF-1 的 E5-1…E5-7 不变。
 | W9 | **完成（2026-12-07）**：替代 SH-126 B3 的设计 ADR [D-054](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-054.md)：表句柄/会话取代“每方法一个 `pub` 入口”；冻结回滚边界、112 基线、10 facade 映射与 1,565 调用点清单 | D-054 accepted；`test/ref1/check_ref2_w9.py` rc=0（112/25/`sym_layout` 与 10 facade 在案）；W10 的 registry 所有权写清；W9 未改源码/版本 | S | `no-test: 纯文档 ADR + 基线夹具，无可执行行为（T-7 例外，ARCH/EDITOR 记录式 2026-12-07 签；REVIEW 自然人在线待）` |
 | W10 | **完成（2026-12-07）**：22 个全局 registry → `Symbols.registries`（`TmplReg`/`InstReg`/`ImplReg`/`AdtReg` 四个 ≤10 方法记录）；`symbols_new` + 内部 `sym_host_free`（不新增头文件入口）；299 处 registry 调用改走 `sym_adt_of(sym)->regs`；10 处外部 `symbols_get` 线程化后删除旧槽位 | `--two-instance` 29 行（新增 4 个 registry 夹具）；5 个真实夹具两实例并存且行表不别名；`--externals` W10 后 90（D-052 基线由 112 下调为 90；只降不升）（22 registry 移除 + `symbols_new` 净 0）；REF-1 159 passed | M | `test(ref2): W10 红`（基线 `95466bc55`）+ 实现提交；负例（同址/只构造一个）在 `module_check --selftest` 红 |
 | W11 | **完成（2026-12-07）**：74 个角色入口按表迁移（scope/type/fn/adt/alias…，B1–B6）＋ 6 个零调用记录方法去 `pub`；1,565 处角色调用 / 40 单元 | 每表红/绿、可单独 revert；旧 9 个 `sym_*_of` 由 9 个 session facade 同批替换；`--externals` Symbols 由 90 单调降到 **10**（E6-3） | M（按表切 S） | 每表先红（旧入口未迁/计数不降），再绿（调用点清零/计数下降）；不得整批重写 |
-| W12 | **完成（2026-12-07）**：工具/夹具/D-045/J-1/REF-1/REF-2 收口；全量 DoD；`--externals` cap 10 + 只降不升基线；`parse_record_def` 251→227 | `--externals` 6/5/10；`--two-instance` 30 / 6 真构造；check-all 10 / seed 两轮 / goldens / J-7 / REF-1 / pkg / sanitizer 全绿 | M | 按 W10/W11 的红证继承；W12 红证见 §3.6 / [W12 报告](ref2-w12-report.md) |
+| W12 | **完成（2026-12-07）**：工具/夹具/D-045/J-1/REF-1/REF-2 收口；全量 DoD；`--externals` cap 10 + 只降不升基线；`parse_record_def` 251→227 | `--externals` 6/5/10；`--two-instance` 30 / 6 真构造；check-all 10 / seed 两轮 / goldens / J-7 / REF-1 / pkg / sanitizer 全绿 | M | 按 W10/W11 的红证继承；W12 红证见 §3.6 / [W12 报告](https://github.com/samxxu/ct-governance/blob/main/docs/planning/ref2-w12-report.md) |
 
 ### 3.1 波内切分原则
 
@@ -174,7 +174,7 @@ E5-8 在本文件重编为 E6-1…E6-4，REF-1 的 E5-1…E5-7 不变。
 - **版本**：`CTC_VERSION` 1.3.4；seed 由 `selfhost/gen-seed.sh` 两轮逐字节重生成；
   tag/push 未做。
 - **全量门禁**：`check-all` 10 道 / seed 两轮 / goldens / pkg / security / sanitizer /
-  J-7 / REF-1 的逐项原始输出见 [W12 报告](ref2-w12-report.md)。
+  J-7 / REF-1 的逐项原始输出见 [W12 报告](https://github.com/samxxu/ct-governance/blob/main/docs/planning/ref2-w12-report.md)。
 
 ## 4 退出判据
 
@@ -183,7 +183,7 @@ E5-8 在本文件重编为 E6-1…E6-4，REF-1 的 E5-1…E5-7 不变。
 | E6-1 | W9：替代 SH-126 B3 的 ADR accepted；表句柄/会话设计、registry 所有权、回滚边界、112 基线在案 | [D-054](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-054.md) 存在且 `签收:` 非空；`sym_layout_check` 新口径在 D-054 §6 冻结（W11 落地并附负例；W9 的 `--check` 仍按旧口径 rc=0）；基线记录 112/25/6-5-9；`python3 test/ref1/check_ref2_w9.py` rc=0 |
 | E6-2 | W10：22 个 registry 由 host/session 持有；真双实例可并存；单实例回归不变 | 两实例独立状态夹具；`--two-instance` 真构造；单实例 seed/goldens 不变；负例（同址/只构造一个）红；`--externals` 112→90 |
 | E6-3 | W11：74 个角色入口迁移完成；1,565 处角色调用清零；6 个记录方法去 `pub`；`--externals` Symbols **10** | 每表红/绿清单（B1–B6）；`python3 tools/module_check.py --externals --leaves Lexer,Arena,Symbols` 6/5/**10** |
-| E6-4 | W12：工具/夹具/D-045/J-1/REF-1/REF-2 收口；全量 DoD 绿 | **✅ 通过（2026-12-07）**：`--externals` 6/5/10（cap 10 + `tools/ref1-externals-baseline.tsv`）；`--two-instance` 30/6 真构造；`check-all` 10 道；`check-seed` 两轮；goldens；J-7 3/3；REF-1；pkg；sanitizer；证据见 [W12 报告](ref2-w12-report.md) |
+| E6-4 | W12：工具/夹具/D-045/J-1/REF-1/REF-2 收口；全量 DoD 绿 | **✅ 通过（2026-12-07）**：`--externals` 6/5/10（cap 10 + `tools/ref1-externals-baseline.tsv`）；`--two-instance` 30/6 真构造；`check-all` 10 道；`check-seed` 两轮；goldens；J-7 3/3；REF-1；pkg；sanitizer；证据见 [W12 报告](https://github.com/samxxu/ct-governance/blob/main/docs/planning/ref2-w12-report.md) |
 
 > **E5-8 的归属**：REF-1 的 E5-8（G1 后尾波全绿）已于 2026-12-07 移出，
 > 按上表拆为 E6-1…E6-4；REF-1 的 E5-1…E5-7 不变，D-052/D-053 的例外写进 REF-1 完成记录。
@@ -228,7 +228,7 @@ E5-8 在本文件重编为 E6-1…E6-4，REF-1 的 E5-1…E5-7 不变。
 
 ## 9 关联
 
-- [REF-1 卡](ref1-workstream.md) · [REF-1 路线](selfhost-refactor-roadmap.md) · [REF-1 方案](selfhost-refactor-plan.md)
+- [REF-1 卡](https://github.com/samxxu/ct-governance/blob/main/docs/planning/ref1-workstream.md) · [REF-1 路线](https://github.com/samxxu/ct-governance/blob/main/docs/planning/selfhost-refactor-roadmap.md) · [REF-1 方案](https://github.com/samxxu/ct-governance/blob/main/docs/planning/selfhost-refactor-plan.md)
 - [D-052](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-052.md) · [D-053](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-053.md) · [D-054](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-054.md) · [D-045](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-045.md) · [D-040](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-040.md)
 - [生成头收窄记录](../reviews/2026-12-07-ref1-opaque-externals.md) · [R6-2d 报告](../reviews/2026-12-07-ref1-full-rev.md) · [R6-2c REV](../reviews/2026-12-07-ref1-completion-rev.md)
-- [SH-126](../../issues/selfhost/sh126-selfhost-large-unit-split-backlog.md) · [J-1 spec](ref1-j1-spec.md)
+- [SH-126](../../issues/selfhost/sh126-selfhost-large-unit-split-backlog.md) · [J-1 spec](https://github.com/samxxu/ct-governance/blob/main/docs/planning/ref1-j1-spec.md)

@@ -5,9 +5,9 @@
 | 模块 | selfhost 语义层（Symbols 大表 / 命名构建 / 判别式） |
 | 严重度 | P2（AI 语料 C 味最大存量；以 SH-194 棘轮冻结防恶化） |
 | 状态 | **verified** |
-| 触发 | **S7 后队列（2027-07-06 起与 LANG-62 实施并列定序）**；M0 签收 / C0 复核时排窗（[D-095](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-095.md)）；定序已并入 [S7 后队列定序草案](../../docs/planning/post-oo-queue-ordering.md) P3 波次（D4→D3→D2） |
+| 触发 | **S7 后队列（2027-07-06 起与 LANG-62 实施并列定序）**；M0 签收 / C0 复核时排窗（[D-095](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-095.md)）；定序已并入 [S7 后队列定序草案](https://github.com/samxxu/ct-governance/blob/main/docs/planning/post-oo-queue-ordering.md) P3 波次（D4→D3→D2） |
 | 锚点 | `17deab1cd`，2026-12-13 |
-| 来源 | [dogfooding.md](../../docs/planning/dogfooding.md) §3.6 剩余 + 独立分析报告建议一 |
+| 来源 | [dogfooding.md](https://github.com/samxxu/ct-governance/blob/main/docs/planning/dogfooding.md) §3.6 剩余 + 独立分析报告建议一 |
 
 ## 范围（2026-12-14 评审 DG-16 刷新，锚点 `68c345c71`）
 
@@ -18,20 +18,20 @@
 
 ## 排期裁定（USER 2026-12-13；2026-12-16 按前移预案提前）
 
-不挤占已批准窗口；**正式窗 03-09～04-24**（2026-12-16 撞车修正：初版 02-23～04-10 与 1 月已批准窗（SH-170～174/LANG-65/SH-189，02-07～08 止）双重订占，为 LANG-73 迁移批次（02-09～03-06）让位顺延——见 [定序](../../docs/planning/post-oo-queue-ordering.md) 撞车修正注记）——D4（03-09 起）→ D3（按模块切片）→ D2（压轴，依赖 SH-201 01-13～16 快赢包内先清）。与 [SH-194](sh194-libc-ratchet-gate.md) 棘轮配合——存量冻结、增量有序清。
+不挤占已批准窗口；**正式窗 03-09～04-24**（2026-12-16 撞车修正：初版 02-23～04-10 与 1 月已批准窗（SH-170～174/LANG-65/SH-189，02-07～08 止）双重订占，为 LANG-73 迁移批次（02-09～03-06）让位顺延——见 [定序](https://github.com/samxxu/ct-governance/blob/main/docs/planning/post-oo-queue-ordering.md) 撞车修正注记）——D4（03-09 起）→ D3（按模块切片）→ D2（压轴，依赖 SH-201 01-13～16 快赢包内先清）。与 [SH-194](sh194-libc-ratchet-gate.md) 棘轮配合——存量冻结、增量有序清。
 
 ## 验收
 
-- D2：按 [D-83](../../docs/planning/task-dispatch-2026-12-13.md) 射程——A 档元素数组容器化清零；B 档按 [D-104](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-104.md) / M2–M5 挂账，C 档字节缓冲归 D3/Str 线；挂账位点 tagged-exception，SH-230 度量同步（2026-12-26 D-83；battle A 的绝对归零口径已被其修订）；
+- D2：按 [D-83](https://github.com/samxxu/ct-governance/blob/main/docs/planning/task-dispatch-2026-12-13.md) 射程——A 档元素数组容器化清零；B 档按 [D-104](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-104.md) / M2–M5 挂账，C 档字节缓冲归 D3/Str 线；挂账位点 tagged-exception，SH-230 度量同步（2026-12-26 D-83；battle A 的绝对归零口径已被其修订）；
 - D3：`snprintf` 归零（SH-194 口径），命名输出逐字节不变；
 - D4：**D4a 源码形态**——判定核心改 `match`（16 域 `switch=0`）、行为不变、seed 两轮逐字节、`check-all` 绿；**D4b 载荷 ADT/match 语义未完成**（`synthetic_match_cast=63`、`payload_adt_enums=0`、`payload_match_arms=0`），由 [LANG-80](../lang/lang-80-d4b-payload-adt-match.md) 承接（[D-109](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-109.md) C′）。
 
 ## D-83 射程裁定（2026-12-26，USER 批）
 
-- D2 射程改为**元素数组**（`Vec<T>` 语义等价的增长点）；字节缓冲增长归 D3/Str 线；Arena 池本体按 [D-104](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-104.md) 永久射程外；TIR/LIR/Symbols stride 池行挂 M2–M5。裁定全文见 [task-dispatch D-83](../../docs/planning/task-dispatch-2026-12-13.md) 与 [dogfooding §2 D2 行](../../docs/planning/dogfooding.md)。
+- D2 射程改为**元素数组**（`Vec<T>` 语义等价的增长点）；字节缓冲增长归 D3/Str 线；Arena 池本体按 [D-104](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-104.md) 永久射程外；TIR/LIR/Symbols stride 池行挂 M2–M5。裁定全文见 [task-dispatch D-83](https://github.com/samxxu/ct-governance/blob/main/docs/planning/task-dispatch-2026-12-13.md) 与 [dogfooding §2 D2 行](https://github.com/samxxu/ct-governance/blob/main/docs/planning/dogfooding.md)。
 - A 档 14 处（D-83 列举）：StmtSwitch:133、Diag:165、Module:2759/2780/2806、PkgStore:371、Pkg:353/614、PkgMeta:249、SymbolsTypeText:350/390、ExprCallCheck:323、Parser:969/4329 → DEV 逐文件红→绿。
 - 进度：A 已清 14（StmtSwitch 切片㉛、PkgStore 切片㉜、Diag 切片㉝、PkgMeta 切片㉞、Pkg seen 切片㉟、Parser seg 切片㊱、Pkg rows 切片㊲、Parser pend_fields 切片㊳、ExprCallCheck 切片㊴、Module incdirs 切片㊵、Module depu 切片㊶、SymbolsTypeText text rows 切片㊷、SymbolsTypeText rows_pool 切片㊸、Module units 表切片㊹）→ **A 余 0**；全树 `realloc` 18。
-- **B/C 挂账已核定（2026-12-27 [D-84](../../docs/planning/task-dispatch-2026-12-13.md)）**：A 档 14 处全清（切片㊹，`29c342818`）；实测余 **18 处** = D-83 **显式** B6 + C10 + **D-83 漏列 2 处**（`Module.h.ct:2792`〔原 :2802，行号随 A 档切片偏移〕、`PkgIndex.type.ct:44`——均为定宽文本列）；机器标签 **B7/C11 = 18**（B7 含 Module，C11 含 PkgIndex）；tagged-exception（`ct-d2` 站点标签）+ hybrid libc-ratchet 已随切片㊺ 落地（分支 `issue/sh195-d2-tagging`）。
+- **B/C 挂账已核定（2026-12-27 [D-84](https://github.com/samxxu/ct-governance/blob/main/docs/planning/task-dispatch-2026-12-13.md)）**：A 档 14 处全清（切片㊹，`29c342818`）；实测余 **18 处** = D-83 **显式** B6 + C10 + **D-83 漏列 2 处**（`Module.h.ct:2792`〔原 :2802，行号随 A 档切片偏移〕、`PkgIndex.type.ct:44`——均为定宽文本列）；机器标签 **B7/C11 = 18**（B7 含 Module，C11 含 PkgIndex）；tagged-exception（`ct-d2` 站点标签）+ hybrid libc-ratchet 已随切片㊺ 落地（分支 `issue/sh195-d2-tagging`）。
 
 ### D2 挂账台账附表（2026-12-27 D-84 核定，USER 批）
 

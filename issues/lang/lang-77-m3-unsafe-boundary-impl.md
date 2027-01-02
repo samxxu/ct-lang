@@ -54,7 +54,7 @@ USER 8 项 D1–D8 确认，REV 终审 `0c2efc14d`），但 1.x 尚未实现：�
 
 [LANG-71](lang-71-unsafe-boundary.md)（设计 verified，本卡实施）·
 [LANG-70](lang-70-memory-model-spec.md)（memory-model §8）·
-[memory-model-roadmap](../../docs/planning/memory-model-roadmap.md) M3 ·
+[memory-model-roadmap](https://github.com/samxxu/ct-governance/blob/main/docs/planning/memory-model-roadmap.md) M3 ·
 [LANG-62](lang-62-lifetime-diagnostics.md)（M4，依赖 M3）
 
 ## 处置（DEV，2027-01-01）

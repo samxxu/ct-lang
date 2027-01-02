@@ -24,7 +24,7 @@
 | 契约 v1 | [ct-pkg-get-contract.md](../planning/ct-pkg-get-contract.md) 已是两端规范文本（I1–I12、制品、命令、校验矩阵、归属） | 约七成已存在，应补齐而非另立文档 |
 | 索引六字段 / 五字段兼容 | [ct-pkg-index.md](../ct-pkg-index.md) 已写；契约 §3.2 已写 | 已覆盖，需按 D-014 第 5 条改旧行行为 |
 | digest 算法 | 契约 I6 有文字定义 | **缺伪代码与测试向量**，本轮补齐 |
-| `ct pkg check` | 只承诺 **PK-1/2/5/8**（[D-010](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-010.md)、[SH-80](../../issues/selfhost/sh80-pkg-check-criteria-narrow.md)、[post-58 计划](../planning/post-58-phase-sequence.md)） | 提案“覆盖全部”是需求变更，按 D-014 第 2 条先做归属矩阵 |
+| `ct pkg check` | 只承诺 **PK-1/2/5/8**（[D-010](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-010.md)、[SH-80](../../issues/selfhost/sh80-pkg-check-criteria-narrow.md)、[post-58 计划](https://github.com/samxxu/ct-governance/blob/main/docs/planning/post-58-phase-sequence.md)） | 提案“覆盖全部”是需求变更，按 D-014 第 2 条先做归属矩阵 |
 | 发布/索引脚本 | 归 `ct-pkg/index`；[ct-pkg](../ct-pkg.md) §5 明确不进 `ct` 二进制 | 提案第 2 节推翻现状，按 D-014 第 1 条维持 B′ |
 | CI 二进制 | 当前 `install.sh` 拉源码构建；无 Linux x64 产物流水线 | 真缺口，按 D-014 第 6 条做最小产物 |
 

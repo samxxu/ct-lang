@@ -2,7 +2,7 @@
 
 > 中文。REQ 起草 2026-11-28，卡号 `S8B-REM-1`，锚点 `5718c88e`。
 > 依据：[卡 §2 S8b](../phases/v1-PH-2/card.md)、[卡 §6 E-V3-9b](../phases/v1-PH-2/card.md)、
-> [dogfooding](../planning/dogfooding.md) §1–§3.6、[S10 收口清单](../phases/v1-PH-2/s10-closeout.md) O-2。
+> [dogfooding](https://github.com/samxxu/ct-governance/blob/main/docs/planning/dogfooding.md) §1–§3.6、[S10 收口清单](../phases/v1-PH-2/s10-closeout.md) O-2。
 > 所有者 2026-11-28 裁定：**按方案 A 补完剩余项**（不做"整体 deferred"）。
 
 ## 1 范围

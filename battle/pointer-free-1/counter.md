@@ -34,8 +34,8 @@ $ grep -n "int a\[\]" test/ast/132_foreach_array_values/prog.ct | head -1
 
 ## E2 — 锚点（含不利于己方）
 
-- 有利于 B：[v1-release-plan.md:23](../../docs/planning/v1-release-plan.md#L23)、
-  [:61-64](../../docs/planning/v1-release-plan.md#L61-L64)（冻结/行为保持）；
+- 有利于 B：[v1-release-plan.md:23](https://github.com/samxxu/ct-governance/blob/main/docs/planning/v1-release-plan.md#L23)、
+  [:61-64](https://github.com/samxxu/ct-governance/blob/main/docs/planning/v1-release-plan.md#L61-L64)（冻结/行为保持）；
   [Str.h.ct:18](../../lib/core/Str.h.ct#L18)（`Str` 属 std）；
   [exprs.ct:13](../../examples/c-superset/s01_switch/exprs.ct#L13)（`out` 是标识符）；
   [time_t.ct:26](../../examples/c-superset/s19_header_typenames/time_t.ct#L26)（`ref` 是标识符）；

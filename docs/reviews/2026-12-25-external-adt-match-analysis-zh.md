@@ -68,7 +68,7 @@
 2. **复合字面量仪式 + 主表达式 bug**：
    - 包装 `int` 必须写 `match ((NodeKind){ .tag = k })`。
    - **`match` 主表达式不能内嵌方法调用**（SH-195 D4 切片②：`top_decl` 被迫先写 `k = (*ar->node(n)).kind;`）。
-   - **`self` 在复合字面量内不会被改写为 `_self`**（[dogfooding.md §3.6 L152](../planning/dogfooding.md#L152)），凡是对 `self` 的字段做 match 都被迫引入临时局部变量。
+   - **`self` 在复合字面量内不会被改写为 `_self`**（[dogfooding.md §3.6 L152](https://github.com/samxxu/ct-governance/blob/main/docs/planning/dogfooding.md#L152)），凡是对 `self` 的字段做 match 都被迫引入临时局部变量。
 3. **`match` 臂内不能 `break` → 被迫 `goto` 爆炸**：D4 切片⑪（提交 `1b0170bce`）转换 `TBuilder::type_of` 的 21 臂 `switch` 时，12 个通向共享尾代码的 `break;` 不得不改写成 **`11` 个 `goto fall;`**（`TBuilder` 的 `goto` 计数从 **`3` → `14`**，还触发 CI 基线重 pin `33bd0e318`！）。
 4. **单元变体语法沉重 + 死尾 return**：
    - 每个单元变体必须同时写全 enum 名与空括号：`LExprKind.LE_FIELD() | LExprKind.LE_ARROW() | ...`（[LirPrint.type.ct:824](../../selfhost/ct-ast/emit/LirPrint.type.ct#L824) 把 12 个全限定名挤在 250 字符的一行里）。

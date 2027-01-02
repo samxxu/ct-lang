@@ -47,7 +47,7 @@ v0-PH-87 §3.3 的两项条件由 v0-PH-88 承接为
 | 7 | dogfood 10 条同一类 FP（`T a[]`） | SH-108 立案（工作树，待提交） | 由 REQ 处理 |
 | 8 | M1 精细切分（纯移动） | v1.1 S1 | v1.0 发布后 |
 | 9 | A 默认强制（strict 编译路径） | v1.1 S2 | v1.0 发布后 |
-| 10 | 阶段 ID 迁移（legacy `PH-*` → `v0-PH-*`） | 迁移 blocker 解除后 | 见 [phase-migration-blockers](../planning/phase-migration-blockers.md) |
+| 10 | 阶段 ID 迁移（legacy `PH-*` → `v0-PH-*`） | 迁移 blocker 解除后 | 见 [phase-migration-blockers](https://github.com/samxxu/ct-governance/blob/main/docs/planning/phase-migration-blockers.md) |
 
 ## 4 总门禁
 

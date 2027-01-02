@@ -61,8 +61,8 @@
 | UTF-16 类型对 `U16String` / `U16Str`：`core::utf16` 规范名、仅显式工厂、自有 8 字节头、无 `ct_str_*` 基座 | 冻结中 | REQ + ADR 或 battle（涉及所有权/布局必须 ADR） | v1.2.0 起；根拼写与旧别名清理窗口关闭后收敛 | spec §4.70；[lib/core](../lib/core/README.md)；[Phase 80](../battle/phase80-retain-scope-1/verdict.md) |
 | 内建 trait（`Drop` / `Handback`）的可见声明显性化 | 已冻结 | REQ + ADR；不得引入 vtable/vptr | v1.2.0 起 | spec §4.56、§4.40；[LANG-23](../issues/lang/lang-23-builtin-trait-declarations.md) |
 | 非 immortal `Str` 视图存入容器的 lint（warn 级） | 已冻结 | REQ + ADR；先 warn，不升硬错；v1.1 已实现（compile/build warning，`ct check` error） | v1.2.0 起 | spec §4.70；[LANG-22](../issues/lang/lang-22-nonimmortal-view-store-lint.md) |
-| 编译器内部分层：ct-ast 安装入口 + `bootstrap/ct-ast` 冻结 seed（L0/L1/L2 已于 SH-119 退役，仅附录追溯） | 1.0 前可改 | REQ 开 issue；语义不变的不需 ADR | 已收口（SH-119，v1.2.0） | spec §1.1、附录 A；[v1 路线](planning/v1-release-plan.md) §2 |
-| A 检查的默认值（`--check-level` 默认 off/warn/error） | 1.0 前可改 | REQ + ADR（产品契约） | **SH-115 起默认 `warn`；v1-PH-1 S3 起默认 `error`**（FP=0 证据 [SH-118](../issues/selfhost/sh118-full-corpus-fp-zero.md)；`off` 保留逃生，单提交可回退） | spec §1、§4.53；[SH-115](../issues/selfhost/sh115-b-plus-strengthening.md)、[v1 路线](planning/v1-release-plan.md) §2.4 |
+| 编译器内部分层：ct-ast 安装入口 + `bootstrap/ct-ast` 冻结 seed（L0/L1/L2 已于 SH-119 退役，仅附录追溯） | 1.0 前可改 | REQ 开 issue；语义不变的不需 ADR | 已收口（SH-119，v1.2.0） | spec §1.1、附录 A；[v1 路线](https://github.com/samxxu/ct-governance/blob/main/docs/planning/v1-release-plan.md) §2 |
+| A 检查的默认值（`--check-level` 默认 off/warn/error） | 1.0 前可改 | REQ + ADR（产品契约） | **SH-115 起默认 `warn`；v1-PH-1 S3 起默认 `error`**（FP=0 证据 [SH-118](../issues/selfhost/sh118-full-corpus-fp-zero.md)；`off` 保留逃生，单提交可回退） | spec §1、§4.53；[SH-115](../issues/selfhost/sh115-b-plus-strengthening.md)、[v1 路线](https://github.com/samxxu/ct-governance/blob/main/docs/planning/v1-release-plan.md) §2.4 |
 | spec 结构（是否拆分、目录与锚点） | 1.0 前可改 | REQ 开 issue；结构不动语义 | v1.1 起 | spec §0 目录；[DOC-88](../issues/docs/doc-88-spec-split-decision.md) |
 | README / tutorial 的结构与示例 | 1.0 前可改 | REQ 开 issue；事实修正不需 ADR | 持续 | spec 不覆文档结构；[DOC-86](../issues/docs/doc-86-readme-v088-rewrite.md)、[DOC-90](../issues/docs/doc-90-tutorial-string-slice-chapters.md) |
 | phase-ID 迁移（旧编号 → `v1-PH-*`） | 1.0 前可改 | REQ 开 issue；历史记录不改写 | v1.0 发布前 | spec 不覆治理面；[DOC-83](../issues/docs/doc-83-phase-id-migration-decision.md) |
@@ -92,7 +92,7 @@
 | --- | --- | --- |
 | `box` → `Box` 规范拼写、`box_*` → `Box_*` 生成符号 | 生成 C 命名契约 v1.0 起冻结；之后再改只能加别名 | [LANG-24](../issues/lang/lang-24-box-pascalcase-rename.md) |
 | `lib/std` → `lib/core` 目录（Stage 1，迁移已落地）+ `namespace core` / `core::*`（Stage 2，已落地；C 符号兼容窗内保持根拼写） | 目录与加载键属于构建契约；命名空间是生成物可见变更 | [DOC-87](../issues/docs/doc-87-lib-core-rename.md) |
-| v1.0 冻结时点 | 所有 `冻结中` 条目必须在此之前收敛或转入 `已冻结` | [v1 路线](planning/v1-release-plan.md) §1.5 |
+| v1.0 冻结时点 | 所有 `冻结中` 条目必须在此之前收敛或转入 `已冻结` | [v1 路线](https://github.com/samxxu/ct-governance/blob/main/docs/planning/v1-release-plan.md) §1.5 |
 
 ## 5. 变更本清单
 

@@ -96,7 +96,7 @@ test/pkg/fixtures/thirdparty/
 
 ## 关联
 
-- [D-014](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-014.md)、[PKG-13](pkg-13-legacy-five-field-row-hard-error.md)、[v1 路线 §1.5](../../docs/planning/v1-release-plan.md#L57-L71)
+- [D-014](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-014.md)、[PKG-13](pkg-13-legacy-five-field-row-hard-error.md)、[v1 路线 §1.5](https://github.com/samxxu/ct-governance/blob/main/docs/planning/v1-release-plan.md#L57-L71)
 
 ## §复核与处置（REV，2026-11-22，HEAD `38cd4ae4`）
 

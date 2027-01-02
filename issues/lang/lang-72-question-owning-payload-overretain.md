@@ -53,7 +53,7 @@ commit；若已不红（被其他改动顺带修复），转 REV 复核后按 ve
 
 - [TEST-35](../testing/test35-result-release-asymmetry.md)（来源 + repro）
 - [SH-156](../selfhost/sh156-struct-drop.md)（Drop 语义，M1 同片）
-- [memory-model-roadmap](../../docs/planning/memory-model-roadmap.md) M2
+- [memory-model-roadmap](https://github.com/samxxu/ct-governance/blob/main/docs/planning/memory-model-roadmap.md) M2
 
 ## 处置（DEV，2026-12-16）
 

@@ -9,7 +9,7 @@
 | 状态 | **verified** |
 | 窗口 | **2026-12-15 ～ 12-19**（THREAD-1 T1 之后） |
 | 来源 | [TEST-28](test28-full-review-gates-conformance-goldens.md) FR-09 |
-| 计划 | [FR-09 覆盖矩阵](../../docs/planning/fr09-coverage-matrix.md) |
+| 计划 | [FR-09 覆盖矩阵](https://github.com/samxxu/ct-governance/blob/main/docs/planning/fr09-coverage-matrix.md) |
 | owner | DEV（矩阵/工具/夹具）；REV（覆盖复核） |
 
 ## 1 现象

@@ -7,7 +7,7 @@
 | 严重度 | Medium |
 | 状态 | verified |
 | 处置证据 | **verified**（CI `ubuntu-gcc`：`ok baremetal_renode (STM32F4: boot, button, SysTick, UART)`；run `44882080268`；见文末处置） |
-| 承诺出处 | [REQ-HW-010/011](../../docs/planning/hardware-readiness-requirements.md)、[v0-PH-64 卡](../../docs/phases/v0-PH-64/card.md) |
+| 承诺出处 | [REQ-HW-010/011](https://github.com/samxxu/ct-governance/blob/main/docs/planning/hardware-readiness-requirements.md)、[v0-PH-64 卡](../../docs/phases/v0-PH-64/card.md) |
 
 ## 缺口
 

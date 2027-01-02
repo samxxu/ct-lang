@@ -12,7 +12,7 @@ confirmed-by: REV `review-p42`（S0-07）
 
 ## 来源
 
-B6b 三条容量红之一：[oo-pre-reds.md](../../docs/planning/oo-pre-reds.md) #3、[D-087](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-087.md) §9.2、[任务板](../../docs/planning/oo-task-board.md) S0-07。
+B6b 三条容量红之一：[oo-pre-reds.md](https://github.com/samxxu/ct-governance/blob/main/docs/planning/oo-pre-reds.md) #3、[D-087](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-087.md) §9.2、[任务板](https://github.com/samxxu/ct-governance/blob/main/docs/planning/oo-task-board.md) S0-07。
 决定口径：结构拆分 / companion，不接受 baseline 放宽。
 
 ## 复现（HEAD `c38f415f7`）
@@ -81,7 +81,7 @@ rc=1
 
 1. 本 issue：结构拆分（方法 ≤159）；
 2. 独立决定：签字的 baseline kind amend（`row` → `session`）。当前没有 `--amend --decision` 机制
-   （[排期](../../docs/planning/oo-refactor-schedule.md) §11 已列为缺口），不得用手改 TSV 绕过。
+   （[排期](https://github.com/samxxu/ct-governance/blob/main/docs/planning/oo-refactor-schedule.md) §11 已列为缺口），不得用手改 TSV 绕过。
 
 ## 验收（清零后）
 
@@ -101,7 +101,7 @@ bash test/ir/run.sh <ct-ast>                          # 0，影子不变
 ## 关联
 
 - 同族：[SH-152](sh152-type-level-oo-gate.md)、[SH-126](sh126-selfhost-large-unit-split-backlog.md)、[SH-180](sh180-pkginstall-type-cap.md)（同型）。
-- 上游：[D-087](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-087.md) §9.2、[pre-reds](../../docs/planning/oo-pre-reds.md)、[任务板](../../docs/planning/oo-task-board.md)。
+- 上游：[D-087](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-087.md) §9.2、[pre-reds](https://github.com/samxxu/ct-governance/blob/main/docs/planning/oo-pre-reds.md)、[任务板](https://github.com/samxxu/ct-governance/blob/main/docs/planning/oo-task-board.md)。
 - 来源修复：`35b53d06a`（SH-156）。
 
 ## 处置（DEV，2026-12-15/16）—— LowerSession 容量从 160 降到 86

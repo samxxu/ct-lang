@@ -204,7 +204,7 @@ safe 包装规则：`/* borrow */` 不保存、不释放、不跨线程；`/* tr
 | 二次 `release()`：`String`/`U16String`/`Box` no-op，`Vec`/`Map` abort | 已实现（既有行为） | `String.h.ct:291-293`、`U16String.h.ct:220-222`、`Box.h.ct:70-72`；`Vec.h.ct:271-279`（Vec）、`Vec.h.ct:713`（Map）；1.x 实测，不写成目标 |
 | `Str`/切片布局、边界检查、位置白名单 | 已实现 | spec §4.69/§4.70；SH-106、LANG-22 |
 | 局部视图逃逸告警（return/temp/store） | 已实现 | SH-106（v0.88.2）；LANG-22（v1.1）；`test/ast/p106_str_escape`、`lang22_str_store.sh` |
-| `atomic` + `ct_atomic_*`、`own` move、函数指针 + context | 已实现 | spec §4.59；[THREAD-1](planning/thread-language-support.md) T0–T3，`test/thread/run.sh` 11/11 |
+| `atomic` + `ct_atomic_*`、`own` move、函数指针 + context | 已实现 | spec §4.59；[THREAD-1](https://github.com/samxxu/ct-governance/blob/main/docs/planning/thread-language-support.md) T0–T3，`test/thread/run.sh` 11/11 |
 | OOM 统一 abort | 已实现并复核（SH-155 verified，2026-12-19） | 2026-12-19 core 分配失败分支统一 `abort()`；`test/memory/sh155_oom/run.sh` 覆盖 7 条路径 |
 | `Rc<T>` 别名 | 已实现（M2） | `test/ast/lang67_rc_alias.sh`；语义见 §4.5 |
 | `Arc<T>`/`Weak<T>` | 未实现 | 仓内 `Arc<`/`Weak<` 零命中；2.0 落地；语义见 §4.6 |

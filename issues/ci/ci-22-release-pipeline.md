@@ -77,5 +77,5 @@ tar -czf ct-linux-x64.tar.gz ct ctc
 ## REV 复核回链（裁决 3，2026-12-15，径行）
 
 - CI-22 验收实证：v1.7.15 Release 成功（run 49422615601）——`ct-linux-x64.tar.gz` 17 条目含 LICENSE/LICENSE.EXCEPTION/lib/core，SHA256 与实下一致，attestation 81317540，防重发护栏在重复 run 上实证；负例已注册 ci.yml。
-- 转 **verified**（[裁决卡](../../docs/planning/rev-review-window-2026-12.md) 裁决 3；复核记录见卡内终记）。
+- 转 **verified**（[裁决卡](https://github.com/samxxu/ct-governance/blob/main/docs/planning/rev-review-window-2026-12.md) 裁决 3；复核记录见卡内终记）。
 - 复核：REV 席位（2026-12-15，两档授权协议径行档）

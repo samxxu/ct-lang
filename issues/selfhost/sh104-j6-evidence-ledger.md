@@ -6,7 +6,7 @@
 | 定性 | 证据缺口（v1.0 闸门） |
 | 严重度 | High |
 | 锚点 | v0.83.3（2026-11-21） |
-| 文件 | [v1-release-plan §1.5](../../docs/planning/v1-release-plan.md#L57-L71)、[D-011](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-011.md) |
+| 文件 | [v1-release-plan §1.5](https://github.com/samxxu/ct-governance/blob/main/docs/planning/v1-release-plan.md#L57-L71)、[D-011](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-011.md) |
 | 状态 | verified |
 | 处置证据 | **accepted（2026-11-23 所有者放开 + 拆段：v1.0 入口优先；本仓段 22 已过 / 3 部分 / 3 缺失 / 1 阻塞，外部段 5 项转 std 包、不计入 v1.0；负责人 REQ/DEV）** |
 | 层级 | **Tier 1（`v1-PH-0` 入口）**，见 [battle/v1-readiness-1](../../battle/v1-readiness-1/verdict.md) |
@@ -49,7 +49,7 @@ roadmap 自标“J-6 未过”；J-3/J-4/J-5 也缺逐张核对。
 
 ## 关联
 
-- [2026-11-21 评估](../../docs/reviews/2026-11-21-v1-campaign-eval.md)、[v1 路线](../../docs/planning/v1-release-plan.md)
+- [2026-11-21 评估](../../docs/reviews/2026-11-21-v1-campaign-eval.md)、[v1 路线](https://github.com/samxxu/ct-governance/blob/main/docs/planning/v1-release-plan.md)
 
 ## 处置（REV/REQ，2026-11-22）
 

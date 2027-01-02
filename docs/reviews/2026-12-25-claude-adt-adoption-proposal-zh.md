@@ -96,7 +96,7 @@
 ## 6. 门禁与流程适配
 
 1. 狗粮规则中保留"用户语料逐字节不变"；**Decision D 签署后，对 selfhost 内部结构放开"不改布局"**——这就是前份分析定位到的锁（"口径问题，不是执行问题"）。
-2. 移除 [dogfooding.md](../../docs/planning/dogfooding.md) §4 与 [s8b-remaining-construction.md](../../docs/design/s8b-remaining-construction.md) §1 的非目标行，替换为新决策的链接。
+2. 移除 [dogfooding.md](https://github.com/samxxu/ct-governance/blob/main/docs/planning/dogfooding.md) §4 与 [s8b-remaining-construction.md](../../docs/design/s8b-remaining-construction.md) §1 的非目标行，替换为新决策的链接。
 3. 更新 spec §4.75 的"过渡拼写"注记：指向本计划，而不是未兑现的"v1.2 Typed IR"承诺。
 
 ## 7. 风险与缓解

@@ -3,7 +3,7 @@
 > 中文。ARCH 起草 2026-12-12，锚点 `v1.7.11`。
 > 决策：D1–D8 已由 USER 于 2026-12-12 按推荐方案确认；本文件为 accepted design，normative 文档待 `docs/memory-model.md`。
 > 性质：**决定稿**。本文件定 `docs/memory-model.md` 的内容、边界与后续依赖；不改源码、不改 issue 状态、不签收。
-> 依据：[LANG-70](../../issues/lang/lang-70-memory-model-spec.md)、[MEM-OWN 路线](../planning/memory-model-roadmap.md)、
+> 依据：[LANG-70](../../issues/lang/lang-70-memory-model-spec.md)、[MEM-OWN 路线](https://github.com/samxxu/ct-governance/blob/main/docs/planning/memory-model-roadmap.md)、
 > [线程契约](../threading-contract.md)、[C Shim 契约](../c-shim-contract.md)、
 > spec §4.9 / §4.40 / §4.56 / §4.69 / §4.70 / §4.71、[D-013](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-013.md)、[D-016](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-016.md)、
 > [D-012](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-012.md)、[SH-156](../../issues/selfhost/sh156-struct-drop-not-called.md)、
@@ -115,7 +115,7 @@
 | `Box<T>` 布局、`new`、`::of`、`at()`、环告警 | 已实现 | D-016；spec §4.71；`test/ast/p81_box` |
 | `Str` / 切片布局、边界检查、位置白名单 | 已实现 | spec §4.69/§4.70；SH-106、LANG-22 |
 | 局部视图逃逸告警（return/temp/store） | 已实现 | SH-106（v0.88.2）；LANG-22（v1.1）；`test/ast/p106_str_escape`、`lang22_str_store.sh` |
-| `atomic` + `ct_atomic_*`、`own` move、函数指针 + context | 已实现 | spec §4.59；[THREAD-1](../planning/thread-language-support.md) T0–T3，`test/thread/run.sh` 11/11 |
+| `atomic` + `ct_atomic_*`、`own` move、函数指针 + context | 已实现 | spec §4.59；[THREAD-1](https://github.com/samxxu/ct-governance/blob/main/docs/planning/thread-language-support.md) T0–T3，`test/thread/run.sh` 11/11 |
 | OOM 统一 abort | 已实现并复核（SH-155 verified，2026-12-19） | 2026-12-19 core 分配失败分支统一 `abort()`；`test/memory/sh155_oom/run.sh` 覆盖 7 条路径 |
 | `Rc<T>` 别名 | 未实现 | 仓内 `Rc<` 零命中；M2 落地；语义已在本文件 D2 定 |
 | `Arc<T>` / `Weak<T>` | 未实现 | 仓内 `Arc<`/`Weak<` 零命中；2.0 落地；语义已定 |

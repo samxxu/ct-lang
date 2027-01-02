@@ -112,7 +112,7 @@
 | D-4 | [docs/phases/v0-PH-88/card.md:160](../phases/v0-PH-88/card.md#L160) | `MAX_FUNCS` 余量 37 | p88_metrics 实测 501/512（余 11） | **P2** |
 | D-5 | [docs/history/p88_metrics.md:103](../history/p88_metrics.md#L103) | 余量 37 | 同文件 :64 写 501/512（余 11） | **P2** |
 | D-6 | [docs/history/phase-log.md:188](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md#L188) | `MAX_FUNCS` 475/512 | 实测 501/512 | **P2** |
-| D-7 | [docs/planning/v1-release-plan.md:7](../planning/v1-release-plan.md#L7) | 基线 v0.65.1 / Phase 66 | v0.88.0 / v0-PH-88 已收口 | **P3** |
+| D-7 | [docs/planning/v1-release-plan.md:7](https://github.com/samxxu/ct-governance/blob/main/docs/planning/v1-release-plan.md#L7) | 基线 v0.65.1 / Phase 66 | v0.88.0 / v0-PH-88 已收口 | **P3** |
 | D-8 | `docs/README.md` 评审索引 | 只给 `reviews/` 目录，无 v0.88 报告 | 本报告加入索引 | **P3** |
 
 > 上一轮的 typecheck 计划、session-map、裸机提案、tutorial 示例数、selfhost grammar 数都已修正；

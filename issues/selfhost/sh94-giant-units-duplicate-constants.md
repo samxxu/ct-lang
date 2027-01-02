@@ -149,7 +149,7 @@ selfhost/ct-ast/frontend/parse/Expr.h.ct:66:#define MAX_GENERIC_INSTS 64
   - `bash selfhost/check-warnings.sh` → `629 ok, 0 failed`；`check-docs` OK；`g0/g1/g6/g8` OK。
 - **生成物**：编译器自身发射 C 98,787 → **98,662**（−125，仅少源内宏行，语义不变）；
   `Emitter.h.ct` 1,594 → **1,591**。82 语料/自举 C 树语义不变；`p88_metrics` live pin
-  （`emitter_after` / `emitted_after`）与 [capacity-limits §4](../../docs/planning/capacity-limits.md#4-实现约定)
+  （`emitter_after` / `emitted_after`）与 [capacity-limits §4](https://github.com/samxxu/ct-governance/blob/main/docs/planning/capacity-limits.md#4-实现约定)
   同批更新。
 - **口径说明**：`2f70c862` 是 v1-PH-1 的函数体冻结基线，晚于它的 S8/R5/R6/R7 已改过函数体，
   故 S2a 的“多重集不变”按 **父提交** 判定（design §4.6 的 `--skeleton-baseline <parent>` 同口径）；

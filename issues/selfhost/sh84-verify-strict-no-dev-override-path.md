@@ -8,7 +8,7 @@
 | 状态 | rejected |
 | 处置证据 | rejected（已取消，不受理；2026-11-16 用户裁定） |
 | 锚点 | v0.60.0（`14a99b27`） |
-| 承诺出处 | [需求 SP-016](../../docs/planning/ct-pkg-shared-store-requirements.md)、[提案 §10 S3](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-pkg-shared-store.md) |
+| 承诺出处 | [需求 SP-016](https://github.com/samxxu/ct-governance/blob/main/docs/planning/ct-pkg-shared-store-requirements.md)、[提案 §10 S3](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-pkg-shared-store.md) |
 
 ## CT 承诺了什么
 
@@ -62,7 +62,7 @@ $ echo $?
 - **受理：否（非问题）**
 - **定性：非问题**——当前行为与已写下的判据一致；「本地态也要严格校验」是能力不足，
   属**需求需要变更**，不是缺陷。
-- **依据：** SP-016（[需求](../../docs/planning/ct-pkg-shared-store-requirements.md)）明确
+- **依据：** SP-016（[需求](https://github.com/samxxu/ct-governance/blob/main/docs/planning/ct-pkg-shared-store-requirements.md)）明确
   「`ct verify --strict` 在 lock 含 `dir` 行或 vendor 回退时失败」；提案 §10 S3
   （[ct-pkg-shared-store.md](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-pkg-shared-store.md)）同一判据。
 - **若要支持：** 先改需求（新增开关或 `--strict --allow-override` 语义），再实现；

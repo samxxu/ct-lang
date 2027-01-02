@@ -6,9 +6,9 @@
 | 基线 | `c0c968b14`（v1.4.0，O2 收口） |
 | 分支 | `issue/ref3o3` |
 | 性质 | selfhost 结构重构；不改用户语法、诊断、生成 C 字节、用户可见 C ABI |
-| 依据 | [OO 单元评审 §4.4](../reviews/2026-12-07-oo-unit-decomposition-review.md) · [SH-137](../../issues/selfhost/sh137-oo-unitization.md) · [O0-a 审计](ref3-o0-audit.md) |
+| 依据 | [OO 单元评审 §4.4](../reviews/2026-12-07-oo-unit-decomposition-review.md) · [SH-137](../../issues/selfhost/sh137-oo-unitization.md) · [O0-a 审计](https://github.com/samxxu/ct-governance/blob/main/docs/planning/ref3-o0-audit.md) |
 | 目标 | `EmitEntry`/`EmitDecl`/`EmitShell` 的空壳与“往宿主 `Emitter` 上写”的对象化；清 `g_plan` |
-| 状态 | **M0–M4 已交付（2026-12-09）**：[执行报告](ref3-o3-report.md) |
+| 状态 | **M0–M4 已交付（2026-12-09）**：[执行报告](https://github.com/samxxu/ct-governance/blob/main/docs/planning/ref3-o3-report.md) |
 
 ## 1 问题
 

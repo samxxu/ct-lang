@@ -30,7 +30,7 @@
 | --- | --- | --- | --- |
 | `cstr()` 会分配，调用方 `free` | `String.cstr` / `Str.cstr` | `lib/core/Str.h.ct` 仍是一个文件，`cstr` 在 `String`/`Str` 上分别实现 | 成立 |
 | `lib/core` 没有 `print`/`puts`/`write` | 无文本出口 | `grep 'pub .*print' lib/core` 无命中 | 成立 |
-| E3 26 个样例阻塞 | [pointer-free-exemptions](../planning/pointer-free-exemptions.md) E3 | 清单在；26 个文件未改 | 成立 |
+| E3 26 个样例阻塞 | [pointer-free-exemptions](https://github.com/samxxu/ct-governance/blob/main/docs/planning/pointer-free-exemptions.md) E3 | 清单在；26 个文件未改 | 成立 |
 | `fwrite` 补头 | 不在 §4.67 集合 | 需要 shim/`.m.ct` 或扩补头集合 | 提案只给方向，缺落点 |
 | `String` 转发 | `String.print` → `as_str()` | 可行；但 `lib/core/String.h.ct` 尚不存在（SH-120 拆分未落） | 需写“拆分后/当前文件”二选一 |
 | 零分配 | “ASAN 无泄漏” | ASAN 只能证明未泄漏，不能证明未分配 | 判据不足 |

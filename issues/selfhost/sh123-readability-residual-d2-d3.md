@@ -13,7 +13,7 @@ confirmed-by: REV-s8-ir2
 ## 来源
 
 [2026-11-27-s8-ir2-diff-list](../../docs/reviews/2026-11-27-s8-ir2-diff-list.md) §3e.3；
-[dogfooding §3.7 REV-NOTE](../../docs/planning/dogfooding.md)（2026-11-28）。
+[dogfooding §3.7 REV-NOTE](https://github.com/samxxu/ct-governance/blob/main/docs/planning/dogfooding.md)（2026-11-28）。
 
 ## 现象
 
@@ -55,9 +55,9 @@ P2；v1.2.0 pre-tag 清理；不改产品语义。
 
 ### S1a：120 列规则与基线
 
-- 规则与逐文件快照：[readability-120](../../docs/planning/readability-120.md)、
+- 规则与逐文件快照：[readability-120](https://github.com/samxxu/ct-governance/blob/main/docs/planning/readability-120.md)、
   [readability-120-baseline.tsv](../../docs/planning/readability-120-baseline.tsv)；
-  交叉引用 [dogfooding §3.8.2](../../docs/planning/dogfooding.md#382-120-列规则与基线sh-123-s1a2026-11-29)。
+  交叉引用 [dogfooding §3.8.2](https://github.com/samxxu/ct-governance/blob/main/docs/planning/dogfooding.md#382-120-列规则与基线sh-123-s1a2026-11-29)。
 - 实测（HEAD `cccb4c3a`，`code` 口径 = 排除每文件第 1 行 banner）：
   `bootstrap/ct-ast/Symbols.c` **76**（`all` 77）、`EmitExpr.c` **171**（`all` 172）；
   全部生成 C **2,956**（`.c` 2,882 + `.h` 74），`target` 只降不升。
@@ -72,7 +72,7 @@ P2；v1.2.0 pre-tag 清理；不改产品语义。
 - **改完 7 项**：`Pkg.h.ct` 的 `index_row_check` 把 `kind` 出参改为 `const char **`，
   7 处 `snprintf(kind, kcap, "%s", "…")` 改借用字面量；3 个调用点同步。7 个字面量都短于
   旧的 32 字节 `kcap`，字符串与 `index_err_add` / `fprintf` 输出逐字不变；`test/pkg` 165/0。
-- **不改 59 项**（逐项行号与理由）：[readability-120 §4.2](../../docs/planning/readability-120.md#42-s1bd3-snprintf-一组2026-11-29)：
+- **不改 59 项**（逐项行号与理由）：[readability-120 §4.2](https://github.com/samxxu/ct-governance/blob/main/docs/planning/readability-120.md#42-s1bd3-snprintf-一组2026-11-29)：
   `vsnprintf` 4、`ct.lock` 3、调用方 `out/cap` 3、定长字段 25（Pkg）、Symbols buffer API 13、
   `MAX_TEXT`/`1024` 行 9、`ct_inst_resolve` 2。
 - 计数：`Pkg.h.ct` 43→**36**（实际调用 42→35）、`Symbols.h.ct` 24→24、全仓 292→**285**；
@@ -91,7 +91,7 @@ P2；v1.2.0 pre-tag 清理；不改产品语义。
 - **D2 残余（Symbols 20 处）**：18 处是单行块 `ensure_*_capacity`，不构成并行数组故障；
   唯一剩余并行对是 `traits[].m[].ptype` + `pann`（L2063/L2069），因要动 53 + 25 个
   读写站点，超出 S1c 冻结范围，登记为后续 D2 清理片输入。逐项表见
-  [readability-120 §4.3](../../docs/planning/readability-120.md#43-s1cd2-realloc-表一组funcs--vars--structs2026-11-29)。
+  [readability-120 §4.3](https://github.com/samxxu/ct-governance/blob/main/docs/planning/readability-120.md#43-s1cd2-realloc-表一组funcs--vars--structs2026-11-29)。
 - 门禁：`check-seed` 两轮逐字节 + 手改负例红；`CT_C_BOUNDARY=allow check-goldens-ast` 25/25；
   `check-docs` OK；`g1/g6/g8` OK。
 - **REQ 注意**：card §7.1 的 S1c 描述（funcs/vars/structs “仍是裸指针 + 容量”）沿用 §3.6
@@ -105,11 +105,11 @@ P2；v1.2.0 pre-tag 清理；不改产品语义。
 
 | 项 | 落点与证据 |
 | --- | --- |
-| S1a（规则/基线） | `1b357f26`：`docs(selfhost): SH-123-S1a 120 列规则与基线`（4 文件）：[readability-120](../../docs/planning/readability-120.md) 的 code/all 口径与 R2–R6、148 文件基线 TSV、dogfooding §3.8.2。复核复算：148 文件 `code` **2,956**（`.c` 2,882 + `.h` 74）；`Symbols.c` 76 / `EmitExpr.c` 171；`git diff cccb4c3a 1b357f26 -- bootstrap` 为空（生成 C 未变） |
+| S1a（规则/基线） | `1b357f26`：`docs(selfhost): SH-123-S1a 120 列规则与基线`（4 文件）：[readability-120](https://github.com/samxxu/ct-governance/blob/main/docs/planning/readability-120.md) 的 code/all 口径与 R2–R6、148 文件基线 TSV、dogfooding §3.8.2。复核复算：148 文件 `code` **2,956**（`.c` 2,882 + `.h` 74）；`Symbols.c` 76 / `EmitExpr.c` 171；`git diff cccb4c3a 1b357f26 -- bootstrap` 为空（生成 C 未变） |
 | S1b（D3 snprintf） | `b0ba5195`：`refactor(pkg): SH-123-S1b D3 kind 借用文本（snprintf 43→36）`（7 文件）：**7 处改完**（`index_row_check` 的 `kind` 改 `const char **`，3 个调用点同步），**59 处逐项不改理由**见 readability-120 §4.2；计数 **`Pkg.h.ct` 43→36（实际调用 42→35）、`Symbols.h.ct` 24→24、全仓 292→285**；`Pkg.c` `code` 115→114；新旧 seed 编译器对 30 次 `ct index verify` + 2 例 `ct get` + pkg17/pkg18 的输出/退出码逐字节相同；`check-seed` 两轮逐字节 + 手改负例红、`CT_C_BOUNDARY=allow check-goldens-ast` 25/25、`check-ast` 1786/0/6、`check-warnings` 629/0 |
 | S1c（D2 表） | `1e80004e`：`docs(planning): SH-123-S1c D2 funcs/vars/structs 核验与残余清单`（2 文件，**0 代码改动**）：`funcs` / `vars`+scope / `structs` 三表已分别由 R5 `9a0312a0`、R6 `3026f9bb`、R7 `233727d5` 迁成 `Vec<T>` 行块（`Symbols.h.ct` 当前 L165/L254/L262/L457；复核记 168/257/265/460），无裸指针 + cap、无并行数组；`realloc(` 87→87 |
 | S1c no-op 理由 | 冻结提交 `cccb4c3a`（2026-11-29 04:36）晚于 R5（2026-11-28 09:10）/R6（09:40）/R7（10:21），三者均为冻结提交的祖先；card §7.1 的 S1c 描述沿用 §3.6 旧状态（“funcs/vars/structs 仍是裸指针 + 容量”），与树不符 → **冻结前提过期**。故 no-op 是正确处置，不是 DEV 漏做；**S1c 不记为新下降**，三表 −9 归 R5/R6/R7，不计入 S1c 交付 |
-| REQ 待办（登记） | D2 唯一剩余并行对是 `traits[].m[].ptype` + `pann`（[readability-120 §4.3](../../docs/planning/readability-120.md) 记 L2063/L2069；当前树 `Symbols.h.ct` L2060/L2066，`79cc6ad6` 后 −3 行），约 53 + 25 个读写站点，超出 S1c 冻结范围。**需 REQ 新切一片**（如 `S1c2`）并给 effort 与验收，或明确延后并登记为 open 残留；DEV 不自行扩围/跳片 |
+| REQ 待办（登记） | D2 唯一剩余并行对是 `traits[].m[].ptype` + `pann`（[readability-120 §4.3](https://github.com/samxxu/ct-governance/blob/main/docs/planning/readability-120.md) 记 L2063/L2069；当前树 `Symbols.h.ct` L2060/L2066，`79cc6ad6` 后 −3 行），约 53 + 25 个读写站点，超出 S1c 冻结范围。**需 REQ 新切一片**（如 `S1c2`）并给 effort 与验收，或明确延后并登记为 open 残留；DEV 不自行扩围/跳片 |
 | 观察项 | 复核 §7 另列：B1（HEAD `check-all` gate 8 的 10 个 docs 探针红，归因 DOC-108，不归因 S1a–c；本分支已由 `0ea79429` 把 10 个探针改认 H2，本签收未重跑 `check-ast`/`check-all`）、M1（`98,787` 单位应为“行”，§S1c 原字已随之更正）、M2（冻结前提过期，流程项，按不重写卡处理）、O1（SH-124-S0 未落地，范围外，交 REQ/所有者） |
 | 门禁 | 见下（本工作树 `issue/sh123edit`，HEAD `eefa266f`，签收实跑） |
 | 签收 | EDITOR（2026-11-29，非作者）：只追加本段、更正 §S1c 的单位笔误；不改 `状态口径`、DEV 段判据与 §验收，不改源码/版本/seed/文档；未 push、未打 tag |
@@ -154,7 +154,7 @@ g6: OK (331 issues; open=4 verified=310 rejected=13 deferred=2 superseded=2)
   （仅 `.c`，p88 live pin 同批校准）。
 - **门禁**：`CT_C_BOUNDARY=allow check-goldens-ast` 25/25；`check-ast` 1785/1/6
   （唯一失败是 `p88_metrics` 的 live pin，校准后 9/0，见
-  [readability-120 §4.4](../../docs/planning/readability-120.md#44-s1c2d2-ptype--pann-行块2026-11-29)）；
+  [readability-120 §4.4](https://github.com/samxxu/ct-governance/blob/main/docs/planning/readability-120.md#44-s1c2d2-ptype--pann-行块2026-11-29)）；
   `check-seed` 两轮逐字节 + 手改负例红；`check-warnings` 0；`check-docs` OK；
   `g1/g6/g8` 绿（提交后复跑）。生成 C 用户语料逐字节不变，语法/诊断/ABI 未改。
 
@@ -180,9 +180,9 @@ g6: OK (331 issues; open=4 verified=310 rejected=13 deferred=2 superseded=2)
 - **18 处 D2 单块 `ensure_*_capacity`：不改。** 走 `Vec<T>` 只把 `realloc` 调用搬进 `Vec`，不改错误路径与生成行为；
   这 18 处都是“一个 ensure 只动一个行块”，**不存在旧 D2 的“第二次 `realloc` 失败后并行块不同步”故障**。
   唯一的并行对（`ptype`/`pann`）已由 S1c2 清零，故 D2 不再有并行数组故障项。
-  逐项表见 [readability-120 §4.3](../../docs/planning/readability-120.md#43-s1cd2-realloc-表一组funcs--vars--structs2026-11-29)。
+  逐项表见 [readability-120 §4.3](https://github.com/samxxu/ct-governance/blob/main/docs/planning/readability-120.md#43-s1cd2-realloc-表一组funcs--vars--structs2026-11-29)。
 - **`EmitExpr.c` 171 行长行（`code` 口径；`all` 172）：不改，由 120 列规则管理。**
-  [readability-120](../../docs/planning/readability-120.md) 定 `target` 只降不升（R4）、“行为优先”（R5）；
+  [readability-120](https://github.com/samxxu/ct-governance/blob/main/docs/planning/readability-120.md) 定 `target` 只降不升（R4）、“行为优先”（R5）；
   171 是 S1a 冻结基线，本 issue 只要求“有基线/目标、不静默增长”，**不按 clean 签**，也不把未清零的长行算作已降级。
 - **S1c 的 D2 残余口径**：S1c 与 S1c2 的 `realloc` 下降不重复记账——S1c 的 −9 归 R5/R6/R7，S1c2 的 −2 归 S1c2。
 

@@ -36,7 +36,7 @@ ctc: cannot resolve import 'beta/Beta'     # rc=1
 ## 期望行为
 
 - 未知键至少告警：`ctc: warning: '<dir>/ct.pkg' has unknown key 'ns-root'`（S1 起 `ns-root` 转为已知键，不再告警）。
-- S1 起 `ns-root` 必须是已知键且参与 `-I` 计算；缺失即硬错（[SP-003](../../docs/planning/ct-pkg-shared-store-requirements.md)）。
+- S1 起 `ns-root` 必须是已知键且参与 `-I` 计算；缺失即硬错（[SP-003](https://github.com/samxxu/ct-governance/blob/main/docs/planning/ct-pkg-shared-store-requirements.md)）。
 
 ## 交叉引用
 

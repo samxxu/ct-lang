@@ -5,7 +5,7 @@
 | 模块 | selfhost/ct-ast（多文件）+ ctc（固有方法递归） |
 | 严重度 | P2/P3（卫生 backlog，不阻塞在途） |
 | 状态 | **open** |
-| 窗口 | **01-19～23（D-64 提前实施窗；2026-12-25 注：D-37 折叠设计窗 01-27～02-06 晚于此，ARCH/REQ 需对齐后再定折叠实施窗，见 D-107）**（原 2026-12-16 顺延至 04-27～05-08；D-64 重锚覆盖；[定序](../../docs/planning/post-oo-queue-ordering.md) P2+P3 尾段——DG-14 随 LANG-73 迁移段） |
+| 窗口 | **01-19～23（D-64 提前实施窗；2026-12-25 注：D-37 折叠设计窗 01-27～02-06 晚于此，ARCH/REQ 需对齐后再定折叠实施窗，见 D-107）**（原 2026-12-16 顺延至 04-27～05-08；D-64 重锚覆盖；[定序](https://github.com/samxxu/ct-governance/blob/main/docs/planning/post-oo-queue-ordering.md) P2+P3 尾段——DG-14 随 LANG-73 迁移段） |
 | 锚点 | `68c345c71`，2026-12-14 |
 | 来源 | 2026-12-14 狗粮化评审 DG-09/DG-10/DG-11/DG-14（[评审报告](../../docs/reviews/2026-12-14-selfhost-dogfooding-review.md) §B/§D/§G） |
 

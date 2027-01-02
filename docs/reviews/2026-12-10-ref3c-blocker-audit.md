@@ -5,8 +5,8 @@
 | 编号 | `REF-3c-AUDIT-1`（只读审计；不改源码、不改批次目标、不 bump、不打 tag） |
 | 基线 | `v1.6.0` 线；审计时 HEAD `64873bb76`（`v1.6.0-6-g64873bb76`，比 `3f25f6e3d` 多 3 个纯文档提交） |
 | 性质 | 只读：`selfhost/**` 与 `test/**` 一行未改；本审计只新增/修正文档 |
-| 范围 | [REF-3c 计划](../planning/ref3c-free-function-closeout.md) O7.1–O7.10 是否会在开工后卡死 |
-| 输入 | `REQ-FREE-FN-ZERO-1`（见 §0 第 6 条）· [需求池](../planning/requirements-pool.md)、[REF-3b 契约](../planning/ref3b-type-level-oo.md)、[单写者队列](../planning/selfhost-writer-queue.md) |
+| 范围 | [REF-3c 计划](https://github.com/samxxu/ct-governance/blob/main/docs/planning/ref3c-free-function-closeout.md) O7.1–O7.10 是否会在开工后卡死 |
+| 输入 | `REQ-FREE-FN-ZERO-1`（见 §0 第 6 条）· [需求池](../planning/requirements-pool.md)、[REF-3b 契约](https://github.com/samxxu/ct-governance/blob/main/docs/planning/ref3b-type-level-oo.md)、[单写者队列](https://github.com/samxxu/ct-governance/blob/main/docs/planning/selfhost-writer-queue.md) |
 | 工具 | `tools/gates/free_fn_check.py`、`tools/gates/type_level_check.py`、`test/ref1/check_type_caps.py`、`tools/module_check.py`、`tools/p85_inventory.py` |
 | 数据 | `selfhost/types.tsv`、`tools/gates/ct-free-baseline.tsv`、`tools/gates/type-level-baseline.tsv`、`tools/gates/type-level-exceptions.tsv` |
 
@@ -208,7 +208,7 @@ $ grep -rhoE "sym_(scope|ctx|types|bares|aliases|imports|adt|fns|cnames)\([^;]*\
 
 ### 4.1 语言事实
 
-- Ct 固有方法没有方法前向声明，不能自递归——写在 `grammar/StmtCore.type.ct:115-116` 的注释里（“an inherent method cannot recurse in Ct”），也在 [REF-3b](../planning/ref3b-type-level-oo.md#L121-L123) 里复述；
+- Ct 固有方法没有方法前向声明，不能自递归——写在 `grammar/StmtCore.type.ct:115-116` 的注释里（“an inherent method cannot recurse in Ct”），也在 [REF-3b](https://github.com/samxxu/ct-governance/blob/main/docs/planning/ref3b-type-level-oo.md#L121-L123) 里复述；
 - `lir/LowerStmt.type.ct:137-153` 就是活证据：17 个 `lw_stmt_*` 现在靠文件级前向声明互递归；
 - 可用的两条出路：把方法挂到 `use` 的 trait 上（proto 自带声明），或改显式栈。
 
@@ -386,7 +386,7 @@ O7.7 的“其余 17 单元 43”逐条核对为 `7+5+5+4+3+3+3+2+2+2+1+1+1+1+1+
 - **A9 不能按现状使用**：它在 HEAD 上红（既有），且对 8 个 pin 类型的方法计数失真；要么按 B1 修正口径，要么把它降级为“记录不判分”。
 - **seed、单写者队列、需求锚点**是流程阻塞而非设计阻塞，按 B9/B11/B12 修正即可。
 
-> **2026-12-10 后续修订**：本审计结论已被 [REF-3c](../planning/ref3c-free-function-closeout.md) 采纳为 §2.0（开工判定）与 §2.4（O7.0 前置）；批次结构变为 O7.0 → O7.1–O7.10 → O7.11，实际首批顺序是 O7.0 → O7.2/O7.9。本节 go/no-go 不被改写，只作为证据保留。
+> **2026-12-10 后续修订**：本审计结论已被 [REF-3c](https://github.com/samxxu/ct-governance/blob/main/docs/planning/ref3c-free-function-closeout.md) 采纳为 §2.0（开工判定）与 §2.4（O7.0 前置）；批次结构变为 O7.0 → O7.1–O7.10 → O7.11，实际首批顺序是 O7.0 → O7.2/O7.9。本节 go/no-go 不被改写，只作为证据保留。
 
 ### 复现命令
 

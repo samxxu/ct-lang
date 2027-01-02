@@ -1,7 +1,7 @@
 # THREAD-1 T1/T3 · 线程语言探针
 
 > 状态：T1 探针与 T3 两个缺口修复落地（DEV，2026-12-10）。
-> 上位：[线程所有权契约](../../docs/threading-contract.md)、[THREAD-1 计划](../../docs/planning/thread-language-support.md)。
+> 上位：[线程所有权契约](../../docs/threading-contract.md)、[THREAD-1 计划](https://github.com/samxxu/ct-governance/blob/main/docs/planning/thread-language-support.md)。
 > 非目标：语言内 scheduler / mutex / channel / 线程池；`Send` / `Sync`；async；借用检查。
 
 本目录回答一个问题：**包作者用 C shim 实现 pthread 线程时，现有语言层够不够用。**

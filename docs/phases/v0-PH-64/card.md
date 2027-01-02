@@ -10,7 +10,7 @@ version-minor: 64
 | 项 | 值 |
 | --- | --- |
 | 状态 | **完成**（v0.63.0） |
-| 依据 | [REQ-HW-010…013](../../planning/hardware-readiness-requirements.md)；[battle hw-1 判决](../../../battle/hw-1/verdict.md)（J-3 / J-4）；[裸机提案 §3](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-bare-metal-proposal.md) |
+| 依据 | [REQ-HW-010…013](https://github.com/samxxu/ct-governance/blob/main/docs/planning/hardware-readiness-requirements.md)；[battle hw-1 判决](../../../battle/hw-1/verdict.md)（J-3 / J-4）；[裸机提案 §3](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-bare-metal-proposal.md) |
 | 版本位 | `version-minor: 63`（v0-PH-64，`d=1`，见 [AGENTS §0.3](../../../AGENTS.md) 换算表） |
 | 规范版本 | `1.15.0` |
 | 只动 | `selfhost/ct-ast/**`、`test/ast/**`、`selfhost/check-ast.sh`、`docs/**` |

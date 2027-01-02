@@ -50,7 +50,7 @@ ct build -I other main.ct -o /tmp/p8b && /tmp/p8b
 
 - 命中本地目录时优先使用，并在 lock 记 `dir` 行、构建 stderr 输出
   `ctc: note: '<name>' resolves to the local directory (dev override): <path>`。
-- `ct verify --strict` 在存在 `dir` 行时失败，供 CI 拒绝本地覆盖（[SP-015 / SP-016](../../docs/planning/ct-pkg-shared-store-requirements.md)）。
+- `ct verify --strict` 在存在 `dir` 行时失败，供 CI 拒绝本地覆盖（[SP-015 / SP-016](https://github.com/samxxu/ct-governance/blob/main/docs/planning/ct-pkg-shared-store-requirements.md)）。
 
 ## 交叉引用
 

@@ -247,7 +247,7 @@ $ grep -n 'default_ref' test/docs/check-docs.py
   `cap = getenv("CT_ARENA_INIT")`（>0 时）否则 `MAX_NODES`；之后每次倍增到 `NODE_LIMIT`。
 - `Arena.h.ct:19-20` 与 `Limits.h.ct:39,72`：`MAX_NODES 262144`、`NODE_LIMIT 16777216`；
   `sizeof(struct Node)` 148 B → 首次约 37 MiB。
-- [capacity-limits §2](../../docs/planning/capacity-limits.md) 已写明「有意取舍：拿内存换分配次数」，
+- [capacity-limits §2](https://github.com/samxxu/ct-governance/blob/main/docs/planning/capacity-limits.md) 已写明「有意取舍：拿内存换分配次数」，
   并指向 SH-129。
 
 ### 9.2 基线是否到位：未到位

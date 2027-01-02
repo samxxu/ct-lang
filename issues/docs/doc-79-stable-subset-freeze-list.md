@@ -6,7 +6,7 @@
 | 定性 | 文档/治理缺口 |
 | 严重度 | Medium |
 | 锚点 | v0.83.3（2026-11-21） |
-| 文件 | [v1-release-plan](../../docs/planning/v1-release-plan.md)、[language-spec.md](../../docs/language-spec.md) |
+| 文件 | [v1-release-plan](https://github.com/samxxu/ct-governance/blob/main/docs/planning/v1-release-plan.md)、[language-spec.md](../../docs/language-spec.md) |
 | 状态 | verified |
 | 处置证据 | **已完成（2026-11-21：`docs/stable-subset.md` 成文；check-docs 结构断言已加）** |
 
@@ -41,4 +41,4 @@ v1.0 要冻结语言，但当前没有一份“稳定子集”清单，也没有
 
 ## 关联
 
-- [v1 路线 §1.5](../../docs/planning/v1-release-plan.md#L57-L71)
+- [v1 路线 §1.5](https://github.com/samxxu/ct-governance/blob/main/docs/planning/v1-release-plan.md#L57-L71)

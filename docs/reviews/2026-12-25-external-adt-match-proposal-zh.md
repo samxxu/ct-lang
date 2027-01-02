@@ -56,7 +56,7 @@ match (InternNs::put(s, len)) {
 - 顺带清理非 switchable 发射器，使其不再发射冗余 `if (1 && (...))`。
 
 ### E3. 简写模式与主语工效（P1）
-**阻塞点**：单元变体每臂都要全限定名 + 空 `()`（`LirPrint.type.ct:824` 250 字符行）；主语拒绝内嵌方法调用（D4 切片②）且复合字面量内 `self` 不改写（[dogfooding.md §3.6](../planning/dogfooding.md#L152)）；match 臂内无法不借 `goto fall;` 早退（`1b0170bce`）。
+**阻塞点**：单元变体每臂都要全限定名 + 空 `()`（`LirPrint.type.ct:824` 250 字符行）；主语拒绝内嵌方法调用（D4 切片②）且复合字面量内 `self` 不改写（[dogfooding.md §3.6](https://github.com/samxxu/ct-governance/blob/main/docs/planning/dogfooding.md#L152)）；match 臂内无法不借 `goto fall;` 早退（`1b0170bce`）。
 
 **设计**：
 - **E3a —— 前导点与 0 元简写**：允许 `.Variant(p...)` 作为 `T.Variant(p...)` 的简写（零歧义——`.` 不可能是变量名开头）；允许 0 元单元变体省略 `()`。

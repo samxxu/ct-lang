@@ -1,7 +1,7 @@
 # OO S0 冻结复核（第二轮，REV，2026-12-12）
 
 > 复核人：`review-p42`（REV，独立于 DEV/ARCH）
-> 复核对象：S0-01…S0-07（[任务板](../planning/oo-task-board.md) §2）
+> 复核对象：S0-01…S0-07（[任务板](https://github.com/samxxu/ct-governance/blob/main/docs/planning/oo-task-board.md) §2）
 > 取样：`f1685ff05`（2026-12-12 07:59）；复核期间 HEAD 推进到 `0cdc21007`（仅 LANG-63 文档，`git diff f1685ff05..HEAD --name-only` 未触及 OO S0 路径），本报告证据在 `0cdc21007` 复跑，结论与 `f1685ff05` 相同。
 > 冻结锚：S0-01 记录 `c7eebc1b`（`83d7585c1` 的父提交；该提交上 TSV sha256 与冻结记录一致）。
 > 边界：只读源码与命令输出；只写本报告；未改 selfhost/tools；未 bump、未 tag、未 push。

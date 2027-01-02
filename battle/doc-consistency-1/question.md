@@ -29,7 +29,7 @@ v1-pre（PH-85）开工前，必须把文档与新语法特性对齐。两案分
   增加文档优化，可能要重写，具体 battle 决定”。
 - 当前 HEAD：`408e33bc`。
 - 相关：[PH-84 §2 S84e](../../docs/design/phase84.md)、[DOC-77](../../issues/docs/doc-77-capability-spec-section-assertions.md)、
-  [DOC-78](../../issues/docs/doc-78-new-feature-docs-audit.md)、[v1 路线 §1.5](../../docs/planning/v1-release-plan.md)。
+  [DOC-78](../../issues/docs/doc-78-new-feature-docs-audit.md)、[v1 路线 §1.5](https://github.com/samxxu/ct-governance/blob/main/docs/planning/v1-release-plan.md)。
 - 现状抽样：spec 已有 §4.68 ref/out、§4.69 切片、§4.70 String/Str、§4.71 box/new；
   tutorial 有 ref/out 与 String 片段；patterns 有 box 树模式；但 README/llm-guide/glossary/
   architecture 未系统覆盖新特性，且 ADT/match（PH-84）尚无文档。

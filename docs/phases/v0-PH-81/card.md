@@ -16,7 +16,7 @@ version-minor: 81
 > **前置**：P-7.5；v0-PH-80 句柄协议收口。
 > **布局说明**：phase-ID 迁移已执行（DOC-74 / DOC-83，D-019），本卡位于 `docs/phases/v0-PH-81/card.md`。
 > **依据**：[提案 v2](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/pointer-free-v2.md)、[D-011](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-011.md)、
-> [phase 安排](../../planning/pointer-free-phase-plan.md)。
+> [phase 安排](https://github.com/samxxu/ct-governance/blob/main/docs/planning/pointer-free-phase-plan.md)。
 
 ## 0 卡片字段（冻结）
 

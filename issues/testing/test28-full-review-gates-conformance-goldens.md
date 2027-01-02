@@ -183,7 +183,7 @@ golden 扩大与 365 个裸负例诊断码断言，不是缺 Linux/TSan 环境�
 
 因此 v1.3.5 不应再把“环境不可用”列为 TEST-28 障碍；下一项按 FR-09 单独排。
 
-> **FR-09 覆盖口径（2026-12-07）**：以 [FR-09 覆盖矩阵](../../docs/planning/fr09-coverage-matrix.md) 为准；验收单位是 capabilities/诊断码行，不是 365 个夹具数。
+> **FR-09 覆盖口径（2026-12-07）**：以 [FR-09 覆盖矩阵](https://github.com/samxxu/ct-governance/blob/main/docs/planning/fr09-coverage-matrix.md) 为准；验收单位是 capabilities/诊断码行，不是 365 个夹具数。
 
 ## 10 DEV 处置（2026-12-07，基线 `1eadf651521b572742a43ffdea547d46f425c49b` / v1.3.4）
 

@@ -11,7 +11,7 @@ confirmed-by: REVIEW-oo-unit-2026-12-07
 
 # SH-137 · OO 单元化（REF-3）
 
-> **2026-12-09 校准**：本条的 `verified` 只代表 REF-3 的 unit 级验收，不代表类型级 OO 完成。类型级仍有 22 个行为类型/406 个同模块自由实例/14 个全局工厂；后续为 [SH-152](sh152-type-level-oo-gate.md) / [REF-3b](../../docs/planning/ref3b-type-level-oo.md)。
+> **2026-12-09 校准**：本条的 `verified` 只代表 REF-3 的 unit 级验收，不代表类型级 OO 完成。类型级仍有 22 个行为类型/406 个同模块自由实例/14 个全局工厂；后续为 [SH-152](sh152-type-level-oo-gate.md) / [REF-3b](https://github.com/samxxu/ct-governance/blob/main/docs/planning/ref3b-type-level-oo.md)。
 
 ## 来源
 
@@ -31,7 +31,7 @@ confirmed-by: REVIEW-oo-unit-2026-12-07
 - **不冻结报告 §4.1–§4.7 的具体对象清单**（`ExprParser`/`StmtParser`/`WriterContext` 等只是方向，需逐样例 ARCH 设计后再开工）。
 - **不冻结 §5 的 1–10 顺序**；只接受“先低风险样板、后高耦合核心”的方向。
 - **不接受“所有拆分都只是文件级”这一绝对化表述**：`Symbols`/`TBuilder`/`Parser` 已有真实对象/状态，问题是对象化程度和单元拥挤，不是完全没有。
-- **报告计数已过期（2026-12-08 更正）**：2026-12-07 的 `>1000` 32 / `>2000` 16 已被 O0-a 重扫取代为 **31 / 15**；`g_plan` 同时在 `lir/LModule.h.ct:352`（`static` 定义）与 `emit/EmitShell.h.ct:117`（`pub` 声明），不只在一处。实施以 [O0-a 审计](../../docs/planning/ref3-o0-audit.md) 为准。
+- **报告计数已过期（2026-12-08 更正）**：2026-12-07 的 `>1000` 32 / `>2000` 16 已被 O0-a 重扫取代为 **31 / 15**；`g_plan` 同时在 `lir/LModule.h.ct:352`（`static` 定义）与 `emit/EmitShell.h.ct:117`（`pub` 声明），不只在一处。实施以 [O0-a 审计](https://github.com/samxxu/ct-governance/blob/main/docs/planning/ref3-o0-audit.md) 为准。
 - **不把具体目标对象设计当成已批准**；先做 `PkgInstall` 或 `RuntimeAmalgam` 一个样板，评审通过后再复制模式。
 
 ## 验收
@@ -116,7 +116,7 @@ Comparison<int>::max(a, b);
 
 ## O0-a 重扫证据（2026-12-08）
 
-基线 `29419e5c0`（v1.3.7 `baa17657c` + O0 排期提交）。完整命令、`file:line` 与逐项清单见 [ref3-o0-audit.md](../../docs/planning/ref3-o0-audit.md)；`g_*` 全表见 [ref3-o0-audit-globals.tsv](../../docs/planning/ref3-o0-audit-globals.tsv)。
+基线 `29419e5c0`（v1.3.7 `baa17657c` + O0 排期提交）。完整命令、`file:line` 与逐项清单见 [ref3-o0-audit.md](https://github.com/samxxu/ct-governance/blob/main/docs/planning/ref3-o0-audit.md)；`g_*` 全表见 [ref3-o0-audit-globals.tsv](../../docs/planning/ref3-o0-audit-globals.tsv)。
 
 | 项 | 计数 | 关键位置 / 命令 |
 | --- | ---: | --- |
@@ -145,7 +145,7 @@ Comparison<int>::max(a, b);
 
 **主张已修复**；状态字段不由 DEV 改，等 REV 复核。基线 `9c2ac94ae`，分支
 `issue/ref3fin`（不 push、不 bump、不 tag）。收口报告：
-[ref3-o5b-o6s3-report.md](../../docs/planning/ref3-o5b-o6s3-report.md)。
+[ref3-o5b-o6s3-report.md](https://github.com/samxxu/ct-governance/blob/main/docs/planning/ref3-o5b-o6s3-report.md)。
 
 | 项 | 结果 |
 | --- | --- |

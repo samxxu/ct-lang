@@ -18,7 +18,7 @@ OO S4–S7 恢复窗写"02-23 起"（USER 方案 1，2026-12-13），SH-182 为"
 
 - 触发：B-5（USER 2026-12-31 指令："这些未定的问题，你 battle 确定一下吧"）。
 - 当前 HEAD：`bba1496b5`。
-- 相关 Issue/CR：[master-schedule §5.2 L112/L139/L140](../../docs/planning/master-schedule.md)、[oo-refactor-schedule](../../docs/planning/oo-refactor-schedule.md)、[SH-182 相对窗行](../../docs/planning/master-schedule.md)。
+- 相关 Issue/CR：[master-schedule §5.2 L112/L139/L140](../../docs/planning/master-schedule.md)、[oo-refactor-schedule](https://github.com/samxxu/ct-governance/blob/main/docs/planning/oo-refactor-schedule.md)、[SH-182 相对窗行](../../docs/planning/master-schedule.md)。
 
 ## 逐条判据（J-1…）
 

@@ -9,8 +9,8 @@ version-minor: 6
 > **性质**：新名称解析/类型系统能力（MINOR），不是 1.5.x patch。
 > **依据**：[LANG-59](../../../issues/lang/lang-59-import-alias-namespace-host.md) ·
 > [LANG-60](../../../issues/lang/lang-60-mapping-host-type.md) ·
-> [D-058](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-058.md) · [LANG-59 计划](../../planning/lang-59-import-alias.md) ·
-> [LANG-60 计划](../../planning/lang-60-mapping-host-type.md)。
+> [D-058](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-058.md) · [LANG-59 计划](https://github.com/samxxu/ct-governance/blob/main/docs/planning/lang-59-import-alias.md) ·
+> [LANG-60 计划](https://github.com/samxxu/ct-governance/blob/main/docs/planning/lang-60-mapping-host-type.md)。
 > **范围**：`import ... as` 覆盖所有可导入类型/静态映射名；
 > `CharStr` 按静态 type class + 初始化式推断；不做运行时接口值。
 > **版本位**：`1.6.0`（`MINOR = 6`），无兼容窗；不升 MAJOR。

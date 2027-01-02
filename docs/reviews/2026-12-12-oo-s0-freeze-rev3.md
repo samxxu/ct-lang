@@ -1,7 +1,7 @@
 # OO S0 冻结复核（第三轮，REV，2026-12-12）
 
 > 复核人：`review-p42`（REV，独立于 DEV/ARCH）
-> 复核对象：S0-01…S0-07（[任务板](../planning/oo-task-board.md) §2）；上轮报告：[rev2](2026-12-12-oo-s0-freeze-rev2.md)
+> 复核对象：S0-01…S0-07（[任务板](https://github.com/samxxu/ct-governance/blob/main/docs/planning/oo-task-board.md) §2）；上轮报告：[rev2](2026-12-12-oo-s0-freeze-rev2.md)
 > 取样：HEAD `5310ba6ca`（2026-12-12 08:08，`docs(oo): S0-06 raw 口径可复现，同步 6 红/37 名`）；工作树干净。
 > 边界：只读源码与命令输出；只写本报告、D-087 §10 签收段与任务板 S0-08；未改 selfhost/tools；未 bump/tag/push。
 > 结论：**S0 冻结通过（REV 复核）**。rev2 的唯一阻断项（S0-06 §6 计数不可复现）已解除；S0-01…S0-07 逐项通过。残留 2 项记录性更正（任务板 S5.5-02 的 90、D-087/oo-pre-reds 的 5/6 未补全），不阻断 S0.5，见 §3。

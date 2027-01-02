@@ -12,7 +12,7 @@
 | 状态 | **待开工（ready for DEV）** |
 | 约束 | 不改 C 语义、不动 `printf` 的补头集合、不删 `cstr()`、不碰 `std::io` |
 
-> **为什么硬绑 v1.2**：E3 类 26 个样例（[pointer-free-exemptions](../planning/pointer-free-exemptions.md) §2）
+> **为什么硬绑 v1.2**：E3 类 26 个样例（[pointer-free-exemptions](https://github.com/samxxu/ct-governance/blob/main/docs/planning/pointer-free-exemptions.md) §2）
 > 的全部指针都卡在「字符串只能 `%s` 打印」这一点上。若本卡顺延，S8c 的 E-V3-9c 无法达成，
 > 「去指针」只能停在 75/101；而这块成本只有 ~30 行 + 一条边界声明，没有理由留到 v1.3。
 > 排期冲突时的让行顺序：**本卡优先于 S8b 的同文件集工作**（`lib/core` 与 S8b 的 `tool`/`runtime`/`sym`
@@ -89,6 +89,6 @@
 - [str-print-api](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/str-print-api.md)（方案对比）
 - [REQ-PRINT-1](../planning/requirements-pool.md)（需求池）
 - [LANG-30](../../issues/lang/lang-30-str-print-api.md)（跟踪条）
-- [pointer-free-exemptions](../planning/pointer-free-exemptions.md)（E3 清单）
+- [pointer-free-exemptions](https://github.com/samxxu/ct-governance/blob/main/docs/planning/pointer-free-exemptions.md)（E3 清单）
 - [TEST-27](../../issues/testing/test27-feature-examples-pointer-free.md)（S8c 交接单）
 - [D-013](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-013.md)（String / Str 的复制与引用计数契约）

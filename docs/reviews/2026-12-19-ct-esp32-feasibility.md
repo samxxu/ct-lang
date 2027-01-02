@@ -2,7 +2,7 @@
 
 > 性质：真机一次性验证证据归档（D-51 口径：执行前口径定死、红→绿证完整、执行后归档封存）。
 > 结论：**Ct→ESP32 可行**——`--emit-c` 产物为平台无关 C，Xtensa 工具链编译、无 SDK 自主运行、板上节奏符合规格。
-> 关联：[hardware-readiness](../planning/hardware-readiness-requirements.md)（D-53 / REQ-HW-026 / REQ-HW-027）· [esp32-pilot 卡](../../issues/testing/esp32-pilot.md)
+> 关联：[hardware-readiness](https://github.com/samxxu/ct-governance/blob/main/docs/planning/hardware-readiness-requirements.md)（D-53 / REQ-HW-026 / REQ-HW-027）· [esp32-pilot 卡](../../issues/testing/esp32-pilot.md)
 
 ## 环境与设备
 

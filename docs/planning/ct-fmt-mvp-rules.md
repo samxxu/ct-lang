@@ -4,7 +4,7 @@
 | --- | --- |
 | 状态 | **冻结**（2026-12-31，FMT-MVP） |
 | 卡 | [LANG-69 DX 工具链](../../issues/lang/lang-69-dx-tooling.md) |
-| 依据 | [D-34](task-dispatch-2026-12-13.md) / [D-35](task-dispatch-2026-12-13.md) / [D-76](task-dispatch-2026-12-13.md) / [D-77](task-dispatch-2026-12-13.md) |
+| 依据 | [D-34](https://github.com/samxxu/ct-governance/blob/main/docs/planning/task-dispatch-2026-12-13.md) / [D-35](https://github.com/samxxu/ct-governance/blob/main/docs/planning/task-dispatch-2026-12-13.md) / [D-76](https://github.com/samxxu/ct-governance/blob/main/docs/planning/task-dispatch-2026-12-13.md) / [D-77](https://github.com/samxxu/ct-governance/blob/main/docs/planning/task-dispatch-2026-12-13.md) |
 | 实现 | MVP 层 `tools/ct_fmt.py`；Ct 版 `ct fmt`（MVP + 布局层）`selfhost/ct-ast/cli/Fmt.type.ct`（2026-12-31 已交付） |
 | 夹具 | `test/ast/lang69_fmt.sh` |
 

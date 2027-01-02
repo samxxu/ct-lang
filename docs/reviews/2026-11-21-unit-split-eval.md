@@ -5,7 +5,7 @@
 | 评估对象 | 外部《v1-pre 重写期的源码组织——单元细切分》（v2，2026-11-21 收；仓外文件） |
 | 评估方 | REQ |
 | 结论 | 方向受理；按 A/B/C/D 四组逐条裁定，升 v3；落点 [D-017](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-017.md) |
-| 关联 | [v1 路线](../planning/v1-release-plan.md)、[D1–D9](2026-11-21-v1-campaign-eval.md)、[v0-PH-84](../phases/v0-PH-84/card.md) |
+| 关联 | [v1 路线](https://github.com/samxxu/ct-governance/blob/main/docs/planning/v1-release-plan.md)、[D1–D9](2026-11-21-v1-campaign-eval.md)、[v0-PH-84](../phases/v0-PH-84/card.md) |
 
 ## 1. 事实核对
 

@@ -55,7 +55,7 @@ match (InternNs::put(s, len)) {
 - Also clean the non-switchable emitter so it never emits redundant `if (1 && (...))`.
 
 ### E3. Shorthand Patterns & Subject Ergonomics (P1)
-**Blockers**: unit variants require full qualification + empty `()` every arm (`LirPrint.type.ct:824` 250-char lines); subject rejects embedded method calls (D4 slice ②) and `self` inside compound literals ([dogfooding.md §3.6](../planning/dogfooding.md#L152)); no early exit from a match arm without `goto fall;` (`1b0170bce`).
+**Blockers**: unit variants require full qualification + empty `()` every arm (`LirPrint.type.ct:824` 250-char lines); subject rejects embedded method calls (D4 slice ②) and `self` inside compound literals ([dogfooding.md §3.6](https://github.com/samxxu/ct-governance/blob/main/docs/planning/dogfooding.md#L152)); no early exit from a match arm without `goto fall;` (`1b0170bce`).
 
 **Proposed Design**:
 - **E3a — Leading-dot & 0-arity shorthand**: allow `.Variant(p...)` as shorthand for `T.Variant(p...)` (zero ambiguity — `.` cannot start a variable name); allow omitting `()` on 0-arity unit variants.

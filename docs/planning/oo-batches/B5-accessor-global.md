@@ -16,7 +16,7 @@
 
 ## 派工明细（H-06，GLM 2026-12-12；不改冻结字段）
 
-> 批内 DEV-day 合计对齐 [oo-refactor-schedule.md](../oo-refactor-schedule.md) §2 的 8–12。
+> 批内 DEV-day 合计对齐 [oo-refactor-schedule.md](https://github.com/samxxu/ct-governance/blob/main/docs/planning/oo-refactor-schedule.md) §2 的 8–12。
 > 开工闸门：S4-04 收口后开工；S5-01/S5-02 可并行（不同文件集），S5-03 依赖两者。
 
 | ID | 任务 | Owner | effort（DEV-day） | 起止 | 依赖 | verify 命令 | 回滚 |

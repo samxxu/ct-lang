@@ -49,7 +49,7 @@
   [selfhost/README.md](../../selfhost/README.md#L69-L70)），但 [test/README.md](../../test/README.md)
   当前的“156 passed”没有写这条前提；外部用户直接跑会得到 1 failed。
 - **成熟度定位与我们一致**：「关注并小规模试用，不下注」；v1.0 的观察信号（去 L1/L2、FP=0、
-  SH-73 / SH-110 关闭、`MAX_FUNCS` 动态增长是否落地）与 [v1-release-plan](../planning/v1-release-plan.md)
+  SH-73 / SH-110 关闭、`MAX_FUNCS` 动态增长是否落地）与 [v1-release-plan](https://github.com/samxxu/ct-governance/blob/main/docs/planning/v1-release-plan.md)
   的清单一一对应，没有额外要求。
 - `docs/modern-oo-gap.md` 是 Phase 30 基线，报告提醒“不要当当前能力表”是对的；该文档本身已标注
   基线，但缺少指向当前能力表的入口。

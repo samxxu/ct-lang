@@ -42,7 +42,7 @@ ctc: git clone of 'https://someorg/somepkg' failed
 ## 期望行为
 
 - 缓存键为 `<publisher>/<name>`，并校验缓存 origin 与 spec 一致；不一致报错，不复用。
-- 落盘按 `<publisher>/<name>/<version>/`（[SP-001](../../docs/planning/ct-pkg-shared-store-requirements.md)）。
+- 落盘按 `<publisher>/<name>/<version>/`（[SP-001](https://github.com/samxxu/ct-governance/blob/main/docs/planning/ct-pkg-shared-store-requirements.md)）。
 
 ## 交叉引用
 

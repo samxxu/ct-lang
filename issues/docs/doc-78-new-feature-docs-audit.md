@@ -56,4 +56,4 @@
 
 ## 关联
 
-- [v1 路线 §1.5](../../docs/planning/v1-release-plan.md#L57-L71)
+- [v1 路线 §1.5](https://github.com/samxxu/ct-governance/blob/main/docs/planning/v1-release-plan.md#L57-L71)

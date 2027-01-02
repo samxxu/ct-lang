@@ -12,7 +12,7 @@ confirmed-by: REV `review-p42`（S0-07）
 
 ## 来源
 
-B6b 三条容量红之一：[oo-pre-reds.md](../../docs/planning/oo-pre-reds.md) #4、[D-087](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-087.md) §9.2、[任务板](../../docs/planning/oo-task-board.md) S0-07。
+B6b 三条容量红之一：[oo-pre-reds.md](https://github.com/samxxu/ct-governance/blob/main/docs/planning/oo-pre-reds.md) #4、[D-087](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-087.md) §9.2、[任务板](https://github.com/samxxu/ct-governance/blob/main/docs/planning/oo-task-board.md) S0-07。
 决定口径：结构拆分 / companion，不接受 baseline 放宽。
 
 ## 复现（HEAD `c38f415f7`）
@@ -89,7 +89,7 @@ bash test/pkg/run.sh                                 # 0，包管理行为不变
 ## 关联
 
 - 同族：[SH-179](sh179-lowersession-type-cap.md)（同型）、[SH-152](sh152-type-level-oo-gate.md)。
-- 上游：[D-087](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-087.md) §9.2、[pre-reds](../../docs/planning/oo-pre-reds.md)、[任务板](../../docs/planning/oo-task-board.md)。
+- 上游：[D-087](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-087.md) §9.2、[pre-reds](https://github.com/samxxu/ct-governance/blob/main/docs/planning/oo-pre-reds.md)、[任务板](https://github.com/samxxu/ct-governance/blob/main/docs/planning/oo-task-board.md)。
 - 来源修复：`d77a0e401`（SH-175）。
 
 ## 处置（DEV，2026-12-14，D-099 裁定二授权先行；kind amend 未做，卡保持 open）

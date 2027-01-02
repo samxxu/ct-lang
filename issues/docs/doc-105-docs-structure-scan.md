@@ -9,7 +9,7 @@
 | 依据 | 所有者 2026-11-28 要求“扫描一下结构是否合理”；两份样例评审的 IA 结论 |
 | 状态 | verified |
 | 负责人 | DEV（写作/修复）；REQ（检查表与验收）；EDITOR（编排/签收）；REV（复核） |
-| 处置证据 | 已交付（2026-11-28）：扫描表 [docs/planning/docs-ia-scan.md](../../docs/planning/docs-ia-scan.md)（13 份 × 9 列）；结构修复 `45331ca1`（10 份）、报告 `fa824178`、计数口径 `30752c90`、本轮勘误 `aa38e91d`（来源分布、入站 76→70）；旧评审分支 sha `09690d92`/`32e88130`/`7d8baf3d` 与上述 rebase 对应。复核报告 [2026-11-28-doc-103-105-rev.md](../../docs/reviews/2026-11-28-doc-103-105-rev.md)（REV 第二轮，§3.3 判 `verified`）；门禁末行 `check-docs`/`g1`/`g6` 均 OK（原始行见文末 EDITOR 签收段）；EDITOR 签收 2026-11-28（非作者） |
+| 处置证据 | 已交付（2026-11-28）：扫描表 [docs/planning/docs-ia-scan.md](https://github.com/samxxu/ct-governance/blob/main/docs/planning/docs-ia-scan.md)（13 份 × 9 列）；结构修复 `45331ca1`（10 份）、报告 `fa824178`、计数口径 `30752c90`、本轮勘误 `aa38e91d`（来源分布、入站 76→70）；旧评审分支 sha `09690d92`/`32e88130`/`7d8baf3d` 与上述 rebase 对应。复核报告 [2026-11-28-doc-103-105-rev.md](../../docs/reviews/2026-11-28-doc-103-105-rev.md)（REV 第二轮，§3.3 判 `verified`）；门禁末行 `check-docs`/`g1`/`g6` 均 OK（原始行见文末 EDITOR 签收段）；EDITOR 签收 2026-11-28（非作者） |
 | blocked-by | 无；其“tutorial 锚点清单”用于确认 DOC-102 重排后零死链（拆分已裁 A：不拆） |
 | tag 前置 | **是**（所有者 2026-11-28 更新：全部文档大改在 tag 前完成） |
 
@@ -68,7 +68,7 @@
 
 | 项 | 落点 |
 | --- | --- |
-| 扫描表 | [docs/planning/docs-ia-scan.md](../../docs/planning/docs-ia-scan.md)：13 份 × 9 列，无空行、无空单元格 |
+| 扫描表 | [docs/planning/docs-ia-scan.md](https://github.com/samxxu/ct-governance/blob/main/docs/planning/docs-ia-scan.md)：13 份 × 9 列，无空行、无空单元格 |
 | 结构修复 | `09690d92`：10 份——补 `## 目录`、`###`→`##`（锚点兼容）、删冗余 `## 中文`、Ct/C 围栏统一 |
 | 报告 | `32e88130` |
 

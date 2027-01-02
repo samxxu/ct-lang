@@ -6,7 +6,7 @@
 | 定性 | **结构债 + 检测缺口**：unit 级对象化通过，但类型级自由实例/工厂仍在 |
 | 严重度 | **P1**（系统性的对象边界失真；不是单个运行期 bug） |
 | 锚点 | `0aff40a2d`（v1.4.1，2026-12-09） |
-| 依据 | [类型级审计](../../docs/reviews/2026-12-09-selfhost-type-oo-audit.md) · [REF-3b 计划](../../docs/planning/ref3b-type-level-oo.md) |
+| 依据 | [类型级审计](../../docs/reviews/2026-12-09-selfhost-type-oo-audit.md) · [REF-3b 计划](https://github.com/samxxu/ct-governance/blob/main/docs/planning/ref3b-type-level-oo.md) |
 | 状态 | **verified** |
 | 提出 | REVIEW，2026-12-09 |
 | owner | ARCH（类型边界）/ DEV（对象化）/ REV（门禁复核） |
@@ -39,7 +39,7 @@
 
 ## 期望
 
-请按 [REF-3b 计划](../../docs/planning/ref3b-type-level-oo.md)：
+请按 [REF-3b 计划](https://github.com/samxxu/ct-governance/blob/main/docs/planning/ref3b-type-level-oo.md)：
 
 | 阶段 | 内容 |
 | --- | --- |

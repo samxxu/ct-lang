@@ -61,9 +61,9 @@ $ ./ct inherent.ct -o inherent.c && grep -n 'Counter_get' inherent.c
 | [issues/selfhost/sh73-temp-receiver-dynamic-dispatch.md:8](../../issues/selfhost/sh73-temp-receiver-dynamic-dispatch.md#L8) | “状态：保持（有意限制）……**延后**” | R2b 是设计拒绝，不是漏实现 |
 | [AGENTS.md:33](../../AGENTS.md#L33) | `spec:begin version=1.16.0` | R3b 的旧偏移模型已被 1.16.0 取代 |
 | [docs/design/phase67.md:1](../../docs/design/phase67.md#L1) | “phase ID 迁移与文档漂移审查（规划卡，不执行）” | 版本/ID 收敛已有在册承接 |
-| [docs/planning/v1-release-plan.md:47](../../docs/planning/v1-release-plan.md#L47) | “`v1.0.0` 是 MAJOR；按 phase-numbering-major-reset 用 `v1-PH-0`，`MINOR=0`” | 新 MAJOR 不用旧偏移 |
+| [docs/planning/v1-release-plan.md:47](https://github.com/samxxu/ct-governance/blob/main/docs/planning/v1-release-plan.md#L47) | “`v1.0.0` 是 MAJOR；按 phase-numbering-major-reset 用 `v1-PH-0`，`MINOR=0`” | 新 MAJOR 不用旧偏移 |
 | [docs/roadmap.md:147](../../docs/roadmap.md#L147) | “稳定子集清单……属文档治理，不占 Phase 编号” | **R3a 仍是真缺口**（唯一对提案有利的强锚点） |
-| [docs/planning/post-58-plan.md:190](../../docs/planning/post-58-plan.md#L190) | “待裁定（不自行决定）” | 提案引用的“待裁定”已部分被后续裁定覆盖 |
+| [docs/planning/post-58-plan.md:190](https://github.com/samxxu/ct-governance/blob/main/docs/planning/post-58-plan.md#L190) | “待裁定（不自行决定）” | 提案引用的“待裁定”已部分被后续裁定覆盖 |
 
 ## E3 代价量化
 

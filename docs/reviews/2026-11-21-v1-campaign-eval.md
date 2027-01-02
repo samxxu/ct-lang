@@ -6,7 +6,7 @@
 | 基线 | v0.83.x（实测 `main` = v0.83.3） |
 | 评估方 | REQ |
 | 结论 | **拆分受理**：v1.0 只收“去级 + 证据 + 发布前清单”；重写仍归 v1.1；提前重写、A-strict 门禁、ADT 等列为争议项继续讨论 |
-| 落点 | [v1-release-plan §1.5/§1.6/§2.5/§6](../planning/v1-release-plan.md) |
+| 落点 | [v1-release-plan §1.5/§1.6/§2.5/§6](https://github.com/samxxu/ct-governance/blob/main/docs/planning/v1-release-plan.md) |
 
 ## 1. 提案摘要
 
@@ -20,8 +20,8 @@
 | 项 | 现状 | 判断 |
 | --- | --- | --- |
 | 基线 v0.83.x | `main` = v0.83.3，v0-PH-83 `ct index verify` 已实现 | 属实 |
-| v1.0 范围 | [v1 路线 §1.3](../planning/v1-release-plan.md#L38-L48)：AST-only、seed → ct-ast、L1/L2 退役 | 提案 §3 基本重合 |
-| 重写位置 | [v1 路线 §2](../planning/v1-release-plan.md)：v1.1 S1（行为保持） | 提案要提前到 v1.0，**冲突** |
+| v1.0 范围 | [v1 路线 §1.3](https://github.com/samxxu/ct-governance/blob/main/docs/planning/v1-release-plan.md#L38-L48)：AST-only、seed → ct-ast、L1/L2 退役 | 提案 §3 基本重合 |
+| 重写位置 | [v1 路线 §2](https://github.com/samxxu/ct-governance/blob/main/docs/planning/v1-release-plan.md)：v1.1 S1（行为保持） | 提案要提前到 v1.0，**冲突** |
 | A strict | v1.1 S2 | 提案要作为 v1.0 门禁，**冲突** |
 | 规模 | `selfhost/ct-ast/**` 42,773 行；L1+L2 10,864 行 | 重写是大型战役，收益无实测 |
 | 自举不动点 | `check-ast` 已有“自编译 + 重建逐字节一致” | “三轮自举”与现有门禁高度重叠 |
@@ -31,7 +31,7 @@
 
 ## 3. 已定项（已落计划）
 
-见 [v1-release-plan §1.5](../planning/v1-release-plan.md#L57-L71)：
+见 [v1-release-plan §1.5](https://github.com/samxxu/ct-governance/blob/main/docs/planning/v1-release-plan.md#L57-L71)：
 
 - J-6 台账与 J-3/4/5 核对（SH-104）；
 - goldens 静态化（SH-105）；
@@ -43,7 +43,7 @@
 
 ## 4. 重写部分（v1-pre，D1/D3 已定）
 
-见 [v1-release-plan §2.3/§2.6](../planning/v1-release-plan.md)：
+见 [v1-release-plan §2.3/§2.6](https://github.com/samxxu/ct-governance/blob/main/docs/planning/v1-release-plan.md)：
 
 - v0-PH-84 先做最小 ADT/match，为重写提供穷尽判别；
 - v0-PH-85 inventory 先行 + 单切片 spike，量出行数/编译耗时/golden 逐字节/Sharp edge；
@@ -65,7 +65,7 @@
 | D8 三轮自举 | **已定（2026-11-21，A）**：扩展现有 fixpoint，轮数参数化（日常/切片 2 轮、tag 前 3 轮），不新建脚本 |
 | D9 收益预估 | **已定（2026-11-21，A）**：以 v0-PH-85 spike 实测为准，不承诺 -20~30% 区间；行数/耗时报告落 history |
 
-详见 [v1-release-plan §6](../planning/v1-release-plan.md)。
+详见 [v1-release-plan §6](https://github.com/samxxu/ct-governance/blob/main/docs/planning/v1-release-plan.md)。
 
 ## 6. 风险提示
 

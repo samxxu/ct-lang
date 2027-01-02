@@ -10,7 +10,7 @@
 | 窗口 | **v1.2.1+（立即生效）** |
 | 负责人 | DEV（workflow / 构建）；REQ（发布决策）；REV（发布链复核） |
 | 依据 | v1.2.0 release run `46737934080` 构建失败；v1.2.1 release run `46750460107` 构建成功、publish 卡签名 |
-| 关联 | [PKG-17](pkg17-full-review-release-chain.md)、[release-signing](../../docs/release-signing.md)、[release-plan](../../docs/planning/v1-release-plan.md) |
+| 关联 | [PKG-17](pkg17-full-review-release-chain.md)、[release-signing](../../docs/release-signing.md)、[release-plan](https://github.com/samxxu/ct-governance/blob/main/docs/planning/v1-release-plan.md) |
 
 > 首次 dry-run `46751232471` 绿（2026-12-02），状态置 `verified`。
 
@@ -30,7 +30,7 @@ gh workflow run release-preflight.yml --ref main
 
 - `.github/workflows/release-preflight.yml`：`workflow_dispatch`，`ref` 默认 `main`，只读权限。
 - 与 `release.yml` 的 build job 使用同一组命令与 `-D_DEFAULT_SOURCE`（POSIX `lstat`）。
-- 发布流程文档：[v1-release-plan §3](../../docs/planning/v1-release-plan.md) 的「发布前门禁」段。
+- 发布流程文档：[v1-release-plan §3](https://github.com/samxxu/ct-governance/blob/main/docs/planning/v1-release-plan.md) 的「发布前门禁」段。
 
 ## 3 验收
 

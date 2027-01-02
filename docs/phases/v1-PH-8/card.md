@@ -11,7 +11,7 @@ version-minor: 8
 > **依据**：[LANG-73](../../../issues/lang/lang-73-file-type-family.md)（急件包 item 1 验收
 > N1～T7 已由 REQ 补写，battle `lang73-compiler-check`）·
 > [D-099](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-099.md) 方案 C（OO 门禁子节）·
-> [任务派工](../../planning/task-dispatch-2026-12-13.md) D-16/D-17/D-21。
+> [任务派工](https://github.com/samxxu/ct-governance/blob/main/docs/planning/task-dispatch-2026-12-13.md) D-16/D-17/D-21。
 > **版本位**：收口时 `1.8.0`（`MINOR = 8`，PATCH 归零）；收口前的 fix 提交仍按 V-3 挂 `1.7.x`。
 > **Owner**：DEV（实现/收口）· ARCH（门禁子节边界）· VERIFY（红/绿证）· REVIEW（签收）。
 

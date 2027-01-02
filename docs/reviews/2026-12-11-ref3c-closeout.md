@@ -6,7 +6,7 @@
 | 范围 | REF-3c O7.8–O7.11：277 → 0、`pure` 26 → 0、`ct-free-baseline.tsv` 清空 |
 | 基线 | `1bf5dd640`（v1.7.0，277 条 / 30 unit） |
 | 性质 | selfhost 结构重构；无 phase、不 bump、不打 tag、不 push |
-| 详情 | [O7.8–O7.11 落地记录](../planning/ref3c-o78-o711-landing.md) |
+| 详情 | [O7.8–O7.11 落地记录](https://github.com/samxxu/ct-governance/blob/main/docs/planning/ref3c-o78-o711-landing.md) |
 
 ## 1. 结论
 

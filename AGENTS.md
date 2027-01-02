@@ -525,7 +525,7 @@ AI_ENGINEERING_SPEC=<主规范路径> ...                          # 覆盖默�
 > 2026-11-19：恢复 PN-2 `phase = MINOR`；v0-PH-76 → v0.76.0、v0-PH-77 → v0.77.0（`d=0`）。`v0.75.0` 因历史偏移（v0-PH-75 = v0.74.0）不再补发，登记为历史空位。
 > 2026-11-20：v0-PH-78 → v0.78.0（`d=0`）；v0.78.1 为 v0-PH-78 REV 打回修复（SH-95/96/97）。
 > 2026-11-20：v0-PH-79 → v0.79.0（`d=0`）；v0.79.2 为 v0-PH-79 REV 打回修复（SH-99/100/101、TEST-24）。
-> 2026-11-20：指针退场排期 v0-PH-78 → v0.78.0（S2）、v0-PH-79 → v0.79.0（S3）、v0-PH-80 → v0.80.0（S5）、v0-PH-81 → v0.81.0（S1）、v0-PH-82 → v0.82.0（泄漏防护）；v1.0 顺延。均 `d=0`，见 [phase 安排](docs/planning/pointer-free-phase-plan.md)。
+> 2026-11-20：指针退场排期 v0-PH-78 → v0.78.0（S2）、v0-PH-79 → v0.79.0（S3）、v0-PH-80 → v0.80.0（S5）、v0-PH-81 → v0.81.0（S1）、v0-PH-82 → v0.82.0（泄漏防护）；v1.0 顺延。均 `d=0`，见 [phase 安排](https://github.com/samxxu/ct-governance/blob/main/docs/planning/pointer-free-phase-plan.md)。
 > 2026-11-21：v0-PH-81 → v0.81.0（`d=0`）；P-7.5 证据、S1a/S1b/S1c 红绿、E81-1…6 全通过。
 > 2026-11-21：v0-PH-82 → v0.82.0（`d=0`）；`leaks` 两档、直接环告警、allow-cycle、树模式，E82-1…8 全通过。
 > 2026-11-21：v0-PH-83 → v0.83.0（`d=0`）；契约 v1、`ct index verify`、conformance、Linux x64 产物，E83-1…8 全通过。
@@ -668,7 +668,7 @@ AI_ENGINEERING_SPEC=<主规范路径> ...                          # 覆盖默�
 3. **阻塞即开 battle**：复现失败两次 / 根因无法定位 / 方案无共识基础时，不请示直接按 battle 惯例
    立项（铸题 + 独立作答 + 裁决 + verdict 落档 `battle/<id>/`），结论回卡；battle 不占源码线单写者。
 
-依据与全文：[dispatch D-60](docs/planning/task-dispatch-2026-12-13.md)。
+依据与全文：[dispatch D-60](https://github.com/samxxu/ct-governance/blob/main/docs/planning/task-dispatch-2026-12-13.md)。
 
 ### 1. 项目画像
 

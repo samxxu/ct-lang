@@ -212,7 +212,7 @@ skip no ct-ast binary supplied; source and wiring arms only        rc=0
 
 ## REV 签收（2026-12-18 窗，`review-p42` 席位）
 
-对应 [REV 复核窗](../../docs/planning/rev-review-window-2026-12.md) 12-18～24 窗
+对应 [REV 复核窗](https://github.com/samxxu/ct-governance/blob/main/docs/planning/rev-review-window-2026-12.md) 12-18～24 窗
 「SH-181/194/TEST-34 签收」。REV 侧独立复现，不沿用自述。
 
 ### 1 独立复现

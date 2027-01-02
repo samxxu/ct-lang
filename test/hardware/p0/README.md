@@ -1,6 +1,6 @@
 # test/hardware/p0 — REQ-HW-020 P0 工具链侧
 
-> 中文 · REQ-HW-020 P0（[D-27](../../../docs/planning/task-dispatch-2026-12-13.md)）
+> 中文 · REQ-HW-020 P0（[D-27](https://github.com/samxxu/ct-governance/blob/main/docs/planning/task-dispatch-2026-12-13.md)）
 
 ## 这一层证明什么、不证明什么
 
@@ -169,7 +169,7 @@ CMake 标志对了但固件没调 `stdio_init_all()` 的情况，从此会被抓
 `pico_enable_stdio_uart(p0 1)`；ELF 实测 **USB 符号为 0**。而下面「板上一步」用的是
 `cat /dev/cu.usbmodem*`——该设备不会出现，**照此烧录会浪费 D-28 上板预算的一次**。
 
-[task-dispatch](../../../docs/planning/task-dispatch-2026-12-13.md) **D-29** 已打回，
+[task-dispatch](https://github.com/samxxu/ct-governance/blob/main/docs/planning/task-dispatch-2026-12-13.md) **D-29** 已打回，
 要求 DEV 加 `pico_enable_stdio_usb(p0 1)` 并重跑四道检查。
 
 
@@ -211,7 +211,7 @@ nRF52840、sam4s 等。
 
 ### 结论（D-31 结卡，2026-12-17）
 
-原列的三问已由 USER 裁定（[D-31](../../../docs/planning/task-dispatch-2026-12-13.md)）：
+原列的三问已由 USER 裁定（[D-31](https://github.com/samxxu/ct-governance/blob/main/docs/planning/task-dispatch-2026-12-13.md)）：
 
 | 问题 | 裁定 |
 | --- | --- |

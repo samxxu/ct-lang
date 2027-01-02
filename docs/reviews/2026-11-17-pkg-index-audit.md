@@ -606,7 +606,7 @@ FSG-02 的根因在当前代码仍在：`ct install` 的 import 校验只试 `%s
 
 | 编号 | 状态 | 说明 |
 | --- | --- | --- |
-| PKG-9 issue | 文本仍写 **open** | 代码已由 v0-PH-63 S7 修掉；issue 与 `post-58` 未回填（[pkg-9…md:9](../../issues/packages/pkg-9-missing-identity-fields-silent-v1-lock.md#L9)、[post-58-phase-sequence.md:35](../planning/post-58-phase-sequence.md#L35)） |
+| PKG-9 issue | 文本仍写 **open** | 代码已由 v0-PH-63 S7 修掉；issue 与 `post-58` 未回填（[pkg-9…md:9](../../issues/packages/pkg-9-missing-identity-fields-silent-v1-lock.md#L9)、[post-58-phase-sequence.md:35](https://github.com/samxxu/ct-governance/blob/main/docs/planning/post-58-phase-sequence.md#L35)） |
 | 索引提案 | **待评估**，无 phase | [ct-pkg-index-proposal.md](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-pkg-index-proposal.md) 未接受；没有对应 phase 或 decision |
 | 包维护者规则提案 | **待评估** | 依赖 `ct pkg digest`，该命令未实现（[ct-pkg-package-maintainer-rules.md:61-66](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-pkg-package-maintainer-rules.md#L61-L66)） |
 | `packages.yml` host/target | **暂停** `if: false` | TODO 说 `ct-pkg/index` 为空、std/hal-posix 无 v0.1.0 tag（[packages.yml:44-51](../../.github/workflows/packages.yml#L44-L51)、`:92-95`）；该前提已过期，但 job 仍暂停 |
@@ -636,7 +636,7 @@ FSG-02 的根因在当前代码仍在：`ct install` 的 import 校验只试 `%s
 | [package-guide.md:81](../package-guide.md#L81) | `requires` 只写编译器约束 | 实现正确；但示例容易让人误写成 `requires = std ...` | 加一条反例指向 `dep` |
 | [tutorial.md:1746](../tutorial.md#L1746) | `ct update` “v1 沿用旧 vendor 路径重解” | S7 后 v1 直接报错 | 改为 `ct migrate` |
 | [tutorial.md:1747](../tutorial.md#L1747) | `ct install` 拼 store 的 `-I` | v2 不打印 `-I` | 同上 |
-| [post-58-phase-sequence.md:34-37](../planning/post-58-phase-sequence.md#L34-L37) | PKG-6/PKG-9 open、vendor 仍支持 | 均已被 v0.58.2 / v0-PH-63 改掉 | 该文是 2026-11-15 快照，建议标注“已被后续 phase 取代” |
+| [post-58-phase-sequence.md:34-37](https://github.com/samxxu/ct-governance/blob/main/docs/planning/post-58-phase-sequence.md#L34-L37) | PKG-6/PKG-9 open、vendor 仍支持 | 均已被 v0.58.2 / v0-PH-63 改掉 | 该文是 2026-11-15 快照，建议标注“已被后续 phase 取代” |
 | [packages.yml:44-51](../../.github/workflows/packages.yml#L44-L51) | “index 为空、std 无 v0.1.0 tag” | 索引已有 12 行但停在 std 0.2.0；上游 std 已 0.3.2 且已补身份 | 更新 TODO：阻塞是索引刷新，不只是 tag |
 | [ct-pkg-index-proposal.md:14](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-pkg-index-proposal.md#L14) | “`index 仓` 尚不存在，无对应实现” | 外部仓存在且已维护五字段索引 | 改为“旧五字段索引存在，但不满足本提案六字段契约” |
 | [ct-pkg-index-proposal.md:45](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-pkg-index-proposal.md#L45) | “一行对应一个版本”；消费者取最低满足版本 | 外部生成器每个包只保留最高 tag 一行 | 生产端多版本是前置，不是已实现 |

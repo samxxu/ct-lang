@@ -18,7 +18,7 @@ confirmed-by: REQ-review-v077-1
 
 | ID | 位置 | 现状 | 修正 |
 | --- | --- | --- | --- |
-| D-1 | [typecheck-semantic-plan](../../docs/planning/typecheck-semantic-plan.md) | “未开卡”，基线 v0.65.1 | v0-PH-68–71 已收口；改为历史计划/已完成 |
+| D-1 | [typecheck-semantic-plan](https://github.com/samxxu/ct-governance/blob/main/docs/planning/typecheck-semantic-plan.md) | “未开卡”，基线 v0.65.1 | v0-PH-68–71 已收口；改为历史计划/已完成 |
 | D-2 | [docs/README](../../docs/README.md#L41) | 类型检查“未开卡” | 同上 |
 | D-3 | [test/README](../../test/README.md#L6) | ast/errors 141、ast 119 | 实际 295 / 299 |
 | D-5 | [AGENTS](../../AGENTS.md#L452) | `phase=v0-PH-66` | 当前 v0-PH-77 |
@@ -64,7 +64,7 @@ P1 批，不占 phase；纯 docs，除计数脚本外不 bump。
 
 | ID | 状态 | 改后值 / 位置 |
 | --- | --- | --- |
-| D-1 | fixed | [typecheck-semantic-plan](../../docs/planning/typecheck-semantic-plan.md) 标题/性质改为「历史计划，已交付」；基线标注 v0.65.1 起草、收口核对 2026-11-20；§6 状态由「规划中（未开卡）」改为「✅ 已收口」，版本 v0.67.0–v0.70.0 |
+| D-1 | fixed | [typecheck-semantic-plan](https://github.com/samxxu/ct-governance/blob/main/docs/planning/typecheck-semantic-plan.md) 标题/性质改为「历史计划，已交付」；基线标注 v0.65.1 起草、收口核对 2026-11-20；§6 状态由「规划中（未开卡）」改为「✅ 已收口」，版本 v0.67.0–v0.70.0 |
 | D-2 | fixed | [docs/README](../../docs/README.md) 类型检查行改为「已交付、历史计划；v0-PH-68–71 已收口（版本 0.67.0–0.70.0）」，不再写「未开卡」 |
 | D-3 | fixed | [test/README](../../test/README.md)：`ast/errors` 141→**295**（含实测命令）；`ast/` 119→**299** 目录（含 `errors/`；行为探针 298）；另补 runner 实测 `156 passed, 0 failed` / `1519 passed, 0 failed, 4 skipped` |
 | D-4 | fixed | [tutorial](../../docs/tutorial.md)「16 个可运行示例」→「**51 个示例目录**」（`find examples -mindepth 1 -maxdepth 1 -type d \| wc -l` 实测；注明 `49_socket` 为文档型） |

@@ -389,7 +389,7 @@ block_fail=1 nrun=1
 ## 红例消解（DEV，2026-12-16，按 D-23① 重 pin 后）
 
 本卡 §「既有红，非本批引入」登记的 `p88/metrics` 差 1 字节，已按
-[D-23](../../docs/planning/task-dispatch-2026-12-13.md)（`8cb6077bb` 裁定、
+[D-23](https://github.com/samxxu/ct-governance/blob/main/docs/planning/task-dispatch-2026-12-13.md)（`8cb6077bb` 裁定、
 `4a12186a8` 落地）以**双编译器实测 191151** 重 pin 消解。
 
 ```console
@@ -412,7 +412,7 @@ rc=0
 
 ## REV 签收（2026-12-18 窗，`review-p42` 席位）
 
-对应 [REV 复核窗](../../docs/planning/rev-review-window-2026-12.md) 12-18～24 窗
+对应 [REV 复核窗](https://github.com/samxxu/ct-governance/blob/main/docs/planning/rev-review-window-2026-12.md) 12-18～24 窗
 「SH-181/194/TEST-34 签收」。本节为 REV 侧独立复现，**不沿用 DEV 自述结论**。
 
 ### 1 独立复现（命令 + 原始输出）

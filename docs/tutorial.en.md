@@ -731,7 +731,7 @@ Rules and diagnostics in
 > **ABI of a C mapping unit** (the factory hangs on the mapped host), not ordinary Ct string
 > style. Everyday code uses `String` / `Str` / `Vec` / `Map` / `Box` / slices / `ref`·`out`
 > from §1–§8, §15–§23; the per-file rationale for the boundary is in
-> [pointer-free-exemptions（中文）](planning/pointer-free-exemptions.md).
+> [pointer-free-exemptions（中文）](https://github.com/samxxu/ct-governance/blob/main/docs/planning/pointer-free-exemptions.md).
 
 Ct's main programming paradigm is one sentence with three fixed stages:
 

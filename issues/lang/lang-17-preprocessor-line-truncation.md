@@ -32,7 +32,7 @@
 
 - [DF-1](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-build-frontend-defects.md)（原始修复单）
 - [G-8](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/language-capability-gaps.md)（能力缺口总账；该册基线已过期，仅作背景）
-- [post-58-plan.md](../../docs/planning/post-58-plan.md) §4 第 0 批
+- [post-58-plan.md](https://github.com/samxxu/ct-governance/blob/main/docs/planning/post-58-plan.md) §4 第 0 批
 
 ## 修复排期
 

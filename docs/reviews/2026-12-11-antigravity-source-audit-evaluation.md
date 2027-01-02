@@ -61,5 +61,5 @@
 
 - [Antigravity 第一次评估处置](2026-12-11-antigravity-disposition.md)
 - [Antigravity 审计提示词](antigravity-audit-prompts.md)
-- [BOOT-C-QUALITY](../planning/boot-c-quality.md)
-- [ABI-AUDIT](../planning/abi-c-audit.md)
+- [BOOT-C-QUALITY](https://github.com/samxxu/ct-governance/blob/main/docs/planning/boot-c-quality.md)
+- [ABI-AUDIT](https://github.com/samxxu/ct-governance/blob/main/docs/planning/abi-c-audit.md)

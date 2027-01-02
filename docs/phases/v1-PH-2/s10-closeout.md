@@ -285,7 +285,7 @@ S10 提交里的收口记录（卡 §7 或流水账）必须回答，缺一不�
 > 在拆分落地后作废。`docs/spec` 副本与 sha pin 的同步由 EDITOR 在拆分时一次完成。
 >
 > **Q-16 签字落点（2026-11-28，角色边界）**：E-V3-9b 的计数与复现命令由 REQ 记在
-> [dogfooding §3.8.1](../../planning/dogfooding.md)；**评审结论由 REV 写在 `docs/reviews/`**；
+> [dogfooding §3.8.1](https://github.com/samxxu/ct-governance/blob/main/docs/planning/dogfooding.md)；**评审结论由 REV 写在 `docs/reviews/`**；
 > `card §6` 的状态由 EDITOR 据 REV 结论落。REV 不改 planning 文档，避免与「REV 只写评审报告
 > 与状态词」冲突。
 >

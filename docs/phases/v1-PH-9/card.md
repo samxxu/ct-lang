@@ -48,7 +48,7 @@ version-minor: 9
 | --- | --- | --- |
 | E9-1 | V-1 链闭合：卡片 `version-minor = 9` = [phase-id-ledger](../../planning/phase-id-ledger.md) 版本列 = tag `v1.9.0` = `CTC_VERSION` | 本卡 front-matter + 台账行（migrated）+ SH-225 A6 |
 | E9-2 | 台账注记登记追溯性质与日期 | phase-id-ledger `v1-PH-9` 注记行 |
-| E9-3 | 派工决议行记录裁定链 | [task-dispatch](../../planning/task-dispatch-2026-12-13.md) D-81 |
+| E9-3 | 派工决议行记录裁定链 | [task-dispatch](https://github.com/samxxu/ct-governance/blob/main/docs/planning/task-dispatch-2026-12-13.md) D-81 |
 
 ## 4 开卡记录
 

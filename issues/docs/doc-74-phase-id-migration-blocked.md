@@ -13,7 +13,7 @@ blocked-by: "执行触发：v1-PH-0 开卡前（D-019 已裁定 A/B/C）"
 
 ## 来源
 
-[full-review-v0.77.0](../../docs/reviews/full-review-v0.77.0.md) §5.3；[phase-migration-blockers](../../docs/planning/phase-migration-blockers.md)；battle [review-v077-1](../../battle/review-v077-1/verdict.md)。
+[full-review-v0.77.0](../../docs/reviews/full-review-v0.77.0.md) §5.3；[phase-migration-blockers](https://github.com/samxxu/ct-governance/blob/main/docs/planning/phase-migration-blockers.md)；battle [review-v077-1](../../battle/review-v077-1/verdict.md)。
 
 ## 现状
 

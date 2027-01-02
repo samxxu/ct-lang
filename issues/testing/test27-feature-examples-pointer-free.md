@@ -6,10 +6,10 @@
 | 定性 | 覆盖缺口 + 技术债（样例与文档未跟上语言特性） |
 | 严重度 | **P1**（新特性无样例、旧样例与文档仍以指针为主） |
 | 锚点 | `2026-11-26`（v1.2 规划期） |
-| 依据 | 所有者 2026-11-26 要求；[dogfooding](../../docs/planning/dogfooding.md)；[pointer-free-phase-plan](../../docs/planning/pointer-free-phase-plan.md) |
+| 依据 | 所有者 2026-11-26 要求；[dogfooding](https://github.com/samxxu/ct-governance/blob/main/docs/planning/dogfooding.md)；[pointer-free-phase-plan](https://github.com/samxxu/ct-governance/blob/main/docs/planning/pointer-free-phase-plan.md) |
 | 状态 | verified |
 | 负责人 | TEST / REVIEW（REQ 跟踪） |
-| 处置证据 | 排入 [`v1-PH-2` S8c](../../docs/phases/v1-PH-2/card.md)；2026-11-26 已交首版矩阵 [feature-examples-matrix](../../docs/planning/feature-examples-matrix.md)（23 行）与逐文件判定 [pointer-free-exemptions](../../docs/planning/pointer-free-exemptions.md)。**2026-11-27 交接给 TEST/REVIEW**，施工范围与分片见 §8。**EDITOR 签收（2026-11-28，非作者席位）**：依据 [REVIEW 复核报告](../../docs/reviews/2026-11-28-q11-test27-design1.md) §1–§3 判据对照——U1 `f841aaf4`、U2 的 8 处引用、U3 的两处计数均已关闭，A/C/D 三轨与 `check-docs`/`g4`/矩阵复核通过，`open` → `verified`；报告 §1.5 的 F2/F3 为非阻断文档口径建议，不改变交付判据。 |
+| 处置证据 | 排入 [`v1-PH-2` S8c](../../docs/phases/v1-PH-2/card.md)；2026-11-26 已交首版矩阵 [feature-examples-matrix](../../docs/planning/feature-examples-matrix.md)（23 行）与逐文件判定 [pointer-free-exemptions](https://github.com/samxxu/ct-governance/blob/main/docs/planning/pointer-free-exemptions.md)。**2026-11-27 交接给 TEST/REVIEW**，施工范围与分片见 §8。**EDITOR 签收（2026-11-28，非作者席位）**：依据 [REVIEW 复核报告](../../docs/reviews/2026-11-28-q11-test27-design1.md) §1–§3 判据对照——U1 `f841aaf4`、U2 的 8 处引用、U3 的两处计数均已关闭，A/C/D 三轨与 `check-docs`/`g4`/矩阵复核通过，`open` → `verified`；报告 §1.5 的 F2/F3 为非阻断文档口径建议，不改变交付判据。 |
 
 ## 1 现象（2026-11-26 实测）
 
@@ -70,7 +70,7 @@ README 的快速开始与实际用法示例仍以 `char *` / `->` 为主，与�
 **保留的 C 互操作例外**（不要求去指针）：`examples/55_c_boundary_shim`、`examples/c-superset`、
 `examples/54_freestanding_alloc`、`.m.ct` / `.shim.*` / `#ct-raw` 相关夹具。**2026-11-27 已逐文件判定**：
 101 个有真实指针用法的文件分类与理由见
-[pointer-free-exemptions](../../docs/planning/pointer-free-exemptions.md)（E1 41 / E2 11 / E3 26 / E4 15 / 可迁 8）。
+[pointer-free-exemptions](https://github.com/samxxu/ct-governance/blob/main/docs/planning/pointer-free-exemptions.md)（E1 41 / E2 11 / E3 26 / E4 15 / 可迁 8）。
 
 ## 4 特性清单（矩阵行）
 
@@ -92,7 +92,7 @@ README 的快速开始与实际用法示例仍以 `char *` / `->` 为主，与�
 ## 7 关联
 
 - [`v1-PH-2` S8c](../../docs/phases/v1-PH-2/card.md)
-- [dogfooding](../../docs/planning/dogfooding.md)（源码压缩，S8b）
+- [dogfooding](https://github.com/samxxu/ct-governance/blob/main/docs/planning/dogfooding.md)（源码压缩，S8b）
 - [pointer-free-v2](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/pointer-free-v2.md)（指针退场方向）
 - [DOC-94](../docs/doc-94-ct-spelling.md) / [DOC-98](../docs/doc-98-ct-language-name.md)（文档口径先例）
 
@@ -131,7 +131,7 @@ REQ 已把样例与文档面的剩余工作交给 **TEST/REVIEW**。以下是可
 
 ### 8.4 指针政策（不要重新判定）
 
-逐文件判定已经完成，见 [pointer-free-exemptions](../../docs/planning/pointer-free-exemptions.md)：
+逐文件判定已经完成，见 [pointer-free-exemptions](https://github.com/samxxu/ct-governance/blob/main/docs/planning/pointer-free-exemptions.md)：
 
 - E1（C 互操作 41）/ E2（生命周期演示 11）/ E4（结构体指针 15）：**保留**，只补「为什么必须指针」的说明；
 - E3（打印受阻 26）：**等 [REQ-PRINT-1](../../docs/planning/requirements-pool.md) / [LANG-30](../lang/lang-30-str-print-api.md) 落地**再改，不要用 `cstr()` + `free` 假装去指针；

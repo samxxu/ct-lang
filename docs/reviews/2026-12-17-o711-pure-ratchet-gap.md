@@ -5,7 +5,7 @@
 
 ## 1 复核对象与判据
 
-[O7.11 卡](../planning/ref3c-free-function-closeout.md) 的目标行逐字为：
+[O7.11 卡](https://github.com/samxxu/ct-governance/blob/main/docs/planning/ref3c-free-function-closeout.md) 的目标行逐字为：
 
 > tagged **只保留 `ffi`/`entry`/`callback`/`test`，且 `pure` → 0**
 

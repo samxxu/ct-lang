@@ -27,7 +27,7 @@ forbidden: selfhost/**, test/**, docs/**
 - 触发：用户 2026-11-21 提交 [v0.88.0 全面评审](../../docs/reviews/full-review-v0.88.0.md)，
   要求接受项落库、争议项 battle。
 - 当前 HEAD：`5605eb6c`（tag `v0.88.0`）。
-- 相关：[v1 路线](../../docs/planning/v1-release-plan.md)、[phase 迁移 blocker](../../docs/planning/phase-migration-blockers.md)、
+- 相关：[v1 路线](https://github.com/samxxu/ct-governance/blob/main/docs/planning/v1-release-plan.md)、[phase 迁移 blocker](https://github.com/samxxu/ct-governance/blob/main/docs/planning/phase-migration-blockers.md)、
   [SH-104](../../issues/selfhost/sh104-j6-evidence-ledger.md)、[SH-105](../../issues/selfhost/sh105-goldens-static-freeze.md)、
   [SH-107](../../issues/selfhost/sh107-m0-commit-not-buildable.md)、[DOC-81](../../issues/docs/doc-81-phase85-clean-archive-dead-link.md)、
   [DOC-82](../../issues/docs/doc-82-phase85-e85-2-gate.md)。

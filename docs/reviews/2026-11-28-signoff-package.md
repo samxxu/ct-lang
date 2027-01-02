@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | S8r2 + S8 尾（差异清单 §5） | [2026-11-27-s8-ir2-diff-list.md](2026-11-27-s8-ir2-diff-list.md#5-签字) | `0e2edb15` |
 | S8 最终收尾（§7） | [2026-11-27-s8-closeout-lmodule.md](2026-11-27-s8-closeout-lmodule.md#7-签字) | `0e2edb15` |
-| S8b 生成 C 可读性（§3.7） | [dogfooding.md](../planning/dogfooding.md) | `0e2edb15` |
+| S8b 生成 C 可读性（§3.7） | [dogfooding.md](https://github.com/samxxu/ct-governance/blob/main/docs/planning/dogfooding.md) | `0e2edb15` |
 | D-030（`Str.print` / `println`） | [D-030.md](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-030.md)（`accepted`） | `0e2edb15` |
 | D-032（内部层 C 边界豁免） | [D-032.md](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-032.md)（`accepted`） | `bdc505fe` |
 

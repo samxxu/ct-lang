@@ -6,7 +6,7 @@
 | 定性 | 发布流程硬化（去掉对本机交叉工具链的依赖） |
 | 严重度 | Medium |
 | 锚点 | `a141badb`（`v1.0.0`；2026-11-24） |
-| 依据 | [dist.md](../../docs/dist.md)、[make-dist.sh](../../selfhost/make-dist.sh)；v1.0.0 发布记录（[v1 路线](../../docs/planning/v1-release-plan.md)） |
+| 依据 | [dist.md](../../docs/dist.md)、[make-dist.sh](../../selfhost/make-dist.sh)；v1.0.0 发布记录（[v1 路线](https://github.com/samxxu/ct-governance/blob/main/docs/planning/v1-release-plan.md)） |
 | 状态 | verified |
 | 负责人 | DEV（`.github/**` 与构建脚本归 DEV；REQ 只写验收） |
 | 处置证据 | **accepted（2026-11-24 所有者同意：发版构建移入 CI，本机不再依赖 zig）** |
@@ -54,7 +54,7 @@ ubuntu runner 本身就是 x86_64，**原生 `cc -static` 即可**，也可以�
 
 - [dist.md](../../docs/dist.md)（产物名、下载路径、smoke 说明）
 - [make-dist.sh](../../selfhost/make-dist.sh)（本地构建路径）
-- [v1 路线](../../docs/planning/v1-release-plan.md)（v1.0.0 发布记录）
+- [v1 路线](https://github.com/samxxu/ct-governance/blob/main/docs/planning/v1-release-plan.md)（v1.0.0 发布记录）
 - [CI-18](ci-18-box-build-drop-prototype.md)（build 模式 Box 的发现在 CI 中的先例）
 
 ## 6. 派工（REQ，2026-11-24）

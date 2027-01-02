@@ -78,7 +78,7 @@ As a control, the same probe with a payload ADT (`Tgt.Virtual("x", 3)` matched a
 Until the `v1-PH-0` seed cutover, the L2 bootstrap could not compile ADT/`match` (battle/p88-emit-match: "语法新特性在引导链支持前不得写进 ct-ast 源码"). So for the period in which the compiler's data model was settled (PH-84…88), ADTs were **forbidden** in selfhost source. PH-87/88 instead sliced the code into "one discriminant read + per-kind functions", designed so it could be "mechanically replaced" by `match` later. That is exactly what happened in v1-PH-0 S0.5, and the result is the payload-free view.
 
 ### 5.2 Policy: a non-goal resting on a weak anchor
-- [dogfooding.md §2 D4 / §4](../planning/dogfooding.md#L42) and [s8b-remaining-construction.md](../design/s8b-remaining-construction.md#L14) say: "节点池 `kind` 不改 ADT（D32 布局契约不动）".
+- [dogfooding.md §2 D4 / §4](https://github.com/samxxu/ct-governance/blob/main/docs/planning/dogfooding.md#L42) and [s8b-remaining-construction.md](../design/s8b-remaining-construction.md#L14) say: "节点池 `kind` 不改 ADT（D32 布局契约不动）".
 - "D32" is not a `D-xxx` decision ([D-032](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-032.md) is about C-boundary manifests). It traces back to a phase-9 review item ("节点表示（D32）: struct Node 池 + kind", see the [v0-PH-9 card](../phases/v0-PH-9/card.md)). A design choice from 2+ years ago is being cited as a frozen contract that was never re-decided once ADTs existed.
 - D4 was then narrowed to "only same-subject `else if` chains with ≥3 arms". At most this can turn chains into views. It **cannot** introduce payloads.
 

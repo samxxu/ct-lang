@@ -45,4 +45,4 @@ README / spec 目前没有明确写出“v1.0 起不再是 C 超集”的兼容�
 
 ## 关联
 
-- [v1 路线 §1.5](../../docs/planning/v1-release-plan.md#L57-L71)、[2026-11-21 评估](../../docs/reviews/2026-11-21-v1-campaign-eval.md)
+- [v1 路线 §1.5](https://github.com/samxxu/ct-governance/blob/main/docs/planning/v1-release-plan.md#L57-L71)、[2026-11-21 评估](../../docs/reviews/2026-11-21-v1-campaign-eval.md)

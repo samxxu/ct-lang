@@ -7,7 +7,7 @@
 | 日期 | 2026-12-08 |
 | 基线 | 工作树 HEAD `29419e5c0`（v1.3.7 `baa17657c` + O0 排期提交） |
 | 性质 | 设计 + 规格；不改源码、不改版本、不打 tag |
-| 依据 | [O0-a 审计](ref3-o0-audit.md) · [SH-137](../../issues/selfhost/sh137-oo-unitization.md) · [OO 单元评审](../reviews/2026-12-07-oo-unit-decomposition-review.md) |
+| 依据 | [O0-a 审计](https://github.com/samxxu/ct-governance/blob/main/docs/planning/ref3-o0-audit.md) · [SH-137](../../issues/selfhost/sh137-oo-unitization.md) · [OO 单元评审](../reviews/2026-12-07-oo-unit-decomposition-review.md) |
 | 范围 | `selfhost/ct-ast/pkg/PkgInstall.type.ct` 的 10 个自由函数；`free_fn_check` 规格 |
 | 非目标 | 不冻结 600 行例外、不评审代码、不启动 O1 |
 
@@ -288,7 +288,7 @@ $ echo $?
 | # | 问题 | 选项 |
 | --- | --- | --- |
 | Q1 | O1 范围是 M0–M4 一次收口，还是先 M0–M2（`GitFetcher`）？ | 推荐 M0–M2 先评审模式，M3–M5 同 O1 后续提交 |
-| Q2 | 600 行 8 条：全部入门禁，还是只把 #1–#4 列强信号、#8 转函数体规则？ | 见 [O0-a §2](ref3-o0-audit.md) |
+| Q2 | 600 行 8 条：全部入门禁，还是只把 #1–#4 列强信号、#8 转函数体规则？ | 见 [O0-a §2](https://github.com/samxxu/ct-governance/blob/main/docs/planning/ref3-o0-audit.md) |
 | Q3 | `free_fn_check` v1 计数棘轮是否够，还是直接上名字集合基线？ | v1 先落地，v2 名字集合 |
 | Q4 | `ct_*` 附属记录命名是否接受，还是改文件名/主类型？ | 推荐接受：不新增单元、不新增边 |
 | Q5 | M1 是否与 M2 合并（跨 `PkgText`/`PkgLock` 的机械改动一次做完）？ | 推荐合并，减少中间态 |

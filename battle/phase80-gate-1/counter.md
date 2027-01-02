@@ -56,12 +56,12 @@
 
 | # | 条款 | 原文要点 | 对 B 的作用 |
 | --- | --- | --- | --- |
-| G-16 | [docs/planning/pointer-free-phase-plan.md:8](../../docs/planning/pointer-free-phase-plan.md#L8) | 「各卡按自己的入口收窄/等待」 | 主张书引这一句；但 PH-80 的「自己的入口」就是下面 G-17 的全量，不是收窄后的 P-7.3 |
-| G-17 | [docs/planning/pointer-free-phase-plan.md:27](../../docs/planning/pointer-free-phase-plan.md#L27) | PH-80 入口：「P-7.3 最小垂直切片 + **P-7.4 全量**；S3 收口」 | 计划表逐字要求 P-7.4 全量，与卡头一致 |
-| G-18 | [docs/planning/pointer-free-phase-plan.md:28](../../docs/planning/pointer-free-phase-plan.md#L28) | PH-81 入口：「**P-7.5**；S5 句柄协议收口」 | P-7.5 是 PH-81 的入口 |
-| G-19 | [docs/planning/pointer-free-phase-plan.md:32](../../docs/planning/pointer-free-phase-plan.md#L32) | 「施工按入口串行：**P-7.4 → PH-80**、P-7.5 + PH-80 → PH-81、PH-81 → PH-82」 | 箭头方向即顺序：证据在前，施工在后 |
-| G-20 | [docs/planning/pointer-free-phase-plan.md:33](../../docs/planning/pointer-free-phase-plan.md#L33) | 「J-6 全量仍未过；**准备态不得落实现代码**。」 | 计划自己也把「准备态」与「落实现代码」分开 |
-| G-21 | [docs/planning/pointer-free-phase-plan.md:54](../../docs/planning/pointer-free-phase-plan.md#L54) | J-6 状态：「未过：……全量仍缺 P-1…P-6 正式证据包」 | 全量未过是计划承认的事实 |
+| G-16 | [docs/planning/pointer-free-phase-plan.md:8](https://github.com/samxxu/ct-governance/blob/main/docs/planning/pointer-free-phase-plan.md#L8) | 「各卡按自己的入口收窄/等待」 | 主张书引这一句；但 PH-80 的「自己的入口」就是下面 G-17 的全量，不是收窄后的 P-7.3 |
+| G-17 | [docs/planning/pointer-free-phase-plan.md:27](https://github.com/samxxu/ct-governance/blob/main/docs/planning/pointer-free-phase-plan.md#L27) | PH-80 入口：「P-7.3 最小垂直切片 + **P-7.4 全量**；S3 收口」 | 计划表逐字要求 P-7.4 全量，与卡头一致 |
+| G-18 | [docs/planning/pointer-free-phase-plan.md:28](https://github.com/samxxu/ct-governance/blob/main/docs/planning/pointer-free-phase-plan.md#L28) | PH-81 入口：「**P-7.5**；S5 句柄协议收口」 | P-7.5 是 PH-81 的入口 |
+| G-19 | [docs/planning/pointer-free-phase-plan.md:32](https://github.com/samxxu/ct-governance/blob/main/docs/planning/pointer-free-phase-plan.md#L32) | 「施工按入口串行：**P-7.4 → PH-80**、P-7.5 + PH-80 → PH-81、PH-81 → PH-82」 | 箭头方向即顺序：证据在前，施工在后 |
+| G-20 | [docs/planning/pointer-free-phase-plan.md:33](https://github.com/samxxu/ct-governance/blob/main/docs/planning/pointer-free-phase-plan.md#L33) | 「J-6 全量仍未过；**准备态不得落实现代码**。」 | 计划自己也把「准备态」与「落实现代码」分开 |
+| G-21 | [docs/planning/pointer-free-phase-plan.md:54](https://github.com/samxxu/ct-governance/blob/main/docs/planning/pointer-free-phase-plan.md#L54) | J-6 状态：「未过：……全量仍缺 P-1…P-6 正式证据包」 | 全量未过是计划承认的事实 |
 
 ### 1.4 提案 A.7 与 P-7.3 证据
 
@@ -91,7 +91,7 @@ G-1 到 G-25 来自六份独立文件（phase80/81 两张卡、D-011、plan、�
 （F-2）；截至 HEAD 没有任何 decision 记录 P-7.4（E1-7）。**没有签字的「读法」不是闸门修订。**
 
 需要区分两件事：plan 允许「开卡做证据/设计/夹具」（
-[docs/planning/pointer-free-phase-plan.md:18](../../docs/planning/pointer-free-phase-plan.md#L18)），
+[docs/planning/pointer-free-phase-plan.md:18](https://github.com/samxxu/ct-governance/blob/main/docs/planning/pointer-free-phase-plan.md#L18)），
 B 不主张把准备卡收回；B 主张的是卡一旦进入「落实现代码」，就必须先过闸门。A 的 K-1/K-4 把
 P-7.4 留在 S5b/收口门，这是对**收口门**的尊重；但卡头写的是**入口门**，二者不能互相替代：
 收口门管「能不能 bump v0.80.0」，入口门管「代码能不能先落地」。
@@ -419,10 +419,10 @@ P-7.4 的参数/返回/字段 retain、旧 `Str` 并存、`Map<String>`、跨仓
 - Decision 硬门：[docs/decisions/D-011.md:44](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-011.md#L44)、
   [:61](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-011.md#L61)、[:63](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-011.md#L63)、
   [:64](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-011.md#L64)、[:36](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-011.md#L36)。
-- 计划顺序：[docs/planning/pointer-free-phase-plan.md:27](../../docs/planning/pointer-free-phase-plan.md#L27)、
-  [:28](../../docs/planning/pointer-free-phase-plan.md#L28)、
-  [:32](../../docs/planning/pointer-free-phase-plan.md#L32)、
-  [:33](../../docs/planning/pointer-free-phase-plan.md#L33)。
+- 计划顺序：[docs/planning/pointer-free-phase-plan.md:27](https://github.com/samxxu/ct-governance/blob/main/docs/planning/pointer-free-phase-plan.md#L27)、
+  [:28](https://github.com/samxxu/ct-governance/blob/main/docs/planning/pointer-free-phase-plan.md#L28)、
+  [:32](https://github.com/samxxu/ct-governance/blob/main/docs/planning/pointer-free-phase-plan.md#L32)、
+  [:33](https://github.com/samxxu/ct-governance/blob/main/docs/planning/pointer-free-phase-plan.md#L33)。
 - 提案/证据「施工前」：[docs/proposals/pointer-free-v2.md:187](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/pointer-free-v2.md#L187)、
   [:272](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/pointer-free-v2.md#L272)、
   [:273](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/pointer-free-v2.md#L273)；
@@ -505,9 +505,9 @@ A 最强的是死锁论证，原文：
    即实现先行、证据后补。前者仍是「证据先于代码」，后者才是 A。不能因为两者都叫「阶段化」
    就推出同一结论。
 4. **先例不成立。** PH-78/79 的入口在 plan 里逐字写了豁免：
-   PH-78「不要求 P-7.2/P-7.3」（[docs/planning/pointer-free-phase-plan.md:25](../../docs/planning/pointer-free-phase-plan.md#L25)）、
-   PH-79「不要求 J-6 全量」（[docs/planning/pointer-free-phase-plan.md:26](../../docs/planning/pointer-free-phase-plan.md#L26)）；
-   PH-80 的行写的是「P-7.4 全量」（[docs/planning/pointer-free-phase-plan.md:27](../../docs/planning/pointer-free-phase-plan.md#L27)）。
+   PH-78「不要求 P-7.2/P-7.3」（[docs/planning/pointer-free-phase-plan.md:25](https://github.com/samxxu/ct-governance/blob/main/docs/planning/pointer-free-phase-plan.md#L25)）、
+   PH-79「不要求 J-6 全量」（[docs/planning/pointer-free-phase-plan.md:26](https://github.com/samxxu/ct-governance/blob/main/docs/planning/pointer-free-phase-plan.md#L26)）；
+   PH-80 的行写的是「P-7.4 全量」（[docs/planning/pointer-free-phase-plan.md:27](https://github.com/samxxu/ct-governance/blob/main/docs/planning/pointer-free-phase-plan.md#L27)）。
    同一张表里，78/79 的豁免是写明的，PH-80 没有。这不是「同类事实不同待遇」，而是条款不同；
    A 的「同一口径」请求实际上是在要求把 PH-80 的明文改成 78/79 的明文。
 5. **目的对齐。** A.8 说「不以设计推理替代实测」

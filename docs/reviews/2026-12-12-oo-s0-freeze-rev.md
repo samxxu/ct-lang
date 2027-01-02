@@ -1,6 +1,6 @@
 # OO S0 冻结复核（REV，2026-12-12）
 
-> 复核对象：S0-01…S0-06（[任务板](../../docs/planning/oo-task-board.md) §2）与 B6b 立案（S0-07）。
+> 复核对象：S0-01…S0-06（[任务板](https://github.com/samxxu/ct-governance/blob/main/docs/planning/oo-task-board.md) §2）与 B6b 立案（S0-07）。
 > 取样锚点：`HEAD f2df1e6c2`（2026-12-12 05:49；期间 `a91d99ef3` 刚落 S0-02/03 文档，S0-04 两个 checker 与 naming baseline 只存在于工作树）。
 > 方式：只读仓库、只写 issue 与本复核；不改源码，不代签。
 > 结论：**S0 不签收；S0.5 不得整体启动**（可先开 S0.5-03，见 §3）。

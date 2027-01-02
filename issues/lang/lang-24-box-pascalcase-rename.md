@@ -98,7 +98,7 @@ README、std-catalog、planning、reviews 的结论行）全部改为 `Box<T>`�
 
 **结论：`deferred`，不是 `rejected`。** 本条不是「决定不改」：2026-11-21 所有者已裁定规范拼写
 改为 `Box<T>`，`box<T>` 作为弃用别名保留到 v1.1 删除；D-016 只裁定布局 / 复制协议 / C 边界，
-命名由本条决定承接。落地窗口已在 [v1-release-plan](../../docs/planning/v1-release-plan.md) 钉死：
+命名由本条决定承接。落地窗口已在 [v1-release-plan](https://github.com/samxxu/ct-governance/blob/main/docs/planning/v1-release-plan.md) 钉死：
 
 - `v1-PH-0` Stage A：规范拼写 `Box<T>` + `box<T>` 弃用告警（独立提交，不混入 seed cutover）；
 - `v1-PH-1` Stage B：删除 `box<T>` 别名，改为硬错并提示 `write 'Box<T>'`。

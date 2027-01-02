@@ -33,7 +33,7 @@ rc=0
 
 - `ct build` 默认读 `./ct.lock`，按 lock 行自动补 `-I`。
 - `ct build --locked`：lock 与共享库不一致立即失败，不回退。
-- 无 lock 的工程退回 `vendor/` 并告警（[SP-010](../../docs/planning/ct-pkg-shared-store-requirements.md)）。
+- 无 lock 的工程退回 `vendor/` 并告警（[SP-010](https://github.com/samxxu/ct-governance/blob/main/docs/planning/ct-pkg-shared-store-requirements.md)）。
 
 ## 交叉引用
 

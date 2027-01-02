@@ -27,7 +27,7 @@ PH-81 S1a 的首任务。**
 - 不是免掉 P-7.4：七项仍是 S5b 入口与 PH-80 收口的硬条件；E80-7 未满足前不得收口、
   不得 bump v0.80.0（[docs/design/phase80.md:93](../../docs/design/phase80.md#L93)）。
 - 不是三卡并行：PH-81 仍等 PH-80 收口，PH-82 仍等 PH-81 收口
-  （[docs/planning/pointer-free-phase-plan.md:15-18](../../docs/planning/pointer-free-phase-plan.md#L15-L18)、
+  （[docs/planning/pointer-free-phase-plan.md:15-18](https://github.com/samxxu/ct-governance/blob/main/docs/planning/pointer-free-phase-plan.md#L15-L18)、
   [docs/design/phase81.md:6](../../docs/design/phase81.md#L6)、[docs/design/phase82.md:6](../../docs/design/phase82.md#L6)）。
   若 `question.md` 把 A 定义为「今天同时落三卡代码」，本席承认该字面版本与 plan §0.6 冲突并撤回，
   只主张 A′。
@@ -64,7 +64,7 @@ PH-81 S1a 的首任务。**
 （[:54](../../docs/design/phase80.md#L54)）；E80-7 再把「旧 `Str` 限定名并存」记为 S5a 交付、
 「删旧 + 迁移」记为 S5b（[:93](../../docs/design/phase80.md#L93)）。按「具体条款优于摘要」，
 S5a 的入口是 P-7.3 + PH-79 收口，P-7.4 是 S5b 与收口的门。plan 明确授权按卡收窄：
-「各卡按自己的入口收窄/等待」（[docs/planning/pointer-free-phase-plan.md:8](../../docs/planning/pointer-free-phase-plan.md#L8)）。
+「各卡按自己的入口收窄/等待」（[docs/planning/pointer-free-phase-plan.md:8](https://github.com/samxxu/ct-governance/blob/main/docs/planning/pointer-free-phase-plan.md#L8)）。
 **反证**：卡头 [:5](../../docs/design/phase80.md#L5)、[:7](../../docs/design/phase80.md#L7) 与
 §1.2 标题「施工前补齐」（[:56](../../docs/design/phase80.md#L56)）按字面不利于本席，见 E2。
 
@@ -129,11 +129,11 @@ S5a 只增内建类型 + 保留旧类型，旧 `lib/std/Str.h.ct` 的 `{char *da
 
 | 条款 | 结论 |
 | --- | --- |
-| D-011 §3.3「未过前不开施工卡」（[docs/decisions/D-011.md:44](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-011.md#L44)） | **字面冲突**（E2 不利项）。但 plan 以「各卡按自己的入口收窄」执行，PH-78/79 均以原型（非全量）开工并收口（[docs/planning/pointer-free-phase-plan.md:26](../../docs/planning/pointer-free-phase-plan.md#L26)、[:31](../../docs/planning/pointer-free-phase-plan.md#L31)）；A 请求同一口径，不是新例外 |
+| D-011 §3.3「未过前不开施工卡」（[docs/decisions/D-011.md:44](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-011.md#L44)） | **字面冲突**（E2 不利项）。但 plan 以「各卡按自己的入口收窄」执行，PH-78/79 均以原型（非全量）开工并收口（[docs/planning/pointer-free-phase-plan.md:26](https://github.com/samxxu/ct-governance/blob/main/docs/planning/pointer-free-phase-plan.md#L26)、[:31](https://github.com/samxxu/ct-governance/blob/main/docs/planning/pointer-free-phase-plan.md#L31)）；A 请求同一口径，不是新例外 |
 | D-011 §5「具体开卡仍待 J-6 证据通过」（[:61](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-011.md#L61)） | 卡已开（准备态）；争的是「施工」。D-011 未区分二者，需裁判解释 |
 | D-011「契约文本未落地不得进入实现」（[:64](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-011.md#L64)） | 借用视图契约已定稿（[docs/proposals/pointer-free-v2.md:144](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/pointer-free-v2.md#L144)），PH-79 已按四位置白名单落地并收口 |
 | T-7 | 满足：每项任务 `test(...) 红` → 实现，K-2 提供 `baseline` |
-| 版本 | 满足：S5a/S5b 同一 MINOR，不单独 bump（[docs/planning/pointer-free-phase-plan.md:106](../../docs/planning/pointer-free-phase-plan.md#L106)）；`version-minor=80` 不动 |
+| 版本 | 满足：S5a/S5b 同一 MINOR，不单独 bump（[docs/planning/pointer-free-phase-plan.md:106](https://github.com/samxxu/ct-governance/blob/main/docs/planning/pointer-free-phase-plan.md#L106)）；`version-minor=80` 不动 |
 | `g8-phase-freeze` | 满足：A′ 不改 `tasks`/E80/`version-minor`；K-5 把并存折进既有任务验收 |
 | 单卡纪律 | 满足：PH-81/82 排队（§1.1） |
 
@@ -259,8 +259,8 @@ $ awk 'NR>=13&&NR<=18||NR==107{printf "%d:%s\n", NR, $0}' docs/planning/j6-evide
 
 - [docs/design/phase80.md:53-54](../../docs/design/phase80.md#L53-L54)：S5a 入口 = P-7.3 + PH-79；S5b 入口 = P-7.4。
 - [docs/design/phase80.md:93](../../docs/design/phase80.md#L93)：E80-7 把 P-7.4 的内容分给 S5a/S5b。
-- [docs/planning/pointer-free-phase-plan.md:8](../../docs/planning/pointer-free-phase-plan.md#L8)：各卡按自己的入口收窄。
-- [docs/planning/pointer-free-phase-plan.md:26](../../docs/planning/pointer-free-phase-plan.md#L26)：PH-79 入口只要求原型、不要求 J-6 全量（先例）。
+- [docs/planning/pointer-free-phase-plan.md:8](https://github.com/samxxu/ct-governance/blob/main/docs/planning/pointer-free-phase-plan.md#L8)：各卡按自己的入口收窄。
+- [docs/planning/pointer-free-phase-plan.md:26](https://github.com/samxxu/ct-governance/blob/main/docs/planning/pointer-free-phase-plan.md#L26)：PH-79 入口只要求原型、不要求 J-6 全量（先例）。
 - [docs/proposals/pointer-free-v2.md:273](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/pointer-free-v2.md#L273)：P-7.5 = S1 `box/new`（最后）。
 
 **不利于己方（本席主动列出，不回避）**：
@@ -316,8 +316,8 @@ $ awk 'NR>=13&&NR<=18||NR==107{printf "%d:%s\n", NR, $0}' docs/planning/j6-evide
 
 1. **让步**：若裁判采用「D-011 字面优先于 plan 执行口径」，A 不成立。但同一逻辑必须同时适用于
    PH-78/79——它们同样在 J-6 全量未过时以原型开工并收口（PH-78 入口「不要求 P-7.2/P-7.3」见
-   [docs/planning/pointer-free-phase-plan.md:25](../../docs/planning/pointer-free-phase-plan.md#L25)；
-   PH-79「不要求 J-6 全量」见 [:26](../../docs/planning/pointer-free-phase-plan.md#L26)）。裁判若不追认这两张卡的开工，
+   [docs/planning/pointer-free-phase-plan.md:25](https://github.com/samxxu/ct-governance/blob/main/docs/planning/pointer-free-phase-plan.md#L25)；
+   PH-79「不要求 J-6 全量」见 [:26](https://github.com/samxxu/ct-governance/blob/main/docs/planning/pointer-free-phase-plan.md#L26)）。裁判若不追认这两张卡的开工，
    规则对同类事实不可预期；若追认，就应给出与 A 相同的阶段化解释。
 2. **让步**：P-7.3 的证据不覆盖 P-7.4，也不能覆盖旧 `Str` 并存与自动 retain
    （[docs/planning/j6-evidence/p73/evidence.md:18](https://github.com/samxxu/ct-governance/blob/main/docs/planning/j6-evidence/p73/evidence.md#L18)、

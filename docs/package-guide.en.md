@@ -384,7 +384,7 @@ Therefore:
 > package-root wording was added on 2026-11-28 against v1.2.0, and the other items were not
 > re-measured. The mechanism's origin is the
 > [proposal（中文）](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-pkg-shared-store.md) and the
-> [requirements finalisation（中文）](planning/ct-pkg-shared-store-requirements.md); differences
+> [requirements finalisation（中文）](https://github.com/samxxu/ct-governance/blob/main/docs/planning/ct-pkg-shared-store-requirements.md); differences
 > in earlier versions hold only during the §8 compatibility window.
 
 ### 7.1 `ns-root` replaces "package root = unit root"

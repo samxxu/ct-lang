@@ -63,7 +63,7 @@ ct build（CT 侧）+ 包内 bridging header（构建产物）→ Xcode / SPM
 | 禁止的绕过 | 首版**不做**「生成器自己拼模型图」——多单元不靠包侧遍历补，靠 SH-79 修好出口 |
 | 依据 | 单单元已足以验证「声明层出口 → 生成器 → 编译」这条链；先在包侧自拼模型图会把 CT 的出口缺陷固化进包，日后难拆 |
 
-**SH-79 的两个 facet 正是多单元前置**：`--lib` 提前收口导致 `--emit-map` 不落文件、`file` 字段固定写 `units[0].prog`。二者不修，多单元模型必错。详见 [open-items-routing §8.1](../planning/open-items-routing.md)。
+**SH-79 的两个 facet 正是多单元前置**：`--lib` 提前收口导致 `--emit-map` 不落文件、`file` 字段固定写 `units[0].prog`。二者不修，多单元模型必错。详见 [open-items-routing §8.1](https://github.com/samxxu/ct-governance/blob/main/docs/planning/open-items-routing.md)。
 
 ### 2.4 异步 / 流式 / 动态增删：首版一律非目标
 
@@ -88,7 +88,7 @@ ct build（CT 侧）+ 包内 bridging header（构建产物）→ Xcode / SPM
 | 项 | 裁定 |
 | --- | --- |
 | 范围 | `fields[]` **必带** `loc{file,line,col}`，指向字段声明处 |
-| 依赖 | **v0-PH-58**（字段级位置，[routing §3.4/7c](../planning/open-items-routing.md)）；v0-PH-58 本来就排在 v0-PH-59 之前 |
+| 依赖 | **v0-PH-58**（字段级位置，[routing §3.4/7c](https://github.com/samxxu/ct-governance/blob/main/docs/planning/open-items-routing.md)）；v0-PH-58 本来就排在 v0-PH-59 之前 |
 | 滑期降级 | v0-PH-58 若滑期，降级为「只带 `line`」并在卡内显式标注缺 `col`；不得退回到「不写该键」 |
 | 判据要求 | 必须有一条能真红的断言：`loc` 存在且指向声明行/列；golden 用**字段级**定位，不许停在 struct 级 |
 | 依据 1 | 提案自己的 schema 规则：字段从「可缺席」变「必有」属于改义，按定义要 +1 大版本——那就等于 v0-PH-59 出厂即欠一次大版本 |
@@ -112,4 +112,4 @@ ct build（CT 侧）+ 包内 bridging header（构建产物）→ Xcode / SPM
 | [模型导出提案](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-model-export-proposal.md) | schema 格式、方案取舍、非目标；§4.1 已含 §2.2 |
 | [视图注记提案](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-view-annotation-proposal.md) | 依赖本文件 §2.2/§2.5/§2.6 冻结后才能定 schema |
 | [Phase 59 卡](../phases/v0-PH-59/card.md) | 实现 §2 六条；待定项已清空 |
-| [open-items-routing §8](../planning/open-items-routing.md) | 排位、SH-79 与 v0-PH-58 字段位置的边界 |
+| [open-items-routing §8](https://github.com/samxxu/ct-governance/blob/main/docs/planning/open-items-routing.md) | 排位、SH-79 与 v0-PH-58 字段位置的边界 |

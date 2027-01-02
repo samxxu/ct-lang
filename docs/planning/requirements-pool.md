@@ -347,9 +347,9 @@ v0-PH-52 的 D52-6 指向本条。
 | --- | --- |
 | `id` | `REQ-CAP-1` |
 | `what` | 把 L0 留下的“固定上限 + 越界硬报错”全部收到形式上限：49 个 `Limits.h.ct` 常量 + 8 个单元内本地常量 + 14 处硬编码；计数类动态倍增到 `CAP_LIMIT=65536`，文本/路径按需到 `TEXT_LIMIT=65536`，arena 到 `NODE_LIMIT=16777216`；只保留深度/错误恢复保护。 |
-| `why` | L0 的固定上限（如 `MAX_METHODS` 64、`MAX_TEXT` 160）会挡住新增方法与长文本，是编译器实现债、不是语言规则；S1a-0 已把计数表改为初始值 + 倍增到形式上限，文本按需到 `TEXT_LIMIT`。策略见 [capacity-limits](capacity-limits.md)。 |
+| `why` | L0 的固定上限（如 `MAX_METHODS` 64、`MAX_TEXT` 160）会挡住新增方法与长文本，是编译器实现债、不是语言规则；S1a-0 已把计数表改为初始值 + 倍增到形式上限，文本按需到 `TEXT_LIMIT`。策略见 [capacity-limits](https://github.com/samxxu/ct-governance/blob/main/docs/planning/capacity-limits.md)。 |
 | `priority` | `P1` |
-| `status` | `done`（`v1-PH-2` S1a-0，2026-11-26 C1–C4 收口；证据 [capacity-limits](capacity-limits.md)） |
+| `status` | `done`（`v1-PH-2` S1a-0，2026-11-26 C1–C4 收口；证据 [capacity-limits](https://github.com/samxxu/ct-governance/blob/main/docs/planning/capacity-limits.md)） |
 | `owner` | REQ（待指派） |
 | `last-touched` | 2026-12-07 |
 | `block` | 无（已交付） |
@@ -412,7 +412,7 @@ v0-PH-52 的 D52-6 指向本条。
 | --- | --- |
 | `id` | `REQ-PRINT-1` |
 | `what` | 给借用视图加零分配输出入口：`Str.print()` / `Str.println()`，`String` 同名转发到 `as_str()`；按字节写 stdout，不调用 `cstr()`、不分配；`cstr()` 保留为 C 互操作出口。 |
-| `why` | `Str` / `String` 目前没有直接输出入口，`cstr()` 会分配并要求调用方 `free`。于是 examples 里 26 个文件（[pointer-free-exemptions](pointer-free-exemptions.md) 的 E3 类）只能用 `printf("%s", s.cstr())`，「去指针」变成「多一次分配」，S8c 的指针清零目标无法达成。 |
+| `why` | `Str` / `String` 目前没有直接输出入口，`cstr()` 会分配并要求调用方 `free`。于是 examples 里 26 个文件（[pointer-free-exemptions](https://github.com/samxxu/ct-governance/blob/main/docs/planning/pointer-free-exemptions.md) 的 E3 类）只能用 `printf("%s", s.cstr())`，「去指针」变成「多一次分配」，S8c 的指针清零目标无法达成。 |
 | `priority` | `P2` |
 | `status` | `accepted`（2026-11-27 所有者批准方案 A；**交付窗口 = v1.2，不顺延**；施工卡 [lang30-str-print-construction](../design/lang30-str-print-construction.md) 已交 DEV） |
 | `owner` | DEV（实施）；REVIEW（ADR 签收）；REQ（验收） |
@@ -465,7 +465,7 @@ v0-PH-52 的 D52-6 指向本条。
 | `block` | 无（本仓段 J-6 已 29 通过 / 0 缺失 / 0 部分） |
 
 > 方向与契约见 [pointer-free-v2](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/pointer-free-v2.md)，裁定见 [D-011](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-011.md)，
-> phase 排期见 [pointer-free-phase-plan](pointer-free-phase-plan.md)。实现方案不在本池展开。
+> phase 排期见 [pointer-free-phase-plan](https://github.com/samxxu/ct-governance/blob/main/docs/planning/pointer-free-phase-plan.md)。实现方案不在本池展开。
 
 ## REQ-STD-COVER-1 — 消费者无需为空 shim 付费（std 覆盖）
 
@@ -826,7 +826,7 @@ Comparison<int>::min(__args);
 
 > 决策：[D-064](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-064.md)（只放宽指针型临时接收者；`E-LOWER-001` 文案/码不改）。
 > 问题、红/绿证与负例：[LANG-61](../../issues/lang/lang-61-method-on-temporary.md)。
-> 消费方：[REF-3c](ref3c-free-function-closeout.md) O7.6（`Symbols` 方法化，1,058 处调用点不改）。
+> 消费方：[REF-3c](https://github.com/samxxu/ct-governance/blob/main/docs/planning/ref3c-free-function-closeout.md) O7.6（`Symbols` 方法化，1,058 处调用点不改）。
 
 ## REQ-FREE-FN-ZERO-1 — Ct 编译器 unit 级自由函数收口（untagged = 0）
 
@@ -834,14 +834,14 @@ Comparison<int>::min(__args);
 | --- | --- |
 | `id` | `REQ-FREE-FN-ZERO-1` |
 | `what` | 把 `selfhost/ct-ast` 的 95 个基线单元、1,425 条未标自由函数逐条处置为实例方法、静态方法/工厂或明确无状态 namespace；仅 `ffi`/`entry`/`callback`/`test` 可标 `ct-free:`，`pure`/`factory` 不得作为例外。出口是 `free_fn_check` 报 `0 legacy` **且** `pure=0`（含 O7.11 的 23 条 tagged-only 单元 `pure`），`type_level_check` 保持 `0 pinned / 0 new`。 |
-| `why` | REF-3 的 O0–O6 以“按子系统下降 + 不涨”为验收，O6 后没有 O7；`ct-free-baseline.tsv` 只是只缩不涨的棘轮，不逼归零。REF-3b 只覆盖 79 个行为类型，`row` 记录上的 1,425 条自由函数不在其判据内，所以类型级绿与 unit 级 1,425 并存。计划见 [REF-3c](ref3c-free-function-closeout.md)；历史口径见 [REF-3](ref3-oo-unitization.md) 与 [REF-3b](ref3b-type-level-oo.md)；开工判定见 [阻塞审计](../reviews/2026-12-10-ref3c-blocker-audit.md)。 |
+| `why` | REF-3 的 O0–O6 以“按子系统下降 + 不涨”为验收，O6 后没有 O7；`ct-free-baseline.tsv` 只是只缩不涨的棘轮，不逼归零。REF-3b 只覆盖 79 个行为类型，`row` 记录上的 1,425 条自由函数不在其判据内，所以类型级绿与 unit 级 1,425 并存。计划见 [REF-3c](https://github.com/samxxu/ct-governance/blob/main/docs/planning/ref3c-free-function-closeout.md)；历史口径见 [REF-3](ref3-oo-unitization.md) 与 [REF-3b](https://github.com/samxxu/ct-governance/blob/main/docs/planning/ref3b-type-level-oo.md)；开工判定见 [阻塞审计](../reviews/2026-12-10-ref3c-blocker-audit.md)。 |
 | `priority` | `P2`（结构维护；不阻塞发布；所有者 2026-12-10 已确认全量 `untagged = 0` 口径） |
-| `status` | `planned`（[REF-3c](ref3c-free-function-closeout.md)；[D-067](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-067.md) 已裁定 B1–B4/B6–B12；B5 已裁（所有者 2026-12-10：`Symbols` 方法化）；O7.6 依赖 [LANG-61](../../issues/lang/lang-61-method-on-temporary.md)；O7.0 工具/壳待落地） |
+| `status` | `planned`（[REF-3c](https://github.com/samxxu/ct-governance/blob/main/docs/planning/ref3c-free-function-closeout.md)；[D-067](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-067.md) 已裁定 B1–B4/B6–B12；B5 已裁（所有者 2026-12-10：`Symbols` 方法化）；O7.6 依赖 [LANG-61](../../issues/lang/lang-61-method-on-temporary.md)；O7.0 工具/壳待落地） |
 | `owner` | REQ（口径/验收）；ARCH（对象边界/裁定）；DEV（O7.0–O7.11）；VERIFY（门禁/seed/goldens）；REV/EDITOR（签收） |
 | `last-touched` | `2026-12-10` |
 | `block` | **O7.6 冻结（依赖 LANG-61）**：B5 已由所有者 2026-12-10 裁为方法化（9 方法 + 14 inline + 6 private、删 10 条 facade 例外、1,058 处调用点不改），规则细节在 [D-064](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-064.md)；B1–B4/B6–B12 已由 D-067 落定；O7.0 剩余为 `type_cap_report` 与 companion 壳落地，不是裁定。 |
 
-> 出口口径与批次划分见 [REF-3c](ref3c-free-function-closeout.md) §2.2/§4.1；本条目只登记“做什么、为什么、优先级”，不重复实现方案。
+> 出口口径与批次划分见 [REF-3c](https://github.com/samxxu/ct-governance/blob/main/docs/planning/ref3c-free-function-closeout.md) §2.2/§4.1；本条目只登记“做什么、为什么、优先级”，不重复实现方案。
 > 2026-12-10 审计新增 O7.0（前置）与 O7.11（tagged-only 单元 `pure` 收口）：这三个单元的 54 条 tagged 不在 1,425 baseline 内，其中 23 条 `pure` 是 `pure=0` 出口的必要补充。
 > 裁定：[D-067](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-067.md)（B1–B4/B6–B12 已签）；B5 由所有者 2026-12-10 改判为方法化，规则细节见 [LANG-61](../../issues/lang/lang-61-method-on-temporary.md) / [D-064](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-064.md)；O7.6 冻结至 LANG-61 落地。
 
@@ -853,13 +853,13 @@ Comparison<int>::min(__args);
 | `what` | 对 31 个既有字段/方法超 12 的类型与 35 个带方法的 `row` 类型做字段瘦身、对象拆分与 kind 归位；以 `tools/type_cap_report.py` 的真实计数为准，`tools/gates/type-cap-baseline.tsv` 只降不升。 |
 | `why` | D-067 B1：`check_type_caps`/`module_check --limits` 的方法计数失真（`ParseSupport` 读 2/真 84），既有超限不能继续藏在计数盲区；REF-3c 只要求新增/增长面 ≤12，存量收敛需独立工作流。 |
 | `priority` | `P3`（结构维护；不阻塞 REF-3c/O7） |
-| `status` | `planned`（独立卡 [req-cap-conv-1-card.md](req-cap-conv-1-card.md)；provisional `2027-07-06` 起（S7 收口 ~06-26 后）；C0 前置去重复核 2027-02-20 前） |
+| `status` | `planned`（独立卡 [req-cap-conv-1-card.md](https://github.com/samxxu/ct-governance/blob/main/docs/planning/req-cap-conv-1-card.md)；provisional `2027-07-06` 起（S7 收口 ~06-26 后）；C0 前置去重复核 2027-02-20 前） |
 | `owner` | REQ（口径）；ARCH（拆分/kind）；DEV；REV/EDITOR |
 | `last-touched` | `2026-12-12` |
 | `block` | **OO S7 收口后；C0 去重复核先行**——2026-12-12 排期裁定（USER 批准）：原 provisional `2027-04-20` 与 OO S2–S7（03-08～07-10）撞车，改 S7 后接续；SH-178/179/180（02-23～03-06，D-090 轨道）为本卡前三刀；C0 复核对照 S 批次已消超限重估 70–130 天。 |
 
 > 来源：[D-067](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-067.md) §2；[O7.0 裁定设计](../design/ref3c-o70-rulings.md) §1。
-> 独立卡：[REQ-CAP-CONV-1 卡](req-cap-conv-1-card.md)——估时 **70–130 个工作日**（C0 3–5 + C1 20–40 + C2 21–42 + C3 17.5–35 + C4 8–12 + C5 1–3，按 70–130 归档）；provisional 自 `2027-04-20` 起，不承诺结束日期。
+> 独立卡：[REQ-CAP-CONV-1 卡](https://github.com/samxxu/ct-governance/blob/main/docs/planning/req-cap-conv-1-card.md)——估时 **70–130 个工作日**（C0 3–5 + C1 20–40 + C2 21–42 + C3 17.5–35 + C4 8–12 + C5 1–3，按 70–130 归档）；provisional 自 `2027-04-20` 起，不承诺结束日期。
 > 出口关系：REF-3c 只要求新增/增长面 ≤12；31 个既有超限类型与 35 个 `row` 带方法类型在本卡收敛，**不是 REF-3c 的出口**。
 
 

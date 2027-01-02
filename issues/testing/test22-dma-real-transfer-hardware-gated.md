@@ -101,7 +101,7 @@ Renode 的 DMA 模型不保证数据流，本机也没有真板，因此**不是
 - owner：DEV（测试线）；触发后由 REV 复核。
 - 触发条件（任一即启动，先到先用）：
   1. **真板到位**：STM32F4 Discovery 或等价板 + 可编程 USART2 对端 + 厂商 HAL 能配
-     DMA1 Stream6（即 [REQ-HW-020](../../docs/planning/hardware-readiness-requirements.md)
+     DMA1 Stream6（即 [REQ-HW-020](https://github.com/samxxu/ct-governance/blob/main/docs/planning/hardware-readiness-requirements.md)
      的参考工程条件）；届时按下文「触发条件」三步落地，证据含串口原始字节与 TCIF 计数；
   2. **REQ-HW-020 参考工程先落地**：本条并入该工程的 E2E 用例，不再单列（届时转
      `superseded` 并指到参考工程的用例 id）。

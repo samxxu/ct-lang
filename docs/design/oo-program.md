@@ -96,8 +96,8 @@
 - [逐类型主表](oo-type-spec.tsv)
 - [逐文件索引](oo-type-spec-by-file.md)
 - [主表说明](oo-type-spec.md)
-- [排期](../planning/oo-refactor-schedule.md)
-- [任务板](../planning/oo-task-board.md)
+- [排期](https://github.com/samxxu/ct-governance/blob/main/docs/planning/oo-refactor-schedule.md)
+- [任务板](https://github.com/samxxu/ct-governance/blob/main/docs/planning/oo-task-board.md)
 - [D-087](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-087.md)
 
 ## 7 排期原则

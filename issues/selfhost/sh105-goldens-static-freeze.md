@@ -6,7 +6,7 @@
 | 定性 | 能力缺口（v1.0 去级前置） |
 | 严重度 | High |
 | 锚点 | v0.83.3（2026-11-21） |
-| 文件 | [v1-release-plan §1.5](../../docs/planning/v1-release-plan.md#L57-L71)、[check-goldens.sh](../../selfhost/check-goldens.sh) |
+| 文件 | [v1-release-plan §1.5](https://github.com/samxxu/ct-governance/blob/main/docs/planning/v1-release-plan.md#L57-L71)、[check-goldens.sh](../../selfhost/check-goldens.sh) |
 | 状态 | verified |
 | 处置证据 | **accepted（2026-11-23 所有者放开：v1.0 入口优先；实现/绿证已在库，待 REV 复核后转 verified；负责人 DEV）** |
 | 层级 | **Tier 1（`v1-PH-0` 入口）**，见 [battle/v1-readiness-1](../../battle/v1-readiness-1/verdict.md) |
@@ -70,7 +70,7 @@ done
 以下位置的「11 道」必须同步为「12 道」，否则 `check-docs` 的 gate 计数断言会红：
 
 > **文案补丁已备**：[docs/planning/gate12-docs.patch](../../docs/planning/gate12-docs.patch)
-> （说明见 [gate12-docs.md](../../docs/planning/gate12-docs.md)）；必须与门禁接线同一次提交，
+> （说明见 [gate12-docs.md](https://github.com/samxxu/ct-governance/blob/main/docs/planning/gate12-docs.md)）；必须与门禁接线同一次提交，
 > 不独立 commit。
 
 - [README.md](../../README.md)（测试段）
@@ -106,7 +106,7 @@ done
 
 ## 关联
 
-- [v1 路线](../../docs/planning/v1-release-plan.md) §1.3/§1.5、[2026-11-21 评估](../../docs/reviews/2026-11-21-v1-campaign-eval.md)
+- [v1 路线](https://github.com/samxxu/ct-governance/blob/main/docs/planning/v1-release-plan.md) §1.3/§1.5、[2026-11-21 评估](../../docs/reviews/2026-11-21-v1-campaign-eval.md)
 
 ## 处置（REV/REQ，2026-11-22）
 
@@ -117,7 +117,7 @@ v1.0 去 L1/L2 的前置，触发点是 `v1-PH-0` 入口（V1-C2）。
 
 - 本卡（含产物布局、生成命令、新门禁判据三节）；
 - [gate12-docs.patch](../../docs/planning/gate12-docs.patch) 与
-  [gate12-docs.md](../../docs/planning/gate12-docs.md)（文案补丁，要求与门禁接线同提交）。
+  [gate12-docs.md](https://github.com/samxxu/ct-governance/blob/main/docs/planning/gate12-docs.md)（文案补丁，要求与门禁接线同提交）。
 
 **未落地（实查）**：
 

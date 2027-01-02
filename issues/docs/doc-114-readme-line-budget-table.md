@@ -55,7 +55,7 @@
 
 ### 5.2 行数判据的门禁边界
 
-本仓 `tools/check.sh g4` 不含 `g4-size` 实现，≤300 是人工 `wc -l` 判据，`g4` 绿**不覆盖**行数，也不是本条的机械证据（报告 §3 第 2 条；[docs-ia-scan.md:22](../../docs/planning/docs-ia-scan.md#L22)）。本条按 `wc -l` 判 288 ≤ 300，另按 md5 判 §3 未改、按集合判 `cap:*` 未变。
+本仓 `tools/check.sh g4` 不含 `g4-size` 实现，≤300 是人工 `wc -l` 判据，`g4` 绿**不覆盖**行数，也不是本条的机械证据（报告 §3 第 2 条；[docs-ia-scan.md:22](https://github.com/samxxu/ct-governance/blob/main/docs/planning/docs-ia-scan.md#L22)）。本条按 `wc -l` 判 288 ≤ 300，另按 md5 判 §3 未改、按集合判 `cap:*` 未变。
 
 ### 5.3 英文延期（由 DOC-116 承接）
 

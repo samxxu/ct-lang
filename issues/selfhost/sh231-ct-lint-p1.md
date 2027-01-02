@@ -69,7 +69,7 @@ tag/kind else-if，SH-230 口径）· 容器形态（并行数组/realloc 扩容
 
 SH-194/195（libc 棘轮）· SH-230（ADT/狗粮信号）· REF-3c · B6 ·
 LANG-69（格式化器归属）· `.type.ct`/`.trait.ct` 提案（另案）·
-[OO-S4](../../docs/planning/oo-refactor-schedule.md)（本战役为其质量前置：
+[OO-S4](https://github.com/samxxu/ct-governance/blob/main/docs/planning/oo-refactor-schedule.md)（本战役为其质量前置：
 OO 全程吃到 lint 反馈环）
 
 ## 门禁退役路线图（规划线交付，2027-01-02；USER 批"把退役路线图补进 SH-231"）

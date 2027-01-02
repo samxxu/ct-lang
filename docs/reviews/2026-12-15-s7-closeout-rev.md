@@ -28,7 +28,7 @@
    `/tmp/s703all2.log`（会话临时件，已随 CI-22 教训固化到 [evidence](evidence/2026-12-14-v1712-chains.txt)
    的对应链），本 REV 未逐条重放历史 revert，仅抽 SH-210 一批实证单提交可 revert；
 2. S7-02 代码迁移（LowerSession 160 / Parser 38）本窗只出 **ARCH 裁定**（见
-   [容量备料](../planning/s7-02-capacity-prep.md) §5），未执行代码，故不收口——
+   [容量备料](https://github.com/samxxu/ct-governance/blob/main/docs/planning/s7-02-capacity-prep.md) §5），未执行代码，故不收口——
    其执行与收口归裁定的分批程序；
 3. 12-18～24 REV 窗若需正式化，本记录可作为首批复现底稿。
 

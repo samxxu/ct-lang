@@ -39,7 +39,7 @@
 - [SH-141](../../issues/selfhost/sh141-hoist-chain-leak.md)：P1-4 `hoist_scan` `chain`
 - [SH-142](../../issues/selfhost/sh142-pkg-tmpname-leak.md)：P1-5 `tmpname`（P2）
 
-**排期：** 不塞进 REF-3；作为独立 [`v1.3.8` 资源路径修复合集](../planning/v138-plan.md)，
+**排期：** 不塞进 REF-3；作为独立 [`v1.3.8` 资源路径修复合集](https://github.com/samxxu/ct-governance/blob/main/docs/planning/v138-plan.md)，
 先修 P1-3（普通路径泄漏）与 P1-2（悬空指针），再 P1-1/P1-4/P1-5。
 每条独立提交、独立回退；不需要语言特性 phase。
 

@@ -21,7 +21,7 @@ SH-199（`lw_session_new` 解引用前未判空）与 SH-200（`set_source` 返�
 
 - 触发：B-5（用户指令或 §7.2 的 B-1…B-5）。
 - 当前 HEAD：`cb18cb971`。
-- 相关 Issue/CR：[SH-199](../../issues/selfhost/sh199-lower-session-deref-before-null.md)、[SH-200](../../issues/selfhost/sh200-setsource-return-ignored-sigsegv.md)、D-64 ⑧（[task-dispatch](../../docs/planning/task-dispatch-2026-12-13.md)）。
+- 相关 Issue/CR：[SH-199](../../issues/selfhost/sh199-lower-session-deref-before-null.md)、[SH-200](../../issues/selfhost/sh200-setsource-return-ignored-sigsegv.md)、D-64 ⑧（[task-dispatch](https://github.com/samxxu/ct-governance/blob/main/docs/planning/task-dispatch-2026-12-13.md)）。
 
 ## 逐条判据（J-1…）
 

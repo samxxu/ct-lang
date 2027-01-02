@@ -652,7 +652,7 @@ static int raw_helper(int n) { return n + 1; }
 > **C 互操作边界（B-7）**：本节与 §9 的 `char *` / `map trait` 是 **C 映射单元的 ABI**（factory
 > 挂在映射后的宿主上），不是普通 Ct 字符串写法。日常代码用 §1–§8、§15–§23 的 `String` / `Str` /
 > `Vec` / `Map` / `Box` / 切片 / `ref`·`out`；边界的逐文件理由见
-> [pointer-free-exemptions](planning/pointer-free-exemptions.md)。
+> [pointer-free-exemptions](https://github.com/samxxu/ct-governance/blob/main/docs/planning/pointer-free-exemptions.md)。
 
 Ct 最主要的编程范式只有一句话，三段顺序固定：
 

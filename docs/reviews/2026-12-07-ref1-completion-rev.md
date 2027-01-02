@@ -260,10 +260,10 @@ b2aa87f9f <- 8469dd380
 
 已更新：
 
-- [REF-1 工作流](../planning/ref1-workstream.md)（状态、S6 行、E5-7 收口口径、§5/§6/§9）
-- [J-12 治理表](../planning/ref1-governance.md)（新增 R6-2c 行与 T-7 映射注）
-- [W6 报告](../planning/ref1-w6-report.md)（2026-12-07 后记）
-- [R6-2c 立项方案](../planning/ref1-r6-2c-project.md)（§11 复核记录）
+- [REF-1 工作流](https://github.com/samxxu/ct-governance/blob/main/docs/planning/ref1-workstream.md)（状态、S6 行、E5-7 收口口径、§5/§6/§9）
+- [J-12 治理表](https://github.com/samxxu/ct-governance/blob/main/docs/planning/ref1-governance.md)（新增 R6-2c 行与 T-7 映射注）
+- [W6 报告](https://github.com/samxxu/ct-governance/blob/main/docs/planning/ref1-w6-report.md)（2026-12-07 后记）
+- [R6-2c 立项方案](https://github.com/samxxu/ct-governance/blob/main/docs/planning/ref1-r6-2c-project.md)（§11 复核记录）
 - [路线图](../roadmap.md)（REF-1 行与维护工作流注）
 
 版本保持 **1.3.2**；未 bump、未 tag、未 push、未改 `CTC_VERSION`；本报告与上述文档

@@ -8,7 +8,7 @@
 | 状态 | verified |
 | 处置证据 | **verified**（2026-11-22，REV：修复 `7b332432`（v0.61.1）；HEAD `38cd4ae4` 重建 ct-ast v0.88.2 复跑：无 lock → rc=1；缺 `publisher` 的 v1 lock 迁移 → rc=1，不再静默 0） |
 | 锚点 | v0.60.0（`14a99b27`） |
-| 承诺出处 | [需求 SP-029](../../docs/planning/ct-pkg-shared-store-requirements.md)、[提案 §10 S3 验收](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-pkg-shared-store.md) |
+| 承诺出处 | [需求 SP-029](https://github.com/samxxu/ct-governance/blob/main/docs/planning/ct-pkg-shared-store-requirements.md)、[提案 §10 S3 验收](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-pkg-shared-store.md) |
 
 ## CT 承诺了什么
 
@@ -61,7 +61,7 @@ $ echo $?
 
 - **受理：是**
 - **定性：实现缺陷**——失败路径没有把退出码传播出去。
-- **依据：** SP-029（[需求](../../docs/planning/ct-pkg-shared-store-requirements.md)）承诺
+- **依据：** SP-029（[需求](https://github.com/samxxu/ct-governance/blob/main/docs/planning/ct-pkg-shared-store-requirements.md)）承诺
   「`ct migrate` 后删除 `vendor/` 仍可构建」；退出码没有单独条目（无对应承诺），
   但 rc=0 使调用方无法验证承诺是否达成。按 AGENTS §6.8 的「静默」口径按 bug 处理。
 - **优先级 / 落点：** P0；`v0.61.x` patch。失败即非零，并输出成功/失败汇总。

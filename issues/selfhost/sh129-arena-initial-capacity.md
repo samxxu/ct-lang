@@ -19,7 +19,7 @@
 - 旧推算 262144 × 148 B ≈ 37 MiB；2026-12-04 实测 96 B → 262144 × 96 B = 24 MiB（§7.1）。首次分配按满容量来，**即使编译一个单行文件也用满**。
 - 这是**有意的取舍**：用一次大分配换掉编译期的多次 `realloc` 与增长判断，
   小输入的内存占用不是当前目标。该取舍已写入
-  [capacity-limits §2](../../docs/planning/capacity-limits.md#2-初始值)。
+  [capacity-limits §2](https://github.com/samxxu/ct-governance/blob/main/docs/planning/capacity-limits.md#2-初始值)。
 
 ## 2 决策前置（先基线，后目标）
 
@@ -47,7 +47,7 @@
 
 ## 5 关联
 
-- [capacity-limits](../../docs/planning/capacity-limits.md)（容量权威与取舍说明）
+- [capacity-limits](https://github.com/samxxu/ct-governance/blob/main/docs/planning/capacity-limits.md)（容量权威与取舍说明）
 - [SH-109](sh109-max-funcs-capacity.md)（动态容量样板）
 - [perf-sec08](../../test/security/perf-sec08.sh)（50k 性能护栏）
 
@@ -63,7 +63,7 @@
   上限 `NODE_LIMIT`；`cap < 8` 抬到 8。
 - `Arena.h.ct:19-20`、`frontend/sym/Limits.h.ct:39,72`：`MAX_NODES = 262144`、
   `NODE_LIMIT = 16777216`；`sizeof(struct Node) = 148 B` → 首次约 37 MiB。
-- [capacity-limits §2](../../docs/planning/capacity-limits.md) 已写「节点池首次容量是有意取舍：
+- [capacity-limits §2](https://github.com/samxxu/ct-governance/blob/main/docs/planning/capacity-limits.md) 已写「节点池首次容量是有意取舍：
   拿内存换分配次数，`CT_ARENA_INIT` 可覆盖」，并指向本卡。
 
 ### 6.2 基线是否到位：未到位

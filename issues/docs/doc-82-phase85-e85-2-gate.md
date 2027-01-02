@@ -68,7 +68,7 @@ v0-PH-86 走逐项替换，不是让收口记录把 E85-2 记成 ✅。
 
 - [v0-PH-85 卡](../../docs/phases/v0-PH-85/card.md) §1.3、§7.3、§8
 - [p85_spike.md](../../docs/design/p85_spike.md) §4
-- [v1-release-plan §2.6](../../docs/planning/v1-release-plan.md)
+- [v1-release-plan §2.6](https://github.com/samxxu/ct-governance/blob/main/docs/planning/v1-release-plan.md)
 - [REV 复核](../../docs/reviews/2026-11-21-phase85-rev-verdict.md) §3
 
 ## DEV 处置（2026-11-21）

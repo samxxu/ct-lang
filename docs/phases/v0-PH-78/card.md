@@ -11,10 +11,10 @@ version-minor: 78
 > **前置（口径写死）**：本卡入口只要求 **P-7.1a 自由函数 + P-7.1b 方法/trait 原型**，
 > 二者已由 `docs/planning/j6-evidence/ref_out/` 覆盖（基线 `2c87179a`，7 文件 369 行）。
 > **P-7.2（S3 切片）/ P-7.3（S5 最小垂直切片）不在本卡入口，J-6 也未全量通过**；
-> 卡内不据此声称 J-6 已过（J-6 见 [phase 安排](../../planning/pointer-free-phase-plan.md) §3）。
+> 卡内不据此声称 J-6 已过（J-6 见 [phase 安排](https://github.com/samxxu/ct-governance/blob/main/docs/planning/pointer-free-phase-plan.md) §3）。
 > **布局说明**：phase-ID 迁移已执行（DOC-74 / DOC-83，D-019），本卡位于 `docs/phases/v0-PH-78/card.md`。
 > **依据**：[提案 v2](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/pointer-free-v2.md)、[D-011](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-011.md)、
-> [phase 安排](../../planning/pointer-free-phase-plan.md)、[battle s2-scope-1](../../../battle/s2-scope-1/verdict.md)。
+> [phase 安排](https://github.com/samxxu/ct-governance/blob/main/docs/planning/pointer-free-phase-plan.md)、[battle s2-scope-1](../../../battle/s2-scope-1/verdict.md)。
 
 ## 0 卡片字段（冻结）
 

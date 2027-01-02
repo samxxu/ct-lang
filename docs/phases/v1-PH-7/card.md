@@ -9,7 +9,7 @@ version-minor: 7
 > **性质**：语言行为放宽（MINOR），不是 bug fix：只放宽指针型临时接收者，值型临时量仍按原规则拒绝。
 > **依据**：[LANG-61](../../../issues/lang/lang-61-method-on-temporary.md) ·
 > [D-064](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-064.md) · [D-067](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-067.md) B5 ·
-> [REF-3c](../../planning/ref3c-free-function-closeout.md) O7.6。
+> [REF-3c](https://github.com/samxxu/ct-governance/blob/main/docs/planning/ref3c-free-function-closeout.md) O7.6。
 > **版本位**：`1.7.0`（`MINOR = 7`）；不改 ABI、不改值接收者规则。
 > **Owner**：REQ（卡/验收）· ARCH（规则边界）· DEV（parser/AST/emit）· VERIFY（红/绿证）· REVIEW（签收）。
 > **签收**：待所有者解冻后签（EDITOR/REVIEW/USER）。

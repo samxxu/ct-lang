@@ -44,8 +44,8 @@ C 档写「10 处」但实测还有第 19 行外的 `PkgIndex.type.ct:44`，`Mod
 
 - 触发：B-5（USER 要求遇不确定即 battle）。
 - 当前 HEAD：`784bda1ad`。
-- 相关：[D-83](../../docs/planning/task-dispatch-2026-12-13.md)、
-  [dogfooding §2 D2](../../docs/planning/dogfooding.md)、
+- 相关：[D-83](https://github.com/samxxu/ct-governance/blob/main/docs/planning/task-dispatch-2026-12-13.md)、
+  [dogfooding §2 D2](https://github.com/samxxu/ct-governance/blob/main/docs/planning/dogfooding.md)、
   [SH-195 卡](../../issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md) 顶部 D2 行及
   切片㊹段、`tools/gates/free_fn_check.py`、`tools/gates/libc_ratchet_check.py`、
   SH-230 卡与 `tools/dogfood_metrics.py`。

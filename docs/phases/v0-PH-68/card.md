@@ -6,7 +6,7 @@ version-minor: 68
 # Phase 68 — 类型核心（`ct check --types`）
 
 > **状态：完成**（2026-11-19 收口；`v0.67.0`；R1–R4 全绿）。
-> **依据**：[typecheck-semantic-plan](../../planning/typecheck-semantic-plan.md) §3、
+> **依据**：[typecheck-semantic-plan](https://github.com/samxxu/ct-governance/blob/main/docs/planning/typecheck-semantic-plan.md) §3、
 > [battle typecheck-1](../../../battle/typecheck-1/verdict.md)（B′）。
 > **前置**：v0-PH-67 收口（`v0.66.0`）。
 > **布局说明**：phase-ID 迁移（`v0-PH-*`）仍被 blocker 挡住，本卡暂用 legacy 路径

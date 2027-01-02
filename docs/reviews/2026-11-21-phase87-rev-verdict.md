@@ -146,7 +146,7 @@ E87-2 的「部分通过」是经签的范围裁定，不是 DEV 单方改判；
    E88-1 只写**发射器** tag 判别换 `match`，其 §1.2 的「轮数参数化」仍是
    `L0→L1→L2→ct-ast` 链；照现卡执行，v0-PH-88 仍由 L2 构建第一代 ct-ast，**编不了含
    `match` 的源码**。字面项的真正解锁点是 v1.0 的 seed cutover（`v1-PH-0`：
-   §1.2 的「保留 seed + 去 L1/L2」，见 [v1 路线](../planning/v1-release-plan.md)），
+   §1.2 的「保留 seed + 去 L1/L2」，见 [v1 路线](https://github.com/samxxu/ct-governance/blob/main/docs/planning/v1-release-plan.md)），
    或在 v0-PH-88 内显式新增「换 seed」任务。二者必须选一个并写进卡的退出判据，否则
    E87-2 的欠账会在 v0-PH-88 静默丢失。
 2. **承接范围要含全部剩余 kind 判别。** 本卡只切了 `static_ctype`/`expr_type`；

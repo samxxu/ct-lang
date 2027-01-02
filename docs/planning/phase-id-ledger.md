@@ -8,9 +8,9 @@ window: W2
 > `v1-PH-5` 于 2026-12-05 撤销：REF-1 归 `v1-PH-3` 第三阶段维护工作流，不新增 phase、不 bump。
 > `v1-PH-5` 于 2026-12-09 按 [D-057](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-057.md) §2.7 恢复为正式 phase（静态方法统一为 `::`，`v1.5.0`）；V-1 要求 `MINOR == n` 且相对上一 phase 恰好 +1，故恢复原号而非改用 `v1-PH-6`。这是对 PN-7 的登记偏离（所有者已确认），2026-12-05 的撤销记录保留在本行。
 > `v1-PH-4` 于 2026-12-08 恢复为正式 phase（trait C ABI adapter，`v1.4.0`）；原 vararg 糖取消记录保留在 `docs/history/revoked/v1-PH-4.md`。
-> `v1-PH-7`（`v1.7.0`）为 LANG-61 指针型临时接收者的正式 phase，2026-12-10 已解冻并收口；卡已落库，故账本按 live 卡记 `migrated`，开工/收口记录见 [卡](../phases/v1-PH-7/card.md) 与 [selfhost 单写者队列](selfhost-writer-queue.md)。
+> `v1-PH-7`（`v1.7.0`）为 LANG-61 指针型临时接收者的正式 phase，2026-12-10 已解冻并收口；卡已落库，故账本按 live 卡记 `migrated`，开工/收口记录见 [卡](../phases/v1-PH-7/card.md) 与 [selfhost 单写者队列](https://github.com/samxxu/ct-governance/blob/main/docs/planning/selfhost-writer-queue.md)。
 
-> `v1-PH-8`（`v1.8.0`）为 LANG-73 编译器支持面（`.type.ct` / `.trait.ct` 形态硬错 + OO 门禁子节灰度）的正式 phase，2026-12-16 USER 批准方案 A 开卡，S0/S1 已交付、目标 12-24 前收口；见 [卡](../phases/v1-PH-8/card.md) 与 [任务派工](task-dispatch-2026-12-13.md) D-21。
+> `v1-PH-8`（`v1.8.0`）为 LANG-73 编译器支持面（`.type.ct` / `.trait.ct` 形态硬错 + OO 门禁子节灰度）的正式 phase，2026-12-16 USER 批准方案 A 开卡，S0/S1 已交付、目标 12-24 前收口；见 [卡](../phases/v1-PH-8/card.md) 与 [任务派工](https://github.com/samxxu/ct-governance/blob/main/docs/planning/task-dispatch-2026-12-13.md) D-21。
 
 > `v1-PH-9`（`v1.9.0`）为 SH-225 字符串转换 API 对称化的**追溯登记卡**：版本 bump 于 2026-12-22 由 SH-225 A6 直接完成（USER 批准，收口提交 `32883685e` + tag `v1.9.0` + Release run `50975045022`），当时未开卡；2026-12-26 审计发现 V-1 登记缺口（MINOR 未挂 `v<M>-PH-<n>` 收口）后 USER 批准补卡。卡为登记性，不重做交付、不改 tag；交付证据单一事实源 = [SH-225 卡](../../issues/selfhost/sh225-string-conversion-symmetry.md) A6；一次性追溯，不开「先 bump 后补卡」先例。
 
