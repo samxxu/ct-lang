@@ -1393,26 +1393,26 @@ impl StmtBraceOps for StmtBrace {
         for (j = 0; j < count; j++) {
             match (1) {
                 1 if kind == 1 => {
-                    if (h_e->slices.switch_->map_fold_num( keys[j], &pv) && pv == nv) {
-                        *first = (*h_e->wire.arena->node(keys[j])).line;
+                    if (h_e->slices.switch_->map_fold_num( keys->get(j), &pv) && pv == nv) {
+                        *first = (*h_e->wire.arena->node(keys->get(j))).line;
                         return 1;
                     }
                 }
                 1 if kind == 2 => {
                     const char *pb;
-                    if (self->map_decode_str_text(keys[j], &pb)
+                    if (self->map_decode_str_text(keys->get(j), &pb)
                         && Str::eq(Str::from_char_str(pb), Str::from_char_str(sbuf))) {
-                        *first = (*h_e->wire.arena->node(keys[j])).line;
+                        *first = (*h_e->wire.arena->node(keys->get(j))).line;
                         return 1;
                     }
                 }
                 _ => {
                     const char *pb;
                     struct ParseCtx *w11_ctx_131 = h_e->wire.sym->ctx();
-                    if ((*h_e->wire.arena->node(keys[j])).kind == N_VAR
-                        && (pb = w11_ctx_131->var_cname_text((*h_e->wire.arena->node(keys[j])).text2)) != 0
+                    if ((*h_e->wire.arena->node(keys->get(j))).kind == N_VAR
+                        && (pb = w11_ctx_131->var_cname_text((*h_e->wire.arena->node(keys->get(j))).text2)) != 0
                         && Str::eq(Str::from_char_str(pb), Str::from_char_str(sbuf))) {
-                        *first = (*h_e->wire.arena->node(keys[j])).line;
+                        *first = (*h_e->wire.arena->node(keys->get(j))).line;
                         return 1;
                     }
                 }
