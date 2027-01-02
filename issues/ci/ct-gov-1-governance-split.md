@@ -66,6 +66,26 @@ session-map。红→绿：改前全绿基线 → 改后机制 → 夹具仍全�
 链接改写 + 原位指针，每目录一批、check-docs 绿收口；planning/design 一次性件
 逐文件核验；收口后本卡验收。
 
+### CT-GOV-2 解耦收口（2027-01-02）
+
+- **指针表**：新增 `docs/governance-map.tsv`（local_path → ct-governance URL →
+  `planned|migrated`），覆盖 decisions/proposals/review/j6-evidence/phase-log/
+  history-reports/session-map + 批A 两件。
+- **check-docs.py**：治理路径按表跳过例外表/fragment/CT 拼写扫描；死链指向表中
+  外部路径即按表验证；`j6-evidence/ledger.md` 缺失时以表项为指针而非红；
+  `docs/decisions` 目录缺失安全跳过；per-file `FRAGMENT_EXEMPT` / `CT_EXEMPT_DIRS`
+  中的治理目录已移除；`--selftest` 的 phase-log 路径改为由表派生。
+- **seedpaths.sh**：退役 j6-evidence p74/p75 硬编码 allowlist 与 marker 检查，
+  改为跳过 governance-map 路径（selftest 负例/正例保留）。
+- **type_cap_report.py**：新增 `--decisions-dir` 与 `CT_DECISIONS_DIR`（默认
+  `<root>/docs/decisions`）；sh180/ref1 w9/w12/p77/p81 夹具同步可配置目录 +
+  表项缺失跳过；sh162 g0 夹具改证无 session-map 仍绿。
+- **g0 / ci-preflight**：解钉 `docs/session-map.md`，preflight 改列
+  `docs/governance-map.tsv`。
+- **红→绿**：红证 `e7cfb87a9`（`test(gov): CT-GOV-2 红`，rc=1，12 failure）；
+  实现后 `bash test/gates/ct_gov2_decoupling.sh` rc=0；g0 g1 g2 g4 g5 g6 g8 g9
+  ratchets 全绿（g4: 6138 links / 9 governance pointers）。
+
 ### 永留仓公示（契约面，8 类）
 
 dev-queue/seat-map/workspace-map · issues/ · tools/dev-prompt.md · AGENTS.md ·
@@ -80,6 +100,6 @@ battle/ · tools/（契约执行器）
 ## 验收
 
 - [x] 批A收口（`3760d6e84`）+ 治理仓首推（`a181515`）
-- [ ] CT-GOV-2 解耦收口（红→绿 + 夹具全绿）
+- [x] CT-GOV-2 解耦收口（红→绿 + 夹具全绿；机制与证据见上节）
 - [ ] CT-GOV-3 各目录迁完 + check-docs 绿 + AGENTS.md 链接改写
 - [ ] 收口核账：ct-lang 无死链、治理仓台账与实际一致、双席/门禁零感知

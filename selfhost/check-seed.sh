@@ -72,9 +72,8 @@ fi
 # 0. no harness still builds ct-ast from the L1/L2 chain (v1-PH-0 S2b)
 # ---------------------------------------------------------------------------
 # L2 predates ADT/`match`, so every harness must go through seed-ct.sh. The
-# probe scans the run scripts; the only exceptions it accepts are this repo's
-# gen-seed bootstrap fallback and the two historical J-6 evidence drivers,
-# both of which carry an explicit `seedpaths: ... fallback` marker.
+# probe scans the run scripts; CT-GOV-2 retired the j6-evidence allowlist and
+# now skips paths declared external in docs/governance-map.tsv.
 if bash test/ast/seedpaths.sh >"$work/seedpaths.log" 2>&1; then
     ok "no harness builds ct-ast from the L2 chain (seed-ct.sh is the only path)"
 else

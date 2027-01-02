@@ -207,8 +207,18 @@ if grep -q 'Phase 81' docs/roadmap.md && grep -q 'v0\.81\.0' docs/roadmap.md; th
 else
     bad "roadmap Phase 81 row"
 fi
-if [ -f docs/decisions/D-016.md ] && grep -q '^## 8' docs/decisions/D-016.md; then
+# CT-GOV-2: decisions are governance material (env override + pointer table).
+dec_dir="${CT_DECISIONS_DIR:-$root/docs/decisions}"
+decision="$dec_dir/D-016.md"
+mapped() {
+    [ -f "$root/docs/governance-map.tsv" ] && awk -F '\t' -v p="$1" \
+        '$1 !~ /^#/ && $1 != "" { k=$1; sub(/\/$/, "", k); if (p == k || index(p, k "/") == 1) { found=1 } } END { exit !found }' \
+        "$root/docs/governance-map.tsv"
+}
+if [ -f "$decision" ] && grep -q '^## 8' "$decision"; then
     ok "D-016 records the PH-81 design decision"
+elif [ ! -f "$decision" ] && mapped docs/decisions/D-016.md; then
+    ok "D-016 moved to ct-governance (governance-map pointer)"
 else
     bad "D-016 missing"
 fi

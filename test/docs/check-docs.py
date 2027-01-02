@@ -221,21 +221,6 @@ FRAGMENT_EXEMPT = {
         '../../selfhost/ct-ast/emit/Emitter.h.ct#L5321-L5329',
         '../../selfhost/ct-ast/emit/Emitter.h.ct#L5347',
     },
-    'docs/proposals/ct-bare-metal-proposal.md': {
-        '../../selfhost/ct-ast/emit/Emitter.h.ct#L3613',
-        '../../selfhost/ct-ast/emit/Emitter.h.ct#L3620',
-        '../../selfhost/ct-ast/emit/Emitter.h.ct#L3939',
-        '../../selfhost/ct-ast/emit/Emitter.h.ct#L4035',
-        '../../selfhost/ct-ast/emit/Emitter.h.ct#L4049',
-    },
-    'docs/proposals/user-index-operator.md': {
-        '../../selfhost/ct-ast/emit/Emitter.h.ct#L5261-L5293',
-    },
-    'docs/review/builtin-layer-vs-std-package-name-check.md': {
-        '../../README.md#L468',
-        '../../selfhost/ct-ast/emit/Emitter.h.ct#L2124',
-        '../../selfhost/ct-ast/emit/Emitter.h.ct#L2145',
-    },
     'docs/reviews/max-calls-limit.md': {
         '../../selfhost/ct-ast/emit/Emitter.h.ct#L5730-L5742',
     },
@@ -286,9 +271,6 @@ FRAGMENT_EXEMPT = {
     'issues/selfhost/sh75-local-iface-return-dangling.md': {
         '../../selfhost/ct-ast/emit/Emitter.h.ct#L3707-L3740',
         '../../selfhost/ct-ast/emit/Emitter.h.ct#L4818-L4827',
-    },
-    "docs/proposals/ct-pure-type-alias-proposal.md": {
-        "../../test/ast/153_into_type_host/lib/ops.m.ct#L9-L15",
     },
     "issues/README.md": {
         "../docs/roadmap.md#L265",
@@ -367,12 +349,12 @@ FRAGMENT_EXEMPT = {
 # DOC-94: the language name is "Ct" in active prose. The check skips code
 # (fenced blocks and inline spans), the generated spec block, and the trees
 # whose contents are historical records or byte-for-byte upstream copies.
+# Governance-material directories (docs/decisions, docs/proposals, docs/review,
+# ...) are NOT listed here: CT-GOV-2 resolves them through docs/governance-map.tsv
+# so migrating them out needs no gate edit.
 CT_EXEMPT_DIRS = (
     "docs/history",
     "docs/reviews",
-    "docs/review",
-    "docs/proposals",
-    "docs/decisions",
     "docs/design",
     "docs/phases",
     "docs/spec",
@@ -428,6 +410,83 @@ def read(path):
         return fh.read()
 
 
+# CT-GOV-2: external governance pointers. docs/governance-map.tsv is the single
+# table mapping a local governance path to its ct-governance URL; checkers use
+# it instead of hardcoding per-file exemptions or existence pins.
+GOVERNANCE_MAP_REL = "docs/governance-map.tsv"
+_GOVERNANCE_CACHE = {}
+
+
+def governance_map(root=None):
+    """Return {local_path: url} from <root>/docs/governance-map.tsv."""
+    root = ROOT if root is None else root
+    path = os.path.join(root, GOVERNANCE_MAP_REL)
+    if not os.path.isfile(path):
+        _GOVERNANCE_CACHE.pop(path, None)
+        return {}
+    if path in _GOVERNANCE_CACHE:
+        return _GOVERNANCE_CACHE[path]
+    rows = {}
+    if os.path.isfile(path):
+        for raw in read(path).splitlines():
+            line = raw.strip()
+            if not line or line.startswith("#"):
+                continue
+            parts = line.split("\t")
+            if len(parts) < 2:
+                continue
+            rows[parts[0].strip().rstrip("/")] = parts[1].strip()
+    _GOVERNANCE_CACHE[path] = rows
+    return rows
+
+
+def governance_url(rel, root=None):
+    """Return the governance URL for a repo-relative path, or None."""
+    rel = rel.replace(os.sep, "/").lstrip("./")
+    for local, url in governance_map(root).items():
+        if rel == local or rel.startswith(local + "/"):
+            return url
+    return None
+
+
+def is_governance_path(rel, root=None):
+    return governance_url(rel, root) is not None
+
+
+def check_governance_map(errors):
+    """CT-GOV-2: the pointer table exists, is well formed, and points only at
+    the ct-governance repository."""
+    path = os.path.join(ROOT, GOVERNANCE_MAP_REL)
+    if not os.path.isfile(path):
+        errors.append(f"{GOVERNANCE_MAP_REL}: missing (CT-GOV-2)")
+        return 0
+    seen = set()
+    rows = 0
+    for lineno, raw in enumerate(read(path).splitlines(), 1):
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        parts = line.split("\t")
+        if len(parts) < 3:
+            errors.append(f"{GOVERNANCE_MAP_REL}:{lineno}: expected 3 TAB columns")
+            continue
+        local, url, state = parts[0].strip(), parts[1].strip(), parts[2].strip()
+        if not url.startswith("https://github.com/samxxu/ct-governance/"):
+            errors.append(
+                f"{GOVERNANCE_MAP_REL}:{lineno}: url not in ct-governance: {url}"
+            )
+        if state not in ("planned", "migrated"):
+            errors.append(
+                f"{GOVERNANCE_MAP_REL}:{lineno}: illegal state '{state}'"
+            )
+        key = local.rstrip("/")
+        if key in seen:
+            errors.append(f"{GOVERNANCE_MAP_REL}:{lineno}: duplicate path {local}")
+        seen.add(key)
+        rows += 1
+    return rows
+
+
 def strip_code(text):
     text = FENCE.sub("", text)
     return INLINE.sub("", text)
@@ -437,8 +496,13 @@ def md_files():
     out = [os.path.join(ROOT, "README.md")]
     for base, _, names in os.walk(os.path.join(ROOT, "docs")):
         for name in sorted(names):
-            if name.endswith(".md") and not name.endswith(EN_MIRROR_SUFFIX):
-                out.append(os.path.join(base, name))
+            if not name.endswith(".md") or name.endswith(EN_MIRROR_SUFFIX):
+                continue
+            path = os.path.join(base, name)
+            rel = os.path.relpath(path, ROOT)
+            if is_governance_path(rel):
+                continue
+            out.append(path)
     return out
 
 
@@ -463,10 +527,10 @@ def check_links(errors):
             checked += 1
             if os.path.exists(resolved):
                 continue
-            if rel.startswith("docs/history/reports/") and (
-                "/selfhost/ast/" in resolved or "/selfhost/src/" in resolved
-                or "/editors/vscode/" in resolved
-            ):
+            # CT-GOV-2: a missing target that the governance pointer table
+            # declares is external is validated by the table, not by a file.
+            target_rel = os.path.relpath(resolved, ROOT)
+            if is_governance_path(target_rel):
                 continue
             errors.append(f"{rel}: dead link -> {target}")
     return checked, scanned
@@ -628,6 +692,8 @@ def check_fragments(errors):
         rel = os.path.relpath(path, ROOT).replace(os.sep, "/")
         if rel.startswith("docs/history/"):
             continue  # frozen snapshot; its anchors are historical records
+        if is_governance_path(rel):
+            continue  # CT-GOV-2: external governance material (pointer table)
         if rel.endswith(EN_MIRROR_SUFFIX):
             continue  # DOC-106: the English layer is checked by check_english_mirrors
         count, issues = fragment_issues(path, strip_code(read(path)))
@@ -1262,6 +1328,8 @@ def check_signoffs(errors):
             )
 
     adr = os.path.join(ROOT, "docs", "decisions")
+    if is_governance_path("docs/decisions/") or not os.path.isdir(adr):
+        return checked
     for name in sorted(os.listdir(adr)):
         if not re.fullmatch(r"D-\d+.*\.md", name):
             continue
@@ -1377,9 +1445,14 @@ def check_j6_ledger(errors):
     """SH-104: the J-6 evidence ledger must carry every P-1…P-6 row with a
     legal state, a non-empty minimal criterion, a reason on 阻塞 rows, a
     承接 item on 部分/缺失 rows, and a header count that matches the rows."""
-    path = os.path.join(ROOT, "docs/planning/j6-evidence/ledger.md")
+    rel = "docs/planning/j6-evidence/ledger.md"
+    path = os.path.join(ROOT, rel)
     if not os.path.exists(path):
-        errors.append("docs/planning/j6-evidence/ledger.md: missing (SH-104)")
+        # CT-GOV-2: once migrated, the pointer table owns the path; the gate
+        # verifies the map entry instead of a local file.
+        if governance_url(rel):
+            return 0
+        errors.append(f"{rel}: missing (SH-104)")
         return 0
     return j6_check_text(read(path), errors)
 
@@ -1530,6 +1603,8 @@ def ct_is_active(rel):
         return False
     if rel in ("README.md", "AGENTS.md"):
         return True
+    if is_governance_path(rel):
+        return False
     head = rel.split("/")[0]
     if head == "docs":
         for exempt in CT_EXEMPT_DIRS:
@@ -1960,7 +2035,6 @@ def ct_selftest():
     paths = (
         ("docs/glossary.md", True),
         ("AGENTS.md", True),
-        ("docs/history/phase-log.md", False),
         ("docs/reviews/x.md", False),
         ("docs/spec/ai-coding-workflow.md", False),
         ("README.en.md", False),
@@ -1970,6 +2044,8 @@ def ct_selftest():
         ("lib/core/README.en.md", False),
         ("issues/README.md", False),
         ("battle/x/verdict.md", False),
+    ) + tuple(
+        (path, False) for path in governance_map() if path.endswith(".md")
     )
     failed = 0
     for name, text, want in cases:
@@ -2068,10 +2144,10 @@ def anchor_selftest():
             f"{count} checked, {len(issues)} issue(s) -> {'OK' if ok else 'FAIL'}"
         )
         pinned = (
-            ("docs/review/builtin-layer-vs-std-package-name-check.md",
-             "../../README.md#L468"),
             ("issues/docs/doc42-readme-ast-errors-assertion.md",
              "../../README.md#L266"),
+            ("issues/docs/doc37-selfhost-readme-ct-ast-layout.md",
+             "../../selfhost/README.md#L81-L83"),
         )
         ok = all(target in FRAGMENT_EXEMPT.get(rel, ()) for rel, target in pinned)
         failed += 0 if ok else 1
@@ -2610,6 +2686,7 @@ def main():
         rc = english_selftest() or rc
         return rc
     errors = []
+    gov_rows = check_governance_map(errors)
     links, scanned = check_links(errors)
     fragments, fragment_files = check_fragments(errors)
     toc_entries, toc_required = check_spec_toc(errors)
@@ -2654,7 +2731,8 @@ def main():
         f"{toc_entries}/{toc_required} outline entr(ies), "
         f"{line_refs} spec line anchor(s) in {line_entries} ledger entr(ies), "
         f"{diag_codes} diagnostic code(s), "
-        f"{en_links} EN link(s) in {en_files_count} English mirror(s))"
+        f"{en_links} EN link(s) in {en_files_count} English mirror(s), "
+        f"{gov_rows} governance pointer(s))"
     )
     print(f"design window: ok ({design}/{window})")  # non-zero/duplicate is fatal above
     return 0

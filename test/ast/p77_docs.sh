@@ -9,13 +9,20 @@ set -u
 root=$(cd -- "$(dirname -- "$0")/../.." && pwd)
 guide="$root/docs/package-guide.md"
 agents="$root/AGENTS.md"
-decision="$root/docs/decisions/D-010.md"
+# CT-GOV-2: decisions are governance material (env override + pointer table).
+dec_dir="${CT_DECISIONS_DIR:-$root/docs/decisions}"
+decision="$dec_dir/D-010.md"
 fail=0
 
 ok()  { printf 'ok   %s\n' "$1"; }
 bad() { echo "FAIL p77/docs: $1" >&2; fail=1; }
+mapped() {
+    [ -f "$root/docs/governance-map.tsv" ] && awk -F '\t' -v p="$1" \
+        '$1 !~ /^#/ && $1 != "" { k=$1; sub(/\/$/, "", k); if (p == k || index(p, k "/") == 1) { found=1 } } END { exit !found }' \
+        "$root/docs/governance-map.tsv"
+}
 
-for f in "$guide" "$agents" "$decision"; do
+for f in "$guide" "$agents"; do
     [ -f "$f" ] || { echo "FAIL p77/docs: missing $f" >&2; exit 1; }
 done
 
@@ -47,7 +54,14 @@ else
     bad "AGENTS package table"
 fi
 
-if grep -Fq 'publisher = ct' "$decision" && grep -Fq 'D-010' "$guide"; then
+dec_ok=0
+if [ -f "$decision" ]; then
+    grep -Fq 'publisher = ct' "$decision" && dec_ok=1
+elif mapped docs/decisions/D-010.md; then
+    dec_ok=1
+    ok "D-010 moved to ct-governance (governance-map pointer)"
+fi
+if [ "$dec_ok" -eq 1 ] && grep -Fq 'D-010' "$guide"; then
     ok "D-010 is linked from the guide"
 else
     bad "D-010 link"

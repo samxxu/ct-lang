@@ -35,7 +35,8 @@ fail() { echo "${gate:-g0}: FAIL: $*" >&2; exit 1; }
 g0() {
   gate=g0
   [ -f AGENTS.md ] || fail "AGENTS.md missing"
-  [ -f docs/session-map.md ] || fail "docs/session-map.md missing"
+  # CT-GOV-2: docs/session-map.md is governance material (docs/governance-map.tsv)
+  # and is no longer pinned here; the gate stays green after it migrates.
   [ -f docs/spec/ai-coding-workflow.md ] || fail "docs/spec/ai-coding-workflow.md missing"
 
   grep -q '^#### 0.1 本项目实例化' AGENTS.md || fail "0.1 missing"
@@ -69,7 +70,7 @@ g0() {
     echo "g0: in-repo spec source (sync-agents.sh not found; block body present)" >&2
   fi
 
-  echo "g0: OK (block $block_ver, session-map present)"
+  echo "g0: OK (block $block_ver)"
 }
 
 g1() {

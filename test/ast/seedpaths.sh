@@ -13,11 +13,10 @@
 #      selfhost/, examples/, docs/, install.sh, tools/, *.command,
 #      .github/workflows/*.yml; .temp/ is scratch) contains a non-comment
 #      command matching `l[12].*build.*selfhost/ct-ast`;
-#   2. the two allowed exceptions still carry their marker comment, so an
-#      allowlist entry cannot rot silently. Those are:
-#        - docs/planning/j6-evidence/p7{4,5}/run.sh: historical evidence
-#          drivers whose archived baseline commit predates the seed and must
-#          be built by that baseline's own L2.
+#   2. CT-GOV-2: paths declared external in docs/governance-map.tsv are skipped
+#      (the historical j6-evidence drivers belong to ct-governance, so the
+#      hardcoded j6-evidence allowlist is retired; the single pointer table
+#      replaces it).
 # A negative fixture proves the scanner really rejects a violating line, and a
 # comment/positive fixture proves it does not flag a compliant script.
 #
@@ -35,12 +34,24 @@ fail=0
 ok()  { printf 'ok   %s\n' "$1"; }
 bad() { printf 'FAIL %s%s\n' "$1" "${2:+: $2}"; fail=$((fail + 1)); }
 
-# The only files allowed to keep a non-comment L2 -> ct-ast command.
-allowed() {
-    case "$1" in
-        ./docs/planning/j6-evidence/p74/run.sh) return 0 ;;
-        ./docs/planning/j6-evidence/p75/run.sh) return 0 ;;
-    esac
+# Governance pointer paths (external material, CT-GOV-2).
+: >"$tmp/govpaths"
+if [ -f docs/governance-map.tsv ]; then
+    while IFS="$(printf '\t')" read -r gp _rest; do
+        case "$gp" in ''|\#*) continue ;; esac
+        gp=${gp%/}
+        [ -n "$gp" ] && printf '%s\n' "$gp" >>"$tmp/govpaths"
+    done < docs/governance-map.tsv
+fi
+
+governance_path() {
+    _gp_rel=$1
+    while IFS= read -r _gp; do
+        [ -n "$_gp" ] || continue
+        case "$_gp_rel" in
+            "$_gp"|"$_gp"/*|"$_gp".md) return 0 ;;
+        esac
+    done <"$tmp/govpaths"
     return 1
 }
 
@@ -50,8 +61,9 @@ scan() {
     scan_list=$2
     while IFS= read -r f; do
         rel=${f#"$scan_root"/}
+        rel=${rel#./}
+        governance_path "$rel" && continue
         case "$rel" in ./*) ;; *) rel="./$rel" ;; esac
-        allowed "$rel" && continue
         grep -nE 'l[12].*build.*selfhost/ct-ast' "$f" 2>/dev/null |
         while IFS= read -r hit; do
             lineno=${hit%%:*}
@@ -79,15 +91,9 @@ else
     ok "no harness builds ct-ast from the L2 chain ($nfiles shell/CI files)"
 fi
 
-# ---- 2) every allowlist entry says why it is allowed ----------------------
-for f in docs/planning/j6-evidence/p74/run.sh \
-         docs/planning/j6-evidence/p75/run.sh; do
-    if grep -q 'seedpaths: .*fallback' "$f"; then
-        ok "$f carries its seedpaths fallback marker"
-    else
-        bad "$f is allowlisted but has no 'seedpaths: ... fallback' marker"
-    fi
-done
+# ---- 2) governance paths are the only structural exemption -----------------
+ngov=$(wc -l <"$tmp/govpaths" | tr -d ' ')
+ok "governance-map.tsv supplies $ngov external path(s) (j6-evidence allowlist retired)"
 
 # ---- 3) self-test: a violating line is red, a comment/seed line is green --
 mkdir -p "$tmp/neg/harness" "$tmp/ok/harness"
@@ -125,7 +131,7 @@ fi
 
 echo
 if [ "$fail" -eq 0 ]; then
-    printf 'seedpaths: OK (no L2-built ct-ast; 3 fallback markers; self-test red/green)\n'
+    printf 'seedpaths: OK (no L2-built ct-ast; %s governance path(s); self-test red/green)\n' "$ngov"
 else
     printf 'seedpaths: FAIL (%d failure(s))\n' "$fail"
 fi

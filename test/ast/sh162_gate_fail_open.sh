@@ -15,7 +15,8 @@ mk() { # copy the tree parts the gates read
     mkdir -p "$d/docs/spec" "$d/docs" "$d/tools/gates"
     cp AGENTS.md "$d/AGENTS.md"
     cp docs/spec/ai-coding-workflow.md "$d/docs/spec/"
-    cp docs/session-map.md "$d/docs/" 2>/dev/null || true
+    # CT-GOV-2: g0 no longer pins docs/session-map.md, so the fixture omits it
+    # deliberately (test 5 proves g0 stays green without it).
     cp tools/check.sh "$d/tools/"
     cp tools/gates/spec_pin.py "$d/tools/gates/"
 }

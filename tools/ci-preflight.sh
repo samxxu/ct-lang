@@ -80,7 +80,7 @@ for f in \
     tools/linux-verify.sh \
     bootstrap/MANIFEST.sha256 \
     AGENTS.md \
-    docs/session-map.md \
+    docs/governance-map.tsv \
     docs/spec/ai-coding-workflow.md
 do
     need "$f"

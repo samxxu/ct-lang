@@ -33,6 +33,10 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 BASELINE = "tools/ref1-externals-baseline.tsv"
 MAIN = "selfhost/ct-ast/main.ct"
+# CT-GOV-2: decisions are governance material; resolve via env + pointer table.
+DECISIONS_DIR = os.environ.get("CT_DECISIONS_DIR") or os.path.join(
+    ROOT, "docs", "decisions")
+GOV_MAP = os.path.join(ROOT, "docs", "governance-map.tsv")
 FIXTURES = "test/ast/two_instance"
 TARGET = {"Lexer": 6, "Arena": 5, "Symbols": 10}
 REAL_REQUIRED = {"Symbols", "TmplReg", "InstReg", "ImplReg", "AdtReg", "AliasExport"}
@@ -40,6 +44,29 @@ REAL_REQUIRED = {"Symbols", "TmplReg", "InstReg", "ImplReg", "AdtReg", "AliasExp
 
 def read(path):
     with open(os.path.join(ROOT, path), encoding="utf-8") as fh:
+        return fh.read()
+
+
+def governance_mapped(rel):
+    if not os.path.isfile(GOV_MAP):
+        return False
+    rel = rel.replace(os.sep, "/")
+    with open(GOV_MAP, encoding="utf-8") as fh:
+        for raw in fh:
+            line = raw.strip()
+            if not line or line.startswith("#"):
+                continue
+            key = line.split("\t")[0].strip().rstrip("/")
+            if rel == key or rel.startswith(key + "/"):
+                return True
+    return False
+
+
+def read_decision(name):
+    path = os.path.join(DECISIONS_DIR, name)
+    if not os.path.isfile(path):
+        return None
+    with open(path, encoding="utf-8") as fh:
         return fh.read()
 
 
@@ -173,13 +200,20 @@ def check_version():
         ("docs/roadmap.md", ["1.3.4", "REF-2", "发布待 tag"]),
         ("docs/planning/ref2-v134-plan.md",
          ["W12 完成", "REF-2 完成", "1.3.4"]),
-        ("docs/decisions/D-052.md", ["W12", "例外移除", "10"]),
     ]
     for rel, needles in docs:
         text = read(rel)
         for needle in needles:
             if needle not in text:
                 failures.append("%s: missing %r" % (rel, needle))
+    dec = read_decision("D-052.md")
+    if dec is None:
+        if not governance_mapped("docs/decisions/D-052.md"):
+            failures.append("docs/decisions/D-052.md: missing")
+    else:
+        for needle in ("W12", "例外移除", "10"):
+            if needle not in dec:
+                failures.append("docs/decisions/D-052.md: missing %r" % needle)
     for token in ("1.5.0", "v1-PH-5"):
         if token in read("docs/planning/ref2-v134-plan.md"):
             failures.append("plan carries forbidden token %r" % token)

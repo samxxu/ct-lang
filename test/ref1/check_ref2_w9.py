@@ -38,7 +38,12 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+# CT-GOV-2: decisions are governance material; resolve via env + pointer table.
+DECISIONS_DIR = os.environ.get("CT_DECISIONS_DIR") or os.path.join(
+    ROOT, "docs", "decisions")
+ADR_NAME = "D-054.md"
 ADR = "docs/decisions/D-054.md"
+GOV_MAP = os.path.join(ROOT, "docs", "governance-map.tsv")
 PLAN = "docs/planning/ref2-v134-plan.md"
 ROADMAP = "docs/roadmap.md"
 MAIN = "selfhost/ct-ast/main.ct"
@@ -76,6 +81,29 @@ ROLE_CT = ("ct_symbols_ct_struct_mixed_vis", "ct_symbols_ct_adt_from_type")
 
 def read(path):
     with open(os.path.join(ROOT, path), encoding="utf-8") as fh:
+        return fh.read()
+
+
+def governance_mapped(rel):
+    if not os.path.isfile(GOV_MAP):
+        return False
+    rel = rel.replace(os.sep, "/")
+    with open(GOV_MAP, encoding="utf-8") as fh:
+        for raw in fh:
+            line = raw.strip()
+            if not line or line.startswith("#"):
+                continue
+            key = line.split("\t")[0].strip().rstrip("/")
+            if rel == key or rel.startswith(key + "/"):
+                return True
+    return False
+
+
+def read_decision(name):
+    path = os.path.join(DECISIONS_DIR, name)
+    if not os.path.isfile(path):
+        return None
+    with open(path, encoding="utf-8") as fh:
         return fh.read()
 
 
@@ -255,21 +283,24 @@ def main():
     ap.add_argument("--selftest", action="store_true")
     args = ap.parse_args()
 
-    adr = read(ADR)
+    adr = read_decision(ADR_NAME)
     plan = read(PLAN)
     roadmap = read(ROADMAP)
 
     if args.selftest:
         cases = []
-        mutated = adr.replace(
-            "| 9 | `sym_fns(sym)` | `FnRegistry`（`FnOps`） | 10 | `sym_fns_of` |\n", "")
-        cases.append(("drop one facade row", bool(check_adr_text(mutated))))
-        cases.append(("drop 112 baseline",
-                      bool(check_adr_text(adr.replace(
-                          "Symbols  externals 112 (cap 10)",
-                          "Symbols  externals 113 (cap 10)")))))
-        cases.append(("inject 1.5.0",
-                      bool(check_adr_text(adr + "\n1.5.0\n"))))
+        if adr is not None:
+            mutated = adr.replace(
+                "| 9 | `sym_fns(sym)` | `FnRegistry`（`FnOps`） | 10 | `sym_fns_of` |\n", "")
+            cases.append(("drop one facade row", bool(check_adr_text(mutated))))
+            cases.append(("drop 112 baseline",
+                          bool(check_adr_text(adr.replace(
+                              "Symbols  externals 112 (cap 10)",
+                              "Symbols  externals 113 (cap 10)")))))
+            cases.append(("inject 1.5.0",
+                          bool(check_adr_text(adr + "\n1.5.0\n"))))
+        else:
+            print("check_ref2_w9 selftest: ADR skipped (decision migrated)")
         cases.append(("plan without D-054",
                       bool(check_plan_text(plan.replace("D-054", "D-0xx")))))
         bad = [name for name, ok in cases if not ok]
@@ -281,7 +312,11 @@ def main():
         return 1 if bad else 0
 
     failures = []
-    failures += check_adr_text(adr)
+    if adr is None:
+        if not governance_mapped(ADR):
+            failures.append("%s missing" % ADR)
+    else:
+        failures += check_adr_text(adr)
     failures += check_plan_text(plan)
     failures += check_roadmap_text(roadmap)
     failures += check_version()
@@ -290,7 +325,9 @@ def main():
     failures += base_failures
 
     for line in (
-        "ADR: D-054 accepted, 10 facades, 112/74/22/6/10 frozen",
+        ("ADR: D-054 accepted, 10 facades, 112/74/22/6/10 frozen"
+         if adr is not None else
+         "ADR: skipped (D-054 migrated to ct-governance via governance-map)"),
         "plan/roadmap: W9–W12 完成, REF-2 收口",
         "version: 1.3.4 (W12 closeout)",
         "baseline: externals rc=%s 6/5/10; two-instance rc=%s 30; "

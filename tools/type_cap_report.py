@@ -31,6 +31,10 @@ Modes:
   --check            baseline only-down check
   --type T ...       headline line per type (repeatable)
   --write-baseline   rewrite the baseline (only-down; refuses new debt)
+  --amend --decision <D-n> [--decisions-dir <dir>]
+                     apply a signed kind amend; the decisions directory defaults
+                     to <root>/docs/decisions and can also be set via
+                     CT_DECISIONS_DIR (CT-GOV-2 governance decoupling)
   --selftest         negative fixtures for the four red paths
   --json             machine-readable report
 
@@ -445,14 +449,19 @@ def selftest():
 DECISION_RE = None
 
 
-def load_decision(root, ident):
+def load_decision(root, ident, decisions_dir=None):
     """Parse a signed kind-amend decision (D-100 shape).
 
     Required front-matter keys: module, type, kind_before, kind_after, signer.
     Returns (fields, path) or (None, reason).
+    The decisions directory is <root>/docs/decisions unless overridden (flag
+    --decisions-dir or CT_DECISIONS_DIR) so governance material can live
+    outside the language repo (CT-GOV-2).
     """
     import re
-    path = os.path.join(root, "docs", "decisions", "%s.md" % ident)
+    if not decisions_dir:
+        decisions_dir = os.path.join(root, "docs", "decisions")
+    path = os.path.join(decisions_dir, "%s.md" % ident)
     if not os.path.isfile(path):
         return None, "decision %s not found at %s" % (ident, path)
     text = _read(path)
@@ -472,7 +481,7 @@ def load_decision(root, ident):
     return out, path
 
 
-def amend(root, ident, baseline_path):
+def amend(root, ident, baseline_path, decisions_dir=None):
     """The only sanctioned path for a pinned kind change (D-100 / SH-180).
 
     Refuses unless: a --decision id resolves to docs/decisions/<id>.md, that
@@ -484,7 +493,7 @@ def amend(root, ident, baseline_path):
     if not ident or not ident.startswith("D-"):
         print("type_cap_report: --amend needs --decision <D-n>", file=sys.stderr)
         return 2
-    dec, info = load_decision(root, ident)
+    dec, info = load_decision(root, ident, decisions_dir)
     if dec is None:
         print("type_cap_report: %s" % info, file=sys.stderr)
         return 2
@@ -570,9 +579,12 @@ def main(argv):
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--amend", action="store_true")
     ap.add_argument("--decision", default="")
+    ap.add_argument("--decisions-dir", default="")
     a = ap.parse_args(argv)
     if a.amend:
-        return amend(a.root, a.decision, a.baseline)
+        decisions_dir = (a.decisions_dir or os.environ.get("CT_DECISIONS_DIR")
+                         or os.path.join(a.root, "docs", "decisions"))
+        return amend(a.root, a.decision, a.baseline, decisions_dir)
     if a.selftest:
         return selftest()
     if not os.path.isdir(os.path.join(a.root, "selfhost", "ct-ast")):
