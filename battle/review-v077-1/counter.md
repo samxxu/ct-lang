@@ -85,7 +85,7 @@ error: argument 1: expected 'char *', got 'double'  # 不列候选签名
 | 利 A | [check-ast.sh:994](../../selfhost/check-ast.sh#L994) | 探针直接调用，无 `timeout` |
 | 利 A | [test/README.md:6](../../test/README.md#L6)、[:18](../../test/README.md#L18) | 141 / 119 vs 实际 295 / 299 |
 | 利 A | [tutorial.md:1903](../../docs/tutorial.md#L1903) | 16 examples vs 51 |
-| 利 A | [session-map.md:21](../../docs/session-map.md#L21) | blockquote 截断表格，PH-66–77 行不再渲染为表行 |
+| 利 A | [session-map.md:21](https://github.com/samxxu/ct-governance/blob/main/docs/session-map.md#L21) | blockquote 截断表格，PH-66–77 行不再渲染为表行 |
 | 利 A | [AGENTS.md:452](../../AGENTS.md#L452) | `phase=PH-66` |
 | 利 A | [roadmap.md:89](../../docs/roadmap.md#L89) vs [phase-log.md:202-203](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md#L202-L203) | Phase 76 写 v0.76.1；实际 v0.76.0（v0.76.1 是 SH-92 fix） |
 | 利 A | [typecheck-semantic-plan.md:1,5,108-111](../../docs/planning/typecheck-semantic-plan.md#L1)；[docs/README.md:41](../../docs/README.md#L41) | “未开卡” vs PH-68–71 已收口 v0.67.0–v0.70.0；索引还把编号写成 PH-67–70 |

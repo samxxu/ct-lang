@@ -120,7 +120,7 @@
 | D-3 | [test/README.md:6](../../test/README.md#L6)、[:18](../../test/README.md#L18) | `ast/errors` 141 个；`ast/` 119 个目录 | 295 个负例；299 个目录 | **P1** |
 | D-4 | [docs/tutorial.md:1903](../tutorial.md#L1903) | “16 个可运行示例” | 52 个示例目录 | **P2** |
 | D-5 | [AGENTS.md:452](../../AGENTS.md#L452) | `phase=v0-PH-66` | 当前 v0-PH-77 | **P1** |
-| D-6 | [docs/session-map.md:21](../session-map.md#L21) | 表格中间插入 blockquote，后续 v0-PH-66…77 行被截断 | 表格渲染断裂；且首行 phase 仍是旧值 | **P2** |
+| D-6 | [docs/session-map.md:21](https://github.com/samxxu/ct-governance/blob/main/docs/session-map.md#L21) | 表格中间插入 blockquote，后续 v0-PH-66…77 行被截断 | 表格渲染断裂；且首行 phase 仍是旧值 | **P2** |
 | D-7 | [docs/roadmap.md:89](../roadmap.md#L89) | Phase 76 收口 v0.76.1 | v0-PH-76 收口 v0.76.0；v0.76.1 是 SH-92 fix | **P3** |
 | D-8 | [README.md:25](../../README.md#L25)、[:32](../../README.md#L32)、[:55](../../README.md#L55) | 以 0.44.1 为完整路径的阻塞基线 | 当前 v0.77.0；结论可能仍成立，但应写“最近实测”并注明历史 | **P2** |
 | D-9 | `README.md` 常用命令表 | 缺 `--emit-model`（v0-PH-74）与 `ct check --types`（v0-PH-68–71） | 已发布能力未进用户入口 | **P2** |

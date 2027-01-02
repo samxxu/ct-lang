@@ -69,7 +69,7 @@ P1 批，不占 phase；纯 docs，除计数脚本外不 bump。
 | D-3 | fixed | [test/README](../../test/README.md)：`ast/errors` 141→**295**（含实测命令）；`ast/` 119→**299** 目录（含 `errors/`；行为探针 298）；另补 runner 实测 `156 passed, 0 failed` / `1519 passed, 0 failed, 4 skipped` |
 | D-4 | fixed | [tutorial](../../docs/tutorial.md)「16 个可运行示例」→「**51 个示例目录**」（`find examples -mindepth 1 -maxdepth 1 -type d \| wc -l` 实测；注明 `49_socket` 为文档型） |
 | D-5 | fixed | [AGENTS](../../AGENTS.md) 实例化节 `phase=v0-PH-66` → `phase=v0-PH-77`（只改该字段，未动生成块） |
-| D-6 | fixed | [session-map](../../docs/session-map.md) 把截断表格的 blockquote 移到表后；v0-PH-38…v0-PH-77 行连成完整表格 |
+| D-6 | fixed | [session-map](https://github.com/samxxu/ct-governance/blob/main/docs/session-map.md) 把截断表格的 blockquote 移到表后；v0-PH-38…v0-PH-77 行连成完整表格 |
 | D-7 | fixed | [roadmap](../../docs/roadmap.md) Phase 76 收口版本 v0.76.1 → **v0.76.0**（v0.76.1 是 SH-92 fix）；与 [phase76 卡](../../docs/phases/v0-PH-76/card.md) 一致 |
 | D-8 | fixed | [README](../../README.md)：0.44.1 标为「历史基线（最近一次完整实测）」，并在 §0 表、§0.1、§3 四处同口径；未改结论 |
 | D-9 | fixed | [README](../../README.md) §2 常用命令补 `ct check --types` 与 `ct … --emit-model <file\|->` 两行（含 opt-in、默认编译路径不做类型检查的边界） |
