@@ -5637,6 +5637,20 @@ impl ExprMemberOps for ExprPostfix {
                         }
                         (*h_expr->wire.arena->node(m)).aux = arrow ? 10 : 9;
                         (*h_expr->wire.arena->node(m)).text = ibase;
+                        /* D-116: a `static` method has no receiver in its
+                           prototype or definition. Calling it through an
+                           instance handle emits a plain static call (aux 11)
+                           and drops the receiver, so the three sites read the
+                           same `.c` bit. */
+                        if ((*h_expr->wire.arena->node(inm)).c) {
+                            (*h_expr->wire.arena->node(m)).aux = 11;
+                            (*h_expr->wire.arena->node(m)).a = -1;
+                            (*h_expr->wire.arena->node(m)).text4 =
+                                PsSem::inst_method_ret_text(ibase, fname);
+                            if (!(*h_expr->wire.arena->node(m)).text4)
+                                (*h_expr->wire.arena->node(m)).text4 =
+                                    (*h_expr->wire.arena->node(inm)).text;
+                        }
         *args_in = args;
         return 0;
     }

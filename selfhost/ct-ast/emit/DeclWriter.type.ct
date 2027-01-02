@@ -1518,12 +1518,12 @@ impl DeclImplOps for DeclWriter {
             int nr = self->ctx->plan->row_count(), r;
             (void)prog;
 
-            /* LANG-80: after merging a type's methods into one block a method
-               body may call a static sibling method defined later in the same
-               unit.  Build mode emits one C file per unit, so declare every
-               private impl method before the bodies.  Compile mode keeps the
-               old order byte-for-byte. */
-            if (self->ctx->plan->shell_u() >= 0) {
+            /* LANG-80 / CTC-FWD-METHODS: a method body may call a sibling
+               method defined later in the same unit (forward visibility).
+               Emit one private prototype before the bodies for every method
+               a forward call marked (bit 8), in both build and compile mode;
+               methods with no forward call keep the old byte-for-byte output. */
+            {
                 struct AdtTable *l80_adt = self->ctx->host->env.sym->adt();
                 for (r = 0; r < nr; r++) {
                     int si, aux, m, k, ti;

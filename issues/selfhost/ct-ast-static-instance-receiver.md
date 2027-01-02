@@ -49,3 +49,11 @@ Pool::get()->text(n)
 ## 并行发现
 
 条件位置的临时接收者形态不统一（`.` 形态不触发 `cond_receiver_check`），可另开 issue。
+
+
+## 处置（DEV，2027-01-02，随 CTC-FWD-METHODS）
+
+- **修法选②**：`static` 方法调用点直接按静态调用发射、不再物化接收者。`grammar/Expr.h.ct` 的 `pf_call_inherent` 读取 `N_METHOD.c`；命中 `static` 时调用节点转为 `aux=11`、`a=-1`、`text=ibase`、`text4=返回类型`，原型/定义/调用点三处同读同一个 `static` 位。
+- **红证**：`test/ast/ctc_fwd_methods.sh` B（S2 多单元 `Pool::get()->text(n)`）与 C（S5b 私有 `static void note`）在基线 `5056d58d4` 上 rc=1（`cc: too many arguments`）；红提交 `02c52ea65`。
+- **绿证**：修复后 B/C 通过且生成 C 无 `_ct_tmp` 接收者；`Pool::text(3)` 静态路径与普通实例方法（`sh182_static_recv.sh`）不回退。
+- **验收**：两段自举 seed 重签（`gen-seed.sh` + `CT_BOOTSTRAP_CT` 新编译器），`check-seed` 两轮逐字节；`check-ast` 全量；`docs/language-spec.md` §4.3/§4.48 记录判据。

@@ -1772,7 +1772,7 @@ static __attribute__((unused)) int ct_emit_DeclWriter_emit_DeclImplOps_emit_impl
     int nr = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_count(_self->ctx->plan);
     int r;
     (void)(prog);
-    if (_self->ctx->plan->__lir_lmoduleplanops_vptr->shell_u(_self->ctx->plan) >= 0)     {
+    {
         struct symbols_AdtTable * l80_adt = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
         for (r = 0; r < nr; r++)         {
             int si;

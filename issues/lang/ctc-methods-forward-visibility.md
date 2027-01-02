@@ -43,13 +43,21 @@ methods Counter {
 
 ## 验收
 
-- [ ] 最小复现夹具（Counter even/odd）编译运行通过；
-- [ ] D-116 判据同源，其卡面 open 项关闭；
-- [ ] 五线/四线口径全绿（含 seed 两轮逐字节）；
-- [ ] SH-209 DG-09 塌缩解禁（队列 deps 链生效）。
+- [x] 最小复现夹具（Counter even/odd）编译运行通过；
+- [x] D-116 判据同源，其卡面 open 项关闭；
+- [x] 五线/四线口径全绿（含 seed 两轮逐字节）；
+- [x] SH-209 DG-09 塌缩解禁（队列 deps 链生效：本行 done=1 后下一轮可派发）。
 
 ## 关联
 
 [SH-209](../selfhost/sh209-arch-hygiene-backlog.md)（DG-09 塌缩）·
 [D-107](../../docs/decisions/D-107.md)（触发式改名链尾）·
 [D-137](../../docs/decisions/D-137.md)（裁定七 seat-map）· USER 2027-01-02 裁 A
+
+
+## 处置（DEV，2027-01-02）
+
+- **前向可见性**：`selfhost/ct-ast/grammar/Parser.h.ct` 的固有 `methods` 方法体全部延迟到单元顶层声明完成后再回放（去掉 LANG-80 迁移标记门与 16 参/512 上限；`l80_def` Vec 无固定容量），同块兄弟方法可互相前向调用；`emit/DeclWriter.type.ct` 的私有前向原型在 build/compile 两模式均按方法节点的 bit8 按需发射（无前向调用的既有 C 输出逐字节不变）。
+- **D-116 同批**：`grammar/Expr.h.ct` 的 `pf_call_inherent` 读取 N_METHOD 自身的 `.c`（`static` 位）；`static` 方法经实例句柄（`.`/`->`）调用时改发 `aux=11` 静态调用并丢弃接收者，不再物化 `_ct_tmpN`；原型/定义/调用点三处同读 `.c` 位。
+- **夹具**：新增 `test/ast/ctc_fwd_methods.sh`（A Counter even/odd 编译运行；B D-116 S2 多单元 `Pool::get()->text(n)`；C D-116 S5b 私有 static helper），接 `selfhost/check-ast.sh`；红提交 `02c52ea65`（baseline `5056d58d4`，rc=1，0 passed/3 failed）→ 绿（4 passed/0 failed）。
+- **验收**：两段自举 seed 重签 + `check-seed` 两轮逐字节；`check-ast` / 定向夹具 / 全门禁见提交正文；`p88_metrics` live pin 141676→141682，`lang73-census` Parser/Expr 行更新；`docs/language-spec.md` 与 `.en.md` 记录前向可见与 static 接收者判据。

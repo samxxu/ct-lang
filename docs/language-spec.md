@@ -438,7 +438,9 @@ Ct 把类型的三种职责分开写，**源码形态 = 生成物形态 = 成本
 | `impl T for X { ... }` | 专职 trait 实现 | vtable + `__<trait>_vptr` 派发 | 运行时多态代价 |
 
 **隐式 `self` 口径**：`methods X` 的成员方法隐式接收者是 `self`（类型 `struct X *`），源码参数表不写；
-`static` 方法没有 `self`。`impl T for X` 的方法同样隐式接收 `self`，但它实现的是 trait `T` 声明的槽。
+`static` 方法没有 `self`：经实例句柄（`x.m(...)` / `x->m(...)`）调用时按静态调用落码
+`<Instance>_<name>(args)`，不物化接收者；原型、定义与调用点同读方法自身的 `static` 位（D-116）。
+`impl T for X` 的方法同样隐式接收 `self`，但它实现的是 trait `T` 声明的槽。
 
 **解析规则**：
 
@@ -453,6 +455,7 @@ Ct 把类型的三种职责分开写，**源码形态 = 生成物形态 = 成本
 - **`impl X { }` 是 1.x 弃用别名**：仍接受且语义同 `methods X { }`，但发 deprecation 警告
   `'impl X { }' is deprecated; write 'methods X { }'`（`--deny-deprecated` 下升为 error）；
   2.0 硬切删除该形态（`impl` 只剩「实现 trait」一个含义）。
+- **方法体前向可见**：同一 `methods X { }` 块先登记全部方法签名再解析方法体；块内兄弟方法可互相前向调用（含互递归），与声明顺序无关。
 - **自有方法优先**：宿主 `use` 的 trait 方法与 `methods` 块自有方法同名时，直调自有方法；
   被遮蔽的 trait 方法给出可移除提示（非错误）：
   `method 'f' is declared by trait 'T' and shadowed by the own method; the own method is used`
@@ -2774,7 +2777,7 @@ max2<struct Point>(p, q);     /* → Point_Compare_vtable.cmp(&a, (&b)) */
 - **带 `use` 的泛型 impl**：`impl<T> Stack<T> use Show { … }` 落码 `<Instance>_<Trait>_<method>`
   与 `<Instance>_<Trait>_vtable`，沿用既有 trait / vptr 路径；固有方法优先于 trait 方法。
 - **静态固有方法与 range 初值构造（Phase 29；v1.5.0 起统一为 `::`）**：`impl` 体内可写
-  `static Ret name(params)`，落码 `<Instance>_<name>` 且**没有** `self` 参数。静态调用只有
+  `static Ret name(params)`，落码 `<Instance>_<name>` 且**没有** `self` 参数。类型路径静态调用只有
   一种书写形式——`::`，三种形态都按类型路径解析：`Type::name(args)`（非泛型与泛型实例同名）、
   `Type<Args>::name(args)`（泛型实例）、`ns::Type::name(args)`（带命名空间）。接收者按与类型
   解析相同的规则解析：`namespace lib;` 里声明的 `Box` 在单元内写 `Box::make(...)` 即可，跨单元

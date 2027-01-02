@@ -461,8 +461,10 @@ Ct spells the three responsibilities of a type apart; **source shape = emitted s
 | `impl T for X { ... }` | Dedicated trait implementation | vtable + `__<trait>_vptr` dispatch | runtime polymorphism cost |
 
 **Implicit `self` contract**: an instance method of `methods X` has the implicit receiver `self` (`struct X *`),
-omitted from the source parameter list; a `static` method has no `self`. Methods of `impl T for X` likewise
-take an implicit `self`, but implement a slot declared by trait `T`.
+omitted from the source parameter list; a `static` method has no `self`: when it is called through an instance
+handle (`x.m(...)` / `x->m(...)`), it lowers as a static call `<Instance>_<name>(args)` and the receiver is not
+materialised; the prototype, definition and call site all read the method's own `static` bit (D-116). Methods of
+`impl T for X` likewise take an implicit `self`, but implement a slot declared by trait `T`.
 
 **Parsing rules**:
 
@@ -478,6 +480,9 @@ take an implicit `self`, but implement a slot declared by trait `T`.
 - **`impl X { }` is a 1.x deprecated alias**: still accepted with the same semantics as `methods X { }`, but it
   emits the deprecation warning `'impl X { }' is deprecated; write 'methods X { }'` (an error under
   `--deny-deprecated`); 2.0 removes it (then `impl` only means trait implementation).
+- **Forward visible method bodies**: a `methods X { }` block registers every method signature before parsing method
+  bodies; sibling methods in the block may call each other forward (including mutual recursion) regardless of
+  declaration order.
 - **Own method wins**: when a `use`d trait method has the same name as an own `methods` method, the own method
   is called directly; the shadowed trait method produces a non-error hint:
   `method 'f' is declared by trait 'T' and shadowed by the own method; the own method is used`.
@@ -3352,7 +3357,7 @@ max2<struct Point>(p, q);     /* → Point_Compare_vtable.cmp(&a, (&b)) */
   vptr path; inherent methods take priority over trait methods.
 - **Static inherent methods and range initializer construction (Phase 29; `::` since v1.5.0)**:
   an `impl` body may write `static Ret name(params)`, emitted as `<Instance>_<name>` with **no**
-  `self` parameter. A static call has exactly one spelling -- `::` -- in three forms resolved as
+  `self` parameter. A type-path static call has exactly one spelling -- `::` -- in three forms resolved as
   type paths: `Type::name(args)` (non-generic and generic instances alike),
   `Type<Args>::name(args)` (generic instance), `ns::Type::name(args)` (namespaced). Receivers are
   resolved by the same rules as type resolution: a `Box` declared in `namespace lib;` can be

@@ -7271,9 +7271,7 @@ impl ParseImplDeclOps for Parser {
             if (tail < 0) (*self->wire.arena->node(node)).a = mnode;
             else (*self->wire.arena->node(tail)).next = mnode;
             tail = mnode;
-            if (self->scratch.nparams <= 16
-                && self->scratch.l80_ndef < L80_DEFER_MAX
-                && strstr(self->wire.stream.src(), "LANG-80-MERGE") != 0) {
+            {
                 int l80_di;
                 l80_di = self->scratch.l80_ndef;
                 self->scratch.l80_def.push(mnode);
