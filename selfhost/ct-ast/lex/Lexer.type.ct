@@ -316,7 +316,7 @@ methods Lexer {
             self->token.tokovf = 0;
             self->suffix(self->cursor.pos, 0);
             match (1) {
-                1 if c == '0' && (self->cursor.src[self->cursor.pos + 1] == 'x' || self->cursor.src[self->cursor.pos + 1] == 'X') => {
+                1 if c == '0' && self->cursor.src[self->cursor.pos + 1] == 'x' || c == '0' && self->cursor.src[self->cursor.pos + 1] == 'X' => {
                 self->cursor.pos += 2;
                 for (;;) {
                     char h = self->cursor.src[self->cursor.pos];

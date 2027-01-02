@@ -1908,8 +1908,11 @@ impl ExprConvertOps for ExprConvert {
                 cur = t;
             }
                 1 if call >= 0 && ann != 2 && ann != 3
-                       && (self->argtemp_formal_owns(ft)
-                           || (inst_cont && was_inst && self->argtemp_formal_owns_inst(ft)))
+                       && self->argtemp_formal_owns(ft)
+                       && !h_expr->slices.closure->arg_is_closure(cur)
+                       && self->argtemp_fresh(cur)
+                       || call >= 0 && ann != 2 && ann != 3
+                       && inst_cont && was_inst && self->argtemp_formal_owns_inst(ft)
                        && !h_expr->slices.closure->arg_is_closure(cur)
                        && self->argtemp_fresh(cur) => {
                 /* LANG-41: a by-value owning formal taking a pure expression

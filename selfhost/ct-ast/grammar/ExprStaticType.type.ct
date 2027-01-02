@@ -743,13 +743,15 @@ impl ExprStaticType for ExprStaticTypeHost {
                is a type in every type position (`sizeof(Box<T>)`, a cast, a
                field). Recognise only a balanced `<...>` after the name, so
                `Box < 3` / `box < 3` stay comparisons. */
-            match (1) {
-                1 if self->e->wire.stream.tok_is("Arc")
+            struct AdtTable *w11_adt = self->e->wire.sym->adt();
+            int w11_builtin_type = self->e->wire.stream.tok_is("Arc")
                 || self->e->wire.stream.tok_is("Weak")
                 || ((self->e->wire.stream.tok_is("Box") || self->e->wire.stream.tok_is("box")
                      || self->e->wire.stream.tok_is("Rc"))
-                    && (self->e->wire.sym->adt()->regs->tmpl.ct_tmpl_find("Box", -1) >= 0
-                        || self->e->wire.sym->adt()->regs->tmpl.ct_tmpl_find("Rc", self->e->modes.cur_unit) >= 0)) => {
+                    && (w11_adt->regs->tmpl.ct_tmpl_find("Box", -1) >= 0
+                        || w11_adt->regs->tmpl.ct_tmpl_find("Rc", self->e->modes.cur_unit) >= 0));
+            match (1) {
+                1 if w11_builtin_type => {
                 size_t p2 = self->e->wire.stream.pos();
                 int d2 = 0;
                 int closed = 0;
@@ -975,6 +977,8 @@ impl ExprStaticType for ExprStaticTypeHost {
         bare = 1;
         for (i = 0; name[i]; i++) {
             int c = (unsigned char)name[i];
+            int w11_bad_ident = !((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')
+                         || (c >= '0' && c <= '9') || c == '_');
             match (1) {
                 1 if i == 0 => {
                 if (!((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || c == '_')) {
@@ -982,8 +986,7 @@ impl ExprStaticType for ExprStaticTypeHost {
                     break;
                 }
                 }
-                1 if !((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')
-                         || (c >= '0' && c <= '9') || c == '_') => {
+                1 if w11_bad_ident => {
                 bare = 0;
                 break;
                 }

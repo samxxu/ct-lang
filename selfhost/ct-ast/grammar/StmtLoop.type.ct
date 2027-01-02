@@ -686,10 +686,18 @@ impl StmtLoop for StmtLoopHost {
            itself created: the arena grows monotonically while it is parsed. */
         for (nd = body; nd < self->e->wire.arena->nnode(); nd++) {
             int k0 = (*self->e->wire.arena->node(nd)).kind;
-            match (1) {
-                1 if k0 == N_DECL
+            int w11_decl_reserved = (k0 == N_DECL
                 && (Str::eq(Str::from_char_str((*self->e->wire.arena->node(nd)).text2), Str::from_char_str("item"))
-                    || Str::eq(Str::from_char_str((*self->e->wire.arena->node(nd)).text2), Str::from_char_str("i"))) => {
+                    || Str::eq(Str::from_char_str((*self->e->wire.arena->node(nd)).text2), Str::from_char_str("i"))));
+            int w11_idx_bad = (aux != 2
+                       && (k0 == N_ASSIGN || k0 == N_POST || k0 == N_PRE
+                           || k0 == N_ADDR)
+                       && (*self->e->wire.arena->node(nd)).a >= 0
+                       && (*self->e->wire.arena->node((*self->e->wire.arena->node(nd)).a)).kind == N_VAR
+                       && Str::eq(Str::from_char_str((*self->e->wire.arena->node((*self->e->wire.arena->node(nd)).a)).text2), Str::from_char_str(
+                                 "i")));
+            match (1) {
+                1 if w11_decl_reserved => {
                 msg = source::ct_scratch_fmt(
                     "cannot redeclare the foreach binding '%s'",
                     (*self->e->wire.arena->node(nd)).text2);
@@ -698,13 +706,7 @@ impl StmtLoop for StmtLoopHost {
                        && Str::eq(Str::from_char_str((*self->e->wire.arena->node(nd)).text2), Str::from_char_str("i")) => {
                 msg = "'i' has no meaning in a Map foreach; use item.key / item.value";
                 }
-                1 if aux != 2
-                       && (k0 == N_ASSIGN || k0 == N_POST || k0 == N_PRE
-                           || k0 == N_ADDR)
-                       && (*self->e->wire.arena->node(nd)).a >= 0
-                       && (*self->e->wire.arena->node((*self->e->wire.arena->node(nd)).a)).kind == N_VAR
-                       && Str::eq(Str::from_char_str((*self->e->wire.arena->node((*self->e->wire.arena->node(nd)).a)).text2), Str::from_char_str(
-                                 "i")) => {
+                1 if w11_idx_bad => {
                 msg = "the foreach index 'i' is read-only";
                 }
                 _ => {
@@ -772,7 +774,7 @@ impl StmtLoop for StmtLoopHost {
                         break;
                     }
                     }
-                    1 if (self->e->wire.stream.tok_is(",") || self->e->wire.stream.tok_is(";")) && depth == 0 => {
+                    1 if self->e->wire.stream.tok_is(",") && depth == 0 || self->e->wire.stream.tok_is(";") && depth == 0 => {
                     break;
                     }
                     _ => { }

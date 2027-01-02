@@ -949,14 +949,15 @@ pub int ps_fail( const char *msg){
         /* `5.foo` leaves `foo`, but `5.f` is already a suffixed float and
            leaves `oo`; accept the optional float suffix before matching the
            `.` that the numeric scanner consumed. */
-        match (1) {
-            1 if src && n >= 2 && src[n - 1] == '.'
-            && src[n - 2] >= '0' && src[n - 2] <= '9' => { d = n - 2; }
-            1 if src && n >= 3
+        int w11_float_lit = (src && n >= 3
                  && (src[n - 1] == 'f' || src[n - 1] == 'F'
                      || src[n - 1] == 'l' || src[n - 1] == 'L')
                  && src[n - 2] == '.'
-                 && src[n - 3] >= '0' && src[n - 3] <= '9' => { d = n - 3; }
+                 && src[n - 3] >= '0' && src[n - 3] <= '9');
+        match (1) {
+            1 if src && n >= 2 && src[n - 1] == '.'
+            && src[n - 2] >= '0' && src[n - 2] <= '9' => { d = n - 2; }
+            1 if w11_float_lit => { d = n - 3; }
             _ => { }
         }
         if (d >= 0)
@@ -1515,14 +1516,15 @@ pub int ps_attr_pool( int *out){
             if (!first && prev[0]) {
                 int pc = (unsigned char)prev[strlen(prev) - 1];
                 int cc = (unsigned char)tbuf[0];
+                int w11_both_ident = (((pc >= 'a' && pc <= 'z') || (pc >= 'A' && pc <= 'Z')
+                          || (pc >= '0' && pc <= '9') || pc == '_')
+                         && ((cc >= 'a' && cc <= 'z') || (cc >= 'A' && cc <= 'Z')
+                             || (cc >= '0' && cc <= '9') || cc == '_'));
                 match (1) {
                     1 if Str::eq(Str::from_char_str(tbuf), Str::from_char_str("__attribute__")) && pc == ')' => { sep = 1; }
                     1 if cc == ')' || cc == ',' || cc == '(' || pc == '(' => { sep = 0; }
                     1 if pc == ',' => { sep = 1; }
-                    1 if ((pc >= 'a' && pc <= 'z') || (pc >= 'A' && pc <= 'Z')
-                          || (pc >= '0' && pc <= '9') || pc == '_')
-                         && ((cc >= 'a' && cc <= 'z') || (cc >= 'A' && cc <= 'Z')
-                             || (cc >= '0' && cc <= '9') || cc == '_') => { sep = 1; }
+                    1 if w11_both_ident => { sep = 1; }
                     _ => { }
                 }
             }
