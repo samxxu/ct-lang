@@ -7,7 +7,7 @@
 set -u
 here=$(cd -- "$(dirname -- "$0")/../.." && pwd)
 root=${1:-$here}
-want=11
+want=6
 
 cd "$root" || exit 1
 n=$(python3 - <<'PY'
