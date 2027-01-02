@@ -821,7 +821,7 @@ impl MapBuildParseOps for MapBuild {
        and the `prev` context word are pool/run-scoped texts. `prev` only ever
        holds a fixed keyword, a punctuation spelling or the previous token. */
     char *tok;
-    char prevbuf[2];
+    Vec<char> prevbuf;
     const char *prev;
     const char *pn;
     const char *p;
@@ -868,8 +868,7 @@ impl MapBuildParseOps for MapBuild {
         b->uses.set(i, 0);
         b->sizeofs.set(i, 0);
     }
-    prevbuf[0] = 0;
-    prevbuf[1] = 0;
+    prevbuf.set(1, 0);
     prev = "";
     seen_callee = 0;
     seen_ellipsis = 0;
@@ -884,9 +883,8 @@ impl MapBuildParseOps for MapBuild {
                 p++;
             }
             if (*p) p++;
-            prevbuf[0] = '?';
-            prevbuf[1] = 0;
-            prev = prevbuf;
+            prevbuf.set(0, '?');
+            prev = prevbuf.at(0);
             continue;
         }
         /* the forwarded tail: it must be the last argument, so no named
@@ -998,9 +996,8 @@ impl MapBuildParseOps for MapBuild {
             p += 2;
             continue;
         }
-        prevbuf[0] = *p;
-        prevbuf[1] = 0;
-        prev = prevbuf;
+        prevbuf.set(0, *p);
+        prev = prevbuf.at(0);
         p++;
     }
     return 0;

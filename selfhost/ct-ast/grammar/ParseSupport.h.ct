@@ -1976,7 +1976,7 @@ pub void ps_map_sig_begin( int is_map){
 
 pub void ps_map_include( const char *line){
     const char *h;
-    char hdr[64];
+    Vec<char> hdr;
     int hs, he, n, i;
     (void)self;
 
@@ -1985,13 +1985,13 @@ pub void ps_map_include( const char *line){
     if (PsUtilNs::pp_include_span(line, (int)strlen(line), &hs, &he) != 0)
         return;
     n = he - hs - 2;
-    if (n <= 0 || n >= (int)sizeof hdr) return;
-    memcpy(hdr, line + hs + 1, (size_t)n);
-    hdr[n] = 0;
+    if (n <= 0 || n >= 64) return;
+    hdr.set(n, 0);
+    memcpy(hdr.at(0), line + hs + 1, (size_t)n);
     for (i = 0; i < self->flags.map_headers.len(); i++)
-        if (Str::eq(Str::from_char_str(self->flags.map_headers.get(i)), Str::from_char_str(hdr))) return;
+        if (Str::eq(Str::from_char_str(self->flags.map_headers.get(i)), Str::from_char_str(hdr.at(0)))) return;
     if (self->flags.map_headers.len() >= 16) return;
-    h = source::ct_internf("%s", hdr);
+    h = source::ct_internf("%s", hdr.at(0));
     if (h) self->flags.map_headers.push((char *)h);
 }
 }
