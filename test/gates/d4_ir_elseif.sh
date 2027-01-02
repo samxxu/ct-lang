@@ -11,7 +11,7 @@ set -u
 here=$(cd -- "$(dirname -- "$0")/../.." && pwd)
 root=${1:-$here}
 want_tir=0
-want_lir=16
+want_lir=11
 
 cd "$root" || exit 1
 python3 - "$want_tir" "$want_lir" <<'PY'
