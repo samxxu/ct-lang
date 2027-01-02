@@ -291,8 +291,11 @@ impl InitOps for Init {
                                             w11_adt_660->struct_field_at(si, fi)->name);
             nsi = w11_adt_660->find_struct(InitNs::type_key(ft, 0));
             if (nsi >= 0 && w11_adt_660->struct_at(nsi)->nuse > 0) {
-                if (started == 2) fputs(", ", f);
-                else if (started) fputs(",\n        ", f);
+                match (1) {
+                    1 if started == 2 => { fputs(", ", f); }
+                    1 if started => { fputs(",\n        ", f); }
+                    _ => { }
+                }
                 if (self->emit_vptr_items(prefix, ft) != 0) return -1;
                 started = 1;
             }

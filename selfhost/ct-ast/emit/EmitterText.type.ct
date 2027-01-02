@@ -126,8 +126,11 @@ methods EmitTextNs {
             n = 1;
             p++;
             while (*p && n > 0) {
-                if (*p == '[') n++;
-                else if (*p == ']') n--;
+                match (1) {
+                    1 if *p == '[' => { n++; }
+                    1 if *p == ']' => { n--; }
+                    _ => { }
+                }
                 p++;
             }
             if (n != 0) return 0;
@@ -176,11 +179,15 @@ methods EmitTextNs {
             }
             continue;
         }
-        if (t[i] == '{') {
-            depth++;
-            if (depth == 2) return 1;
-        } else if (t[i] == '}') {
-            depth--;
+        match (1) {
+            1 if t[i] == '{' => {
+                depth++;
+                if (depth == 2) return 1;
+            }
+            1 if t[i] == '}' => {
+                depth--;
+            }
+            _ => { }
         }
     }
     return 0;
