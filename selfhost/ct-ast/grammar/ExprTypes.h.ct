@@ -988,11 +988,14 @@ impl ExprTry for ExprTypesHost {
         }
         if (n == 0) return (const char *)0;
         buf = ctype;
-        if (strncmp(buf, "struct ", 7) == 0) {
+        match (1) {
+            1 if strncmp(buf, "struct ", 7) == 0 => {
             buf += 7;
             n -= 7;
-        } else if (strncmp(buf, "union ", 6) == 0 || strncmp(buf, "enum ", 5) == 0)
-            return (const char *)0;
+            }
+            1 if strncmp(buf, "union ", 6) == 0 || strncmp(buf, "enum ", 5) == 0 => { return (const char *)0; }
+            _ => { }
+        }
         buf = source::InternNs::intern_len(buf, (int)n);
         if (!buf) return (const char *)0;
         inst = self->e->wire.sym->adt()->regs->inst.ct_inst_find(buf);
