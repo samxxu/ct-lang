@@ -1628,9 +1628,12 @@ impl StmtMatchPatternOps for StmtMatchHost {
             res = w11_bares_58->resolve_type_text(b);
             if (res && res[0]) {
                 const char *r = res;
-                if (strncmp(r, "struct ", 7) == 0) r += 7;
-                else if (strncmp(r, "union ", 6) == 0) r += 6;
-                else if (strncmp(r, "enum ", 5) == 0) r += 5;
+                match (1) {
+                    1 if strncmp(r, "struct ", 7) == 0 => { r += 7; }
+                    1 if strncmp(r, "union ", 6) == 0 => { r += 6; }
+                    1 if strncmp(r, "enum ", 5) == 0 => { r += 5; }
+                    _ => { }
+                }
                 struct AdtTable *w11_adt_303 = self->e->wire.sym->adt();
                 adt = w11_adt_303->adt_from_type(r);
                 if (adt < 0) adt = StmtMatchNs::bridge_adt(self, r);
@@ -1639,7 +1642,8 @@ impl StmtMatchPatternOps for StmtMatchHost {
         }
         if (adt < 0 && si < 0) adt = StmtMatchNs::bridge_adt(self, b);
         if (adt < 0 && si < 0) {
-            if (strncmp(b, "struct ", 7) == 0) {
+            match (1) {
+                1 if strncmp(b, "struct ", 7) == 0 => {
                 const char *base = b + 7;
                 struct AdtTable *w11_adt_305 = self->e->wire.sym->adt();
                 si = w11_adt_305->find_struct(base);
@@ -1651,12 +1655,15 @@ impl StmtMatchPatternOps for StmtMatchHost {
                         si = w11_adt_306->find_struct(rr + 7);
                 }
                 smns->pat.cbase = source::InternNs::intern(base);
-            } else if (strncmp(b, "union ", 6) == 0 || strncmp(b, "enum ", 5) == 0) {
+                }
+                1 if strncmp(b, "union ", 6) == 0 || strncmp(b, "enum ", 5) == 0 => {
                 smns->pat.cbase = source::InternNs::intern(b);
-            } else {
+                }
+                _ => {
             struct AdtTable *w11_adt_307 = self->e->wire.sym->adt();
                 si = w11_adt_307->find_struct(b);
                 smns->pat.cbase = source::InternNs::intern(b);
+                }
             }
         } else {
             const char *tag = b;
@@ -1666,10 +1673,13 @@ impl StmtMatchPatternOps for StmtMatchHost {
         if (!smns->pat.cbase) return PAT_K_OTHER;
         *adt_out = adt;
         *si_out = si;
-        if (adt >= 0) result = PAT_K_ADT;
-        else if (si >= 0) result = PAT_K_STRUCT;
-        else if (ptr) result = PAT_K_PTR;
-        else if (MatchArmNs::pat_int_base(b)) result = PAT_K_INT;
+        match (1) {
+            1 if adt >= 0 => { result = PAT_K_ADT; }
+            1 if si >= 0 => { result = PAT_K_STRUCT; }
+            1 if ptr => { result = PAT_K_PTR; }
+            1 if MatchArmNs::pat_int_base(b) => { result = PAT_K_INT; }
+            _ => { }
+        }
         return result;
     }
 
@@ -1867,12 +1877,15 @@ impl StmtMatchPatternOps for StmtMatchHost {
                 int gd = 0;
                 for (;;) {
                     if (!*gp) break;
-                    if (*gp == '<') gd++;
-                    else if (*gp == '>') {
+                    match (1) {
+                        1 if *gp == '<' => { gd++; }
+                        1 if *gp == '>' => {
                         gd--;
                         gp++;
                         if (gd == 0) break;
                         continue;
+                        }
+                        _ => { }
                     }
                     gp++;
                 }
@@ -2068,10 +2081,13 @@ impl StmtMatch for StmtMatchHost {
                 while (*p && *p != '\n') p++;
                 continue;
             }
-            if (*p == '(') depth++;
-            else if (*p == ')') {
+            match (1) {
+                1 if *p == '(' => { depth++; }
+                1 if *p == ')' => {
                 depth--;
                 if (depth == 0) { p++; break; }
+                }
+                _ => { }
             }
             p++;
         }
