@@ -2333,3 +2333,37 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
   以宽范围 add 扫入其提交（同批含本片源码 15 文件、`libc-ratchet-baseline.tsv` 与重签 seed）。
   该提交已推送，按「不改写已推历史」保留；本段为 D3S-EMIT 的交付记录，红提交 `f5ef92f62`
   仍在 HEAD 祖先中。后续席位须遵守只 `git add` 本任务文件，禁止 `git add -A` 代提交他席 WIP。
+
+## D4a2 emit 簇后半（SH195-D4A2-EMIT-B，2027-01-02，D-136 批清分片）
+
+- 范围（B 片 3 单元）：`selfhost/ct-ast/emit/EntryWriter.h.ct` 19 处 / 10 链、
+  `selfhost/ct-ast/emit/LirPrint.type.ct` 21 处 / 18 链（另有 3 处 `"else if ("`
+  字符串字面量非判定链，登记跳过）、`selfhost/ct-ast/emit/ShellWriter.type.ct`
+  30 处 / 19 链，合计 **70 处 code else-if / 47 条决策链**；按 D-136 / D-131 ≤5 链/片
+  机械改为 `match (1)` 语句（整数主语 + 守卫保持原条件顺序；无 else 支保留空 `_` 臂；
+  含分组括号的守卫按等价提取局部 bool：LirPrint `vptr_loop`、ShellWriter
+  `row_inst_hdr`/`row_type_opaque`/`row_global_vis`），源码形态改动、行为不变。
+- 红→绿切片（红提交 → 绿提交，共 10 片；阈值 61→51→46→41→34→27→18→12→6→0）：
+  `b93ed432b`→`4ec3092d6`、`ac1605a90`→`6a27a4825`、`4498b4506`→`5046478fb`、
+  `6f56e889c`→`21e112f1d`、`89ac04115`→`5c53853a3`、`29245dc9a`→`fe4a77427`、
+  `ca88381b9`→`8b2360cca`、`4f7c04c59`→`02091538d`、`e9017fe07`→`b29fcc1da`、
+  `02697b696`→`90ec47df0`。
+- 夹具：新增 `test/gates/d4_emit3_elseif.sh`（剥离注释/字符串/字符字面量后统计三单元
+  code `else if`，阈值 61→…→0；接入 `selfhost/check-ast.sh` gate 8）；
+  终态 `sh test/gates/d4_emit3_elseif.sh .` → `OK (emit-B else-if=0 <= 0)`；
+  `sh test/gates/sh195_metrics_consumers.sh .` → `OK (82 fixtures)`。
+- 编译/seed：`bash selfhost/gen-seed.sh` 重签 **130 .c + 133 .h / 158,650 行**；
+  `bash selfhost/check-seed.sh` 的 manifest / round 1 / round 2 / 负例全 OK，
+  仅 warning-free 步为在途继承红（`emit/DeclWriter.type.ct:1881`
+  `-Wparentheses-equality`，本片未改该行）。
+- 重 pin：`tools/gates/lang73-census.tsv` `emit/EntryWriter.h.ct` 2473→2515；
+  `docs/history/p88_metrics.md` `emitted_after` 143487→144231；
+  `bash test/ast/p88_metrics.sh .temp/ct-sh195b` → `9 passed, 0 failed`
+  （emitted C 47736 -> 144231）。
+- 门禁：`bash tools/check.sh ratchets` 全绿（charstr 6816、libc `strcmp=216`
+  `realloc=17` `snprintf=0`、d2-tags B=7 C=10、ADT/trait-name 绿）；`fmt-lock` OK
+  （1951 canonical）；`g0/g1/g2/g4/g6/g8/g9` 全绿；
+  `DEV_LOOP_TASK_ID=SH195-D4A2-EMIT-B bash tools/check.sh ws-scope` → OK（W4）；
+  `sh test/gates/sh195_d3_named_output.sh .temp/ct-sh195b .` →
+  `3 golden corpora byte-identical`；`dogfood_metrics.py --check` 仍报在途 `lint`
+  域无 pin 基线（本片未触 lint 域）。
