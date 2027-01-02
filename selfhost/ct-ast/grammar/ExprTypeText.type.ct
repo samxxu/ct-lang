@@ -80,9 +80,10 @@ methods ExprTypeTextNs {
         char *buf = 0;
         int cap = 0, prev, q;
         const char *pooled;
-        char one[2];
+        Vec<char> one;
 
         if (source::TextNs::init(&buf, &cap, 64) != 0) return (const char *)0;
+        one.set(1, 0);
         prev = 0;
         while (*in) {
             q = ExprTypeTextNs::qual_at(in, prev);
@@ -91,9 +92,8 @@ methods ExprTypeTextNs {
                 continue;                       /* the boundary stands */
             }
             if (*in != ' ' && *in != '\t' && *in != '\n' && *in != '\r') {
-                one[0] = *in;
-                one[1] = 0;
-                if (source::TextNs::cat(&buf, &cap, one) != 0) goto fail;
+                one.set(0, *in);
+                if (source::TextNs::cat(&buf, &cap, one.at(0)) != 0) goto fail;
             }
             prev = ExprTypeTextNs::id_char((unsigned char)*in);
             in++;
@@ -111,14 +111,14 @@ methods ExprTypeTextNs {
         char *buf = 0;
         int cap = 0;
         const char *pooled;
-        char one[2];
+        Vec<char> one;
 
         if (source::TextNs::init(&buf, &cap, 64) != 0) return (const char *)0;
+        one.set(1, 0);
         while (*k) {
             if (*k != '*') {
-                one[0] = *k;
-                one[1] = 0;
-                if (source::TextNs::cat(&buf, &cap, one) != 0) goto fail;
+                one.set(0, *k);
+                if (source::TextNs::cat(&buf, &cap, one.at(0)) != 0) goto fail;
             }
             k++;
         }
