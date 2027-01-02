@@ -2252,3 +2252,34 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
 - 门禁：`fmt-lock` OK（1963 `.ct` canonical）；`ws-scope --task SH195-D3S-IR` → OK
   （W3，11 module-owned）。`dogfood_metrics --check` 报 `domain lint has no pinned baseline`
   为在途既有红（本片未触 lint 域）。
+
+## D4a2 tir + lir 域（SH195-D4A2-IR，2027-01-02，D-136 批清分片）
+
+- 范围：`selfhost/ct-ast/tir/**` 3 文件 17 处（TGraph 3 链 12 处、TBuilder 1 链 1 处、
+  Verifier 2 链 4 处）+ `selfhost/ct-ast/lir/**` 4 文件 45 处（LirExpect 3 链 11 处、
+  LowerExpr 7 链 9 处、LowerStmt 7 链 8 处、LowerTypes 14 链 17 处），合计 **62 处
+  else-if / 38 条决策链**（队列行 45+17 与实测一致）。按 D-136 / D-131 ≤5 链/片分 8 片
+  机械改为 `match (1)` 语句（整数主语 + 守卫保持原条件顺序；无 else 支保留空 `_` 臂；
+  含分组括号守卫按等价无分组臂拆分，保留原短路求值顺序），源码形态改动、行为不变。
+- 红→绿切片（红提交 → 绿提交，共 8 片，阈值 tir 4→0 / lir 45→34→29→22→16→11→5→0）：
+  `e45103a08`→`e3dd70065`、`fb6b40868`→`aa1b3862a`、`2a799b74a`→`a982fa957`、
+  `c3a417331`→`88ac6e7e8`、`175b83892`→`a50e19856`、`5c9cc6fab`→`0188ffa91`、
+  `ab941fdf5`→`0a534a685`、`4695a24c8`→`d27a063f7`。
+- 夹具：新增 `test/gates/d4_ir_elseif.sh`（剥离注释/字符串/字符字面量后统计 tir/lir
+  code `else if`；接入 `selfhost/check-ast.sh` gate 8）；终态
+  `sh test/gates/d4_ir_elseif.sh .` → `OK (tir else-if=0 <= 0; lir else-if=0 <= 0)`；
+  `sh195_metrics_consumers.sh` 自动收录该夹具。
+- 编译/seed：`CT_BOOTSTRAP_CT` 方式重签 seed（**130 .c + 133 .h / 157,905 行**，仅 tir/lir
+  与行号受影响的 19 文件 + `MANIFEST.sha256` 变更）；`bash selfhost/check-seed.sh`
+  manifest / round 1 / round 2 / 负例全 OK，仅 warning-free 步因在途继承的 W4 域
+  `emit/DeclWriter.type.ct:1881` `-Wparentheses-equality` 报红（本片未改该域文件，
+  留 W4/CI-HEAD-FIX）。
+- 重 pin：`tools/gates/lang73-census.tsv` `tir/TGraph.h.ct` 548→559；
+  `docs/history/p88_metrics.md` 头部 `emitted_after` 142876→143487（新版编译器单次
+  `build --emit-c` 实测 143,487 行）。
+- 门禁：`bash tools/check.sh ratchets` 全绿（charstr 6816、libc `strcmp=593`
+  `realloc=17` `snprintf=0`、d2-tags B=7 C=10、ADT/trait-name 绿）；`fmt-lock` OK
+  （1963 canonical）；`g0/g1/g2/g4/g6/g8/g9` 全绿；
+  `DEV_LOOP_TASK_ID=SH195-D4A2-IR bash tools/check.sh ws-scope` → OK（W3，2 changed，
+  0 module-owned）；`dogfood_metrics.py --check` 仍报在途 `lint` 域无 pin 基线
+  （本片未触 lint 域）。

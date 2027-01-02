@@ -737,48 +737,81 @@ void ct_tir_Layers_tg_layers_init(struct tir_Layers *self, struct program_Unit *
         _self->unit[i] = bunit[i];
         _self->base[i] = ((bunit[i] >= 0) ? units[bunit[i]].base : "");
         b = _self->base[i];
-        if (ct_Str_eq(ct_Str_from_char_str(b), ct_Str_from_char_str("Vec")))         {
-            _self->s_vec = i;
-        }
-        else         {
-            if (ct_Str_eq(ct_Str_from_char_str(b), ct_Str_from_char_str("Option")))             {
-                _self->s_option = i;
+        int _ct_match1082 __attribute__((unused)) = (1);
+        int _ct_matched1082 __attribute__((unused)) = 0;
+        if (!_ct_matched1082 && (_ct_match1082 == 1)) {
+            if (ct_Str_eq(ct_Str_from_char_str(b), ct_Str_from_char_str("Vec"))) {
+                _ct_matched1082 = 1;
+                                {
+                    _self->s_vec = i;
+                }
             }
-            else             {
-                if (ct_Str_eq(ct_Str_from_char_str(b), ct_Str_from_char_str("Result")))                 {
+        }
+        if (!_ct_matched1082 && (_ct_match1082 == 1)) {
+            if (ct_Str_eq(ct_Str_from_char_str(b), ct_Str_from_char_str("Option"))) {
+                _ct_matched1082 = 1;
+                                {
+                    _self->s_option = i;
+                }
+            }
+        }
+        if (!_ct_matched1082 && (_ct_match1082 == 1)) {
+            if (ct_Str_eq(ct_Str_from_char_str(b), ct_Str_from_char_str("Result"))) {
+                _ct_matched1082 = 1;
+                                {
                     _self->s_result = i;
                 }
-                else                 {
-                    if (ct_Str_eq(ct_Str_from_char_str(b), ct_Str_from_char_str("Box")))                     {
-                        _self->s_box = i;
-                    }
-                    else                     {
-                        if (ct_Str_eq(ct_Str_from_char_str(b), ct_Str_from_char_str("Str")))                         {
-                            _self->s_str = i;
-                        }
-                        else                         {
-                            if (ct_Str_eq(ct_Str_from_char_str(b), ct_Str_from_char_str("String")))                             {
-                                _self->s_string = i;
-                            }
-                            else                             {
-                                if (ct_Str_eq(ct_Str_from_char_str(b), ct_Str_from_char_str("U16Str")))                                 {
-                                    _self->s_u16str = i;
-                                }
-                                else                                 {
-                                    if (ct_Str_eq(ct_Str_from_char_str(b), ct_Str_from_char_str("U16String")))                                     {
-                                        _self->s_u16string = i;
-                                    }
-                                }
-                            }
-                        }
-                    }
+            }
+        }
+        if (!_ct_matched1082 && (_ct_match1082 == 1)) {
+            if (ct_Str_eq(ct_Str_from_char_str(b), ct_Str_from_char_str("Box"))) {
+                _ct_matched1082 = 1;
+                                {
+                    _self->s_box = i;
                 }
+            }
+        }
+        if (!_ct_matched1082 && (_ct_match1082 == 1)) {
+            if (ct_Str_eq(ct_Str_from_char_str(b), ct_Str_from_char_str("Str"))) {
+                _ct_matched1082 = 1;
+                                {
+                    _self->s_str = i;
+                }
+            }
+        }
+        if (!_ct_matched1082 && (_ct_match1082 == 1)) {
+            if (ct_Str_eq(ct_Str_from_char_str(b), ct_Str_from_char_str("String"))) {
+                _ct_matched1082 = 1;
+                                {
+                    _self->s_string = i;
+                }
+            }
+        }
+        if (!_ct_matched1082 && (_ct_match1082 == 1)) {
+            if (ct_Str_eq(ct_Str_from_char_str(b), ct_Str_from_char_str("U16Str"))) {
+                _ct_matched1082 = 1;
+                                {
+                    _self->s_u16str = i;
+                }
+            }
+        }
+        if (!_ct_matched1082 && (_ct_match1082 == 1)) {
+            if (ct_Str_eq(ct_Str_from_char_str(b), ct_Str_from_char_str("U16String"))) {
+                _ct_matched1082 = 1;
+                                {
+                    _self->s_u16string = i;
+                }
+            }
+        }
+        if (!_ct_matched1082 && (1)) {
+            _ct_matched1082 = 1;
+                        {
             }
         }
     }
 }
 
-/* selfhost/ct-ast/tir/TGraph.h.ct:343 */
+/* selfhost/ct-ast/tir/TGraph.h.ct:346 */
 int ct_tir_Layers_tg_slot_type(struct tir_Layers *self, int slot, const char * word) {
     struct tir_Layers *_self = self;
     if (slot == _self->s_vec)     {
@@ -787,7 +820,7 @@ int ct_tir_Layers_tg_slot_type(struct tir_Layers *self, int slot, const char * w
     return ct_tir_Layers_tg_word(_self, word, _self->base[slot]);
 }
 
-/* selfhost/ct-ast/tir/TGraph.h.ct:350 */
+/* selfhost/ct-ast/tir/TGraph.h.ct:353 */
 int ct_tir_Layers_tg_slot_fn(struct tir_Layers *self, struct symbols_Symbols * sym, struct program_Unit * units, int unit, const char * word) {
     struct tir_Layers *_self = self;
     (void)_self;
@@ -809,7 +842,7 @@ int ct_tir_Layers_tg_slot_fn(struct tir_Layers *self, struct symbols_Symbols * s
     return 0;
 }
 
-/* selfhost/ct-ast/tir/TGraph.h.ct:366 */
+/* selfhost/ct-ast/tir/TGraph.h.ct:369 */
 int ct_tir_Layers_tg_scan_node(struct tir_Layers *self, struct tir_TGraph * g, struct ast_Arena * ar, struct symbols_Symbols * sym, struct program_Unit * units, int u, int n) {
     struct tir_Layers *_self = self;
     int k;
@@ -865,7 +898,7 @@ int ct_tir_Layers_tg_scan_node(struct tir_Layers *self, struct tir_TGraph * g, s
     return 0;
 }
 
-/* selfhost/ct-ast/tir/TGraph.h.ct:416 */
+/* selfhost/ct-ast/tir/TGraph.h.ct:419 */
 int ct_tir_Layers_tg_layer_needs(struct tir_Layers *self, struct tir_TGraph * g) {
     struct tir_Layers *_self = self;
     struct tir_Lneed e[16];
@@ -935,14 +968,14 @@ int ct_tir_Layers_tg_layer_needs(struct tir_Layers *self, struct tir_TGraph * g)
     return 0;
 }
 
-/* selfhost/ct-ast/tir/TGraph.h.ct:446 */
+/* selfhost/ct-ast/tir/TGraph.h.ct:449 */
 int ct_tir_Layers_tg_instances(struct tir_Layers *self, struct tir_TGraph * g, struct symbols_Symbols * sym, int * is_builtin, int nunits) {
     struct tir_Layers *_self = self;
     struct symbols_StructInst * ins;
     int n;
     int i;
-    struct symbols_AdtTable * _ct_tmp1082 = ct_symbols_Symbols_adt(sym);
-    ins = _ct_tmp1082->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp1082->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp1083 = ct_symbols_Symbols_adt(sym);
+    ins = _ct_tmp1083->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp1083->regs->inst, (&n));
     for (i = 0; ((i < n) && ins); i++)     {
         int owner;
         int from;
@@ -956,27 +989,51 @@ int ct_tir_Layers_tg_instances(struct tir_Layers *self, struct tir_TGraph * g, s
         }
         from = ct_tir_TGraph_node(g, GN_UNIT, owner);
         s = (-1);
-        if ((ins[i].tmpl && ct_Str_eq(ct_Str_from_char_str(ins[i].tmpl), ct_Str_from_char_str("Vec"))))         {
-            s = _self->s_vec;
-        }
-        else         {
-            if ((ins[i].tmpl && ct_Str_eq(ct_Str_from_char_str(ins[i].tmpl), ct_Str_from_char_str("Map"))))             {
-                s = _self->s_vec;
+        int _ct_match1084 __attribute__((unused)) = (1);
+        int _ct_matched1084 __attribute__((unused)) = 0;
+        if (!_ct_matched1084 && (_ct_match1084 == 1)) {
+            if ((ins[i].tmpl && ct_Str_eq(ct_Str_from_char_str(ins[i].tmpl), ct_Str_from_char_str("Vec")))) {
+                _ct_matched1084 = 1;
+                                {
+                    s = _self->s_vec;
+                }
             }
-            else             {
-                if ((ins[i].tmpl && ct_Str_eq(ct_Str_from_char_str(ins[i].tmpl), ct_Str_from_char_str("Option"))))                 {
+        }
+        if (!_ct_matched1084 && (_ct_match1084 == 1)) {
+            if ((ins[i].tmpl && ct_Str_eq(ct_Str_from_char_str(ins[i].tmpl), ct_Str_from_char_str("Map")))) {
+                _ct_matched1084 = 1;
+                                {
+                    s = _self->s_vec;
+                }
+            }
+        }
+        if (!_ct_matched1084 && (_ct_match1084 == 1)) {
+            if ((ins[i].tmpl && ct_Str_eq(ct_Str_from_char_str(ins[i].tmpl), ct_Str_from_char_str("Option")))) {
+                _ct_matched1084 = 1;
+                                {
                     s = _self->s_option;
                 }
-                else                 {
-                    if ((ins[i].tmpl && ct_Str_eq(ct_Str_from_char_str(ins[i].tmpl), ct_Str_from_char_str("Result"))))                     {
-                        s = _self->s_result;
-                    }
-                    else                     {
-                        if ((ins[i].tmpl && ct_Str_eq(ct_Str_from_char_str(ins[i].tmpl), ct_Str_from_char_str("Box"))))                         {
-                            s = _self->s_box;
-                        }
-                    }
+            }
+        }
+        if (!_ct_matched1084 && (_ct_match1084 == 1)) {
+            if ((ins[i].tmpl && ct_Str_eq(ct_Str_from_char_str(ins[i].tmpl), ct_Str_from_char_str("Result")))) {
+                _ct_matched1084 = 1;
+                                {
+                    s = _self->s_result;
                 }
+            }
+        }
+        if (!_ct_matched1084 && (_ct_match1084 == 1)) {
+            if ((ins[i].tmpl && ct_Str_eq(ct_Str_from_char_str(ins[i].tmpl), ct_Str_from_char_str("Box")))) {
+                _ct_matched1084 = 1;
+                                {
+                    s = _self->s_box;
+                }
+            }
+        }
+        if (!_ct_matched1084 && (1)) {
+            _ct_matched1084 = 1;
+                        {
             }
         }
         if (s >= 0)         {
@@ -986,12 +1043,27 @@ int ct_tir_Layers_tg_instances(struct tir_Layers *self, struct tir_TGraph * g, s
         }
         for (s = 0; s < _self->n; s++)         {
             int hit = 0;
-            if (s == _self->s_str)             {
-                hit = (ct_tir_Layers_tg_word(_self, ct_Vec_char_p_get(&ins[i].ctype, 0), "Str") || ct_tir_Layers_tg_word(_self, ct_Vec_char_p_get(&ins[i].carg, 0), "Str"));
+            int _ct_match1085 __attribute__((unused)) = (1);
+            int _ct_matched1085 __attribute__((unused)) = 0;
+            if (!_ct_matched1085 && (_ct_match1085 == 1)) {
+                if ((s == _self->s_str)) {
+                    _ct_matched1085 = 1;
+                                        {
+                        hit = (ct_tir_Layers_tg_word(_self, ct_Vec_char_p_get(&ins[i].ctype, 0), "Str") || ct_tir_Layers_tg_word(_self, ct_Vec_char_p_get(&ins[i].carg, 0), "Str"));
+                    }
+                }
             }
-            else             {
-                if (s == _self->s_u16string)                 {
-                    hit = (ct_tir_Layers_tg_word(_self, ct_Vec_char_p_get(&ins[i].ctype, 0), "U16String") || ct_tir_Layers_tg_word(_self, ct_Vec_char_p_get(&ins[i].carg, 0), "U16String"));
+            if (!_ct_matched1085 && (_ct_match1085 == 1)) {
+                if ((s == _self->s_u16string)) {
+                    _ct_matched1085 = 1;
+                                        {
+                        hit = (ct_tir_Layers_tg_word(_self, ct_Vec_char_p_get(&ins[i].ctype, 0), "U16String") || ct_tir_Layers_tg_word(_self, ct_Vec_char_p_get(&ins[i].carg, 0), "U16String"));
+                    }
+                }
+            }
+            if (!_ct_matched1085 && (1)) {
+                _ct_matched1085 = 1;
+                                {
                 }
             }
             if ((!hit))             {
@@ -1005,7 +1077,7 @@ int ct_tir_Layers_tg_instances(struct tir_Layers *self, struct tir_TGraph * g, s
     return 0;
 }
 
-/* selfhost/ct-ast/tir/TGraph.h.ct:491 */
+/* selfhost/ct-ast/tir/TGraph.h.ct:502 */
 int ct_tir_Layers_tg_reach(struct tir_Layers *self, struct tir_TGraph * g, int * live) {
     struct tir_Layers *_self = self;
     int * seen;
