@@ -2352,14 +2352,14 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
   code `else if`，阈值 61→…→0；接入 `selfhost/check-ast.sh` gate 8）；
   终态 `sh test/gates/d4_emit3_elseif.sh .` → `OK (emit-B else-if=0 <= 0)`；
   `sh test/gates/sh195_metrics_consumers.sh .` → `OK (82 fixtures)`。
-- 编译/seed：`bash selfhost/gen-seed.sh` 重签 **130 .c + 133 .h / 158,650 行**；
+- 编译/seed：`bash selfhost/gen-seed.sh` 重签 **130 .c + 133 .h / 158,659 行**；
   `bash selfhost/check-seed.sh` 的 manifest / round 1 / round 2 / 负例全 OK，
   仅 warning-free 步为在途继承红（`emit/DeclWriter.type.ct:1881`
   `-Wparentheses-equality`，本片未改该行）。
 - 重 pin：`tools/gates/lang73-census.tsv` `emit/EntryWriter.h.ct` 2473→2515；
-  `docs/history/p88_metrics.md` `emitted_after` 143487→144231；
-  `bash test/ast/p88_metrics.sh .temp/ct-sh195b` → `9 passed, 0 failed`
-  （emitted C 47736 -> 144231）。
+  `docs/history/p88_metrics.md` `emitted_after` 143487→144238（rebase 合并
+  SH126-S11-GB1 后复算）；`bash test/ast/p88_metrics.sh .temp/ct-sh195b-merge`
+  → `9 passed, 0 failed`（emitted C 47736 -> 144238）。
 - 门禁：`bash tools/check.sh ratchets` 全绿（charstr 6816、libc `strcmp=216`
   `realloc=17` `snprintf=0`、d2-tags B=7 C=10、ADT/trait-name 绿）；`fmt-lock` OK
   （1951 canonical）；`g0/g1/g2/g4/g6/g8/g9` 全绿；
