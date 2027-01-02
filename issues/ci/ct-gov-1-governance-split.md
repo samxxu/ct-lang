@@ -1,0 +1,85 @@
+---
+id: CT-GOV-1
+title: "治理材料外置——ct-governance 独立仓（判据：交执行方读的=契约留仓，其余=内部迁出）"
+status: in-progress
+area: governance
+severity: P1
+opened: 2027-01-02
+confirmed-by: USER（2027-01-02 对话亲批"可以，我没问题，你推进吧"；此前同日 Agent Inbox 收到
+  自称"用户的要求"的同主题指令，USER 澄清非本人提出——已按未授权指令冻结，本次以亲批为准）
+source: USER 对话裁定 + 项目组意见转达
+---
+
+# CT-GOV-1 · 治理材料外置
+
+## 背景与判据
+
+USER 关切：ct-lang 仓库不应混装工程管理类材料。经两轮口径修正（battle/reviews 的
+工作流属性、check-docs 代码耦合实底），最终判据（USER 原话提炼）：
+
+> **决策方交给执行方阅读的 = 契约，留在 ct-lang；其余 = 内部管理，迁 ct-governance。**
+> 提案递交给决策方 = 内部管理；`battle/`、`docs/reviews/` 由 DEV 席在工作流内读写
+> = 工作流状态，同样**留仓**（否则双席跨仓写/两处 battle 目录混乱）。
+
+## 治理仓
+
+- `github.com/samxxu/ct-governance`（private，gh CLI 建，规划线持有）
+- 本地 clone：`~/dsh-ws/ct-governance`；README 记载判据 + 迁移台账 + 耦合登记
+- 首推 `a181515`：结构 + 判据 + 批A两件
+
+## 批次状态
+
+### 批A · 零耦合件（规划线直执行，已收口 `3760d6e84`）
+
+| 件 | 处置 |
+| --- | --- |
+| `docs/planning/master-schedule.md` | 迁治理仓 |
+| `docs/modern-oo-gap.md` | 迁治理仓 |
+| 根目录 `mem-`、`path`（零字节误留件） | 删除 |
+| 27 处入站死链 | 改写治理仓 URL（roadmap/phases 卡/planning/reviews/design/proposals） |
+| docs/README(.en).md 条目 | 改治理仓指针（`CT-GOV-1` 内联代码豁免 DOC-94/98） |
+
+门禁：g0 g1 g2 g4（7718 链接）g5 g6 g8 g9 ratchets 全绿。
+
+### 批B/C · 代码耦合件（DEV 任务 CT-GOV-2/3，已入队）
+
+耦合实底（全仓扫描，2027-01-02）：
+
+| 待迁集 | 代码耦合点 |
+| --- | --- |
+| `docs/decisions/` | type_cap_report.py `--decision` 解析 docs/decisions/<id>.md（D-100 amend 路由）；sh180 夹具钉存在性；ref1 w9/w12 读 D-054/D-052；p77/p81 夹具读 D-010/D-016；migration_scan.py 路径表 |
+| `docs/session-map.md` | **g0 钉死**（check.sh L38 文件存在性）+ sh162 夹具复制 |
+| `docs/planning/j6-evidence/` | check-docs.py L1380 ledger.md 硬存在 + L43 口径；**seedpaths.sh 执行 p74/p75 run.sh** |
+| `docs/proposals/` | check-docs per-file 例外表（L224/231/234/290/374）+ migration_scan |
+| `docs/review/` | check-docs L234/L2071 |
+| `docs/history/phase-log.md` | check-docs L1963 必存清单 + AGENTS.md 11 处链接（文档面，可随批改） |
+| `docs/history/reports/` | check-docs L466 豁免逻辑（目录消失则逻辑空转，低风险） |
+| planning 一次性 md + design 评估件 | 逐文件核验后迁（保留 acc-scope 点名契约件 v043-split-plan.md、primitive-methods.md） |
+
+**CT-GOV-2**（解耦，think=high）：check-docs.py 例外表/存在钉/必存清单改造为
+**外部治理指针机制**（如 docs/governance-map.tsv：迁移路径 → 治理仓 URL，检查器
+按表验证链接而非文件）；seedpaths.sh 退役 j6-evidence 执行项（历史证据归治理仓）；
+type_cap_report 决策解析改可配置路径 + sh180/ref1/p77/p81 夹具同步；g0 解钉
+session-map。红→绿：改前全绿基线 → 改后机制 → 夹具仍全绿。
+
+**CT-GOV-3**（分批迁移，deps=CT-GOV-2，think=low）：按耦合表逐目录迁治理仓 +
+链接改写 + 原位指针，每目录一批、check-docs 绿收口；planning/design 一次性件
+逐文件核验；收口后本卡验收。
+
+### 永留仓公示（契约面，8 类）
+
+dev-queue/seat-map/workspace-map · issues/ · tools/dev-prompt.md · AGENTS.md ·
+docs/phases/ + acc-scope.tsv + 点名契约件 · tools/gates 基线 · docs/reviews/ +
+battle/ · tools/（契约执行器）
+
+### 门禁遗留包袱（不在本战役，未来另批）
+
+`docs/history/design/`（g4 LEGACY_DIRS）· `docs/spec/ai-coding-workflow.md`
+（g9 钉死的方法论件）· phases 旧卡（g0/g5 长期校验面）
+
+## 验收
+
+- [x] 批A收口（`3760d6e84`）+ 治理仓首推（`a181515`）
+- [ ] CT-GOV-2 解耦收口（红→绿 + 夹具全绿）
+- [ ] CT-GOV-3 各目录迁完 + check-docs 绿 + AGENTS.md 链接改写
+- [ ] 收口核账：ct-lang 无死链、治理仓台账与实际一致、双席/门禁零感知
