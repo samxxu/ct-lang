@@ -474,9 +474,12 @@ methods StmtMatchNs {
             if (first < 0) first = child;
             else (*host->e->wire.arena->node(last)).next = child;
             last = child;
-            if (!(*host->e->wire.arena->node(child)).b) (*host->e->wire.arena->node(id)).b = 0;
-            else if (i == 0 && adts[adt].variants[v].nfields > 0) {
+            match (1) {
+                1 if !(*host->e->wire.arena->node(child)).b => { (*host->e->wire.arena->node(id)).b = 0; }
+                1 if i == 0 && adts[adt].variants[v].nfields > 0 => {
                 /* keep the flag; a later refutable child clears it */
+                }
+                _ => { }
             }
         }
         if (host->e->wire.sup->ps_accept( ",")) { /* trailing comma */ }
@@ -963,8 +966,11 @@ methods MatchArmNs {
         firstv = -1;
         for (i = 0; i < smns->pat.grp.len(); i++) {
             if (grp[i].root_form != PAT_VARIANT) { all_same = 0; continue; }
-            if (firstv < 0) firstv = grp[i].root_variant;
-            else if (firstv != grp[i].root_variant) all_same = 0;
+            match (1) {
+                1 if firstv < 0 => { firstv = grp[i].root_variant; }
+                1 if firstv != grp[i].root_variant => { all_same = 0; }
+                _ => { }
+            }
         }
         if (all_same && smns->pat.adt >= 0 && firstv >= 0) *arm_num = firstv;
         for (i = 0; i < smns->pat.grp.len(); i++) {
@@ -1405,15 +1411,19 @@ methods Stmt {
             }
             {
                 int yk = (*self->wire.arena->node(yexpr)).kind;
-                if (yk == N_NUM) ylit = 1;
-                else if (yk == N_UNARY && (*self->wire.arena->node(yexpr)).aux == 1
+                match (1) {
+                    1 if yk == N_NUM => { ylit = 1; }
+                    1 if yk == N_UNARY && (*self->wire.arena->node(yexpr)).aux == 1
                          && (*self->wire.arena->node(yexpr)).a >= 0
-                         && (*self->wire.arena->node((*self->wire.arena->node(yexpr)).a)).kind == N_NUM) ylit = 1;
+                         && (*self->wire.arena->node((*self->wire.arena->node(yexpr)).a)).kind == N_NUM => { ylit = 1; }
+                    _ => { }
+                }
 
             }
             ykey = StmtMatchNs::match_expr_type_key_text(ytype);
             if (!ykey) return self->wire.sup->ps_fail( "out of memory");
-            if (!have_type) {
+            match (1) {
+                1 if !have_type => {
                 /* `ytype` may still point at the arm's `ybuf` fallback;
                    intern it so the node's row outlives the frame. */
                 rtype = source::InternNs::intern(ytype);
@@ -1421,26 +1431,33 @@ methods Stmt {
                 rkey = ykey;
                 have_type = 1;
                 self->slices.match->arm_type_literal = ylit;
-            } else if (!Str::eq(Str::from_char_str(ykey), Str::from_char_str(rkey))) {
+                }
+                1 if !Str::eq(Str::from_char_str(ykey), Str::from_char_str(rkey)) => {
                 /* A3: an integer literal arm follows the established integer
                    type instead of forcing a second type. */
-                if (ylit && MatchArmNs::pat_int_base(rtype)) {
+                match (1) {
+                    1 if ylit && MatchArmNs::pat_int_base(rtype) => {
                     ytype = rtype;
                     ykey = rkey;
-                } else if (self->slices.match->arm_type_literal
-                           && MatchArmNs::pat_int_base(ytype)) {
+                    }
+                    1 if self->slices.match->arm_type_literal
+                           && MatchArmNs::pat_int_base(ytype) => {
                     rtype = source::InternNs::intern(ytype);
                     if (!rtype) return self->wire.sup->ps_fail( "out of memory");
                     rkey = ykey;
                     self->slices.match->arm_type_literal = 0;
-                } else {
+                    }
+                    _ => {
                     if (pushed) self->wire.sup->ps_pop_scope();
                     msg = source::ct_scratch_fmt(
                              "match arm yields '%s', but an earlier arm yields '%s'",
                              ytype, rtype);
                     return diag::DiagBanner::sem_error(source::PosNs::new(arm_line, arm_col), msg,
                                                     PsUtilNs::path());
+                    }
                 }
+                }
+                _ => { }
             }
             /* `_ct_mres` is a placeholder: the emitter patches it to the
                result temporary it actually declares. */
