@@ -2521,9 +2521,10 @@ impl StmtSpecialOps for StmtSpecial {
            double-free a pool slot (stage one refuses the spelling) */
         if (self->own->check_borrow_delete(e) != 0) return -1;
         if (h_e->wire.ex->modes.check_mode && *h_e->wire.ex->modes.check_mode) {
-            char dn[160];
-            if (h_e->slices.uninit->del_base(e, dn, sizeof dn) == 0) {
-                int dt = h_e->slices.uninit->del_take(dn);
+            Vec<char> dn;
+            dn.set(159, 0);
+            if (h_e->slices.uninit->del_base(e, dn.at(0), dn.len()) == 0) {
+                int dt = h_e->slices.uninit->del_take(dn.at(0));
                 if (dt < 0) return -1;
                 if (dt > 0)
                     return diag::DiagBanner::sem_error(source::PosNs::new(h_e->wire.stream.line(), h_e->wire.stream.tokstart() - h_e->wire.stream.lstart() + 1),
