@@ -91,19 +91,19 @@ static __attribute__((unused)) int ct_semantics_BuildChecksNs_bc_cycle_is_builti
     if (strncmp(b, "struct ", 7) == 0)     {
         b += 7;
     }
-    struct symbols_AdtTable * _ct_tmp1132 = ct_symbols_Symbols_adt(sym);
-    inst = _ct_tmp1132->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp1132->regs->inst, b);
+    struct symbols_AdtTable * _ct_tmp1174 = ct_symbols_Symbols_adt(sym);
+    inst = _ct_tmp1174->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp1174->regs->inst, b);
     if (inst < 0)     {
         return 0;
     }
-    struct symbols_AdtTable * _ct_tmp1133 = ct_symbols_Symbols_adt(sym);
-    ins = _ct_tmp1133->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp1133->regs->inst, (&tn));
+    struct symbols_AdtTable * _ct_tmp1175 = ct_symbols_Symbols_adt(sym);
+    ins = _ct_tmp1175->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp1175->regs->inst, (&tn));
     if ((!ins))     {
         return 0;
     }
     ti = ins[inst].tmpl_row;
-    struct symbols_AdtTable * _ct_tmp1134 = ct_symbols_Symbols_adt(sym);
-    tps = _ct_tmp1134->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp1134->regs->tmpl, (&tn));
+    struct symbols_AdtTable * _ct_tmp1176 = ct_symbols_Symbols_adt(sym);
+    tps = _ct_tmp1176->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp1176->regs->tmpl, (&tn));
     if (((ti < 0) || (!tps)))     {
         return 0;
     }
@@ -120,26 +120,26 @@ static __attribute__((unused)) int ct_semantics_BuildChecksNs_bc_cycle_Box_targe
     int ti;
     struct symbols_AdtTable * w11_adt_370 = ct_symbols_Symbols_adt(sym);
     t = w11_adt_370->__symbols_structops_vptr->struct_field_at(w11_adt_370, si, fi)->type;
-    int _ct_match1135 __attribute__((unused)) = (1);
-    int _ct_matched1135 __attribute__((unused)) = 0;
-    if (!_ct_matched1135 && (_ct_match1135 == 1)) {
+    int _ct_match1177 __attribute__((unused)) = (1);
+    int _ct_matched1177 __attribute__((unused)) = 0;
+    if (!_ct_matched1177 && (_ct_match1177 == 1)) {
         if ((strncmp(t, "struct Box_", 11) == 0)) {
-            _ct_matched1135 = 1;
+            _ct_matched1177 = 1;
                         {
                 t += 7;
             }
         }
     }
-    if (!_ct_matched1135 && (_ct_match1135 == 1)) {
+    if (!_ct_matched1177 && (_ct_match1177 == 1)) {
         if ((strncmp(t, "Box_", 4) != 0)) {
-            _ct_matched1135 = 1;
+            _ct_matched1177 = 1;
                         {
                 return (-1);
             }
         }
     }
-    if (!_ct_matched1135 && (1)) {
-        _ct_matched1135 = 1;
+    if (!_ct_matched1177 && (1)) {
+        _ct_matched1177 = 1;
                 {
         }
     }
@@ -175,26 +175,26 @@ static __attribute__((unused)) int ct_semantics_BuildChecksNs_bc_cycle_Box_targe
         return (-1);
     }
     t = ptype;
-    int _ct_match1136 __attribute__((unused)) = (1);
-    int _ct_matched1136 __attribute__((unused)) = 0;
-    if (!_ct_matched1136 && (_ct_match1136 == 1)) {
+    int _ct_match1178 __attribute__((unused)) = (1);
+    int _ct_matched1178 __attribute__((unused)) = 0;
+    if (!_ct_matched1178 && (_ct_match1178 == 1)) {
         if ((strncmp(t, "struct ", 7) == 0)) {
-            _ct_matched1136 = 1;
+            _ct_matched1178 = 1;
                         {
                 t += 7;
             }
         }
     }
-    if (!_ct_matched1136 && (_ct_match1136 == 1)) {
+    if (!_ct_matched1178 && (_ct_match1178 == 1)) {
         if ((strncmp(t, "union ", 6) == 0)) {
-            _ct_matched1136 = 1;
+            _ct_matched1178 = 1;
                         {
                 t += 6;
             }
         }
     }
-    if (!_ct_matched1136 && (1)) {
-        _ct_matched1136 = 1;
+    if (!_ct_matched1178 && (1)) {
+        _ct_matched1178 = 1;
                 {
         }
     }
@@ -258,8 +258,8 @@ static __attribute__((unused)) int ct_semantics_BuildChecksNs_bc_cycle_emit(stru
 void ct_semantics_BuildChecksNs_build_checks_layout_owner_set(void * symp, int ii, int owner) {
     int n;
     struct symbols_Symbols * sym = (struct symbols_Symbols *)(symp);
-    struct symbols_AdtTable * _ct_tmp1137 = ct_symbols_Symbols_adt(sym);
-    struct symbols_StructInst * ins = _ct_tmp1137->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp1137->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp1179 = ct_symbols_Symbols_adt(sym);
+    struct symbols_StructInst * ins = _ct_tmp1179->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp1179->regs->inst, (&n));
     if ((((!ins) || (ii < 0)) || (ii >= n)))     {
         return;
     }
@@ -298,10 +298,10 @@ int ct_semantics_BuildChecksNs_build_checks_inst_header_form(struct program_Prog
     int si;
     struct symbols_StructInst * ins;
     struct symbols_StructTmpl * tps;
-    struct symbols_AdtTable * _ct_tmp1138 = ct_symbols_Symbols_adt(sym);
-    ins = _ct_tmp1138->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp1138->regs->inst, (&n));
-    struct symbols_AdtTable * _ct_tmp1139 = ct_symbols_Symbols_adt(sym);
-    tps = _ct_tmp1139->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp1139->regs->tmpl, (&tn));
+    struct symbols_AdtTable * _ct_tmp1180 = ct_symbols_Symbols_adt(sym);
+    ins = _ct_tmp1180->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp1180->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp1181 = ct_symbols_Symbols_adt(sym);
+    tps = _ct_tmp1181->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp1181->regs->tmpl, (&tn));
     if (((((!ins) || (!tps)) || (ii < 0)) || (ii >= n)))     {
         return 2;
     }
@@ -473,26 +473,26 @@ int ct_semantics_BuildChecksNs_build_checks_lib_scan(struct program_Program * pr
                     struct symbols_FnRegistry * w11_fns_129 = ct_symbols_Symbols_fns(sym);
                     const char * tp = ((k < 0) ? w11_fns_129->__symbols_fnops_vptr->fn_at(w11_fns_129, fi)->ret : w11_fns_129->__symbols_fnops_vptr->fn_ptype(w11_fns_129, fi, k));
                     const char * base = tp;
-                    int _ct_match1140 __attribute__((unused)) = (1);
-                    int _ct_matched1140 __attribute__((unused)) = 0;
-                    if (!_ct_matched1140 && (_ct_match1140 == 1)) {
+                    int _ct_match1182 __attribute__((unused)) = (1);
+                    int _ct_matched1182 __attribute__((unused)) = 0;
+                    if (!_ct_matched1182 && (_ct_match1182 == 1)) {
                         if ((strncmp(base, "struct ", 7) == 0)) {
-                            _ct_matched1140 = 1;
+                            _ct_matched1182 = 1;
                                                         {
                                 base += 7;
                             }
                         }
                     }
-                    if (!_ct_matched1140 && (_ct_match1140 == 1)) {
+                    if (!_ct_matched1182 && (_ct_match1182 == 1)) {
                         if ((strncmp(base, "union ", 6) == 0)) {
-                            _ct_matched1140 = 1;
+                            _ct_matched1182 = 1;
                                                         {
                                 base += 6;
                             }
                         }
                     }
-                    if (!_ct_matched1140 && (1)) {
-                        _ct_matched1140 = 1;
+                    if (!_ct_matched1182 && (1)) {
+                        _ct_matched1182 = 1;
                                                 {
                         }
                     }
@@ -690,8 +690,8 @@ int ct_semantics_BuildChecksNs_build_checks_cycle_check(struct program_Program *
 void ct_semantics_BuildChecksNs_build_checks_arena_reset(void * arenap) {
     if (arenap)     {
         ct_ast_Arena_truncate((struct ast_Arena *)(arenap), 0);
-        struct ast_CallTemps * _ct_tmp1141 = ct_grammar_ct_parser_calltemps();
-        ct_ast_CallTemps_reset(_ct_tmp1141);
+        struct ast_CallTemps * _ct_tmp1183 = ct_grammar_ct_parser_calltemps();
+        ct_ast_CallTemps_reset(_ct_tmp1183);
     }
 }
 
@@ -800,10 +800,10 @@ int ct_semantics_BuildChecksAbiNs_build_checks_tag_forward_ptrs(struct program_P
     int i;
     int k;
     int nadt;
-    struct symbols_AdtTable * _ct_tmp1142 = ct_symbols_Symbols_adt(sym);
-    struct symbols_StructInst * ins = _ct_tmp1142->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp1142->regs->inst, (&n));
-    struct symbols_AdtTable * _ct_tmp1143 = ct_symbols_Symbols_adt(sym);
-    struct symbols_Adt * adts = _ct_tmp1143->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp1143->regs->adt, (&nadt));
+    struct symbols_AdtTable * _ct_tmp1184 = ct_symbols_Symbols_adt(sym);
+    struct symbols_StructInst * ins = _ct_tmp1184->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp1184->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp1185 = ct_symbols_Symbols_adt(sym);
+    struct symbols_Adt * adts = _ct_tmp1185->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp1185->regs->adt, (&nadt));
     for (i = 0; (ins && (i < n)); i++)     {
         int si;
         for (k = 0; k < ins[i].nargs; k++)         {
@@ -860,8 +860,8 @@ int ct_semantics_BuildChecksAbiNs_build_checks_tag_forward_ptrs(struct program_P
 int ct_semantics_BuildChecksAbiNs_build_checks_inst_count(void * symp) {
     int n;
     struct symbols_Symbols * sym = (struct symbols_Symbols *)(symp);
-    struct symbols_AdtTable * _ct_tmp1144 = ct_symbols_Symbols_adt(sym);
-    struct symbols_StructInst * ins = _ct_tmp1144->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp1144->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp1186 = ct_symbols_Symbols_adt(sym);
+    struct symbols_StructInst * ins = _ct_tmp1186->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp1186->regs->inst, (&n));
     if ((!ins))     {
         return 0;
     }
@@ -872,8 +872,8 @@ int ct_semantics_BuildChecksAbiNs_build_checks_inst_count(void * symp) {
 int ct_semantics_BuildChecksAbiNs_build_checks_layout_owner(void * symp, int ii) {
     int n;
     struct symbols_Symbols * sym = (struct symbols_Symbols *)(symp);
-    struct symbols_AdtTable * _ct_tmp1145 = ct_symbols_Symbols_adt(sym);
-    struct symbols_StructInst * ins = _ct_tmp1145->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp1145->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp1187 = ct_symbols_Symbols_adt(sym);
+    struct symbols_StructInst * ins = _ct_tmp1187->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp1187->regs->inst, (&n));
     if ((((!ins) || (ii < 0)) || (ii >= n)))     {
         return (-1);
     }
@@ -926,26 +926,26 @@ static __attribute__((unused)) const char * ct_semantics_BuildChecksAbiNs_bca_ty
         return "own";
     }
     base = tp;
-    int _ct_match1146 __attribute__((unused)) = (1);
-    int _ct_matched1146 __attribute__((unused)) = 0;
-    if (!_ct_matched1146 && (_ct_match1146 == 1)) {
+    int _ct_match1188 __attribute__((unused)) = (1);
+    int _ct_matched1188 __attribute__((unused)) = 0;
+    if (!_ct_matched1188 && (_ct_match1188 == 1)) {
         if ((strncmp(base, "struct ", 7) == 0)) {
-            _ct_matched1146 = 1;
+            _ct_matched1188 = 1;
                         {
                 base += 7;
             }
         }
     }
-    if (!_ct_matched1146 && (_ct_match1146 == 1)) {
+    if (!_ct_matched1188 && (_ct_match1188 == 1)) {
         if ((strncmp(base, "union ", 6) == 0)) {
-            _ct_matched1146 = 1;
+            _ct_matched1188 = 1;
                         {
                 base += 6;
             }
         }
     }
-    if (!_ct_matched1146 && (1)) {
-        _ct_matched1146 = 1;
+    if (!_ct_matched1188 && (1)) {
+        _ct_matched1188 = 1;
                 {
         }
     }
@@ -1060,11 +1060,11 @@ static __attribute__((unused)) int ct_semantics_BuildChecksAbiNs_bca_one_method(
             }
         }
     }
-    int _ct_match1147 __attribute__((unused)) = (1);
-    int _ct_matched1147 __attribute__((unused)) = 0;
-    if (!_ct_matched1147 && (_ct_match1147 == 1)) {
+    int _ct_match1189 __attribute__((unused)) = (1);
+    int _ct_matched1189 __attribute__((unused)) = 0;
+    if (!_ct_matched1189 && (_ct_match1189 == 1)) {
         if ((ti >= 0)) {
-            _ct_matched1147 = 1;
+            _ct_matched1189 = 1;
                         {
                 if (strchr(trait, '<') != 0)                 {
                     return ct_semantics_DiagWarnNs_diagapi_sem_error(ct_program_BuildApiNs_prog_pos(dline, dcol), "an ABI method cannot be generic", path);
@@ -1076,9 +1076,9 @@ static __attribute__((unused)) int ct_semantics_BuildChecksAbiNs_bca_one_method(
             }
         }
     }
-    if (!_ct_matched1147 && (_ct_match1147 == 1)) {
+    if (!_ct_matched1189 && (_ct_match1189 == 1)) {
         if (is_pub) {
-            _ct_matched1147 = 1;
+            _ct_matched1189 = 1;
                         {
                 symbol = ct_semantics_BuildChecksAbiNs_bca_sym(tag, mname, "");
                 cname = symbol;
@@ -1086,8 +1086,8 @@ static __attribute__((unused)) int ct_semantics_BuildChecksAbiNs_bca_one_method(
             }
         }
     }
-    if (!_ct_matched1147 && (1)) {
-        _ct_matched1147 = 1;
+    if (!_ct_matched1189 && (1)) {
+        _ct_matched1189 = 1;
                 {
             symbol = ct_semantics_BuildChecksAbiNs_bca_sym(tag, mname, "");
             cname = symbol;
@@ -1097,8 +1097,8 @@ static __attribute__((unused)) int ct_semantics_BuildChecksAbiNs_bca_one_method(
     if ((((!symbol) || (!cname)) || (!bridge)))     {
         return ct_semantics_DiagWarnNs_diagapi_sem_error(ct_program_BuildApiNs_prog_pos(dline, dcol), "out of memory", path);
     }
-    struct program_AbiPlan * _ct_tmp1148 = ct_program_AbiPlan_get();
-    row = ct_program_AbiPlan_abi_plan_add(_ct_tmp1148, tag, trait, mname, symbol, cname, bridge, mret, nparams, u, dline, is_static, is_pub);
+    struct program_AbiPlan * _ct_tmp1190 = ct_program_AbiPlan_get();
+    row = ct_program_AbiPlan_abi_plan_add(_ct_tmp1190, tag, trait, mname, symbol, cname, bridge, mret, nparams, u, dline, is_static, is_pub);
     if (row < 0)     {
         return ct_semantics_DiagWarnNs_diagapi_sem_error(ct_program_BuildApiNs_prog_pos(dline, dcol), "too many ABI methods in one project", path);
     }
@@ -1127,8 +1127,8 @@ static __attribute__((unused)) int ct_semantics_BuildChecksAbiNs_bca_scan_abi(st
     int nadts;
     struct symbols_AdtTable * adt_tab = ct_symbols_Symbols_adt(sym);
     struct symbols_FnRegistry * fns = ct_symbols_Symbols_fns(sym);
-    struct program_AbiPlan * _ct_tmp1149 = ct_program_AbiPlan_get();
-    ct_program_AbiPlan_abi_plan_reset(_ct_tmp1149);
+    struct program_AbiPlan * _ct_tmp1191 = ct_program_AbiPlan_get();
+    ct_program_AbiPlan_abi_plan_reset(_ct_tmp1191);
     adts = adt_tab->regs->adt.__symbols_adtops_vptr->ct_adts(&adt_tab->regs->adt, (&nadts));
     for (u = 0; u < prog->unit_table.nunits; u++)     {
         if (ct_semantics_BuildChecksNs_bc_is_builtin_unit(bunit, nbuiltin, u))         {
@@ -1202,12 +1202,12 @@ static __attribute__((unused)) int ct_semantics_BuildChecksAbiNs_bca_scan_abi(st
         }
     }
     for (i = 0; i < ct_program_AbiPlan_abi_plan_count(ct_program_AbiPlan_get()); i++)     {
-        struct program_AbiPlan * _ct_tmp1150 = ct_program_AbiPlan_get();
-        struct program_AbiMethod * a = ct_program_AbiPlan_abi_plan_at(_ct_tmp1150, i);
+        struct program_AbiPlan * _ct_tmp1192 = ct_program_AbiPlan_get();
+        struct program_AbiMethod * a = ct_program_AbiPlan_abi_plan_at(_ct_tmp1192, i);
         const char * apath = ct_Vec_program__Unit_at(prog->unit_table.units, a->unit)->path;
         for (j = 0; j < ct_program_AbiPlan_abi_plan_count(ct_program_AbiPlan_get()); j++)         {
-            struct program_AbiPlan * _ct_tmp1151 = ct_program_AbiPlan_get();
-            struct program_AbiMethod * b = ct_program_AbiPlan_abi_plan_at(_ct_tmp1151, j);
+            struct program_AbiPlan * _ct_tmp1193 = ct_program_AbiPlan_get();
+            struct program_AbiMethod * b = ct_program_AbiPlan_abi_plan_at(_ct_tmp1193, j);
             if (i == j)             {
                 continue;
             }

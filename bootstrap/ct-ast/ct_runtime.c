@@ -316,6 +316,7 @@ struct grammar_MatchGroupNs;
 struct grammar_MatchArmNs;
 struct grammar_StmtLoopNs;
 struct grammar_StmtSwitchNs;
+struct Vec_long;
 struct grammar_StmtControlNs;
 struct grammar_StmtUninitNs;
 struct grammar_StmtAggNs;
@@ -602,6 +603,8 @@ static void Vec_char__elem_retain(char *e);
 static void Vec_char__elem_release(char *e);
 static void Vec_int__elem_retain(int *e);
 static void Vec_int__elem_release(int *e);
+static void Vec_long__elem_retain(long *e);
+static void Vec_long__elem_release(long *e);
 static void Result_int_int__elem_retain(int *e);
 static void Result_int_int__elem_release(int *e);
 static void Result_int_int__elem2_retain(int *e);
@@ -1146,6 +1149,87 @@ int ct_Vec_int_release(void *self) {
     _self->h = 0;
     return ((left < 0) ? 0 : left);
 }
+
+long ct_Vec_long_get(void *self, int i) {
+    struct Vec_long *_self = self;
+    long z;
+    long * d;
+    memset((&z), 0, sizeof(z));
+    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
+        return z;
+    }
+    d = _self->h->data;
+    return d[i];
+}
+
+void ct_Vec_long_set(void *self, int i, long v) {
+    struct Vec_long *_self = self;
+    long * d;
+    void * raw;
+    int nc;
+    if (i < 0)     {
+        abort();
+    }
+    if (i > 1073741823)     {
+        abort();
+    }
+    if (_self->h == 0)     {
+        _self->h = (struct Buf *)(malloc(sizeof(struct Buf)));
+        if (_self->h == 0)         {
+            abort();
+        }
+        _self->h->refs = 1;
+        _self->h->len = 0;
+        _self->h->cap = 0;
+        _self->h->data = 0;
+    }
+    if (((i >= _self->h->len) && ((i - _self->h->len) > 1024)))     {
+        fprintf(stderr, "ctc: warning: Vec growth span %d exceeds CT_VEC_GROW_WARN_SPAN (1024)\n", (i - _self->h->len));
+    }
+    if (i >= _self->h->cap)     {
+        nc = ((_self->h->cap == 0) ? 4 : _self->h->cap);
+        while (nc <= i)         {
+            nc = (nc * 2);
+        }
+        raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
+        if (raw == 0)         {
+            abort();
+        }
+        _self->h->data = raw;
+        _self->h->cap = nc;
+    }
+    d = _self->h->data;
+    if (i >= _self->h->len)     {
+        memset((&d[_self->h->len]), 0, ((size_t)(((i + 1) - _self->h->len)) * sizeof(v)));
+        _self->h->len = (i + 1);
+    }
+    Vec_long__elem_retain((&v));
+    Vec_long__elem_release((&d[i]));
+    d[i] = v;
+}
+
+int ct_Vec_long_release(void *self) {
+    struct Vec_long *_self = self;
+    int left;
+    int i;
+    long * d;
+    if (_self->h == 0)     {
+        fprintf(stderr, "Vec: release on a released handle\n");
+        abort();
+    }
+    _self->h->refs = (_self->h->refs - 1);
+    left = _self->h->refs;
+    if (left <= 0)     {
+        d = _self->h->data;
+        for (i = 0; i < _self->h->len; i++)         {
+            Vec_long__elem_release((&d[i]));
+        }
+        free(_self->h->data);
+        free(_self->h);
+    }
+    _self->h = 0;
+    return ((left < 0) ? 0 : left);
+}
 static void __attribute__((unused)) Vec_char_p__elem_retain(char * *e) {
     (void)e;
 }
@@ -1162,6 +1246,12 @@ static void __attribute__((unused)) Vec_int__elem_retain(int *e) {
     (void)e;
 }
 static void __attribute__((unused)) Vec_int__elem_release(int *e) {
+    (void)e;
+}
+static void __attribute__((unused)) Vec_long__elem_retain(long *e) {
+    (void)e;
+}
+static void __attribute__((unused)) Vec_long__elem_release(long *e) {
     (void)e;
 }
 

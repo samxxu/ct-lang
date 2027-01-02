@@ -35,6 +35,7 @@ struct grammar_Stmt;
 struct Vec_grammar__LabelRow;
 struct grammar_StmtSwitchHost;
 struct grammar_StmtSwitchNs;
+struct Vec_long;
 extern const struct grammar_StmtSwitch_vtbl ct_grammar_StmtSwitchHost_grammar_StmtSwitch_vtable;
 
 struct grammar_StmtSwitchNs {

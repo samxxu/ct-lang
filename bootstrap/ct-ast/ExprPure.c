@@ -51,11 +51,11 @@ int ct_grammar_ExprPureNs_slice_range_ahead(struct lex_TokenStream * ts) {
     int depth = 0;
     while (ct_lex_TokenStream_src(ts)[p])     {
         char c = ct_lex_TokenStream_src(ts)[p];
-        int _ct_match104 __attribute__((unused)) = (1);
-        int _ct_matched104 __attribute__((unused)) = 0;
-        if (!_ct_matched104 && (_ct_match104 == 1)) {
+        int _ct_match118 __attribute__((unused)) = (1);
+        int _ct_matched118 __attribute__((unused)) = 0;
+        if (!_ct_matched118 && (_ct_match118 == 1)) {
             if (((c == '"') || (c == '\''))) {
-                _ct_matched104 = 1;
+                _ct_matched118 = 1;
                                 {
                     char q = c;
                     p++;
@@ -71,9 +71,9 @@ int ct_grammar_ExprPureNs_slice_range_ahead(struct lex_TokenStream * ts) {
                 }
             }
         }
-        if (!_ct_matched104 && (_ct_match104 == 1)) {
+        if (!_ct_matched118 && (_ct_match118 == 1)) {
             if (((c == '/') && (ct_lex_TokenStream_src(ts)[(p + 1)] == '*'))) {
-                _ct_matched104 = 1;
+                _ct_matched118 = 1;
                                 {
                     p += 2;
                     while ((ct_lex_TokenStream_src(ts)[p] && (!((ct_lex_TokenStream_src(ts)[p] == '*') && (ct_lex_TokenStream_src(ts)[(p + 1)] == '/')))))                     {
@@ -85,9 +85,9 @@ int ct_grammar_ExprPureNs_slice_range_ahead(struct lex_TokenStream * ts) {
                 }
             }
         }
-        if (!_ct_matched104 && (_ct_match104 == 1)) {
+        if (!_ct_matched118 && (_ct_match118 == 1)) {
             if (((c == '/') && (ct_lex_TokenStream_src(ts)[(p + 1)] == '/'))) {
-                _ct_matched104 = 1;
+                _ct_matched118 = 1;
                                 {
                     while ((ct_lex_TokenStream_src(ts)[p] && (ct_lex_TokenStream_src(ts)[p] != '\n')))                     {
                         p++;
@@ -95,18 +95,18 @@ int ct_grammar_ExprPureNs_slice_range_ahead(struct lex_TokenStream * ts) {
                 }
             }
         }
-        if (!_ct_matched104 && (_ct_match104 == 1)) {
+        if (!_ct_matched118 && (_ct_match118 == 1)) {
             if ((((c == '(') || (c == '[')) || (c == '{'))) {
-                _ct_matched104 = 1;
+                _ct_matched118 = 1;
                                 {
                     depth++;
                     p++;
                 }
             }
         }
-        if (!_ct_matched104 && (_ct_match104 == 1)) {
+        if (!_ct_matched118 && (_ct_match118 == 1)) {
             if (((c == ')') || (c == '}'))) {
-                _ct_matched104 = 1;
+                _ct_matched118 = 1;
                                 {
                     if (depth > 0)                     {
                         depth--;
@@ -115,9 +115,9 @@ int ct_grammar_ExprPureNs_slice_range_ahead(struct lex_TokenStream * ts) {
                 }
             }
         }
-        if (!_ct_matched104 && (_ct_match104 == 1)) {
+        if (!_ct_matched118 && (_ct_match118 == 1)) {
             if ((c == ']')) {
-                _ct_matched104 = 1;
+                _ct_matched118 = 1;
                                 {
                     if (depth == 0)                     {
                         return 0;
@@ -127,16 +127,16 @@ int ct_grammar_ExprPureNs_slice_range_ahead(struct lex_TokenStream * ts) {
                 }
             }
         }
-        if (!_ct_matched104 && (_ct_match104 == 1)) {
+        if (!_ct_matched118 && (_ct_match118 == 1)) {
             if ((((c == '.') && (ct_lex_TokenStream_src(ts)[(p + 1)] == '.')) && (depth == 0))) {
-                _ct_matched104 = 1;
+                _ct_matched118 = 1;
                                 {
                     return 1;
                 }
             }
         }
-        if (!_ct_matched104 && (1)) {
-            _ct_matched104 = 1;
+        if (!_ct_matched118 && (1)) {
+            _ct_matched118 = 1;
                         {
                 p++;
             }
@@ -200,19 +200,19 @@ int ct_grammar_ExprPureNs_expr_is_builtin_Box_type(struct symbols_Symbols * sym,
     if (strncmp(base, "struct ", 7) == 0)     {
         base += 7;
     }
-    struct symbols_AdtTable * _ct_tmp105 = ct_symbols_Symbols_adt(sym);
-    inst = _ct_tmp105->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp105->regs->inst, base);
+    struct symbols_AdtTable * _ct_tmp119 = ct_symbols_Symbols_adt(sym);
+    inst = _ct_tmp119->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp119->regs->inst, base);
     if (inst < 0)     {
         return 0;
     }
-    struct symbols_AdtTable * _ct_tmp106 = ct_symbols_Symbols_adt(sym);
-    ins = _ct_tmp106->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp106->regs->inst, (&tn));
+    struct symbols_AdtTable * _ct_tmp120 = ct_symbols_Symbols_adt(sym);
+    ins = _ct_tmp120->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp120->regs->inst, (&tn));
     if ((!ins))     {
         return 0;
     }
     ti = ins[inst].tmpl_row;
-    struct symbols_AdtTable * _ct_tmp107 = ct_symbols_Symbols_adt(sym);
-    tps = _ct_tmp107->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp107->regs->tmpl, (&tn));
+    struct symbols_AdtTable * _ct_tmp121 = ct_symbols_Symbols_adt(sym);
+    tps = _ct_tmp121->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp121->regs->tmpl, (&tn));
     if (((ti < 0) || (!tps)))     {
         return 0;
     }
@@ -333,26 +333,26 @@ const char * ct_grammar_ExprPureNs_bplus_lit_type_text(const char * s, int n, in
     ucount = 0;
     lcount = 0;
     for (k = 0; k < sn; k++)     {
-        int _ct_match108 __attribute__((unused)) = (1);
-        int _ct_matched108 __attribute__((unused)) = 0;
-        if (!_ct_matched108 && (_ct_match108 == 1)) {
+        int _ct_match122 __attribute__((unused)) = (1);
+        int _ct_matched122 __attribute__((unused)) = 0;
+        if (!_ct_matched122 && (_ct_match122 == 1)) {
             if (((s[(suf_at + k)] == 'u') || (s[(suf_at + k)] == 'U'))) {
-                _ct_matched108 = 1;
+                _ct_matched122 = 1;
                                 {
                     ucount++;
                 }
             }
         }
-        if (!_ct_matched108 && (_ct_match108 == 1)) {
+        if (!_ct_matched122 && (_ct_match122 == 1)) {
             if (((s[(suf_at + k)] == 'l') || (s[(suf_at + k)] == 'L'))) {
-                _ct_matched108 = 1;
+                _ct_matched122 = 1;
                                 {
                     lcount++;
                 }
             }
         }
-        if (!_ct_matched108 && (1)) {
-            _ct_matched108 = 1;
+        if (!_ct_matched122 && (1)) {
+            _ct_matched122 = 1;
                         {
                 return (const char *)(0);
             }

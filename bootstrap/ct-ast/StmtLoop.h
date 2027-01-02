@@ -35,6 +35,7 @@ struct symbols_Scope;
 struct symbols_ParseCtx;
 struct symbols_AliasExport;
 struct symbols_AdtTable;
+struct Vec_int;
 struct grammar_Stmt;
 struct grammar_StmtLoopHost;
 struct grammar_StmtLoopNs;

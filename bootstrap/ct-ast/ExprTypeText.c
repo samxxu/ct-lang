@@ -18,6 +18,7 @@
 struct symbols_StructImpl;
 struct symbols_Symbols;
 struct symbols_AdtTable;
+struct Vec_char;
 struct grammar_ExprTypeText;
 struct grammar_ExprTypeTextNs;
 struct grammar_ExprTypeTextSubstNs;
@@ -73,10 +74,13 @@ const char * ct_grammar_ExprTypeTextNs_tnorm_text(const char * in) {
     int prev;
     int q;
     const char * pooled;
-    char one[2];
+    struct Vec_char one = { 0 };
     if (ct_source_TextNs_init((&buf), (&cap), 64) != 0)     {
-        return (const char *)(0);
+        const char * _ct_retval103 = (const char *)(0);
+        if (one.h != 0) (void)ct_Vec_char_release(&one);
+        return _ct_retval103;
     }
+    ct_Vec_char_set(&one, 1, 0);
     prev = 0;
     while ((*in))     {
         q = ct_grammar_ExprTypeTextNs_qual_at(in, prev);
@@ -85,9 +89,8 @@ const char * ct_grammar_ExprTypeTextNs_tnorm_text(const char * in) {
             continue;
         }
         if ((((((*in) != ' ') && ((*in) != '\t')) && ((*in) != '\n')) && ((*in) != '\r')))         {
-            one[0] = (*in);
-            one[1] = 0;
-            if (ct_source_TextNs_cat((&buf), (&cap), one) != 0)             {
+            ct_Vec_char_set(&one, 0, (*in));
+            if (ct_source_TextNs_cat((&buf), (&cap), ct_Vec_char_at(&one, 0)) != 0)             {
                 goto fail;
             }
         }
@@ -96,11 +99,16 @@ const char * ct_grammar_ExprTypeTextNs_tnorm_text(const char * in) {
     }
     pooled = ct_source_InternNs_intern(buf);
     ct_source_TextNs_release((&buf), (&cap));
-    return pooled;
+    const char * _ct_retval104 = pooled;
+    if (one.h != 0) (void)ct_Vec_char_release(&one);
+    return _ct_retval104;
     fail:
         ;
         ct_source_TextNs_release((&buf), (&cap));
-        return (const char *)(0);
+        const char * _ct_retval105 = (const char *)(0);
+        if (one.h != 0) (void)ct_Vec_char_release(&one);
+        return _ct_retval105;
+    if (one.h != 0) (void)ct_Vec_char_release(&one);
 }
 
 /* selfhost/ct-ast/grammar/ExprTypeText.type.ct:109 */
@@ -108,15 +116,17 @@ const char * ct_grammar_ExprTypeTextNs_tbase_text(const char * k) {
     char * buf = 0;
     int cap = 0;
     const char * pooled;
-    char one[2];
+    struct Vec_char one = { 0 };
     if (ct_source_TextNs_init((&buf), (&cap), 64) != 0)     {
-        return (const char *)(0);
+        const char * _ct_retval106 = (const char *)(0);
+        if (one.h != 0) (void)ct_Vec_char_release(&one);
+        return _ct_retval106;
     }
+    ct_Vec_char_set(&one, 1, 0);
     while ((*k))     {
         if ((*k) != '*')         {
-            one[0] = (*k);
-            one[1] = 0;
-            if (ct_source_TextNs_cat((&buf), (&cap), one) != 0)             {
+            ct_Vec_char_set(&one, 0, (*k));
+            if (ct_source_TextNs_cat((&buf), (&cap), ct_Vec_char_at(&one, 0)) != 0)             {
                 goto fail;
             }
         }
@@ -124,11 +134,16 @@ const char * ct_grammar_ExprTypeTextNs_tbase_text(const char * k) {
     }
     pooled = ct_source_InternNs_intern(buf);
     ct_source_TextNs_release((&buf), (&cap));
-    return pooled;
+    const char * _ct_retval107 = pooled;
+    if (one.h != 0) (void)ct_Vec_char_release(&one);
+    return _ct_retval107;
     fail:
         ;
         ct_source_TextNs_release((&buf), (&cap));
-        return (const char *)(0);
+        const char * _ct_retval108 = (const char *)(0);
+        if (one.h != 0) (void)ct_Vec_char_release(&one);
+        return _ct_retval108;
+    if (one.h != 0) (void)ct_Vec_char_release(&one);
 }
 
 /* selfhost/ct-ast/grammar/ExprTypeText.type.ct:133 */
@@ -327,25 +342,31 @@ const char * ct_grammar_ExprTypeTextSubstNs_subst_tparam_text(const char * spell
     char * kbuf = 0;
     int kcap = 0;
     int i;
-    char one[2];
+    struct Vec_char one = { 0 };
     if (ct_source_TextNs_init((&kbuf), (&kcap), 64) != 0)     {
-        return (const char *)(0);
+        const char * _ct_retval109 = (const char *)(0);
+        if (one.h != 0) (void)ct_Vec_char_release(&one);
+        return _ct_retval109;
     }
+    ct_Vec_char_set(&one, 1, 0);
     for (i = 0; spell[i]; i++)     {
         if (((spell[i] == ' ') || (spell[i] == '\t')))         {
             continue;
         }
-        one[0] = spell[i];
-        one[1] = 0;
-        if (ct_source_TextNs_cat((&kbuf), (&kcap), one) != 0)         {
+        ct_Vec_char_set(&one, 0, spell[i]);
+        if (ct_source_TextNs_cat((&kbuf), (&kcap), ct_Vec_char_at(&one, 0)) != 0)         {
             ct_source_TextNs_release((&kbuf), (&kcap));
-            return (const char *)(0);
+            const char * _ct_retval110 = (const char *)(0);
+            if (one.h != 0) (void)ct_Vec_char_release(&one);
+            return _ct_retval110;
         }
     }
     k = ct_source_InternNs_intern(kbuf);
     ct_source_TextNs_release((&kbuf), (&kcap));
     if ((!k))     {
-        return (const char *)(0);
+        const char * _ct_retval111 = (const char *)(0);
+        if (one.h != 0) (void)ct_Vec_char_release(&one);
+        return _ct_retval111;
     }
     for (i = 0; i < n; i++)     {
         const char * nv = ((names && names[i]) ? names[i] : "");
@@ -355,23 +376,33 @@ const char * ct_grammar_ExprTypeTextSubstNs_subst_tparam_text(const char * spell
             continue;
         }
         if (ct_Str_eq(ct_Str_from_char_str(k), ct_Str_from_char_str(nv)))         {
-            return vv;
+            const char * _ct_retval112 = vv;
+            if (one.h != 0) (void)ct_Vec_char_release(&one);
+            return _ct_retval112;
         }
         p = ct_source_ct_internf("%s*", nv);
         if ((!p))         {
-            return (const char *)(0);
+            const char * _ct_retval113 = (const char *)(0);
+            if (one.h != 0) (void)ct_Vec_char_release(&one);
+            return _ct_retval113;
         }
         if (ct_Str_eq(ct_Str_from_char_str(k), ct_Str_from_char_str(p)))         {
-            return ct_source_ct_internf("%s *", vv);
+            const char * _ct_retval114 = ct_source_ct_internf("%s *", vv);
+            if (one.h != 0) (void)ct_Vec_char_release(&one);
+            return _ct_retval114;
         }
     }
     for (i = 0; i < n; i++)     {
         const char * nv = ((names && names[i]) ? names[i] : "");
         if ((nv[0] && strstr(k, nv)))         {
-            return (const char *)(0);
+            const char * _ct_retval115 = (const char *)(0);
+            if (one.h != 0) (void)ct_Vec_char_release(&one);
+            return _ct_retval115;
         }
     }
-    return ct_source_InternNs_intern(spell);
+    const char * _ct_retval116 = ct_source_InternNs_intern(spell);
+    if (one.h != 0) (void)ct_Vec_char_release(&one);
+    return _ct_retval116;
 }
 
 /* selfhost/ct-ast/grammar/ExprTypeText.type.ct:344 */
@@ -411,8 +442,8 @@ int ct_grammar_ExprTypeTextSubstNs_inst_impl_score(struct symbols_Symbols * sym,
     int tp;
     struct symbols_StructImpl * im;
     int nimpls;
-    struct symbols_AdtTable * _ct_tmp103 = ct_symbols_Symbols_adt(sym);
-    im = _ct_tmp103->regs->impl.__symbols_implops_vptr->ct_impls(&_ct_tmp103->regs->impl, (&nimpls));
+    struct symbols_AdtTable * _ct_tmp117 = ct_symbols_Symbols_adt(sym);
+    im = _ct_tmp117->regs->impl.__symbols_implops_vptr->ct_impls(&_ct_tmp117->regs->impl, (&nimpls));
     if ((((!im) || (ii < 0)) || (ii >= nimpls)))     {
         return 0;
     }

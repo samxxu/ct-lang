@@ -100,6 +100,7 @@ struct grammar_Stmt;
 struct Vec_grammar__LabelRow;
 struct grammar_StmtSwitchHost;
 struct grammar_StmtSwitchNs;
+struct Vec_long;
 const struct grammar_StmtSwitch_vtbl ct_grammar_StmtSwitchHost_grammar_StmtSwitch_vtable;
 extern void ct_String_Drop_drop(void *self);
 
@@ -150,8 +151,8 @@ static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_map_fold_num(void *self,
     if (((b < (-1099511627776L)) || (b > 1099511627776L)))     {
         return 0;
     }
-    int _ct_match581 __attribute__((unused)) = (nd->aux);
-    switch ((int)_ct_match581) {
+    int _ct_match620 __attribute__((unused)) = (nd->aux);
+    switch ((int)_ct_match620) {
         case 1:
             {
                 (*out) = (a + b);
@@ -266,8 +267,8 @@ static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_parse_switch_body(void *
     _self->e->slices.switch_->switch_depth = (_self->e->slices.switch_->switch_depth + 1);
     tail = (-1);
     {
-        long case_lo[64];
-        long case_hi[64];
+        struct Vec_long case_lo = { 0 };
+        struct Vec_long case_hi = { 0 };
         int ncase = 0;
         int unsafe_here = 0;
         while (((ct_lex_TokenStream_peek(&_self->e->wire.stream) != T_EOF) && (!(((unsafe_here == 0) && (ct_lex_TokenStream_peek(&_self->e->wire.stream) == T_PUNCT)) && ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "}")))))         {
@@ -291,7 +292,10 @@ static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_parse_switch_body(void *
                         _self->e->slices.switch_->switch_depth = (_self->e->slices.switch_->switch_depth - 1);
                         ct_grammar_Stmt_jump_pop(_self->e, 0);
                         ct_grammar_ParseSupport_ps_pop_scope(_self->e->wire.sup);
-                        return (-1);
+                        int _ct_retval621 = (-1);
+                        if (case_hi.h != 0) (void)ct_Vec_long_release(&case_hi);
+                        if (case_lo.h != 0) (void)ct_Vec_long_release(&case_lo);
+                        return _ct_retval621;
                     }
                     unsafe_here++;
                     _self->e->wire.ex->modes.unsafe_depth[0] = (_self->e->wire.ex->modes.unsafe_depth[0] + 1);
@@ -314,13 +318,16 @@ static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_parse_switch_body(void *
                             if (lo <= hi)                             {
                                 int ci;
                                 for (ci = 0; ci < ncase; ci++)                                 {
-                                    if (((lo <= case_hi[ci]) && (hi >= case_lo[ci])))                                     {
-                                        return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(lab_line, lab_col), "duplicate case value", ct_grammar_PsUtilNs_path());
+                                    if (((lo <= ct_Vec_long_get(&case_hi, ci)) && (hi >= ct_Vec_long_get(&case_lo, ci))))                                     {
+                                        int _ct_retval622 = ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(lab_line, lab_col), "duplicate case value", ct_grammar_PsUtilNs_path());
+                                        if (case_hi.h != 0) (void)ct_Vec_long_release(&case_hi);
+                                        if (case_lo.h != 0) (void)ct_Vec_long_release(&case_lo);
+                                        return _ct_retval622;
                                     }
                                 }
                                 if (ncase < 64)                                 {
-                                    case_lo[ncase] = lo;
-                                    case_hi[ncase] = hi;
+                                    ct_Vec_long_set(&case_lo, ncase, lo);
+                                    ct_Vec_long_set(&case_hi, ncase, hi);
                                     ncase++;
                                 }
                             }
@@ -335,7 +342,10 @@ static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_parse_switch_body(void *
                 _self->e->slices.switch_->switch_depth = (_self->e->slices.switch_->switch_depth - 1);
                 ct_grammar_Stmt_jump_pop(_self->e, 0);
                 ct_grammar_ParseSupport_ps_pop_scope(_self->e->wire.sup);
-                return (-1);
+                int _ct_retval623 = (-1);
+                if (case_hi.h != 0) (void)ct_Vec_long_release(&case_hi);
+                if (case_lo.h != 0) (void)ct_Vec_long_release(&case_lo);
+                return _ct_retval623;
             }
             if (tail < 0)             {
                 (*ct_ast_Arena_node(_self->e->wire.arena, blk)).a = s;
@@ -345,6 +355,8 @@ static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_parse_switch_body(void *
             }
             tail = s;
         }
+        if (case_hi.h != 0) (void)ct_Vec_long_release(&case_hi);
+        if (case_lo.h != 0) (void)ct_Vec_long_release(&case_lo);
     }
     if (_self->e->slices.defer->__grammar_stmtdeferops_vptr->defer_flush_block(_self->e->slices.defer, blk, (&tail)) != 0)     {
         _self->e->slices.switch_->switch_depth = (_self->e->slices.switch_->switch_depth - 1);

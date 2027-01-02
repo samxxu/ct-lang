@@ -154,37 +154,37 @@ static int ct_grammar_StmtUninitHost_grammar_StmtUninit_u_add(void *self, int wh
     const char * * names;
     int * count;
     int i;
-    int _ct_match582 __attribute__((unused)) = (1);
-    int _ct_matched582 __attribute__((unused)) = 0;
-    if (!_ct_matched582 && (_ct_match582 == 1)) {
+    int _ct_match624 __attribute__((unused)) = (1);
+    int _ct_matched624 __attribute__((unused)) = 0;
+    if (!_ct_matched624 && (_ct_match624 == 1)) {
         if ((which == 0)) {
-            _ct_matched582 = 1;
+            _ct_matched624 = 1;
                         {
                 names = _self->e->slices.uninit->u_decl;
                 count = (&_self->e->slices.uninit->nu);
             }
         }
     }
-    if (!_ct_matched582 && (_ct_match582 == 1)) {
+    if (!_ct_matched624 && (_ct_match624 == 1)) {
         if ((which == 1)) {
-            _ct_matched582 = 1;
+            _ct_matched624 = 1;
                         {
                 names = _self->e->slices.uninit->u_asg;
                 count = (&_self->e->slices.uninit->na);
             }
         }
     }
-    if (!_ct_matched582 && (_ct_match582 == 1)) {
+    if (!_ct_matched624 && (_ct_match624 == 1)) {
         if ((which == 2)) {
-            _ct_matched582 = 1;
+            _ct_matched624 = 1;
                         {
                 names = _self->e->slices.uninit->u_rd;
                 count = (&_self->e->slices.uninit->nr);
             }
         }
     }
-    if (!_ct_matched582 && (1)) {
-        _ct_matched582 = 1;
+    if (!_ct_matched624 && (1)) {
+        _ct_matched624 = 1;
                 {
             names = _self->e->slices.uninit->u_addr;
             count = (&_self->e->slices.uninit->nx);

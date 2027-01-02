@@ -313,6 +313,7 @@ struct grammar_MatchGroupNs;
 struct grammar_MatchArmNs;
 struct grammar_StmtLoopNs;
 struct grammar_StmtSwitchNs;
+struct Vec_long;
 struct grammar_StmtControlNs;
 struct grammar_StmtUninitNs;
 struct grammar_StmtAggNs;
@@ -618,6 +619,9 @@ struct Vec_char {
 struct Vec_int {
     struct Buf * h;
 };
+struct Vec_long {
+    struct Buf * h;
+};
 struct Result_int_int {
     int ok;
     int value;
@@ -661,6 +665,12 @@ int ct_Vec_int_pop(void *self);
 void ct_Vec_int_clear(void *self);
 struct Vec_int ct_Vec_int_retain(void *self);
 int ct_Vec_int_release(void *self);
+
+long ct_Vec_long_get(void *self, int i);
+
+void ct_Vec_long_set(void *self, int i, long v);
+
+int ct_Vec_long_release(void *self);
 
 void ct_Result_int_int_release(void *self);
 struct Result_int_int ct_Result_int_int_retain(void *self);

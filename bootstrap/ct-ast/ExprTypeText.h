@@ -22,6 +22,7 @@
 struct symbols_StructImpl;
 struct symbols_Symbols;
 struct symbols_AdtTable;
+struct Vec_char;
 struct grammar_ExprTypeText;
 struct grammar_ExprTypeTextNs;
 struct grammar_ExprTypeTextSubstNs;
