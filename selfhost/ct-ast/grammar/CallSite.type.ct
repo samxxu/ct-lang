@@ -22,10 +22,10 @@ pub struct CallSite {
        consumed method/field (~62), so it doubles once more to 4096. A macro cannot cross a unit boundary (the struct is
        emitted into Expr.h), so the capacity is a literal; the check below
        spells the same number. Capacity, not semantics. */
-    char io_names[4096][64];
-    int  io_owner[4096];   /* cur_unit of the caller, so build mode can scope */
-    int  io_known[4096];   /* 1 when the callee resolves to a user/layer function */
-    int  io_line[4096];
+    Vec<char> io_names;   /* 4096 rows x 64 chars, stride 64 */
+    Vec<int>  io_owner;   /* cur_unit of the caller, so build mode can scope */
+    Vec<int>  io_known;   /* 1 when the callee resolves to a user/layer function */
+    Vec<int>  io_line;
     int  nio;
     int  call_line;
     int  call_col;

@@ -43,6 +43,7 @@ import source::Sh;
 import grammar::ExprTypeText;
 import grammar::ExprPure;
 import grammar::ExprCore;
+import grammar::CallSite;
 import grammar::ExprAdtCtor;
 import grammar::ExprNewObject;
 import grammar::ExprSubscript;
@@ -2390,23 +2391,25 @@ impl ExprScanOps for ExprScan {
     int record_io_call(const char *callee, int known, int line)
     {
         struct Expr *h_expr = self->e;
+        struct CallSite *site = ExprCoreNs::expr_call_site(h_expr->slices.call_check);
         int i;
 
         if (callee == 0 || callee[0] == 0) return 0;
-        for (i = 0; i < ExprCoreNs::expr_call_site(h_expr->slices.call_check)->nio; i++)
-            if (Str::eq(Str::from_char_str(ExprCoreNs::expr_call_site(h_expr->slices.call_check)->io_names[i]), Str::from_char_str(callee))) return 0;
-        if (ExprCoreNs::expr_call_site(h_expr->slices.call_check)->nio >= 4096) {
+        for (i = 0; i < site->nio; i++)
+            if (Str::eq(Str::from_char_str(site->io_names.at(i * 64)), Str::from_char_str(callee))) return 0;
+        if (site->nio >= 4096) {
             struct CNameTable *w11_cnames_211 = h_expr->wire.sym->cnames();
             const char *msg = source::ct_scratch_fmt(
                      "too many distinct calls in unit '%s' (limit %d)",
                      w11_cnames_211->unit_name(), 4096);
             return h_expr->wire.sup->ps_fail( msg);
         }
-        source::TextNs::copy_into(ExprCoreNs::expr_call_site(h_expr->slices.call_check)->io_names[ExprCoreNs::expr_call_site(h_expr->slices.call_check)->nio], 64, callee);
-        ExprCoreNs::expr_call_site(h_expr->slices.call_check)->io_owner[ExprCoreNs::expr_call_site(h_expr->slices.call_check)->nio] = h_expr->modes.cur_unit;
-        ExprCoreNs::expr_call_site(h_expr->slices.call_check)->io_known[ExprCoreNs::expr_call_site(h_expr->slices.call_check)->nio] = known;
-        ExprCoreNs::expr_call_site(h_expr->slices.call_check)->io_line[ExprCoreNs::expr_call_site(h_expr->slices.call_check)->nio] = line;
-        ExprCoreNs::expr_call_site(h_expr->slices.call_check)->nio++;
+        site->io_names.set(site->nio * 64 + 63, 0);
+        source::TextNs::copy_into(site->io_names.at(site->nio * 64), 64, callee);
+        site->io_owner.set(site->nio, h_expr->modes.cur_unit);
+        site->io_known.set(site->nio, known);
+        site->io_line.set(site->nio, line);
+        site->nio++;
         return 0;
     }
     int r2_plain_literal(int n)

@@ -27,6 +27,7 @@
 import ast::Arena;
 import ast::CallTemps;
 import grammar::Expr;
+import grammar::CallSite;
 import grammar::ParseSupport;
 import grammar::Mem2Writes;
 import grammar::Parser;
@@ -999,19 +1000,25 @@ methods PuTables {
     pub static const char * io_call_name(int i)
 {
     struct Parser *pparser = Parser::get();
-    return ((i) < 0 || (i) >= ExprCoreNs::expr_call_site(pparser->wire.ex->slices.call_check)->nio ? "" : ExprCoreNs::expr_call_site(pparser->wire.ex->slices.call_check)->io_names[i]);
+    struct CallSite *site = ExprCoreNs::expr_call_site(pparser->wire.ex->slices.call_check);
+    if (i < 0 || i >= site->nio) return "";
+    return site->io_names.at(i * 64);
 }
 
     pub static int io_call_unit(int i)
 {
     struct Parser *pparser = Parser::get();
-    return ((i) < 0 || (i) >= ExprCoreNs::expr_call_site(pparser->wire.ex->slices.call_check)->nio ? -1 : ExprCoreNs::expr_call_site(pparser->wire.ex->slices.call_check)->io_owner[i]);
+    struct CallSite *site = ExprCoreNs::expr_call_site(pparser->wire.ex->slices.call_check);
+    if (i < 0 || i >= site->nio) return -1;
+    return site->io_owner.get(i);
 }
 
     pub static int io_call_known(int i)
 {
     struct Parser *pparser = Parser::get();
-    return ((i) < 0 || (i) >= ExprCoreNs::expr_call_site(pparser->wire.ex->slices.call_check)->nio ? 0 : ExprCoreNs::expr_call_site(pparser->wire.ex->slices.call_check)->io_known[i]);
+    struct CallSite *site = ExprCoreNs::expr_call_site(pparser->wire.ex->slices.call_check);
+    if (i < 0 || i >= site->nio) return 0;
+    return site->io_known.get(i);
 }
 
     pub static int io_call_line(int i)

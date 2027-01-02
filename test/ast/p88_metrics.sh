@@ -99,7 +99,7 @@ fi
 
 # ---- 3) the capacity the rewrite forced ---------------------------------
 if [ "$io_cap" = "4096" ] \
-   && grep -rq 'char io_names\[4096\]\[64\];' selfhost/ct-ast/grammar/ \
+   && grep -rq 'Vec<char> io_names;' selfhost/ct-ast/grammar/CallSite.type.ct \
    && grep -rq -- 'nio >= 4096' selfhost/ct-ast/grammar/; then
     ok; echo "  p88metrics: distinct-callee capacity is 4096"
 else

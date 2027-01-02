@@ -27,6 +27,7 @@ import lex::TokenStream;
 import program::MapTable::Call as Call;
 import program::MapTable;
 import grammar::Expr;
+import grammar::CallSite;
 import grammar::MapBuild;
 import grammar::Mem2Writes;
 import grammar::ParseSupport;
@@ -7730,8 +7731,9 @@ pub int ct_parse_io_call_line(int i);
 int ct_parse_io_call_line(int i)
 {
     struct Parser *pp = Parser::get();
-    if (i < 0 || i >= ExprCoreNs::expr_call_site(pp->wire.ex->slices.call_check)->nio) return 0;
-    return ExprCoreNs::expr_call_site(pp->wire.ex->slices.call_check)->io_line[i];
+    struct CallSite *site = ExprCoreNs::expr_call_site(pp->wire.ex->slices.call_check);
+    if (i < 0 || i >= site->nio) return 0;
+    return site->io_line.get(i);
 }
 
 
