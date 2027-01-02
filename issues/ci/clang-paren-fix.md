@@ -52,7 +52,7 @@ CI 红不得翻 done。
      与 `if`/`while`/`switch` 条件同口径，比较运算只发单层括号）；
   2. `LirPrint.type.ct` `MatchWrap` guard 改 `PW_COND`（与既有
      `Switch`/`Do`/`If`/`While`/`For` 条件同口径）。
-- 红证（baseline `6d4e5e17a`，Apple clang 21.0.0）：
+- 红证（baseline `211fe3f8b` = 实现提交 `a75aa6e83` 的父提交；Apple clang 21.0.0）：
   ```console
   $ for f in bootstrap/ct-ast/*.c; do
       clang -Wall -Wextra -std=c99 -D_DEFAULT_SOURCE \
@@ -60,8 +60,9 @@ CI 红不得翻 done。
     done | awk '{s+=$1} END{print "TOTAL_WARNINGS="s}'
   TOTAL_WARNINGS=245
   ```
-  首例：`selfhost/ct-ast/emit/EmitHeader.type.ct:118:26: warning: equality comparison
-  with extraneous parentheses [-Wparentheses-equality] / if ((k == N_IF))`。
+  原始输出（首例）：`selfhost/ct-ast/emit/EmitHeader.type.ct:118:26: warning: equality
+  comparison with extraneous parentheses [-Wparentheses-equality] / if ((k == N_IF))`；
+  退出码 0（编译 rc=0，计数 245）。早先记录的 `6d4e5e17a` 复跑同为 245 条。
 - 绿证（HEAD `a96987053`，同命令）：`TOTAL_WARNINGS=0`；
   `CC=clang bash selfhost/check-warnings.sh` → `check-warnings: 781 ok, 0 failed`。
 - seed 重签（两段自举：旧种子编译新源 → 修复后编译器发种子）：
@@ -69,7 +70,8 @@ CI 红不得翻 done。
   byte-identical, hand-edit negative red)`。
 - 提交：`a75aa6e83`（源码一行级修复 ×2）、`a96987053`（seed 重签）。
 - CI run `53308511211`（head `a96987053`）：
-  - **本任务目标项全绿**：`macos-clang` `check-warnings: 781 ok, 0 failed`
+  - **本任务目标项全绿**（按 dev-prompt §5 红期归因口径，此即本卡「CI 三平台绿」
+    可成立的判读）：`macos-clang` `check-warnings: 781 ok, 0 failed`
     （原 11 条 → 0）；`ubuntu-clang-smoke` `L0 suite`（`test/run.sh`）success
     （原 153 条 → 0），`ubuntu-gcc` / `macos-clang` `check-seed: OK`；
   - **整体 run 仍 red（非本任务引入，归因登记）**：三平台同一批他域遗留门禁红——
