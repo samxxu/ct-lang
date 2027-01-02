@@ -1889,17 +1889,17 @@ p88 9/0、`g0`/`g1`/`g6`/`g8`）见各报告对应章节，本节不复述原始
   改输入切片索引；`ExprTypeParse` 改 1024 字节 `Vec<char>`（`at(0)` 传写口、`len` 作 cap、
   用完 `release`），保持 1024 截断口径。
 - 切片红→绿（3 片，≤5 处/片；阈值 11→6→2→0）：
-  `110a7c8e7`→`26be365a3`、`e5493ebf8`→`ee9aca673`、`9146cd8b1`→`f4d55f506`。
+  `5589394ce`→`0e32f4cc3`、`245b8e6da`→`579652a31`、`3d4720c9b`→`c878075e1`。
 - 夹具：`test/gates/s11_grammar_fixedbuf.sh` 扩展目标集为 StmtCore+ExprCore+ExprPure+
   ExprTypeParse（GB1+GB2）；终态 → `OK (GB1+GB2 fixed_buf/array_field=0 <= 0)`。
 - seed：合并 origin/main（emit-B 已改 emit 四单元）后 `bash selfhost/gen-seed.sh` 重签
-  130 `.c` + 133 `.h` / 158674 行（`53c304a2f`）；`bash selfhost/check-seed.sh` → OK
+  130 `.c` + 133 `.h` / 158674 行（`232db3616`）；`bash selfhost/check-seed.sh` → OK
   （两轮逐字节一致，负例全过；tmp 编号随 ExprTypeParse 新增局部 Vec 全局 +1）。
-- p88：`emitted_after` 144238→144252（`7f549f805`）；`bash test/ast/p88_metrics.sh /tmp/ctseed4`
+- p88：`emitted_after` 144238→144252（`a5925c2c8`）；`bash test/ast/p88_metrics.sh /tmp/ctseed4`
   → 9 passed / 0 failed。
 - 行为：`p38_probe.sh`、`p70_return.sh`、`p84_match.sh`、`l29b5_match_expr.sh` 全绿；
   `sh195_d3_named_output.sh` → 3 golden corpora byte-identical。
 - 门禁：`tools/check.sh ratchets` 全绿（charstr 6816、libc strcmp=216 snprintf=0 realloc=17、
   d2-tags B=7 C=10、ADT/trait-name 绿）；`g0/g1/g2/g4/g5/g6/g7/g8/g9` 全绿；`fmt-lock` OK；
-  `ws-scope --task SH126-S11-GB2 --range 2ba84556f..HEAD` OK（W1，65 changed，6 module-owned）；
+  `ws-scope --task SH126-S11-GB2 --range 6d4e5e17a..HEAD` OK（W1，65 changed，6 module-owned）；
   `lang73_census --check-expected` OK（25 rows）。池剩余 grammar `fixed_buf=11 / array_field=19`（30）。
