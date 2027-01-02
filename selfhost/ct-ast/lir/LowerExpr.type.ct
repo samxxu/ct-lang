@@ -1032,18 +1032,22 @@ return e;
         st->cursor.l->exprs[e - 1].op = t->op;
         st->cursor.l->exprs[e - 1].type = st->lw_type( t->type);
         for (i = 0; i < t->nkids; i++) {
-            if (i == rw_kid) {
-                int ke = LmodBody::lmod_new_expr(st->cursor.l, LE_RAW, t->span.file,
-                                       source::PosNs::new(t->span.line, t->span.col));
-                if (ke <= 0) { st->flags.hard = 1; return 0; }
-                st->cursor.l->exprs[ke - 1].text = rewritten;
-                st->cursor.l->exprs[ke - 1].type =
-                    st->lw_type( st->cursor.m->pools_view()->exprs[t->kids[i] - 1].type);
-                if (LmodBody::lmod_expr_add_kid(st->cursor.l, e, ke) != 0) {
-                    st->flags.hard = 1; return 0;
+            match (1) {
+                1 if i == rw_kid => {
+                    int ke = LmodBody::lmod_new_expr(st->cursor.l, LE_RAW, t->span.file,
+                                           source::PosNs::new(t->span.line, t->span.col));
+                    if (ke <= 0) { st->flags.hard = 1; return 0; }
+                    st->cursor.l->exprs[ke - 1].text = rewritten;
+                    st->cursor.l->exprs[ke - 1].type =
+                        st->lw_type( st->cursor.m->pools_view()->exprs[t->kids[i] - 1].type);
+                    if (LmodBody::lmod_expr_add_kid(st->cursor.l, e, ke) != 0) {
+                        st->flags.hard = 1; return 0;
+                    }
                 }
-            } else if (self->lw_expr_kid( e, t->kids[i]) != 0) {
-                return 0;
+                1 if self->lw_expr_kid( e, t->kids[i]) != 0 => {
+                    return 0;
+                }
+                _ => { }
             }
         }
         return e;
@@ -1408,15 +1412,27 @@ return e;
             return e;
         }
     }
-    if (t->kind == TK_INDEX) e = LmodBody::lmod_new_expr(st->cursor.l, LE_INDEX, t->span.file,
+    match (1) {
+        1 if t->kind == TK_INDEX => {
+            e = LmodBody::lmod_new_expr(st->cursor.l, LE_INDEX, t->span.file,
                                                source::PosNs::new(t->span.line, t->span.col));
-    else if (t->kind == TK_DEREF) e = LmodBody::lmod_new_expr(st->cursor.l, LE_DEREF, t->span.file,
+        }
+        1 if t->kind == TK_DEREF => {
+            e = LmodBody::lmod_new_expr(st->cursor.l, LE_DEREF, t->span.file,
                                                     source::PosNs::new(t->span.line, t->span.col));
-    else if (t->kind == TK_ADDR) e = LmodBody::lmod_new_expr(st->cursor.l, LE_ADDR, t->span.file,
+        }
+        1 if t->kind == TK_ADDR => {
+            e = LmodBody::lmod_new_expr(st->cursor.l, LE_ADDR, t->span.file,
                                                    source::PosNs::new(t->span.line, t->span.col));
-    else if (t->kind == TK_UNARY) e = LmodBody::lmod_new_expr(st->cursor.l, LE_UNARY, t->span.file,
+        }
+        1 if t->kind == TK_UNARY => {
+            e = LmodBody::lmod_new_expr(st->cursor.l, LE_UNARY, t->span.file,
                                                     source::PosNs::new(t->span.line, t->span.col));
-    else e = LmodBody::lmod_new_expr(st->cursor.l, LE_CAST, t->span.file, source::PosNs::new(t->span.line, t->span.col));
+        }
+        _ => {
+            e = LmodBody::lmod_new_expr(st->cursor.l, LE_CAST, t->span.file, source::PosNs::new(t->span.line, t->span.col));
+        }
+    }
     if (e <= 0) { st->flags.hard = 1; return 0; }
     st->cursor.l->exprs[e - 1].type = st->lw_type( t->type);
     st->cursor.l->exprs[e - 1].op = t->op;

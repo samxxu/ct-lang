@@ -145,12 +145,16 @@ methods LowerSession {
     self->cursor.l->blocks[blk - 1].span.file = s->span.file;
     self->cursor.l->blocks[blk - 1].span.line = s->span.line;
     self->cursor.l->blocks[blk - 1].span.col = s->span.col;
-    if (kind == LB_WHILE_BODY || kind == LB_FOR_BODY || kind == LB_DO_BODY) {
-        *loop = 1;
-        if (CleanupPlanner::lw_push_loop(self,  blk) != 0) return 0;
-        if (CleanupPlanner::lw_push_break(self,  blk) != 0) return 0;
-    } else if (kind == LB_SWITCH) {
-        if (CleanupPlanner::lw_push_break(self,  blk) != 0) return 0;
+    match (1) {
+        1 if kind == LB_WHILE_BODY || kind == LB_FOR_BODY || kind == LB_DO_BODY => {
+            *loop = 1;
+            if (CleanupPlanner::lw_push_loop(self,  blk) != 0) return 0;
+            if (CleanupPlanner::lw_push_break(self,  blk) != 0) return 0;
+        }
+        1 if kind == LB_SWITCH => {
+            if (CleanupPlanner::lw_push_break(self,  blk) != 0) return 0;
+        }
+        _ => { }
     }
     return blk;
 }
@@ -301,8 +305,11 @@ methods LowerSession {
     te = &self->cursor.m->pools_view()->exprs[s->kids[0] - 1];
     sp = self->cursor.m->tmod_cspell(te->type);
     if (!sp) sp = "";
-    if (strncmp(sp, "struct ", 7) == 0) sp += 7;
-    else if (strncmp(sp, "union ", 6) == 0) sp += 6;
+    match (1) {
+        1 if strncmp(sp, "struct ", 7) == 0 => { sp += 7; }
+        1 if strncmp(sp, "union ", 6) == 0 => { sp += 6; }
+        _ => { }
+    }
     bl = strlen(sp);
     while (bl > 0 && (sp[bl - 1] == '*' || sp[bl - 1] == ' ')) bl--;
     b = source::InternNs::intern_len(sp, (int)bl);
@@ -483,25 +490,29 @@ methods LowerSession {
         }
         for (i = 0; i < body->nkids; i++) {
             int sid = 0;
-            if (is_expr && body->kids[i] > 0
-                && self->lw_is_match_yield( body->kids[i])) {
-                struct Texpr *yt = &self->cursor.m->pools_view()->exprs[
-                    self->cursor.m->pools_view()->stmts[body->kids[i] - 1].kids[0] - 1];
-                int re;
-                if (yt->kind != TK_ASSIGN || yt->nkids < 2) {
-                    if (getenv("CT_LIR_DEBUG"))
-                        fprintf(stderr, "lir: yield kind=%d kids=%d\n",
-                                yt->kind, yt->nkids);
+            match (1) {
+                1 if is_expr && body->kids[i] > 0
+                      && self->lw_is_match_yield( body->kids[i]) => {
+                    struct Texpr *yt = &self->cursor.m->pools_view()->exprs[
+                        self->cursor.m->pools_view()->stmts[body->kids[i] - 1].kids[0] - 1];
+                    int re;
+                    if (yt->kind != TK_ASSIGN || yt->nkids < 2) {
+                        if (getenv("CT_LIR_DEBUG"))
+                            fprintf(stderr, "lir: yield kind=%d kids=%d\n",
+                                    yt->kind, yt->nkids);
+                        return 0;
+                    }
+                    re = lwstep->lw_expr( yt->kids[1]);
+                    if (re <= 0) return 0;
+                    sid = LmodBody::lmod_new_stmt(self->cursor.l, LS_MATCHYIELD, 0, source::PosNs::new(0, 0));
+                    if (sid <= 0) { self->flags.hard = 1; return 0; }
+                    self->cursor.l->stmts[sid - 1].body.u.MatchYield.y.expr = re;
+                    self->cursor.l->stmts[sid - 1].body.u.MatchYield.y.target = match_temp;
+                }
+                1 if lwstmt->lw_one_stmt( body->kids[i], inner, &sid) != 0 => {
                     return 0;
                 }
-                re = lwstep->lw_expr( yt->kids[1]);
-                if (re <= 0) return 0;
-                sid = LmodBody::lmod_new_stmt(self->cursor.l, LS_MATCHYIELD, 0, source::PosNs::new(0, 0));
-                if (sid <= 0) { self->flags.hard = 1; return 0; }
-                self->cursor.l->stmts[sid - 1].body.u.MatchYield.y.expr = re;
-                self->cursor.l->stmts[sid - 1].body.u.MatchYield.y.target = match_temp;
-            } else if (lwstmt->lw_one_stmt( body->kids[i], inner, &sid) != 0) {
-                return 0;
+                _ => { }
             }
             if (sid > 0 && LmodBody::lmod_block_add_stmt(self->cursor.l, inner, sid) != 0) {
                 self->flags.hard = 1;
