@@ -298,7 +298,7 @@ pub struct StmtMatchHost {
     Vec<int> yield_expr;
     Vec<int> yield_line;
     Vec<int> yield_col;
-    int  yield_count[16];
+    Vec<int> yield_count;
     const char *yield_type[16];
     const char *last_yield_type;
     int  last_yield_expr;
@@ -319,9 +319,9 @@ pub struct StmtDefer {
     int  in_defer;
     int  in_errdefer;
     int  ndefer_blocks;
-    int  defer_head[256];
-    int  defer_tail[256];
-    int  defer_ids[257];
+    Vec<int> defer_head;
+    Vec<int> defer_tail;
+    Vec<int> defer_ids;
     int  defer_block_err[256];
     int  ndefer_next_id;
     int  defer_break_base[256];

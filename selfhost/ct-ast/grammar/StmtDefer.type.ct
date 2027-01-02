@@ -311,7 +311,7 @@ impl StmtDeferOps for StmtDefer {
         (void)self->e;
         n = 0;
         for (i = 0; i < self->e->slices.defer->ndefer_blocks; i++)
-            if (self->e->slices.defer->defer_head[i] >= 0) n++;
+            if (self->e->slices.defer->defer_head.get(i) >= 0) n++;
         return n;
     }
 
@@ -321,9 +321,9 @@ impl StmtDeferOps for StmtDefer {
         (void)self->e;
         b = self->e->slices.defer->ndefer_blocks - 1;
         /* bit 1 marks an errdefer; bit 2 marks an `own` block (LANG-62 M4) */
-        if (b < 0 || (self->e->slices.defer->defer_head[b] < 0
+        if (b < 0 || (self->e->slices.defer->defer_head.get(b) < 0
                       && (self->e->slices.defer->defer_block_err[b] & 2) == 0)) return 0;
-        id = self->e->slices.defer->defer_ids[b];
+        id = self->e->slices.defer->defer_ids.get(b);
         for (i = 0; i < self->e->slices.control->nlabels; i++) {
             struct LabelRow *row = self->e->slices.control->labels.at(i);
             for (j = 0; j < row->depth; j++)
@@ -343,10 +343,10 @@ impl StmtDeferOps for StmtDefer {
         (void)self->e;
         b = self->e->slices.defer->ndefer_blocks - 1;
         if (b < 0) return -1;
-        t = self->e->slices.defer->defer_tail[b];
-        if (t < 0) self->e->slices.defer->defer_head[b] = node;
+        t = self->e->slices.defer->defer_tail.get(b);
+        if (t < 0) self->e->slices.defer->defer_head.set(b, node);
         else (*self->e->wire.arena->node(t)).next = node;
-        self->e->slices.defer->defer_tail[b] = node;
+        self->e->slices.defer->defer_tail.set(b, node);
         (*self->e->wire.arena->node(node)).next = -1;
         return 0;
     }
@@ -370,7 +370,7 @@ impl StmtDeferOps for StmtDefer {
         tail = -1;
         for (i = self->e->slices.defer->ndefer_blocks - 1; i >= base; i--) {
             n = 0;
-            for (k = self->e->slices.defer->defer_head[i]; k >= 0; k = (*self->e->wire.arena->node(k)).next) {
+            for (k = self->e->slices.defer->defer_head.get(i); k >= 0; k = (*self->e->wire.arena->node(k)).next) {
                 if (!on_error && (*self->e->wire.arena->node(k)).aux == 1) continue;
                 if (n >= 256) return -1;
                 ids[n] = k;
@@ -436,7 +436,7 @@ impl StmtDeferOps for StmtDefer {
            block tail keeps only the metadata copies TIR reads. */
         terminating = (*tail >= 0 && self->e->slices.control->stmt_terminates(*tail));
         n = 0;
-        for (k = self->e->slices.defer->defer_head[i]; k >= 0; k = (*self->e->wire.arena->node(k)).next) {
+        for (k = self->e->slices.defer->defer_head.get(i); k >= 0; k = (*self->e->wire.arena->node(k)).next) {
             if ((*self->e->wire.arena->node(k)).aux == 1) continue;
             if (n >= 256) return -1;
             ids[n] = k;
@@ -457,7 +457,7 @@ impl StmtDeferOps for StmtDefer {
            error). The emitter skips aux >= 3; TIR registers the scope's
            cleanup entries from these, which is the only place an `errdefer`
            can be seen at all (it has no normal-exit run). */
-        for (k = self->e->slices.defer->defer_head[i]; k >= 0; k = (*self->e->wire.arena->node(k)).next) {
+        for (k = self->e->slices.defer->defer_head.get(i); k >= 0; k = (*self->e->wire.arena->node(k)).next) {
             int r = self->e->slices.defer->defer_run_node((*self->e->wire.arena->node(k)).a,
                                          (*self->e->wire.arena->node(k)).line);
             if (r < 0) return -1;

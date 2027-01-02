@@ -224,7 +224,7 @@ impl StmtControl for StmtControlHost {
                 if (grow->has.get(j)) {
                     int b, flags = 0;
                     for (b = 0; b < 256; b++)
-                        if (self->e->slices.defer->defer_ids[b] == grow->path.get(j))
+                        if (self->e->slices.defer->defer_ids.get(b) == grow->path.get(j))
                             flags = self->e->slices.defer->defer_block_err[b];
                     if ((flags & 1) != 0)
                         return self->e->wire.sup->ps_fail_at( grow->line,
@@ -239,7 +239,7 @@ impl StmtControl for StmtControlHost {
                 if (lrow->has.get(j)) {
                     int b, flags = 0;
                     for (b = 0; b < 256; b++)
-                        if (self->e->slices.defer->defer_ids[b] == lrow->path.get(j))
+                        if (self->e->slices.defer->defer_ids.get(b) == lrow->path.get(j))
                             flags = self->e->slices.defer->defer_block_err[b];
                     if ((flags & 1) != 0)
                         return self->e->wire.sup->ps_fail_at( grow->line,

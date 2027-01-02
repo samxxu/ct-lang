@@ -3012,7 +3012,7 @@ impl StmtOps for Stmt {
             }
             self->slices.match->yield_depth = self->slices.match->yield_depth + 1;
             self->slices.match->yield_expr.set(self->slices.match->yield_depth - 1, -1);
-            self->slices.match->yield_count[self->slices.match->yield_depth - 1] = 0;
+            self->slices.match->yield_count.set(self->slices.match->yield_depth - 1, 0);
             self->slices.match->yield_line.set(self->slices.match->yield_depth - 1, 0);
             self->slices.match->yield_col.set(self->slices.match->yield_depth - 1, 0);
         }
@@ -3023,11 +3023,11 @@ impl StmtOps for Stmt {
             self->wire.sup->ps_pop_scope();
             return self->wire.sup->ps_fail( "blocks are nested too deeply");
         }
-        self->slices.defer->defer_head[self->slices.defer->ndefer_blocks] = -1;
-        self->slices.defer->defer_tail[self->slices.defer->ndefer_blocks] = -1;
+        self->slices.defer->defer_head.set(self->slices.defer->ndefer_blocks, -1);
+        self->slices.defer->defer_tail.set(self->slices.defer->ndefer_blocks, -1);
         self->slices.defer->defer_block_err[self->slices.defer->ndefer_blocks] = 0;
         self->slices.defer->ndefer_next_id = self->slices.defer->ndefer_next_id + 1;
-        self->slices.defer->defer_ids[self->slices.defer->ndefer_blocks] = self->slices.defer->ndefer_next_id;
+        self->slices.defer->defer_ids.set(self->slices.defer->ndefer_blocks, self->slices.defer->ndefer_next_id);
         self->slices.defer->ndefer_blocks = self->slices.defer->ndefer_blocks + 1;
         base = PsOwnNs::own_base(self->wire.sym->scope()->nscope - 1);
         blk = self->wire.sup->ps_new_node( N_BLOCK);
@@ -3082,7 +3082,7 @@ impl StmtOps for Stmt {
                 dep = self->slices.match->yield_depth - 1;
                 yl = self->wire.stream.line();
                 yc = self->wire.stream.tokstart() - self->wire.stream.lstart() + 1;
-                if (self->slices.match->yield_count[dep] > 0) {
+                if (self->slices.match->yield_count.get(dep) > 0) {
                     self->wire.sup->ps_pop_scope();
                     self->slices.match->in_match_arm = save_in_match_arm;
                     self->slices.match->yield_depth = save_yield_depth;
@@ -3108,7 +3108,7 @@ impl StmtOps for Stmt {
                     return -1;
                 }
                 self->slices.match->yield_expr.set(dep, ye);
-                self->slices.match->yield_count[dep] = 1;
+                self->slices.match->yield_count.set(dep, 1);
                 self->slices.match->yield_line.set(dep, yl);
                 self->slices.match->yield_col.set(dep, yc);
                 /* the arm's locals are in scope right here; the type pass
@@ -3213,7 +3213,7 @@ impl StmtOps for Stmt {
             self->slices.match->last_yield_expr = self->slices.match->yield_expr.get(dep);
             self->slices.match->last_yield_line = self->slices.match->yield_line.get(dep);
             self->slices.match->last_yield_col = self->slices.match->yield_col.get(dep);
-            self->slices.match->last_yield_count = self->slices.match->yield_count[dep];
+            self->slices.match->last_yield_count = self->slices.match->yield_count.get(dep);
             self->slices.match->last_yield_type = self->slices.match->yield_type[dep];
             self->slices.match->yield_depth = self->slices.match->yield_depth - 1;
         }
@@ -3574,11 +3574,11 @@ impl StmtFormOps for Stmt {
             self->wire.sup->ps_pop_scope();
             return self->wire.sup->ps_fail( "blocks are nested too deeply");
         }
-        self->slices.defer->defer_head[self->slices.defer->ndefer_blocks] = -1;
-        self->slices.defer->defer_tail[self->slices.defer->ndefer_blocks] = -1;
+        self->slices.defer->defer_head.set(self->slices.defer->ndefer_blocks, -1);
+        self->slices.defer->defer_tail.set(self->slices.defer->ndefer_blocks, -1);
         self->slices.defer->defer_block_err[self->slices.defer->ndefer_blocks] = 0;
         self->slices.defer->ndefer_next_id = self->slices.defer->ndefer_next_id + 1;
-        self->slices.defer->defer_ids[self->slices.defer->ndefer_blocks] = self->slices.defer->ndefer_next_id;
+        self->slices.defer->defer_ids.set(self->slices.defer->ndefer_blocks, self->slices.defer->ndefer_next_id);
         self->slices.defer->ndefer_blocks = self->slices.defer->ndefer_blocks + 1;
         base = PsOwnNs::own_base(self->wire.sym->scope()->nscope - 1);
         s = self->parse_stmt();

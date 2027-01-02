@@ -244,11 +244,11 @@ impl StmtSwitch for StmtSwitchHost {
             self->e->wire.sup->ps_pop_scope();
             return self->e->wire.sup->ps_fail( "blocks are nested too deeply");
         }
-        self->e->slices.defer->defer_head[self->e->slices.defer->ndefer_blocks] = -1;
-        self->e->slices.defer->defer_tail[self->e->slices.defer->ndefer_blocks] = -1;
+        self->e->slices.defer->defer_head.set(self->e->slices.defer->ndefer_blocks, -1);
+        self->e->slices.defer->defer_tail.set(self->e->slices.defer->ndefer_blocks, -1);
         self->e->slices.defer->defer_block_err[self->e->slices.defer->ndefer_blocks] = 0;
         self->e->slices.defer->ndefer_next_id = self->e->slices.defer->ndefer_next_id + 1;
-        self->e->slices.defer->defer_ids[self->e->slices.defer->ndefer_blocks] = self->e->slices.defer->ndefer_next_id;
+        self->e->slices.defer->defer_ids.set(self->e->slices.defer->ndefer_blocks, self->e->slices.defer->ndefer_next_id);
         self->e->slices.defer->ndefer_blocks = self->e->slices.defer->ndefer_blocks + 1;
         self->e->slices.switch_->switch_depth = self->e->slices.switch_->switch_depth + 1;
         tail = -1;
@@ -490,7 +490,7 @@ impl StmtSwitch for StmtSwitchHost {
             row->line = line;
             row->depth = self->e->slices.defer->ndefer_blocks;
             for (i = 0; i < self->e->slices.defer->ndefer_blocks; i++) {
-                row->path.set(i, self->e->slices.defer->defer_ids[i]);
+                row->path.set(i, self->e->slices.defer->defer_ids.get(i));
                 row->has.set(i, 0);
             }
         }
@@ -549,7 +549,7 @@ impl StmtSwitch for StmtSwitchHost {
             row->line = (*self->e->wire.arena->node(s)).line;
             row->depth = self->e->slices.defer->ndefer_blocks;
             for (i = 0; i < self->e->slices.defer->ndefer_blocks; i++) {
-                row->path.set(i, self->e->slices.defer->defer_ids[i]);
+                row->path.set(i, self->e->slices.defer->defer_ids.get(i));
                 row->has.set(i, 0);
             }
         }
