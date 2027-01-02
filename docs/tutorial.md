@@ -872,7 +872,7 @@ ct build examples/48_string_steps/src/main.ct -o /tmp/text48
 接收者可以是字面量、变量、Ct 已声明函数的调用结果，链任意长；经典 `impl` / 固有 `impl`
 走派发路径，自 SH-110 起方法结果按 hop 物化后也可作下一跳接收者（只求值一次）。
 所以「链式」在两条路径上都成立；历史边界见
-[实测记录](history/reports/chain-builder-paradigm/probe.md)。
+[实测记录](https://github.com/samxxu/ct-governance/blob/main/docs/history/reports/chain-builder-paradigm/probe.md)。
 
 **误读二：把「`char *` 上挂工厂」读成「给字符串加状态」。**
 正确读法是：`char *` 宿主上**只挂工厂**，它没有字段、也不存状态；状态在工厂返回的

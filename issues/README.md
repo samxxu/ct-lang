@@ -6,18 +6,18 @@
 > 5 条（DOC-23 / DOC-24 / SH-13 / SH-14 / SH-23），SH-60 按裁决由「待评审」改为 `open`（并入 Phase 25）；
 > 其余历史段落的文字不动，状态以各条目文件为准。
 
-本目录汇总十二轮审查的发现：[reports/repo-review](../docs/history/reports/repo-review/repo-review.md)（首轮）、
-[reports/phase7-review](../docs/history/reports/phase7-review/phase7-review.md)（Phase 7 复审）、
-[reports/phase9-review](../docs/history/reports/phase9-review/phase9-review.md)（Phase 9 复审）、
-[reports/review-2026-10-21](../docs/history/reports/review-2026-10-21/review-2026-10-21.md)（Phase 12 复审）、
-[reports/review-2026-10-21-round2](../docs/history/reports/review-2026-10-21-round2/review-2026-10-21-round2.md)（第二轮复审）、
-[reports/audit-2026-10-31](../docs/history/reports/audit-2026-10-31/audit-2026-10-31.md)（测试覆盖度与文档一致性审计）与
-[reports/review-2026-10-31](../docs/history/reports/review-2026-10-31/review-2026-10-31.md)（代码审查 + 文档一致性审查）、
-[reports/review-2026-11-01](../docs/history/reports/review-2026-11-01/review-2026-11-01.md)（`borrow` / `Handback` 实现审查）、
-[reports/review-2026-11-02](../docs/history/reports/review-2026-11-02/review-2026-11-02.md)（Phase 18 生态建设与 `v0.18.0` 收口审查）、
-[reports/review-2026-11-03](../docs/history/reports/review-2026-11-03/review-2026-11-03.md)（Phase 19 受限语义检查与 `v0.19.0` 审查）、仓库外第三方评估复核
+本目录汇总十二轮审查的发现：[reports/repo-review](https://github.com/samxxu/ct-governance/blob/main/docs/history/reports/repo-review/repo-review.md)（首轮）、
+[reports/phase7-review](https://github.com/samxxu/ct-governance/blob/main/docs/history/reports/phase7-review/phase7-review.md)（Phase 7 复审）、
+[reports/phase9-review](https://github.com/samxxu/ct-governance/blob/main/docs/history/reports/phase9-review/phase9-review.md)（Phase 9 复审）、
+[reports/review-2026-10-21](https://github.com/samxxu/ct-governance/blob/main/docs/history/reports/review-2026-10-21/review-2026-10-21.md)（Phase 12 复审）、
+[reports/review-2026-10-21-round2](https://github.com/samxxu/ct-governance/blob/main/docs/history/reports/review-2026-10-21-round2/review-2026-10-21-round2.md)（第二轮复审）、
+[reports/audit-2026-10-31](https://github.com/samxxu/ct-governance/blob/main/docs/history/reports/audit-2026-10-31/audit-2026-10-31.md)（测试覆盖度与文档一致性审计）与
+[reports/review-2026-10-31](https://github.com/samxxu/ct-governance/blob/main/docs/history/reports/review-2026-10-31/review-2026-10-31.md)（代码审查 + 文档一致性审查）、
+[reports/review-2026-11-01](https://github.com/samxxu/ct-governance/blob/main/docs/history/reports/review-2026-11-01/review-2026-11-01.md)（`borrow` / `Handback` 实现审查）、
+[reports/review-2026-11-02](https://github.com/samxxu/ct-governance/blob/main/docs/history/reports/review-2026-11-02/review-2026-11-02.md)（Phase 18 生态建设与 `v0.18.0` 收口审查）、
+[reports/review-2026-11-03](https://github.com/samxxu/ct-governance/blob/main/docs/history/reports/review-2026-11-03/review-2026-11-03.md)（Phase 19 受限语义检查与 `v0.19.0` 审查）、仓库外第三方评估复核
 （`ct-markdown/docs/ct-v0.19.0-re-evaluation.md`，2026-11-03，`v0.19.0`）、仓库外第三方评估
-[evaluation-2026-11-03-v0181](../docs/history/reports/evaluation-2026-11-03-v0181/evaluation-2026-11-03-v0181.md)
+[evaluation-2026-11-03-v0181](https://github.com/samxxu/ct-governance/blob/main/docs/history/reports/evaluation-2026-11-03-v0181/evaluation-2026-11-03-v0181.md)
 （`v0.18.1` + 附录 `v0.19.1`，2026-11-03；复核意见见同目录 `verdict.md`）。
 **每条 issue 一个 markdown 文件，按模块分目录存放**；Phase 9 复审的发现由下文「Phase 9 复审」一节承载，未另立文件。
 
@@ -80,7 +80,7 @@
   （**SH-52** **High**、**DOC-64** Medium、**DOC-63** / **SH-53** Low）：1 条生成器缺陷（命名空间静态
   初始化器不重写被引用全局，`ct compile` 返回 0 但生成的 C 编译失败）、1 条 C 头 enum 常量的文档缺口、
   1 条「适用版本」抬头过期、1 条容量诊断不点名上限/单元。评估原文与逐项复核意见已入库到
-  [docs/history/reports/evaluation-2026-11-03-v0181/](../docs/history/reports/evaluation-2026-11-03-v0181/)。
+  [docs/history/reports/evaluation-2026-11-03-v0181/](https://github.com/samxxu/ct-governance/blob/main/docs/history/reports/evaluation-2026-11-03-v0181)。
   §4.5 / §4.6 的 SH-14、TEST-7 已在台账中，不重复立案；§4.1「impl 参数不检查」与 §4.4「宏对象不可见」
   两处表述被本轮实测修正（见 `verdict.md`）。
 - 2026-11-06 单文件模式 `import` 边界复核（锚点 `c27da3d`，`v0.19.1`+1）新增 **3 条**
@@ -118,20 +118,20 @@
   四条**已于 2026-11-09 修复**（`v0.26.1`：SH-62 / SH-63 源码 `87b03ec`、TEST-17 `f5f1092`、DOC-67 docs 提交）。
   同日评审复核（`v0.26.1` / `d29de8f`）：**SH-63 / DOC-67 `verified`**；**SH-62 / TEST-17 `reopened`**——
   括号形式的六类类型位置已修，但无括号 `sizeof T` 仍退出 0 并发射未声明 `T`，门禁也无对应夹具；
-  证据见各条「评审复核」段与 [review-phase26](../docs/history/reports/review-phase26.md) §11。
+  证据见各条「评审复核」段与 [review-phase26](https://github.com/samxxu/ct-governance/blob/main/docs/history/reports/review-phase26.md) §11。
   同日第二轮修复（`v0.26.2`）：SH-62 / TEST-17 根因修复 + 产物层 `tparam_residue()` 防线 + `_Generic`
   标签放行。**评审核复（`v0.26.2` / `5b43fac`，2026-11-09）：SH-62 / TEST-17 均 `verified`**——
   无括号 `sizeof T` / `_Alignof T` / `alignof T` / `sizeof T * 2` / `sizeof(T) + sizeof T` 全部真替换，
   817 数字属实，128 与 `tparam_residue()` 均经旧基线/变异验证。同时发现**新 P1 [SH-64](selfhost/sh64-generic-tparam-value-position.md)**：
   类型参数出现在**值**位置（`return T;` / `h(T)` / `sizeof T * T`）仍退出 0 发射裸 `T`，
-  故 Phase 26 **仍未收口**；详见 [review-phase26](../docs/history/reports/review-phase26.md) §12。
+  故 Phase 26 **仍未收口**；详见 [review-phase26](https://github.com/samxxu/ct-governance/blob/main/docs/history/reports/review-phase26.md) §12。
   同日第三轮修复（`v0.26.3`）：SH-64 在 `parse_primary` 的 `T_ID` 入口统一守卫，值位置一律硬错；
   `tparam_residue()` 改为只扫实例体以消假阳，覆盖范围与盲区登记为
   [TEST-18](testing/test18-residue-scan-coverage.md)。**评审核复（`v0.26.3` / `02999c4`，2026-11-09）：
   SH-64 `verified`**——四类值位置（`return T;` / `h(T)` / `sizeof T * T` / `sizeof T + T`）
   全部退出 1 且不写产物，守卫在 `T_ID` 共同入口，同名全局 / 宏 / `struct T` 标签均不误伤，
   830 数字属实（+13 构成经日志逐条核对），Phase 26 收口；详见
-  [review-phase26](../docs/history/reports/review-phase26.md) §13。
+  [review-phase26](https://github.com/samxxu/ct-governance/blob/main/docs/history/reports/review-phase26.md) §13。
 - 2026-11-11 `docs/modern-oo-gap.md` §6.2 复核新增 **1 条**（**SH-67** **High**）：闭包先绑到函数指针变量、
   再传给 trait / impl 方法时，`ct check` 与 `ct compile` 都退出 0，生成的 C 只发射 trampoline / env
   而不声明该变量，`cc` 报 `use of undeclared identifier 'f'`——违反「生成物必须可编译」的产物契约。
@@ -509,7 +509,7 @@ DOC-28 已随本轮同步修正（见文末「测试覆盖度与文档一致性�
 
 ## Phase 7 复审（2026-10-17，锚点 `ec97f99`）
 
-完整报告见 [reports/phase7-review](../docs/history/reports/phase7-review/phase7-review.md)。所有硬关卡实测绿色：
+完整报告见 [reports/phase7-review](https://github.com/samxxu/ct-governance/blob/main/docs/history/reports/phase7-review/phase7-review.md)。所有硬关卡实测绿色：
 
 - `./test/run.sh` → `118 passed, 0 failed`（八层：1/1/25/6/1/60/6/18）
 - `bash selfhost/check-all.sh` → `OK (6 hard gates green)`，`SCRIPT_EXIT=0`
@@ -535,7 +535,7 @@ DOC-28 已随本轮同步修正（见文末「测试覆盖度与文档一致性�
 
 ## Phase 9 复审（2026-10-19，锚点 `8010875`）
 
-完整报告见 [reports/phase9-review](../docs/history/reports/phase9-review/phase9-review.md)。评审基线为八关全绿；本轮在
+完整报告见 [reports/phase9-review](https://github.com/samxxu/ct-governance/blob/main/docs/history/reports/phase9-review/phase9-review.md)。评审基线为八关全绿；本轮在
 **v0.10.0（`885d01b`）** 上复核，仍为八关全绿（`test/run.sh` 118、`check-ast.sh` 105、`test/pkg` 35、
 `check-grammar.py` 20）。报告列出的 14 项发现**全部关闭**：
 
@@ -589,7 +589,7 @@ DOC-28 已随本轮同步修正（见文末「测试覆盖度与文档一致性�
 
 ## Phase 12 复审（2026-10-21，锚点 `4ef8b68`）
 
-完整报告见 [reports/review-2026-10-21](../docs/history/reports/review-2026-10-21/review-2026-10-21.md)。本轮为只读评审，
+完整报告见 [reports/review-2026-10-21](https://github.com/samxxu/ct-governance/blob/main/docs/history/reports/review-2026-10-21/review-2026-10-21.md)。本轮为只读评审，
 加权「垃圾代码 / 垃圾注释」与「文档-代码-注释一致性」。评审时工作树**不干净**：
 `selfhost/ct-ast/main.ct` 有一处未提交改动（删除主文件里的上限宏与节点/词法/算符宏）。
 
@@ -653,7 +653,7 @@ SH-7 在 `015946a` 修掉（`emit_field_vptrs` 跳过已被初始化式赋值的
 
 ## 第二轮复审（2026-10-21，锚点 `dde0dda`）
 
-完整报告见 [reports/review-2026-10-21-round2](../docs/history/reports/review-2026-10-21-round2/review-2026-10-21-round2.md)。
+完整报告见 [reports/review-2026-10-21-round2](https://github.com/samxxu/ct-governance/blob/main/docs/history/reports/review-2026-10-21-round2/review-2026-10-21-round2.md)。
 本轮仍为**只读评审**，工作树干净，覆盖上一轮（`4ef8b68`）之后的全部 9 个提交。
 
 验证基线：`bash selfhost/check-all.sh` → **`check-all: OK (8 hard gates green)`**（310 个 `ok`、0 `FAIL`，
@@ -789,7 +789,7 @@ leak 系列 test/modules 里的 `p` unused 是**源文件层面**的告警（`ma
 
 ## 测试覆盖度与文档一致性审计（2026-10-31）
 
-完整报告：[reports/audit-2026-10-31](../docs/history/reports/audit-2026-10-31/audit-2026-10-31.md)。锚点 `f4c77b1`、
+完整报告：[reports/audit-2026-10-31](https://github.com/samxxu/ct-governance/blob/main/docs/history/reports/audit-2026-10-31/audit-2026-10-31.md)。锚点 `f4c77b1`、
 `v0.13.0`；基线 `bash selfhost/check-all.sh` → `check-all: OK (9 hard gates green)`。
 
 ### 结论
@@ -882,7 +882,7 @@ $ gcc -Wall /tmp/idc.c
 
 ## 代码审查与文档一致性审查（2026-10-31，锚点 `524ba99`、`v0.15.1`）
 
-完整报告：[reports/review-2026-10-31](../docs/history/reports/review-2026-10-31/review-2026-10-31.md)。
+完整报告：[reports/review-2026-10-31](https://github.com/samxxu/ct-governance/blob/main/docs/history/reports/review-2026-10-31/review-2026-10-31.md)。
 
 ### 结论
 
@@ -1019,7 +1019,7 @@ $ ct-ast a.ct b.ct -o out.c ; echo $?
 
 ## 代码审查（2026-11-01，锚点 `8b047f5`，`borrow` / `Handback` 实现）
 
-完整报告：[reports/review-2026-11-01](../docs/history/reports/review-2026-11-01/review-2026-11-01.md)。
+完整报告：[reports/review-2026-11-01](https://github.com/samxxu/ct-governance/blob/main/docs/history/reports/review-2026-11-01/review-2026-11-01.md)。
 
 ### 结论
 
@@ -1220,8 +1220,8 @@ SH-25…SH-32 的修复都在工作树里，本轮逐条实测通过（详见
 
 ## 第三方评估复核（2026-11-03，`v0.18.1` + `v0.19.1` 附录，锚点 `528d7c5` / `4176c636`）
 
-外部评估原文已完整入库：[evaluation-2026-11-03-v0181.md](../docs/history/reports/evaluation-2026-11-03-v0181/evaluation-2026-11-03-v0181.md)；
-逐项复核意见：[verdict.md](../docs/history/reports/evaluation-2026-11-03-v0181/verdict.md)。
+外部评估原文已完整入库：[evaluation-2026-11-03-v0181.md](https://github.com/samxxu/ct-governance/blob/main/docs/history/reports/evaluation-2026-11-03-v0181/evaluation-2026-11-03-v0181.md)；
+逐项复核意见：[verdict.md](https://github.com/samxxu/ct-governance/blob/main/docs/history/reports/evaluation-2026-11-03-v0181/verdict.md)。
 本轮在本机 HEAD `c27da3d`（`v0.19.1` + 1 commit）与已安装 `ct v0.19.1` 上复核，未改源码。
 
 ### 认可的部分

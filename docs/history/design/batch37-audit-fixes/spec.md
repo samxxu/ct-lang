@@ -1,6 +1,6 @@
 # 第三十七批：2026-10-31 审计问题的处置（2026-10-31）
 
-> 依据：[reports/audit-2026-10-31](../../reports/audit-2026-10-31/audit-2026-10-31.md)
+> 依据：[reports/audit-2026-10-31](https://github.com/samxxu/ct-governance/blob/main/docs/history/reports/audit-2026-10-31/audit-2026-10-31.md)
 > 与 `issues/` 下的 18 条新增 issue。锚点 `f4c77b1`（HEAD）。
 > 原则：只修事实错误与门禁空白；不为「更完整的工程」引入新机制。不做的事明确写理由。
 

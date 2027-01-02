@@ -1249,7 +1249,7 @@ runnable forms remain bounded by §4.5 and the cross-unit boxing boundary in §4
 
 Per-item measured evidence (six `impl` forms, interface returns, generated-C comparison, and a
 layer-by-layer table) is in
-[history/reports/chain-builder-paradigm/probe.md（中文）](history/reports/chain-builder-paradigm/probe.md).
+[history/reports/chain-builder-paradigm/probe.md（中文）](https://github.com/samxxu/ct-governance/blob/main/docs/history/reports/chain-builder-paradigm/probe.md).
 
 ### 4.11 Cross-Unit Linking: `pub` Globals and `extern` (ct-ast)
 

@@ -712,7 +712,7 @@ B26-2 判决：两方案（真实现替换 / 改成硬错误）都能满足验�
 
 ### 9.7 独立评审
 
-[review-phase26-v0.26.4.md](../../history/reports/review-phase26-v0.26.4.md)：P1–P7 全部 PASS、P8 判为 release-ready，最终 `release: GO`。评审自建自举链并独立复现跨单元盲区；5 条 minor 中 3 条放行前修复，2 条记录接受（扫描器的书写形态假设、提交顺序）。
+[review-phase26-v0.26.4.md](https://github.com/samxxu/ct-governance/blob/main/docs/history/reports/review-phase26-v0.26.4.md)：P1–P7 全部 PASS、P8 判为 release-ready，最终 `release: GO`。评审自建自举链并独立复现跨单元盲区；5 条 minor 中 3 条放行前修复，2 条记录接受（扫描器的书写形态假设、提交顺序）。
 
 ### 9.8 lessons
 

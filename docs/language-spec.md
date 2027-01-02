@@ -1066,7 +1066,7 @@ ct-ast／v1 线解除 SH-73 的连跳限制（方法结果逐 hop 物化），�
   `impl for undefined struct 'char'`，裸 `impl char *` 报 `impl of an unknown trait`。
 
 逐条实跑证据（六种 `impl` 形态、接口返回、生成 C 对比、逐层对照表）见
-[history/reports/chain-builder-paradigm/probe.md](history/reports/chain-builder-paradigm/probe.md)。
+[history/reports/chain-builder-paradigm/probe.md](https://github.com/samxxu/ct-governance/blob/main/docs/history/reports/chain-builder-paradigm/probe.md)。
 
 ### 4.11 跨单元链接：`pub` 全局与 `extern`（ct-ast）
 

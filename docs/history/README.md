@@ -53,22 +53,22 @@
 
 | 报告 | 主题 |
 | --- | --- |
-| [repo-review/](reports/repo-review/repo-review.md) | 首轮仓库审查（Phase 4 收口时点） |
-| [phase7-review/](reports/phase7-review/phase7-review.md) | Phase 7 复审（`v0.7.0`） |
-| [phase9-review/](reports/phase9-review/phase9-review.md) | Phase 9 复审（单文件 `selfhost/ast/main.ct` 时代） |
-| [review-2026-10-21/](reports/review-2026-10-21/review-2026-10-21.md) | Phase 12 复审 |
-| [review-2026-10-21-round2/](reports/review-2026-10-21-round2/review-2026-10-21-round2.md) | 第二轮复审（同一 HEAD 的更深扫描） |
-| [release-readiness-2026-10-21/](reports/release-readiness-2026-10-21/release-readiness-2026-10-21.md) | 发布就绪核对 |
-| [audit-2026-10-31/](reports/audit-2026-10-31/audit-2026-10-31.md) | 测试覆盖度与文档一致性审计（`v0.13.0`） |
-| [chain-builder-paradigm/](reports/chain-builder-paradigm/probe.md) | 链式构建器范式的逐条实测（CT 0.44.1）：`char *` 上 `impl` 的六种形态、类型宿主映射、链式边界与报错原文 |
-| [review-2026-10-31/](reports/review-2026-10-31/review-2026-10-31.md) | 代码审查 + 文档一致性审查（`v0.15.1`） |
-| [review-2026-11-01/](reports/review-2026-11-01/review-2026-11-01.md) | `borrow` / `Handback` 实现审查（`v0.15.1`） |
-| [review-2026-11-02/](reports/review-2026-11-02/review-2026-11-02.md) | Phase 18 生态建设与 `v0.18.0` 收口审查 |
-| [review-2026-11-03/](reports/review-2026-11-03/review-2026-11-03.md) | Phase 19 受限语义检查与 `v0.19.0` 审查 |
-| [evaluation-2026-11-03-v0181/](reports/evaluation-2026-11-03-v0181/evaluation-2026-11-03-v0181.md) | 外部评估（`v0.18.1` + `v0.19.1` 附录）与复核意见 |
-| [ct-language-features/](reports/ct-language-features/ct-language-features.html) | 语言特性全景（自包含 HTML） |
-| [ctc-ct-analysis/](reports/ctc-ct-analysis/ctc-ct-analysis.html) | `ctc.c` 与 CT 线的对照分析（自包含 HTML） |
-| [selfhost-readiness/](reports/selfhost-readiness/selfhost-readiness.html) | 自举就绪总结（自包含 HTML） |
+| [repo-review/](https://github.com/samxxu/ct-governance/blob/main/docs/history/reports/repo-review/repo-review.md) | 首轮仓库审查（Phase 4 收口时点） |
+| [phase7-review/](https://github.com/samxxu/ct-governance/blob/main/docs/history/reports/phase7-review/phase7-review.md) | Phase 7 复审（`v0.7.0`） |
+| [phase9-review/](https://github.com/samxxu/ct-governance/blob/main/docs/history/reports/phase9-review/phase9-review.md) | Phase 9 复审（单文件 `selfhost/ast/main.ct` 时代） |
+| [review-2026-10-21/](https://github.com/samxxu/ct-governance/blob/main/docs/history/reports/review-2026-10-21/review-2026-10-21.md) | Phase 12 复审 |
+| [review-2026-10-21-round2/](https://github.com/samxxu/ct-governance/blob/main/docs/history/reports/review-2026-10-21-round2/review-2026-10-21-round2.md) | 第二轮复审（同一 HEAD 的更深扫描） |
+| [release-readiness-2026-10-21/](https://github.com/samxxu/ct-governance/blob/main/docs/history/reports/release-readiness-2026-10-21/release-readiness-2026-10-21.md) | 发布就绪核对 |
+| [audit-2026-10-31/](https://github.com/samxxu/ct-governance/blob/main/docs/history/reports/audit-2026-10-31/audit-2026-10-31.md) | 测试覆盖度与文档一致性审计（`v0.13.0`） |
+| [chain-builder-paradigm/](https://github.com/samxxu/ct-governance/blob/main/docs/history/reports/chain-builder-paradigm/probe.md) | 链式构建器范式的逐条实测（CT 0.44.1）：`char *` 上 `impl` 的六种形态、类型宿主映射、链式边界与报错原文 |
+| [review-2026-10-31/](https://github.com/samxxu/ct-governance/blob/main/docs/history/reports/review-2026-10-31/review-2026-10-31.md) | 代码审查 + 文档一致性审查（`v0.15.1`） |
+| [review-2026-11-01/](https://github.com/samxxu/ct-governance/blob/main/docs/history/reports/review-2026-11-01/review-2026-11-01.md) | `borrow` / `Handback` 实现审查（`v0.15.1`） |
+| [review-2026-11-02/](https://github.com/samxxu/ct-governance/blob/main/docs/history/reports/review-2026-11-02/review-2026-11-02.md) | Phase 18 生态建设与 `v0.18.0` 收口审查 |
+| [review-2026-11-03/](https://github.com/samxxu/ct-governance/blob/main/docs/history/reports/review-2026-11-03/review-2026-11-03.md) | Phase 19 受限语义检查与 `v0.19.0` 审查 |
+| [evaluation-2026-11-03-v0181/](https://github.com/samxxu/ct-governance/blob/main/docs/history/reports/evaluation-2026-11-03-v0181/evaluation-2026-11-03-v0181.md) | 外部评估（`v0.18.1` + `v0.19.1` 附录）与复核意见 |
+| [ct-language-features/](https://github.com/samxxu/ct-governance/blob/main/docs/history/reports/ct-language-features/ct-language-features.html) | 语言特性全景（自包含 HTML） |
+| [ctc-ct-analysis/](https://github.com/samxxu/ct-governance/blob/main/docs/history/reports/ctc-ct-analysis/ctc-ct-analysis.html) | `ctc.c` 与 CT 线的对照分析（自包含 HTML） |
+| [selfhost-readiness/](https://github.com/samxxu/ct-governance/blob/main/docs/history/reports/selfhost-readiness/selfhost-readiness.html) | 自举就绪总结（自包含 HTML） |
 
 报告正文里的行号与路径是**当时 commit 的快照**；指向已删除的 `selfhost/ast/**`、`selfhost/src/**` 的链接
 按历史保留，不再改写（这是文档链接门禁唯一的豁免）。

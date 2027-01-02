@@ -136,7 +136,7 @@ version-minor: 18
 - **18.4 `hal-posix`**：单单元实现 + 四个 `map`，一个 `posix_hal` 实例可装箱成四个 trait；宿主 macOS arm64 端到端通过（`ct get` → `ct install` → 执行打印的命令 → 固定输出）。glibc 在 `-std=c99` 下会隐藏 POSIX 声明，故 `ct.pkg` 带 `cflags = -D_POSIX_C_SOURCE=200809L`；目标机（Linux aarch64）由 CI 交叉 + QEMU 验证（本机无交叉工具链）。
 - **18.5 `clib`**：三个 `.m.ct` 单元（`clib::String` / `clib::Stdio` / `clib::Math`），调用点展开为普通 C 调用（生成物中零 `clib_` 符号）；`strlen` 保留 `size_t` 的 `unsigned long` 拼写以避免 `printf` 格式告警；`ldflags = -lm` 已进入 `ct install` 打印的命令。
 - **18.2 索引与 CI**：索引仓库骨架（`index`、`tools/gen-index.sh`、`tools/refresh-index.sh`、`packages.txt`、夜间刷新 workflow）已本地验证——`ct get --index` 可递归解析 `hal-posix → hal`，`ct update` / `ct verify` 绿；本仓库 `packages.yml`（宿主 job + aarch64/QEMU job）已加入，本地门禁仍为 11 道。
-- **18.6 收口**：`examples/wave1-demo` 与 `packages.yml`（宿主 + aarch64/QEMU）已落地，首次 CI 运行待在推送后观察；第九轮评审（[review-2026-11-02](../../history/reports/review-2026-11-02/review-2026-11-02.md)）的 6 条已全部处置；`hal-posix` 修复 PKG-1 后发布 `1.0.1`，索引重建为三行；五处 `CTC_VERSION` → `0.18.0`，71 个 golden 仅版本 token 变化。
+- **18.6 收口**：`examples/wave1-demo` 与 `packages.yml`（宿主 + aarch64/QEMU）已落地，首次 CI 运行待在推送后观察；第九轮评审（[review-2026-11-02](https://github.com/samxxu/ct-governance/blob/main/docs/history/reports/review-2026-11-02/review-2026-11-02.md)）的 6 条已全部处置；`hal-posix` 修复 PKG-1 后发布 `1.0.1`，索引重建为三行；五处 `CTC_VERSION` → `0.18.0`，71 个 golden 仅版本 token 变化。
 
 ## 5. 依赖与顺序
 

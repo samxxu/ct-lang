@@ -791,7 +791,7 @@ map trait TextSteps for type char * {
 
 `send()` 当前是 stub，不发网络；接真 curl 时只替换 `http.shim.h` 里的 `http_*` 实现，
 Ct 链路与 `http.m.ct` 不变。逐条实跑证据（退出码与报错原文）见
-[history/reports/chain-builder-paradigm/probe.md](history/reports/chain-builder-paradigm/probe.md)。
+[history/reports/chain-builder-paradigm/probe.md](https://github.com/samxxu/ct-governance/blob/main/docs/history/reports/chain-builder-paradigm/probe.md)。
 
 **负例（预期红）**
 

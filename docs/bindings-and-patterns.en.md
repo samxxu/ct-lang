@@ -855,7 +855,7 @@ the two easiest to trip over when writing a recipe:
 `send()` is currently a stub and sends no network traffic; to use real curl, replace only the
 `http_*` implementations in `http.shim.h` — the Ct chain and `http.m.ct` stay unchanged. For the
 item-by-item run evidence (exit codes and error wording) see
-[history/reports/chain-builder-paradigm/probe.md（中文）](history/reports/chain-builder-paradigm/probe.md).
+[history/reports/chain-builder-paradigm/probe.md（中文）](https://github.com/samxxu/ct-governance/blob/main/docs/history/reports/chain-builder-paradigm/probe.md).
 
 **Negative example (expected red)**
 

@@ -5,6 +5,3 @@
 # 规则：新增 language-spec.md#L… 引用一律红；迁移完成后删除对应条目；
 #       条目无引用（僵尸）或批次不是最早待迁移批次，均红。
 # 迁移到节锚点后，条目必须同步删除；docs/history/** 永不移出。
-docs/language-spec.md#L4-L14  HIST
-docs/language-spec.md#L1419  HIST
-docs/language-spec.md#L3089  HIST

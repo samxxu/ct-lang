@@ -967,7 +967,7 @@ a literal, a variable, or the result of calling a function declared to Ct, and t
 arbitrarily long; classic `impl` / inherent `impl` go through the dispatch path, and since
 SH-110 a method result can also be materialised per hop and used as the next receiver
 (evaluated once). So "chaining" holds on both paths; for the historical boundary see the
-[measurement record（中文）](history/reports/chain-builder-paradigm/probe.md).
+[measurement record（中文）](https://github.com/samxxu/ct-governance/blob/main/docs/history/reports/chain-builder-paradigm/probe.md).
 
 **Misreading two: reading "hang a factory on `char *`" as "add state to a string".** The
 correct reading is that the `char *` host **carries only the factory**; it has no fields and
