@@ -7,7 +7,7 @@
 | 严重度 | **Medium**（有可用绕行写法 `.as_str()`，但每个 `Str` 形参调用点都要写，观感差；所有者 2026-11-30 点名） |
 | 版本 | 目标 **v1.2.0（tag 前）**；立案基线 HEAD `d357bf29`；硬错实测于安装版 `ct v1.2.0` |
 | 锚点 | 2026-11-30，所有者裁定「**不要推到 v1.3，v1.2，全部搞定这些。请做排期**」 |
-| 依据 | [REQ-STRVIEW](../../docs/planning/requirements-pool.md)（实测硬错原文 + ARCH 评估结论）；[D34-8 评估报告 §4 第一行](../../docs/design/2026-11-30-d34-8-remaining-surface-arch-eval.md)；`battle/string-cast-1/verdict.md:29-33`（留口条件）；README §4.1 greeter 样例 |
+| 依据 | [REQ-STRVIEW](../../docs/planning/requirements-pool.md)（实测硬错原文 + ARCH 评估结论）；[D34-8 评估报告 §4 第一行](https://github.com/samxxu/ct-governance/blob/main/docs/design/2026-11-30-d34-8-remaining-surface-arch-eval.md)；`battle/string-cast-1/verdict.md:29-33`（留口条件）；README §4.1 greeter 样例 |
 | 状态 | verified |
 | 进度 | 已交付并 `verified`（DEV 实现 → REV 复核 → EDITOR 签收 2026-12-01）；证据见下行「处置证据」与 §6 |
 | 负责人 | ARCH（✅ 评估即签名基础）→ DEV → REV |
@@ -30,7 +30,7 @@ p.greet("Jerry")  → error: type mismatch: 'greet' argument 1: expected 'struct
 
 ## 2 方案 / 路线（引用评估报告，不重复正文）
 
-技术路线以 [D34-8 评估报告 §4 第一行](../../docs/design/2026-11-30-d34-8-remaining-surface-arch-eval.md)
+技术路线以 [D34-8 评估报告 §4 第一行](https://github.com/samxxu/ct-governance/blob/main/docs/design/2026-11-30-d34-8-remaining-surface-arch-eval.md)
 与 [REQ-STRVIEW](../../docs/planning/requirements-pool.md) 的 ARCH 评估结论为准：
 
 - **仅零拷贝方向、仅实参位强制**：形参为 `Str` 时，实参 `String` → 直接取 `{ptr,len}` 视图；

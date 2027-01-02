@@ -10,7 +10,7 @@
 | 窗口 | **v1.2.5**（架构批；在 SH-126 B3/B4 之前） |
 | 负责人 | DEV（拆分）；ARCH（谓词边界）；REV（对拍复核） |
 | 依据 | `parse_postfix` 约 1658 行、`parse_primary` 1509、`build_main` 1299；LIR 6 处“必须与 emitter 的 `sb_*` 一致” |
-| 关联 | [SH-126](sh126-selfhost-large-unit-split-backlog.md)、[SH-94](sh94-giant-units-duplicate-constants.md)、[OO 分析](../../docs/design/2026-11-30-selfhost-oo-refactor-analysis.md) |
+| 关联 | [SH-126](sh126-selfhost-large-unit-split-backlog.md)、[SH-94](sh94-giant-units-duplicate-constants.md)、[OO 分析](https://github.com/samxxu/ct-governance/blob/main/docs/design/2026-11-30-selfhost-oo-refactor-analysis.md) |
 
 ## 1 范围
 

@@ -73,7 +73,7 @@
 > §4.70），所以 `s["name"]` 只命中 `get(char *k) index`；下文样例里的 `Str get(Str k) index`
 > 对字面量键**不命中**，应读作 `Str get(char *k) index`（或先把键绑定为 `Str` 变量）。
 > 这是 D-028“逐字相等、不做隐式转换”的直接结果，不是新增语义；以 [D-034](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-034.md)
-> 与 [I2-C1 §10](../design/i2-interface-subscript-construction.md) 为准。
+> 与 [I2-C1 §10](https://github.com/samxxu/ct-governance/blob/main/docs/design/i2-interface-subscript-construction.md) 为准。
 
 ```ct
 trait Store {
@@ -142,7 +142,7 @@ ADR（`D-034`）必须在两个口径里选一个：
 
 ## 5 处置建议
 
-1. **不按原文立项**。语言侧只接受 I1，按 [lang31-const-key-fold-construction](../design/lang31-const-key-fold-construction.md) 的施工卡排进 v1.2 的 **S8a**（可砍）；I2 不进 1.2；
+1. **不按原文立项**。语言侧只接受 I1，按 [lang31-const-key-fold-construction](https://github.com/samxxu/ct-governance/blob/main/docs/design/lang31-const-key-fold-construction.md) 的施工卡排进 v1.2 的 **S8a**（可砍）；I2 不进 1.2；
 2. **优先级**：I3（包，立即）> I1（v1.2 S8a，可砍）> I2（不进 1.2，单独立项）；
 3. 术语与拼写：`Functor`/`map` 让开；全文用 **Ct**（DOC-94）；
 4. 正式流程走本仓 `issues/` + `docs/proposals/` + ADR，不用自带 `RFC-` 编号体系（I1 已立 [LANG-31](../../issues/lang/lang-31-const-key-fold.md)）。
@@ -182,5 +182,5 @@ int main(void) {
 - [ct-pkg-structured-data-access](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-pkg-structured-data-access.md)（I3 的包提案，交 CTPKG）
 - [spec §4.64](../language-spec.md)（自定义下标协议）
 - [D-028](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-028.md)（下标协议 ADR）、[D-029](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-029.md)（函子签名糖）
-- [adt-patterns §10.5](../design/adt-patterns.md)（`Option` / `Result` 的命名未决）
+- [adt-patterns §10.5](https://github.com/samxxu/ct-governance/blob/main/docs/design/adt-patterns.md)（`Option` / `Result` 的命名未决）
 - [feature-examples-matrix §1](../planning/feature-examples-matrix.md)（下标与函子的样例现状）

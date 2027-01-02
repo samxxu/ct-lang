@@ -5,7 +5,7 @@
 > **性质：只读评审。** 本轮未改源码、未改 `bootstrap/`、不提交；只产出本报告与两份设计附件。
 > **基线：** `HEAD = 6761f225f`（评审起点 `e6b634a3`；期间并行会话推进了 3 个提交 LANG-53 S4/S5，+466 行。本报告数字按 6761f225f 重算，结论不变）。
 > **范围：** `selfhost/ct-ast/**/*.ct`（95 个单元、97,876 行）；不含 `lib/`、`test/`、`examples/`。
-> **配套附件：** [模块切分：细胞式分解](../design/2026-12-04-selfhost-module-map.md)（14 模块 / 类型树）、[模块颗粒度与上限](../design/2026-12-04-selfhost-module-granularity.md)（G1/G2/G3、子目录、supertrait）。
+> **配套附件：** [模块切分：细胞式分解](https://github.com/samxxu/ct-governance/blob/main/docs/design/2026-12-04-selfhost-module-map.md)（14 模块 / 类型树）、[模块颗粒度与上限](https://github.com/samxxu/ct-governance/blob/main/docs/design/2026-12-04-selfhost-module-granularity.md)（G1/G2/G3、子目录、supertrait）。
 > **口径：** churn 取 `git log --since=2026-09-01`（861 次触碰 `selfhost/ct-ast` 的提交）；类型/字段/直读为文本扫描；行数 `wc -l`；代码行去注释/空行。局限见 §8。
 
 ## 0 判决

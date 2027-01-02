@@ -6,7 +6,7 @@ version-minor: 50
 # Phase 50 — 容器取用契约（`has` / `at`，越界与缺键可判）
 
 > **状态：完成（2026-11-15；v0.50.0；S1–S5 全绿）**
-> **归属**：本仓库维护规格与判据；实现由外部 harness 交付（[手册](../../design/phase46-52-handoff.md)）。
+> **归属**：本仓库维护规格与判据；实现由外部 harness 交付（[手册](https://github.com/samxxu/ct-governance/blob/main/docs/design/phase46-52-handoff.md)）。
 > **基线**：本卡最后一次提交；起点为 v0-PH-47 收口提交。
 > **规模**：220–380 行。
 > **版本**：`v0.50.0`（若采纳 U-4 A）。

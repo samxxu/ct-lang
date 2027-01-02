@@ -41,7 +41,7 @@
 | 切片 `T[]` 的拼写、位置白名单与边界行为 | 已冻结 | 同上 | v1.1.0 起 | spec §4.69；[SH-108](../issues/selfhost/sh108-p87-dogfood-t-a-fp.md) |
 | `ref` / `out` 参数语义与 `out` 定值分析 | 已冻结 | 同上；逃逸契约已写入 spec §4.68（J-4b） | v1.1.0 起 | spec §4.68；D-011 J-4b |
 | ADT 与 `match` 的形态（泛型 ADT 自 S6 起支持；or 模式自 S5 起；泛型 C enum 仍不支持）；ADT/变体/负载计数从初始值倍增到形式上限 `CAP_LIMIT`=65536，不再有 64/96/8 语义上限（S1a-0 C3/C4） | 已冻结 | 同上 | v1.1.0 起（泛型 ADT：v1.2.0 起） | spec §4.73、§7 |
-| ADT 模式扩展：字面量模式（整数 / 字符）、or 模式、守卫、泛型 ADT 负载（S4 / S5 / S6；字符串字面量与指针负载模式不做） | 已冻结 | REQ + ADR；只允许兼容性修复，新增模式形态须另立 ADR | v1.2.0 起 | spec §4.73；[adt-patterns](design/adt-patterns.md) |
+| ADT 模式扩展：字面量模式（整数 / 字符）、or 模式、守卫、泛型 ADT 负载（S4 / S5 / S6；字符串字面量与指针负载模式不做） | 已冻结 | REQ + ADR；只允许兼容性修复，新增模式形态须另立 ADR | v1.2.0 起 | spec §4.73；[adt-patterns](https://github.com/samxxu/ct-governance/blob/main/docs/design/adt-patterns.md) |
 | 泛型元数（struct / trait 的类型参数个数）：初始 2、倍增到形式上限 `CAP_LIMIT`=65536，不再有“最多两个”语义上限（S1a-0 C3/C4） | 已冻结 | 同上 | v1.1.0 起 | spec §7、§4.51、§4.55 |
 | `Box<T>` / `new` 的语义与规范拼写 | 已冻结 | REQ + ADR；`box<T>` 别名已于 v1.1.0 删除（硬错） | v1.1.0 起 | spec §4.71；[D-016](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-016.md)；LANG-24 |
 | 用户类型下标协议：`get` / `set` 按方法名 + 参数个数 + 实参静态类型匹配；读写与 `+=` / `++` / `&x[k]` 二值化 | 已冻结 | REQ + ADR；破坏性改动 MINOR + 一个 MINOR 回退 | v1.2.0 起 | spec §4.64；[D-028](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-028.md) |

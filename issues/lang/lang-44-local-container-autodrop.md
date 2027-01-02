@@ -7,7 +7,7 @@
 | 严重度 | **Medium**（显式 `release()` 已是文档化惯用法、独立价值中等；错放表现为 abort 而非静默 UAF） |
 | 版本 | 目标 **v1.2.0（tag 前）**；立案基线 HEAD `d357bf29` |
 | 锚点 | 2026-11-30，所有者裁定「**不要推到 v1.3，v1.2，全部搞定这些。请做排期**」 |
-| 依据 | [D34-8 评估报告 §1(c) 残余、§3 档4](../../docs/design/2026-11-30-d34-8-remaining-surface-arch-eval.md)；`Lower.h.ct:2393-2396`（「Container/Box value … `release()` 是源里的显式调用」）；spec:2676-2677（容器二次 `release` 是 abort）、spec:682-683（漏放优于错放） |
+| 依据 | [D34-8 评估报告 §1(c) 残余、§3 档4](https://github.com/samxxu/ct-governance/blob/main/docs/design/2026-11-30-d34-8-remaining-surface-arch-eval.md)；`Lower.h.ct:2393-2396`（「Container/Box value … `release()` 是源里的显式调用」）；spec:2676-2677（容器二次 `release` 是 abort）、spec:682-683（漏放优于错放） |
 | 状态 | verified |
 | 进度 | 已交付并 `verified`（DEV 实现 → REV 复核 → EDITOR 签收 2026-12-01）；与 LANG-43 同树；证据见下行「处置证据」与 §6 |
 | 负责人 | ARCH（✅ 评估路线）→ DEV → REV |
@@ -24,7 +24,7 @@
 
 ## 2 方案 / 路线（引用评估报告 §3 档4，不重复正文）
 
-技术路线以 [D34-8 评估报告 §3 档4](../../docs/design/2026-11-30-d34-8-remaining-surface-arch-eval.md) 为准：
+技术路线以 [D34-8 评估报告 §3 档4](https://github.com/samxxu/ct-governance/blob/main/docs/design/2026-11-30-d34-8-remaining-surface-arch-eval.md) 为准：
 
 - 复用档1 的清理边基础设施（`frontend/parse/StmtDefer.h.ct:51` `autodrop_append`、
   `backend/lir/Lower.h.ct:2319` `lw_tail_cleanups`），把局部容器/Box 句柄登记进作用域出口；

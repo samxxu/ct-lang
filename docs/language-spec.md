@@ -3772,7 +3772,7 @@ weak / 跨过程分析（D-012）。
 构造器负载、穷尽 `match` 与变量绑定；泛型 ADT 自 `v1-PH-2` S6 起支持（见「S6 泛型
 ADT」）；or / 守卫自 `v1-PH-2` S5 起补齐（见「S5 模式扩展」）。表达式形式的 `match` 由 LANG-29 S4 / B5 补齐（见下），语句形式与其拼写
 不变。字面量、嵌套与结构体模式自 `v1-PH-2` S4 起补齐，口径见「S4 模式扩展」小节与
-[adt-patterns](design/adt-patterns.md)。
+[adt-patterns](https://github.com/samxxu/ct-governance/blob/main/docs/design/adt-patterns.md)。
 
 ### 语法（冻结）
 
@@ -3831,7 +3831,7 @@ int area(Shape s)
 ### S4 模式扩展（`v1-PH-2` S4，仅语句 `match` 扩主语）
 
 在既有变体模式之上增加三种模式；or / 守卫见下一小节「S5 模式扩展」。完整设计见
-[adt-patterns](design/adt-patterns.md)。
+[adt-patterns](https://github.com/samxxu/ct-governance/blob/main/docs/design/adt-patterns.md)。
 
 ```
 pattern      := '_' | binder | INT | CHAR
@@ -3868,7 +3868,7 @@ field-pattern := IDENT ':' pattern | IDENT | '..'
   `duplicate match arm for variant 'T.V'`；逐字相同的完整模式报
   `duplicate match arm pattern '<sig>'`。
 - **诊断位置**：所有模式错误都在模式起始 token 处给出 `file:line:col: error:`；文本清单
-  见 [adt-patterns](design/adt-patterns.md) §5。
+  见 [adt-patterns](https://github.com/samxxu/ct-governance/blob/main/docs/design/adt-patterns.md) §5。
 - **发射**：顶层变体 tag 仍由 if/else 链判定；嵌套变体追加 `<path>.tag == k`，字面量与
   结构体字段追加 `<path> == value`。非 ADT 主语的语句 `match` 声明
   `%s __ct_matchN`（主语 C 类型，指针加 `*`），条件来自模式；最后一个 arm 是 `else`。
@@ -3877,7 +3877,7 @@ field-pattern := IDENT ':' pattern | IDENT | '..'
 ### S5 模式扩展（or 与守卫）
 
 在 S4 三种模式之上增加 **or 模式** `A | B` 与 **守卫** `pattern if expr`；口径见
-[adt-patterns §9](design/adt-patterns.md)。
+[adt-patterns §9](https://github.com/samxxu/ct-governance/blob/main/docs/design/adt-patterns.md)。
 
 ```
 pattern      := pattern-atom ('|' pattern-atom)*
@@ -4518,7 +4518,7 @@ scope，按既有「标识符 + `.` + 方法名」高亮即可（[editors/README
 
 > **状态：已冻结（v1.2）：ARCH 起草 2026-11-28、EDITOR 签收 2026-11-28。**
 > 语义权威是 [D-034](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-034.md)；实现形状、诊断落点与夹具命名见
-> [i2-implementation-notes](design/i2-implementation-notes.md)。阶段一（只读）对应
+> [i2-implementation-notes](https://github.com/samxxu/ct-governance/blob/main/docs/design/i2-implementation-notes.md)。阶段一（只读）对应
 > `E-V3-9e`，阶段二（写入）对应 `E-V3-9f`，两阶段都在 v1.2 落地。
 
 **`index` 是上下文修饰词，不是保留字。** 它只在一个位置被识别：动态 `trait` / `pub trait`

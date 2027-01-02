@@ -360,7 +360,7 @@ v0-PH-52 的 D52-6 指向本条。
 | --- | --- |
 | `id` | `REQ-DOGFOOD-1` |
 | `what` | 用已落地的语言特性压缩 `selfhost/ct-ast/**/*.ct`：自由函数方法化（329）、手写 realloc/并行数组容器化（82）、错误路径 `?`/`errdefer`、命名构建 `snprintf`→`String`（选域）、已 ADT 域用 `match`、函子签名。生成 C 只要求可读，不要求变短。 |
-| `why` | 语言特性已存在，但自举代码仍以 C 风格为主。**2026-11-30 刷新基线**（去注释实测，HEAD `de1a6613`，见 [dogfooding 分析](../design/2026-11-30-selfhost-dogfooding-analysis.md) §2）：源码 85,585 行；`String`/`Str`/`Map<`/`Box<`/`new`/`Drop`/`foreach`/`into`/`?.`/模板字面量/`ref`/`out`/切片 **0 使用**，`Vec<` 9、`errdefer` 1、`return err:` 3；对照 C 信号：`->` 38,981、`char*`/`void*` 5,647、`return NULL/-1` 2,659、`#define` 3,142、`else if` 619、`goto` 176。L2 特征密度 selfhost ≈1.6/千行 vs examples ≈35/千行。 |
+| `why` | 语言特性已存在，但自举代码仍以 C 风格为主。**2026-11-30 刷新基线**（去注释实测，HEAD `de1a6613`，见 [dogfooding 分析](https://github.com/samxxu/ct-governance/blob/main/docs/design/2026-11-30-selfhost-dogfooding-analysis.md) §2）：源码 85,585 行；`String`/`Str`/`Map<`/`Box<`/`new`/`Drop`/`foreach`/`into`/`?.`/模板字面量/`ref`/`out`/切片 **0 使用**，`Vec<` 9、`errdefer` 1、`return err:` 3；对照 C 信号：`->` 38,981、`char*`/`void*` 5,647、`return NULL/-1` 2,659、`#define` 3,142、`else if` 619、`goto` 176。L2 特征密度 selfhost ≈1.6/千行 vs examples ≈35/千行。 |
 | `priority` | `P2` |
 | `status` | `done`（S8b 等价微替换**已完成**（dogfooding §3.5–§3.8，D1–D6+R1–R8）；**范式级自食随 SH-126 hotfix v1.2.5 交付**，S10/S11 判据经 REV 复核（[B4e 报告](../reviews/2026-12-03-sh126-b4e-rev.md)）；边界见 SH-126 §20.8） |
 | `owner` | REQ（待指派） |
@@ -414,7 +414,7 @@ v0-PH-52 的 D52-6 指向本条。
 | `what` | 给借用视图加零分配输出入口：`Str.print()` / `Str.println()`，`String` 同名转发到 `as_str()`；按字节写 stdout，不调用 `cstr()`、不分配；`cstr()` 保留为 C 互操作出口。 |
 | `why` | `Str` / `String` 目前没有直接输出入口，`cstr()` 会分配并要求调用方 `free`。于是 examples 里 26 个文件（[pointer-free-exemptions](https://github.com/samxxu/ct-governance/blob/main/docs/planning/pointer-free-exemptions.md) 的 E3 类）只能用 `printf("%s", s.cstr())`，「去指针」变成「多一次分配」，S8c 的指针清零目标无法达成。 |
 | `priority` | `P2` |
-| `status` | `accepted`（2026-11-27 所有者批准方案 A；**交付窗口 = v1.2，不顺延**；施工卡 [lang30-str-print-construction](../design/lang30-str-print-construction.md) 已交 DEV） |
+| `status` | `accepted`（2026-11-27 所有者批准方案 A；**交付窗口 = v1.2，不顺延**；施工卡 [lang30-str-print-construction](https://github.com/samxxu/ct-governance/blob/main/docs/design/lang30-str-print-construction.md) 已交 DEV） |
 | `owner` | DEV（实施）；REVIEW（ADR 签收）；REQ（验收） |
 | `last-touched` | 2026-11-27 |
 | `block` | 前置 ADR `D-030` 与 spec §4.78（与实现同批提交）；`fwrite` 声明走 `.m.ct` / shim（与 S9 同方向）。不依赖 IR；**必须在 S8c 收口前完成**（E-V3-9c 的 E3 清零依赖它），不接受顺延到 v1.3 |
@@ -440,16 +440,16 @@ v0-PH-52 的 D52-6 指向本条。
 | `what` | 接口值（trait 对象）支持 `o[k]`：在 trait 的 `get(K)` 签名后标 `index` 即表示该 `get` 是 `[]` 的解析目标，经 vtable 槽调用；单 trait、无独立标记 trait；读形态先行，写形态第二。 |
 | `why` | 让同一段下标代码既能用于静态 struct（I1 / D-028），也能用于多实现的接口值；来稿 RFC-0000 的统一访问动机之一。Ct 目前只认固有 impl，接口值只能显式 `o.get(k)`。 |
 | `priority` | `P2` |
-| `status` | `accepted`（2026-11-28 已交付 v1.2：I2-1…I2-5 落地，`D-034` accepted，`E-V3-9e`/`E-V3-9f` 经 REV `verified`；REQ 验收见 [I2-C1 §10](../design/i2-interface-subscript-construction.md) 与 [REV 报告](../reviews/2026-11-28-i2-rev.md)） |
+| `status` | `accepted`（2026-11-28 已交付 v1.2：I2-1…I2-5 落地，`D-034` accepted，`E-V3-9e`/`E-V3-9f` 经 REV `verified`；REQ 验收见 [I2-C1 §10](https://github.com/samxxu/ct-governance/blob/main/docs/design/i2-interface-subscript-construction.md) 与 [REV 报告](../reviews/2026-11-28-i2-rev.md)） |
 | `owner` | ARCH（ADR 起草，不得缺位）；EDITOR（ADR 签收）；DEV（实施）；REVIEW（复核）；REQ（排期 + 验收） |
 | `last-touched` | 2026-11-28 |
-| `block` | 前置 ADR `D-034`（ARCH 起草、EDITOR 签收）；不得破坏 D-028 的固有 impl 路径；`v1.2.0` 的 tag 推迟到 I1 与 I2 两阶段落地后。排期见 [I2-C1 §9](../design/i2-interface-subscript-construction.md)：`D-034` 签收 → REQ 排期 → I2-1 → I2-2（只读）→ I2-3 → I2-4（写入）→ I2-5；I1 的 `T1`/`T2` 先于 I2-2 改同一张解析表 |
+| `block` | 前置 ADR `D-034`（ARCH 起草、EDITOR 签收）；不得破坏 D-028 的固有 impl 路径；`v1.2.0` 的 tag 推迟到 I1 与 I2 两阶段落地后。排期见 [I2-C1 §9](https://github.com/samxxu/ct-governance/blob/main/docs/design/i2-interface-subscript-construction.md)：`D-034` 签收 → REQ 排期 → I2-1 → I2-2（只读）→ I2-3 → I2-4（写入）→ I2-5；I1 的 `T1`/`T2` 先于 I2-2 改同一张解析表 |
 
 > **四问裁定**：Q1 立项（随 1.2）；Q2 合并为方法级 `index`，取消 `Indexable`；
 > Q3 阶段一只读、阶段二写入（同属 1.2）；Q4 暂不承诺 vtable 槽 ABI，语言稳定后统一发布。
 > 样例与 D-028 边界（具体类型只认固有 impl，接口值走 trait 的 `index get`）见
 > [RFC 评估 §3.1](../../docs/reviews/2026-11-27-indexable-rfc-evaluation.md)；
-> 施工卡见 [I2-C1](../../docs/design/i2-interface-subscript-construction.md)。
+> 施工卡见 [I2-C1](https://github.com/samxxu/ct-governance/blob/main/docs/design/i2-interface-subscript-construction.md)。
 
 ## REQ-POINTERFREE-1 — 日常代码的指针退场
 
@@ -560,10 +560,10 @@ v0-PH-52 的 D52-6 指向本条。
 | `what` | D34-8 剩余面按档交付，**档1–4 已转施工卡**：**档1** 实参位表达式临时 owner 调用后释放（[LANG-41](../../issues/lang/lang-41-arg-temp-owner-release.md)）；**档2** 「返回借用视图」函数释放位次修正（[LANG-42](../../issues/lang/lang-42-view-return-release-order.md)，与档1 同批硬约束）；**档3** Option/Result 值载荷自动释放（[LANG-43](../../issues/lang/lang-43-option-result-payload-autodrop.md)，前置 P36 泛型 Drop 轴专项）；**档4** 局部 `Vec`/`Map`/`Box` 句柄作用域自动释放（[LANG-44](../../issues/lang/lang-44-local-container-autodrop.md)）。档5（全局）维持不做（设计口径即显式）。 |
 | `why` | 档1 是 REQ-STRVIEW 分配方向（`Str→String` 等）与 `f(s.concat(t))` 易用性的共同钥匙；实测 `take(s.concat(…))` ×3 泄漏 3 块（评估报告 §1(f)）。callee 入口已 retain，caller 释放临时副本天然安全，无需新借用分析。 |
 | `priority` | P1（v1.2.0 tag 前内存线第一优先） |
-| `status` | `accepted`（所有者 2026-11-30 二次裁定「**不要推到 v1.3，v1.2，全部搞定这些。请做排期**」——档1–4 全部压进 **v1.2.0（tag 前）**，施工卡 LANG-41..44；ARCH 评估 [2026-11-30-d34-8-remaining-surface-arch-eval.md](../design/2026-11-30-d34-8-remaining-surface-arch-eval.md)） |
+| `status` | `accepted`（所有者 2026-11-30 二次裁定「**不要推到 v1.3，v1.2，全部搞定这些。请做排期**」——档1–4 全部压进 **v1.2.0（tag 前）**，施工卡 LANG-41..44；ARCH 评估 [2026-11-30-d34-8-remaining-surface-arch-eval.md](https://github.com/samxxu/ct-governance/blob/main/docs/design/2026-11-30-d34-8-remaining-surface-arch-eval.md)） |
 | `owner` | ARCH（✅ 评估完成；档3 另含 P36 前置专项）→ DEV → REV |
 | `last-touched` | 2026-11-30 |
-| `block` | 档1–4 已转 [LANG-41](../../issues/lang/lang-41-arg-temp-owner-release.md)–[LANG-44](../../issues/lang/lang-44-local-container-autodrop.md)，窗口 v1.2；档5 维持不做。档1 与档2 **同批硬约束**（档1 单独落地则泄漏变悬垂）；档3 前置 P0 ✅ 关闭（[P36 评估](../design/2026-11-30-p36-generic-drop-arch-eval.md) = M，留 v1.2；`unwrap()` retain 同批配套）；重钉口径：批内 goldens/seed 重钉过 `check-all`，p85/p88/bootstrap 与 D1 dist 在 v1.2 最终树统一 |
+| `block` | 档1–4 已转 [LANG-41](../../issues/lang/lang-41-arg-temp-owner-release.md)–[LANG-44](../../issues/lang/lang-44-local-container-autodrop.md)，窗口 v1.2；档5 维持不做。档1 与档2 **同批硬约束**（档1 单独落地则泄漏变悬垂）；档3 前置 P0 ✅ 关闭（[P36 评估](https://github.com/samxxu/ct-governance/blob/main/docs/design/2026-11-30-p36-generic-drop-arch-eval.md) = M，留 v1.2；`unwrap()` retain 同批配套）；重钉口径：批内 goldens/seed 重钉过 `check-all`，p85/p88/bootstrap 与 D1 dist 在 v1.2 最终树统一 |
 
 ## REQ-AGGINIT — 聚合初始化内的方法调用载荷（LANG-43 U1 后续）
 
@@ -807,7 +807,7 @@ Comparison<int>::min(__args);
 
 > 决策：[D-057](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-057.md)（2026-12-09，已签发：`v1.5.0` MINOR、硬切、
 > 5 个 C 符号全部改为 `ct_ast_Arena_*`、删除 `ArenaOps`、恢复 `v1-PH-5` 的 PN-7 登记偏离）。
-> 设计与迁移清单：[ARCH 方案](../design/static-method-unify.md) §2–§6。
+> 设计与迁移清单：[ARCH 方案](https://github.com/samxxu/ct-governance/blob/main/docs/design/static-method-unify.md) §2–§6。
 > 不做什么：不改 ADT 构造 `Type.Variant`、不改 `.abi.h` 导出面、不提供 `ct migrate`、
 > 不把 Arena 方法塞进 `.abi.h`。
 
@@ -858,7 +858,7 @@ Comparison<int>::min(__args);
 | `last-touched` | `2026-12-12` |
 | `block` | **OO S7 收口后；C0 去重复核先行**——2026-12-12 排期裁定（USER 批准）：原 provisional `2027-04-20` 与 OO S2–S7（03-08～07-10）撞车，改 S7 后接续；SH-178/179/180（02-23～03-06，D-090 轨道）为本卡前三刀；C0 复核对照 S 批次已消超限重估 70–130 天。 |
 
-> 来源：[D-067](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-067.md) §2；[O7.0 裁定设计](../design/ref3c-o70-rulings.md) §1。
+> 来源：[D-067](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-067.md) §2；[O7.0 裁定设计](https://github.com/samxxu/ct-governance/blob/main/docs/design/ref3c-o70-rulings.md) §1。
 > 独立卡：[REQ-CAP-CONV-1 卡](https://github.com/samxxu/ct-governance/blob/main/docs/planning/req-cap-conv-1-card.md)——估时 **70–130 个工作日**（C0 3–5 + C1 20–40 + C2 21–42 + C3 17.5–35 + C4 8–12 + C5 1–3，按 70–130 归档）；provisional 自 `2027-04-20` 起，不承诺结束日期。
 > 出口关系：REF-3c 只要求新增/增长面 ≤12；31 个既有超限类型与 35 个 `row` 带方法类型在本卡收敛，**不是 REF-3c 的出口**。
 

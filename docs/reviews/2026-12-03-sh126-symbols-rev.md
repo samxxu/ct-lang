@@ -3,7 +3,7 @@
 | 项 | 值 |
 | --- | --- |
 | 对象 | SH-126 **B3 Symbols**：`sym_type_*` / `sym_fn_*` / `sym_scope_*` / `sym_adt_*` 四组窄入口（各两段），以及 `SymbolOps` 私有化收尾 |
-| 依据 | [SH-126 §10.6、§11–§15](../../issues/selfhost/sh126-selfhost-large-unit-split-backlog.md)；[Symbols 设计盘点](../../docs/design/sh126-b3-symbols-role-entries.md)；[OO/设计分析](../../docs/design/2026-11-30-selfhost-oo-refactor-analysis.md)；[dogfooding 分析](../../docs/design/2026-11-30-selfhost-dogfooding-analysis.md)；[p88 metrics](../../docs/history/p88_metrics.md) |
+| 依据 | [SH-126 §10.6、§11–§15](../../issues/selfhost/sh126-selfhost-large-unit-split-backlog.md)；[Symbols 设计盘点](https://github.com/samxxu/ct-governance/blob/main/docs/design/sh126-b3-symbols-role-entries.md)；[OO/设计分析](https://github.com/samxxu/ct-governance/blob/main/docs/design/2026-11-30-selfhost-oo-refactor-analysis.md)；[dogfooding 分析](https://github.com/samxxu/ct-governance/blob/main/docs/design/2026-11-30-selfhost-dogfooding-analysis.md)；[p88 metrics](../../docs/history/p88_metrics.md) |
 | 工作树 | `/Users/samxx/dsh-ws/ct-lang/.temp/wt-sh126symrev`，分支 `issue/sh126symrev`，HEAD `0f8e7125` |
 | 基线 | `89cec10e`（B3 Symbols 开工前，HEAD 祖先）；`89cec10e..HEAD` 共 39 个提交；代码树与 `issue/sh126sym2` 的 `212560b2` 相同（差异仅文档） |
 | 席位 | REV（只读复核；未改源码/版本/issue；未 push、未 tag；只新增本报告） |

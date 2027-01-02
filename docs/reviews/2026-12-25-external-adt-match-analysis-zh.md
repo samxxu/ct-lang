@@ -58,13 +58,13 @@
 在 Rust/Swift/ML 中，让 ADT + `match` 无处不在的"入门药"是 `Option<T>` 和 `Result<T, E>`。在 CT 中：
 - [lib/core/Option.h.ct:34-37](../../lib/core/Option.h.ct#L34-L37) 定义 `pub struct Option<T> { int has; T value; }`——**普通泛型 struct**，不是 `enum` ADT。
 - [lib/core/Result.h.ct:32-36](../../lib/core/Result.h.ct#L32-L36) 定义 `pub struct Result<T, E> { int ok; T value; E err; }`——同样**普通泛型 struct**。
-- 如 [docs/design/adt-generic.md §9](../design/adt-generic.md#L112-L120) 明确记载：**不能对内建 `Option`/`Result` 做 ADT 式 `match`**，而若用 `enum Result<T, E>` 遮蔽它们以便 match，**`?` 操作符就会失效**（`'?' needs a Result operand`）。
+- 如 [docs/design/adt-generic.md §9](https://github.com/samxxu/ct-governance/blob/main/docs/design/adt-generic.md#L112-L120) 明确记载：**不能对内建 `Option`/`Result` 做 ADT 式 `match`**，而若用 `enum Result<T, E>` 遮蔽它们以便 match，**`?` 操作符就会失效**（`'?' needs a Result operand`）。
 - 即便在 selfhost 里唯一使用 `Result<T, E>` 的文件（[Intern.h.ct:127-225](../../selfhost/ct-ast/source/Intern.h.ct#L127-L225)），调用者也必须写 `if (!gr.ok) return err: (Result<char *, int>{ 0, 0, -1 };` 而非 `match`。于是编译器最高频的模式（可能失败的查找/解析/下沉，返回 `Option`/`Result`）与 ADT/`match` 完全绝缘。
 
 ### 根因 2 —— 编译器与语法摩擦使 `match` 比 `switch`/`else if` **更啰嗦**
 六个经验证的编译器限制在主动惩罚 `selfhost/ct-ast/**` 中书写 `match`：
 
-1. **不支持字符串字面量模式（`"foo" => ...`）**：被明确拒绝（`string literal patterns are not supported`，[adt-patterns.md §1/§8](../design/adt-patterns.md#L15)）。而字符串分发是编译器里最大的分支形态之一：**`90` 条 `strcmp` `else if` 链（`196` 个分支）**——如 `TBuilder::intrinsic_class`（40 个 `strcmp`）、`ExprTypeParse::is_type_word`（34）、`ExprTypeTextNs::tscalar`（31）、`Driver::parse_head`（29）、`LirExpect.type.ct:535`（10 分支链）、`TGraph.h.ct:286`（8 分支链）。
+1. **不支持字符串字面量模式（`"foo" => ...`）**：被明确拒绝（`string literal patterns are not supported`，[adt-patterns.md §1/§8](https://github.com/samxxu/ct-governance/blob/main/docs/design/adt-patterns.md#L15)）。而字符串分发是编译器里最大的分支形态之一：**`90` 条 `strcmp` `else if` 链（`196` 个分支）**——如 `TBuilder::intrinsic_class`（40 个 `strcmp`）、`ExprTypeParse::is_type_word`（34）、`ExprTypeTextNs::tscalar`（31）、`Driver::parse_head`（29）、`LirExpect.type.ct:535`（10 分支链）、`TGraph.h.ct:286`（8 分支链）。
 2. **复合字面量仪式 + 主表达式 bug**：
    - 包装 `int` 必须写 `match ((NodeKind){ .tag = k })`。
    - **`match` 主表达式不能内嵌方法调用**（SH-195 D4 切片②：`top_decl` 被迫先写 `k = (*ar->node(n)).kind;`）。
@@ -73,8 +73,8 @@
 4. **单元变体语法沉重 + 死尾 return**：
    - 每个单元变体必须同时写全 enum 名与空括号：`LExprKind.LE_FIELD() | LExprKind.LE_ARROW() | ...`（[LirPrint.type.ct:824](../../selfhost/ct-ast/emit/LirPrint.type.ct#L824) 把 12 个全限定名挤在 250 字符的一行里）。
    - 由于发射的 C 用 `if/else if` 且穷尽式 ADT match 没有保底 `else`，哪怕 100% 穷尽的 `match` 块之后也要补一句死 `return 0;` / `return -1;` 来压制 GCC `-Wreturn-type`（[OwnershipPlanner.type.ct:528](../../selfhost/ct-ast/semantics/OwnershipPlanner.type.ct#L528)、[LirPrint.type.ct:845](../../selfhost/ct-ast/emit/LirPrint.type.ct#L845)）。
-5. **表达式 `match` 受限且非严格 C99**：表达式 `match` 拒绝标量/struct 主表达式（[adt-patterns.md §1/§8](../design/adt-patterns.md#L18)），且编译为 GNU statement expression `({ ... })`（已作为 C99 一致性缺陷记录在 `SH-189`）。结果：`selfhost/ct-ast/**` 中**表达式 `match` 为 0 处**。
-6. **无借用绑定 & 指针 payload 不可穿透匹配**：按 `LANG-56`，`match` 臂中绑定的每个 owning payload（`String`/`Vec`/`Map`/`Box`/ADT）都被**无条件 `retain` 后 `release`**（没有 `&ref` 借用模式），且指针 payload 无法穿透匹配（[adt-patterns.md §1](../design/adt-patterns.md#L20)）——这阻碍了以读为主的 AST/IR 遍历器采用 ADT。
+5. **表达式 `match` 受限且非严格 C99**：表达式 `match` 拒绝标量/struct 主表达式（[adt-patterns.md §1/§8](https://github.com/samxxu/ct-governance/blob/main/docs/design/adt-patterns.md#L18)），且编译为 GNU statement expression `({ ... })`（已作为 C99 一致性缺陷记录在 `SH-189`）。结果：`selfhost/ct-ast/**` 中**表达式 `match` 为 0 处**。
+6. **无借用绑定 & 指针 payload 不可穿透匹配**：按 `LANG-56`，`match` 臂中绑定的每个 owning payload（`String`/`Vec`/`Map`/`Box`/ADT）都被**无条件 `retain` 后 `release`**（没有 `&ref` 借用模式），且指针 payload 无法穿透匹配（[adt-patterns.md §1](https://github.com/samxxu/ct-governance/blob/main/docs/design/adt-patterns.md#L20)）——这阻碍了以读为主的 AST/IR 遍历器采用 ADT。
 
 ### 根因 3 —— 代码发射把每个 `match` 降为线性 `if / else if` 链（从不生成 C `switch`）
 检查 [bootstrap/ct-ast/LirPrint.c:976-1013](../../bootstrap/ct-ast/LirPrint.c#L976-L1013) 可见 `match (op)` 的发射结果：
@@ -85,7 +85,7 @@ else if (1 && (_ct_match373 == 3)) { return "*"; }
 else if (1 && (_ct_match373 == 4)) { return "/"; }
 ...
 ```
-每个标签/整数 `match` 都发射冗余的 `1 && (...)` 线性 `if/else if` 级联而非 C `switch` 语句（跳转表），带 guard 的 `match` 则发射顺序的 `_ct_matchedN` 标志 guard（[adt-patterns.md §9.5](../design/adt-patterns.md#L219)）。加上 `D-032` / `dogfooding.md §4` 对 `Arena` 平铺 `Node` 池布局（`int kind; int a, b, c, d;`）的显式冻结，编译器热路径（`Parser`、`Emitter`、`TBuilder`、`Lower`）继承了平铺整数标签结构体，从未围绕 sum type 重组。
+每个标签/整数 `match` 都发射冗余的 `1 && (...)` 线性 `if/else if` 级联而非 C `switch` 语句（跳转表），带 guard 的 `match` 则发射顺序的 `_ct_matchedN` 标志 guard（[adt-patterns.md §9.5](https://github.com/samxxu/ct-governance/blob/main/docs/design/adt-patterns.md#L219)）。加上 `D-032` / `dogfooding.md §4` 对 `Arena` 平铺 `Node` 池布局（`int kind; int a, b, c, d;`）的显式冻结，编译器热路径（`Parser`、`Emitter`、`TBuilder`、`Lower`）继承了平铺整数标签结构体，从未围绕 sum type 重组。
 
 ### 根因 4 —— ADT `enum` 变体不能当整数常量用（导致 2,784 份 `#define` 副本）
 虽然 `LANG-15` 为 C 风格 `enum` 常量实现了 `Type::Member`，但 `selfhost/ct-ast/**` 中全部 7 个 `enum` 都是 **ADT `enum`**（带 `()` 构造器），**不是** C 风格整数 `enum`。你没法写 `node->kind = NodeKind::NK_IF`，也没法干净地把 `NodeKind` 存进 `int` 槽——所以编译器**同时**维护着 7 个 `enum` 声明和 **2,784 份重复的 `#define` 宏**，靠外部 Python 脚本（`tools/lower_kind_check.py`、`p88_emit.sh`）钉在一起！

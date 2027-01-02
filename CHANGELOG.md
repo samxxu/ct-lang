@@ -758,7 +758,7 @@ ok   nothing leaks after release (live=0)
 
 - spec：§4.42.1（alias 目标与两条 import 路径）、§4.84（静态 type class 局部推断）；
 - tutorial：§10.21；决策 [D-059](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-059.md)、设计
-  [v160-import-alias-type-class](docs/design/v160-import-alias-type-class.md)；
+  [v160-import-alias-type-class](https://github.com/samxxu/ct-governance/blob/main/docs/design/v160-import-alias-type-class.md)；
 - 探针：`test/ast/p160_alias.sh`、`test/ast/p160_charstr.sh`（先红后绿，
   红证见 [LANG-59](issues/lang/lang-59-import-alias-namespace-host.md) §7/§8 与
   [LANG-60](issues/lang/lang-60-mapping-host-type.md) §7）。

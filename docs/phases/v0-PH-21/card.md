@@ -66,7 +66,7 @@ D17-1 已按此恢复编号）。据此：
   不引入隐藏 `malloc` / 引用计数。
 - 逃逸判定与 `borrow` 共用同一套「更长寿命」判断；撞墙时**硬报错**并给出指向显式 `Callable` 的 hint。
 - 档③（通用逃逸闭包）**不做**：不是做不到，而是能力已在档①、缺的只是语法糖；按引用捕获需要生命周期，
-  本阶段不付这个价（见[评审](../../design/closure-proposal-review.md) §1.1）。`1.0.0` 前不引入泛型。
+  本阶段不付这个价（见[评审](https://github.com/samxxu/ct-governance/blob/main/docs/design/closure-proposal-review.md) §1.1）。`1.0.0` 前不引入泛型。
 
 ### 非目标
 

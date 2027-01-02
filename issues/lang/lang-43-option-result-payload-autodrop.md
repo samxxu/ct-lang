@@ -7,7 +7,7 @@
 | 严重度 | **Medium**（no-op 是文档化推迟而非隐藏错误；D34-8 的字面对象；P36 已评估为 M，不确定性解除） |
 | 版本 | 目标 **v1.2.0（tag 前）**；立案基线 HEAD `d357bf29` |
 | 锚点 | 2026-11-30，所有者裁定「**不要推到 v1.3，v1.2，全部搞定这些。请做排期**」 |
-| 依据 | [D34-8 评估报告 §1(e) 残余、§3 档3](../../docs/design/2026-11-30-d34-8-remaining-surface-arch-eval.md)；**[P36 评估](../../docs/design/2026-11-30-p36-generic-drop-arch-eval.md)（前置 P0 ✅）**；D34-8（[v0-PH-34 卡](../../docs/phases/v0-PH-34/card.md)「`own` payload 的自动释放推迟到 P36」）；spec:2668 |
+| 依据 | [D34-8 评估报告 §1(e) 残余、§3 档3](https://github.com/samxxu/ct-governance/blob/main/docs/design/2026-11-30-d34-8-remaining-surface-arch-eval.md)；**[P36 评估](https://github.com/samxxu/ct-governance/blob/main/docs/design/2026-11-30-p36-generic-drop-arch-eval.md)（前置 P0 ✅）**；D34-8（[v0-PH-34 卡](../../docs/phases/v0-PH-34/card.md)「`own` payload 的自动释放推迟到 P36」）；spec:2668 |
 | 状态 | verified |
 | 进度 | 已交付并 `verified`（DEV 实现 → REV 复核 → EDITOR 签收 2026-12-01）；**J2–J5 verified、J1 机制 verified，J1 字面形态登记 U1 并补 spec 例外（判据口径，不是行为回归）**；证据见下行「处置证据」、§5.8 与 §6 |
 | 负责人 | ARCH（✅ P0）→ DEV → REV |
@@ -20,16 +20,16 @@
 评估报告 §1(e)：用户 ADT 载荷胶着已做（LANG-29 S2/B3），**Option/Result 值载荷**未做——
 `lib/core/Option.h.ct:13` 与 `lib/core/Result.h.ct:13` 的注释自述「release 是 no-op（D34-8）」；
 spec:2668 写明「自动释放与 pattern matching 属后续阶段」。D34-8 的原始推迟理由即
-**泛型 Drop 轴（P36）未落地**——**✅ [P36 评估](../../docs/design/2026-11-30-p36-generic-drop-arch-eval.md)
+**泛型 Drop 轴（P36）未落地**——**✅ [P36 评估](https://github.com/samxxu/ct-governance/blob/main/docs/design/2026-11-30-p36-generic-drop-arch-eval.md)
 （2026-11-30）实测解除：泛型 Drop 轴（PH-36 E36-1/2/4）早已交付，`Option<String>` 的 Drop 胶水体
 已在生成并级联（EmitDecl.h.ct:951-1064），真正缺的只是值-local 出口登记
 （`lw_own_kind`，Lower.h.ct:2384 经 `lw_spelling_container:2877` 排除 Option_/Result_）。P36 = M。**
 
 ## 2 方案 / 路线（引用评估报告 §3 档3，不重复正文）
 
-技术路线以 [D34-8 评估报告 §3 档3](../../docs/design/2026-11-30-d34-8-remaining-surface-arch-eval.md) 为准：
+技术路线以 [D34-8 评估报告 §3 档3](https://github.com/samxxu/ct-governance/blob/main/docs/design/2026-11-30-d34-8-remaining-surface-arch-eval.md) 为准：
 
-- **前置子项 P0 ✅ 已关闭**（2026-11-30 [P36 评估](../../docs/design/2026-11-30-p36-generic-drop-arch-eval.md)）：
+- **前置子项 P0 ✅ 已关闭**（2026-11-30 [P36 评估](https://github.com/samxxu/ct-governance/blob/main/docs/design/2026-11-30-p36-generic-drop-arch-eval.md)）：
   泛型 Drop 轴已交付，路线1（库方法变真 + helpers 门放开 + 两路清理边登记）成立，规模 M——
   **留 v1.2，无需回报所有者裁决**（原「L 以上风险回报裁决」条款未触发）；
 - **同批配套（P36 评估 §4 唯一实质风险）**：`unwrap()` 浅拷贝别名——载荷自动释放后，

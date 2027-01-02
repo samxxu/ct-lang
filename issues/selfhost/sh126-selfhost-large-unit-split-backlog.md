@@ -9,7 +9,7 @@
 | 状态 | **verified** |
 | 窗口 | **v1.2.5**（架构批）；**Q-7 先做**（同批，同改 Emitter 且要求逐字节不变）；内部顺序 D0–B4，B3/B4 让位于 SH-127 / SH-128 之后 |
 | 负责人 | DEV（实施）；REV（复核）；REQ（排期） |
-| 依据 | 评估结论：数据正确，但报告未引用已 `verified` 的 [SH-94](sh94-giant-units-duplicate-constants.md)，工期/顺序/判据需修正；**设计口径以 [OO/设计模式分析](../../docs/design/2026-11-30-selfhost-oo-refactor-analysis.md) 为准**（先职责边界与依赖方向，再决定 unit 数量）；**范式口径以 [dogfooding 分析](../../docs/design/2026-11-30-selfhost-dogfooding-analysis.md) 为准**（拆进去的代码必须换用 Ct 独有能力，判据 S10/S11） |
+| 依据 | 评估结论：数据正确，但报告未引用已 `verified` 的 [SH-94](sh94-giant-units-duplicate-constants.md)，工期/顺序/判据需修正；**设计口径以 [OO/设计模式分析](https://github.com/samxxu/ct-governance/blob/main/docs/design/2026-11-30-selfhost-oo-refactor-analysis.md) 为准**（先职责边界与依赖方向，再决定 unit 数量）；**范式口径以 [dogfooding 分析](https://github.com/samxxu/ct-governance/blob/main/docs/design/2026-11-30-selfhost-dogfooding-analysis.md) 为准**（拆进去的代码必须换用 Ct 独有能力，判据 S10/S11） |
 | 关联 | [SH-94](sh94-giant-units-duplicate-constants.md)（Expr/Stmt/Emitter 第一轮拆分，`verified`）、[sh94-m1-core-layout](../../docs/design/sh94-m1-core-layout.md)、[Windows 支持评估](../../docs/reviews/2026-11-30-windows-support-assessment.md) |
 
 ## 1 范围（与 SH-94 的分工）
@@ -41,7 +41,7 @@ SH-94 在 v1.2.0 S1a-1 已把 `sh94-m1-core-layout §4` 的 **A1–A7 / B1–B5 
 ## 3 批次（串行口径，含 seed/pin 时间）
 
 > **设计先于代码**：每批开工前先做设计评审与 `/tmp` 等价原型（S9），口径见
-> [OO/设计模式分析](../../docs/design/2026-11-30-selfhost-oo-refactor-analysis.md) §3–§5 / §8
+> [OO/设计模式分析](https://github.com/samxxu/ct-governance/blob/main/docs/design/2026-11-30-selfhost-oo-refactor-analysis.md) §3–§5 / §8
 > （Pkg = 去命名空间 trait + Repository/Strategy/Command；Lower = Context Object + 并行数组对象化 +
 > 职责单元；Module/Symbols = 私有角色 trait + 窄 `pub` 入口；Driver = 组合根；表数据用 C 透传块）。
 
@@ -70,10 +70,10 @@ SH-94 在 v1.2.0 S1a-1 已把 `sh94-m1-core-layout §4` 的 **A1–A7 / B1–B5 
 | J8 | 每批结束记录行数前后、提交清单、回滚点；不改 `CTC_VERSION`（除非当批就是收口版本） |
 
 设计层判据（角色入口/单实现 trait/不新增 `g_*`/依赖单向/并行数组先对象化/变化原因/**`/tmp` 等价原型先行**）
-见 [分析报告](../../docs/design/2026-11-30-selfhost-oo-refactor-analysis.md) §7 的 **S1–S9**，与本表同权。
+见 [分析报告](https://github.com/samxxu/ct-governance/blob/main/docs/design/2026-11-30-selfhost-oo-refactor-analysis.md) §7 的 **S1–S9**，与本表同权。
 原型协议：先在 `/tmp` 用同一输入对拍“旧实现 vs 新设计”，输出/决策序列一致后才在仓内动代码。
 
-**狗粮判据（2026-11-30 追加，见 [dogfooding 分析](../../docs/design/2026-11-30-selfhost-dogfooding-analysis.md) §6.2）：**
+**狗粮判据（2026-11-30 追加，见 [dogfooding 分析](https://github.com/samxxu/ct-governance/blob/main/docs/design/2026-11-30-selfhost-dogfooding-analysis.md) §6.2）：**
 
 | # | 判据 |
 | --- | --- |
@@ -106,7 +106,7 @@ B4 开工时该出口应已可用，需先核对 spec §4.82 的最终形态再�
 
 | 片 | 状态 | 提交（自下而上） | 证据 |
 | --- | --- | --- | --- |
-| D0 | **完成** | `b64c9670` | [设计记录](../../docs/design/sh126-d0-lower-pkg-prototypes.md)：Lower 旧/新对拍、真实 Pkg 树去 trait 原型、`FsOps`/`VcsOps` 原型 |
+| D0 | **完成** | `b64c9670` | [设计记录](https://github.com/samxxu/ct-governance/blob/main/docs/design/sh126-d0-lower-pkg-prototypes.md)：Lower 旧/新对拍、真实 Pkg 树去 trait 原型、`FsOps`/`VcsOps` 原型 |
 | B0 红 | **完成** | `2687834f` | `tools/unit_layout_check.py` 挂 `check-ast`；基线归档复跑 88 条红（2 缺单元 + 34 落位 + 52 宿主导入），selftest 四态 |
 | B0 绿 | **完成** | `6dc330a4` | 19 + 15 个 `pub struct` 搬入 `TModuleTypes` / `LModuleTypes`；行数 TModule 1291 → 1008、LModule 1361 → 1107（新增 325 / 307）；函数体多重集 1,884 逐哈希不变 |
 | B0 seed | **完成** | `66bb2579` | `gen-seed.sh` 重生成；`check-seed` 两轮逐字节 + hand-edit 负例红（75 `.c` + 77 `.h`） |
@@ -656,7 +656,7 @@ B3 剩余两片 **Module → `BuiltinLayer`** 与 **Module → `CcCommand`**，�
 按“不半搬”停在完整可编译片。全部提交在本 worktree（`issue/sh126sym`），未 push、
 未 tag、未手改 bootstrap、B4 未开工。
 
-设计与调用面盘点见 [sh126-b3-symbols-role-entries](../../docs/design/sh126-b3-symbols-role-entries.md)：
+设计与调用面盘点见 [sh126-b3-symbols-role-entries](https://github.com/samxxu/ct-governance/blob/main/docs/design/sh126-b3-symbols-role-entries.md)：
 `Symbols` 状态对象不拆，`SymbolOps` 实测 **87** 方法（卡片写 54 是 SH-123 前的旧数，
 本片按全量分组，不缩范围）；四组直接调用点合计 **1,449 / 41 单元**
 （type 62/15、fn 200/21、scope 500/25、adt 687/33），另有 `ParseSupport` 的 26 个

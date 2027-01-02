@@ -30,7 +30,7 @@ version-minor: 29
 > 内置类型」「`foreach_statement.ct` 没有把 map 纳入进来」；同日的取舍「`Callable` 内建先不做」。
 > 关联：[phase28.md](../v0-PH-28/card.md)（约束泛型函数）、[phase26.md](../v0-PH-26/card.md)（泛型函数）、
 > [phase27.md](../v0-PH-27/card.md)（`foreach` 语句形态与 D27-4）、[phase21.md](../v0-PH-21/card.md)（闭包与
-> `Callable` 延后记录）、[map-options.md](../../design/map-options.md)（既有容器选型）、
+> `Callable` 延后记录）、[map-options.md](https://github.com/samxxu/ct-governance/blob/main/docs/design/map-options.md)（既有容器选型）、
 > [language-spec.md](../../language-spec.md)、[AGENTS.md](../../../AGENTS.md)。
 
 ---
@@ -761,7 +761,7 @@ Phase 28 收口提交 `1c87fab733e0a02955bfcdeff668d10aec2017f3`。复现方式�
 | D26-9（范围收窄） | 泛型体内禁止递归/嵌套泛型调用 | 「避免实例化循环与缓存键递归」 | 对**函数调用**仍成立；对**类型实参**不成立——`Vec<Vec<int> >` 是有限的类型嵌套，不是调用递归 | D29-7：类型实参可嵌套，深度 ≤ 4；泛型函数体仍不得调用泛型函数 | 新增深度检查与 `>>` 拆分 |
 | D27-1 / D27-2（部分） | 数组 `foreach` 只绑定 `item` | 「单个隐式绑定足够；索引可自行计数」 | **不再成立**：用户 2026-11-10 要求数组 / `Vec` 同时提供 `i` 与 `item` | D29-14：数组与 `Vec` 都绑定 `item` + 只读 `i` | 数组 `foreach` 体里原先声明局部 `i` 的写法现在命中 L29-17；需在 spec/教程写迁移说明，既有夹具若声明 `i` 要改名 |
 | D27-4 | 容器协议 `len()+get(int)` / `len()+entry(int)` **本相不做** | 「本仓无 std 容器；无夹具即无红证；容器元素落码无既有夹具」 | **不再成立**：本相把 `Vec`/`Map` 变为内置并有真实样例，红证可写 | D29-8 / §2.5：协议解冻，只对内置 `Vec`/`Map` 生效 | `foreach` 解析/落码新增分支；Phase 27 的数组路径不变 |
-| D17-7 / [map-options.md](../../design/map-options.md) §2 | `std::map` 是有界、不可增长的唯一推荐容器，位于 ct-pkg | 「单态类型为主、有界开放寻址、不用 `delete`」 | 对**旧编译器**仍成立；`ct-pkg/std` 只移除 `Vec`/`Map`，其余模块不动。对新编译器，内置 `Map` 提供增长与遍历，`std::map` 不再是唯一选择 | D29-9 / D29-10：内置 `Map<K,V>`；旧 `std::map` 随 `ct-pkg/std` 的其余模块保留 | 文档口径变更；不得声称旧决策「错误」 |
+| D17-7 / [map-options.md](https://github.com/samxxu/ct-governance/blob/main/docs/design/map-options.md) §2 | `std::map` 是有界、不可增长的唯一推荐容器，位于 ct-pkg | 「单态类型为主、有界开放寻址、不用 `delete`」 | 对**旧编译器**仍成立；`ct-pkg/std` 只移除 `Vec`/`Map`，其余模块不动。对新编译器，内置 `Map` 提供增长与遍历，`std::map` 不再是唯一选择 | D29-9 / D29-10：内置 `Map<K,V>`；旧 `std::map` 随 `ct-pkg/std` 的其余模块保留 | 文档口径变更；不得声称旧决策「错误」 |
 
 **明确不取代**：
 

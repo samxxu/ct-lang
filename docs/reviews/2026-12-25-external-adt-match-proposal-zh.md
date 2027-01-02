@@ -27,7 +27,7 @@
 ## 2. Wave 0 —— 编译器与标准库工效（解锁自然使用）
 
 ### E1. 内建 `Option<T>` 与 `Result<T, E>` 的原生 `match` 支持（P1）
-**阻塞点**：[lib/core/Option.h.ct:34](../../lib/core/Option.h.ct#L34) 与 [lib/core/Result.h.ct:32](../../lib/core/Result.h.ct#L32) 是泛型 `struct`，不是 ADT。用户无法 `match` 它们，而用 `enum Result<T, E>` 遮蔽它们又会弄坏 `?`（[adt-generic.md §9](../design/adt-generic.md#L112-L120)）。
+**阻塞点**：[lib/core/Option.h.ct:34](../../lib/core/Option.h.ct#L34) 与 [lib/core/Result.h.ct:32](../../lib/core/Result.h.ct#L32) 是泛型 `struct`，不是 ADT。用户无法 `match` 它们，而用 `enum Result<T, E>` 遮蔽它们又会弄坏 `?`（[adt-generic.md §9](https://github.com/samxxu/ct-governance/blob/main/docs/design/adt-generic.md#L112-L120)）。
 
 **设计（方案 A —— 零 ABI 破坏的模式桥，推荐）**：
 - 保持既有 `struct Option<T>` / `struct Result<T, E>` 的 C 布局与 `?` 降级完全不动（零 ABI/golden 破坏）。

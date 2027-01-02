@@ -37,7 +37,7 @@
 | “返回局部视图 = 硬错” | `Str` 逃逸当前无 lint（SH-106）；`T[]` 是 warning | 改为“返回局部 `Str` 视图当前无 lint；返回局部 `T[]` 是 `slice escape` warning；两者归契约 + ASan” |
 | “owning 自动释放” | 局部/参数自动；`String`/`box` 字段在宿主 `use Drop` 且无显式 impl 时有字段胶水；`Vec`/`Map` 字段无胶水；全局/ADT payload 显式；环泄漏 | 按类型 + 位置分层（下方） |
 
-> **勘误（2026-11-30，ARCH D34-8 剩余面评估 [报告](../../docs/design/2026-11-30-d34-8-remaining-surface-arch-eval.md) §1）**：本表锚点 v0.88.0，两行已过时——
+> **勘误（2026-11-30，ARCH D34-8 剩余面评估 [报告](https://github.com/samxxu/ct-governance/blob/main/docs/design/2026-11-30-d34-8-remaining-surface-arch-eval.md) §1）**：本表锚点 v0.88.0，两行已过时——
 > ① “`Vec`/`Map` 字段无胶水”：LANG-27 容器字段级联已落地（`EmitDecl.h.ct:1017-1042`，verified）；
 > ② “无逃逸 lint”：SH-106 直接形态 lint 已落地（spec:3279-3285，28/28 夹具）。
 > 真正未做面 = 实参位临时 owner、Option/Result 值载荷、局部容器句柄、释放位次（归 REQ-AUTODROP 档1–4）。

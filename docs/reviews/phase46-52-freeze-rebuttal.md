@@ -1,7 +1,7 @@
 # v0-PH-46–v0-PH-52 定稿反证（反证席）
 
 > **角色**：反证席。只攻击、只举证，不写实现、不改卡、不改规范。
-> **范围**：[总计划](../design/phase46-52-plan.md) 与 [phase46.md](../phases/v0-PH-46/card.md)…[phase52.md](../phases/v0-PH-52/card.md) 七张卡。
+> **范围**：[总计划](https://github.com/samxxu/ct-governance/blob/main/docs/design/phase46-52-plan.md) 与 [phase46.md](../phases/v0-PH-46/card.md)…[phase52.md](../phases/v0-PH-52/card.md) 七张卡。
 > **基线**：HEAD `295d6ce`（`CTC_VERSION 0.44.1`）。工作树有另一条线未提交的 `0.44.2` 改动（82 个文件，`selfhost/` 只差版本串），
 > 本轮的探针全部在 `/tmp` 用该源码构建的 `ct-ast` 跑；本文与该线不交叉，提交只含本文。
 > **证据口径**：每条给 `file:line`、命令加输出、或 `/tmp` 探针路径。探针不入仓。

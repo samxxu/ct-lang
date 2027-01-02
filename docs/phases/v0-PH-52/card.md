@@ -6,7 +6,7 @@ version-minor: 52
 # Phase 52 — 自定义类型下标 `[]`（REQ-L1，方案 A，只主张单层字符串键）
 
 > **状态：完成（2026-11-15；v0.52.0；S1–S5 全绿）**
-> **归属**：本仓库维护规格与判据；实现由外部 harness 交付（[手册](../../design/phase46-52-handoff.md)）。
+> **归属**：本仓库维护规格与判据；实现由外部 harness 交付（[手册](https://github.com/samxxu/ct-governance/blob/main/docs/design/phase46-52-handoff.md)）。
 > **基线**：本卡最后一次提交；起点为 v0-PH-51 收口提交（连写验收依赖 51）。
 > **规模**：250–470 行。
 > **版本**：`v0.52.0`（若采纳 U-4 A）。

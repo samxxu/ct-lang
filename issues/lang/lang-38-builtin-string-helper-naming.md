@@ -9,7 +9,7 @@
 | 依据 | `lib/core/String.h.ct:249` / `:254` / `:261` 三处定义；`Str.to_string()`（`:152`）与 `String.to_string()`（`:242`）已覆盖 `str_dup` 语义；`ct_str_alloc` 已 `pub` |
 | 状态 | verified |
 | 进度 | 已交付并 `verified`（DEV 实现 → 两轮 REV → 夹具补回 → EDITOR 签收 2026-11-30）；证据见下行「处置证据」与 §8 |
-| ARCH 签名 | [2026-11-30-lang37-38-arch-signatures.md](../../docs/design/2026-11-30-lang37-38-arch-signatures.md) §2：`Str.concat(Str)` 单次 malloc 等价旧 `str_concat`；`str_dup` → `to_string()`、`str_dup_len` → `ct_str_alloc`（纯转发删除）；两发射点生成串改 `ct_str_alloc(`；`Str.shim.h:308` 的定长缓冲版 `ct_str_concat` 与新方法无冲突、不复用 |
+| ARCH 签名 | [2026-11-30-lang37-38-arch-signatures.md](https://github.com/samxxu/ct-governance/blob/main/docs/design/2026-11-30-lang37-38-arch-signatures.md) §2：`Str.concat(Str)` 单次 malloc 等价旧 `str_concat`；`str_dup` → `to_string()`、`str_dup_len` → `ct_str_alloc`（纯转发删除）；两发射点生成串改 `ct_str_alloc(`；`Str.shim.h:308` 的定长缓冲版 `ct_str_concat` 与新方法无冲突、不复用 |
 | 卡审阅 | EDITOR 2026-11-30：五审打回、六审（V1/V2）打回、**七审批准**（非作者，见 §6） |
 | 卡批准 | EDITOR 2026-11-30 七审（非作者） |
 | 负责人 | ARCH（是否保留 C 边界自由函数）→ DEV（实施）→ REV（复核） |

@@ -1,7 +1,7 @@
 # v0-PH-46–v0-PH-52 定稿主张（主张席）
 
 > **角色**：主张席。只做目标核验、边界划定、判据可执行化、依赖排序、工时与风险判断，**不写实现**。
-> **范围**：`docs/phases/v0-PH-46/card.md` … `phase52.md` 七张卡，以及 [总计划](../design/phase46-52-plan.md) 的
+> **范围**：`docs/phases/v0-PH-46/card.md` … `phase52.md` 七张卡，以及 [总计划](https://github.com/samxxu/ct-governance/blob/main/docs/design/phase46-52-plan.md) 的
 > §0.1 / §3 / §6 / §11。本文不改任何卡、不改 `selfhost/` / `test/` / `examples/` / `docs/language-spec.md`。
 > **基线**：仓库 HEAD `24944a48`（`CTC_VERSION 0.44.1`，见 `selfhost/ct-ast/main.ct:36`）；
 > `python3 test/docs/check-docs.py` 在本轮开工前 rc=0：
@@ -41,7 +41,7 @@
 | --- | --- | --- |
 | 七张卡各第 5 行 | `**基线**：94556f29（规划提交，CTC_VERSION 0.44.1）` | 把「写计划时的提交」当成开工基线 |
 | [phase46.md](../phases/v0-PH-46/card.md) 第 6 行 | `基线取 v0-PH-45 收口提交` | 与上行并存 |
-| [总计划](../design/phase46-52-plan.md) 第 19–20 行 | `本波在 v0-PH-45 收口后开工` | 与「无硬前置」并存 |
+| [总计划](https://github.com/samxxu/ct-governance/blob/main/docs/design/phase46-52-plan.md) 第 19–20 行 | `本波在 v0-PH-45 收口后开工` | 与「无硬前置」并存 |
 
 而 `docs/phases/v0-PH-45/card.md:3` 的实际状态是「规划中（已定稿，待项目组签字；**未实施**）」。
 **主张**：七卡的 `baseline:` 统一改成「开工时 HEAD（若 v0-PH-45 已收口则含其收口提交）」，
@@ -56,7 +56,7 @@
 
 **主张**：凡卡里写「生成物逐字不变 / 逐字节相同」的，一律改成「S0 用基线提交构建一次编译器，
 把对照形态的产物存 `/tmp/pNN-base/`；收口用新编译器重生成后 `cmp`」。这条命令可执行、
-不落仓、且与 [总计划 §10.3](../design/phase46-52-plan.md) 要求的 `cmp`/`git diff` 一致。
+不落仓、且与 [总计划 §10.3](https://github.com/samxxu/ct-governance/blob/main/docs/design/phase46-52-plan.md) 要求的 `cmp`/`git diff` 一致。
 
 ### 1.3 sanitizer 不报泄漏（三张卡自相矛盾）
 

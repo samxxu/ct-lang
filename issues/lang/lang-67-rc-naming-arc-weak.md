@@ -24,7 +24,7 @@
 
 ## 方案草案
 
-- [LANG-67 Rc 命名方案](../../docs/design/lang67-rc-naming-plan.md)
+- [LANG-67 Rc 命名方案](https://github.com/samxxu/ct-governance/blob/main/docs/design/lang67-rc-naming-plan.md)
 - 1.x Rc 别名、2.0 硬切、Arc/Weak 2.0；核心决策已确认，REV 终审 verified（`9776760ab`）；EDITOR 2026-12-12 签收；
 - 不因有方案自动关闭。
 

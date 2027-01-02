@@ -6,7 +6,7 @@ version-minor: 46
 # Phase 46 — `Map` 元素完整性（用户 struct 按值入 `Map`，`ct build` 可编译）
 
 > **状态：完成（2026-11-15；v0.46.0；S1–S5 全绿）**
-> **归属**：本仓库维护规格与判据；实现与夹具由外部 DeepSeek harness 交付（[手册](../../design/phase46-52-handoff.md)）。
+> **归属**：本仓库维护规格与判据；实现与夹具由外部 DeepSeek harness 交付（[手册](https://github.com/samxxu/ct-governance/blob/main/docs/design/phase46-52-handoff.md)）。
 > **基线**：本卡最后一次提交（`git log -1 --format=%H -- docs/phases/v0-PH-46/card.md`）；v0-PH-45 已于 v0.45.0 收口。
 > **规模**：≤120 行（编译器；裁决席按 F1 下调）。夹具与文档另计。
 > **版本**：收口 bump `v0.46.0`（若采纳裁决 U-4 A）。

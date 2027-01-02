@@ -30,7 +30,7 @@ D1–D8 已由 USER 2026-12-12 确认（按推荐方案）。[docs/memory-model.
 
 ## 方案草案
 
-- [LANG-70 内存模型方案](../../docs/design/lang70-memory-model-plan.md)
+- [LANG-70 内存模型方案](https://github.com/samxxu/ct-governance/blob/main/docs/design/lang70-memory-model-plan.md)
 - D1–D8 已逐项决定；7 项已由 EDITOR 2026-12-12 签收（见 docs/memory-model.md §13/§14）；
 - 本 issue 不因“有方案”自动关闭。
 

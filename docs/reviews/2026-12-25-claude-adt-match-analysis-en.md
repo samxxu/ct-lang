@@ -78,7 +78,7 @@ As a control, the same probe with a payload ADT (`Tgt.Virtual("x", 3)` matched a
 Until the `v1-PH-0` seed cutover, the L2 bootstrap could not compile ADT/`match` (battle/p88-emit-match: "语法新特性在引导链支持前不得写进 ct-ast 源码"). So for the period in which the compiler's data model was settled (PH-84…88), ADTs were **forbidden** in selfhost source. PH-87/88 instead sliced the code into "one discriminant read + per-kind functions", designed so it could be "mechanically replaced" by `match` later. That is exactly what happened in v1-PH-0 S0.5, and the result is the payload-free view.
 
 ### 5.2 Policy: a non-goal resting on a weak anchor
-- [dogfooding.md §2 D4 / §4](https://github.com/samxxu/ct-governance/blob/main/docs/planning/dogfooding.md#L42) and [s8b-remaining-construction.md](../design/s8b-remaining-construction.md#L14) say: "节点池 `kind` 不改 ADT（D32 布局契约不动）".
+- [dogfooding.md §2 D4 / §4](https://github.com/samxxu/ct-governance/blob/main/docs/planning/dogfooding.md#L42) and [s8b-remaining-construction.md](https://github.com/samxxu/ct-governance/blob/main/docs/design/s8b-remaining-construction.md#L14) say: "节点池 `kind` 不改 ADT（D32 布局契约不动）".
 - "D32" is not a `D-xxx` decision ([D-032](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-032.md) is about C-boundary manifests). It traces back to a phase-9 review item ("节点表示（D32）: struct Node 池 + kind", see the [v0-PH-9 card](../phases/v0-PH-9/card.md)). A design choice from 2+ years ago is being cited as a frozen contract that was never re-decided once ADTs existed.
 - D4 was then narrowed to "only same-subject `else if` chains with ≥3 arms". At most this can turn chains into views. It **cannot** introduce payloads.
 
@@ -86,7 +86,7 @@ Until the `v1-PH-0` seed cutover, the L2 bootstrap could not compile ADT/`match`
 [language-spec §4.75](../language-spec.md#475-发射器的判别式切片与自举不动点轮数v0-ph-88实现内部) says: "视图是过渡拼写，v1.2 的 Typed IR 把节点树本身改成 ADT 后可直接匹配。" Yet TIR/LIR (written later, from scratch) copied the flat-row design. `Texpr`/`Tstmt`/`Lexpr` use `int kind` + `kids[]` + generic `aux/num/text/target_*`, and `TExprKind` is again a "typed view" (S10/SH-126 B4 comment). TIR/LIR was **greenfield code** that the "D32" argument never covered, and the chance to use ADTs there was not taken.
 
 ### 5.4 The acceptance regime rewards micro-replacements
-Every slice must keep user-corpus C byte-identical, pass a 2-round seed fixpoint, re-pin `p85`/`p88` and the emit-size budgets, and touch one domain per slice. The earlier analysis ([2026-11-30-selfhost-dogfooding-analysis.md §4.1](../design/2026-11-30-selfhost-dogfooding-analysis.md)) reached the same conclusion for containers and strings: "口径问题，不是执行问题". A payload ADT changes struct layouts and touches about 1,100 `.a/.b` access sites. Under these rules it is close to impossible to get through.
+Every slice must keep user-corpus C byte-identical, pass a 2-round seed fixpoint, re-pin `p85`/`p88` and the emit-size budgets, and touch one domain per slice. The earlier analysis ([2026-11-30-selfhost-dogfooding-analysis.md §4.1](https://github.com/samxxu/ct-governance/blob/main/docs/design/2026-11-30-selfhost-dogfooding-analysis.md)) reached the same conclusion for containers and strings: "口径问题，不是执行问题". A payload ADT changes struct layouts and touches about 1,100 `.a/.b` access sites. Under these rules it is close to impossible to get through.
 
 ### 5.5 Language and implementation gaps that make ADTs less attractive
 | Gap | Effect on selfhost |

@@ -7,7 +7,7 @@
 | 严重度 | **High**（`take(s.concat(…))` 每调一次漏一块，verdict J-2 实测 1000 调 `live=1000`；且是 REQ-STRVIEW 分配方向与 `f(s.concat(t))` 易用性的共同钥匙） |
 | 版本 | 目标 **v1.2.0（tag 前）**；立案基线 HEAD `d357bf29`；探针实测于安装版 `ct v1.2.0` |
 | 锚点 | 2026-11-30，所有者裁定「**不要推到 v1.3，v1.2，全部搞定这些。请做排期**」；实测探针 `/private/tmp/d348_probe/t1.ct` |
-| 依据 | [D34-8 评估报告 §2](../../docs/design/2026-11-30-d34-8-remaining-surface-arch-eval.md)（技术路线）、§3 档1（判据草样）、§1(f)（实测复现）；`battle/string-cast-1/verdict.md:11` J-2；spec:682-683「漏放优于错放」 |
+| 依据 | [D34-8 评估报告 §2](https://github.com/samxxu/ct-governance/blob/main/docs/design/2026-11-30-d34-8-remaining-surface-arch-eval.md)（技术路线）、§3 档1（判据草样）、§1(f)（实测复现）；`battle/string-cast-1/verdict.md:11` J-2；spec:682-683「漏放优于错放」 |
 | 状态 | verified |
 | 进度 | 已交付并 `verified`（DEV 实现 → REV 复核 → EDITOR 签收 2026-12-01）；与 LANG-42 同树；证据见下行「处置证据」与 §6 |
 | 负责人 | ARCH（✅ 评估路线）→ DEV → REV |
@@ -46,7 +46,7 @@ int main(void)
 
 ## 2 方案 / 路线（引用评估报告 §2，不重复正文）
 
-技术路线以 [D34-8 评估报告 §2](../../docs/design/2026-11-30-d34-8-remaining-surface-arch-eval.md) 为准：
+技术路线以 [D34-8 评估报告 §2](https://github.com/samxxu/ct-governance/blob/main/docs/design/2026-11-30-d34-8-remaining-surface-arch-eval.md) 为准：
 
 - 发射调用时，对「形参按值 owning（`String`/`U16String`/ADT）且实参是表达式临时量」的槽位，
   复用 outconv 的语句表达式形状（`backend/emit/EmitExpr.h.ct:1103-1135`，LANG-26 先例）；

@@ -3,7 +3,7 @@
 > **状态**：裁决记录。依据：主张席 [freeze-advocate](phase46-52-freeze-advocate.md)、反证席
 > [freeze-rebuttal](phase46-52-freeze-rebuttal.md)、七张卡、两份 proposals、`docs/language-spec.md`（只读）、
 > `lib/std/Vec.h.ct`。**裁决席自建基线复核，不采信转述。**
-> **基线**：`git archive HEAD`（`426678aa`）导出到 `/tmp/ct-head`，按 [计划 §10.2](../design/phase46-52-plan.md)
+> **基线**：`git archive HEAD`（`426678aa`）导出到 `/tmp/ct-head`，按 [计划 §10.2](https://github.com/samxxu/ct-governance/blob/main/docs/design/phase46-52-plan.md)
 > 自举到 `ct-ast`；探针在 `/tmp/probes`，**不读工作树里 0.44.2 的在途改动**。
 > **纪律**：只改文档；不改 `selfhost/`、`test/`、`examples/`、`docs/language-spec.md`；不实现修复。
 

@@ -7,7 +7,7 @@ version-minor: 19
 
 > 中文
 > **状态：完成**（2026-11-03，19.0–19.4 全部完成） · 版本：`v0.19.0`
-> 前置：[spike-semantic-check.md](../../design/spike-semantic-check.md)（GO）；Phase 17 / 18 不阻塞本阶段
+> 前置：[spike-semantic-check.md](https://github.com/samxxu/ct-governance/blob/main/docs/design/spike-semantic-check.md)（GO）；Phase 17 / 18 不阻塞本阶段
 
 ---
 

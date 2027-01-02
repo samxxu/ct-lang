@@ -7,7 +7,7 @@
 | 严重度 | **High**（触碰每出口；错放=直接 UAF——视图指向已释放 owner） |
 | 版本 | 目标 **v1.2.0（tag 前）**；立案基线 HEAD `d357bf29` |
 | 锚点 | 2026-11-30，所有者裁定「**不要推到 v1.3，v1.2，全部搞定这些。请做排期**」 |
-| 依据 | [D34-8 评估报告 §1(g)②、§3 档2](../../docs/design/2026-11-30-d34-8-remaining-surface-arch-eval.md)；[SH-106](../selfhost/sh106-str-view-escape-no-lint.md):178-181（同事实记录）；spec:3279-3285（视图逃逸 lint 口径） |
+| 依据 | [D34-8 评估报告 §1(g)②、§3 档2](https://github.com/samxxu/ct-governance/blob/main/docs/design/2026-11-30-d34-8-remaining-surface-arch-eval.md)；[SH-106](../selfhost/sh106-str-view-escape-no-lint.md):178-181（同事实记录）；spec:3279-3285（视图逃逸 lint 口径） |
 | 状态 | verified |
 | 进度 | 已交付并 `verified`（DEV 实现 → REV 复核 → EDITOR 签收 2026-12-01）；与 LANG-41 同树；证据见下行「处置证据」与 §6 |
 | 负责人 | ARCH（✅ 评估路线）→ DEV → REV |
@@ -24,7 +24,7 @@
 
 ## 2 方案 / 路线（引用评估报告 §3 档2，不重复正文）
 
-技术路线以 [D34-8 评估报告 §3 档2](../../docs/design/2026-11-30-d34-8-remaining-surface-arch-eval.md) 为准：
+技术路线以 [D34-8 评估报告 §3 档2](https://github.com/samxxu/ct-governance/blob/main/docs/design/2026-11-30-d34-8-remaining-surface-arch-eval.md) 为准：
 
 - 位次修正：owner 的 `release` 放在 **`__ct_retN` 写入之后、临时量物化之前**；
 - 把 SH-106 探针扩一条（档2 判据草样的夹具基础）；

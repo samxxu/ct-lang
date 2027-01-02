@@ -45,7 +45,7 @@
 4. **解析器对 map 单元短路正常函数定义**：Parser.h.ct:1852/1888 `unit_is_map` 早退两条
    定义路径；:961 map 单元声明必须 `pub`；:718（Module.h.ct）`.m.ct` 豁免 strict C
    boundary——它被定位为 C 互操作粘合层，不是代码容器；
-5. 与既有注记一致：[i2-implementation-notes](../../docs/design/i2-implementation-notes.md)
+5. 与既有注记一致：[i2-implementation-notes](https://github.com/samxxu/ct-governance/blob/main/docs/design/i2-implementation-notes.md)
    L15/L19（`.m.ct` 静态 map trait 不识别）。
 
 **结论**：M1 拟搬入的 111 条 callback/ffi 函数**定义**在现状语义下搬入 `.m.ct` 即不可

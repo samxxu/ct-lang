@@ -26,7 +26,7 @@ Therefore, this proposal sequences **Compiler & Stdlib Ergonomics first (Wave 0)
 ## 2. Wave 0 — Compiler & Stdlib Ergonomics (Unblocking Natural Usage)
 
 ### E1. Native `match` Support for Built-In `Option<T>` and `Result<T, E>` (P1)
-**Blocker**: [lib/core/Option.h.ct:34](../../lib/core/Option.h.ct#L34) and [lib/core/Result.h.ct:32](../../lib/core/Result.h.ct#L32) are generic `struct`s, NOT ADTs. Users cannot `match` them, and shadowing them with `enum Result<T, E>` breaks `?` ([adt-generic.md §9](../design/adt-generic.md#L112-L120)).
+**Blocker**: [lib/core/Option.h.ct:34](../../lib/core/Option.h.ct#L34) and [lib/core/Result.h.ct:32](../../lib/core/Result.h.ct#L32) are generic `struct`s, NOT ADTs. Users cannot `match` them, and shadowing them with `enum Result<T, E>` breaks `?` ([adt-generic.md §9](https://github.com/samxxu/ct-governance/blob/main/docs/design/adt-generic.md#L112-L120)).
 
 **Proposed Design (Option A — Zero-ABI-Break Pattern Bridge, Recommended)**:
 - Keep the existing `struct Option<T>` / `struct Result<T, E>` C layout and `?` lowering untouched (zero ABI/golden breakage).

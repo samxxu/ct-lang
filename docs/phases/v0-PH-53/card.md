@@ -6,7 +6,7 @@ version-minor: 53
 # Phase 53 — 可选链 `?.`（指针 / map；值上取到的指针或 map 跳）
 
 > **状态：完成（2026-11-15；v0.53.0；S1–S6 全绿）**
-> **归属**：本仓库维护规格与判据；实现由外部 harness 交付（[手册](../../design/phase46-52-handoff.md)）。
+> **归属**：本仓库维护规格与判据；实现由外部 harness 交付（[手册](https://github.com/samxxu/ct-governance/blob/main/docs/design/phase46-52-handoff.md)）。
 > **基线**：v0-PH-52 收口提交 `43b8c992`（`v0.52.0`）。
 > **规模**：250–450 行（估；按 v0-PH-52 的 250–470 行量级校准，S0 核对后回填）。
 > **版本**：`v0.53.0`；`version-minor: 53`。

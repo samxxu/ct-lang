@@ -53,7 +53,7 @@ grep -n "CR-V3-1" docs/phases/v1-PH-2/card.md
 
 | 顺序 | 席位 | 事项 |
 | --- | --- | --- |
-| 1 | DEV | M1：`c_boundary_for` 回退 + 两处 `ct.pkg`（[施工卡](../design/d032-internal-c-boundary-construction.md)） |
+| 1 | DEV | M1：`c_boundary_for` 回退 + 两处 `ct.pkg`（[施工卡](https://github.com/samxxu/ct-governance/blob/main/docs/design/d032-internal-c-boundary-construction.md)） |
 | 2 | DEV | M2/M3：69 个 include-only shim 退场 + seed 重生成 |
 | 3 | REV | 实施后**只读**复核：`--show-c-boundary` 正例（selfhost / lib/core / utf16）与负例（删 manifest、utf16 放 strict、包外 allow 不影响）各一组；`leaks` 对齐负例；门禁末行；shim 74 → 3 |
 

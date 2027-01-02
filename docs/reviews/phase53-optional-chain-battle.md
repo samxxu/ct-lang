@@ -175,5 +175,5 @@ no .c
   改为「切词策略」；§4.1 补「值上取到的一跳」；§2 / §5 同步接收者范围。切词不再作为阻塞或风险项。
 - [phase53-scope-draft.md](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/phase53-scope-draft.md) 的 B1 行同步：普通 struct 值接收者
   仍不支持；值上取到的指针/map 跳允许；当前实现两者走同一拒绝路径，卡面必须先补接收者判定。
-- [phase46-52-plan.md](../design/phase46-52-plan.md) §4.2 的「独立 token 破坏 `c?.5`」不再是驳回理由；
+- [phase46-52-plan.md](https://github.com/samxxu/ct-governance/blob/main/docs/design/phase46-52-plan.md) §4.2 的「独立 token 破坏 `c?.5`」不再是驳回理由；
   本记录只登记，不回改已冻结计划正文。

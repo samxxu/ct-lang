@@ -6,7 +6,7 @@ version-minor: 47
 # Phase 47 — 容器键协议（`Str` 键，默认深拷贝）
 
 > **状态：完成（2026-11-15；v0.47.0；S1–S6 全绿）**
-> **归属**：本仓库维护规格与判据；实现由外部 harness 交付（[手册](../../design/phase46-52-handoff.md)）。
+> **归属**：本仓库维护规格与判据；实现由外部 harness 交付（[手册](https://github.com/samxxu/ct-governance/blob/main/docs/design/phase46-52-handoff.md)）。
 > **基线**：本卡最后一次提交；起点为 v0-PH-46 收口提交（同一 `Map` 生成面）。
 > **规模**：**520–820 行**（裁决席按 R47-4 上调：三份实现 + 键释放 + 诊断）。
 > **版本**：`v0.47.0`（若采纳 U-4 A）。

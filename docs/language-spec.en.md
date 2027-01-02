@@ -4583,7 +4583,7 @@ and variable binding; generic ADTs are supported since `v1-PH-2` S6 (see "S6 Gen
 guards are completed since `v1-PH-2` S5 (see "S5 Pattern Extension"). Expression-form `match` is
 completed by LANG-29 S4 / B5 (see below), and the statement form and its spelling are unchanged.
 Literal, nested, and struct patterns are completed since `v1-PH-2` S4; criteria are in the
-"S4 Pattern Extension" subsection and [adt-patterns（中文）](design/adt-patterns.md).
+"S4 Pattern Extension" subsection and [adt-patterns（中文）](https://github.com/samxxu/ct-governance/blob/main/docs/design/adt-patterns.md).
 
 ### Syntax (Frozen)
 
@@ -4655,7 +4655,7 @@ int area(Shape s)
 
 On top of existing variant patterns, three more pattern kinds are added; or / guards are in the
 next subsection "S5 Pattern Extension". The full design is in
-[adt-patterns（中文）](design/adt-patterns.md).
+[adt-patterns（中文）](https://github.com/samxxu/ct-governance/blob/main/docs/design/adt-patterns.md).
 
 ```
 pattern      := '_' | binder | INT | CHAR
@@ -4699,7 +4699,7 @@ field-pattern := IDENT ':' pattern | IDENT | '..'
   `duplicate match arm for variant 'T.V'`; a literally identical complete pattern reports
   `duplicate match arm pattern '<sig>'`.
 - **Diagnostic positions**: all pattern errors give `file:line:col: error:` at the pattern's start
-  token; the text list is in [adt-patterns（中文）](design/adt-patterns.md) §5.
+  token; the text list is in [adt-patterns（中文）](https://github.com/samxxu/ct-governance/blob/main/docs/design/adt-patterns.md) §5.
 - **Emission**: top-level variant tags are still decided by an if/else chain; nested variants
   append `<path>.tag == k`, and literals and struct fields append `<path> == value`. A statement
   `match` with a non-ADT subject declares `%s __ct_matchN` (the subject's C type, with `*` for
@@ -4710,7 +4710,7 @@ field-pattern := IDENT ':' pattern | IDENT | '..'
 ### S5 Pattern Extension (or and Guards)
 
 On top of S4's three pattern kinds, add **or patterns** `A | B` and **guards**
-`pattern if expr`; criteria are in [adt-patterns §9（中文）](design/adt-patterns.md).
+`pattern if expr`; criteria are in [adt-patterns §9（中文）](https://github.com/samxxu/ct-governance/blob/main/docs/design/adt-patterns.md).
 
 ```
 pattern      := pattern-atom ('|' pattern-atom)*
@@ -5456,7 +5456,7 @@ and runtime keys, string-to-field mapping tables, and other operator overloads.
 > **Status: frozen (v1.2): ARCH drafted 2026-11-28, EDITOR signed off 2026-11-28.** The semantic
 > authority is [D-034（中文）](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-034.md); implementation shape, diagnostic placement, and
 > fixture naming are in
-> [i2-implementation-notes（中文）](design/i2-implementation-notes.md). Phase one (read-only)
+> [i2-implementation-notes（中文）](https://github.com/samxxu/ct-governance/blob/main/docs/design/i2-implementation-notes.md). Phase one (read-only)
 > corresponds to `E-V3-9e`, and phase two (write) to `E-V3-9f`; both phases land in v1.2.
 
 **`index` is a context modifier, not a reserved word.** It is recognized in exactly one

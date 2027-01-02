@@ -72,4 +72,4 @@
 - [探针 `test/ast/lang31_const_key.sh`](../../test/ast/lang31_const_key.sh)、
   [样例 `examples/70_const_key_fold`](../../examples/70_const_key_fold)
 - [s10 队列 Q-12](../phases/v1-PH-2/s10-closeout.md#12-收口后队列2026-11-28)
-- [I2-C1](../design/i2-interface-subscript-construction.md)（共用 D-028 解析表，接口值路径另立）
+- [I2-C1](https://github.com/samxxu/ct-governance/blob/main/docs/design/i2-interface-subscript-construction.md)（共用 D-028 解析表，接口值路径另立）

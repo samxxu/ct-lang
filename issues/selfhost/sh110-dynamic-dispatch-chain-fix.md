@@ -118,7 +118,7 @@ README §0.1 三断点闭环）；负责人 DEV；High。开工前先按本条�
 
 ## 处置（DEV，2026-11-23）：判据卡与红证
 
-**判据卡**：[docs/design/sh110-dispatch-chain.md](../../docs/design/sh110-dispatch-chain.md) 先落库，钉住求值顺序、临时值
+**判据卡**：[docs/design/sh110-dispatch-chain.md](https://github.com/samxxu/ct-governance/blob/main/docs/design/sh110-dispatch-chain.md) 先落库，钉住求值顺序、临时值
 生命周期与可物化接收者形态（值/指针/接口可物化；数组/函数指针仍硬错）。
 
 **红证（`baseline: a0ce8ef1`）。** 用该提交重建的 ct-ast 跑新探针：

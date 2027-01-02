@@ -15,7 +15,7 @@
 > 「D32」实出自 [v0-PH-9 卡](../phases/v0-PH-9/card.md)「节点形状（D32）」与 phase9-review——
 > antigravity 两份文档同样把 D-032 误引为 arena 布局契约。
 > ③ §5.2 引文成立：[dogfooding.md L42](https://github.com/samxxu/ct-governance/blob/main/docs/planning/dogfooding.md#L42) 与
-> [s8b-remaining-construction.md](../design/s8b-remaining-construction.md#L14) 均写明
+> [s8b-remaining-construction.md](https://github.com/samxxu/ct-governance/blob/main/docs/design/s8b-remaining-construction.md#L14) 均写明
 > 「节点池 `kind` 不改 ADT（D32 布局契约不动）」。
 
 ## 1. 底线结论
@@ -114,7 +114,7 @@ match ((NodeKind){ .tag = k }) {
 
 ### 5.2 政策：一条立足在薄弱锚点上的非目标
 - [dogfooding.md §2 D4 / §4](https://github.com/samxxu/ct-governance/blob/main/docs/planning/dogfooding.md#L42) 与
-  [s8b-remaining-construction.md](../design/s8b-remaining-construction.md#L14) 写明：
+  [s8b-remaining-construction.md](https://github.com/samxxu/ct-governance/blob/main/docs/design/s8b-remaining-construction.md#L14) 写明：
   「节点池 `kind` 不改 ADT（D32 布局契约不动）」。
 - 「D32」不是 `D-xxx` 决策（[D-032](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-032.md) 讲的是 C 边界 manifest）。
   它上溯到一个 phase-9 评审项（「节点表示（D32）：struct Node 池 + kind」，见
@@ -131,7 +131,7 @@ match ((NodeKind){ .tag = k }) {
 
 ### 5.4 验收机制奖励微替换
 每个切片必须保持用户语料 C 逐字节不变、过两轮 seed 不动点、重钉 `p85`/`p88` 与 emit 尺寸预算、
-每切片只动一个域。此前的分析（[2026-11-30-selfhost-dogfooding-analysis.md §4.1](../design/2026-11-30-selfhost-dogfooding-analysis.md)）
+每切片只动一个域。此前的分析（[2026-11-30-selfhost-dogfooding-analysis.md §4.1](https://github.com/samxxu/ct-governance/blob/main/docs/design/2026-11-30-selfhost-dogfooding-analysis.md)）
 对容器与字符串得出过同样结论：「口径问题，不是执行问题」。载荷 ADT 会改结构布局、触及约 1,100 处
 `.a/.b` 访问。在这些规则下它几乎不可能过闸。
 
