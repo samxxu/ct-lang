@@ -1929,3 +1929,30 @@ p88 9/0、`g0`/`g1`/`g6`/`g8`）见各报告对应章节，本节不复述原始
   d2-tags B=7 C=10、ADT/trait-name 绿）；`g0/g1/g2/g4/g5/g6/g7/g8/g9` 全绿；`fmt-lock` OK；
   `ws-scope --task SH126-S11-GB3 --range 40549facb..HEAD` OK（W1，57 changed，2 module-owned）；
   `lang73_census --check-expected` OK（25 rows）。池剩余 grammar `fixed_buf=7 / array_field=12`（19）。
+
+## S11 fixed_buf/array_field 池 GB4（ExprTypeText/StmtMatch/StmtSwitch/StmtLoop，2027-01-02，D-119/D-136）
+
+- 范围：`ExprTypeText.type.ct` 6 处（`tnorm_text` / `tbase_text` / `subst_tparam_text`
+  各一处 `char one[2]`，每处 fixed_buf+array_field 双命中）+ `StmtMatch.type.ct` 2 处
+  （`MatchArmNs::pat_int_base` 的 `char buf[256]` 双命中）+ `StmtSwitch.type.ct` 2 处
+  （`parse_switch_body` 的 `long case_lo[64]` / `case_hi[64]`）+ `StmtLoop.type.ct` 1 处
+  （`parse_loop` 的 `int bounds[2]`）= **11 处**清零。`one` 改 `Vec<char>`
+  （`at(0)` 传 C 写口、`set(1,0)` 保 NUL）；`buf` 改 `Vec<char>`（保留 256 截断口径、
+  改名读取走 `at(0)`，折叠循环改 `get`/`set`）；`case_lo/hi` 改 `Vec<long>`、
+  `bounds` 改 `Vec<int>`（读写走 `get`/`set`，保留 `ncase < 64` 口径）。行为不变。
+- 切片红→绿（3 片，≤5 命中/片；阈值 11→7→3→0）：
+  `f96756159`→`46e4ad851`（切片1 4 命中：ExprTypeText tnorm/tbase）、
+  `146f42dc5`→`c454183dd`（切片2 4 命中：ExprTypeText subst + StmtMatch buf）、
+  `524220715`→`d4c866394`（切片3 3 命中：StmtSwitch case_lo/hi + StmtLoop bounds）。
+- 夹具：`test/gates/s11_grammar_fixedbuf.sh` 目标集扩为 GB1..GB4（新增 ExprTypeText/
+  StmtMatch/StmtSwitch/StmtLoop）；终态 → `OK (GB1..GB4 fixed_buf/array_field=0 <= 0)`。
+- seed：`bash selfhost/gen-seed.sh` 重签 130 `.c` + 133 `.h` / 158987 行（`ddccd8e11`，
+  较上版 +199）；`bash selfhost/check-seed.sh` → OK（两轮逐字节一致，负例全过）。
+- p88：`emitted_after` 144363→144549（`48cb811e4`）；`bash test/ast/p88_metrics.sh /tmp/ctseed4`
+  → 9 passed / 0 failed。
+- 行为：`p38_probe.sh`、`p70_return.sh`、`p84_match.sh`、`l29b5_match_expr.sh` 全绿；
+  `sh195_d3_named_output.sh` → 3 golden corpora byte-identical。
+- 门禁：`tools/check.sh ratchets` 全绿（charstr 6816、libc strcmp=216 snprintf=0 realloc=17、
+  d2-tags B=7 C=10、ADT/trait-name 绿）；`ws-scope --task SH126-S11-GB4 --range 0b653e368..HEAD`
+  OK（W1，70 changed，4 module-owned）；`lang73_census --check-expected` OK（25 rows，未涉 `.h.ct` 行数）。
+  池剩余 grammar `fixed_buf=3 / array_field=5`（8）。
