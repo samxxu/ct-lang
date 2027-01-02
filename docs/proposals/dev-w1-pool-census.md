@@ -59,3 +59,30 @@ dogfood 棘轮视角（`python3 tools/dogfood_metrics.py --print-main`，只列 
 ## 5 实测版本
 
 仓库 HEAD `dfe724268`，Ct `v1.9.0`，Debian 12.15，`ctlang-dev-loop-W1.service`（systemd）。
+
+## 6 附录：`fixed_buf` / `array_field` 文件级分布（可直接按 D-119 分片）
+
+口径：用 `tools/dogfood_metrics.py` 的同一套正则与 `strip_comments_and_literals`
+（注释/字符串内的命中不计）。缓存总量与 `--print-main` 的 grammar 行一致（14 / 43）：
+
+| 文件 | fixed_buf | array_field | 小计 |
+| --- | --- | --- | --- |
+| `grammar/StmtCore.type.ct` | 1 | 15 | 16 |
+| `grammar/ExprCore.type.ct` | 0 | 7 | 7 |
+| `grammar/Expr.h.ct` | 2 | 4 | 6 |
+| `grammar/ExprTypeText.type.ct` | 3 | 3 | 6 |
+| `grammar/Stmt.h.ct` | 2 | 3 | 5 |
+| `grammar/CallSite.type.ct` | 1 | 3 | 4 |
+| `grammar/ExprPure.type.ct` | 1 | 1 | 2 |
+| `grammar/ExprTypeParse.type.ct` | 1 | 1 | 2 |
+| `grammar/MapBuild.h.ct` | 1 | 1 | 2 |
+| `grammar/ParseSupport.h.ct` | 1 | 1 | 2 |
+| `grammar/StmtMatch.type.ct` | 1 | 1 | 2 |
+| `grammar/StmtSwitch.type.ct` | 0 | 2 | 2 |
+| `grammar/StmtLoop.type.ct` | 0 | 1 | 1 |
+| **合计** | **14** | **43** | **57** |
+
+按 D-119「同文件同宿主 ≤5 条/片」切，57 处约 **12 片**（`StmtCore` 16 处拆 4 片、
+`ExprCore` 7 处拆 2 片，其余每文件 1 片）。以上仅为分片测算，是否立卡/入队由规划线决定。
+
+`lex` / `ast` 两域该两项均为 0，无需分片。
