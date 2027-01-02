@@ -60,7 +60,7 @@ SH195-D3S-SYMSEM	issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md	strcmp→S
 SH195-D3S-PKGCLI	issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md	strcmp→Str::eq：pkg 111 + cli 74 处	01-02起（随批）	FMT-LOCK2	0	low	W6
 SH195-D3S-IR	issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md	strcmp→Str::eq：tir 54 + lir 54 处	01-02起（随批）	FMT-LOCK2	0	low	W3
 SH195-D3S-MISC	issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md	strcmp→Str::eq：source 3 + lib/core 6 处 + 全池收口核账（1,272 vs SH-194 基线 1,442 差额登记）	01-02起（随批）	FMT-LOCK2	1	low	multi
-SH195-D4A2-EMIT-A	issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md	D4a2 余量：emit 簇前半（07:35 普查 258 处之前半，约 130 处；判定链口径逐链甄别，非判定链登记跳过；≤5 链/片红→绿、seed 两轮逐字节）	01-02起（随批）	FMT-LOCK2	0	low	W4
+SH195-D4A2-EMIT-A	issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md	D4a2 余量：emit 簇前半（07:35 普查 258 处之前半，约 130 处；判定链口径逐链甄别，非判定链登记跳过；≤5 链/片红→绿、seed 两轮逐字节）	01-02起（随批）	FMT-LOCK2	1	low	W4
 SH195-D4A2-EMIT-B	issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md	D4a2 余量：emit 簇后半（约 130 处，同上口径）	01-02起（随批）	SH195-D4A2-EMIT-A	0	low	W4
 SH195-D4A2-BUILD	issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md	D4a2 余量：build 簇 48 处（同上口径）	01-02起（随批）	FMT-LOCK2	0	low	W4
 SH195-D4A2-GRAMMAR	issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md	D4a2 余量：grammar 余簇 121 + lex 3 处（07:35 普查；云端席 W1 续粮；同 D4a 口径）	01-02起（随批）	FMT-LOCK2	1	low	W1
