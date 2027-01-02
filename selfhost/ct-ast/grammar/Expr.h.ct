@@ -1746,7 +1746,7 @@ impl ExprConvertOps for ExprConvert {
     {
         struct Expr *h_expr = self->e;
         const char *fts[16];
-        int anns[16];
+        Vec<int> anns;
         const char *at = "";
         const char *ak;
         const char *fk;
@@ -1766,14 +1766,14 @@ impl ExprConvertOps for ExprConvert {
                 for (k = 0; k < np && k < 16; k++) {
                 struct FnRegistry *w11_fns_42 = h_expr->wire.sym->fns();
                     fts[k] = w11_fns_42->fn_ptype(a, k);
-                    anns[k] = (int)(unsigned char)w11_fns_42->fn_pann(a, k);
+                    anns.set(k, (int)(unsigned char)w11_fns_42->fn_pann(a, k));
                 }
             }
             1 if a >= 0 && b >= 0 => {
                 np = h_expr->wire.sym->adt()->traits[a].m[b].nparams;
                 for (k = 0; k < np && k < 16; k++) {
                     fts[k] = h_expr->wire.sym->adt()->traits[a].m[b].type_at(k);
-                    anns[k] = h_expr->wire.sym->adt()->traits[a].m[b].ann_at(k);
+                    anns.set(k, h_expr->wire.sym->adt()->traits[a].m[b].ann_at(k));
                 }
             }
             2 => {
@@ -1785,14 +1785,14 @@ impl ExprConvertOps for ExprConvert {
                        element type. The owning-formal test below must read the
                        substituted type, or `push("x".to_string())` never gets the
                        argument temporary that releases the String. */
-                    anns[np] = (int)(unsigned char)(*h_expr->wire.arena->node(pi)).aux;
+                    anns.set(np, (int)(unsigned char)(*h_expr->wire.arena->node(pi)).aux);
                     if (ibase && ftr && ftr[0]) {
                         const char *sub = h_expr->slices.instantiate->inst_subst_type_text(ibase, ftr);
                         if (sub && sub[0] && !Str::eq(Str::from_char_str(sub), Str::from_char_str(ftr))) {
                             ftr = sub;
                             /* bit 8: the formal was a substituted type
                                parameter (SH-151); bits 0-7 keep `aux`. */
-                            anns[np] |= 0x100;
+                            anns.set(np, anns.get(np) | 0x100);
                         }
                     }
                     fts[np] = ftr;
@@ -1816,8 +1816,8 @@ impl ExprConvertOps for ExprConvert {
         while (cur > 0 && k < np && k < 16) {
             int nxt = (*h_expr->wire.arena->node(cur)).next;
             const char *ft = fts[k];
-            int was_inst = (anns[k] & 0x100) != 0;
-            int ann = anns[k] & 0xff;
+            int was_inst = (anns.get(k) & 0x100) != 0;
+            int ann = anns.get(k) & 0xff;
             int do_conv = 0;
 
             /* only `out`; a pointer spelling, an interface target and the owning
@@ -1962,7 +1962,7 @@ impl ExprConvertOps for ExprConvert {
     {
         struct Expr *h_expr = self->e;
         const char *fts[16];
-        int anns[16];
+        Vec<int> anns;
         int cur, prev, next, k, np, pi, head;
 
         np = 0;
@@ -1973,20 +1973,20 @@ impl ExprConvertOps for ExprConvert {
             for (k = 0; k < np && k < 16; k++) {
             struct FnRegistry *w11_fns_46 = h_expr->wire.sym->fns();
                 fts[k] = w11_fns_46->fn_ptype(a, k);
-                anns[k] = (int)(unsigned char)w11_fns_46->fn_pann(a, k);
+                anns.set(k, (int)(unsigned char)w11_fns_46->fn_pann(a, k));
             }
         }
             1 if kind == 1 && a >= 0 && b >= 0 => {
             np = h_expr->wire.sym->adt()->traits[a].m[b].nparams;
             for (k = 0; k < np && k < 16; k++) {
                 fts[k] = h_expr->wire.sym->adt()->traits[a].m[b].type_at(k);
-                anns[k] = h_expr->wire.sym->adt()->traits[a].m[b].ann_at(k);
+                anns.set(k, h_expr->wire.sym->adt()->traits[a].m[b].ann_at(k));
             }
         }
             1 if kind == 2 => {
             for (pi = a; pi > 0 && np < 16; pi = (*h_expr->wire.arena->node(pi)).next) {
                 fts[np] = (*h_expr->wire.arena->node(pi)).text;
-                anns[np] = (int)(unsigned char)(*h_expr->wire.arena->node(pi)).aux;
+                anns.set(np, (int)(unsigned char)(*h_expr->wire.arena->node(pi)).aux);
                 np++;
             }
         }
@@ -2012,7 +2012,7 @@ impl ExprConvertOps for ExprConvert {
                    The view half below only fills the by-value `Str` slot. */
                 if (h_expr->slices.types->lit_coerce(ft, cur) != 0) return -1;
                 if ((*h_expr->wire.arena->node(cur)).kind != N_STR
-                    && anns[k] != 2 && anns[k] != 3
+                    && anns.get(k) != 2 && anns.get(k) != 3
                     && ExprNs::strview_type_is(ft, "Str")) {
                     const char *at = "";
                     int mi;
@@ -5980,19 +5980,17 @@ impl ExprPostfixTailOps for ExprPostfix {
             if (h_expr->wire.sup->ps_expr_type_text( n, &rty) == 0) {
                 const char *rp = rty;
                 size_t rn;
-                char rb[64];
                 while (*rp == ' ' || *rp == '\t') rp++;
                 if (strncmp(rp, "struct ", 7) == 0) rp += 7;
                 rn = strlen(rp);
                 while (rn > 0 && (rp[rn - 1] == ' ' || rp[rn - 1] == '\t'))
                     rn--;
-                if (rn > 0 && rn < sizeof rb
+                if (rn > 0 && rn < 64
                     && memchr(rp, '*', rn) == 0) {
-                    memcpy(rb, rp, rn);
-                    rb[rn] = 0;
-                    if (Str::eq(Str::from_char_str(rb), Str::from_char_str("String")) || Str::eq(Str::from_char_str(rb), Str::from_char_str("Str"))
-                        || Str::eq(Str::from_char_str(rb), Str::from_char_str("U16String"))
-                        || Str::eq(Str::from_char_str(rb), Str::from_char_str("U16Str")))
+                    Str tyv = Str::from_bytes(rp, (int)rn);
+                    if (Str::eq(tyv, Str::from_char_str("String")) || Str::eq(tyv, Str::from_char_str("Str"))
+                        || Str::eq(tyv, Str::from_char_str("U16String"))
+                        || Str::eq(tyv, Str::from_char_str("U16Str")))
                         return diag::DiagBanner::sem_error(source::PosNs::new(mline, mcol),
                             "'.ptr' is a raw implementation field; use s[i] / .data[i] or to_char_str(buf, cap)",
                             PsUtilNs::path());

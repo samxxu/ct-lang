@@ -180,7 +180,7 @@ pub trait StmtOwnOps {
 pub trait StmtBraceOps {
     int parse_vec_brace_init(const char *elem, const char *iname);
     int map_decode_str_text(int n, const char **out);
-    int map_dup_key(int *keys, int count, int n, const char **disp, int *first);
+    int map_dup_key(Vec<int> *keys, int count, int n, const char **disp, int *first);
     int parse_map_brace_init(const char *entry, const char *iname, const char *ktype, const char *vtype);
 }
 pub trait StmtAssignOps {
@@ -1358,7 +1358,7 @@ impl StmtBraceOps for StmtBrace {
         source::TextNs::release(&buf, &cap);
         return 0;
     }
-    int map_dup_key(int *keys, int count, int n, const char **disp, int *first)
+    int map_dup_key(Vec<int> *keys, int count, int n, const char **disp, int *first)
     {
         struct Stmt *h_e = self->e;
                    struct ParseCtx *w11_ctx_129 = h_e->wire.sym->ctx();
@@ -1424,7 +1424,7 @@ impl StmtBraceOps for StmtBrace {
     {
         struct Stmt *h_e = self->e;
         int e, head, tail, count, line, col;
-        int keys[1024];
+        Vec<int> keys;
 
         line = h_e->wire.stream.line();
         col = h_e->wire.stream.tokstart() - h_e->wire.stream.lstart() + 1;
@@ -1460,13 +1460,13 @@ impl StmtBraceOps for StmtBrace {
             {
                 const char *dupdisp;
                 int firstline = 0;
-                if (self->map_dup_key(keys, count, k, &dupdisp, &firstline))
+                if (self->map_dup_key(&keys, count, k, &dupdisp, &firstline))
                     return diag::DiagBanner::sem_error(source::PosNs::new(kline, kcol),
                         source::ct_scratch_fmt(
                             "duplicate key '%s' in a Map initializer (first at line %d)",
                             dupdisp, firstline), PsUtilNs::path());
             }
-            if (count < 1024) keys[count] = k;
+            if (count < 1024) keys.set(count, k);
             if (h_e->wire.sup->ps_expect( ":") != 0) return -1;
             if (h_e->wire.stream.peek() == T_PUNCT && h_e->wire.stream.tok_is("{"))
                 return diag::DiagBanner::sem_error(source::PosNs::new(h_e->wire.stream.line(), h_e->wire.stream.tokstart() - h_e->wire.stream.lstart() + 1),
