@@ -3359,12 +3359,16 @@ impl CNameOps for CNameTable {
             if (e == 0) break;
             r = &self->owner->cnames.cnames[e - 1];
             if (!Str::eq(Str::from_char_str(r->cname), Str::from_char_str(cname)) || r->space != space) continue;
-            if (r->unit == self->owner->scope.cur_unit) {
-                if (Str::eq(Str::from_char_str(r->src), Str::from_char_str(src))) return 0;     /* same declaration again */
-            } else if (r->linkage == 0 && linkage == 0) {
-                if (Str::eq(Str::from_char_str(r->src), Str::from_char_str(src))) return 0;     /* one source, many units */
-            } else {
-                continue;                                   /* one side is unit-local */
+            match (1) {
+                1 if r->unit == self->owner->scope.cur_unit => {
+                    if (Str::eq(Str::from_char_str(r->src), Str::from_char_str(src))) return 0;     /* same declaration again */
+                }
+                1 if r->linkage == 0 && linkage == 0 => {
+                    if (Str::eq(Str::from_char_str(r->src), Str::from_char_str(src))) return 0;     /* one source, many units */
+                }
+                _ => {
+                    continue;                                   /* one side is unit-local */
+                }
             }
             base = strrchr(r->file, '/');
             base = base ? base + 1 : r->file;
@@ -3672,19 +3676,23 @@ impl TypeAliasOps for AliasExport {
                 while (text[i] && (isalnum((unsigned char)text[i]) || text[i] == '_')) i++;
                 tok = source::InternNs::intern_len(text + start, i - start);
                 if (!tok) goto oom;
-                if (after_tag) {
-                    after_tag = 0;
-                    if (source::TextNs::cat(&buf, &cap, tok) != 0) goto toolong;
-                } else if (Str::eq(Str::from_char_str(tok), Str::from_char_str("struct")) || Str::eq(Str::from_char_str(tok), Str::from_char_str("enum"))
-                           || Str::eq(Str::from_char_str(tok), Str::from_char_str("union"))) {
-                    after_tag = 1;
-                    if (source::TextNs::cat(&buf, &cap, tok) != 0) goto toolong;
-                } else {
-                    if (self->expand_type_alias_text(tok, &rep) != 0) {
-                        source::TextNs::release(&buf, &cap);
-                        return -1;
+                match (1) {
+                    1 if after_tag => {
+                        after_tag = 0;
+                        if (source::TextNs::cat(&buf, &cap, tok) != 0) goto toolong;
                     }
-                    if (source::TextNs::cat(&buf, &cap, rep) != 0) goto toolong;
+                    1 if Str::eq(Str::from_char_str(tok), Str::from_char_str("struct")) || Str::eq(Str::from_char_str(tok), Str::from_char_str("enum"))
+                           || Str::eq(Str::from_char_str(tok), Str::from_char_str("union")) => {
+                        after_tag = 1;
+                        if (source::TextNs::cat(&buf, &cap, tok) != 0) goto toolong;
+                    }
+                    _ => {
+                        if (self->expand_type_alias_text(tok, &rep) != 0) {
+                            source::TextNs::release(&buf, &cap);
+                            return -1;
+                        }
+                        if (source::TextNs::cat(&buf, &cap, rep) != 0) goto toolong;
+                    }
                 }
                 continue;
             }

@@ -305,8 +305,11 @@ methods TypeTextNs {
         int i;
 
         p = host;
-        if (strncmp(p, "struct ", 7) == 0) p += 7;
-        else if (strncmp(p, "union ", 6) == 0) p += 6;
+        match (1) {
+            1 if strncmp(p, "struct ", 7) == 0 => { p += 7; }
+            1 if strncmp(p, "union ", 6) == 0 => { p += 6; }
+            _ => { }
+        }
         i = 0;
         while (*p && *p != '<' && *p != ' ' && *p != '*' && i + 1 < cap) {
             out[i] = *p;
@@ -516,10 +519,13 @@ methods TypeInstNs {
         gt = lt;
         depth = 0;
         for (; *gt; gt++) {
-            if (*gt == '<') depth++;
-            else if (*gt == '>') {
-                depth--;
-                if (depth == 0) break;
+            match (1) {
+                1 if *gt == '<' => { depth++; }
+                1 if *gt == '>' => {
+                    depth--;
+                    if (depth == 0) break;
+                }
+                _ => { }
             }
         }
         if (!*gt) return -1;
@@ -546,8 +552,11 @@ methods TypeInstNs {
                     b = a;
                     continue;
                 }
-                if (*b == '<') depth++;
-                else if (*b == '>') depth--;
+                match (1) {
+                    1 if *b == '<' => { depth++; }
+                    1 if *b == '>' => { depth--; }
+                    _ => { }
+                }
                 b++;
             }
         }
