@@ -204,47 +204,50 @@ impl StmtControl for StmtControlHost {
             return self->e->wire.sup->ps_fail_at( self->e->slices.control->gotos.at(0)->line,
                 "a goto cannot cross an owning String scope; restructure the code or release() explicitly");
         for (i = 0; i < self->e->slices.control->ngotos; i++) {
-            int li = self->e->slices.switch_->label_find(self->e->slices.control->gotos.at(i)->name);
+            struct LabelRow *grow = self->e->slices.control->gotos.at(i);
+            struct LabelRow *lrow;
+            int li = self->e->slices.switch_->label_find(grow->name);
             if (li < 0)
-                return self->e->wire.sup->ps_fail_at( self->e->slices.control->gotos.at(i)->line,
+                return self->e->wire.sup->ps_fail_at( grow->line,
                     source::ct_scratch_fmt("label '%s' is not defined",
-                                             self->e->slices.control->gotos.at(i)->name));
+                                             grow->name));
+            lrow = self->e->slices.control->labels.at(li);
             /* Only a path element below the label/goto LCA is a block boundary
                the jump actually crosses. A defer on an ancestor common to both
                sides is not crossed. */
-            gd = self->e->slices.control->gotos.at(i)->depth;
-            ld = self->e->slices.control->labels.at(li)->depth;
+            gd = grow->depth;
+            ld = lrow->depth;
             k = 0;
             while (k < gd && k < ld
-                   && self->e->slices.control->gotos.at(i)->path[k] == self->e->slices.control->labels.at(li)->path[k]) k++;
+                   && grow->path.get(k) == lrow->path.get(k)) k++;
             for (j = k; j < gd; j++)
-                if (self->e->slices.control->gotos.at(i)->has[j]) {
+                if (grow->has.get(j)) {
                     int b, flags = 0;
                     for (b = 0; b < 256; b++)
-                        if (self->e->slices.defer->defer_ids[b] == self->e->slices.control->gotos.at(i)->path[j])
+                        if (self->e->slices.defer->defer_ids[b] == grow->path.get(j))
                             flags = self->e->slices.defer->defer_block_err[b];
                     if ((flags & 1) != 0)
-                        return self->e->wire.sup->ps_fail_at( self->e->slices.control->gotos.at(i)->line,
+                        return self->e->wire.sup->ps_fail_at( grow->line,
                             "a goto cannot cross a block with errdefer");
                     if ((flags & 2) != 0)
-                        return self->e->wire.sup->ps_fail_at( self->e->slices.control->gotos.at(i)->line,
+                        return self->e->wire.sup->ps_fail_at( grow->line,
                             "a goto cannot cross a block with own");
-                    return self->e->wire.sup->ps_fail_at( self->e->slices.control->gotos.at(i)->line,
+                    return self->e->wire.sup->ps_fail_at( grow->line,
                         "a goto cannot cross a block with defer");
                 }
             for (j = k; j < ld; j++)
-                if (self->e->slices.control->labels.at(li)->has[j]) {
+                if (lrow->has.get(j)) {
                     int b, flags = 0;
                     for (b = 0; b < 256; b++)
-                        if (self->e->slices.defer->defer_ids[b] == self->e->slices.control->labels.at(li)->path[j])
+                        if (self->e->slices.defer->defer_ids[b] == lrow->path.get(j))
                             flags = self->e->slices.defer->defer_block_err[b];
                     if ((flags & 1) != 0)
-                        return self->e->wire.sup->ps_fail_at( self->e->slices.control->gotos.at(i)->line,
+                        return self->e->wire.sup->ps_fail_at( grow->line,
                             "a goto cannot cross a block with errdefer");
                     if ((flags & 2) != 0)
-                        return self->e->wire.sup->ps_fail_at( self->e->slices.control->gotos.at(i)->line,
+                        return self->e->wire.sup->ps_fail_at( grow->line,
                             "a goto cannot cross a block with own");
-                    return self->e->wire.sup->ps_fail_at( self->e->slices.control->gotos.at(i)->line,
+                    return self->e->wire.sup->ps_fail_at( grow->line,
                         "a goto cannot cross a block with defer");
                 }
         }

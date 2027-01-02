@@ -327,12 +327,12 @@ impl StmtDeferOps for StmtDefer {
         for (i = 0; i < self->e->slices.control->nlabels; i++) {
             struct LabelRow *row = self->e->slices.control->labels.at(i);
             for (j = 0; j < row->depth; j++)
-                if (row->path[j] == id) row->has[j] = 1;
+                if (row->path.get(j) == id) row->has.set(j, 1);
         }
         for (i = 0; i < self->e->slices.control->ngotos; i++) {
             struct LabelRow *row = self->e->slices.control->gotos.at(i);
             for (j = 0; j < row->depth; j++)
-                if (row->path[j] == id) row->has[j] = 1;
+                if (row->path.get(j) == id) row->has.set(j, 1);
         }
         return 0;
     }

@@ -3011,10 +3011,10 @@ impl StmtOps for Stmt {
                 return self->wire.sup->ps_fail( "match expressions are nested too deeply");
             }
             self->slices.match->yield_depth = self->slices.match->yield_depth + 1;
-            self->slices.match->yield_expr[self->slices.match->yield_depth - 1] = -1;
+            self->slices.match->yield_expr.set(self->slices.match->yield_depth - 1, -1);
             self->slices.match->yield_count[self->slices.match->yield_depth - 1] = 0;
-            self->slices.match->yield_line[self->slices.match->yield_depth - 1] = 0;
-            self->slices.match->yield_col[self->slices.match->yield_depth - 1] = 0;
+            self->slices.match->yield_line.set(self->slices.match->yield_depth - 1, 0);
+            self->slices.match->yield_col.set(self->slices.match->yield_depth - 1, 0);
         }
 
         if (self->wire.sup->ps_expect( "{") != 0) return -1;
@@ -3107,10 +3107,10 @@ impl StmtOps for Stmt {
                     self->slices.match->yield_depth = save_yield_depth;
                     return -1;
                 }
-                self->slices.match->yield_expr[dep] = ye;
+                self->slices.match->yield_expr.set(dep, ye);
                 self->slices.match->yield_count[dep] = 1;
-                self->slices.match->yield_line[dep] = yl;
-                self->slices.match->yield_col[dep] = yc;
+                self->slices.match->yield_line.set(dep, yl);
+                self->slices.match->yield_col.set(dep, yc);
                 /* the arm's locals are in scope right here; the type pass
                    cannot see them after the block closes */
                 {
@@ -3210,9 +3210,9 @@ impl StmtOps for Stmt {
         self->slices.defer->ndefer_blocks = self->slices.defer->ndefer_blocks - 1;
         if (arm_here) {
             int dep = self->slices.match->yield_depth - 1;
-            self->slices.match->last_yield_expr = self->slices.match->yield_expr[dep];
-            self->slices.match->last_yield_line = self->slices.match->yield_line[dep];
-            self->slices.match->last_yield_col = self->slices.match->yield_col[dep];
+            self->slices.match->last_yield_expr = self->slices.match->yield_expr.get(dep);
+            self->slices.match->last_yield_line = self->slices.match->yield_line.get(dep);
+            self->slices.match->last_yield_col = self->slices.match->yield_col.get(dep);
             self->slices.match->last_yield_count = self->slices.match->yield_count[dep];
             self->slices.match->last_yield_type = self->slices.match->yield_type[dep];
             self->slices.match->yield_depth = self->slices.match->yield_depth - 1;

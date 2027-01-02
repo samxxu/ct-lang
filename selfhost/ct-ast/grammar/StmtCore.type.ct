@@ -212,8 +212,8 @@ pub struct LabelRow {
     const char *name;
     int  line;
     int  depth;
-    int  path[256];
-    char has[256];
+    Vec<int> path;
+    Vec<int> has;
 }
 
 /* R3-3: the six statement-family host records. Declared here so every
@@ -295,9 +295,9 @@ pub struct StmtMatchHost {
     int  match_arm_pending;
     int  in_match_arm;
     int  yield_depth;
-    int  yield_expr[16];
-    int  yield_line[16];
-    int  yield_col[16];
+    Vec<int> yield_expr;
+    Vec<int> yield_line;
+    Vec<int> yield_col;
     int  yield_count[16];
     const char *yield_type[16];
     const char *last_yield_type;

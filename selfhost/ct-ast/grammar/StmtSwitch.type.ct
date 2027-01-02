@@ -490,8 +490,8 @@ impl StmtSwitch for StmtSwitchHost {
             row->line = line;
             row->depth = self->e->slices.defer->ndefer_blocks;
             for (i = 0; i < self->e->slices.defer->ndefer_blocks; i++) {
-                row->path[i] = self->e->slices.defer->defer_ids[i];
-                row->has[i] = 0;
+                row->path.set(i, self->e->slices.defer->defer_ids[i]);
+                row->has.set(i, 0);
             }
         }
         self->e->slices.control->nlabels = self->e->slices.control->nlabels + 1;
@@ -549,8 +549,8 @@ impl StmtSwitch for StmtSwitchHost {
             row->line = (*self->e->wire.arena->node(s)).line;
             row->depth = self->e->slices.defer->ndefer_blocks;
             for (i = 0; i < self->e->slices.defer->ndefer_blocks; i++) {
-                row->path[i] = self->e->slices.defer->defer_ids[i];
-                row->has[i] = 0;
+                row->path.set(i, self->e->slices.defer->defer_ids[i]);
+                row->has.set(i, 0);
             }
         }
         self->e->slices.control->ngotos = self->e->slices.control->ngotos + 1;
