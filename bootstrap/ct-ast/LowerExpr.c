@@ -1091,8 +1091,8 @@ static int ct_lir_LwStep_lir_LwStepOps_lw_expr_body(void *self, int teid) {
             return e;
         }
     }
-    struct tir_TExprKind _ct_match917 __attribute__((unused)) = ((struct tir_TExprKind){ .tag = t->kind });
-    switch (_ct_match917.tag) {
+    struct tir_TExprKind _ct_match922 __attribute__((unused)) = ((struct tir_TExprKind){ .tag = t->kind });
+    switch (_ct_match922.tag) {
         case 1:
             {
                 return ct_lir_LowerSession_lw_eb_literal(st, t);

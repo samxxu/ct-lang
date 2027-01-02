@@ -4698,23 +4698,27 @@ impl EmitExprKindOps for EmitExprKind {
             _ => { }
         }
         fputs(" ? ", ct_host->env.out);
-        if ((*ct_host->env.arena->node(n)).aux == 1) {
-            if (use_temp) fputs((*ct_host->env.arena->node(n)).text3, ct_host->env.out);
-            else if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
-            fprintf(ct_host->env.out, "->%s", (*ct_host->env.arena->node(n)).text);
-        } else if ((*ct_host->env.arena->node(n)).aux == 2) {
-            if (use_temp) fputs((*ct_host->env.arena->node(n)).text3, ct_host->env.out);
-            else if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
-            fputs("[", ct_host->env.out);
-            if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).b) != 0) return -1;
-            fputs("]", ct_host->env.out);
-        } else {
-            fprintf(ct_host->env.out, "%s_get(", EmitName::export_name((*ct_host->env.arena->node(n)).text));
-            if (use_temp) fputs((*ct_host->env.arena->node(n)).text3, ct_host->env.out);
-            else if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
-            fputs(", ", ct_host->env.out);
-            if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).b) != 0) return -1;
-            fputs(")", ct_host->env.out);
+        match (1) {
+            1 if (*ct_host->env.arena->node(n)).aux == 1 => {
+                if (use_temp) fputs((*ct_host->env.arena->node(n)).text3, ct_host->env.out);
+                else if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
+                fprintf(ct_host->env.out, "->%s", (*ct_host->env.arena->node(n)).text);
+            }
+            1 if (*ct_host->env.arena->node(n)).aux == 2 => {
+                if (use_temp) fputs((*ct_host->env.arena->node(n)).text3, ct_host->env.out);
+                else if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
+                fputs("[", ct_host->env.out);
+                if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).b) != 0) return -1;
+                fputs("]", ct_host->env.out);
+            }
+            _ => {
+                fprintf(ct_host->env.out, "%s_get(", EmitName::export_name((*ct_host->env.arena->node(n)).text));
+                if (use_temp) fputs((*ct_host->env.arena->node(n)).text3, ct_host->env.out);
+                else if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
+                fputs(", ", ct_host->env.out);
+                if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).b) != 0) return -1;
+                fputs(")", ct_host->env.out);
+            }
         }
         fputs(" : 0)", ct_host->env.out);
         return 0;
@@ -4816,9 +4820,11 @@ impl EmitExprKindOps for EmitExprKind {
         (void)nk;
 
 
-        if ((*ct_host->env.arena->node(n)).aux == U_NEG) fputs("(-", ct_host->env.out);
-        else if ((*ct_host->env.arena->node(n)).aux == U_BNOT) fputs("(~", ct_host->env.out);
-        else fputs("(!", ct_host->env.out);
+        match (1) {
+            1 if (*ct_host->env.arena->node(n)).aux == U_NEG => { fputs("(-", ct_host->env.out); }
+            1 if (*ct_host->env.arena->node(n)).aux == U_BNOT => { fputs("(~", ct_host->env.out); }
+            _ => { fputs("(!", ct_host->env.out); }
+        }
         if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
         fputs(")", ct_host->env.out);
         return 0;
@@ -4887,57 +4893,69 @@ impl EmitCallOps for EmitCall {
         /* aux 1: `p(args)` on a function-pointer variable; aux 2: the
            callee is an expression, `(*p)(args)`. Both spell the call the
            same way (D-7). */
-        if ((*ct_host->env.arena->node(n)).aux == 1) {
-            fprintf(ct_host->env.out, "(*%s)(", (*ct_host->env.arena->node(n)).text2);
-        } else if ((*ct_host->env.arena->node(n)).aux == 2) {
-            if (EmitWritersNs::em_postfix_base(ct_host, (*ct_host->env.arena->node(n)).b) != 0) return -1;
-            fputs("(", ct_host->env.out);
-        } else if (strcmp((*ct_host->env.arena->node(n)).text2, "_ct_elem_retain") == 0
+        match (1) {
+            1 if (*ct_host->env.arena->node(n)).aux == 1 => {
+                fprintf(ct_host->env.out, "(*%s)(", (*ct_host->env.arena->node(n)).text2);
+            }
+            1 if (*ct_host->env.arena->node(n)).aux == 2 => {
+                if (EmitWritersNs::em_postfix_base(ct_host, (*ct_host->env.arena->node(n)).b) != 0) return -1;
+                fputs("(", ct_host->env.out);
+            }
+            1 if strcmp((*ct_host->env.arena->node(n)).text2, "_ct_elem_retain") == 0
             || strcmp((*ct_host->env.arena->node(n)).text2, "__ct_elem_retain") == 0
-                   && ct_host->gen.ginst[0]) {
-            fprintf(ct_host->env.out, "%s__elem_retain(", ct_host->gen.ginst);
-        } else if (strcmp((*ct_host->env.arena->node(n)).text2, "_ct_elem_release") == 0
+                   && ct_host->gen.ginst[0] => {
+                fprintf(ct_host->env.out, "%s__elem_retain(", ct_host->gen.ginst);
+            }
+            1 if strcmp((*ct_host->env.arena->node(n)).text2, "_ct_elem_release") == 0
             || strcmp((*ct_host->env.arena->node(n)).text2, "__ct_elem_release") == 0
-                   && ct_host->gen.ginst[0]) {
-            fprintf(ct_host->env.out, "%s__elem_release(", ct_host->gen.ginst);
-        } else if (strcmp((*ct_host->env.arena->node(n)).text2, "_ct_elem2_retain") == 0
+                   && ct_host->gen.ginst[0] => {
+                fprintf(ct_host->env.out, "%s__elem_release(", ct_host->gen.ginst);
+            }
+            1 if strcmp((*ct_host->env.arena->node(n)).text2, "_ct_elem2_retain") == 0
             || strcmp((*ct_host->env.arena->node(n)).text2, "__ct_elem2_retain") == 0
-                   && ct_host->gen.ginst[0]) {
-            /* LANG-43: `Result<T, E>` binds its error-side element glue to the
-               instance's second helper pair. */
-            fprintf(ct_host->env.out, "%s__elem2_retain(", ct_host->gen.ginst);
-        } else if (strcmp((*ct_host->env.arena->node(n)).text2, "_ct_elem2_release") == 0
+                   && ct_host->gen.ginst[0] => {
+                /* LANG-43: `Result<T, E>` binds its error-side element glue to the
+                   instance's second helper pair. */
+                fprintf(ct_host->env.out, "%s__elem2_retain(", ct_host->gen.ginst);
+            }
+            1 if strcmp((*ct_host->env.arena->node(n)).text2, "_ct_elem2_release") == 0
             || strcmp((*ct_host->env.arena->node(n)).text2, "__ct_elem2_release") == 0
-                   && ct_host->gen.ginst[0]) {
-            fprintf(ct_host->env.out, "%s__elem2_release(", ct_host->gen.ginst);
-        } else if (strcmp((*ct_host->env.arena->node(n)).text2, "_ct_Box_payload_release") == 0
+                   && ct_host->gen.ginst[0] => {
+                fprintf(ct_host->env.out, "%s__elem2_release(", ct_host->gen.ginst);
+            }
+            1 if strcmp((*ct_host->env.arena->node(n)).text2, "_ct_Box_payload_release") == 0
             || strcmp((*ct_host->env.arena->node(n)).text2, "__ct_Box_payload_release") == 0
-                   && ct_host->gen.ginst[0]) {
-            /* PH-81: the Box template's `release` binds to the instance's
-               compiler-generated payload helper. */
-            fprintf(ct_host->env.out, "%s__payload_release(", ct_host->gen.ginst);
-        } else if (strcmp((*ct_host->env.arena->node(n)).text2, "_ct_Box_copy") == 0
+                   && ct_host->gen.ginst[0] => {
+                /* PH-81: the Box template's `release` binds to the instance's
+                   compiler-generated payload helper. */
+                fprintf(ct_host->env.out, "%s__payload_release(", ct_host->gen.ginst);
+            }
+            1 if strcmp((*ct_host->env.arena->node(n)).text2, "_ct_Box_copy") == 0
             || strcmp((*ct_host->env.arena->node(n)).text2, "__ct_Box_copy") == 0
-                   && ct_host->gen.ginst[0]) {
-            fprintf(ct_host->env.out, "%s__copy(", ct_host->gen.ginst);
-        } else if (ct_host->alloc.alloc_map && ct_host->alloc.alloc_map[0]
-                   && strcmp((*ct_host->env.arena->node(n)).text2, "malloc") == 0) {
-            /* PH-64: `--alloc` renames the allocation calls the source
-               makes too, or the product still carries an undefined
-               `malloc` and cannot link under -nostdlib. */
-            fprintf(ct_host->env.out, "%s(", ct_host->alloc.alloc_m);
-        } else if (ct_host->alloc.alloc_map && ct_host->alloc.alloc_map[0]
-                   && strcmp((*ct_host->env.arena->node(n)).text2, "free") == 0) {
-            fprintf(ct_host->env.out, "%s(", ct_host->alloc.alloc_f);
-        } else {
-            const char *callee = (*ct_host->env.arena->node(n)).text2;
-            struct FnRegistry *w11_fns_136 = ct_host->env.sym->fns();
-            int cfi = w11_fns_136->find_func(callee);
-            if (cfi >= 0
-                && !w11_fns_136->fn_at(cfi)->is_extern
-                && strcmp(w11_fns_136->fn_at(cfi)->cname, "main") != 0)
-                callee = EmitName::export_name(callee);
-            fprintf(ct_host->env.out, "%s(", callee);
+                   && ct_host->gen.ginst[0] => {
+                fprintf(ct_host->env.out, "%s__copy(", ct_host->gen.ginst);
+            }
+            1 if ct_host->alloc.alloc_map && ct_host->alloc.alloc_map[0]
+                   && strcmp((*ct_host->env.arena->node(n)).text2, "malloc") == 0 => {
+                /* PH-64: `--alloc` renames the allocation calls the source
+                   makes too, or the product still carries an undefined
+                   `malloc` and cannot link under -nostdlib. */
+                fprintf(ct_host->env.out, "%s(", ct_host->alloc.alloc_m);
+            }
+            1 if ct_host->alloc.alloc_map && ct_host->alloc.alloc_map[0]
+                   && strcmp((*ct_host->env.arena->node(n)).text2, "free") == 0 => {
+                fprintf(ct_host->env.out, "%s(", ct_host->alloc.alloc_f);
+            }
+            _ => {
+                const char *callee = (*ct_host->env.arena->node(n)).text2;
+                struct FnRegistry *w11_fns_136 = ct_host->env.sym->fns();
+                int cfi = w11_fns_136->find_func(callee);
+                if (cfi >= 0
+                    && !w11_fns_136->fn_at(cfi)->is_extern
+                    && strcmp(w11_fns_136->fn_at(cfi)->cname, "main") != 0)
+                    callee = EmitName::export_name(callee);
+                fprintf(ct_host->env.out, "%s(", callee);
+            }
         }
         c = (*ct_host->env.arena->node(n)).a;
         struct FnRegistry *w11_fns_138 = ct_host->env.sym->fns();
@@ -5141,8 +5159,11 @@ impl EmitCallOps for EmitCall {
         dk = EmitMapTextNs::bind_key_text(ct_host->maps.maps->at(mi)->bind_dst);
         if (!dk) return ct_host->fail_from(n, "out of memory");
         if (strcmp(dk, tk) != 0) continue;
-        if (cand < 0) cand = mi;
-        else if (cand2 < 0) cand2 = mi;
+        match (1) {
+            1 if cand < 0 => { cand = mi; }
+            1 if cand2 < 0 => { cand2 = mi; }
+            _ => { }
+        }
     }
     if (cand < 0) {
         return ct_host->fail_from(n, source::ct_scratch_fmt(
@@ -5200,12 +5221,16 @@ impl EmitCallOps for EmitCall {
                 if (!(*ct_host->env.arena->node(n)).text3[0]
                     && MapTableNs::bind_at(ct_host->maps.maps, mi, bj)->shadowed)
                     break;
-                if (cand < 0) {
-                    cand = mi;
-                    bind = bj;
-                } else if (cand2 < 0) {
-                    cand2 = mi;
-                    bind2 = bj;
+                match (1) {
+                    1 if cand < 0 => {
+                        cand = mi;
+                        bind = bj;
+                    }
+                    1 if cand2 < 0 => {
+                        cand2 = mi;
+                        bind2 = bj;
+                    }
+                    _ => { }
                 }
                 break;
             }
