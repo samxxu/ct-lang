@@ -57,7 +57,7 @@ SH195-D2-SYMBOLS	issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md	D2 容器�
 SH195-D2-EMIT	issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md	D2：EmitWriters 7 处	01-02起（随批）	FMT-LOCK2	1	low	W4
 SH195-D2	issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md	D2 战役收口：余量散簇约 72 处分片补录 + 合并窗收（Arena 池=TIR/LIR/Symbols stride 永久射程外）	01-02起（随批）	SH195-D2-EMIT	0	low	multi
 SH195-D3S-GRAMMAR	issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md	strcmp→Str::eq：grammar 簇 454 处（SH-194 口径：只降不升、命名语义不变；≤5条/片分批）	01-02起（随批）	FMT-LOCK2	1	low	W1
-SH195-D3S-EMIT	issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md	strcmp→Str::eq：emit 簇 256 处 + build 簇 101 处	01-02起（随批）	FMT-LOCK2	0	low	W4
+SH195-D3S-EMIT	issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md	strcmp→Str::eq：emit 簇 256 处 + build 簇 101 处	01-02起（随批）	FMT-LOCK2	1	low	W4
 SH195-D3S-SYMSEM	issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md	strcmp→Str::eq：symbols 85 + semantics 80 处	01-02起（随批）	FMT-LOCK2	1	low	W2
 SH195-D3S-PKGCLI	issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md	strcmp→Str::eq：pkg 111 + cli 74 处	01-02起（随批）	FMT-LOCK2	0	low	W6
 SH195-D3S-IR	issues/selfhost/sh195-dogfooding-d2d3d4-remainder.md	strcmp→Str::eq：tir 54 + lir 54 处	01-02起（随批）	FMT-LOCK2	1	low	W3
