@@ -1497,9 +1497,12 @@ impl ShellCellOps for ShellWriter {
         if (!ctype || !ctype[0] || depth > 16) return 0;
         if (strchr(ctype, '*')) return 0;
         b = ctype;
-        if (strncmp(b, "struct ", 7) == 0) b += 7;
-        else if (strncmp(b, "union ", 6) == 0) return 0;
-        else if (strncmp(b, "enum ", 5) == 0) return 0;
+        match (1) {
+            1 if strncmp(b, "struct ", 7) == 0 => { b += 7; }
+            1 if strncmp(b, "union ", 6) == 0 => { return 0; }
+            1 if strncmp(b, "enum ", 5) == 0 => { return 0; }
+            _ => { }
+        }
         base = semantics::OwnType::base_type_text(b);
         if (!base) return 0;
         if (Str::eq(Str::from_char_str(base), Str::from_char_str( "String")) || Str::eq(Str::from_char_str(base), Str::from_char_str( "U16String"))) return 1;
@@ -1510,19 +1513,27 @@ impl ShellCellOps for ShellWriter {
         if (EmitQueryNs::is_builtin_Box(self->ctx->host->env.sym, base)) return 1;
         si = w11_adt_468->find_struct(base);
         if (si < 0) return 0;
-        if (w11_adt_468->struct_at(si)->is_inst) {
-            /* a user generic instance: judge its concrete fields */
-        } else if (w11_adt_468->struct_at(si)->has_drop_impl) {
-            return 1;
+        match (1) {
+            1 if w11_adt_468->struct_at(si)->is_inst => {
+                /* a user generic instance: judge its concrete fields */
+            }
+            1 if w11_adt_468->struct_at(si)->has_drop_impl => {
+                return 1;
+            }
+            _ => { }
         }
         for (fi = 0; fi < w11_adt_468->struct_at(si)->nfields; fi++) {
         struct AdtTable *w11_adt_470 = self->ctx->host->env.sym->adt();
             const char *ft = w11_adt_470->struct_field_at(si, fi)->type;
             const char *dims = w11_adt_470->struct_field_at(si, fi)->dims;
-            if (dims[0]) {
-                if (self->Box_type_owns(ft, depth + 1)) return 1;
-            } else if (self->Box_type_owns(ft, depth + 1)) {
-                return 1;
+            match (1) {
+                1 if dims[0] => {
+                    if (self->Box_type_owns(ft, depth + 1)) return 1;
+                }
+                1 if self->Box_type_owns(ft, depth + 1) => {
+                    return 1;
+                }
+                _ => { }
             }
         }
         return 0;
@@ -1726,10 +1737,14 @@ impl ShellCellOps for ShellWriter {
             fprintf(self->ctx->host->env.out,
                     "static void __attribute__((unused)) %s__payload_release(%s *p) {\n",
                     ins[i].name, ctype);
-            if (!self->Box_type_owns(ctype, 0)) {
-                fputs("    (void)p;\n", self->ctx->host->env.out);
-            } else if (self->Box_emit_release_at(ctype, "p", 0) != 0) {
-                return -1;
+            match (1) {
+                1 if !self->Box_type_owns(ctype, 0) => {
+                    fputs("    (void)p;\n", self->ctx->host->env.out);
+                }
+                1 if self->Box_emit_release_at(ctype, "p", 0) != 0 => {
+                    return -1;
+                }
+                _ => { }
             }
             fputs("}\n\n", self->ctx->host->env.out);
             fprintf(self->ctx->host->env.out,
@@ -1894,18 +1909,21 @@ impl ShellCellOps for ShellWriter {
             if (self->ctx->plan->row_hdr(r) != header) continue;
             ki = self->ctx->plan->row_node(r);
             ii = self->ctx->plan->row_aux(r);
-            if (header) {
-                /* the pub template's exported method prototypes */
-                {
-                    int m, nimpls;
-                    struct StructImpl *im = self->ctx->host->env.sym->adt()->regs->impl.ct_impls(&nimpls);
-                    if (!im || ki < 0 || ki >= nimpls) continue;
-                    for (m = (*self->ctx->host->env.arena->node(im[ki].node)).a; m >= 0;
-                         m = (*self->ctx->host->env.arena->node(m)).next)
-                        if (self->impl_emit_method(ki, ii, m, 1) != 0) return -1;
+            match (1) {
+                1 if header => {
+                    /* the pub template's exported method prototypes */
+                    {
+                        int m, nimpls;
+                        struct StructImpl *im = self->ctx->host->env.sym->adt()->regs->impl.ct_impls(&nimpls);
+                        if (!im || ki < 0 || ki >= nimpls) continue;
+                        for (m = (*self->ctx->host->env.arena->node(im[ki].node)).a; m >= 0;
+                             m = (*self->ctx->host->env.arena->node(m)).next)
+                            if (self->impl_emit_method(ki, ii, m, 1) != 0) return -1;
+                    }
                 }
-            } else if (self->impl_emit_one(ki, ii) != 0) {
-                return -1;
+                _ => {
+                    if (self->impl_emit_one(ki, ii) != 0) return -1;
+                }
             }
         }
         if (!header) {
