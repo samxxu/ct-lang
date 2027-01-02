@@ -183,11 +183,11 @@ pub int closure_capture_add( int ci, int vi, int line){
        not have. A name local to the enclosing body (at or after its `pstart`)
        stays a plain local and is not copied up. */
     for (k = self->slices.closure->ncl_stack - 2; k >= 0; k--) {
-        int oi = self->slices.closure->cl_stack[k];
+        int oi = self->slices.closure->cl_stack.get(k);
         struct Closure *oc = &self->wire.sym->scope()->closures[oi];
         int j, dup = 0;
 
-        if (vi >= self->slices.closure->cl_pstart[k]) continue;
+        if (vi >= self->slices.closure->cl_pstart.get(k)) continue;
         for (j = 0; j < oc->ncap; j++)
             if (Str::eq(Str::from_char_str(oc->cap_name[j]), Str::from_char_str(name))) dup = 1;
         if (dup) continue;
@@ -637,8 +637,8 @@ impl ExprClosure for ExprClosureHost {
            would build it against the wrong frame; the cap is a hard error. */
         if (self->e->slices.closure->ncl_stack >= 16)
             return self->e->wire.sup->ps_fail( "a closure is nested too deeply (limit 16)");
-        self->e->slices.closure->cl_stack[self->e->slices.closure->ncl_stack] = ci;
-        self->e->slices.closure->cl_pstart[self->e->slices.closure->ncl_stack] = pstart;
+        self->e->slices.closure->cl_stack.set(self->e->slices.closure->ncl_stack, ci);
+        self->e->slices.closure->cl_pstart.set(self->e->slices.closure->ncl_stack, pstart);
         self->e->slices.closure->ncl_stack++;
         /* S5: `=> { … }` is a block body; the statement layer owns blocks and
            this object cannot import it, so the parser installed a hook. */
@@ -661,7 +661,7 @@ impl ExprClosure for ExprClosureHost {
         if (self->e->closure_walk( ci, body, pstart) != 0) return -1;
         if (self->e->closure_walk_shadow( ci, body) != 0) return -1;
         if (self->e->closure_walk_mutate( ci, body) != 0) return -1;
-        if (self->e->slices.closure->ncl_stack > 0 && self->e->slices.closure->cl_stack[self->e->slices.closure->ncl_stack - 1] == ci)
+        if (self->e->slices.closure->ncl_stack > 0 && self->e->slices.closure->cl_stack.get(self->e->slices.closure->ncl_stack - 1) == ci)
             self->e->slices.closure->ncl_stack--;
             struct Scope *w11_scope_53 = self->e->wire.sym->scope();
             struct CNameTable *w11_cnames_54 = self->e->wire.sym->cnames();

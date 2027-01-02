@@ -483,10 +483,10 @@ pub void expr_view_bind( const char *name, int init){
 
     if (vi < 0) return;
     for (i = 0; i < self->slices.subscript->nview; i++)
-        if (self->slices.subscript->view_vi[i] == vi) { idx = i; break; }
+        if (self->slices.subscript->view_vi.get(i) == vi) { idx = i; break; }
     ok = self->slices.scan->view_source(init, &cvi);
     if (!ok) {
-        if (idx >= 0) self->slices.subscript->view_vi[idx] = -1;
+        if (idx >= 0) self->slices.subscript->view_vi.set(idx, -1);
         return;
     }
     if (idx < 0) {
@@ -494,9 +494,9 @@ pub void expr_view_bind( const char *name, int init){
         idx = self->slices.subscript->nview;
         self->slices.subscript->nview = self->slices.subscript->nview + 1;
     }
-    self->slices.subscript->view_vi[idx] = vi;
-    self->slices.subscript->view_cvi[idx] = cvi;
-    self->slices.subscript->view_bad[idx] = 0;
+    self->slices.subscript->view_vi.set(idx, vi);
+    self->slices.subscript->view_cvi.set(idx, cvi);
+    self->slices.subscript->view_bad.set(idx, 0);
 }
 
 pub void expr_iter_push( const char *name){
@@ -2346,8 +2346,8 @@ impl ExprScanOps for ExprScan {
         struct ParseCtx *w11_ctx_207 = h_expr->wire.sym->ctx();
             int src = w11_ctx_207->find_var((*h_expr->wire.arena->node(n)).text2);
             for (j = 0; src >= 0 && j < h_expr->slices.subscript->nview; j++)
-                if (h_expr->slices.subscript->view_vi[j] == src) {
-                    *cvi = h_expr->slices.subscript->view_cvi[j];
+                if (h_expr->slices.subscript->view_vi.get(j) == src) {
+                    *cvi = h_expr->slices.subscript->view_cvi.get(j);
                     return 1;
                 }
         }
@@ -2361,8 +2361,8 @@ impl ExprScanOps for ExprScan {
 
         if (cvi < 0) return;
         for (j = 0; j < h_expr->slices.subscript->nview; j++)
-            if (h_expr->slices.subscript->view_vi[j] >= 0 && h_expr->slices.subscript->view_cvi[j] == cvi)
-                h_expr->slices.subscript->view_bad[j] = 1;
+            if (h_expr->slices.subscript->view_vi.get(j) >= 0 && h_expr->slices.subscript->view_cvi.get(j) == cvi)
+                h_expr->slices.subscript->view_bad.set(j, 1);
     }
     int view_use(const char *name, struct Pos srcpos)
     {
@@ -2372,7 +2372,7 @@ impl ExprScanOps for ExprScan {
 
         if (vi < 0) return 0;
         for (j = 0; j < h_expr->slices.subscript->nview; j++)
-            if (h_expr->slices.subscript->view_vi[j] == vi && h_expr->slices.subscript->view_bad[j])
+            if (h_expr->slices.subscript->view_vi.get(j) == vi && h_expr->slices.subscript->view_bad.get(j))
                 return diag::DiagBanner::sem_error(srcpos,
                     "a borrowed view is invalidated by a later mutation of its container; copy it with retain() first",
                     PsUtilNs::path());

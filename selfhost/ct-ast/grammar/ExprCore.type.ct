@@ -460,8 +460,8 @@ pub struct ExprClosureHost {
        literal's captures are copied up into every enclosing environment whose
        frame is outside this literal, so the inner environment can be built
        from fields instead of names that do not exist there. */
-    int  cl_stack[16];
-    int  cl_pstart[16];
+    Vec<int> cl_stack;
+    Vec<int> cl_pstart;
     int  ncl_stack;
     /* Phase 30: `> 0` only while the expression at one of the allowed value
        positions (a declaration initialiser, an assignment's right side, a
@@ -496,9 +496,9 @@ pub struct ExprSubscriptHost {
        by the view variable and the container, so a shadowed name cannot alias
        either. `view_bad` refuses the next use after a mutation. */
     int  nview;
-    int  view_vi[64];
-    int  view_cvi[64];
-    int  view_bad[64];
+    Vec<int> view_vi;
+    Vec<int> view_cvi;
+    Vec<int> view_bad;
     /* Phase 31 S23b (L31-22): the iterated variable of each enclosing
        `foreach`, so a mutation call on it inside the body is refused. */
     int  niter;
