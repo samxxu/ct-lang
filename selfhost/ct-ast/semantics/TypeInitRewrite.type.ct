@@ -287,10 +287,15 @@ pub static int tc_rewrite_init_names(struct TypeCheck *self_, const char *in, ch
             for (fi = 0; fi < self_->sym->fns()->nfunc; fi++) {
             struct FnRegistry *w11_fns_116 = self_->sym->fns();
                 if (!Str::eq(Str::from_char_str(w11_fns_116->fn_at(fi)->name), Str::from_char_str(id))) continue;
-                if (fn_hits == 0)
-                    fn_cn = w11_fns_116->fn_at(fi)->cname;
-                else if (!Str::eq(Str::from_char_str(fn_cn), Str::from_char_str(w11_fns_116->fn_at(fi)->cname)))
-                    fn_bad = 1;
+                match (1) {
+                    1 if fn_hits == 0 => {
+                        fn_cn = w11_fns_116->fn_at(fi)->cname;
+                    }
+                    1 if !Str::eq(Str::from_char_str(fn_cn), Str::from_char_str(w11_fns_116->fn_at(fi)->cname)) => {
+                        fn_bad = 1;
+                    }
+                    _ => { }
+                }
                 fn_hits++;
             }
             if (fn_bad) {
@@ -386,39 +391,45 @@ pub static int tc_rewrite_init_text(struct TypeCheck *self_, const char *stype, 
         for (i = 1; i < len - 1; i++) {
             char c = raw[i];
             if (in_str) {
-                if (c == '\\' && raw[i + 1]) i++;
-                else if (c == '"') in_str = 0;
+                match (1) {
+                    1 if c == '\\' && raw[i + 1] => { i++; }
+                    1 if c == '"' => { in_str = 0; }
+                    _ => { }
+                }
                 continue;
             }
             if (c == '"') { in_str = 1; continue; }
-            if (c == '{' || c == '[' || c == '(') depth++;
-            else if (c == '}' || c == ']' || c == ')') depth--;
-            else if (c == ',' && depth == 0) {
-                seg = i - start;
-                memcpy(item, raw + start, (size_t)seg);
-                item[seg] = 0;
-                if (TypeInitRewriteNs::tc_init_item_text(self_, stype, item, fixed, fixedcap) != 0) {
-                    free(item);
-                    free(fixed);
-                    free(buf);
-                    return TypeCheck::tc_fail(self_, "initializer text exceeds 65536 bytes");
+            match (1) {
+                1 if c == '{' || c == '[' || c == '(' => { depth++; }
+                1 if c == '}' || c == ']' || c == ')' => { depth--; }
+                1 if c == ',' && depth == 0 => {
+                    seg = i - start;
+                    memcpy(item, raw + start, (size_t)seg);
+                    item[seg] = 0;
+                    if (TypeInitRewriteNs::tc_init_item_text(self_, stype, item, fixed, fixedcap) != 0) {
+                        free(item);
+                        free(fixed);
+                        free(buf);
+                        return TypeCheck::tc_fail(self_, "initializer text exceeds 65536 bytes");
+                    }
+                    need = (int)strlen(buf) + (int)strlen(fixed) + 3;
+                    if (need > CAP_LIMIT) {
+                        free(item);
+                        free(fixed);
+                        free(buf);
+                        return TypeCheck::tc_fail(self_, "initializer text exceeds 65536 bytes");
+                    }
+                    if (TypeInitRewriteNs::init_text_reserve(&buf, &cap, need) != 0) {
+                        free(item);
+                        free(fixed);
+                        free(buf);
+                        return TypeCheck::tc_fail(self_, "out of memory");
+                    }
+                    strcat(buf, fixed);
+                    strcat(buf, ",");
+                    start = i + 1;
                 }
-                need = (int)strlen(buf) + (int)strlen(fixed) + 3;
-                if (need > CAP_LIMIT) {
-                    free(item);
-                    free(fixed);
-                    free(buf);
-                    return TypeCheck::tc_fail(self_, "initializer text exceeds 65536 bytes");
-                }
-                if (TypeInitRewriteNs::init_text_reserve(&buf, &cap, need) != 0) {
-                    free(item);
-                    free(fixed);
-                    free(buf);
-                    return TypeCheck::tc_fail(self_, "out of memory");
-                }
-                strcat(buf, fixed);
-                strcat(buf, ",");
-                start = i + 1;
+                _ => { }
             }
         }
         seg = len - 1 - start;
