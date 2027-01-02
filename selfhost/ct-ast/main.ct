@@ -31,6 +31,7 @@ import build::Cache;
 import diag::Diag;
 import cli::Driver;
 import cli::Fmt;
+import lint::Lint;
 import pkg::Pkg;
 import source::Sh;
 
@@ -213,6 +214,31 @@ int main(int argc, char **argv)
         return pkg::ct_pkg_migrate(argc - 2, argv + 2, m->opts.prog, CTC_VERSION);
     if (argc > 1 && MainNs::main_eq(argv[1], "pkg"))
         return pkg::ct_pkg_install(argc - 2, argv + 2, m->opts.prog, CTC_VERSION);
+    /* SH-231 P1-SCHEMA: `ct lint` is a Ct subcommand; the module skeleton
+       lives in lint::Lint.  Its arguments are copied into a NUL-terminated
+       pool so the module needs no C string spelling. */
+    if (argc > 1 && MainNs::main_eq(argv[1], "lint")) {
+        int li;
+        int lnargs;
+        int lk;
+        struct Lint *lt;
+
+        lt = lint::Lint::get();
+        lnargs = 0;
+        for (li = 2; li < argc; li++) {
+            Vec<char> la;
+
+            lk = 0;
+            while (argv[li][lk] != 0) {
+                la.push((char)argv[li][lk]);
+                lk++;
+            }
+            lt->add_arg(&la);
+            if (la.len() > 0) la.release();
+            lnargs++;
+        }
+        return lt->execute(lnargs);
+    }
     /* LANG-69 FMT-CT: `ct fmt` is a Ct subcommand; the formatter lives in
        cli::Fmt and reuses lex::Lexer.  The argument paths are copied into a
        NUL-terminated pool so the formatter needs no C string spelling. */

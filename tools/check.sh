@@ -86,6 +86,10 @@ g1() {
   # free instance/factory red. The selftest carries the five REF-3b fixtures.
   python3 "$root/tools/gates/type_level_check.py" --selftest >/dev/null
   python3 "$root/tools/gates/type_level_check.py" --root "$root"       --baseline "$root/tools/gates/type-level-baseline.tsv"
+  # SH-231 P1-SCHEMA: the `ct lint` rule registry data file (schema v1) and
+  # its selftest negative fixtures.
+  python3 "$root/tools/gates/ct_lint_rules_check.py" --selftest >/dev/null
+  python3 "$root/tools/gates/ct_lint_rules_check.py" --root "$root"
   # LANG-73 (D-36): the .h.ct classification census. The migration batches must
   # not start against a stale map, so a change in any unit's class/impl count is
   # red until the recorded table is refreshed deliberately.

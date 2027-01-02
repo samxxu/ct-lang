@@ -550,3 +550,4 @@ cli	FmtWork	row
 cli	Driver	session
 cli	SourceScan	row
 cli	SourceScanNs	host
+lint	Lint	host

@@ -589,6 +589,7 @@ struct cli_FmtLex;
 struct cli_FmtEmit;
 struct cli_FmtFlow;
 struct cli_Fmt;
+struct lint_Lint;
 struct MainNs;
 struct Buf {
     int refs;

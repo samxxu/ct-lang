@@ -32,7 +32,8 @@ import tempfile
 
 CT_AST = os.path.join("selfhost", "ct-ast")
 TARGETS = ["source", "lex", "ast", "grammar", "symbols", "semantics",
-           "tir", "lir", "emit", "program", "build", "diag", "pkg", "cli"]
+           "tir", "lir", "emit", "program", "build", "diag", "pkg", "cli",
+           "lint"]
 IMPORT_RE = re.compile(r"^\s*import\s+([A-Za-z0-9_:]+)")
 WHITELIST = os.path.join("tools", "ref1-revdep-whitelist.tsv")
 
@@ -55,6 +56,8 @@ FORBIDDEN = {
     "build": {"cli", "pkg"},
     "pkg": {"grammar", "semantics", "tir", "lir", "emit", "program",
             "build", "cli"},
+    "lint": {"tir", "lir", "emit", "program", "build", "symbols",
+             "semantics", "cli", "pkg"},
     "cli": set(),
 }
 

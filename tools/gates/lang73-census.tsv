@@ -1,4 +1,5 @@
 path	class	segment	trait_impls	own_types	lines	impl_detail
+lint/Lint.h.ct	pure-type	0	0	2	267	
 cli/Driver.h.ct	mixed	1	1	2	1686	DriverOps for Driver
 diag/Diag.h.ct	pure-type	1	0	6	1374	
 build/AmalgamWriter.h.ct	mixed	2	9	12	3025	AmalgamBufOps for Amal_buf;AmalgamListOps for Amal_list;AmalgamWriterOps for AmalgamWriter;AmalgamWriterMergeOps for AmalgamWriter;AmalgamWriterSingleOps for AmalgamWriter;TrNamesOps for Tr_names;AmalgamTrimOps for AmalgamTrim;AmalgamTrimVtableOps for AmalgamTrim;AmalgamTrimFileOps for AmalgamTrim

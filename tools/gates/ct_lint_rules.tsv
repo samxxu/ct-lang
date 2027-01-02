@@ -1,0 +1,14 @@
+# SH-231 `ct lint` P1 规则注册表（schema v1，冻结于 SH231-P1-SCHEMA 2027-01-03）。
+# 一次定义、两端消费：Python 门禁 tools/gates/ct_lint_rules_check.py 与 Ct `ct lint` 各自读本文件。
+# 列（8 列，TAB 分隔，顺序固定）：rule_id	severity	category	signal	title	message	fix_hint	autofix
+# severity ∈ error|warn|info；autofix ∈ yes|no；signal 为既有门禁信号名，多个用逗号分隔，无对应写 -。
+# 注释行以 # 开头；字段内不得含 TAB 或换行；无 TBD/TODO 占位。schema 说明见 docs/planning/ct-lint-p1-schema.md。
+CT-STYLE-001	error	libc-direct	libc_ratchet	strcmp/strlen 直调	以 C 风格直接调用 strcmp 或 strlen 比较或求长，未使用 Ct 字符串 API	改用 Str::eq 比较或 String 的长度与查找 API	no
+CT-STYLE-002	error	libc-direct	libc_ratchet	snprintf 文本构造	以 snprintf 拼接或格式化文本，未使用 Ct 字符串构造能力	改用 String 构建或 ct_internf 等 Ct 侧格式化入口	no
+CT-STYLE-003	error	manual-memory	libc_ratchet	手工内存管理	业务代码直接出现 malloc/free 手工管理内存	改用 own 与 Drop 或 Box/Vec 等所有权容器	no
+CT-STYLE-004	warn	dispatch-chain	dogfood_adt	tag/kind 判别链	同一 tag/kind 条件的 if-else 链达到 3 个及以上分支	先做 ADT 化，再用 match 表达判别分支	no
+CT-STYLE-005	warn	container-shape	libc_ratchet	并行数组与手工扩容	使用并行数组或手工 realloc 扩容表达容器	改用 Vec<T> 或结构体数组承载同类元素	no
+CT-STYLE-006	warn	function-shape	free_fn_check	首参本包类型指针的自由函数	自由函数首参数为本包类型指针，行为未归入对象	改为该类型的固有方法（REF-3c 口径）	no
+CT-STYLE-007	warn	naming	check_naming	ct_ 前缀与 xxx_new 命名族	函数或工厂使用 ct_ 小写前缀或 xxx_new 旧命名族	改用 PascalCase 类型与 T::new 静态方法（B6 口径）	no
+CT-STYLE-008	info	callback-style	-	void *env 回调风格	回调参数使用 void *env 传递上下文	改用闭包或函子签名传递捕获环境	no
+CT-STYLE-009	warn	synthetic-cast	dogfood_adt	合成 match 主语 cast	match 主语使用 ((Enum){ .tag = ... }) 合成 cast	先把 match 主语绑定到局部变量再匹配	no

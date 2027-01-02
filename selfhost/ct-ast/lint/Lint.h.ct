@@ -1,0 +1,266 @@
+/*
+ * Lint.h.ct - SH-231 `ct lint` module skeleton (P1-SCHEMA).
+ *
+ * The rule registry is a data file (`tools/gates/ct_lint_rules.tsv`, schema
+ * v1 frozen in docs/planning/ct-lint-p1-schema.md).  Both the Python gate
+ * (`tools/gates/ct_lint_rules_check.py`) and this Ct subcommand read the same
+ * file: this slice only reads and prints the registry (`ct lint --rules`), and
+ * the rule engine slices plug their AST checks into the same reader.
+ *
+ * The unit mirrors the lexical constraints of `cli::Fmt`: no char * spelling,
+ * no libc string/allocation call; the argument strings live in Vec<char> and
+ * only fopen/fgetc/fputc/fputs/fprintf cross the C boundary.
+ */
+#include <stdio.h>
+
+namespace lint;
+
+pub struct Lint {
+    Vec<char> pool;
+    Vec<int> ast;
+    Vec<int> aln;
+    Vec<char> registry;
+    int nargs;
+    int has_registry;
+}
+
+struct Lint;
+methods Lint {
+    pub static struct Lint * get()
+    {
+        static struct Lint lint_session;
+        return &lint_session;
+    }
+
+    pub void add_arg(Vec<char> *a)
+    {
+        int st_;
+        int i;
+        int n;
+
+        st_ = self->pool.len();
+        self->ast.push(st_);
+        n = a->len();
+        self->aln.push(n);
+        for (i = 0; i < n; i++) self->pool.push(a->get(i));
+        self->pool.push(0);
+        self->nargs = self->nargs + 1;
+    }
+
+    static int arg_len(struct Lint *lt, int idx)
+    {
+        return lt->aln.get(idx);
+    }
+
+    static int arg_ch(struct Lint *lt, int idx, int pos)
+    {
+        return (int)lt->pool.get(lt->ast.get(idx) + pos);
+    }
+
+    /* which: 0 --rules, 1 --help, 2 -h, 3 --registry. */
+    static int arg_eq_lit(struct Lint *lt, int idx, int which)
+    {
+        int n;
+        int i;
+        int c;
+
+        n = Lint::arg_len(lt, idx);
+        if (which == 0) {
+            if (n != 7) return 0;
+            for (i = 0; i < n; i++) {
+                c = "--rules"[i];
+                if (Lint::arg_ch(lt, idx, i) != (int)c) return 0;
+            }
+            return 1;
+        }
+        if (which == 1) {
+            if (n != 6) return 0;
+            for (i = 0; i < n; i++) {
+                c = "--help"[i];
+                if (Lint::arg_ch(lt, idx, i) != (int)c) return 0;
+            }
+            return 1;
+        }
+        if (which == 2) {
+            if (n != 2) return 0;
+            if (Lint::arg_ch(lt, idx, 0) != '-') return 0;
+            if (Lint::arg_ch(lt, idx, 1) != 'h') return 0;
+            return 1;
+        }
+        if (which == 3) {
+            if (n != 10) return 0;
+            for (i = 0; i < n; i++) {
+                c = "--registry"[i];
+                if (Lint::arg_ch(lt, idx, i) != (int)c) return 0;
+            }
+            return 1;
+        }
+        return 0;
+    }
+
+    static int set_registry(struct Lint *lt, int idx)
+    {
+        int n;
+        int i;
+
+        if (lt->has_registry) return 0;
+        n = Lint::arg_len(lt, idx);
+        for (i = 0; i < n; i++)
+            lt->registry.push((char)Lint::arg_ch(lt, idx, i));
+        lt->registry.push(0);
+        lt->has_registry = 1;
+        return 1;
+    }
+
+    static void ensure_registry(struct Lint *lt)
+    {
+        int i;
+
+        if (lt->has_registry) return;
+        i = 0;
+        while ("tools/gates/ct_lint_rules.tsv"[i] != 0) {
+            lt->registry.push("tools/gates/ct_lint_rules.tsv"[i]);
+            i++;
+        }
+        lt->registry.push(0);
+        lt->has_registry = 1;
+    }
+
+    /* Validate one data row (8 TAB columns) and print rule_id, severity and
+       autofix.  Returns 0 comment/blank, 1 data row, -1 malformed row. */
+    static int emit_rule_line(Vec<char> *line)
+    {
+        int cst[16];
+        int cen[16];
+        int ncol;
+        int st_;
+        int i;
+        int k;
+        int n;
+
+        n = line->len();
+        if (n == 0) return 0;
+        if (line->get(0) == '#') return 0;
+        ncol = 0;
+        st_ = 0;
+        for (i = 0; i <= n; i++) {
+            if (i == n || line->get(i) == '\t') {
+                if (ncol >= 16) return -1;
+                cst[ncol] = st_;
+                cen[ncol] = i;
+                ncol++;
+                st_ = i + 1;
+            }
+        }
+        if (ncol != 8) return -1;
+        for (k = 0; k < 8; k++) {
+            int col;
+            if (k == 0) col = 0;
+            else if (k == 1) col = 1;
+            else if (k == 2) col = 7;
+            else continue;
+            for (i = cst[col]; i < cen[col]; i++)
+                fputc((int)line->get(i), stdout);
+            if (k == 0) fputc('\t', stdout);
+            else if (k == 1) fputc('\t', stdout);
+            else fputc('\n', stdout);
+        }
+        return 1;
+    }
+
+    static int run_rules(struct Lint *lt)
+    {
+        FILE *f;
+        Vec<char> line;
+        int c;
+        int bad;
+        int rc;
+        int seen;
+
+        Lint::ensure_registry(lt);
+        f = fopen(lt->registry.at(0), "rb");
+        if (!f) {
+            fprintf(stderr, "ct lint: cannot open registry '%s'\n",
+                    lt->registry.at(0));
+            return 2;
+        }
+        seen = 0;
+        c = fgetc(f);
+        while (c != -1) {
+            if (c == '\n') {
+                rc = Lint::emit_rule_line(&line);
+                if (rc < 0) {
+                    fclose(f);
+                    if (line.len() > 0) line.release();
+                    fprintf(stderr, "ct lint: malformed registry row\n");
+                    return 1;
+                }
+                if (rc > 0) seen = seen + 1;
+                if (line.len() > 0) line.release();
+            } else {
+                line.push((char)c);
+            }
+            c = fgetc(f);
+        }
+        if (line.len() > 0) {
+            rc = Lint::emit_rule_line(&line);
+            if (rc < 0) {
+                fclose(f);
+                line.release();
+                fprintf(stderr, "ct lint: malformed registry row\n");
+                return 1;
+            }
+            if (rc > 0) seen = seen + 1;
+            line.release();
+        }
+        bad = ferror(f);
+        fclose(f);
+        if (bad) {
+            fprintf(stderr, "ct lint: cannot read registry\n");
+            return 2;
+        }
+        if (seen == 0) {
+            fprintf(stderr, "ct lint: registry carries no rules\n");
+            return 1;
+        }
+        printf("lint: %d rules (schema v1)\n", seen);
+        return 0;
+    }
+
+    pub int execute(int nargs)
+    {
+        int i;
+        int mode;
+
+        mode = 0;
+        i = 0;
+        while (i < nargs) {
+            if (Lint::arg_eq_lit(self, i, 0)) {
+                mode = 1;
+            } else if (Lint::arg_eq_lit(self, i, 1)
+                       || Lint::arg_eq_lit(self, i, 2)) {
+                printf("usage: ct lint --rules [--registry PATH]\n");
+                printf("  CT style linter (SH-231; P1 schema slice)\n");
+                return 0;
+            } else if (Lint::arg_eq_lit(self, i, 3)) {
+                if (i + 1 >= nargs) {
+                    fprintf(stderr, "ct lint: --registry needs a path\n");
+                    return 2;
+                }
+                if (!Lint::set_registry(self, i + 1)) {
+                    fprintf(stderr, "ct lint: --registry given twice\n");
+                    return 2;
+                }
+                i++;
+            } else {
+                fprintf(stderr,
+                        "ct lint: unknown option or file (schema slice: use --rules)\n");
+                return 2;
+            }
+            i++;
+        }
+        if (mode == 1) return Lint::run_rules(self);
+        fprintf(stderr, "usage: ct lint --rules [--registry PATH]\n");
+        return 2;
+    }
+}

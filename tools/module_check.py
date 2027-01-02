@@ -66,7 +66,8 @@ TOOL = "module_check"
 BASELINE_COMMIT = "2d444630f"
 CT_ROOT = os.path.join("selfhost", "ct-ast")
 TARGETS = ["source", "lex", "ast", "grammar", "symbols", "semantics",
-           "tir", "lir", "emit", "program", "build", "diag", "pkg", "cli"]
+           "tir", "lir", "emit", "program", "build", "diag", "pkg", "cli",
+           "lint"]
 LEGACY = ["frontend", "backend", "runtime", "tool"]
 
 NS_RE = re.compile(r"^namespace\s+([A-Za-z0-9_:]+)\s*;", re.M)

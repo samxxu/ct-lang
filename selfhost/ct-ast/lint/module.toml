@@ -1,0 +1,6 @@
+# SH-231 `ct lint` module (P1-SCHEMA). One directory, one declaration (D-040 D2).
+module = "lint"
+owns = ["Lint.h.ct"]
+types = ["Lint"]
+exports = ["Lint"]
+deps = []

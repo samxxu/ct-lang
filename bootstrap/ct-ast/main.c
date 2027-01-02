@@ -17,6 +17,7 @@
 #include "Diag.h"
 #include "Driver.h"
 #include "Fmt.h"
+#include "Lint.h"
 #include "Pkg.h"
 #include "Sh.h"
 #include "ct_runtime.h"
@@ -34,6 +35,7 @@ struct semantics_Memory;
 struct build_Cache;
 struct build_Module;
 struct cli_Fmt;
+struct lint_Lint;
 struct MainNs;
 extern void ct_String_Drop_drop(void *self);
 
@@ -41,7 +43,7 @@ struct MainNs {
     char _ct_pad;
 };
 int main(int, char * *);
-/* selfhost/ct-ast/main.ct:48 */
+/* selfhost/ct-ast/main.ct:49 */
 static __attribute__((unused)) int ct_MainNs_main_eq(const char * a, const char * b) {
     if (((a == 0) || (b == 0)))     {
         return 0;
@@ -53,7 +55,7 @@ static __attribute__((unused)) int ct_MainNs_main_eq(const char * a, const char 
     return ((*a) == (*b));
 }
 
-/* selfhost/ct-ast/main.ct:58 */
+/* selfhost/ct-ast/main.ct:59 */
 static __attribute__((unused)) const char * ct_MainNs_main_last_slash(const char * s) {
     const char * r = 0;
     while ((*s) != 0)     {
@@ -65,7 +67,7 @@ static __attribute__((unused)) const char * ct_MainNs_main_last_slash(const char
     return r;
 }
 
-/* selfhost/ct-ast/main.ct:76 */
+/* selfhost/ct-ast/main.ct:77 */
 int main(int argc, char * * argv) {
     const char * base;
     struct ast_Arena * arena;
@@ -180,6 +182,28 @@ int main(int argc, char * * argv) {
     if (((argc > 1) && ct_MainNs_main_eq(argv[1], "pkg")))     {
         return ct_pkg_ct_pkg_install((argc - 2), (argv + 2), m->opts.prog, CTC_VERSION);
     }
+    if (((argc > 1) && ct_MainNs_main_eq(argv[1], "lint")))     {
+        int li;
+        int lnargs;
+        int lk;
+        struct lint_Lint * lt;
+        lt = ct_lint_Lint_get();
+        lnargs = 0;
+        for (li = 2; li < argc; li++)         {
+            struct Vec_char la = { 0 };
+            lk = 0;
+            while (argv[li][lk] != 0)             {
+                ct_Vec_char_push(&la, (char)(argv[li][lk]));
+                lk++;
+            }
+            ct_lint_Lint_add_arg(lt, (&la));
+            if (ct_Vec_char_len(&la) > 0)             {
+                ct_Vec_char_release(&la);
+            }
+            lnargs++;
+        }
+        return ct_lint_Lint_execute(lt, lnargs);
+    }
     if (((argc > 1) && ct_MainNs_main_eq(argv[1], "fmt")))     {
         int fi;
         int mode;
@@ -242,8 +266,8 @@ int main(int argc, char * * argv) {
             fprintf(stderr, "ctc: the run failed without a diagnostic (this is a compiler bug; ""rerun with a smaller input to narrow it down)\n");
         }
         ct_diag_DiagCfg_reset_all();
-        struct source_Scratch * _ct_tmp1250 = ct_source_Scratch_get();
-        ct_source_Scratch_scratch_free_all(_ct_tmp1250);
+        struct source_Scratch * _ct_tmp1256 = ct_source_Scratch_get();
+        ct_source_Scratch_scratch_free_all(_ct_tmp1256);
         return rc;
     }
 }

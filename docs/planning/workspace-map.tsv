@@ -8,5 +8,5 @@ W2	symbols semantics
 W3	tir lir
 W4	emit build
 W5	diag source program
-W6	pkg cli
+W6	pkg cli lint
 W7	lib/core

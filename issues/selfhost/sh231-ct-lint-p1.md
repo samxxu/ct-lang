@@ -104,3 +104,26 @@ g8 版本、g9 spec-pin、g2 acc_map、phase 系列、battle-selftest、source_a
 P1 并行期新增 lint 运行成本、门禁效率不变；**P2 起引擎合并兑现**：
 单次 AST 解析取代 ~6 次重复文本扫描（g1 三扫 + ratchets 四扫中的风格信号部分），
 门禁层只剩 TSV 比对。隐性效率（AI 闭环降返工/降 REV 打回）自 P1 上线起计。
+
+## P1 片1 SH231-P1-SCHEMA 交付记录（2027-01-03）
+
+- **规则注册表 schema v1 冻结**：`tools/gates/ct_lint_rules.tsv`（8 列：`rule_id`
+  `severity` `category` `signal` `title` `message` `fix_hint` `autofix`），P1 九条
+  `CT-STYLE-001`…`CT-STYLE-009`；schema 说明见
+  [ct-lint-p1-schema](../../docs/planning/ct-lint-p1-schema.md)。
+- **双端读取**：Python 门禁 `tools/gates/ct_lint_rules_check.py`（10 类负例 selftest +
+  实树校验，接入 `tools/check.sh g1`）；Ct 端 `selfhost/ct-ast/lint/Lint.h.ct`
+  `ct lint --rules [--registry PATH]` 读同一 TSV（`rule_id<TAB>severity<TAB>autofix` 九行）。
+- **模块骨架**：`selfhost/ct-ast/lint/` + `module.toml`（`module = "lint"`，exports `Lint`），
+  `main.ct` 挂 `ct lint` 子命令；`tools/module_check.py` / `tools/layering_check.py`
+  的 module 集合扩 `lint`；`selfhost/types.tsv` 记 `lint Lint host`。
+- **workspace-map**：`W6 pkg cli lint`。
+- **Seed**：两段自举（旧 seed 发射→阶段一→新 seed 发射）后 `bootstrap/ct-ast/` 重签：
+  130 `.c` + 133 `.h` / 156,094 行；`check-seed.sh` round 1 / round 2 两轮逐字节一致；
+  warning-free 子项仍为既有 match 守卫 `if ((cond))` 继承红（与 HEAD 同因，非本片引入）。
+- **夹具与证据**：`test/ast/sh231_lint_schema.sh` 接 `selfhost/check-ast.sh` gate 8，
+  12/12 通过；红证 `35e1e72b8`（baseline `c1e728bff`，`.temp/ct-seed` 跑出
+  `4 passed, 8 failed`，`ct lint` 尚不存在）；绿证 12/12（`.temp/ct-finalseed`）。
+- **门禁**：`g0/g1/g2/g4/g6/g8/g9`、`oo-gates`、`ratchets`、`ws-scope`（multi）、
+  `check-docs`、`lang73_census --check-expected`、`check-seed` round1/2 全绿；
+  `p88_metrics` 文档 `emitted_after` 重钉 141,676。

@@ -592,6 +592,7 @@ struct cli_FmtLex;
 struct cli_FmtEmit;
 struct cli_FmtFlow;
 struct cli_Fmt;
+struct lint_Lint;
 struct MainNs;
 extern void ct_String_Drop_drop(void *self);
 
