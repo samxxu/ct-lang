@@ -1903,3 +1903,29 @@ p88 9/0、`g0`/`g1`/`g6`/`g8`）见各报告对应章节，本节不复述原始
   d2-tags B=7 C=10、ADT/trait-name 绿）；`g0/g1/g2/g4/g5/g6/g7/g8/g9` 全绿；`fmt-lock` OK；
   `ws-scope --task SH126-S11-GB2 --range 6d4e5e17a..HEAD` OK（W1，65 changed，6 module-owned）；
   `lang73_census --check-expected` OK（25 rows）。池剩余 grammar `fixed_buf=11 / array_field=19`（30）。
+
+## S11 fixed_buf/array_field 池 GB3（Expr.h/Stmt.h，2027-01-02，D-119/D-136）
+
+- 范围：`Expr.h.ct` 6 处（`bind_outconv_rewrite`/`strview_rewrite` 的 `int anns[16]` ×2、
+  `.ptr` 归一 `char rb[64]`、`template_expand` 的 `char one[2]`）+ `Stmt.h.ct` 5 处
+  （`map_decode_str_text` 的 `char one[2]`、`parse_map_brace_init` 的 `int keys[1024]`、
+  `stmt_ps_delete` 的 `char dn[160]`）= **11 处**清零。`anns`/`keys` 改 `Vec<int>`；
+  `rb` 改 `Str::from_bytes` 字节视图（保留 `rn<64` 截断口径）；`one`/`dn` 改 `Vec<char>`
+  （`at(0)` 传写口，`set(1,0)` 保 NUL）；`map_dup_key` 参数改 `Vec<int> *`、体内读改 `get`。
+  行为不变。
+- 切片红→绿（3 片，≤5 处/片；阈值 11→6→2→0）：
+  `9bbb7b3f5`→`0cded8187`（切片1 5 处：Expr anns×2+rb + Stmt keys；补 `1fc69c3e0`
+  修 `map_dup_key` 体内 7 处 `keys[j]`→`keys->get(j)`）、`f6b74ea91`→`27560435f`
+  （切片2 4 处：Expr/Stmt `one[2]`）、`19613f238`→`62af05142`（切片3 2 处：Stmt `dn[160]`）。
+- 夹具：`test/gates/s11_grammar_fixedbuf.sh` 目标集扩为 GB1+GB2+Expr.h+Stmt.h（GB1..GB3）；
+  终态 → `OK (GB1..GB3 fixed_buf/array_field=0 <= 0)`。
+- seed：`bash selfhost/gen-seed.sh` 重签 130 `.c` + 133 `.h` / 158788 行（`ff8c4f5bf`）；
+  `bash selfhost/check-seed.sh` → OK（两轮逐字节一致，负例全过）。
+- p88：`emitted_after` 144252→144363（`e3c69c3a3`）；`bash test/ast/p88_metrics.sh /tmp/ctseed4`
+  → 9 passed / 0 failed。
+- 行为：`p38_probe.sh`、`p70_return.sh`、`p84_match.sh`、`l29b5_match_expr.sh` 全绿；
+  `sh195_d3_named_output.sh` → 3 golden corpora byte-identical。
+- 门禁：`tools/check.sh ratchets` 全绿（charstr 6816、libc strcmp=216 snprintf=0 realloc=17、
+  d2-tags B=7 C=10、ADT/trait-name 绿）；`g0/g1/g2/g4/g5/g6/g7/g8/g9` 全绿；`fmt-lock` OK；
+  `ws-scope --task SH126-S11-GB3 --range 40549facb..HEAD` OK（W1，57 changed，2 module-owned）；
+  `lang73_census --check-expected` OK（25 rows）。池剩余 grammar `fixed_buf=7 / array_field=12`（19）。
