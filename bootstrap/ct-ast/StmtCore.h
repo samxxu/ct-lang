@@ -19,6 +19,7 @@ struct Buf;
 struct source_Pos;
 struct symbols_Symbols;
 struct lex_Lexer;
+struct Vec_int;
 struct lex_TokenStream;
 struct ast_Arena;
 struct grammar_ParseSupport;
@@ -188,8 +189,8 @@ struct grammar_LabelRow {
     const char * name;
     int line;
     int depth;
-    int path[256];
-    char has[256];
+    struct Vec_int path;
+    struct Vec_int has;
 };
 struct grammar_StmtUninitHost {
     struct grammar_Stmt * e;
@@ -236,10 +237,10 @@ struct grammar_StmtMatchHost {
     int match_arm_pending;
     int in_match_arm;
     int yield_depth;
-    int yield_expr[16];
-    int yield_line[16];
-    int yield_col[16];
-    int yield_count[16];
+    struct Vec_int yield_expr;
+    struct Vec_int yield_line;
+    struct Vec_int yield_col;
+    struct Vec_int yield_count;
     const char * yield_type[16];
     const char * last_yield_type;
     int last_yield_expr;
@@ -256,13 +257,13 @@ struct grammar_StmtDefer {
     int in_defer;
     int in_errdefer;
     int ndefer_blocks;
-    int defer_head[256];
-    int defer_tail[256];
-    int defer_ids[257];
-    int defer_block_err[256];
+    struct Vec_int defer_head;
+    struct Vec_int defer_tail;
+    struct Vec_int defer_ids;
+    struct Vec_int defer_block_err;
     int ndefer_next_id;
-    int defer_break_base[256];
-    int defer_cont_base[256];
+    struct Vec_int defer_break_base;
+    struct Vec_int defer_cont_base;
     const struct grammar_StmtDeferOps_vtbl *__grammar_stmtdeferops_vptr;
 };
 struct grammar_StmtSlices {
@@ -287,10 +288,10 @@ struct grammar_StmtWire {
     struct grammar_Expr * ex;
 };
 struct grammar_StmtJump {
-    int break_base[256];
-    int break_is_switch[256];
+    struct Vec_int break_base;
+    struct Vec_int break_is_switch;
     int nbreak;
-    int cont_base[256];
+    struct Vec_int cont_base;
     int ncont;
     char const * branch_kw;
 };

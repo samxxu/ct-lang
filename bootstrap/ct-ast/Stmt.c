@@ -2323,7 +2323,7 @@ static int ct_grammar_StmtSpecial_grammar_StmtSpecialOps_stmt_ps_errdefer(void *
     if (h_e->slices.defer->__grammar_stmtdeferops_vptr->defer_add(h_e->slices.defer, s) != 0)     {
         return (-1);
     }
-    h_e->slices.defer->defer_block_err[(h_e->slices.defer->ndefer_blocks - 1)] = (h_e->slices.defer->defer_block_err[(h_e->slices.defer->ndefer_blocks - 1)] | 1);
+    ct_Vec_int_set(&h_e->slices.defer->defer_block_err, (h_e->slices.defer->ndefer_blocks - 1), (ct_Vec_int_get(&h_e->slices.defer->defer_block_err, (h_e->slices.defer->ndefer_blocks - 1)) | 1));
     s = ct_grammar_ParseSupport_ps_new_node(h_e->wire.sup, N_EMPTY);
     if (s < 0)     {
         return (-1);
@@ -2756,7 +2756,7 @@ static int ct_grammar_StmtSpecial_grammar_StmtSpecialOps_stmt_ps_break(void *sel
         if (h_e->jump.nbreak == 0)         {
             return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(ct_lex_TokenStream_line(&h_e->wire.stream), bcol), "err: break/continue is only allowed in a loop", ct_grammar_PsUtilNs_path());
         }
-        if (h_e->jump.break_is_switch[(h_e->jump.nbreak - 1)])         {
+        if (ct_Vec_int_get(&h_e->jump.break_is_switch, (h_e->jump.nbreak - 1)))         {
             return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(ct_lex_TokenStream_line(&h_e->wire.stream), bcol), "err: break is not allowed in a switch", ct_grammar_PsUtilNs_path());
         }
     }
@@ -2766,10 +2766,10 @@ static int ct_grammar_StmtSpecial_grammar_StmtSpecialOps_stmt_ps_break(void *sel
     if (ct_grammar_ParseSupport_ps_expect(h_e->wire.sup, ";") != 0)     {
         return (-1);
     }
-    if (((h_e->jump.nbreak > 0) && (_self->own->__grammar_stmtownops_vptr->retire_before_jump(_self->own, s, h_e->jump.break_base[(h_e->jump.nbreak - 1)]) < 0)))     {
+    if (((h_e->jump.nbreak > 0) && (_self->own->__grammar_stmtownops_vptr->retire_before_jump(_self->own, s, ct_Vec_int_get(&h_e->jump.break_base, (h_e->jump.nbreak - 1))) < 0)))     {
         return (-1);
     }
-    if (((h_e->jump.nbreak > 0) && (h_e->slices.defer->__grammar_stmtdeferops_vptr->defer_prepend(h_e->slices.defer, s, h_e->slices.defer->defer_break_base[(h_e->jump.nbreak - 1)], is_err) != 0)))     {
+    if (((h_e->jump.nbreak > 0) && (h_e->slices.defer->__grammar_stmtdeferops_vptr->defer_prepend(h_e->slices.defer, s, ct_Vec_int_get(&h_e->slices.defer->defer_break_base, (h_e->jump.nbreak - 1)), is_err) != 0)))     {
         return (-1);
     }
     return s;
@@ -2813,10 +2813,10 @@ static int ct_grammar_StmtSpecial_grammar_StmtSpecialOps_stmt_ps_continue(void *
     if (ct_grammar_ParseSupport_ps_expect(h_e->wire.sup, ";") != 0)     {
         return (-1);
     }
-    if (((h_e->jump.ncont > 0) && (_self->own->__grammar_stmtownops_vptr->retire_before_jump(_self->own, s, h_e->jump.cont_base[(h_e->jump.ncont - 1)]) < 0)))     {
+    if (((h_e->jump.ncont > 0) && (_self->own->__grammar_stmtownops_vptr->retire_before_jump(_self->own, s, ct_Vec_int_get(&h_e->jump.cont_base, (h_e->jump.ncont - 1))) < 0)))     {
         return (-1);
     }
-    if (((h_e->jump.ncont > 0) && (h_e->slices.defer->__grammar_stmtdeferops_vptr->defer_prepend(h_e->slices.defer, s, h_e->slices.defer->defer_cont_base[(h_e->jump.ncont - 1)], is_err) != 0)))     {
+    if (((h_e->jump.ncont > 0) && (h_e->slices.defer->__grammar_stmtdeferops_vptr->defer_prepend(h_e->slices.defer, s, ct_Vec_int_get(&h_e->slices.defer->defer_cont_base, (h_e->jump.ncont - 1)), is_err) != 0)))     {
         return (-1);
     }
     return s;
@@ -2917,7 +2917,7 @@ static int ct_grammar_StmtSpecial_grammar_StmtSpecialOps_stmt_ps_own(void *self)
         return (-1);
     }
     if (((ct_grammar_PsOwnNs_nowner() > own_before) && (h_e->slices.defer->ndefer_blocks > 0)))     {
-        h_e->slices.defer->defer_block_err[(h_e->slices.defer->ndefer_blocks - 1)] = (h_e->slices.defer->defer_block_err[(h_e->slices.defer->ndefer_blocks - 1)] | 2);
+        ct_Vec_int_set(&h_e->slices.defer->defer_block_err, (h_e->slices.defer->ndefer_blocks - 1), (ct_Vec_int_get(&h_e->slices.defer->defer_block_err, (h_e->slices.defer->ndefer_blocks - 1)) | 2));
     }
     return s;
 }
@@ -3284,10 +3284,10 @@ static int ct_grammar_Stmt_grammar_StmtOps_parse_block(void *self) {
             return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "match expressions are nested too deeply");
         }
         _self->slices.match->yield_depth = (_self->slices.match->yield_depth + 1);
-        _self->slices.match->yield_expr[(_self->slices.match->yield_depth - 1)] = (-1);
-        _self->slices.match->yield_count[(_self->slices.match->yield_depth - 1)] = 0;
-        _self->slices.match->yield_line[(_self->slices.match->yield_depth - 1)] = 0;
-        _self->slices.match->yield_col[(_self->slices.match->yield_depth - 1)] = 0;
+        ct_Vec_int_set(&_self->slices.match->yield_expr, (_self->slices.match->yield_depth - 1), (-1));
+        ct_Vec_int_set(&_self->slices.match->yield_count, (_self->slices.match->yield_depth - 1), 0);
+        ct_Vec_int_set(&_self->slices.match->yield_line, (_self->slices.match->yield_depth - 1), 0);
+        ct_Vec_int_set(&_self->slices.match->yield_col, (_self->slices.match->yield_depth - 1), 0);
     }
     if (ct_grammar_ParseSupport_ps_expect(_self->wire.sup, "{") != 0)     {
         return (-1);
@@ -3299,11 +3299,11 @@ static int ct_grammar_Stmt_grammar_StmtOps_parse_block(void *self) {
         ct_grammar_ParseSupport_ps_pop_scope(_self->wire.sup);
         return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "blocks are nested too deeply");
     }
-    _self->slices.defer->defer_head[_self->slices.defer->ndefer_blocks] = (-1);
-    _self->slices.defer->defer_tail[_self->slices.defer->ndefer_blocks] = (-1);
-    _self->slices.defer->defer_block_err[_self->slices.defer->ndefer_blocks] = 0;
+    ct_Vec_int_set(&_self->slices.defer->defer_head, _self->slices.defer->ndefer_blocks, (-1));
+    ct_Vec_int_set(&_self->slices.defer->defer_tail, _self->slices.defer->ndefer_blocks, (-1));
+    ct_Vec_int_set(&_self->slices.defer->defer_block_err, _self->slices.defer->ndefer_blocks, 0);
     _self->slices.defer->ndefer_next_id = (_self->slices.defer->ndefer_next_id + 1);
-    _self->slices.defer->defer_ids[_self->slices.defer->ndefer_blocks] = _self->slices.defer->ndefer_next_id;
+    ct_Vec_int_set(&_self->slices.defer->defer_ids, _self->slices.defer->ndefer_blocks, _self->slices.defer->ndefer_next_id);
     _self->slices.defer->ndefer_blocks = (_self->slices.defer->ndefer_blocks + 1);
     base = ct_grammar_PsOwnNs_own_base((ct_symbols_Symbols_scope(_self->wire.sym)->nscope - 1));
     blk = ct_grammar_ParseSupport_ps_new_node(_self->wire.sup, N_BLOCK);
@@ -3348,7 +3348,7 @@ static int ct_grammar_Stmt_grammar_StmtOps_parse_block(void *self) {
                 dep = (_self->slices.match->yield_depth - 1);
                 yl = ct_lex_TokenStream_line(&_self->wire.stream);
                 yc = ((ct_lex_TokenStream_tokstart(&_self->wire.stream) - ct_lex_TokenStream_lstart(&_self->wire.stream)) + 1);
-                if (_self->slices.match->yield_count[dep] > 0)                 {
+                if (ct_Vec_int_get(&_self->slices.match->yield_count, dep) > 0)                 {
                     ct_grammar_ParseSupport_ps_pop_scope(_self->wire.sup);
                     _self->slices.match->in_match_arm = save_in_match_arm;
                     _self->slices.match->yield_depth = save_yield_depth;
@@ -3372,10 +3372,10 @@ static int ct_grammar_Stmt_grammar_StmtOps_parse_block(void *self) {
                     _self->slices.match->yield_depth = save_yield_depth;
                     return (-1);
                 }
-                _self->slices.match->yield_expr[dep] = ye;
-                _self->slices.match->yield_count[dep] = 1;
-                _self->slices.match->yield_line[dep] = yl;
-                _self->slices.match->yield_col[dep] = yc;
+                ct_Vec_int_set(&_self->slices.match->yield_expr, dep, ye);
+                ct_Vec_int_set(&_self->slices.match->yield_count, dep, 1);
+                ct_Vec_int_set(&_self->slices.match->yield_line, dep, yl);
+                ct_Vec_int_set(&_self->slices.match->yield_col, dep, yc);
                 {
                     int yz = 0;
                     const char * ytp;
@@ -3464,10 +3464,10 @@ static int ct_grammar_Stmt_grammar_StmtOps_parse_block(void *self) {
     _self->slices.defer->ndefer_blocks = (_self->slices.defer->ndefer_blocks - 1);
     if (arm_here)     {
         int dep = (_self->slices.match->yield_depth - 1);
-        _self->slices.match->last_yield_expr = _self->slices.match->yield_expr[dep];
-        _self->slices.match->last_yield_line = _self->slices.match->yield_line[dep];
-        _self->slices.match->last_yield_col = _self->slices.match->yield_col[dep];
-        _self->slices.match->last_yield_count = _self->slices.match->yield_count[dep];
+        _self->slices.match->last_yield_expr = ct_Vec_int_get(&_self->slices.match->yield_expr, dep);
+        _self->slices.match->last_yield_line = ct_Vec_int_get(&_self->slices.match->yield_line, dep);
+        _self->slices.match->last_yield_col = ct_Vec_int_get(&_self->slices.match->yield_col, dep);
+        _self->slices.match->last_yield_count = ct_Vec_int_get(&_self->slices.match->yield_count, dep);
         _self->slices.match->last_yield_type = _self->slices.match->yield_type[dep];
         _self->slices.match->yield_depth = (_self->slices.match->yield_depth - 1);
     }
@@ -3883,11 +3883,11 @@ static int ct_grammar_Stmt_grammar_StmtFormOps_parse_branch(void *self) {
         ct_grammar_ParseSupport_ps_pop_scope(_self->wire.sup);
         return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "blocks are nested too deeply");
     }
-    _self->slices.defer->defer_head[_self->slices.defer->ndefer_blocks] = (-1);
-    _self->slices.defer->defer_tail[_self->slices.defer->ndefer_blocks] = (-1);
-    _self->slices.defer->defer_block_err[_self->slices.defer->ndefer_blocks] = 0;
+    ct_Vec_int_set(&_self->slices.defer->defer_head, _self->slices.defer->ndefer_blocks, (-1));
+    ct_Vec_int_set(&_self->slices.defer->defer_tail, _self->slices.defer->ndefer_blocks, (-1));
+    ct_Vec_int_set(&_self->slices.defer->defer_block_err, _self->slices.defer->ndefer_blocks, 0);
     _self->slices.defer->ndefer_next_id = (_self->slices.defer->ndefer_next_id + 1);
-    _self->slices.defer->defer_ids[_self->slices.defer->ndefer_blocks] = _self->slices.defer->ndefer_next_id;
+    ct_Vec_int_set(&_self->slices.defer->defer_ids, _self->slices.defer->ndefer_blocks, _self->slices.defer->ndefer_next_id);
     _self->slices.defer->ndefer_blocks = (_self->slices.defer->ndefer_blocks + 1);
     base = ct_grammar_PsOwnNs_own_base((ct_symbols_Symbols_scope(_self->wire.sym)->nscope - 1));
     s = _self->__grammar_stmtops_vptr->parse_stmt(_self);

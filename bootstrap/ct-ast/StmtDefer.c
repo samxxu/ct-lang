@@ -241,7 +241,7 @@ static int ct_grammar_StmtDefer_grammar_StmtDeferOps_parse_trailing_defer(void *
         return (-1);
     }
     if (is_err)     {
-        _self->e->slices.defer->defer_block_err[(_self->e->slices.defer->ndefer_blocks - 1)] = (_self->e->slices.defer->defer_block_err[(_self->e->slices.defer->ndefer_blocks - 1)] | 1);
+        ct_Vec_int_set(&_self->e->slices.defer->defer_block_err, (_self->e->slices.defer->ndefer_blocks - 1), (ct_Vec_int_get(&_self->e->slices.defer->defer_block_err, (_self->e->slices.defer->ndefer_blocks - 1)) | 1));
     }
     return 0;
 }
@@ -254,7 +254,7 @@ static int ct_grammar_StmtDefer_grammar_StmtDeferOps_defer_active_depth(void *se
     (void)(_self->e);
     n = 0;
     for (i = 0; i < _self->e->slices.defer->ndefer_blocks; i++)     {
-        if (_self->e->slices.defer->defer_head[i] >= 0)         {
+        if (ct_Vec_int_get(&_self->e->slices.defer->defer_head, i) >= 0)         {
             n++;
         }
     }
@@ -270,23 +270,23 @@ static int ct_grammar_StmtDefer_grammar_StmtDeferOps_defer_mark_block(void *self
     int id;
     (void)(_self->e);
     b = (_self->e->slices.defer->ndefer_blocks - 1);
-    if (((b < 0) || ((_self->e->slices.defer->defer_head[b] < 0) && ((_self->e->slices.defer->defer_block_err[b] & 2) == 0))))     {
+    if (((b < 0) || ((ct_Vec_int_get(&_self->e->slices.defer->defer_head, b) < 0) && ((ct_Vec_int_get(&_self->e->slices.defer->defer_block_err, b) & 2) == 0))))     {
         return 0;
     }
-    id = _self->e->slices.defer->defer_ids[b];
+    id = ct_Vec_int_get(&_self->e->slices.defer->defer_ids, b);
     for (i = 0; i < _self->e->slices.control->nlabels; i++)     {
         struct grammar_LabelRow * row = ct_Vec_grammar__LabelRow_at(&_self->e->slices.control->labels, i);
         for (j = 0; j < row->depth; j++)         {
-            if (row->path[j] == id)             {
-                row->has[j] = 1;
+            if (ct_Vec_int_get(&row->path, j) == id)             {
+                ct_Vec_int_set(&row->has, j, 1);
             }
         }
     }
     for (i = 0; i < _self->e->slices.control->ngotos; i++)     {
         struct grammar_LabelRow * row = ct_Vec_grammar__LabelRow_at(&_self->e->slices.control->gotos, i);
         for (j = 0; j < row->depth; j++)         {
-            if (row->path[j] == id)             {
-                row->has[j] = 1;
+            if (ct_Vec_int_get(&row->path, j) == id)             {
+                ct_Vec_int_set(&row->has, j, 1);
             }
         }
     }
@@ -303,14 +303,14 @@ static int ct_grammar_StmtDefer_grammar_StmtDeferOps_defer_add(void *self, int n
     if (b < 0)     {
         return (-1);
     }
-    t = _self->e->slices.defer->defer_tail[b];
+    t = ct_Vec_int_get(&_self->e->slices.defer->defer_tail, b);
     if (t < 0)     {
-        _self->e->slices.defer->defer_head[b] = node;
+        ct_Vec_int_set(&_self->e->slices.defer->defer_head, b, node);
     }
     else     {
         (*ct_ast_Arena_node(_self->e->wire.arena, t)).next = node;
     }
-    _self->e->slices.defer->defer_tail[b] = node;
+    ct_Vec_int_set(&_self->e->slices.defer->defer_tail, b, node);
     (*ct_ast_Arena_node(_self->e->wire.arena, node)).next = (-1);
     return 0;
 }
@@ -343,7 +343,7 @@ static int ct_grammar_StmtDefer_grammar_StmtDeferOps_defer_prepend(void *self, i
     tail = (-1);
     for (i = (_self->e->slices.defer->ndefer_blocks - 1); i >= base; i--)     {
         n = 0;
-        for (k = _self->e->slices.defer->defer_head[i]; k >= 0; k = (*ct_ast_Arena_node(_self->e->wire.arena, k)).next)         {
+        for (k = ct_Vec_int_get(&_self->e->slices.defer->defer_head, i); k >= 0; k = (*ct_ast_Arena_node(_self->e->wire.arena, k)).next)         {
             if (((!on_error) && ((*ct_ast_Arena_node(_self->e->wire.arena, k)).aux == 1)))             {
                 continue;
             }
@@ -421,7 +421,7 @@ static int ct_grammar_StmtDefer_grammar_StmtDeferOps_defer_flush_block(void *sel
     }
     terminating = (((*tail) >= 0) && _self->e->slices.control->__grammar_stmtcontrol_vptr->stmt_terminates(_self->e->slices.control, (*tail)));
     n = 0;
-    for (k = _self->e->slices.defer->defer_head[i]; k >= 0; k = (*ct_ast_Arena_node(_self->e->wire.arena, k)).next)     {
+    for (k = ct_Vec_int_get(&_self->e->slices.defer->defer_head, i); k >= 0; k = (*ct_ast_Arena_node(_self->e->wire.arena, k)).next)     {
         if ((*ct_ast_Arena_node(_self->e->wire.arena, k)).aux == 1)         {
             continue;
         }
@@ -447,7 +447,7 @@ static int ct_grammar_StmtDefer_grammar_StmtDeferOps_defer_flush_block(void *sel
             (*tail) = r;
         }
     }
-    for (k = _self->e->slices.defer->defer_head[i]; k >= 0; k = (*ct_ast_Arena_node(_self->e->wire.arena, k)).next)     {
+    for (k = ct_Vec_int_get(&_self->e->slices.defer->defer_head, i); k >= 0; k = (*ct_ast_Arena_node(_self->e->wire.arena, k)).next)     {
         int r = _self->e->slices.defer->__grammar_stmtdeferops_vptr->defer_run_node(_self->e->slices.defer, (*ct_ast_Arena_node(_self->e->wire.arena, k)).a, (*ct_ast_Arena_node(_self->e->wire.arena, k)).line);
         if (r < 0)         {
             return (-1);

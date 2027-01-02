@@ -257,11 +257,11 @@ static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_parse_switch_body(void *
         ct_grammar_ParseSupport_ps_pop_scope(_self->e->wire.sup);
         return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "blocks are nested too deeply");
     }
-    _self->e->slices.defer->defer_head[_self->e->slices.defer->ndefer_blocks] = (-1);
-    _self->e->slices.defer->defer_tail[_self->e->slices.defer->ndefer_blocks] = (-1);
-    _self->e->slices.defer->defer_block_err[_self->e->slices.defer->ndefer_blocks] = 0;
+    ct_Vec_int_set(&_self->e->slices.defer->defer_head, _self->e->slices.defer->ndefer_blocks, (-1));
+    ct_Vec_int_set(&_self->e->slices.defer->defer_tail, _self->e->slices.defer->ndefer_blocks, (-1));
+    ct_Vec_int_set(&_self->e->slices.defer->defer_block_err, _self->e->slices.defer->ndefer_blocks, 0);
     _self->e->slices.defer->ndefer_next_id = (_self->e->slices.defer->ndefer_next_id + 1);
-    _self->e->slices.defer->defer_ids[_self->e->slices.defer->ndefer_blocks] = _self->e->slices.defer->ndefer_next_id;
+    ct_Vec_int_set(&_self->e->slices.defer->defer_ids, _self->e->slices.defer->ndefer_blocks, _self->e->slices.defer->ndefer_next_id);
     _self->e->slices.defer->ndefer_blocks = (_self->e->slices.defer->ndefer_blocks + 1);
     _self->e->slices.switch_->switch_depth = (_self->e->slices.switch_->switch_depth + 1);
     tail = (-1);
@@ -543,8 +543,8 @@ static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_parse_named_label(void *
         row->line = line;
         row->depth = _self->e->slices.defer->ndefer_blocks;
         for (i = 0; i < _self->e->slices.defer->ndefer_blocks; i++)         {
-            row->path[i] = _self->e->slices.defer->defer_ids[i];
-            row->has[i] = 0;
+            ct_Vec_int_set(&row->path, i, ct_Vec_int_get(&_self->e->slices.defer->defer_ids, i));
+            ct_Vec_int_set(&row->has, i, 0);
         }
     }
     _self->e->slices.control->nlabels = (_self->e->slices.control->nlabels + 1);
@@ -622,8 +622,8 @@ static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_parse_goto(void *self) {
         row->line = (*ct_ast_Arena_node(_self->e->wire.arena, s)).line;
         row->depth = _self->e->slices.defer->ndefer_blocks;
         for (i = 0; i < _self->e->slices.defer->ndefer_blocks; i++)         {
-            row->path[i] = _self->e->slices.defer->defer_ids[i];
-            row->has[i] = 0;
+            ct_Vec_int_set(&row->path, i, ct_Vec_int_get(&_self->e->slices.defer->defer_ids, i));
+            ct_Vec_int_set(&row->has, i, 0);
         }
     }
     _self->e->slices.control->ngotos = (_self->e->slices.control->ngotos + 1);

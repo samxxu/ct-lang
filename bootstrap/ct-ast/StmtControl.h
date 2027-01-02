@@ -30,6 +30,7 @@
 #include "ct_runtime.h"
 
 struct String;
+struct grammar_LabelRow;
 struct grammar_StmtControlHost;
 struct grammar_StmtControlNs;
 extern const struct grammar_StmtControl_vtbl ct_grammar_StmtControlHost_grammar_StmtControl_vtable;

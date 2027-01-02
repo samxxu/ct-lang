@@ -756,15 +756,15 @@ int ct_grammar_Stmt_jump_push(struct grammar_Stmt *self, int brk, int cont) {
     if (((_self->jump.nbreak >= 256) || ((cont >= 0) && (_self->jump.ncont >= 256))))     {
         return ct_grammar_ParseSupport_ps_fail(_self->wire.sup, "loops are nested too deeply");
     }
-    _self->jump.break_base[_self->jump.nbreak] = brk;
-    _self->jump.break_is_switch[_self->jump.nbreak] = (cont < 0);
-    _self->slices.defer->defer_break_base[_self->jump.nbreak] = _self->slices.defer->ndefer_blocks;
+    ct_Vec_int_set(&_self->jump.break_base, _self->jump.nbreak, brk);
+    ct_Vec_int_set(&_self->jump.break_is_switch, _self->jump.nbreak, (cont < 0));
+    ct_Vec_int_set(&_self->slices.defer->defer_break_base, _self->jump.nbreak, _self->slices.defer->ndefer_blocks);
     _self->jump.nbreak = (_self->jump.nbreak + 1);
     if (cont < 0)     {
         return 0;
     }
-    _self->jump.cont_base[_self->jump.ncont] = cont;
-    _self->slices.defer->defer_cont_base[_self->jump.ncont] = _self->slices.defer->ndefer_blocks;
+    ct_Vec_int_set(&_self->jump.cont_base, _self->jump.ncont, cont);
+    ct_Vec_int_set(&_self->slices.defer->defer_cont_base, _self->jump.ncont, _self->slices.defer->ndefer_blocks);
     _self->jump.ncont = (_self->jump.ncont + 1);
     return 0;
 }

@@ -15,6 +15,7 @@ struct Buf;
 struct source_Pos;
 struct symbols_Symbols;
 struct lex_Lexer;
+struct Vec_int;
 struct lex_TokenStream;
 struct ast_Arena;
 struct grammar_ParseSupport;
@@ -262,10 +263,12 @@ int ct_Vec_grammar__LabelRow_release(void *self) {
 }
 
 static void __attribute__((unused)) Vec_grammar__LabelRow__elem_retain(struct grammar_LabelRow *e) {
-    (void)e;
+    (void)ct_Vec_int_retain(&((e)->path));
+    (void)ct_Vec_int_retain(&((e)->has));
 }
 
 static void __attribute__((unused)) Vec_grammar__LabelRow__elem_release(struct grammar_LabelRow *e) {
-    (void)e;
+    if ((&((e)->path))->h != 0) (void)ct_Vec_int_release(&((e)->path));
+    if ((&((e)->has))->h != 0) (void)ct_Vec_int_release(&((e)->has));
 }
 
