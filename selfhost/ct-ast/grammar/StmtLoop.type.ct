@@ -118,13 +118,13 @@ methods Stmt {
 {
     if (self->jump.nbreak >= 256 || (cont >= 0 && self->jump.ncont >= 256))
         return self->wire.sup->ps_fail( "loops are nested too deeply");
-    self->jump.break_base[self->jump.nbreak] = brk;
-    self->jump.break_is_switch[self->jump.nbreak] = (cont < 0);
-    self->slices.defer->defer_break_base[self->jump.nbreak] = self->slices.defer->ndefer_blocks;
+    self->jump.break_base.set(self->jump.nbreak, brk);
+    self->jump.break_is_switch.set(self->jump.nbreak, (cont < 0));
+    self->slices.defer->defer_break_base.set(self->jump.nbreak, self->slices.defer->ndefer_blocks);
     self->jump.nbreak = self->jump.nbreak + 1;
     if (cont < 0) return 0;
     self->jump.cont_base[self->jump.ncont] = cont;
-    self->slices.defer->defer_cont_base[self->jump.ncont] = self->slices.defer->ndefer_blocks;
+    self->slices.defer->defer_cont_base.set(self->jump.ncont, self->slices.defer->ndefer_blocks);
     self->jump.ncont = self->jump.ncont + 1;
     return 0;
 }

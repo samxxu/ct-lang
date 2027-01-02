@@ -225,7 +225,7 @@ impl StmtControl for StmtControlHost {
                     int b, flags = 0;
                     for (b = 0; b < 256; b++)
                         if (self->e->slices.defer->defer_ids.get(b) == grow->path.get(j))
-                            flags = self->e->slices.defer->defer_block_err[b];
+                            flags = self->e->slices.defer->defer_block_err.get(b);
                     if ((flags & 1) != 0)
                         return self->e->wire.sup->ps_fail_at( grow->line,
                             "a goto cannot cross a block with errdefer");
@@ -240,7 +240,7 @@ impl StmtControl for StmtControlHost {
                     int b, flags = 0;
                     for (b = 0; b < 256; b++)
                         if (self->e->slices.defer->defer_ids.get(b) == lrow->path.get(j))
-                            flags = self->e->slices.defer->defer_block_err[b];
+                            flags = self->e->slices.defer->defer_block_err.get(b);
                     if ((flags & 1) != 0)
                         return self->e->wire.sup->ps_fail_at( grow->line,
                             "a goto cannot cross a block with errdefer");

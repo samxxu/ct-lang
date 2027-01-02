@@ -2205,7 +2205,7 @@ impl StmtSpecialOps for StmtSpecial {
         if (h_e->slices.defer->errdefer_own_refs(body) != 0) return -1;
         (*h_e->wire.arena->node(s)).a = body;
         if (h_e->slices.defer->defer_add(s) != 0) return -1;
-        h_e->slices.defer->defer_block_err[h_e->slices.defer->ndefer_blocks - 1] = h_e->slices.defer->defer_block_err[h_e->slices.defer->ndefer_blocks - 1] | 1;
+        h_e->slices.defer->defer_block_err.set(h_e->slices.defer->ndefer_blocks - 1, h_e->slices.defer->defer_block_err.get(h_e->slices.defer->ndefer_blocks - 1) | 1);
         s = h_e->wire.sup->ps_new_node( N_EMPTY);
         if (s < 0) return -1;
         return s;
@@ -2580,7 +2580,7 @@ impl StmtSpecialOps for StmtSpecial {
             if (h_e->jump.nbreak == 0)
                 return diag::DiagBanner::sem_error(source::PosNs::new(h_e->wire.stream.line(), bcol),
                     "err: break/continue is only allowed in a loop", PsUtilNs::path());
-            if (h_e->jump.break_is_switch[h_e->jump.nbreak - 1])
+            if (h_e->jump.break_is_switch.get(h_e->jump.nbreak - 1))
                 return diag::DiagBanner::sem_error(source::PosNs::new(h_e->wire.stream.line(), bcol),
                     "err: break is not allowed in a switch", PsUtilNs::path());
         }
@@ -2590,9 +2590,9 @@ impl StmtSpecialOps for StmtSpecial {
                 "break is only allowed in a loop or switch", PsUtilNs::path());
         if (h_e->wire.sup->ps_expect( ";") != 0) return -1;
         if (h_e->jump.nbreak > 0
-            && self->own->retire_before_jump(s, h_e->jump.break_base[h_e->jump.nbreak - 1]) < 0) return -1;
+            && self->own->retire_before_jump(s, h_e->jump.break_base.get(h_e->jump.nbreak - 1)) < 0) return -1;
         if (h_e->jump.nbreak > 0
-            && h_e->slices.defer->defer_prepend(s, h_e->slices.defer->defer_break_base[h_e->jump.nbreak - 1], is_err) != 0) return -1;
+            && h_e->slices.defer->defer_prepend(s, h_e->slices.defer->defer_break_base.get(h_e->jump.nbreak - 1), is_err) != 0) return -1;
         return s;
     }
     int stmt_ps_continue()
@@ -2627,7 +2627,7 @@ impl StmtSpecialOps for StmtSpecial {
         if (h_e->jump.ncont > 0
             && self->own->retire_before_jump(s, h_e->jump.cont_base[h_e->jump.ncont - 1]) < 0) return -1;
         if (h_e->jump.ncont > 0
-            && h_e->slices.defer->defer_prepend(s, h_e->slices.defer->defer_cont_base[h_e->jump.ncont - 1], is_err) != 0) return -1;
+            && h_e->slices.defer->defer_prepend(s, h_e->slices.defer->defer_cont_base.get(h_e->jump.ncont - 1), is_err) != 0) return -1;
         return s;
     }
     int stmt_ps_do()
@@ -2695,8 +2695,8 @@ impl StmtSpecialOps for StmtSpecial {
            A `= 0` initialiser records no AutoDrop and leaves the block clean. */
         if (PsOwnNs::nowner() > own_before
             && h_e->slices.defer->ndefer_blocks > 0)
-            h_e->slices.defer->defer_block_err[h_e->slices.defer->ndefer_blocks - 1] =
-                h_e->slices.defer->defer_block_err[h_e->slices.defer->ndefer_blocks - 1] | 2;
+            h_e->slices.defer->defer_block_err.set(h_e->slices.defer->ndefer_blocks - 1,
+                h_e->slices.defer->defer_block_err.get(h_e->slices.defer->ndefer_blocks - 1) | 2);
         return s;
     }
 }
@@ -3025,7 +3025,7 @@ impl StmtOps for Stmt {
         }
         self->slices.defer->defer_head.set(self->slices.defer->ndefer_blocks, -1);
         self->slices.defer->defer_tail.set(self->slices.defer->ndefer_blocks, -1);
-        self->slices.defer->defer_block_err[self->slices.defer->ndefer_blocks] = 0;
+        self->slices.defer->defer_block_err.set(self->slices.defer->ndefer_blocks, 0);
         self->slices.defer->ndefer_next_id = self->slices.defer->ndefer_next_id + 1;
         self->slices.defer->defer_ids.set(self->slices.defer->ndefer_blocks, self->slices.defer->ndefer_next_id);
         self->slices.defer->ndefer_blocks = self->slices.defer->ndefer_blocks + 1;
@@ -3576,7 +3576,7 @@ impl StmtFormOps for Stmt {
         }
         self->slices.defer->defer_head.set(self->slices.defer->ndefer_blocks, -1);
         self->slices.defer->defer_tail.set(self->slices.defer->ndefer_blocks, -1);
-        self->slices.defer->defer_block_err[self->slices.defer->ndefer_blocks] = 0;
+        self->slices.defer->defer_block_err.set(self->slices.defer->ndefer_blocks, 0);
         self->slices.defer->ndefer_next_id = self->slices.defer->ndefer_next_id + 1;
         self->slices.defer->defer_ids.set(self->slices.defer->ndefer_blocks, self->slices.defer->ndefer_next_id);
         self->slices.defer->ndefer_blocks = self->slices.defer->ndefer_blocks + 1;

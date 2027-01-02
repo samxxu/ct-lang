@@ -322,10 +322,10 @@ pub struct StmtDefer {
     Vec<int> defer_head;
     Vec<int> defer_tail;
     Vec<int> defer_ids;
-    int  defer_block_err[256];
+    Vec<int> defer_block_err;
     int  ndefer_next_id;
-    int  defer_break_base[256];
-    int  defer_cont_base[256];
+    Vec<int> defer_break_base;
+    Vec<int> defer_cont_base;
 } use StmtDeferOps;
 
 
@@ -375,8 +375,8 @@ pub struct StmtJump {
        in it belongs to the enclosing loop), and a `for` keeps the initialiser's
        object alive across `continue` but not across `break`. The length is a
        literal because a `pub struct` lands in the generated header. */
-    int  break_base[256];
-    int  break_is_switch[256];
+    Vec<int> break_base;
+    Vec<int> break_is_switch;
     int  nbreak;
     int  cont_base[256];
     int  ncont;

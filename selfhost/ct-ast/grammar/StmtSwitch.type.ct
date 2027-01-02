@@ -246,7 +246,7 @@ impl StmtSwitch for StmtSwitchHost {
         }
         self->e->slices.defer->defer_head.set(self->e->slices.defer->ndefer_blocks, -1);
         self->e->slices.defer->defer_tail.set(self->e->slices.defer->ndefer_blocks, -1);
-        self->e->slices.defer->defer_block_err[self->e->slices.defer->ndefer_blocks] = 0;
+        self->e->slices.defer->defer_block_err.set(self->e->slices.defer->ndefer_blocks, 0);
         self->e->slices.defer->ndefer_next_id = self->e->slices.defer->ndefer_next_id + 1;
         self->e->slices.defer->defer_ids.set(self->e->slices.defer->ndefer_blocks, self->e->slices.defer->ndefer_next_id);
         self->e->slices.defer->ndefer_blocks = self->e->slices.defer->ndefer_blocks + 1;
