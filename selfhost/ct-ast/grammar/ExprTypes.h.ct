@@ -321,26 +321,34 @@ methods ExprTypesHost {
         if (is_zero && strchr(formal, '*')) return 0;
         r = ExprTypeTextNs::arg_class_text(formal, actual, &fb, &ab);
         if (r == -1) return 0;
-        if (r == 2) {
+        match (1) {
+            1 if r == 2 => {
         struct AdtTable *w11_adt_164 = self->e->wire.sym->adt();
             /* different struct spellings; the same row passes like `r == 0` */
             int fs = w11_adt_164->find_struct(fb + 6);
             int as = w11_adt_164->find_struct(ab + 6);
             if (fs < 0 || as < 0 || fs == as) return 0;
-        } else if (r != 1) {
+            }
+            1 if r != 1 => {
             return 0;
+            }
+            _ => { }
         }
-        if (diag == 6) {
+        match (1) {
+            1 if diag == 6 => {
             msg = source::ct_scratch_fmt("argument %d: expected '%s', got '%s'",
                                            grammar::TypeChkNs::chk_pos_arg(&self->e->slices.static_type->pos), formal, actual);
-        } else if (diag == 8) {
+            }
+            1 if diag == 8 => {
             msg = source::ct_scratch_fmt("'$' target: expected '%s', got '%s'",
                                            formal, actual);
-        } else {
+            }
+            _ => {
             label = diag == 2 ? "assignment"
                     : ((diag == 3 || diag == 7) ? "return" : "initializer");
             msg = source::ct_scratch_fmt("%s: expected '%s', got '%s'",
                                            label, formal, actual);
+            }
         }
         /* SH-115: a `$` target / hard-return mismatch is a C-invalid
            assignment, so it does not downgrade under `--check-level=warn`. */
@@ -513,7 +521,8 @@ methods ExprTypesHost {
             while (e0 > s0 && ExprPureNs::bplus_space(raw[e0 - 1])) e0--;
             fi = -1;
             vstart = e0;
-            if (s0 < e0 && raw[s0] == '.') {
+            match (1) {
+                1 if s0 < e0 && raw[s0] == '.' => {
                 int fn = 0;
                 k = s0 + 1;
                 while (k < e0 && ExprPureNs::bplus_id(raw[k])) {
@@ -532,9 +541,12 @@ methods ExprTypesHost {
                     if (fi >= w11_adt_158->struct_at(si)->nfields) fi = -1;
                     vstart = k;
                 }
-            } else if (!designated && s0 < e0) {
+                }
+                1 if !designated && s0 < e0 => {
                 fi = pos;
                 vstart = s0;
+                }
+                _ => { }
             }
             pos++;
             struct AdtTable *w11_adt_160 = self->e->wire.sym->adt();
@@ -654,14 +666,18 @@ methods ExprTypesHost {
             int ca;
             for (ca = args; ca >= 0; ca = (*self->e->wire.arena->node(ca)).next) {
                 int is_cl = 0, clnode = -1;
-                if ((*self->e->wire.arena->node(ca)).kind == N_CLOSURE) {
+                match (1) {
+                    1 if (*self->e->wire.arena->node(ca)).kind == N_CLOSURE => {
                     is_cl = 1;
                     clnode = ca;
-                } else if ((*self->e->wire.arena->node(ca)).kind == N_VAR) {
+                    }
+                    1 if (*self->e->wire.arena->node(ca)).kind == N_VAR => {
                 struct ParseCtx *w11_ctx_311 = self->e->wire.sym->ctx();
                     int cv = w11_ctx_311->find_var((*self->e->wire.arena->node(ca)).text2);
                     struct Scope *w11_scope_312 = self->e->wire.sym->scope();
                     if (cv >= 0 && w11_scope_312->var_at(cv)->is_closure) is_cl = 1;
+                    }
+                    _ => { }
                 }
                 if (!is_cl) continue;
                 if (clnode >= 0 && pair_ok) {
@@ -923,10 +939,12 @@ impl ExprTry for ExprTypesHost {
         ssuf_ptr = self->e->wire.stream.suffix_ptr(); ssuf_len = self->e->wire.stream.suffix_len();
         self->e->wire.sup->ps_lex_next();          /* the token after the `?` */
         r = 1;
-        if (self->e->wire.stream.peek() == T_ID || self->e->wire.stream.peek() == T_NUM
-            || self->e->wire.stream.peek() == T_STR) {
+        match (1) {
+            1 if self->e->wire.stream.peek() == T_ID || self->e->wire.stream.peek() == T_NUM
+            || self->e->wire.stream.peek() == T_STR => {
             r = 0;
-        } else if (self->e->wire.stream.peek() == T_PUNCT) {
+            }
+            1 if self->e->wire.stream.peek() == T_PUNCT => {
             /* `&&` / `||` cannot start an expression either, but the design's
                disambiguation table rules them ternary (a missing `:` is the
                report a user sees, not a silently shifted operator). */
@@ -936,6 +954,8 @@ impl ExprTry for ExprTypesHost {
                 || self->e->wire.stream.tok_is("++") || self->e->wire.stream.tok_is("--")
                 || self->e->wire.stream.tok_is("&&") || self->e->wire.stream.tok_is("||"))
                 r = 0;
+            }
+            _ => { }
         }
         self->e->wire.stream.set_pos(sp);
         self->e->wire.stream.set_bol(sbol);
