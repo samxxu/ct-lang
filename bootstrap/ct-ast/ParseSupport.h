@@ -42,6 +42,7 @@ struct symbols_AdtTable;
 struct symbols_FnRegistry;
 struct symbols_CNameTable;
 struct lex_Lexer;
+struct Vec_char;
 struct lex_TokenStream;
 struct ast_Arena;
 struct ast_StrPool;

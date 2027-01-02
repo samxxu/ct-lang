@@ -231,23 +231,23 @@ int ct_lir_LverNs1_lver_cmp(struct lir_LverNs1 *self, struct lir_LModule * l, st
         }
         {
             int sorigin = 0;
-            struct lir_LStmtBody *_ct_match1294 __attribute__((unused)) = ((&s->body));
-            switch (_ct_match1294->tag) {
+            struct lir_LStmtBody *_ct_match1306 __attribute__((unused)) = ((&s->body));
+            switch (_ct_match1306->tag) {
                 case 5:
                     {
-                        struct lir_LRunData r __attribute__((unused)) = _ct_match1294->u.DeferRun.r;
+                        struct lir_LRunData r __attribute__((unused)) = _ct_match1306->u.DeferRun.r;
                         sorigin = r.origin;
                     }
                     break;
                 case 6:
                     {
-                        struct lir_LRunData r __attribute__((unused)) = _ct_match1294->u.ErrDeferRun.r;
+                        struct lir_LRunData r __attribute__((unused)) = _ct_match1306->u.ErrDeferRun.r;
                         sorigin = r.origin;
                     }
                     break;
                 case 4:
                     {
-                        struct lir_LDropData d __attribute__((unused)) = _ct_match1294->u.Drop.d;
+                        struct lir_LDropData d __attribute__((unused)) = _ct_match1306->u.Drop.d;
                         sorigin = d.origin;
                     }
                     break;
@@ -617,90 +617,90 @@ int ct_lir_LverNs2_lver_tmp_prefix_ok(struct lir_LverNs2 *self, const char * nm)
         return 0;
     }
     p = (nm + 4);
-    int _ct_match1295 __attribute__((unused)) = (1);
-    int _ct_matched1295 __attribute__((unused)) = 0;
-    if (!_ct_matched1295 && (_ct_match1295 == 1)) {
+    int _ct_match1307 __attribute__((unused)) = (1);
+    int _ct_matched1307 __attribute__((unused)) = 0;
+    if (!_ct_matched1307 && (_ct_match1307 == 1)) {
         if ((strncmp(p, "tmp", 3) == 0)) {
-            _ct_matched1295 = 1;
+            _ct_matched1307 = 1;
                         {
                 p += 3;
             }
         }
     }
-    if (!_ct_matched1295 && (_ct_match1295 == 1)) {
+    if (!_ct_matched1307 && (_ct_match1307 == 1)) {
         if ((strncmp(p, "recv", 4) == 0)) {
-            _ct_matched1295 = 1;
+            _ct_matched1307 = 1;
                         {
                 p += 4;
             }
         }
     }
-    if (!_ct_matched1295 && (_ct_match1295 == 1)) {
+    if (!_ct_matched1307 && (_ct_match1307 == 1)) {
         if ((strncmp(p, "opt", 3) == 0)) {
-            _ct_matched1295 = 1;
+            _ct_matched1307 = 1;
                         {
                 p += 3;
             }
         }
     }
-    if (!_ct_matched1295 && (_ct_match1295 == 1)) {
+    if (!_ct_matched1307 && (_ct_match1307 == 1)) {
         if ((strncmp(p, "retval", 6) == 0)) {
-            _ct_matched1295 = 1;
+            _ct_matched1307 = 1;
                         {
                 p += 6;
             }
         }
     }
-    if (!_ct_matched1295 && (_ct_match1295 == 1)) {
+    if (!_ct_matched1307 && (_ct_match1307 == 1)) {
         if ((strncmp(p, "ret", 3) == 0)) {
-            _ct_matched1295 = 1;
+            _ct_matched1307 = 1;
                         {
                 p += 3;
             }
         }
     }
-    if (!_ct_matched1295 && (_ct_match1295 == 1)) {
+    if (!_ct_matched1307 && (_ct_match1307 == 1)) {
         if ((strncmp(p, "sret", 4) == 0)) {
-            _ct_matched1295 = 1;
+            _ct_matched1307 = 1;
                         {
                 p += 4;
             }
         }
     }
-    if (!_ct_matched1295 && (_ct_match1295 == 1)) {
+    if (!_ct_matched1307 && (_ct_match1307 == 1)) {
         if ((strncmp(p, "new", 3) == 0)) {
-            _ct_matched1295 = 1;
+            _ct_matched1307 = 1;
                         {
                 p += 3;
             }
         }
     }
-    if (!_ct_matched1295 && (_ct_match1295 == 1)) {
+    if (!_ct_matched1307 && (_ct_match1307 == 1)) {
         if (((*p) == 'q')) {
-            _ct_matched1295 = 1;
+            _ct_matched1307 = 1;
                         {
                 p += 1;
             }
         }
     }
-    if (!_ct_matched1295 && (_ct_match1295 == 1)) {
+    if (!_ct_matched1307 && (_ct_match1307 == 1)) {
         if ((strncmp(p, "match", 5) == 0)) {
-            _ct_matched1295 = 1;
+            _ct_matched1307 = 1;
                         {
                 p += 5;
             }
         }
     }
-    if (!_ct_matched1295 && (_ct_match1295 == 1)) {
+    if (!_ct_matched1307 && (_ct_match1307 == 1)) {
         if ((strncmp(p, "sold", 4) == 0)) {
-            _ct_matched1295 = 1;
+            _ct_matched1307 = 1;
                         {
                 p += 4;
             }
         }
     }
-    if (!_ct_matched1295 && (1)) {
-        _ct_matched1295 = 1;
+    if (!_ct_matched1307 && (1)) {
+        _ct_matched1307 = 1;
                 {
             return 0;
         }
@@ -776,26 +776,26 @@ int ct_lir_LverNs2_lver_v5(struct lir_LverNs2 *self, struct lir_LModule * l) {
             if (b->ret_temp <= 0)             {
                 continue;
             }
-            int _ct_match1296 __attribute__((unused)) = (1);
-            int _ct_matched1296 __attribute__((unused)) = 0;
-            if (!_ct_matched1296 && (_ct_match1296 == 1)) {
+            int _ct_match1308 __attribute__((unused)) = (1);
+            int _ct_matched1308 __attribute__((unused)) = 0;
+            if (!_ct_matched1308 && (_ct_match1308 == 1)) {
                 if ((b->ret_temp > l->ntemps)) {
-                    _ct_matched1296 = 1;
+                    _ct_matched1308 = 1;
                                         {
                         ct_lir_LverNs1_lfail(_self->owner, l, b->span.file, ct_source_PosNs_new(b->span.line, b->span.col), "E-IR-105", "a return names a temporary that does not exist");
                     }
                 }
             }
-            if (!_ct_matched1296 && (_ct_match1296 == 1)) {
+            if (!_ct_matched1308 && (_ct_match1308 == 1)) {
                 if ((l->temps[(b->ret_temp - 1)].decl_block != b->id)) {
-                    _ct_matched1296 = 1;
+                    _ct_matched1308 = 1;
                                         {
                         ct_lir_LverNs1_lfail(_self->owner, l, b->span.file, ct_source_PosNs_new(b->span.line, b->span.col), "E-IR-105", "a temporary is used outside its declaring block");
                     }
                 }
             }
-            if (!_ct_matched1296 && (1)) {
-                _ct_matched1296 = 1;
+            if (!_ct_matched1308 && (1)) {
+                _ct_matched1308 = 1;
                                 {
                 }
             }
@@ -830,23 +830,23 @@ int ct_lir_LverNs2_lver_v7_set(struct lir_LverNs2 *self, struct lir_LModule * l,
             }
             p = (&l->stmts[(ids[j] - 1)]);
             if (p->body.tag == s->body.tag)             {
-                struct lir_LStmtBody *_ct_match1297 __attribute__((unused)) = ((&s->body));
-                switch (_ct_match1297->tag) {
+                struct lir_LStmtBody *_ct_match1309 __attribute__((unused)) = ((&s->body));
+                switch (_ct_match1309->tag) {
                     case 5:
                         {
-                            struct lir_LRunData r __attribute__((unused)) = _ct_match1297->u.DeferRun.r;
+                            struct lir_LRunData r __attribute__((unused)) = _ct_match1309->u.DeferRun.r;
                             sorigin = r.origin;
                         }
                         break;
                     case 6:
                         {
-                            struct lir_LRunData r __attribute__((unused)) = _ct_match1297->u.ErrDeferRun.r;
+                            struct lir_LRunData r __attribute__((unused)) = _ct_match1309->u.ErrDeferRun.r;
                             sorigin = r.origin;
                         }
                         break;
                     case 4:
                         {
-                            struct lir_LDropData d __attribute__((unused)) = _ct_match1297->u.Drop.d;
+                            struct lir_LDropData d __attribute__((unused)) = _ct_match1309->u.Drop.d;
                             sorigin = d.origin;
                         }
                         break;
@@ -855,23 +855,23 @@ int ct_lir_LverNs2_lver_v7_set(struct lir_LverNs2 *self, struct lir_LModule * l,
                             sorigin = 0;
                         }
                 }
-                struct lir_LStmtBody *_ct_match1298 __attribute__((unused)) = ((&p->body));
-                switch (_ct_match1298->tag) {
+                struct lir_LStmtBody *_ct_match1310 __attribute__((unused)) = ((&p->body));
+                switch (_ct_match1310->tag) {
                     case 5:
                         {
-                            struct lir_LRunData r __attribute__((unused)) = _ct_match1298->u.DeferRun.r;
+                            struct lir_LRunData r __attribute__((unused)) = _ct_match1310->u.DeferRun.r;
                             porigin = r.origin;
                         }
                         break;
                     case 6:
                         {
-                            struct lir_LRunData r __attribute__((unused)) = _ct_match1298->u.ErrDeferRun.r;
+                            struct lir_LRunData r __attribute__((unused)) = _ct_match1310->u.ErrDeferRun.r;
                             porigin = r.origin;
                         }
                         break;
                     case 4:
                         {
-                            struct lir_LDropData d __attribute__((unused)) = _ct_match1298->u.Drop.d;
+                            struct lir_LDropData d __attribute__((unused)) = _ct_match1310->u.Drop.d;
                             porigin = d.origin;
                         }
                         break;
@@ -1026,32 +1026,32 @@ int ct_lir_LverNs2_lver_v9(struct lir_LverNs2 *self, struct lir_LModule * l) {
                 if (s->body.tag != LS_JUMP)                 {
                     continue;
                 }
-                int _ct_match1299 __attribute__((unused)) = (1);
-                int _ct_matched1299 __attribute__((unused)) = 0;
-                if (!_ct_matched1299 && (_ct_match1299 == 1)) {
+                int _ct_match1311 __attribute__((unused)) = (1);
+                int _ct_matched1311 __attribute__((unused)) = 0;
+                if (!_ct_matched1311 && (_ct_match1311 == 1)) {
                     if (((s->body.u.Jump.j.target <= 0) || (s->body.u.Jump.j.target > l->nblocks))) {
-                        _ct_matched1299 = 1;
+                        _ct_matched1311 = 1;
                                                 {
                             ct_lir_LverNs1_lfail(_self->owner, l, s->span.file, ct_source_PosNs_new(s->span.line, s->span.col), "E-IR-109", "jump target block does not exist");
                         }
                     }
                 }
-                if (!_ct_matched1299 && (_ct_match1299 == 1)) {
+                if (!_ct_matched1311 && (_ct_match1311 == 1)) {
                     if (ct_lir_LverNs1_lver_loop_kind(_self->owner, l->blocks[(s->body.u.Jump.j.target - 1)].kind)) {
-                        _ct_matched1299 = 1;
+                        _ct_matched1311 = 1;
                                                 {
                         }
                     }
                 }
-                if (!_ct_matched1299 && (_ct_match1299 == 1)) {
+                if (!_ct_matched1311 && (_ct_match1311 == 1)) {
                     if (((l->blocks[(s->body.u.Jump.j.target - 1)].kind == LB_SWITCH) && (s->body.u.Jump.j.aux == LJ_BREAK))) {
-                        _ct_matched1299 = 1;
+                        _ct_matched1311 = 1;
                                                 {
                         }
                     }
                 }
-                if (!_ct_matched1299 && (1)) {
-                    _ct_matched1299 = 1;
+                if (!_ct_matched1311 && (1)) {
+                    _ct_matched1311 = 1;
                                         {
                         ct_lir_LverNs1_lfail(_self->owner, l, s->span.file, ct_source_PosNs_new(s->span.line, s->span.col), "E-IR-109", "break/continue targets a non-loop block");
                     }

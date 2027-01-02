@@ -170,8 +170,8 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellWriterOps_write
             return _self->__emit_shellwriterops_vptr->wfail(_self, "cannot form the header guard");
         }
     }
-    struct source_Scratch * _ct_tmp1108 = ct_source_Scratch_get();
-    f = ct_source_Scratch_product_open(_ct_tmp1108, path, "w");
+    struct source_Scratch * _ct_tmp1120 = ct_source_Scratch_get();
+    f = ct_source_Scratch_product_open(_ct_tmp1120, path, "w");
     if ((!f))     {
         return _self->__emit_shellwriterops_vptr->wfail(_self, "cannot write the header (a symbolic link or non-regular file is in the way)");
     }
@@ -273,11 +273,11 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellWriterOps_emit_
             if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_unit(_self->ctx->plan, r) != u)             {
                 continue;
             }
-            int _ct_match1109 __attribute__((unused)) = (1);
-            int _ct_matched1109 __attribute__((unused)) = 0;
-            if (!_ct_matched1109 && (_ct_match1109 == 1)) {
+            int _ct_match1121 __attribute__((unused)) = (1);
+            int _ct_matched1121 __attribute__((unused)) = 0;
+            if (!_ct_matched1121 && (_ct_match1121 == 1)) {
                 if ((_self->ctx->plan->__lir_lmoduleplanops_vptr->row_kind(_self->ctx->plan, r) == LPS_RAW)) {
-                    _ct_matched1109 = 1;
+                    _ct_matched1121 = 1;
                                         {
                         if (_self->__emit_shellwriterops_vptr->emit_raw_text(_self, _self->ctx->plan->__lir_lmoduleplanops_vptr->row_node(_self->ctx->plan, r)) != 0)                         {
                             return (-1);
@@ -285,9 +285,9 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellWriterOps_emit_
                     }
                 }
             }
-            if (!_ct_matched1109 && (_ct_match1109 == 1)) {
+            if (!_ct_matched1121 && (_ct_match1121 == 1)) {
                 if ((_self->ctx->plan->__lir_lmoduleplanops_vptr->row_kind(_self->ctx->plan, r) == LPS_TYPE)) {
-                    _ct_matched1109 = 1;
+                    _ct_matched1121 = 1;
                                         {
                         if (((_self->ctx->plan->__lir_lmoduleplanops_vptr->row_aux(_self->ctx->plan, r) & 1) && _self->ctx->host->view.units[u].is_hdr))                         {
                             struct symbols_AdtTable * w11_adt_485 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
@@ -302,8 +302,8 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellWriterOps_emit_
                     }
                 }
             }
-            if (!_ct_matched1109 && (1)) {
-                _ct_matched1109 = 1;
+            if (!_ct_matched1121 && (1)) {
+                _ct_matched1121 = 1;
                                 {
                 }
             }
@@ -402,8 +402,8 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellWriterOps_emit_
     const char * text;
     int i;
     int nl = 0;
-    struct ast_StrPool * _ct_tmp1110 = ct_ast_StrPool_get();
-    text = ct_ast_StrPool_at(_ct_tmp1110, (int)((*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).num));
+    struct ast_StrPool * _ct_tmp1122 = ct_ast_StrPool_get();
+    text = ct_ast_StrPool_at(_ct_tmp1122, (int)((*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).num));
     for (i = 0; text[i]; i++)     {
         if (text[i] == '\n')         {
             nl++;
@@ -470,8 +470,8 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellWriterOps_emit_
             continue;
         }
         n = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_node(_self->ctx->plan, r);
-        struct ast_StrPool * _ct_tmp1111 = ct_ast_StrPool_get();
-        lit = ct_ast_StrPool_at(_ct_tmp1111, (int)((*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).num));
+        struct ast_StrPool * _ct_tmp1123 = ct_ast_StrPool_get();
+        lit = ct_ast_StrPool_at(_ct_tmp1123, (int)((*ct_ast_Arena_node(_self->ctx->host->env.arena, n)).num));
         if ((!any))         {
             fputs("\n/* PH-80: immortal String literal headers */\n", _self->ctx->host->env.out);
         }
@@ -573,10 +573,10 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellHeaderOps_heade
     if (u < 0)     {
         return 0;
     }
-    struct symbols_AdtTable * _ct_tmp1112 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-    ins = _ct_tmp1112->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp1112->regs->inst, (&n));
-    struct symbols_AdtTable * _ct_tmp1113 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-    tps = _ct_tmp1113->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp1113->regs->tmpl, (&tn));
+    struct symbols_AdtTable * _ct_tmp1124 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
+    ins = _ct_tmp1124->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp1124->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp1125 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
+    tps = _ct_tmp1125->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp1125->regs->tmpl, (&tn));
     if (((((!ins) || (!tps)) || (ii < 0)) || (ii >= n)))     {
         return 0;
     }
@@ -695,42 +695,42 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellHeaderOps_heade
     while ((((*b) == ' ') || ((*b) == '\t')))     {
         b++;
     }
-    int _ct_match1114 __attribute__((unused)) = (1);
-    int _ct_matched1114 __attribute__((unused)) = 0;
-    if (!_ct_matched1114 && (_ct_match1114 == 1)) {
+    int _ct_match1126 __attribute__((unused)) = (1);
+    int _ct_matched1126 __attribute__((unused)) = 0;
+    if (!_ct_matched1126 && (_ct_match1126 == 1)) {
         if ((strncmp(b, "struct ", 7) == 0)) {
-            _ct_matched1114 = 1;
+            _ct_matched1126 = 1;
                         {
                 b += 7;
             }
         }
     }
-    if (!_ct_matched1114 && (_ct_match1114 == 1)) {
+    if (!_ct_matched1126 && (_ct_match1126 == 1)) {
         if ((strncmp(b, "union ", 6) == 0)) {
-            _ct_matched1114 = 1;
+            _ct_matched1126 = 1;
                         {
                 b += 6;
             }
         }
     }
-    if (!_ct_matched1114 && (_ct_match1114 == 1)) {
+    if (!_ct_matched1126 && (_ct_match1126 == 1)) {
         if ((strncmp(b, "enum ", 5) == 0)) {
-            _ct_matched1114 = 1;
+            _ct_matched1126 = 1;
                         {
                 b += 5;
             }
         }
     }
-    if (!_ct_matched1114 && (1)) {
-        _ct_matched1114 = 1;
+    if (!_ct_matched1126 && (1)) {
+        _ct_matched1126 = 1;
                 {
         }
     }
-    struct symbols_AdtTable * _ct_tmp1115 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-    jj = _ct_tmp1115->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp1115->regs->inst, b);
+    struct symbols_AdtTable * _ct_tmp1127 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
+    jj = _ct_tmp1127->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp1127->regs->inst, b);
     if (jj >= 0)     {
-        struct symbols_AdtTable * _ct_tmp1116 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-        ins = _ct_tmp1116->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp1116->regs->inst, (&nins));
+        struct symbols_AdtTable * _ct_tmp1128 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
+        ins = _ct_tmp1128->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp1128->regs->inst, (&nins));
         if ((!ins))         {
             return 0;
         }
@@ -740,8 +740,8 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellHeaderOps_heade
             }
         }
         tmpl = ins[jj].tmpl_row;
-        struct symbols_AdtTable * _ct_tmp1117 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-        tps = _ct_tmp1117->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp1117->regs->tmpl, (&tn));
+        struct symbols_AdtTable * _ct_tmp1129 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
+        tps = _ct_tmp1129->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp1129->regs->tmpl, (&tn));
         if (((((!tps) || (tmpl < 0)) || (tmpl >= tn)) || (!tps[tmpl].is_pub)))         {
             return 0;
         }
@@ -827,45 +827,45 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellHeaderOps_heade
     while ((((*b) == ' ') || ((*b) == '\t')))     {
         b++;
     }
-    int _ct_match1118 __attribute__((unused)) = (1);
-    int _ct_matched1118 __attribute__((unused)) = 0;
-    if (!_ct_matched1118 && (_ct_match1118 == 1)) {
+    int _ct_match1130 __attribute__((unused)) = (1);
+    int _ct_matched1130 __attribute__((unused)) = 0;
+    if (!_ct_matched1130 && (_ct_match1130 == 1)) {
         if ((strncmp(b, "struct ", 7) == 0)) {
-            _ct_matched1118 = 1;
+            _ct_matched1130 = 1;
                         {
                 b += 7;
             }
         }
     }
-    if (!_ct_matched1118 && (_ct_match1118 == 1)) {
+    if (!_ct_matched1130 && (_ct_match1130 == 1)) {
         if ((strncmp(b, "union ", 6) == 0)) {
-            _ct_matched1118 = 1;
+            _ct_matched1130 = 1;
                         {
                 b += 6;
             }
         }
     }
-    if (!_ct_matched1118 && (_ct_match1118 == 1)) {
+    if (!_ct_matched1130 && (_ct_match1130 == 1)) {
         if ((strncmp(b, "enum ", 5) == 0)) {
-            _ct_matched1118 = 1;
+            _ct_matched1130 = 1;
                         {
                 b += 5;
             }
         }
     }
-    if (!_ct_matched1118 && (1)) {
-        _ct_matched1118 = 1;
+    if (!_ct_matched1130 && (1)) {
+        _ct_matched1130 = 1;
                 {
         }
     }
     while ((((*b) == ' ') || ((*b) == '\t')))     {
         b++;
     }
-    struct symbols_AdtTable * _ct_tmp1119 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-    jj = _ct_tmp1119->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp1119->regs->inst, b);
+    struct symbols_AdtTable * _ct_tmp1131 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
+    jj = _ct_tmp1131->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp1131->regs->inst, b);
     if (jj >= 0)     {
-        struct symbols_AdtTable * _ct_tmp1120 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-        ins = _ct_tmp1120->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp1120->regs->inst, (&nins));
+        struct symbols_AdtTable * _ct_tmp1132 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
+        ins = _ct_tmp1132->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp1132->regs->inst, (&nins));
         if ((!ins))         {
             return 0;
         }
@@ -879,8 +879,8 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellHeaderOps_heade
     struct symbols_AdtTable * adt_821 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
     adi = adt_821->__symbols_structops_vptr->adt_from_type(adt_821, b);
     if (adi >= 0)     {
-        struct symbols_AdtTable * _ct_tmp1121 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-        adts = _ct_tmp1121->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp1121->regs->adt, (&nads));
+        struct symbols_AdtTable * _ct_tmp1133 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
+        adts = _ct_tmp1133->regs->adt.__symbols_adtops_vptr->ct_adts(&_ct_tmp1133->regs->adt, (&nads));
         if (((adts && (adi < nads)) && (!adts[adi].is_pub)))         {
             (*leaf) = ((adts[adi].name && adts[adi].name[0]) ? adts[adi].name : adts[adi].full);
             return 1;
@@ -911,8 +911,8 @@ static __attribute__((unused)) const char * ct_emit_ShellWriter_emit_ShellHeader
     int changed;
     int tagged;
     const char * enc;
-    struct symbols_AdtTable * _ct_tmp1122 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-    ins = _ct_tmp1122->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp1122->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp1134 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
+    ins = _ct_tmp1134->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp1134->regs->inst, (&n));
     if ((((!ins) || (ii < 0)) || (ii >= n)))     {
         return (const char *)(0);
     }
@@ -945,45 +945,45 @@ static __attribute__((unused)) const char * ct_emit_ShellWriter_emit_ShellHeader
             b++;
         }
         tagged = 0;
-        int _ct_match1123 __attribute__((unused)) = (1);
-        int _ct_matched1123 __attribute__((unused)) = 0;
-        if (!_ct_matched1123 && (_ct_match1123 == 1)) {
+        int _ct_match1135 __attribute__((unused)) = (1);
+        int _ct_matched1135 __attribute__((unused)) = 0;
+        if (!_ct_matched1135 && (_ct_match1135 == 1)) {
             if ((strncmp(b, "struct ", 7) == 0)) {
-                _ct_matched1123 = 1;
+                _ct_matched1135 = 1;
                                 {
                     b += 7;
                     tagged = 1;
                 }
             }
         }
-        if (!_ct_matched1123 && (_ct_match1123 == 1)) {
+        if (!_ct_matched1135 && (_ct_match1135 == 1)) {
             if ((strncmp(b, "union ", 6) == 0)) {
-                _ct_matched1123 = 1;
+                _ct_matched1135 = 1;
                                 {
                     b += 6;
                     tagged = 1;
                 }
             }
         }
-        if (!_ct_matched1123 && (_ct_match1123 == 1)) {
+        if (!_ct_matched1135 && (_ct_match1135 == 1)) {
             if ((strncmp(b, "enum ", 5) == 0)) {
-                _ct_matched1123 = 1;
+                _ct_matched1135 = 1;
                                 {
                     b += 5;
                     tagged = 1;
                 }
             }
         }
-        if (!_ct_matched1123 && (1)) {
-            _ct_matched1123 = 1;
+        if (!_ct_matched1135 && (1)) {
+            _ct_matched1135 = 1;
                         {
             }
         }
         while ((((*b) == ' ') || ((*b) == '\t')))         {
             b++;
         }
-        struct symbols_AdtTable * _ct_tmp1124 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-        jj = _ct_tmp1124->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp1124->regs->inst, b);
+        struct symbols_AdtTable * _ct_tmp1136 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
+        jj = _ct_tmp1136->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp1136->regs->inst, b);
         if (((jj >= 0) && (jj != ii)))         {
             const char * iname = _self->__emit_shellheaderops_vptr->header_inst_display_at(_self, jj, (depth + 1));
             const char * sp;
@@ -1041,8 +1041,8 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellHeaderOps_heade
     int n;
     int k;
     struct symbols_StructInst * ins;
-    struct symbols_AdtTable * _ct_tmp1125 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-    ins = _ct_tmp1125->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp1125->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp1137 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
+    ins = _ct_tmp1137->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp1137->regs->inst, (&n));
     if (((((!ins) || (ii < 0)) || (ii >= n)) || (depth > 16)))     {
         return 0;
     }
@@ -1063,45 +1063,45 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellHeaderOps_heade
             b++;
         }
         tagged = 0;
-        int _ct_match1126 __attribute__((unused)) = (1);
-        int _ct_matched1126 __attribute__((unused)) = 0;
-        if (!_ct_matched1126 && (_ct_match1126 == 1)) {
+        int _ct_match1138 __attribute__((unused)) = (1);
+        int _ct_matched1138 __attribute__((unused)) = 0;
+        if (!_ct_matched1138 && (_ct_match1138 == 1)) {
             if ((strncmp(b, "struct ", 7) == 0)) {
-                _ct_matched1126 = 1;
+                _ct_matched1138 = 1;
                                 {
                     b += 7;
                     tagged = 1;
                 }
             }
         }
-        if (!_ct_matched1126 && (_ct_match1126 == 1)) {
+        if (!_ct_matched1138 && (_ct_match1138 == 1)) {
             if ((strncmp(b, "union ", 6) == 0)) {
-                _ct_matched1126 = 1;
+                _ct_matched1138 = 1;
                                 {
                     b += 6;
                     tagged = 1;
                 }
             }
         }
-        if (!_ct_matched1126 && (_ct_match1126 == 1)) {
+        if (!_ct_matched1138 && (_ct_match1138 == 1)) {
             if ((strncmp(b, "enum ", 5) == 0)) {
-                _ct_matched1126 = 1;
+                _ct_matched1138 = 1;
                                 {
                     b += 5;
                     tagged = 1;
                 }
             }
         }
-        if (!_ct_matched1126 && (1)) {
-            _ct_matched1126 = 1;
+        if (!_ct_matched1138 && (1)) {
+            _ct_matched1138 = 1;
                         {
             }
         }
         while ((((*b) == ' ') || ((*b) == '\t')))         {
             b++;
         }
-        struct symbols_AdtTable * _ct_tmp1127 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-        jj = _ct_tmp1127->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp1127->regs->inst, b);
+        struct symbols_AdtTable * _ct_tmp1139 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
+        jj = _ct_tmp1139->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp1139->regs->inst, b);
         if (jj >= 0)         {
             if (((jj != ii) && _self->__emit_shellheaderops_vptr->header_inst_forward(_self, jj, (depth + 1))))             {
                 return 1;
@@ -1130,8 +1130,8 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellHeaderOps_heade
     if (depth > 16)     {
         return 0;
     }
-    struct symbols_AdtTable * _ct_tmp1128 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-    ins = _ct_tmp1128->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp1128->regs->inst, (&ninst));
+    struct symbols_AdtTable * _ct_tmp1140 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
+    ins = _ct_tmp1140->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp1140->regs->inst, (&ninst));
     if ((((!ins) || (ii < 0)) || (ii >= ninst)))     {
         return 0;
     }
@@ -1153,8 +1153,8 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellHeaderOps_heade
         if (strncmp(b, "struct ", 7) == 0)         {
             b += 7;
         }
-        struct symbols_AdtTable * _ct_tmp1129 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-        jj = _ct_tmp1129->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp1129->regs->inst, b);
+        struct symbols_AdtTable * _ct_tmp1141 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
+        jj = _ct_tmp1141->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp1141->regs->inst, b);
         if (jj >= 0)         {
             if (_self->__emit_shellheaderops_vptr->header_elem_cycle(_self, root_si, jj, (depth + 1)))             {
                 return 1;
@@ -1200,8 +1200,8 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellHeaderWriteOps_
     int nr = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_count(_self->ctx->plan);
     int r;
     int ninst = 0;
-    struct symbols_AdtTable * _ct_tmp1130 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-    struct symbols_StructInst * ins = _ct_tmp1130->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp1130->regs->inst, (&ninst));
+    struct symbols_AdtTable * _ct_tmp1142 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
+    struct symbols_StructInst * ins = _ct_tmp1142->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp1142->regs->inst, (&ninst));
     for (r = 0; r < nr; r++)     {
         int si;
         int fi;
@@ -1424,11 +1424,11 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellHeaderWriteOps_
             int row_inst_hdr = ((_self->ctx->plan->__lir_lmoduleplanops_vptr->row_kind(_self->ctx->plan, r) == LPS_INST) && (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_hdr(_self->ctx->plan, r) == 1));
             int row_type_opaque = ((_self->ctx->plan->__lir_lmoduleplanops_vptr->row_kind(_self->ctx->plan, r) == LPS_TYPE) && ((_self->ctx->plan->__lir_lmoduleplanops_vptr->row_aux(_self->ctx->plan, r) & 1) != 0));
             int row_global_vis = ((_self->ctx->plan->__lir_lmoduleplanops_vptr->row_kind(_self->ctx->plan, r) == LPS_GLOBAL) && ((_self->ctx->plan->__lir_lmoduleplanops_vptr->row_aux(_self->ctx->plan, r) & 3) != 0));
-            int _ct_match1131 __attribute__((unused)) = (1);
-            int _ct_matched1131 __attribute__((unused)) = 0;
-            if (!_ct_matched1131 && (_ct_match1131 == 1)) {
+            int _ct_match1143 __attribute__((unused)) = (1);
+            int _ct_matched1143 __attribute__((unused)) = 0;
+            if (!_ct_matched1143 && (_ct_match1143 == 1)) {
                 if (row_inst_hdr) {
-                    _ct_matched1131 = 1;
+                    _ct_matched1143 = 1;
                                         {
                         if (_self->decl->__emit_declinstops_vptr->inst_emit_one(_self->decl, _self->ctx->plan->__lir_lmoduleplanops_vptr->row_node(_self->ctx->plan, r)) != 0)                         {
                             return (-1);
@@ -1436,9 +1436,9 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellHeaderWriteOps_
                     }
                 }
             }
-            if (!_ct_matched1131 && (_ct_match1131 == 1)) {
+            if (!_ct_matched1143 && (_ct_match1143 == 1)) {
                 if (row_type_opaque) {
-                    _ct_matched1131 = 1;
+                    _ct_matched1143 = 1;
                                         {
                         {
                             struct symbols_AdtTable * w11_adt_508 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
@@ -1453,9 +1453,9 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellHeaderWriteOps_
                     }
                 }
             }
-            if (!_ct_matched1131 && (_ct_match1131 == 1)) {
+            if (!_ct_matched1143 && (_ct_match1143 == 1)) {
                 if (row_global_vis) {
-                    _ct_matched1131 = 1;
+                    _ct_matched1143 = 1;
                                         {
                         if (_self->decl->__emit_declsurfaceops_vptr->emit_global_extern(_self->decl, _self->ctx->plan->__lir_lmoduleplanops_vptr->row_node(_self->ctx->plan, r)) != 0)                         {
                             return (-1);
@@ -1463,8 +1463,8 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellHeaderWriteOps_
                     }
                 }
             }
-            if (!_ct_matched1131 && (1)) {
-                _ct_matched1131 = 1;
+            if (!_ct_matched1143 && (1)) {
+                _ct_matched1143 = 1;
                                 {
                 }
             }
@@ -1530,27 +1530,27 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellCellOps_Box_emi
         return 0;
     }
     b = ctype;
-    int _ct_match1132 __attribute__((unused)) = (1);
-    int _ct_matched1132 __attribute__((unused)) = 0;
-    if (!_ct_matched1132 && (_ct_match1132 == 1)) {
+    int _ct_match1144 __attribute__((unused)) = (1);
+    int _ct_matched1144 __attribute__((unused)) = 0;
+    if (!_ct_matched1144 && (_ct_match1144 == 1)) {
         if ((strncmp(b, "struct ", 7) == 0)) {
-            _ct_matched1132 = 1;
+            _ct_matched1144 = 1;
                         {
                 b += 7;
             }
         }
     }
-    if (!_ct_matched1132 && (_ct_match1132 == 1)) {
+    if (!_ct_matched1144 && (_ct_match1144 == 1)) {
         if (((strncmp(b, "union ", 6) == 0) || (strncmp(b, "enum ", 5) == 0))) {
-            _ct_matched1132 = 1;
+            _ct_matched1144 = 1;
                         {
                 fprintf(_self->ctx->host->env.out, "    *(%s) = *(%s);\n", dst, src);
                 return 0;
             }
         }
     }
-    if (!_ct_matched1132 && (1)) {
-        _ct_matched1132 = 1;
+    if (!_ct_matched1144 && (1)) {
+        _ct_matched1144 = 1;
                 {
         }
     }
@@ -1655,11 +1655,11 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellCellOps_Box_emi
         const char * ft = w11_adt_463->__symbols_structops_vptr->struct_field_at(w11_adt_463, si, fi)->type;
         const char * dims = w11_adt_463->__symbols_structops_vptr->struct_field_at(w11_adt_463, si, fi)->dims;
         const char * fn = w11_adt_463->__symbols_structops_vptr->struct_field_at(w11_adt_463, si, fi)->name;
-        int _ct_match1133 __attribute__((unused)) = (1);
-        int _ct_matched1133 __attribute__((unused)) = 0;
-        if (!_ct_matched1133 && (_ct_match1133 == 1)) {
+        int _ct_match1145 __attribute__((unused)) = (1);
+        int _ct_matched1145 __attribute__((unused)) = 0;
+        if (!_ct_matched1145 && (_ct_match1145 == 1)) {
             if (dims[0]) {
-                _ct_matched1133 = 1;
+                _ct_matched1145 = 1;
                                 {
                     if (strchr((dims + 1), '['))                     {
                         continue;
@@ -1680,9 +1680,9 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellCellOps_Box_emi
                 }
             }
         }
-        if (!_ct_matched1133 && (_ct_match1133 == 1)) {
+        if (!_ct_matched1145 && (_ct_match1145 == 1)) {
             if (_self->__emit_shellcellops_vptr->Box_type_owns(_self, ft, (depth + 1))) {
-                _ct_matched1133 = 1;
+                _ct_matched1145 = 1;
                                 {
                     if (((ct_source_TextNs_reset((&at), (&acap), 64) != 0) || (ct_source_ct_text_printf((&at), (&acap), "&((%s)->%s)", expr, fn) != 0)))                     {
                         ct_source_TextNs_release((&at), (&acap));
@@ -1695,8 +1695,8 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellCellOps_Box_emi
                 }
             }
         }
-        if (!_ct_matched1133 && (1)) {
-            _ct_matched1133 = 1;
+        if (!_ct_matched1145 && (1)) {
+            _ct_matched1145 = 1;
                         {
             }
         }
@@ -1720,34 +1720,34 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellCellOps_Box_typ
         return 0;
     }
     b = ctype;
-    int _ct_match1134 __attribute__((unused)) = (1);
-    int _ct_matched1134 __attribute__((unused)) = 0;
-    if (!_ct_matched1134 && (_ct_match1134 == 1)) {
+    int _ct_match1146 __attribute__((unused)) = (1);
+    int _ct_matched1146 __attribute__((unused)) = 0;
+    if (!_ct_matched1146 && (_ct_match1146 == 1)) {
         if ((strncmp(b, "struct ", 7) == 0)) {
-            _ct_matched1134 = 1;
+            _ct_matched1146 = 1;
                         {
                 b += 7;
             }
         }
     }
-    if (!_ct_matched1134 && (_ct_match1134 == 1)) {
+    if (!_ct_matched1146 && (_ct_match1146 == 1)) {
         if ((strncmp(b, "union ", 6) == 0)) {
-            _ct_matched1134 = 1;
+            _ct_matched1146 = 1;
                         {
                 return 0;
             }
         }
     }
-    if (!_ct_matched1134 && (_ct_match1134 == 1)) {
+    if (!_ct_matched1146 && (_ct_match1146 == 1)) {
         if ((strncmp(b, "enum ", 5) == 0)) {
-            _ct_matched1134 = 1;
+            _ct_matched1146 = 1;
                         {
                 return 0;
             }
         }
     }
-    if (!_ct_matched1134 && (1)) {
-        _ct_matched1134 = 1;
+    if (!_ct_matched1146 && (1)) {
+        _ct_matched1146 = 1;
                 {
         }
     }
@@ -1768,25 +1768,25 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellCellOps_Box_typ
     if (si < 0)     {
         return 0;
     }
-    int _ct_match1135 __attribute__((unused)) = (1);
-    int _ct_matched1135 __attribute__((unused)) = 0;
-    if (!_ct_matched1135 && (_ct_match1135 == 1)) {
+    int _ct_match1147 __attribute__((unused)) = (1);
+    int _ct_matched1147 __attribute__((unused)) = 0;
+    if (!_ct_matched1147 && (_ct_match1147 == 1)) {
         if (w11_adt_468->__symbols_structops_vptr->struct_at(w11_adt_468, si)->is_inst) {
-            _ct_matched1135 = 1;
+            _ct_matched1147 = 1;
                         {
             }
         }
     }
-    if (!_ct_matched1135 && (_ct_match1135 == 1)) {
+    if (!_ct_matched1147 && (_ct_match1147 == 1)) {
         if (w11_adt_468->__symbols_structops_vptr->struct_at(w11_adt_468, si)->has_drop_impl) {
-            _ct_matched1135 = 1;
+            _ct_matched1147 = 1;
                         {
                 return 1;
             }
         }
     }
-    if (!_ct_matched1135 && (1)) {
-        _ct_matched1135 = 1;
+    if (!_ct_matched1147 && (1)) {
+        _ct_matched1147 = 1;
                 {
         }
     }
@@ -1794,11 +1794,11 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellCellOps_Box_typ
         struct symbols_AdtTable * w11_adt_470 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
         const char * ft = w11_adt_470->__symbols_structops_vptr->struct_field_at(w11_adt_470, si, fi)->type;
         const char * dims = w11_adt_470->__symbols_structops_vptr->struct_field_at(w11_adt_470, si, fi)->dims;
-        int _ct_match1136 __attribute__((unused)) = (1);
-        int _ct_matched1136 __attribute__((unused)) = 0;
-        if (!_ct_matched1136 && (_ct_match1136 == 1)) {
+        int _ct_match1148 __attribute__((unused)) = (1);
+        int _ct_matched1148 __attribute__((unused)) = 0;
+        if (!_ct_matched1148 && (_ct_match1148 == 1)) {
             if (dims[0]) {
-                _ct_matched1136 = 1;
+                _ct_matched1148 = 1;
                                 {
                     if (_self->__emit_shellcellops_vptr->Box_type_owns(_self, ft, (depth + 1)))                     {
                         return 1;
@@ -1806,16 +1806,16 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellCellOps_Box_typ
                 }
             }
         }
-        if (!_ct_matched1136 && (_ct_match1136 == 1)) {
+        if (!_ct_matched1148 && (_ct_match1148 == 1)) {
             if (_self->__emit_shellcellops_vptr->Box_type_owns(_self, ft, (depth + 1))) {
-                _ct_matched1136 = 1;
+                _ct_matched1148 = 1;
                                 {
                     return 1;
                 }
             }
         }
-        if (!_ct_matched1136 && (1)) {
-            _ct_matched1136 = 1;
+        if (!_ct_matched1148 && (1)) {
+            _ct_matched1148 = 1;
                         {
             }
         }
@@ -1932,10 +1932,10 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellCellOps_elem_ha
     if ((!want))     {
         return 0;
     }
-    struct symbols_AdtTable * _ct_tmp1137 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-    im = _ct_tmp1137->regs->impl.__symbols_implops_vptr->ct_impls(&_ct_tmp1137->regs->impl, (&n));
-    struct symbols_AdtTable * _ct_tmp1138 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-    inst = _ct_tmp1138->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp1138->regs->inst, base);
+    struct symbols_AdtTable * _ct_tmp1149 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
+    im = _ct_tmp1149->regs->impl.__symbols_implops_vptr->ct_impls(&_ct_tmp1149->regs->impl, (&n));
+    struct symbols_AdtTable * _ct_tmp1150 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
+    inst = _ct_tmp1150->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp1150->regs->inst, base);
     if (inst >= 0)     {
         got_r = 0;
         got_rel = 0;
@@ -2066,8 +2066,8 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellCellOps_emit_Bo
     int r;
     struct symbols_StructInst * ins;
     int n;
-    struct symbols_AdtTable * _ct_tmp1139 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-    ins = _ct_tmp1139->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp1139->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp1151 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
+    ins = _ct_tmp1151->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp1151->regs->inst, (&n));
     if ((!ins))     {
         return 0;
     }
@@ -2087,26 +2087,26 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellCellOps_emit_Bo
         }
         ctype = ct_Vec_char_p_get(&ins[i].ctype, 0);
         fprintf(_self->ctx->host->env.out, "static void __attribute__((unused)) %s__payload_release(%s *p) {\n", ins[i].name, ctype);
-        int _ct_match1140 __attribute__((unused)) = (1);
-        int _ct_matched1140 __attribute__((unused)) = 0;
-        if (!_ct_matched1140 && (_ct_match1140 == 1)) {
+        int _ct_match1152 __attribute__((unused)) = (1);
+        int _ct_matched1152 __attribute__((unused)) = 0;
+        if (!_ct_matched1152 && (_ct_match1152 == 1)) {
             if ((!_self->__emit_shellcellops_vptr->Box_type_owns(_self, ctype, 0))) {
-                _ct_matched1140 = 1;
+                _ct_matched1152 = 1;
                                 {
                     fputs("    (void)p;\n", _self->ctx->host->env.out);
                 }
             }
         }
-        if (!_ct_matched1140 && (_ct_match1140 == 1)) {
+        if (!_ct_matched1152 && (_ct_match1152 == 1)) {
             if ((_self->__emit_shellcellops_vptr->Box_emit_release_at(_self, ctype, "p", 0) != 0)) {
-                _ct_matched1140 = 1;
+                _ct_matched1152 = 1;
                                 {
                     return (-1);
                 }
             }
         }
-        if (!_ct_matched1140 && (1)) {
-            _ct_matched1140 = 1;
+        if (!_ct_matched1152 && (1)) {
+            _ct_matched1152 = 1;
                         {
             }
         }
@@ -2141,8 +2141,8 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellCellOps_emit_Bo
     int r;
     int n;
     struct symbols_StructInst * ins;
-    struct symbols_AdtTable * _ct_tmp1141 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-    ins = _ct_tmp1141->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp1141->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp1153 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
+    ins = _ct_tmp1153->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp1153->regs->inst, (&n));
     if ((!ins))     {
         return 0;
     }
@@ -2300,17 +2300,17 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellCellOps_emit_st
         }
         ki = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_node(_self->ctx->plan, r);
         ii = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_aux(_self->ctx->plan, r);
-        int _ct_match1142 __attribute__((unused)) = (1);
-        int _ct_matched1142 __attribute__((unused)) = 0;
-        if (!_ct_matched1142 && (_ct_match1142 == 1)) {
+        int _ct_match1154 __attribute__((unused)) = (1);
+        int _ct_matched1154 __attribute__((unused)) = 0;
+        if (!_ct_matched1154 && (_ct_match1154 == 1)) {
             if (header) {
-                _ct_matched1142 = 1;
+                _ct_matched1154 = 1;
                                 {
                     {
                         int m;
                         int nimpls;
-                        struct symbols_AdtTable * _ct_tmp1143 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-                        struct symbols_StructImpl * im = _ct_tmp1143->regs->impl.__symbols_implops_vptr->ct_impls(&_ct_tmp1143->regs->impl, (&nimpls));
+                        struct symbols_AdtTable * _ct_tmp1155 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
+                        struct symbols_StructImpl * im = _ct_tmp1155->regs->impl.__symbols_implops_vptr->ct_impls(&_ct_tmp1155->regs->impl, (&nimpls));
                         if ((((!im) || (ki < 0)) || (ki >= nimpls)))                         {
                             continue;
                         }
@@ -2323,8 +2323,8 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellCellOps_emit_st
                 }
             }
         }
-        if (!_ct_matched1142 && (1)) {
-            _ct_matched1142 = 1;
+        if (!_ct_matched1154 && (1)) {
+            _ct_matched1154 = 1;
                         {
                 if (_self->__emit_shellglueops_vptr->impl_emit_one(_self, ki, ii) != 0)                 {
                     return (-1);
@@ -2414,22 +2414,22 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellGlueOps_impl_em
     struct symbols_StructImpl * im;
     int exported;
     int statik;
-    struct symbols_AdtTable * _ct_tmp1144 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-    ins = _ct_tmp1144->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp1144->regs->inst, (&ninsts));
-    struct symbols_AdtTable * _ct_tmp1145 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-    tps = _ct_tmp1145->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp1145->regs->tmpl, (&ntmpls));
-    struct symbols_AdtTable * _ct_tmp1146 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-    im = _ct_tmp1146->regs->impl.__symbols_implops_vptr->ct_impls(&_ct_tmp1146->regs->impl, (&nimpls));
+    struct symbols_AdtTable * _ct_tmp1156 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
+    ins = _ct_tmp1156->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp1156->regs->inst, (&ninsts));
+    struct symbols_AdtTable * _ct_tmp1157 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
+    tps = _ct_tmp1157->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp1157->regs->tmpl, (&ntmpls));
+    struct symbols_AdtTable * _ct_tmp1158 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
+    im = _ct_tmp1158->regs->impl.__symbols_implops_vptr->ct_impls(&_ct_tmp1158->regs->impl, (&nimpls));
     (void)(nimpls);
     (void)(ntmpls);
     iname = ins[ii].name;
     tmpl = ins[ii].tmpl_row;
     exported = ((((tmpl >= 0) && tps[tmpl].is_pub) && (tps[tmpl].owner >= 0)) && _self->ctx->host->view.units[tps[tmpl].owner].is_hdr);
-    int _ct_match1147 __attribute__((unused)) = (1);
-    int _ct_matched1147 __attribute__((unused)) = 0;
-    if (!_ct_matched1147 && (_ct_match1147 == 1)) {
+    int _ct_match1159 __attribute__((unused)) = (1);
+    int _ct_matched1159 __attribute__((unused)) = 0;
+    if (!_ct_matched1159 && (_ct_match1159 == 1)) {
         if ((ins[ii].layout_owner >= 0)) {
-            _ct_matched1147 = 1;
+            _ct_matched1159 = 1;
                         {
                 if (ins[ii].layout_owner != _self->ctx->host->view.cur_unit)                 {
                     exported = 0;
@@ -2437,22 +2437,22 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellGlueOps_impl_em
             }
         }
     }
-    if (!_ct_matched1147 && (_ct_match1147 == 1)) {
+    if (!_ct_matched1159 && (_ct_match1159 == 1)) {
         if (_self->decl->__emit_declinstops_vptr->inst_elem_foreign(_self->decl, ii)) {
-            _ct_matched1147 = 1;
+            _ct_matched1159 = 1;
                         {
                 exported = 0;
             }
         }
     }
-    if (!_ct_matched1147 && (1)) {
-        _ct_matched1147 = 1;
+    if (!_ct_matched1159 && (1)) {
+        _ct_matched1159 = 1;
                 {
         }
     }
     {
-        struct symbols_AdtTable * _ct_tmp1148 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-        struct symbols_StructImpl * impls = _ct_tmp1148->regs->impl.__symbols_implops_vptr->ct_impls(&_ct_tmp1148->regs->impl, (&nimpls));
+        struct symbols_AdtTable * _ct_tmp1160 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
+        struct symbols_StructImpl * impls = _ct_tmp1160->regs->impl.__symbols_implops_vptr->ct_impls(&_ct_tmp1160->regs->impl, (&nimpls));
         tname = impls[ki].use;
     }
     struct symbols_AliasTable * w11_aliases_487 = ct_symbols_Symbols_aliases(_self->ctx->host->env.sym)->table;
@@ -2548,11 +2548,11 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellGlueOps_impl_em
     }
     for (k = (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).a; k > 0; k = (*ct_ast_Arena_node(_self->ctx->host->env.arena, k)).next)     {
         fputs((statik ? ((k == (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).a) ? "" : ", ") : ", "), _self->ctx->host->env.out);
-        int _ct_match1149 __attribute__((unused)) = (1);
-        int _ct_matched1149 __attribute__((unused)) = 0;
-        if (!_ct_matched1149 && (_ct_match1149 == 1)) {
+        int _ct_match1161 __attribute__((unused)) = (1);
+        int _ct_matched1161 __attribute__((unused)) = 0;
+        if (!_ct_matched1161 && (_ct_match1161 == 1)) {
             if ((((*ct_ast_Arena_node(_self->ctx->host->env.arena, k)).aux == 2) || ((*ct_ast_Arena_node(_self->ctx->host->env.arena, k)).aux == 3))) {
-                _ct_matched1149 = 1;
+                _ct_matched1161 = 1;
                                 {
                     const char * pbuf;
                     pbuf = ct_source_ct_scratch_fmt("%s *", (*ct_ast_Arena_node(_self->ctx->host->env.arena, k)).text);
@@ -2562,16 +2562,16 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellGlueOps_impl_em
                 }
             }
         }
-        if (!_ct_matched1149 && (_ct_match1149 == 1)) {
+        if (!_ct_matched1161 && (_ct_match1161 == 1)) {
             if ((ct_emit_Emitter_emit_type_name_dims(_self->ctx->host, (*ct_ast_Arena_node(_self->ctx->host->env.arena, k)).text, (*ct_ast_Arena_node(_self->ctx->host->env.arena, k)).text2, (*ct_ast_Arena_node(_self->ctx->host->env.arena, k)).text3) != 0)) {
-                _ct_matched1149 = 1;
+                _ct_matched1161 = 1;
                                 {
                     return (-1);
                 }
             }
         }
-        if (!_ct_matched1149 && (1)) {
-            _ct_matched1149 = 1;
+        if (!_ct_matched1161 && (1)) {
+            _ct_matched1161 = 1;
                         {
             }
         }
@@ -2584,10 +2584,10 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellGlueOps_impl_em
         one = ct_source_ct_scratch_fmt("struct %s", iname);
         fprintf(_self->ctx->host->env.out, "    %s *_self = self;\n", one);
     }
-    struct semantics_OwnHost * _ct_tmp1150 = ct_emit_own_host();
-    ct_semantics_OwnHost_sb_push_params(_ct_tmp1150, (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).a, 0, ((statik && _self->ctx->host->gen.ginst[0]) ? 1 : 0));
-    struct semantics_OwnHost * _ct_tmp1151 = ct_emit_own_host();
-    ct_semantics_OwnHost_sb_retain_params(_ct_tmp1151, 1);
+    struct semantics_OwnHost * _ct_tmp1162 = ct_emit_own_host();
+    ct_semantics_OwnHost_sb_push_params(_ct_tmp1162, (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).a, 0, ((statik && _self->ctx->host->gen.ginst[0]) ? 1 : 0));
+    struct semantics_OwnHost * _ct_tmp1163 = ct_emit_own_host();
+    ct_semantics_OwnHost_sb_retain_params(_ct_tmp1163, 1);
     ct_symbols_Symbols_ctx(_self->ctx->host->env.sym)->self_mode = (statik ? 0 : 1);
     body = (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).b;
     for (k = (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).a; k > 0; k = (*ct_ast_Arena_node(_self->ctx->host->env.arena, k)).next)     {
@@ -2636,10 +2636,10 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellGlueOps_impl_em
     int ninsts;
     struct symbols_StructImpl * im;
     struct symbols_StructInst * ins;
-    struct symbols_AdtTable * _ct_tmp1152 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-    im = _ct_tmp1152->regs->impl.__symbols_implops_vptr->ct_impls(&_ct_tmp1152->regs->impl, (&nimpls));
-    struct symbols_AdtTable * _ct_tmp1153 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-    ins = _ct_tmp1153->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp1153->regs->inst, (&ninsts));
+    struct symbols_AdtTable * _ct_tmp1164 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
+    im = _ct_tmp1164->regs->impl.__symbols_implops_vptr->ct_impls(&_ct_tmp1164->regs->impl, (&nimpls));
+    struct symbols_AdtTable * _ct_tmp1165 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
+    ins = _ct_tmp1165->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp1165->regs->inst, (&ninsts));
     if (((((((!im) || (!ins)) || (ki < 0)) || (ki >= nimpls)) || (ii < 0)) || (ii >= ninsts)))     {
         return 0;
     }
@@ -2693,10 +2693,10 @@ static __attribute__((unused)) void ct_emit_ShellWriter_emit_ShellGlueOps_impl_i
     int nt;
     struct symbols_StructImpl * im;
     struct symbols_StructInst * ins;
-    struct symbols_AdtTable * _ct_tmp1154 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-    im = _ct_tmp1154->regs->impl.__symbols_implops_vptr->ct_impls(&_ct_tmp1154->regs->impl, (&n));
-    struct symbols_AdtTable * _ct_tmp1155 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-    ins = _ct_tmp1155->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp1155->regs->inst, (&nins));
+    struct symbols_AdtTable * _ct_tmp1166 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
+    im = _ct_tmp1166->regs->impl.__symbols_implops_vptr->ct_impls(&_ct_tmp1166->regs->impl, (&n));
+    struct symbols_AdtTable * _ct_tmp1167 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
+    ins = _ct_tmp1167->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp1167->regs->inst, (&nins));
     _self->ctx->host->gen.gtntparam = 0;
     _self->ctx->host->gen.ginst = "";
     if (((((((!im) || (!ins)) || (ki < 0)) || (ki >= n)) || (ii < 0)) || (ii >= nins)))     {
@@ -2737,8 +2737,8 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellGlueOps_impl_me
     int m;
     int nimpls;
     struct symbols_StructImpl * im;
-    struct symbols_AdtTable * _ct_tmp1156 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-    im = _ct_tmp1156->regs->impl.__symbols_implops_vptr->ct_impls(&_ct_tmp1156->regs->impl, (&nimpls));
+    struct symbols_AdtTable * _ct_tmp1168 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
+    im = _ct_tmp1168->regs->impl.__symbols_implops_vptr->ct_impls(&_ct_tmp1168->regs->impl, (&nimpls));
     if ((!im))     {
         return 0;
     }
@@ -2786,19 +2786,19 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellGlueOps_emit_el
         ename += 7;
     }
     fprintf(_self->ctx->host->env.out, "static void __attribute__((unused)) %s%s_retain(%s *e) {\n", iname, suffix, elem);
-    int _ct_match1157 __attribute__((unused)) = (1);
-    int _ct_matched1157 __attribute__((unused)) = 0;
-    if (!_ct_matched1157 && (_ct_match1157 == 1)) {
+    int _ct_match1169 __attribute__((unused)) = (1);
+    int _ct_matched1169 __attribute__((unused)) = 0;
+    if (!_ct_matched1169 && (_ct_match1169 == 1)) {
         if (protocol) {
-            _ct_matched1157 = 1;
+            _ct_matched1169 = 1;
                         {
                 fprintf(_self->ctx->host->env.out, "    *e = %s_retain(e);\n}\n\n", ct_emit_EmitName_export_name(ename));
             }
         }
     }
-    if (!_ct_matched1157 && (_ct_match1157 == 1)) {
+    if (!_ct_matched1169 && (_ct_match1169 == 1)) {
         if (fieldwise) {
-            _ct_matched1157 = 1;
+            _ct_matched1169 = 1;
                         {
                 if (_self->__emit_shellcellops_vptr->elem_emit_life_at(_self, elem, "e", 1, 0) != 0)                 {
                     return (-1);
@@ -2807,34 +2807,34 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellGlueOps_emit_el
             }
         }
     }
-    if (!_ct_matched1157 && (1)) {
-        _ct_matched1157 = 1;
+    if (!_ct_matched1169 && (1)) {
+        _ct_matched1169 = 1;
                 {
             fputs("    (void)e;\n}\n\n", _self->ctx->host->env.out);
         }
     }
     fprintf(_self->ctx->host->env.out, "static void __attribute__((unused)) %s%s_release(%s *e) {\n", iname, suffix, elem);
-    int _ct_match1158 __attribute__((unused)) = (1);
-    int _ct_matched1158 __attribute__((unused)) = 0;
-    if (!_ct_matched1158 && (_ct_match1158 == 1)) {
+    int _ct_match1170 __attribute__((unused)) = (1);
+    int _ct_matched1170 __attribute__((unused)) = 0;
+    if (!_ct_matched1170 && (_ct_match1170 == 1)) {
         if ((protocol && handle)) {
-            _ct_matched1158 = 1;
+            _ct_matched1170 = 1;
                         {
                 fprintf(_self->ctx->host->env.out, "    if (e->h == 0) return;\n    (void)%s_release(e);\n}\n\n", ct_emit_EmitName_export_name(ename));
             }
         }
     }
-    if (!_ct_matched1158 && (_ct_match1158 == 1)) {
+    if (!_ct_matched1170 && (_ct_match1170 == 1)) {
         if (protocol) {
-            _ct_matched1158 = 1;
+            _ct_matched1170 = 1;
                         {
                 fprintf(_self->ctx->host->env.out, "    (void)%s_release(e);\n}\n\n", ct_emit_EmitName_export_name(ename));
             }
         }
     }
-    if (!_ct_matched1158 && (_ct_match1158 == 1)) {
+    if (!_ct_matched1170 && (_ct_match1170 == 1)) {
         if (fieldwise) {
-            _ct_matched1158 = 1;
+            _ct_matched1170 = 1;
                         {
                 if (_self->__emit_shellcellops_vptr->elem_emit_life_at(_self, elem, "e", 0, 0) != 0)                 {
                     return (-1);
@@ -2843,8 +2843,8 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellGlueOps_emit_el
             }
         }
     }
-    if (!_ct_matched1158 && (1)) {
-        _ct_matched1158 = 1;
+    if (!_ct_matched1170 && (1)) {
+        _ct_matched1170 = 1;
                 {
             fputs("    (void)e;\n}\n\n", _self->ctx->host->env.out);
         }
@@ -2859,50 +2859,50 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellGlueOps_inst_em
     struct symbols_StructInst * ins;
     const char * elem;
     const char * elem2;
-    struct symbols_AdtTable * _ct_tmp1159 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-    ins = _ct_tmp1159->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp1159->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp1171 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
+    ins = _ct_tmp1171->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp1171->regs->inst, (&n));
     if ((((!ins) || (ii < 0)) || (ii >= n)))     {
         return 0;
     }
     elem = (const char *)(0);
     elem2 = (const char *)(0);
-    int _ct_match1160 __attribute__((unused)) = (1);
-    int _ct_matched1160 __attribute__((unused)) = 0;
-    if (!_ct_matched1160 && (_ct_match1160 == 1)) {
+    int _ct_match1172 __attribute__((unused)) = (1);
+    int _ct_matched1172 __attribute__((unused)) = 0;
+    if (!_ct_matched1172 && (_ct_match1172 == 1)) {
         if (ct_Str_eq(ct_Str_from_char_str(ins[ii].tmpl), ct_Str_from_char_str("Vec"))) {
-            _ct_matched1160 = 1;
+            _ct_matched1172 = 1;
                         {
                 elem = ct_Vec_char_p_get(&ins[ii].ctype, 0);
             }
         }
     }
-    if (!_ct_matched1160 && (_ct_match1160 == 1)) {
+    if (!_ct_matched1172 && (_ct_match1172 == 1)) {
         if (ct_Str_eq(ct_Str_from_char_str(ins[ii].tmpl), ct_Str_from_char_str("Map"))) {
-            _ct_matched1160 = 1;
+            _ct_matched1172 = 1;
                         {
                 elem = ct_Vec_char_p_get(&ins[ii].ctype, 1);
             }
         }
     }
-    if (!_ct_matched1160 && (_ct_match1160 == 1)) {
+    if (!_ct_matched1172 && (_ct_match1172 == 1)) {
         if (ct_Str_eq(ct_Str_from_char_str(ins[ii].tmpl), ct_Str_from_char_str("Option"))) {
-            _ct_matched1160 = 1;
+            _ct_matched1172 = 1;
                         {
                 elem = ct_Vec_char_p_get(&ins[ii].ctype, 0);
             }
         }
     }
-    if (!_ct_matched1160 && (_ct_match1160 == 1)) {
+    if (!_ct_matched1172 && (_ct_match1172 == 1)) {
         if (ct_Str_eq(ct_Str_from_char_str(ins[ii].tmpl), ct_Str_from_char_str("Result"))) {
-            _ct_matched1160 = 1;
+            _ct_matched1172 = 1;
                         {
                 elem = ct_Vec_char_p_get(&ins[ii].ctype, 0);
                 elem2 = ct_Vec_char_p_get(&ins[ii].ctype, 1);
             }
         }
     }
-    if (!_ct_matched1160 && (1)) {
-        _ct_matched1160 = 1;
+    if (!_ct_matched1172 && (1)) {
+        _ct_matched1172 = 1;
                 {
             return 0;
         }
@@ -2987,50 +2987,50 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellGlueOps_inst_em
     struct symbols_StructInst * ins;
     const char * elem;
     const char * elem2;
-    struct symbols_AdtTable * _ct_tmp1161 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
-    ins = _ct_tmp1161->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp1161->regs->inst, (&n));
+    struct symbols_AdtTable * _ct_tmp1173 = ct_symbols_Symbols_adt(_self->ctx->host->env.sym);
+    ins = _ct_tmp1173->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp1173->regs->inst, (&n));
     if ((((!ins) || (ii < 0)) || (ii >= n)))     {
         return 0;
     }
     elem = (const char *)(0);
     elem2 = (const char *)(0);
-    int _ct_match1162 __attribute__((unused)) = (1);
-    int _ct_matched1162 __attribute__((unused)) = 0;
-    if (!_ct_matched1162 && (_ct_match1162 == 1)) {
+    int _ct_match1174 __attribute__((unused)) = (1);
+    int _ct_matched1174 __attribute__((unused)) = 0;
+    if (!_ct_matched1174 && (_ct_match1174 == 1)) {
         if (ct_Str_eq(ct_Str_from_char_str(ins[ii].tmpl), ct_Str_from_char_str("Vec"))) {
-            _ct_matched1162 = 1;
+            _ct_matched1174 = 1;
                         {
                 elem = ct_Vec_char_p_get(&ins[ii].ctype, 0);
             }
         }
     }
-    if (!_ct_matched1162 && (_ct_match1162 == 1)) {
+    if (!_ct_matched1174 && (_ct_match1174 == 1)) {
         if (ct_Str_eq(ct_Str_from_char_str(ins[ii].tmpl), ct_Str_from_char_str("Map"))) {
-            _ct_matched1162 = 1;
+            _ct_matched1174 = 1;
                         {
                 elem = ct_Vec_char_p_get(&ins[ii].ctype, 1);
             }
         }
     }
-    if (!_ct_matched1162 && (_ct_match1162 == 1)) {
+    if (!_ct_matched1174 && (_ct_match1174 == 1)) {
         if (ct_Str_eq(ct_Str_from_char_str(ins[ii].tmpl), ct_Str_from_char_str("Option"))) {
-            _ct_matched1162 = 1;
+            _ct_matched1174 = 1;
                         {
                 elem = ct_Vec_char_p_get(&ins[ii].ctype, 0);
             }
         }
     }
-    if (!_ct_matched1162 && (_ct_match1162 == 1)) {
+    if (!_ct_matched1174 && (_ct_match1174 == 1)) {
         if (ct_Str_eq(ct_Str_from_char_str(ins[ii].tmpl), ct_Str_from_char_str("Result"))) {
-            _ct_matched1162 = 1;
+            _ct_matched1174 = 1;
                         {
                 elem = ct_Vec_char_p_get(&ins[ii].ctype, 0);
                 elem2 = ct_Vec_char_p_get(&ins[ii].ctype, 1);
             }
         }
     }
-    if (!_ct_matched1162 && (1)) {
-        _ct_matched1162 = 1;
+    if (!_ct_matched1174 && (1)) {
+        _ct_matched1174 = 1;
                 {
             return 0;
         }

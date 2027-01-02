@@ -29,6 +29,7 @@ struct symbols_ParseCtx;
 struct symbols_BareTable;
 struct symbols_AliasExport;
 struct lex_Lexer;
+struct Vec_char;
 struct program_MapBind;
 struct program_MapTable;
 struct Vec_program__MapTable;

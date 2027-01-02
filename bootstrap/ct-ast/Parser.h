@@ -15,6 +15,7 @@
 #include "TokenStream.h"
 #include "MapTable.h"
 #include "Expr.h"
+#include "CallSite.h"
 #include "MapBuild.h"
 #include "Mem2Writes.h"
 #include "ParseSupport.h"
@@ -68,6 +69,7 @@ struct ast_Arena;
 struct ast_StrPool;
 struct grammar_ParseSupport;
 struct ast_CallTemps;
+struct grammar_CallSite;
 struct grammar_Expr;
 struct Vec_program__Call;
 struct grammar_MapBuild;

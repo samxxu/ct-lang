@@ -12,6 +12,7 @@
 #include "Arena.h"
 #include "CallTemps.h"
 #include "Expr.h"
+#include "CallSite.h"
 #include "ParseSupport.h"
 #include "Mem2Writes.h"
 #include "Parser.h"
@@ -45,6 +46,7 @@ struct lex_TokenStream;
 struct ast_Arena;
 struct grammar_ParseSupport;
 struct ast_CallTemps;
+struct grammar_CallSite;
 struct grammar_Expr;
 struct grammar_Parser;
 struct program_Program;

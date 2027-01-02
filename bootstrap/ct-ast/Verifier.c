@@ -180,43 +180,43 @@ int ct_tir_Verifier_check_targets(struct tir_Verifier *self, struct tir_TModule 
             ct_tir_Verifier_fail(_self, m, e->span.file, ct_source_PosNs_new(e->span.line, e->span.col), "E-IR-103", "call has no resolved target");
             continue;
         }
-        int _ct_match1206 __attribute__((unused)) = (1);
-        int _ct_matched1206 __attribute__((unused)) = 0;
-        if (!_ct_matched1206 && (_ct_match1206 == 1)) {
+        int _ct_match1218 __attribute__((unused)) = (1);
+        int _ct_matched1218 __attribute__((unused)) = 0;
+        if (!_ct_matched1218 && (_ct_match1218 == 1)) {
             if ((e->target_kind == RT_VIRTUAL)) {
-                _ct_matched1206 = 1;
+                _ct_matched1218 = 1;
                                 {
                     int slot;
                     slot = e->target_b;
-                    int _ct_match1207 __attribute__((unused)) = (1);
-                    int _ct_matched1207 __attribute__((unused)) = 0;
-                    if (!_ct_matched1207 && (_ct_match1207 == 1)) {
+                    int _ct_match1219 __attribute__((unused)) = (1);
+                    int _ct_matched1219 __attribute__((unused)) = 0;
+                    if (!_ct_matched1219 && (_ct_match1219 == 1)) {
                         if ((ct_tir_Verifier_decl_kind(_self, m, e->target_a) != TD_TRAIT)) {
-                            _ct_matched1207 = 1;
+                            _ct_matched1219 = 1;
                                                         {
                                 ct_tir_Verifier_fail(_self, m, e->span.file, ct_source_PosNs_new(e->span.line, e->span.col), "E-IR-103", "virtual target is not a trait");
                             }
                         }
                     }
-                    if (!_ct_matched1207 && (_ct_match1207 == 1)) {
+                    if (!_ct_matched1219 && (_ct_match1219 == 1)) {
                         if (((slot < 0) || (slot >= ct_tir_TModule_tmod_member_count(m, e->target_a)))) {
-                            _ct_matched1207 = 1;
+                            _ct_matched1219 = 1;
                                                         {
                                 ct_tir_Verifier_fail(_self, m, e->span.file, ct_source_PosNs_new(e->span.line, e->span.col), "E-IR-103", "virtual slot does not belong to the receiver trait");
                             }
                         }
                     }
-                    if (!_ct_matched1207 && (1)) {
-                        _ct_matched1207 = 1;
+                    if (!_ct_matched1219 && (1)) {
+                        _ct_matched1219 = 1;
                                                 {
                         }
                     }
                 }
             }
         }
-        if (!_ct_matched1206 && (_ct_match1206 == 1)) {
+        if (!_ct_matched1218 && (_ct_match1218 == 1)) {
             if ((e->target_kind == RT_DIRECT)) {
-                _ct_matched1206 = 1;
+                _ct_matched1218 = 1;
                                 {
                     int k;
                     k = ct_tir_Verifier_decl_kind(_self, m, e->target_a);
@@ -226,9 +226,9 @@ int ct_tir_Verifier_check_targets(struct tir_Verifier *self, struct tir_TModule 
                 }
             }
         }
-        if (!_ct_matched1206 && (_ct_match1206 == 1)) {
+        if (!_ct_matched1218 && (_ct_match1218 == 1)) {
             if ((e->target_kind == RT_RECIPE)) {
-                _ct_matched1206 = 1;
+                _ct_matched1218 = 1;
                                 {
                     if (((!e->target_key) || (!e->target_key[0])))                     {
                         ct_tir_Verifier_fail(_self, m, e->span.file, ct_source_PosNs_new(e->span.line, e->span.col), "E-IR-103", "recipe target has no key");
@@ -236,9 +236,9 @@ int ct_tir_Verifier_check_targets(struct tir_Verifier *self, struct tir_TModule 
                 }
             }
         }
-        if (!_ct_matched1206 && (_ct_match1206 == 1)) {
+        if (!_ct_matched1218 && (_ct_match1218 == 1)) {
             if ((e->target_kind == RT_INDIRECT)) {
-                _ct_matched1206 = 1;
+                _ct_matched1218 = 1;
                                 {
                     if (e->target_a <= 0)                     {
                         ct_tir_Verifier_fail(_self, m, e->span.file, ct_source_PosNs_new(e->span.line, e->span.col), "E-IR-103", "indirect target has no callee type");
@@ -246,8 +246,8 @@ int ct_tir_Verifier_check_targets(struct tir_Verifier *self, struct tir_TModule 
                 }
             }
         }
-        if (!_ct_matched1206 && (1)) {
-            _ct_matched1206 = 1;
+        if (!_ct_matched1218 && (1)) {
+            _ct_matched1218 = 1;
                         {
             }
         }

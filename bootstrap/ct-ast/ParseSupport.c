@@ -54,6 +54,7 @@ struct symbols_AdtTable;
 struct symbols_FnRegistry;
 struct symbols_CNameTable;
 struct lex_Lexer;
+struct Vec_char;
 struct lex_TokenStream;
 struct ast_Arena;
 struct ast_StrPool;
@@ -2563,33 +2564,38 @@ void ct_grammar_ParseSupport_ps_map_sig_begin(struct grammar_ParseSupport *self,
 void ct_grammar_ParseSupport_ps_map_include(struct grammar_ParseSupport *self, const char * line) {
     struct grammar_ParseSupport *_self = self;
     const char * h;
-    char hdr[64];
+    struct Vec_char hdr = { 0 };
     int hs;
     int he;
     int n;
     int i;
     (void)(_self);
     if (ct_grammar_PsUtilNs_pp_include_span(line, (int)(strlen(line)), (&hs), (&he)) != 0)     {
+        if (hdr.h != 0) (void)ct_Vec_char_release(&hdr);
         return;
     }
     n = ((he - hs) - 2);
-    if (((n <= 0) || (n >= (int)(sizeof(hdr)))))     {
+    if (((n <= 0) || (n >= 64)))     {
+        if (hdr.h != 0) (void)ct_Vec_char_release(&hdr);
         return;
     }
-    memcpy(hdr, ((line + hs) + 1), (size_t)(n));
-    hdr[n] = 0;
+    ct_Vec_char_set(&hdr, n, 0);
+    memcpy(ct_Vec_char_at(&hdr, 0), ((line + hs) + 1), (size_t)(n));
     for (i = 0; i < ct_Vec_char_p_len(&_self->flags.map_headers); i++)     {
-        if (ct_Str_eq(ct_Str_from_char_str(ct_Vec_char_p_get(&_self->flags.map_headers, i)), ct_Str_from_char_str(hdr)))         {
+        if (ct_Str_eq(ct_Str_from_char_str(ct_Vec_char_p_get(&_self->flags.map_headers, i)), ct_Str_from_char_str(ct_Vec_char_at(&hdr, 0))))         {
+            if (hdr.h != 0) (void)ct_Vec_char_release(&hdr);
             return;
         }
     }
     if (ct_Vec_char_p_len(&_self->flags.map_headers) >= 16)     {
+        if (hdr.h != 0) (void)ct_Vec_char_release(&hdr);
         return;
     }
-    h = ct_source_ct_internf("%s", hdr);
+    h = ct_source_ct_internf("%s", ct_Vec_char_at(&hdr, 0));
     if (h)     {
         ct_Vec_char_p_push(&_self->flags.map_headers, (char *)(h));
     }
+    if (hdr.h != 0) (void)ct_Vec_char_release(&hdr);
 }
 
 /* selfhost/ct-ast/grammar/ParseSupport.h.ct:2408 */

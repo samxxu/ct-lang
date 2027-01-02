@@ -151,8 +151,8 @@ static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_map_fold_num(void *self,
     if (((b < (-1099511627776L)) || (b > 1099511627776L)))     {
         return 0;
     }
-    int _ct_match620 __attribute__((unused)) = (nd->aux);
-    switch ((int)_ct_match620) {
+    int _ct_match632 __attribute__((unused)) = (nd->aux);
+    switch ((int)_ct_match632) {
         case 1:
             {
                 (*out) = (a + b);
@@ -292,10 +292,10 @@ static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_parse_switch_body(void *
                         _self->e->slices.switch_->switch_depth = (_self->e->slices.switch_->switch_depth - 1);
                         ct_grammar_Stmt_jump_pop(_self->e, 0);
                         ct_grammar_ParseSupport_ps_pop_scope(_self->e->wire.sup);
-                        int _ct_retval621 = (-1);
+                        int _ct_retval633 = (-1);
                         if (case_hi.h != 0) (void)ct_Vec_long_release(&case_hi);
                         if (case_lo.h != 0) (void)ct_Vec_long_release(&case_lo);
-                        return _ct_retval621;
+                        return _ct_retval633;
                     }
                     unsafe_here++;
                     _self->e->wire.ex->modes.unsafe_depth[0] = (_self->e->wire.ex->modes.unsafe_depth[0] + 1);
@@ -319,10 +319,10 @@ static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_parse_switch_body(void *
                                 int ci;
                                 for (ci = 0; ci < ncase; ci++)                                 {
                                     if (((lo <= ct_Vec_long_get(&case_hi, ci)) && (hi >= ct_Vec_long_get(&case_lo, ci))))                                     {
-                                        int _ct_retval622 = ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(lab_line, lab_col), "duplicate case value", ct_grammar_PsUtilNs_path());
+                                        int _ct_retval634 = ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(lab_line, lab_col), "duplicate case value", ct_grammar_PsUtilNs_path());
                                         if (case_hi.h != 0) (void)ct_Vec_long_release(&case_hi);
                                         if (case_lo.h != 0) (void)ct_Vec_long_release(&case_lo);
-                                        return _ct_retval622;
+                                        return _ct_retval634;
                                     }
                                 }
                                 if (ncase < 64)                                 {
@@ -342,10 +342,10 @@ static int ct_grammar_StmtSwitchHost_grammar_StmtSwitch_parse_switch_body(void *
                 _self->e->slices.switch_->switch_depth = (_self->e->slices.switch_->switch_depth - 1);
                 ct_grammar_Stmt_jump_pop(_self->e, 0);
                 ct_grammar_ParseSupport_ps_pop_scope(_self->e->wire.sup);
-                int _ct_retval623 = (-1);
+                int _ct_retval635 = (-1);
                 if (case_hi.h != 0) (void)ct_Vec_long_release(&case_hi);
                 if (case_lo.h != 0) (void)ct_Vec_long_release(&case_lo);
-                return _ct_retval623;
+                return _ct_retval635;
             }
             if (tail < 0)             {
                 (*ct_ast_Arena_node(_self->e->wire.arena, blk)).a = s;

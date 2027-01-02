@@ -7,13 +7,14 @@
 
 #include "ct_runtime.h"
 
+struct Vec_char;
 struct Vec_int;
 struct grammar_CallSite;
 struct grammar_CallSite {
-    char io_names[4096][64];
-    int io_owner[4096];
-    int io_known[4096];
-    int io_line[4096];
+    struct Vec_char io_names;
+    struct Vec_int io_owner;
+    struct Vec_int io_known;
+    struct Vec_int io_line;
     int nio;
     int call_line;
     int call_col;
