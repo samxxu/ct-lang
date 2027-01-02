@@ -213,9 +213,11 @@ methods StmtMatchNs {
             p = source::InternNs::intern(rbuf);
             if (!p) return -1;
         }
-        if (strncmp(p, "Option_", 7) == 0) kind = 1;
-        else if (strncmp(p, "Result_", 7) == 0) kind = 2;
-        else return -1;
+        match (1) {
+            1 if strncmp(p, "Option_", 7) == 0 => { kind = 1; }
+            1 if strncmp(p, "Result_", 7) == 0 => { kind = 2; }
+            _ => { return -1; }
+        }
         inst = sym->adt()->regs->inst.ct_inst_find(p);
         if (inst < 0) return -1;
         a = sym->adt()->regs->adt.ct_adt_find(p);
@@ -226,8 +228,11 @@ methods StmtMatchNs {
         sd = at->struct_at(si);
         for (fi = 0; fi < sd->nfields; fi++) {
             struct Field *f = at->struct_field_at(si, fi);
-            if (strncmp(f->name, "value", 16) == 0) val_type = f->type;
-            else if (strncmp(f->name, "err", 16) == 0) err_type = f->type;
+            match (1) {
+                1 if strncmp(f->name, "value", 16) == 0 => { val_type = f->type; }
+                1 if strncmp(f->name, "err", 16) == 0 => { err_type = f->type; }
+                _ => { }
+            }
         }
         a = sym->adt()->regs->adt.ct_adt_add(kind == 1 ? "Option" : "Result", p, 0, -1, "", 0);
         if (a == -2) a = sym->adt()->regs->adt.ct_adt_find(p);
@@ -302,9 +307,12 @@ methods StmtMatchNs {
 
         k = symbols::TypeInstNs::type_key_low(in);
         if (!k) return (const char *)0;
-        if (strncmp(k, "struct", 6) == 0) k += 6;
-        else if (strncmp(k, "union", 5) == 0) k += 5;
-        else if (strncmp(k, "enum", 4) == 0) k += 4;
+        match (1) {
+            1 if strncmp(k, "struct", 6) == 0 => { k += 6; }
+            1 if strncmp(k, "union", 5) == 0 => { k += 5; }
+            1 if strncmp(k, "enum", 4) == 0 => { k += 4; }
+            _ => { }
+        }
         return source::InternNs::intern(k);
     }
 
@@ -367,16 +375,20 @@ methods StmtMatchNs {
                    subject is `Opt<int>`. The pattern is about the same
                    declared sum type, so it reads the subject's concrete
                    variant rows (the variant order is the template's). */
-                if (adts && other >= 0 && other < nadts
+                match (1) {
+                    1 if adts && other >= 0 && other < nadts
                     && adt >= 0 && adt < nadts
                     && adts[other].is_template
-                    && adts[adt].tmpl == other) {
+                    && adts[adt].tmpl == other => {
                     other = adt;
-                } else if (adts && other >= 0 && other < nadts
+                    }
+                    1 if adts && other >= 0 && other < nadts
                            && adt >= 0 && adt < nadts
                            && adts[adt].is_template
-                           && adts[other].tmpl == adt) {
+                           && adts[other].tmpl == adt => {
                     other = adt;
+                    }
+                    _ => { }
                 }
             }
             if (other != adt) {
@@ -408,11 +420,15 @@ methods StmtMatchNs {
         host->e->wire.sup->ps_lex_next();
         {
         int has_paren = 0;
-        if (host->e->wire.stream.peek() == T_PUNCT && host->e->wire.stream.tok_is("(")) {
+        match (1) {
+            1 if host->e->wire.stream.peek() == T_PUNCT && host->e->wire.stream.tok_is("(") => {
             has_paren = 1;
             host->e->wire.sup->ps_lex_next();
-        } else if (adts[adt].variants[v].nfields > 0) {
+            }
+            1 if adts[adt].variants[v].nfields > 0 => {
             return host->e->wire.sup->ps_fail( "expected '(' after a variant name");
+            }
+            _ => { }
         }
         id = host->e->slices.match->pat_desc(PAT_VARIANT, vname,
                             adts[adt].variants[v].cname, v);
