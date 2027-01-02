@@ -72,4 +72,11 @@ DOC-86	docs/planning/master-schedule.md §5.2	README 0.8.8 重写（文档线并
 DEVLOOP-DEBIAN12	issues/ci/devloop-debian12-migration.md	pi 上云 Debian 12 迁移：验证线五线→四线（多席并行前置，D-131 环境自适应）	01-02起	FMT-LOCK2	1	low	multi
 M5	issues/lang/lang-78-m5-thread-docs-tsan.md	M5/LANG-78 线程文档 + TSan 夹具	02-07~02-20	M4	0	low	W7
 SH-182	docs/planning/master-schedule.md §5.2	SH-182 方法解析限制修复（方案 A；S4 开工前相对窗，D-132）	02-21~02-27	M5	0	low	W2
+SH231-P1-SCHEMA	issues/selfhost/sh231-ct-lint-p1.md	ct lint P1 片1：规则注册表数据文件 schema 冻结（TSV，Python 门禁与 ct lint 双端读）+ lint 模块骨架（selfhost/ct-ast/lint/，module.toml）+ cli 子命令挂接 + workspace-map.tsv 扩展（W6 pkg cli lint）	01-03起（OO-S4 质量前置，USER 立项）	FMT-LOCK2	0	low	multi
+SH231-P1-RULES-1	issues/selfhost/sh231-ct-lint-p1.md	ct lint P1 片2：libc 直调规则批（strcmp/strlen→Str、snprintf→String/ct_internf）+ 负例夹具（弄坏必红/正例零命中）	01-03起	SH231-P1-SCHEMA	0	low	W6
+SH231-P1-RULES-2	issues/selfhost/sh231-ct-lint-p1.md	ct lint P1 片3：手工内存（malloc/free→own+Drop/Box/Vec）+ 判别链（≥3 分支 tag/kind，SH-230 口径）+ 容器形态（并行数组/realloc）+ 负例	01-03起	SH231-P1-RULES-1	0	low	W6
+SH231-P1-RULES-3	issues/selfhost/sh231-ct-lint-p1.md	ct lint P1 片4：函数形态（首参本包类型指针自由函数→固有方法，REF-3c）+ 命名（ct_ 前缀/xxx_new 族，B6）+ 回调风格（void *env）+ 合成 cast（SH-230）+ 负例	01-03起	SH231-P1-RULES-2	0	low	W6
+SH231-P1-REPORT	issues/selfhost/sh231-ct-lint-p1.md	ct lint P1 片5：双格式输出（人读报告 + 机器 JSON fix_hint，schema 冻结）+ 压制注释（ct-style: allow，理由必填、数量只降）	01-03起	SH231-P1-RULES-3	0	low	W6
+SH231-P1-RATCHET	issues/selfhost/sh231-ct-lint-p1.md	ct lint P1 片6：--ratchet/--write-baseline 模式（baseline TSV 只降不升，老项目零痛苦接入）	01-03起	SH231-P1-REPORT	0	low	W6
+SH-231	issues/selfhost/sh231-ct-lint-p1.md	ct lint P1 收口：selfhost 全仓实跑与 SH-194/230 计数交叉核对 + 零误报抽查（每规则 20 处，规划线/REV 分摊）+ AI 闭环演示（生成→lint→fix_hint 修→零命中）+ check-all 零回归；收口后规划线接线 dev-prompt 收尾自查	01-03起	SH231-P1-RATCHET	0	low	multi
 OO-S4	docs/planning/oo-refactor-schedule.md	OO S4–S7 恢复（D-087 程序；D-132 重锚 M5 后；S1-05/06 清账+每批 DDR）	02-28起	SH-182	0	high	multi
