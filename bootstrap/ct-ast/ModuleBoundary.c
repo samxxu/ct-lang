@@ -654,9 +654,9 @@ int ct_build_CstdScanNs_shim_keyword_macro(FILE * f) {
     int found;
     struct Vec_char line = { 0 };
     if ((!f))     {
-        int _ct_retval847 = 0;
+        int _ct_retval852 = 0;
         if (line.h != 0) (void)ct_Vec_char_release(&line);
-        return _ct_retval847;
+        return _ct_retval852;
     }
     state = 0;
     found = 0;
@@ -793,7 +793,7 @@ int ct_build_CstdScanNs_shim_keyword_macro(FILE * f) {
     }
     ct_Vec_char_push(&line, (char)(0));
     (void)(ct_Vec_char_release(&line));
-    int _ct_retval848 = found;
-    return _ct_retval848;
+    int _ct_retval853 = found;
+    return _ct_retval853;
 }
 
