@@ -1033,17 +1033,20 @@ methods LwTypesNs2 {
             }
             continue;
         }
-        if (c == '{' || c == '(' || c == '[') depth++;
-        else if (c == '}' || c == ')' || c == ']') { if (depth == 0) break; depth--; }
-        else if (c == ',' && depth == 0) {
-            char item[512];
-            int n = p - start;
-            if (n > 0 && n < (int)sizeof(item)) {
-                memcpy(item, t + start, (size_t)n);
-                item[n] = 0;
-                if (LwTypesNs2::lw_text_place(item)) return 1;
+        match (1) {
+            1 if c == '{' || c == '(' || c == '[' => { depth++; }
+            1 if c == '}' || c == ')' || c == ']' => { if (depth == 0) break; depth--; }
+            1 if c == ',' && depth == 0 => {
+                char item[512];
+                int n = p - start;
+                if (n > 0 && n < (int)sizeof(item)) {
+                    memcpy(item, t + start, (size_t)n);
+                    item[n] = 0;
+                    if (LwTypesNs2::lw_text_place(item)) return 1;
+                }
+                start = p + 1;
             }
-            start = p + 1;
+            _ => { }
         }
     }
     if (len - start > 0 && len - start < 512) {
@@ -1244,9 +1247,11 @@ impl LwTypesRec for LwTypesStep {
         int fl;
         char buf[256];
         if (!fs || strchr(fs, '*')) continue;
-        if (strncmp(fs, "struct ", 7) == 0) ftag = fs + 7;
-        else if (strncmp(fs, "union ", 6) == 0) ftag = fs + 6;
-        else continue;
+        match (1) {
+            1 if strncmp(fs, "struct ", 7) == 0 => { ftag = fs + 7; }
+            1 if strncmp(fs, "union ", 6) == 0 => { ftag = fs + 6; }
+            _ => { continue; }
+        }
         fl = (int)strlen(ftag);
         while (fl > 0 && (ftag[fl - 1] == '*' || ftag[fl - 1] == ' ')) fl--;
         if (fl <= 0 || fl >= (int)sizeof(buf)) continue;
@@ -1304,9 +1309,11 @@ impl LwTypesRec for LwTypesStep {
         int fl;
         if (!fs || strchr(fs, '*')) continue;
         if (d->fields[i].dims && d->fields[i].dims[0]) continue;
-        if (strncmp(fs, "struct ", 7) == 0) ftag = fs + 7;
-        else if (strncmp(fs, "union ", 6) == 0) ftag = fs + 6;
-        else continue;
+        match (1) {
+            1 if strncmp(fs, "struct ", 7) == 0 => { ftag = fs + 7; }
+            1 if strncmp(fs, "union ", 6) == 0 => { ftag = fs + 6; }
+            _ => { continue; }
+        }
         fl = (int)strlen(ftag);
         while (fl > 0 && (ftag[fl - 1] == '*' || ftag[fl - 1] == ' ')) fl--;
         if (fl <= 0 || fl >= (int)sizeof(fbuf) - 1) continue;
@@ -1348,9 +1355,11 @@ impl LwTypesRec for LwTypesStep {
         int fl;
         if (!fs || strchr(fs, '*')) continue;
         if (d->fields[i].dims && d->fields[i].dims[0]) continue;
-        if (strncmp(fs, "struct ", 7) == 0) ftag = fs + 7;
-        else if (strncmp(fs, "union ", 6) == 0) ftag = fs + 6;
-        else continue;
+        match (1) {
+            1 if strncmp(fs, "struct ", 7) == 0 => { ftag = fs + 7; }
+            1 if strncmp(fs, "union ", 6) == 0 => { ftag = fs + 6; }
+            _ => { continue; }
+        }
         fl = (int)strlen(ftag);
         while (fl > 0 && (ftag[fl - 1] == '*' || ftag[fl - 1] == ' ')) fl--;
         if (fl <= 0 || fl >= (int)sizeof(fbuf) - 1) continue;
