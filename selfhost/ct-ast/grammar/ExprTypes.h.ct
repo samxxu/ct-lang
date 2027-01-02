@@ -147,8 +147,11 @@ pub int closure_match( int ci, const char *host, int skip_env, int set_ret){
     lp = -1;
     rp = -1;
     for (n = 0; n < hn; n++) {
-        if (host[n] == '(') lp = (int)n;
-        else if (host[n] == ')') rp = (int)n;
+        match (1) {
+            1 if host[n] == '(' => { lp = (int)n; }
+            1 if host[n] == ')' => { rp = (int)n; }
+            _ => { }
+        }
     }
     if (lp < 0 || rp <= lp + 1)
         return self->wire.sup->ps_fail_at( c->line,

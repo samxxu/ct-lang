@@ -685,9 +685,11 @@ pub int tp_qualified( char *out, int cap, int *np){
                    namespace (lib/core is namespace-elided), so
                    the nested qualifier maps to the bare spelling
                    exactly like `core::String` does. */
-                if (strncmp(qn, "core_utf16_", 11) == 0) {
+                match (1) {
+                    1 if strncmp(qn, "core_utf16_", 11) == 0 => {
                     resq = qn + 11;
-                } else if (strncmp(qn, "core_", 5) == 0) {
+                    }
+                    1 if strncmp(qn, "core_", 5) == 0 => {
                     resq = qn + 5;
                     /* LANG-24 Stage A: `core::box<T>` is the same
                        deprecated alias as the root spelling. */
@@ -710,6 +712,8 @@ pub int tp_qualified( char *out, int cap, int *np){
                         *np = n;
                         return 1;
                     }
+                    }
+                    _ => { }
                 }
                 rname = self->type_resolve_name( resq);
                 if (!rname)
@@ -778,10 +782,13 @@ pub int tp_ident_bare( char *out, int cap, int *np){
         if (*bp == '<') {
             bp++;
             while (*bp && *bp != '\n') {
-                if (*bp == '<') bd++;
-                else if (*bp == '>') {
+                match (1) {
+                    1 if *bp == '<' => { bd++; }
+                    1 if *bp == '>' => {
                     if (bd == 0) { bclosed = 1; break; }
                     bd--;
+                    }
+                    _ => { }
                 }
                 bp++;
             }
@@ -803,10 +810,13 @@ pub int tp_ident_bare( char *out, int cap, int *np){
         if (*bp == '<') {
             bp++;
             while (*bp && *bp != '\n') {
-                if (*bp == '<') bd++;
-                else if (*bp == '>') {
+                match (1) {
+                    1 if *bp == '<' => { bd++; }
+                    1 if *bp == '>' => {
                     if (bd == 0) { bclosed = 1; break; }
                     bd--;
+                    }
+                    _ => { }
                 }
                 bp++;
             }
@@ -835,10 +845,13 @@ pub int tp_ident_bare( char *out, int cap, int *np){
         if (*bp == '<') {
             bp++;
             while (*bp && *bp != '\n') {
-                if (*bp == '<') bd++;
-                else if (*bp == '>') {
+                match (1) {
+                    1 if *bp == '<' => { bd++; }
+                    1 if *bp == '>' => {
                     if (bd == 0) { bclosed = 1; break; }
                     bd--;
+                    }
+                    _ => { }
                 }
                 bp++;
             }
