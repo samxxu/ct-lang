@@ -11156,6 +11156,13 @@ else
     bad "SH-195 D3S-IR" "$(tail -n 6 "$work/sh195d3sir.out" "$work/sh195d3sir.err" | tr '\n' ' ')"
 fi
 
+echo "== SH-195 D3S-EMIT: emit + build strcmp -> Str::eq slice =="
+if bash test/gates/sh195_d3s_emit.sh "$root" >"$work/sh195d3se.out" 2>"$work/sh195d3se.err"; then
+    ok "SH-195 D3S-EMIT: $(tail -n 1 "$work/sh195d3se.out")"
+else
+    bad "SH-195 D3S-EMIT" "$(tail -n 6 "$work/sh195d3se.out" "$work/sh195d3se.err" | tr '\n' ' ')"
+fi
+
 echo
 echo "== SH-195 D4a2: grammar/lex else-if decision chains -> match =="
 if bash test/gates/d4_grammar_elseif.sh "$root" >"$work/sh195d4g.out" 2>"$work/sh195d4g.err"; then
