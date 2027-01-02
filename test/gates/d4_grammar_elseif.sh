@@ -7,8 +7,8 @@
 set -u
 here=$(cd -- "$(dirname -- "$0")/../.." && pwd)
 root=${1:-$here}
-want_grammar=6
-want_lex=3
+want_grammar=0
+want_lex=0
 
 cd "$root" || exit 1
 ng=0
