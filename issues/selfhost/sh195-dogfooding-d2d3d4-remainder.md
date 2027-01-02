@@ -2191,3 +2191,37 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
 - 门禁：`bash tools/check.sh ratchets` 全绿（charstr 6816、libc `strcmp=726` `realloc=17`
   `snprintf=0`、d2-tags B=7 C=10、ADT/trait-name 绿）；`fmt-lock`（1963 canonical）、
   `g0/g1/g2/g4/g6/g8/g9`、`ws-scope`（域 W4，64 changed，0 module-owned）全绿。
+
+## D4a2 symbols + semantics 域（SH195-D4A2-SYMSEM，2027-01-02，D-136 批清分片）
+
+- 范围：`selfhost/ct-ast/symbols/**` 2 文件（`Symbols.type.ct` 2 链 2 处、
+  `SymbolsTypeText.type.ct` 12 链 33 处）+ `selfhost/ct-ast/semantics/**` 4 文件
+  （`BuildChecks.type.ct` 5 链 5 处、`OwnershipPlanner.type.ct` 9 链 12 处、
+  `TypeInfer.type.ct` 3 链 6 处、`TypeInitRewrite.type.ct` 4 链 5 处），
+  code `else if` 合计 **63 处 / 32 条决策链**，按 D-136 / D-131 ≤5 链/片分 9 片
+  机械改为 `match (1)` 语句（整数主语 + 守卫保持原条件顺序；无 else 支保留空 `_` 臂；
+  含分组括号的守卫按既有口径提取局部布尔 `w11_*`），源码形态改动、行为不变。
+- 红→绿切片（红提交 → 绿提交，共 9 片；阈值 58→48→40→28→23→17→11→4→0）：
+  `acdbf8b60`→`2954eb6d1`、`f354a6b29`→`c20834b85`、`8a7f89dc5`→`c57d327ac`、
+  `dcc44cf6e`→`9452696f9`、`1a33e1b94`→`8900dda88`、`21199e267`→`09660fc2c`、
+  `cb00e2d43`→`d4a9f8166`、`6f8a54ecf`→`9eb71d5f1`、`860d7f71d`→`31537282a`。
+- 夹具：新增 `test/gates/d4_symsem_elseif.sh`（剥离注释/字符串/字符字面量后统计 6
+  单元 code `else if`，阈值 58→…→0；接入 `selfhost/check-ast.sh` gate 8）；
+  终态 `sh test/gates/d4_symsem_elseif.sh .` → `OK (symsem else-if=0 <= 0)`；
+  `sh test/gates/sh195_metrics_consumers.sh .` → `OK (80 fixtures)`。
+- 编译/seed：`bash selfhost/gen-seed.sh` 重签 **130 .c + 133 .h / 157,294 行**；
+  `bash selfhost/check-seed.sh` → **round 1 / round 2 两轮逐字节一致**，负例（手改 seed、
+  符号链、FIFO、目录、隐藏文件、额外文件）全过；**warning-free 步 FAIL（1 failure）**
+  属在途继承问题：既有 match 守卫降级 `if ((cond))` 触发 clang
+  `-Wparentheses-equality`（EmitWriters/Stmt/Expr/EmitHeader 等既有链；本片 6 文件
+  零新增告警），留 CI-HEAD-FIX 统一处理（与 D4a Emit/Grammar/emit-A 记录同口径）。
+- p88：`bash test/ast/p88_metrics.sh /tmp/ct-ast-sh195-new` → `emitted C 47736 -> 142876`，
+  重 pin `docs/history/p88_metrics.md` 的 `emitted_after` 142339→142876 后
+  **9 passed, 0 failed**；`sh test/gates/sh195_d3_named_output.sh /tmp/ct-ast-sh195-new .`
+  → `OK (3 golden corpora byte-identical)`；`lang73_census --check-expected` → OK（25 rows）。
+- 门禁：`bash tools/check.sh ratchets` 全绿（charstr 6816、libc `strcmp=726` `realloc=17`
+  `snprintf=0`、d2-tags B=7 C=10、ADT/trait-name 绿）；`fmt-lock` OK（1963 canonical）；
+  `g0/g1/g2/g4/g6/g8/g9` 全绿；`ws-scope --task SH195-D4A2-SYMSEM` OK（W2）；
+  **g7 红**因 `check-warnings.sh` 继承同一批 match 守卫告警（在途 CI-HEAD-FIX，非本片引入）；
+  `dogfood_metrics.py --check` 报 `domain lint has no pinned baseline` 亦属继承基线问题
+  （未改 lint 域）。
