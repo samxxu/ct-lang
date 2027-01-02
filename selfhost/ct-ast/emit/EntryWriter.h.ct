@@ -238,9 +238,12 @@ methods EntryText {
     const char *b = ctype;
     if (!b) return "";
     while (*b == ' ' || *b == '\t') b++;
-    if (strncmp(b, "struct ", 7) == 0) b += 7;
-    else if (strncmp(b, "union ", 6) == 0) b += 6;
-    else if (strncmp(b, "enum ", 5) == 0) b += 5;
+    match (1) {
+        1 if strncmp(b, "struct ", 7) == 0 => { b += 7; }
+        1 if strncmp(b, "union ", 6) == 0 => { b += 6; }
+        1 if strncmp(b, "enum ", 5) == 0 => { b += 5; }
+        _ => { }
+    }
     return b;
 }
 
@@ -268,9 +271,12 @@ methods EntryText {
     size_t n;
 
     b = type ? type : "";
-    if (strncmp(b, "struct ", 7) == 0) b += 7;
-    else if (strncmp(b, "union ", 6) == 0) b += 6;
-    else if (strncmp(b, "enum ", 5) == 0) b += 5;
+    match (1) {
+        1 if strncmp(b, "struct ", 7) == 0 => { b += 7; }
+        1 if strncmp(b, "union ", 6) == 0 => { b += 6; }
+        1 if strncmp(b, "enum ", 5) == 0 => { b += 5; }
+        _ => { }
+    }
     while (*b == ' ' || *b == '\t') b++;
     n = strlen(b);
     while (n > 0 && (b[n - 1] == ' ' || b[n - 1] == '\t')) n--;
@@ -866,8 +872,11 @@ impl EntryLayerOps for EntryWriter {
                     && !adts[ai].is_template && adts[ai].owner >= 0) {
                     o = adts[ai].owner;
                     if (o >= 0 && o < self->program->unit_table.nunits && self->program->unit_table.units->at(o)->is_hdr) {
-                        if (owner == -2) owner = o;
-                        else if (owner != o) return -1;
+                        match (1) {
+                            1 if owner == -2 => { owner = o; }
+                            1 if owner != o => { return -1; }
+                            _ => { }
+                        }
                     } else {
                         /* a plain .ct ADT cannot be an owner header; no header can
                            close a layout that embeds it by value */
@@ -893,8 +902,11 @@ impl EntryLayerOps for EntryWriter {
                 if (bowner < 0) bowner = o;
                 continue;
             }
-            if (owner == -2) owner = o;
-            else if (owner != o) return -1;
+            match (1) {
+                1 if owner == -2 => { owner = o; }
+                1 if owner != o => { return -1; }
+                _ => { }
+            }
         }
         if (blocked) return -1;
         if (owner >= 0)
@@ -1574,33 +1586,39 @@ impl EntrySurfaceOps for EntryWriter {
                 || w11_adt_613->struct_at(si)->is_template) continue;
             owner = w11_adt_613->struct_at(si)->owner;
             legacy = (unit < 0 || owner < 0);
-            if (unit < 0) {
-                kind = 0;
-            } else if (legacy) {
+            match (1) {
+                1 if unit < 0 => {
+                    kind = 0;
+                }
+                1 if legacy => {
             struct AdtTable *w11_adt_615 = self->sym->adt();
-                /* LANG-51: an instance's recursive Drop glue is still a static
-                   helper, but its prototype must precede the host struct's glue
-                   (`Holder { Option<int> v; } use Drop` reads it). The old writer
-                   skipped the row and relied on emission order. */
-                kind = w11_adt_615->struct_at(si)->is_inst ? 0 : 1;
-            } else if (owner == unit) {
+                    /* LANG-51: an instance's recursive Drop glue is still a static
+                       helper, but its prototype must precede the host struct's glue
+                       (`Holder { Option<int> v; } use Drop` reads it). The old writer
+                       skipped the row and relied on emission order. */
+                    kind = w11_adt_615->struct_at(si)->is_inst ? 0 : 1;
+                }
+                1 if owner == unit => {
             struct AdtTable *w11_adt_616 = self->sym->adt();
-                if (w11_adt_616->struct_at(si)->has_drop_impl
-                    && !self->ct_unit_has_drop_impl(unit, si)) continue;
-                kind = 2;
-            } else if (self->ct_unit_dead_builtin(owner)) {
-                /* LANG-53 S1 / E3-9: the owner unit is a built-in layer that the
-                   run keeps out of the product, so the runtime amalgam never
-                   writes a body for this `Drop`. The extern prototype used to
-                   survive that decision (`hello_lit` carried both
-                   `ct_String_Drop_drop` and `ct_U16String_Drop_drop` with no
-                   definition); a declaration whose definition cannot exist in the
-                   product is dropped here, at the same keep-set decision that
-                   drops the owner (`--lib` keeps `computed_live` at 0 and so keeps
-                   the full contract surface). */
-                continue;
-            } else {
-                kind = 3;
+                    if (w11_adt_616->struct_at(si)->has_drop_impl
+                        && !self->ct_unit_has_drop_impl(unit, si)) continue;
+                    kind = 2;
+                }
+                1 if self->ct_unit_dead_builtin(owner) => {
+                    /* LANG-53 S1 / E3-9: the owner unit is a built-in layer that the
+                       run keeps out of the product, so the runtime amalgam never
+                       writes a body for this `Drop`. The extern prototype used to
+                       survive that decision (`hello_lit` carried both
+                       `ct_String_Drop_drop` and `ct_U16String_Drop_drop` with no
+                       definition); a declaration whose definition cannot exist in the
+                       product is dropped here, at the same keep-set decision that
+                       drops the owner (`--lib` keeps `computed_live` at 0 and so keeps
+                       the full contract surface). */
+                    continue;
+                }
+                _ => {
+                    kind = 3;
+                }
             }
             if (self->plan->shell_add_stage(LPS_DROPPROTO, unit, si,
                                                         kind, 0, 0) != 0)
