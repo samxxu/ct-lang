@@ -1296,15 +1296,15 @@ pub int ps_report(){
         fputs("\"}]}\n", f);
         return 1;
     }
-    if (self->diag.errline > 0 && self->diag.diag_codes && self->diag.errcode && self->diag.errcode[0])
-        fprintf(stderr, "%s:%d:%d: error: %s [%s]\n", self->diag.errfile, self->diag.errline,
+    match (1) {
+        1 if self->diag.errline > 0 && self->diag.diag_codes && self->diag.errcode && self->diag.errcode[0] => {
+fprintf(stderr, "%s:%d:%d: error: %s [%s]\n", self->diag.errfile, self->diag.errline,
                 self->diag.errcol, self->diag.errmsg, self->diag.errcode);
-    else if (self->diag.errline > 0)
-        fprintf(stderr, "%s:%d:%d: error: %s\n", self->diag.errfile, self->diag.errline, self->diag.errcol, self->diag.errmsg);
-    else if (self->diag.diag_codes && self->diag.errcode && self->diag.errcode[0])
-        fprintf(stderr, "ctc: %s [%s]\n", self->diag.errmsg, self->diag.errcode);
-    else
-        fprintf(stderr, "ctc: %s\n", self->diag.errmsg);
+        }
+        1 if self->diag.errline > 0 => { fprintf(stderr, "%s:%d:%d: error: %s\n", self->diag.errfile, self->diag.errline, self->diag.errcol, self->diag.errmsg); }
+        1 if self->diag.diag_codes && self->diag.errcode && self->diag.errcode[0] => { fprintf(stderr, "ctc: %s [%s]\n", self->diag.errmsg, self->diag.errcode); }
+        _ => { fprintf(stderr, "ctc: %s\n", self->diag.errmsg); }
+    }
     return 1;
 }
 
@@ -1515,14 +1515,16 @@ pub int ps_attr_pool( int *out){
             if (!first && prev[0]) {
                 int pc = (unsigned char)prev[strlen(prev) - 1];
                 int cc = (unsigned char)tbuf[0];
-                if (Str::eq(Str::from_char_str(tbuf), Str::from_char_str("__attribute__")) && pc == ')') sep = 1;
-                else if (cc == ')' || cc == ',' || cc == '(' || pc == '(') sep = 0;
-                else if (pc == ',') sep = 1;
-                else if (((pc >= 'a' && pc <= 'z') || (pc >= 'A' && pc <= 'Z')
+                match (1) {
+                    1 if Str::eq(Str::from_char_str(tbuf), Str::from_char_str("__attribute__")) && pc == ')' => { sep = 1; }
+                    1 if cc == ')' || cc == ',' || cc == '(' || pc == '(' => { sep = 0; }
+                    1 if pc == ',' => { sep = 1; }
+                    1 if ((pc >= 'a' && pc <= 'z') || (pc >= 'A' && pc <= 'Z')
                           || (pc >= '0' && pc <= '9') || pc == '_')
                          && ((cc >= 'a' && cc <= 'z') || (cc >= 'A' && cc <= 'Z')
-                             || (cc >= '0' && cc <= '9') || cc == '_'))
-                    sep = 1;
+                             || (cc >= '0' && cc <= '9') || cc == '_') => { sep = 1; }
+                    _ => { }
+                }
             }
             if (sep && ast::StrPool::get()->put( ' ') != 0)
                 return self->ps_fail( "__attribute__ is too long");
@@ -1754,14 +1756,18 @@ pub int ps_skip_body(){
         return self->ps_fail( "expected '{'");
     depth = 0;
     while (self->wire.stream.peek() != T_EOF) {
-        if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("{")) {
+        match (1) {
+            1 if self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("{") => {
             depth++;
-        } else if (self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("}")) {
+            }
+            1 if self->wire.stream.peek() == T_PUNCT && self->wire.stream.tok_is("}") => {
             depth--;
             if (depth == 0) {
                 self->ps_lex_next();
                 return 0;
             }
+            }
+            _ => { }
         }
         self->ps_lex_next();
     }
@@ -1828,8 +1834,11 @@ pub int ps_init_raw( char **out){
             }
             continue;
         }
-        if (c == '{') depth++;
-        else if (c == '}') depth--;
+        match (1) {
+            1 if c == '{' => { depth++; }
+            1 if c == '}' => { depth--; }
+            _ => { }
+        }
         if (self->ps_ensure_raw( n + 2) != 0) return -1;
         self->flags.raw[n] = (char)c;
         n++;
@@ -2397,17 +2406,23 @@ impl SupportOps for ParseSupport {
 static void put_json_parse(FILE *f, const char *s)
 {
     for (; *s; s++) {
-        if (*s == '"' || *s == '\\') {
+        match (1) {
+            1 if *s == '"' || *s == '\\' => {
             fputc('\\', f);
             fputc(*s, f);
-        } else if (*s == '\n') {
+            }
+            1 if *s == '\n' => {
             fputs("\\n", f);
-        } else if (*s == '\t') {
+            }
+            1 if *s == '\t' => {
             fputs("\\t", f);
-        } else if ((unsigned char)*s < 0x20) {
+            }
+            1 if (unsigned char)*s < 0x20 => {
             fputc('?', f);
-        } else {
+            }
+            _ => {
             fputc(*s, f);
+            }
         }
     }
 }
