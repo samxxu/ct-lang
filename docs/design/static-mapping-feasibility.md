@@ -4,7 +4,7 @@
 >
 > **作用**：把 SwiftCT 静态映射链路上「已定」与「待定」的取舍集中在一处，作为 [模型导出提案](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-model-export-proposal.md)、[视图注记提案](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-view-annotation-proposal.md) 与 [Phase 59 卡](../phases/v0-PH-59/card.md) 的共同依据。
 > **不重复**：字段格式与 schema 细节以提案 §4 为准；判据以 Phase 59 卡为准。本文只记**决策及其阻塞面**。
-> **基线**：`v0.53.0`；研判记录见 [swiftct-mapping-proposal-review](../review/swiftct-mapping-proposal-review.md)。
+> **基线**：`v0.53.0`；研判记录见 [swiftct-mapping-proposal-review](https://github.com/samxxu/ct-governance/blob/main/docs/review/swiftct-mapping-proposal-review.md)。
 
 ---
 

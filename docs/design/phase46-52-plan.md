@@ -15,7 +15,7 @@
 > [ct-json-capability-blockers.md](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-json-capability-blockers.md)（J-1–J-6 / N-1–N-13）、
 > [custom-index-protocol.md](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/custom-index-protocol.md)。
 > **输入（裁定）**：[2026-11-15-deepseek-ct-proposal-review.md](../reviews/2026-11-15-deepseek-ct-proposal-review.md)
-> （语言侧，下称「评审一」）、[ct-json-proposal-review.md](../review/ct-json-proposal-review.md)
+> （语言侧，下称「评审一」）、[ct-json-proposal-review.md](https://github.com/samxxu/ct-governance/blob/main/docs/review/ct-json-proposal-review.md)
 > （JSON 包侧，下称「评审二」）。两份评审的结论**优先于**本文早期版本对 L1 / `?.` 的排法。
 > **命名说明**：`test/docs/check-docs.py:163-201` 的状态校验与 `:285-317` 的设计窗口只匹配
 > `phase(\d+)\.md`；本文是跨相规划，故取 `phase46-52-plan.md`，不进入相卡命名空间。相卡另立
@@ -269,7 +269,7 @@
    [proposals/ct-json-capability-blockers.md](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/ct-json-capability-blockers.md)、
    [proposals/custom-index-protocol.md](https://github.com/samxxu/ct-governance/blob/main/docs/proposals/custom-index-protocol.md)（仅 v0-PH-52）、
    [reviews/2026-11-15-deepseek-ct-proposal-review.md](../reviews/2026-11-15-deepseek-ct-proposal-review.md)、
-   [review/ct-json-proposal-review.md](../review/ct-json-proposal-review.md)。
+   [review/ct-json-proposal-review.md](https://github.com/samxxu/ct-governance/blob/main/docs/review/ct-json-proposal-review.md)。
 4. 行为规约：[AGENTS.md](../../AGENTS.md)（提交、门禁、版本、T-7 红证）。
 5. `docs/language-spec.md`：**只读**；要改时必须按句切片且先与本仓库文档线协调（§3.1）。
 

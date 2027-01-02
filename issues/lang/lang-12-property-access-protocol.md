@@ -73,7 +73,7 @@ int n = port.as_int();
 ## 不做什么
 
 - 不把 `?.` 改写成 key 访问：`?.` 的语义是字段访问，JSON key 不是字段
-  （[ct-json-proposal-review.md:145](../../docs/review/ct-json-proposal-review.md#L145)）。
+  （[ct-json-proposal-review.md:145](https://github.com/samxxu/ct-governance/blob/main/docs/review/ct-json-proposal-review.md#L145)）。
 - 不引入隐式 `Str` / `char *` 转换（见 LANG 能力缺口 J-9）。
 - 不改 C 字段访问的语义；属性协议只能是「字段不存在时的回退」。
 

@@ -481,7 +481,7 @@
 
 ## 9 七张卡做完，包方还能不能写 ct-json
 
-按 [评审二](../review/ct-json-proposal-review.md) 的推荐设计逐条核对：
+按 [评审二](https://github.com/samxxu/ct-governance/blob/main/docs/review/ct-json-proposal-review.md) 的推荐设计逐条核对：
 
 | 阻塞 | 卡 | 做完后的真实状态 | 证据 |
 | --- | --- | --- | --- |
