@@ -1851,3 +1851,29 @@ p88 9/0、`g0`/`g1`/`g6`/`g8`）见各报告对应章节，本节不复述原始
 
 `open` → `verified`。依据：上表六份 REV 报告的独立复现 + 逐条对照；DEV 处置段
 （§7–§20）保留为历史记录，§21 只落收口结论与边界。
+
+## S11 fixed_buf/array_field 池 GB1（StmtCore.type.ct，2027-01-02，D-119/D-136）
+
+- 范围：`selfhost/ct-ast/grammar/StmtCore.type.ct` 的 16 个 dogfood 指标命中
+  （`fixed_buf` 1 + `array_field` 15）清零；对应 15 个字段改 core `Vec<int>`：
+  `LabelRow.path/has`、`StmtMatchHost.yield_expr/line/col/count`、
+  `StmtDefer.defer_head/tail/ids/block_err/break_base/cont_base`、
+  `StmtJump.break_base/break_is_switch/cont_base`（`has` 行同时命中两项，故 16 处对应 15 个字段）。
+  `const char *yield_type[16]` 不在此 16 命中内（正则不匹配无空格 `char *`），保留定长，
+  避免新增 `char *` 棘轮与 const 丢弃告警；调用点改 `get`/`set`，行为不变。
+- 切片红→绿（4 片，≤5 字段/片；阈值 11→6→1→0）：
+  `32e9e9b50`→`30be53cf1`、`492494118`→`f8d465238`、`5c3b012f6`→`ebdf17313`、
+  `4c9b1493f`→`bdd6fd19a`。
+- 夹具：`test/gates/s11_grammar_fixedbuf.sh`（dogfood 同口径剥离注释/字面量后统计
+  `StmtCore.type.ct` 两项，期望 0；接入 `selfhost/check-ast.sh` gate 8，`9acd7a100`）；
+  终态 `sh test/gates/s11_grammar_fixedbuf.sh` → `OK (StmtCore.type.ct fixed_buf/array_field=0 <= 0)`。
+- seed：`bash selfhost/gen-seed.sh` 重签 130 `.c` + 133 `.h` / 157303 行（`27698e055`）；
+  `bash selfhost/check-seed.sh` → OK（两轮逐字节一致，负例全过）。
+- p88：`emitted_after` 143487→143498（`5e119002a`）；`bash test/ast/p88_metrics.sh` → 9 passed / 0 failed。
+- 行为：`p38_probe.sh`、`p70_return.sh`、`p84_match.sh`、`l29b5_match_expr.sh` 全绿；
+  `sh195_d3_named_output.sh` → 3 golden corpora byte-identical。
+- 门禁：`tools/check.sh ratchets` 全绿（charstr 6816、libc strcmp=593 realloc=17 snprintf=0、
+  d2-tags B=7 C=10、ADT/trait-name 绿）；`g0/g1/g2/g4/g5/g6/g7/g8/g9` 全绿；`fmt-lock` OK；
+  `ws-scope --task SH126-S11-GB1` OK（W1）；`lang73_census --check-expected` OK（25 rows）；
+  `dogfood_metrics.py --check` 仍报继承项 `domain lint has no pinned baseline`（非本片引入，
+  基线重 pin 留给 SH126-S11-CLOSE）。池剩余 grammar `fixed_buf=13 / array_field=28`（41）。
