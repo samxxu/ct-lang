@@ -315,19 +315,23 @@ methods Lexer {
             self->token.tokfloat = 0;
             self->token.tokovf = 0;
             self->suffix(self->cursor.pos, 0);
-            if (c == '0' && (self->cursor.src[self->cursor.pos + 1] == 'x' || self->cursor.src[self->cursor.pos + 1] == 'X')) {
+            match (1) {
+                1 if c == '0' && (self->cursor.src[self->cursor.pos + 1] == 'x' || self->cursor.src[self->cursor.pos + 1] == 'X') => {
                 self->cursor.pos += 2;
                 for (;;) {
                     char h = self->cursor.src[self->cursor.pos];
                     int dv;
-                    if (h >= '0' && h <= '9') dv = h - '0';
-                    else if (h >= 'a' && h <= 'f') dv = h - 'a' + 10;
-                    else if (h >= 'A' && h <= 'F') dv = h - 'A' + 10;
-                    else break;
+                    match (1) {
+                        1 if h >= '0' && h <= '9' => { dv = h - '0'; }
+                        1 if h >= 'a' && h <= 'f' => { dv = h - 'a' + 10; }
+                        1 if h >= 'A' && h <= 'F' => { dv = h - 'A' + 10; }
+                        _ => { break; }
+                    }
                     self->token.toknum = LexerNs::num_accumulate(self->token.toknum, 16, dv, &self->token.tokovf);
                     self->cursor.pos++;
                 }
-            } else if (c == '0' && self->cursor.src[self->cursor.pos + 1] >= '0' && self->cursor.src[self->cursor.pos + 1] <= '7') {
+                }
+                1 if c == '0' && self->cursor.src[self->cursor.pos + 1] >= '0' && self->cursor.src[self->cursor.pos + 1] <= '7' => {
                 /* a leading zero makes the literal octal in C; reading it as
                    decimal changed 0755 into 755 (a mode argument silently became
                    a decimal value) */
@@ -336,7 +340,8 @@ methods Lexer {
                     self->token.toknum = LexerNs::num_accumulate(self->token.toknum, 8, self->cursor.src[self->cursor.pos] - '0', &self->token.tokovf);
                     self->cursor.pos++;
                 }
-            } else {
+                }
+                _ => {
                 int isflt = 0;
                 while (self->cursor.src[self->cursor.pos] >= '0' && self->cursor.src[self->cursor.pos] <= '9') {
                     self->token.toknum = LexerNs::num_accumulate(self->token.toknum, 10, self->cursor.src[self->cursor.pos] - '0', &self->token.tokovf);
@@ -365,6 +370,7 @@ methods Lexer {
                         self->cursor.pos++;
                     /* keep the spelling: the parser stores floats as text */
                     self->token.tokfloat = 1;
+                }
                 }
             }
             /* An integer literal may carry `U` / `L` letters (case-insensitive,

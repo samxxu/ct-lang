@@ -181,10 +181,12 @@ impl StmtUninit for StmtUninitHost {
         int *count;
         int i;
 
-        if (which == 0) { names = self->e->slices.uninit->u_decl; count = &self->e->slices.uninit->nu; }
-        else if (which == 1) { names = self->e->slices.uninit->u_asg; count = &self->e->slices.uninit->na; }
-        else if (which == 2) { names = self->e->slices.uninit->u_rd; count = &self->e->slices.uninit->nr; }
-        else { names = self->e->slices.uninit->u_addr; count = &self->e->slices.uninit->nx; }
+        match (1) {
+            1 if which == 0 => { names = self->e->slices.uninit->u_decl; count = &self->e->slices.uninit->nu; }
+            1 if which == 1 => { names = self->e->slices.uninit->u_asg; count = &self->e->slices.uninit->na; }
+            1 if which == 2 => { names = self->e->slices.uninit->u_rd; count = &self->e->slices.uninit->nr; }
+            _ => { names = self->e->slices.uninit->u_addr; count = &self->e->slices.uninit->nx; }
+        }
         if (!s || !s[0]) return 0;
         for (i = 0; i < *count; i++)
             if (Str::eq(Str::from_char_str(names[i]), Str::from_char_str(s))) return 0;

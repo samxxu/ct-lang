@@ -146,12 +146,14 @@ methods StmtRangeTextNs {
     {
         const char *p = type;
         for (;;) {
-            if (strncmp(p, "static ", 7) == 0) p += 7;
-            else if (strncmp(p, "const ", 6) == 0) p += 6;
-            else if (strncmp(p, "extern ", 7) == 0) p += 7;
-            else if (strncmp(p, "volatile ", 9) == 0) p += 9;
-            else if (strncmp(p, "register ", 9) == 0) p += 9;
-            else break;
+            match (1) {
+                1 if strncmp(p, "static ", 7) == 0 => { p += 7; }
+                1 if strncmp(p, "const ", 6) == 0 => { p += 6; }
+                1 if strncmp(p, "extern ", 7) == 0 => { p += 7; }
+                1 if strncmp(p, "volatile ", 9) == 0 => { p += 9; }
+                1 if strncmp(p, "register ", 9) == 0 => { p += 9; }
+                _ => { break; }
+            }
         }
         return source::InternNs::intern(p);
     }
