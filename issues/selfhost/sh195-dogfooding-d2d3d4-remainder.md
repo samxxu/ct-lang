@@ -2283,3 +2283,22 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
   `DEV_LOOP_TASK_ID=SH195-D4A2-IR bash tools/check.sh ws-scope` → OK（W3，2 changed，
   0 module-owned）；`dogfood_metrics.py --check` 仍报在途 `lint` 域无 pin 基线
   （本片未触 lint 域）。
+
+## D2 EmitWriters 域核账（SH195-D2-EMIT，2027-01-02，D-136 批清分片）
+
+- 队列行所写「D2：EmitWriters 7 处」是 2026-12-14 分析期旧数；该 7 处已在 D2 切片⑦
+  （`0693688b0`，见上文「D2 切片⑦·emit `EmitWriters` 收尾」红/绿证）全部转为
+  `Vec<int>` / `Vec<char>`，`EmitWriters.h.ct` 的 `MAX_HOISTS` / `MAX_INTOS` 死镜像同批退休；
+  2026-12-27 D-84 又按「A14 清 + 18 挂账」收口 D2（18 处挂账均在 emit 域外）。
+- HEAD 复核：`grep -rn 'realloc' selfhost/ct-ast/emit` 仅命中注释与分配器名称字符串
+  （`Emitter.h.ct:948` `alloc_r = "realloc"`）；`tools/gates/libc-ratchet-baseline.tsv`
+  中 emit 域 16 个单元 `realloc` 列全为 0，`test/gates/d2_emitw_realloc.sh` 实测
+  **emit realloc=0**。build 域剩 4 处（`AmalgamWriter`/`Module` B 2 +
+  `Cache`/`ModuleBoundary` C 2），均为 D-84 挂账站点，不在本片射程。**本片无源码改动**。
+- 验证：`sh test/gates/d2_emitw_realloc.sh` → `d2_emitw_realloc: OK (emit realloc=0)`；
+  `bash tools/check.sh ratchets` 全绿（charstr 6816、libc `strcmp=593` `strlen=389`
+  `memcpy=83` `memcmp=28` `snprintf=0` `malloc=64` `realloc=17` `free=345` `void *=417`、
+  d2-tags B=7 C=10、ADT、trait-name）；`fmt-lock` OK（1963 canonical）；
+  `DEV_LOOP_TASK_ID=SH195-D2-EMIT bash tools/check.sh ws-scope` → OK（W4，1 changed，
+  0 module-owned，changed 为他席共享区文档，不在本任务提交集合）。
+- 纯文档 + 台账，未改编译器源码，无需 seed/golden 重签。
