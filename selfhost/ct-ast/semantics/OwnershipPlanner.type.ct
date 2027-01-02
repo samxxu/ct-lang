@@ -598,8 +598,11 @@ methods OwnText {
     if (!t || !t[0]) return 0;
     if (strchr(t, '*') || strchr(t, '[')) return 0;
     b = t;
-    if (strncmp(b, "struct ", 7) == 0) b += 7;
-    else if (strncmp(b, "union ", 6) == 0) b += 6;
+    match (1) {
+        1 if strncmp(b, "struct ", 7) == 0 => { b += 7; }
+        1 if strncmp(b, "union ", 6) == 0 => { b += 6; }
+        _ => { }
+    }
     n = strlen(b);
     for (i = 0; g_scalar_types[i]; i++)
         if (strlen(g_scalar_types[i]) == n
@@ -892,9 +895,12 @@ methods OwnType {
     size_t n;
 
     b = type ? type : "";
-    if (strncmp(b, "struct ", 7) == 0) b += 7;
-    else if (strncmp(b, "union ", 6) == 0) b += 6;
-    else if (strncmp(b, "enum ", 5) == 0) b += 5;
+    match (1) {
+        1 if strncmp(b, "struct ", 7) == 0 => { b += 7; }
+        1 if strncmp(b, "union ", 6) == 0 => { b += 6; }
+        1 if strncmp(b, "enum ", 5) == 0 => { b += 5; }
+        _ => { }
+    }
     while (*b == ' ' || *b == '\t') b++;
     n = strlen(b);
     while (n > 0 && (b[n - 1] == ' ' || b[n - 1] == '\t')) n--;
@@ -1009,8 +1015,11 @@ methods OwnType {
     t = OwnText::sb_norm_text(h, type);
     if (!t || !t[0]) return 0;
     b = t;
-    if (strncmp(b, "struct ", 7) == 0) b += 7;
-    else if (strncmp(b, "union ", 6) == 0) return 0;
+    match (1) {
+        1 if strncmp(b, "struct ", 7) == 0 => { b += 7; }
+        1 if strncmp(b, "union ", 6) == 0 => { return 0; }
+        _ => { }
+    }
     n = strlen(b);
     while (n > 0 && (b[n - 1] == ' ' || b[n - 1] == '\t' || b[n - 1] == '*')) n--;
     if (n <= 0) return 0;
@@ -1635,8 +1644,11 @@ methods OwnBlock {
     pub static void sb_block_push_pending(struct OwnHost *h, int save_sb, int save_l)
 {
     int bk = 0;
-    if (OwnRows::own_state()->loop_pending) { bk = 1; OwnRows::own_state()->loop_pending = 0; }
-    else if (OwnRows::own_state()->switch_pending) { bk = 2; OwnRows::own_state()->switch_pending = 0; }
+    match (1) {
+        1 if OwnRows::own_state()->loop_pending => { bk = 1; OwnRows::own_state()->loop_pending = 0; }
+        1 if OwnRows::own_state()->switch_pending => { bk = 2; OwnRows::own_state()->switch_pending = 0; }
+        _ => { }
+    }
     OwnBlock::sb_block_push_kind(h, save_sb, save_l, bk);
 }
 
@@ -1843,14 +1855,19 @@ methods OwnHost {
     }
     if ((*self->arena->node(lhs)).kind == N_VAR)
         OwnType::sb_autodrop_clear_name(self, (*self->arena->node(lhs)).text2);
-    if ((*self->arena->node(rhs)).kind == N_VAR)
-        OwnType::sb_autodrop_clear_name(self, (*self->arena->node(rhs)).text2);
-    else if ((*self->arena->node(rhs)).kind == N_ADDR
+    int w11_rhs_var = (*self->arena->node(rhs)).kind == N_VAR;
+    int w11_rhs_addr_var = (*self->arena->node(rhs)).kind == N_ADDR
              && (*self->arena->node(rhs)).a >= 0
-             && (*self->arena->node((*self->arena->node(rhs)).a)).kind == N_VAR)
-        OwnType::sb_autodrop_clear_name(self,
+             && (*self->arena->node((*self->arena->node(rhs)).a)).kind == N_VAR;
+    match (1) {
+        1 if w11_rhs_var => {
+            OwnType::sb_autodrop_clear_name(self, (*self->arena->node(rhs)).text2);
+        }
+        1 if w11_rhs_addr_var => {
+            OwnType::sb_autodrop_clear_name(self,
                                (*self->arena->node((*self->arena->node(rhs)).a)).text2);
-    else {
+        }
+        _ => {
         const char *lt = OwnRecHost::sb_expr_type_text(self, lhs);
         const char *rt = OwnRecHost::sb_expr_type_text(self, rhs);
         int view = rt && !OwnText::sb_scalar_text(rt) && self->view_ret(rt);
@@ -1861,6 +1878,7 @@ methods OwnHost {
            names and may outlive this scope. */
         if (view || tracked || (*self->arena->node(rhs)).kind == N_CLOSURE)
             OwnType::sb_autodrop_mark_expr(self, rhs);
+        }
     }
     k = (*self->arena->node(lhs)).kind;
     if (k != N_VAR && k != N_MEMBER && k != N_ARROW && k != N_INDEX
