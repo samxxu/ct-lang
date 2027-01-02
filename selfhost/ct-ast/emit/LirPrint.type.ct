@@ -2783,14 +2783,18 @@ impl LirStmtArmOps for LirStmtArm {
             fputs("for (", w->cursor.out);
             if (s->body.u.For.f.init_stmt > 0) {
                 struct Lstmt *is = &w->cursor.l->stmts[s->body.u.For.f.init_stmt - 1];
-                if (is->body.tag == LS_DECL) {
-                    if (self->p->st.decl(is, ind, 1) != 0) return -1;
-                } else if (is->body.tag == LS_ASSIGN) {
-                    if (self->p->ex.expr(is->body.u.Assign.a.expr, PW_INLINE) != 0) return -1;
-                    fputs(self->p->cond.assign_op(is->body.u.Assign.a.aux), w->cursor.out);
-                    if (self->p->ex.expr(is->body.u.Assign.a.rhs, PW_INLINE) != 0) return -1;
-                } else {
-                    if (self->p->ex.expr(is->body.u.Expr.expr, PW_INLINE) != 0) return -1;
+                match (1) {
+                    1 if is->body.tag == LS_DECL => {
+                        if (self->p->st.decl(is, ind, 1) != 0) return -1;
+                    }
+                    1 if is->body.tag == LS_ASSIGN => {
+                        if (self->p->ex.expr(is->body.u.Assign.a.expr, PW_INLINE) != 0) return -1;
+                        fputs(self->p->cond.assign_op(is->body.u.Assign.a.aux), w->cursor.out);
+                        if (self->p->ex.expr(is->body.u.Assign.a.rhs, PW_INLINE) != 0) return -1;
+                    }
+                    _ => {
+                        if (self->p->ex.expr(is->body.u.Expr.expr, PW_INLINE) != 0) return -1;
+                    }
                 }
             }
             fputs("; ", w->cursor.out);
@@ -2819,33 +2823,37 @@ impl LirStmtArmOps for LirStmtArm {
             int k2;
             self->p->cond.ind(ind, w->cursor.out);
             fputs("{\n", w->cursor.out);
-            if (s->body.u.Foreach.f.aux == 3) {
-                self->p->cond.ind(ind + 1, w->cursor.out);
-                fprintf(w->cursor.out,
-                        "struct _ct_slice *_ct_foreach_c_%d = &(", k);
-                if (self->p->ex.expr(s->body.u.Foreach.f.expr, PW_EXPR) != 0) return -1;
-                fputs(");\n", w->cursor.out);
-                self->p->cond.ind(ind + 1, w->cursor.out);
-                fprintf(w->cursor.out,
-                        "int _ct_foreach_n_%d = _ct_foreach_c_%d->len;\n", k, k);
-            } else if (s->body.u.Foreach.f.aux == 1 || s->body.u.Foreach.f.aux == 2) {
-                self->p->cond.ind(ind + 1, w->cursor.out);
-                fprintf(w->cursor.out,
-                        "struct %s *_ct_foreach_c_%d = &(", fn, k);
-                if (self->p->ex.expr(s->body.u.Foreach.f.expr, PW_EXPR) != 0) return -1;
-                fputs(");\n", w->cursor.out);
-                self->p->cond.ind(ind + 1, w->cursor.out);
-                fprintf(w->cursor.out,
-                        "int _ct_foreach_n_%d = %s_len(_ct_foreach_c_%d);\n",
-                        k, fn, k);
-            } else {
-                self->p->cond.ind(ind + 1, w->cursor.out);
-                fprintf(w->cursor.out,
-                        "int _ct_foreach_n_%d = (int)(sizeof(", k);
-                if (self->p->ex.expr(s->body.u.Foreach.f.expr, PW_EXPR) != 0) return -1;
-                fputs(") / sizeof((", w->cursor.out);
-                if (self->p->ex.expr(s->body.u.Foreach.f.expr, PW_EXPR) != 0) return -1;
-                fputs(")[0]));\n", w->cursor.out);
+            match (1) {
+                1 if s->body.u.Foreach.f.aux == 3 => {
+                    self->p->cond.ind(ind + 1, w->cursor.out);
+                    fprintf(w->cursor.out,
+                            "struct _ct_slice *_ct_foreach_c_%d = &(", k);
+                    if (self->p->ex.expr(s->body.u.Foreach.f.expr, PW_EXPR) != 0) return -1;
+                    fputs(");\n", w->cursor.out);
+                    self->p->cond.ind(ind + 1, w->cursor.out);
+                    fprintf(w->cursor.out,
+                            "int _ct_foreach_n_%d = _ct_foreach_c_%d->len;\n", k, k);
+                }
+                1 if s->body.u.Foreach.f.aux == 1 || s->body.u.Foreach.f.aux == 2 => {
+                    self->p->cond.ind(ind + 1, w->cursor.out);
+                    fprintf(w->cursor.out,
+                            "struct %s *_ct_foreach_c_%d = &(", fn, k);
+                    if (self->p->ex.expr(s->body.u.Foreach.f.expr, PW_EXPR) != 0) return -1;
+                    fputs(");\n", w->cursor.out);
+                    self->p->cond.ind(ind + 1, w->cursor.out);
+                    fprintf(w->cursor.out,
+                            "int _ct_foreach_n_%d = %s_len(_ct_foreach_c_%d);\n",
+                            k, fn, k);
+                }
+                _ => {
+                    self->p->cond.ind(ind + 1, w->cursor.out);
+                    fprintf(w->cursor.out,
+                            "int _ct_foreach_n_%d = (int)(sizeof(", k);
+                    if (self->p->ex.expr(s->body.u.Foreach.f.expr, PW_EXPR) != 0) return -1;
+                    fputs(") / sizeof((", w->cursor.out);
+                    if (self->p->ex.expr(s->body.u.Foreach.f.expr, PW_EXPR) != 0) return -1;
+                    fputs(")[0]));\n", w->cursor.out);
+                }
             }
             self->p->cond.ind(ind + 1, w->cursor.out);
             fprintf(w->cursor.out,
@@ -2856,20 +2864,25 @@ impl LirStmtArmOps for LirStmtArm {
                 fprintf(w->cursor.out, "int i = _ct_foreach_i_%d;\n", k);
             }
             self->p->cond.ind(ind + 2, w->cursor.out);
-            if (s->body.u.Foreach.f.aux == 1)
-                fprintf(w->cursor.out, "%s item = %s_get(_ct_foreach_c_%d, _ct_foreach_i_%d);\n",
-                        it, fn, k, k);
-            else if (s->body.u.Foreach.f.aux == 2)
-                fprintf(w->cursor.out, "%s item = %s_entry(_ct_foreach_c_%d, _ct_foreach_i_%d);\n",
-                        it, fn, k, k);
-            else if (s->body.u.Foreach.f.aux == 3)
-                fprintf(w->cursor.out,
-                        "%s item = (*(%s *)_ct_slice_at(_ct_foreach_c_%d, _ct_foreach_i_%d, sizeof(%s)));\n",
-                        it, it, k, k, it);
-            else {
-                fprintf(w->cursor.out, "%s item = (", it);
-                if (self->p->ex.expr(s->body.u.Foreach.f.expr, PW_EXPR) != 0) return -1;
-                fprintf(w->cursor.out, ")[_ct_foreach_i_%d];\n", k);
+            match (1) {
+                1 if s->body.u.Foreach.f.aux == 1 => {
+                    fprintf(w->cursor.out, "%s item = %s_get(_ct_foreach_c_%d, _ct_foreach_i_%d);\n",
+                            it, fn, k, k);
+                }
+                1 if s->body.u.Foreach.f.aux == 2 => {
+                    fprintf(w->cursor.out, "%s item = %s_entry(_ct_foreach_c_%d, _ct_foreach_i_%d);\n",
+                            it, fn, k, k);
+                }
+                1 if s->body.u.Foreach.f.aux == 3 => {
+                    fprintf(w->cursor.out,
+                            "%s item = (*(%s *)_ct_slice_at(_ct_foreach_c_%d, _ct_foreach_i_%d, sizeof(%s)));\n",
+                            it, it, k, k, it);
+                }
+                _ => {
+                    fprintf(w->cursor.out, "%s item = (", it);
+                    if (self->p->ex.expr(s->body.u.Foreach.f.expr, PW_EXPR) != 0) return -1;
+                    fprintf(w->cursor.out, ")[_ct_foreach_i_%d];\n", k);
+                }
             }
             self->p->cond.ind(ind + 2, w->cursor.out);
             fputs("(void)item;\n", w->cursor.out);

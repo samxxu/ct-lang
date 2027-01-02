@@ -423,23 +423,27 @@ impl ShellWriterOps for ShellWriter {
             int nr = self->ctx->plan->row_count(), r;
             for (r = 0; r < nr; r++) {
                 if (self->ctx->plan->row_unit(r) != u) continue;
-                if (self->ctx->plan->row_kind(r) == LPS_RAW) {
-                    if (self->emit_raw_text(self->ctx->plan->row_node(r)) != 0) return -1;
-                } else if (self->ctx->plan->row_kind(r) == LPS_TYPE) {
-                    /* a `pub` type of a `.h.ct` unit is published by its header;
-                       every other type is defined here. LANG-51: an opaque
-                       (mixed-visibility) exported type is only a tag in the
-                       header, so its full layout is defined here, in the one
-                       `.c` that owns it. */
-                    if ((self->ctx->plan->row_aux(r) & 1) && self->ctx->host->view.units[u].is_hdr) {
-                    struct AdtTable *w11_adt_485 = self->ctx->host->env.sym->adt();
-                        int si_b = w11_adt_485->find_struct((*self->ctx->host->env.arena->node(self->ctx->plan->row_node(r))).text2);
-                        if (!(si_b >= 0
-                              && w11_adt_485->struct_mixed_vis(si_b)))
-                            continue;
+                match (1) {
+                    1 if self->ctx->plan->row_kind(r) == LPS_RAW => {
+                        if (self->emit_raw_text(self->ctx->plan->row_node(r)) != 0) return -1;
                     }
-                    if (self->decl->emit_type_decl(self->ctx->plan->row_node(r), 0, 1) != 0)
-                        return -1;
+                    1 if self->ctx->plan->row_kind(r) == LPS_TYPE => {
+                        /* a `pub` type of a `.h.ct` unit is published by its header;
+                           every other type is defined here. LANG-51: an opaque
+                           (mixed-visibility) exported type is only a tag in the
+                           header, so its full layout is defined here, in the one
+                           `.c` that owns it. */
+                        if ((self->ctx->plan->row_aux(r) & 1) && self->ctx->host->view.units[u].is_hdr) {
+                        struct AdtTable *w11_adt_485 = self->ctx->host->env.sym->adt();
+                            int si_b = w11_adt_485->find_struct((*self->ctx->host->env.arena->node(self->ctx->plan->row_node(r))).text2);
+                            if (!(si_b >= 0
+                                  && w11_adt_485->struct_mixed_vis(si_b)))
+                                continue;
+                        }
+                        if (self->decl->emit_type_decl(self->ctx->plan->row_node(r), 0, 1) != 0)
+                            return -1;
+                    }
+                    _ => { }
                 }
             }
         }
@@ -743,9 +747,12 @@ impl ShellHeaderOps for ShellWriter {
         if (strchr(type, '*') || strchr(type, '[') || strchr(type, '(')) return 0;
         b = type;
         while (*b == ' ' || *b == '\t') b++;
-        if (strncmp(b, "struct ", 7) == 0) b += 7;
-        else if (strncmp(b, "union ", 6) == 0) b += 6;
-        else if (strncmp(b, "enum ", 5) == 0) b += 5;
+        match (1) {
+            1 if strncmp(b, "struct ", 7) == 0 => { b += 7; }
+            1 if strncmp(b, "union ", 6) == 0 => { b += 6; }
+            1 if strncmp(b, "enum ", 5) == 0 => { b += 5; }
+            _ => { }
+        }
         jj = self->ctx->host->env.sym->adt()->regs->inst.ct_inst_find(b);
         if (jj >= 0) {
             ins = self->ctx->host->env.sym->adt()->regs->inst.ct_insts(&nins);
