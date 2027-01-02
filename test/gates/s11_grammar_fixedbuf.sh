@@ -12,7 +12,7 @@
 set -u
 here=$(cd -- "$(dirname -- "$0")/../.." && pwd)
 root=${1:-$here}
-want=0
+want=4
 
 cd "$root" || exit 1
 n=$(python3 - <<'PY'
@@ -31,6 +31,9 @@ targets = [
     os.path.join("selfhost", "ct-ast", "grammar", "StmtMatch.type.ct"),
     os.path.join("selfhost", "ct-ast", "grammar", "StmtSwitch.type.ct"),
     os.path.join("selfhost", "ct-ast", "grammar", "StmtLoop.type.ct"),
+    os.path.join("selfhost", "ct-ast", "grammar", "CallSite.type.ct"),
+    os.path.join("selfhost", "ct-ast", "grammar", "MapBuild.h.ct"),
+    os.path.join("selfhost", "ct-ast", "grammar", "ParseSupport.h.ct"),
 ]
 n = 0
 for target in targets:
@@ -46,7 +49,7 @@ case "$n" in
     ''|*[!0-9]*) echo "FAIL s11_grammar_fixedbuf: bad count '$n'" >&2; exit 1 ;;
 esac
 if [ "$n" -gt "$want" ]; then
-    echo "FAIL s11_grammar_fixedbuf: GB1..GB4 fixed_buf/array_field=$n (expected <= $want)" >&2
+    echo "FAIL s11_grammar_fixedbuf: GB1..GB5 fixed_buf/array_field=$n (expected <= $want)" >&2
     exit 1
 fi
-echo "s11_grammar_fixedbuf: OK (GB1..GB4 fixed_buf/array_field=$n <= $want)"
+echo "s11_grammar_fixedbuf: OK (GB1..GB5 fixed_buf/array_field=$n <= $want)"
