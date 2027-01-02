@@ -8546,8 +8546,11 @@ impl EmitRecipeOps for EmitRecipe {
                         }
                         continue;
                     }
-                    if (*p == '(') depth++;
-                    else if (*p == ')') depth--;
+                    match (1) {
+                        1 if *p == '(' => { depth++; }
+                        1 if *p == ')' => { depth--; }
+                        _ => { }
+                    }
                     p++;
                 }
                 aend = p;
@@ -8668,12 +8671,16 @@ impl EmitRecipeOps for EmitRecipe {
                 s++;
                 while (*s) {
                     fputc(*s, e->env.out);
-                    if (*s == '\\' && *(s + 1)) {
-                        s++;
-                        fputc(*s, e->env.out);
-                    } else if ((unsigned char)*s == q) {
-                        s++;
-                        break;
+                    match (1) {
+                        1 if *s == '\\' && s[1] => {
+                            s++;
+                            fputc(*s, e->env.out);
+                        }
+                        1 if (unsigned char)*s == q => {
+                            s++;
+                            break;
+                        }
+                        _ => { }
                     }
                     s++;
                 }
@@ -9272,31 +9279,36 @@ impl EmitSupportOps for EmitSupport {
                     return 0;
                 }
         }
-        if (ct_host->env.sym->ctx()->self_mode && strcmp((*ct_host->env.arena->node(n)).text2, "self") == 0) {
-            fputs("_self", ct_host->env.out);
-        } else if ((*ct_host->env.arena->node(n)).aux == 2
-                   || (*ct_host->env.arena->node(n)).aux == 3) {
-            /* Phase 78 S2: a ref/out parameter is a pointer in the C
-               signature, so every read and write goes through `*`. */
-            fprintf(ct_host->env.out, "(*%s)", (*ct_host->env.arena->node(n)).text2);
-        } else if ((*ct_host->env.arena->node(n)).text3[0]) {
-            /* a namespaced global: `text3` carries the mangled C spelling */
-            fputs((*ct_host->env.arena->node(n)).text3, ct_host->env.out);
-        } else {
-            const char *vn = (*ct_host->env.arena->node(n)).text2;
-            struct FnRegistry *w11_fns_141 = ct_host->env.sym->fns();
-            int vfi = w11_fns_141->find_func(vn);
-            struct ParseCtx *w11_ctx_423 = ct_host->env.sym->ctx();
-            /* a bare function name in value position (a function pointer
-               initialiser, an argument) must spell the same prefixed symbol the
-               call and the definition use. A local/global variable that shadows
-               the name is not the function. */
-            if (vfi >= 0
-                && !w11_fns_141->fn_at(vfi)->is_extern
-                && strcmp(w11_fns_141->fn_at(vfi)->cname, "main") != 0
-                && w11_ctx_423->var_type_text(vn) == 0)
-                vn = EmitName::export_name(vn);
-            fputs(vn, ct_host->env.out);
+        match (1) {
+            1 if ct_host->env.sym->ctx()->self_mode && strcmp((*ct_host->env.arena->node(n)).text2, "self") == 0 => {
+                fputs("_self", ct_host->env.out);
+            }
+            1 if (*ct_host->env.arena->node(n)).aux == 2
+                   || (*ct_host->env.arena->node(n)).aux == 3 => {
+                /* Phase 78 S2: a ref/out parameter is a pointer in the C
+                   signature, so every read and write goes through `*`. */
+                fprintf(ct_host->env.out, "(*%s)", (*ct_host->env.arena->node(n)).text2);
+            }
+            1 if (*ct_host->env.arena->node(n)).text3[0] => {
+                /* a namespaced global: `text3` carries the mangled C spelling */
+                fputs((*ct_host->env.arena->node(n)).text3, ct_host->env.out);
+            }
+            _ => {
+                const char *vn = (*ct_host->env.arena->node(n)).text2;
+                struct FnRegistry *w11_fns_141 = ct_host->env.sym->fns();
+                int vfi = w11_fns_141->find_func(vn);
+                struct ParseCtx *w11_ctx_423 = ct_host->env.sym->ctx();
+                /* a bare function name in value position (a function pointer
+                   initialiser, an argument) must spell the same prefixed symbol the
+                   call and the definition use. A local/global variable that shadows
+                   the name is not the function. */
+                if (vfi >= 0
+                    && !w11_fns_141->fn_at(vfi)->is_extern
+                    && strcmp(w11_fns_141->fn_at(vfi)->cname, "main") != 0
+                    && w11_ctx_423->var_type_text(vn) == 0)
+                    vn = EmitName::export_name(vn);
+                fputs(vn, ct_host->env.out);
+            }
         }
         return 0;
     }
