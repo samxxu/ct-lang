@@ -931,15 +931,19 @@ pub int tp_ident_bare( char *out, int cap, int *np){
            the opaque C spelling: the name means something in this
            build, and silently emitting it would fail in `cc`. */
         {
-            char apath[1024];
+            Vec<char> apath;
             int aline = 0;
             struct AliasExport *w11_alias_export_3 = self->wire.sym->aliases();
-            if (w11_alias_export_3->find_global_type_alias(self->wire.stream.tok_cstr(), apath,
-                                                  sizeof apath, &aline) == 0) {
-                return self->wire.sup->ps_fail( source::ct_internf(
+            apath.set(1023, 0);
+            if (w11_alias_export_3->find_global_type_alias(self->wire.stream.tok_cstr(),
+                                                  apath.at(0), apath.len(), &aline) == 0) {
+                rname = source::ct_internf(
                          "type alias '%s' is declared in %s:%d but this unit does not import it",
-                         self->wire.stream.tok_cstr(), apath, aline));
+                         self->wire.stream.tok_cstr(), apath.at(0), aline);
+                apath.release();
+                return self->wire.sup->ps_fail( rname);
             }
+            apath.release();
         }
         /* A type name the unit has never seen (a typedef from a
            header, such as `time_t`). It can only stand where a type
