@@ -9,7 +9,7 @@ version-minor: 42
 > **基线**：v0-PH-41 收口提交 `de9ce1ab` / `v0.41.0`；S0 在该提交上冷构建并记录 `baseline: de9ce1ab`。
 > **文档形态**：`phase42-draft.md`；design window 7/12（门禁只数 `phaseN.md`，草案不计数）。
 > **前置**：[phase34-draft.md](../v0-PH-34/card.md)（`pub struct` / 固有方法）、[phase39-draft.md](../v0-PH-39/card.md)（导出面与 `ABI_HASH`）、[phase41-draft.md](../v0-PH-41/card.md)（收口基线）。
-> **关联**：[language-spec.md](../../language-spec.md) 的 `pub` 节、[bindings-and-patterns.md](../../bindings-and-patterns.md)、[modern-oo-gap.md](../../modern-oo-gap.md)、[battle/p42-1](../../../battle/p42-1/verdict.md)。
+> **关联**：[language-spec.md](../../language-spec.md) 的 `pub` 节、[bindings-and-patterns.md](../../bindings-and-patterns.md)、[modern-oo-gap.md](https://github.com/samxxu/ct-governance/blob/main/docs/modern-oo-gap.md)、[battle/p42-1](../../../battle/p42-1/verdict.md)。
 > **规模**：编译器 320–560；迁移 80–150；夹具 140–230；文档 50–90；合计 **590–1030**（±40%）。
 > **纪律**：收口 bump `v0.42.0`；phase tag 按 6.7 V-7 随收口自动创建并推送；分支推送按 6.5 等用户指令。
 

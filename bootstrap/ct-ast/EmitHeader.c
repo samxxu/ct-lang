@@ -425,7 +425,7 @@ int ct_emit_EmitHeaderNs_fwd_add(const char * tp, const char * * fwd, int * ns, 
         return (-1);
     }
     for (j = 0; j < (*ns); j++)     {
-        if (strcmp(fwd[j], nm) == 0)         {
+        if (ct_Str_eq(ct_Str_from_char_str(fwd[j]), ct_Str_from_char_str(nm)))         {
             return 0;
         }
     }
@@ -450,14 +450,14 @@ int ct_emit_EmitHeaderNs_sig_same(struct program_AbiMethod * a, struct program_A
     if (a->is_static != b->is_static)     {
         return 0;
     }
-    if (strcmp(a->ret, b->ret) != 0)     {
+    if ((!ct_Str_eq(ct_Str_from_char_str(a->ret), ct_Str_from_char_str(b->ret))))     {
         return 0;
     }
     if (a->nparams != b->nparams)     {
         return 0;
     }
     for (k = 0; k < a->nparams; k++)     {
-        if (strcmp(a->ptype[k], b->ptype[k]) != 0)         {
+        if ((!ct_Str_eq(ct_Str_from_char_str(a->ptype[k]), ct_Str_from_char_str(b->ptype[k]))))         {
             return 0;
         }
         if ((a->pdim[k] ? a->pdim[k] : "")[0] != (b->pdim[k] ? b->pdim[k] : "")[0])         {
@@ -491,7 +491,7 @@ int ct_emit_EmitHeaderNs_build_groups(const char * * btrait, const char * * bobj
         }
         seen = 0;
         for (g = 0; g < ng; g++)         {
-            if (strcmp(btrait[g], a->trait) == 0)             {
+            if (ct_Str_eq(ct_Str_from_char_str(btrait[g]), ct_Str_from_char_str(a->trait)))             {
                 seen = 1;
             }
         }
@@ -507,11 +507,11 @@ int ct_emit_EmitHeaderNs_build_groups(const char * * btrait, const char * * bobj
             struct program_AbiPlan * _ct_tmp413 = ct_program_AbiPlan_get();
             struct program_AbiMethod * b = ct_program_AbiPlan_abi_plan_at(_ct_tmp413, j);
             int dup = 0;
-            if (((!b) || (strcmp(b->trait, a->trait) != 0)))             {
+            if (((!b) || (!ct_Str_eq(ct_Str_from_char_str(b->trait), ct_Str_from_char_str(a->trait)))))             {
                 continue;
             }
             for (t = 0; t < nt; t++)             {
-                if (strcmp(btypes[((g * ABI_BTYPE_STRIDE) + t)], b->type) == 0)                 {
+                if (ct_Str_eq(ct_Str_from_char_str(btypes[((g * ABI_BTYPE_STRIDE) + t)]), ct_Str_from_char_str(b->type)))                 {
                     dup = 1;
                 }
             }
@@ -529,7 +529,7 @@ int ct_emit_EmitHeaderNs_build_groups(const char * * btrait, const char * * bobj
         }
         for (j = 0; j < nt; j++)         {
             for (k = (j + 1); k < nt; k++)             {
-                if (strcmp(btypes[((g * ABI_BTYPE_STRIDE) + j)], btypes[((g * ABI_BTYPE_STRIDE) + k)]) > 0)                 {
+                if (ct_str_compare(ct_Str_from_char_str(btypes[((g * ABI_BTYPE_STRIDE) + j)]), ct_Str_from_char_str(btypes[((g * ABI_BTYPE_STRIDE) + k)])) > 0)                 {
                     const char * tmp = btypes[((g * ABI_BTYPE_STRIDE) + j)];
                     btypes[((g * ABI_BTYPE_STRIDE) + j)] = btypes[((g * ABI_BTYPE_STRIDE) + k)];
                     btypes[((g * ABI_BTYPE_STRIDE) + k)] = tmp;
@@ -542,14 +542,14 @@ int ct_emit_EmitHeaderNs_build_groups(const char * * btrait, const char * * bobj
             struct program_AbiMethod * a0 = ct_program_AbiPlan_abi_plan_at(_ct_tmp414, j);
             int all = 1;
             int rep = j;
-            if (((!a0) || (strcmp(a0->trait, a->trait) != 0)))             {
+            if (((!a0) || (!ct_Str_eq(ct_Str_from_char_str(a0->trait), ct_Str_from_char_str(a->trait)))))             {
                 continue;
             }
-            if (strcmp(a0->type, btypes[(g * ABI_BTYPE_STRIDE)]) != 0)             {
+            if ((!ct_Str_eq(ct_Str_from_char_str(a0->type), ct_Str_from_char_str(btypes[(g * ABI_BTYPE_STRIDE)]))))             {
                 continue;
             }
             for (t = 0; t < nm; t++)             {
-                if (strcmp(bmeth[((g * ABI_BMETH_STRIDE) + t)], a0->method) == 0)                 {
+                if (ct_Str_eq(ct_Str_from_char_str(bmeth[((g * ABI_BMETH_STRIDE) + t)]), ct_Str_from_char_str(a0->method)))                 {
                     all = 0;
                 }
             }
@@ -561,13 +561,13 @@ int ct_emit_EmitHeaderNs_build_groups(const char * * btrait, const char * * bobj
                 for (k = 0; k < n; k++)                 {
                     struct program_AbiPlan * _ct_tmp415 = ct_program_AbiPlan_get();
                     struct program_AbiMethod * b = ct_program_AbiPlan_abi_plan_at(_ct_tmp415, k);
-                    if (((!b) || (strcmp(b->trait, a->trait) != 0)))                     {
+                    if (((!b) || (!ct_Str_eq(ct_Str_from_char_str(b->trait), ct_Str_from_char_str(a->trait)))))                     {
                         continue;
                     }
-                    if (strcmp(b->type, btypes[((g * ABI_BTYPE_STRIDE) + t)]) != 0)                     {
+                    if ((!ct_Str_eq(ct_Str_from_char_str(b->type), ct_Str_from_char_str(btypes[((g * ABI_BTYPE_STRIDE) + t)]))))                     {
                         continue;
                     }
-                    if (strcmp(b->method, a0->method) == 0)                     {
+                    if (ct_Str_eq(ct_Str_from_char_str(b->method), ct_Str_from_char_str(a0->method)))                     {
                         found = k;
                         break;
                     }
@@ -611,7 +611,7 @@ int ct_emit_EmitHeaderNs_build_groups(const char * * btrait, const char * * bobj
         }
         for (j = 0; j < nm; j++)         {
             for (k = (j + 1); k < nm; k++)             {
-                if (strcmp(bmeth[((g * ABI_BMETH_STRIDE) + j)], bmeth[((g * ABI_BMETH_STRIDE) + k)]) > 0)                 {
+                if (ct_str_compare(ct_Str_from_char_str(bmeth[((g * ABI_BMETH_STRIDE) + j)]), ct_Str_from_char_str(bmeth[((g * ABI_BMETH_STRIDE) + k)])) > 0)                 {
                     const char * tm = bmeth[((g * ABI_BMETH_STRIDE) + j)];
                     int tr = bmrow[((g * ABI_BMETH_STRIDE) + j)];
                     bmeth[((g * ABI_BMETH_STRIDE) + j)] = bmeth[((g * ABI_BMETH_STRIDE) + k)];
@@ -669,7 +669,7 @@ int ct_emit_Emitter_emit_proto(struct emit_Emitter *self, int i) {
     if (w11_fns_151->__symbols_fnops_vptr->fn_at(w11_fns_151, i)->ntparams > 0)     {
         return 0;
     }
-    if ((w11_fns_151->__symbols_fnops_vptr->fn_at(w11_fns_151, i)->is_static || (((!w11_fns_151->__symbols_fnops_vptr->fn_at(w11_fns_151, i)->is_pub) && (!w11_fns_151->__symbols_fnops_vptr->fn_at(w11_fns_151, i)->is_extern)) && (strcmp(w11_fns_151->__symbols_fnops_vptr->fn_at(w11_fns_151, i)->cname, "main") != 0))))     {
+    if ((w11_fns_151->__symbols_fnops_vptr->fn_at(w11_fns_151, i)->is_static || (((!w11_fns_151->__symbols_fnops_vptr->fn_at(w11_fns_151, i)->is_pub) && (!w11_fns_151->__symbols_fnops_vptr->fn_at(w11_fns_151, i)->is_extern)) && (!ct_Str_eq(ct_Str_from_char_str(w11_fns_151->__symbols_fnops_vptr->fn_at(w11_fns_151, i)->cname), ct_Str_from_char_str("main"))))))     {
         fputs("static __attribute__((unused)) ", _self->env.out);
     }
     fprintf(_self->env.out, "%s %s(", w11_fns_151->__symbols_fnops_vptr->fn_at(w11_fns_151, i)->ret, (w11_fns_151->__symbols_fnops_vptr->fn_at(w11_fns_151, i)->is_extern ? w11_fns_151->__symbols_fnops_vptr->fn_at(w11_fns_151, i)->cname : ct_emit_EmitName_export_name(w11_fns_151->__symbols_fnops_vptr->fn_at(w11_fns_151, i)->cname)));
@@ -947,7 +947,7 @@ int ct_emit_Emitter_write_model(struct emit_Emitter *self, const char * dest, in
     int first;
     (void)(_self);
     (void)(prog);
-    if (strcmp(dest, "-") == 0)     {
+    if (ct_Str_eq(ct_Str_from_char_str(dest), ct_Str_from_char_str("-")))     {
         f = stdout;
     }
     else     {
@@ -1474,7 +1474,7 @@ int ct_emit_Emitter_write_map(struct emit_Emitter *self, const char * dest, int 
     int first;
     (void)(_self);
     (void)(prog);
-    if (strcmp(dest, "-") == 0)     {
+    if (ct_Str_eq(ct_Str_from_char_str(dest), ct_Str_from_char_str("-")))     {
         f = stdout;
     }
     else     {
@@ -1846,7 +1846,7 @@ int ct_emit_Emitter_write_abi_header(struct emit_Emitter *self, const char * pat
     }
     for (i = 0; i < ne; i++)     {
         for (j = (i + 1); j < ne; j++)         {
-            if (strcmp(ekey[i], ekey[j]) > 0)             {
+            if (ct_str_compare(ct_Str_from_char_str(ekey[i]), ct_Str_from_char_str(ekey[j])) > 0)             {
                 int ti = ekind[i];
                 int di = eidx[i];
                 int si = esub[i];
@@ -1863,7 +1863,7 @@ int ct_emit_Emitter_write_abi_header(struct emit_Emitter *self, const char * pat
         }
     }
     for (i = 0; (i + 1) < ne; i++)     {
-        if (strcmp(ekey[i], ekey[(i + 1)]) == 0)         {
+        if (ct_Str_eq(ct_Str_from_char_str(ekey[i]), ct_Str_from_char_str(ekey[(i + 1)])))         {
             return _self->__emit_emitops_vptr->fail(_self, ct_source_ct_scratch_fmt("ABI wrapper '%s' collides with an existing C symbol", ekey[i]));
         }
     }
@@ -2089,7 +2089,7 @@ int ct_emit_Emitter_write_abi_header(struct emit_Emitter *self, const char * pat
     }
     for (i = 0; i < ns; i++)     {
         for (j = (i + 1); j < ns; j++)         {
-            if (strcmp(fwd[i], fwd[j]) > 0)             {
+            if (ct_str_compare(ct_Str_from_char_str(fwd[i]), ct_Str_from_char_str(fwd[j])) > 0)             {
                 const char * tmp = fwd[i];
                 fwd[i] = fwd[j];
                 fwd[j] = tmp;
@@ -2284,7 +2284,7 @@ int ct_emit_Emitter_write_abi_source(struct emit_Emitter *self, const char * pat
             struct program_AbiMethod * a = ct_program_AbiPlan_abi_plan_at(_ct_tmp442, bridge_order[i]);
             struct program_AbiPlan * _ct_tmp443 = ct_program_AbiPlan_get();
             struct program_AbiMethod * b = ct_program_AbiPlan_abi_plan_at(_ct_tmp443, bridge_order[j]);
-            if (strcmp(a->bridge, b->bridge) > 0)             {
+            if (ct_str_compare(ct_Str_from_char_str(a->bridge), ct_Str_from_char_str(b->bridge)) > 0)             {
                 int t = bridge_order[i];
                 bridge_order[i] = bridge_order[j];
                 bridge_order[j] = t;
@@ -2322,7 +2322,7 @@ int ct_emit_Emitter_write_abi_source(struct emit_Emitter *self, const char * pat
                 struct program_AbiMethod * a = ct_program_AbiPlan_abi_plan_at(_ct_tmp446, order[i]);
                 struct program_AbiPlan * _ct_tmp447 = ct_program_AbiPlan_get();
                 struct program_AbiMethod * b = ct_program_AbiPlan_abi_plan_at(_ct_tmp447, order[j]);
-                if (strcmp(a->cname, b->cname) > 0)                 {
+                if (ct_str_compare(ct_Str_from_char_str(a->cname), ct_Str_from_char_str(b->cname)) > 0)                 {
                     int t = order[i];
                     order[i] = order[j];
                     order[j] = t;
@@ -2340,7 +2340,7 @@ int ct_emit_Emitter_write_abi_source(struct emit_Emitter *self, const char * pat
                 ct_emit_EmitHeaderNs_write_sig(f, a);
             }
             fputs(") {\n    ", f);
-            if (strcmp(a->ret, "void") != 0)             {
+            if ((!ct_Str_eq(ct_Str_from_char_str(a->ret), ct_Str_from_char_str("void"))))             {
                 fputs("return ", f);
             }
             fprintf(f, "%s(", a->bridge);
@@ -2386,13 +2386,13 @@ int ct_emit_Emitter_write_abi_source(struct emit_Emitter *self, const char * pat
                 for (k = 0; k < ct_program_AbiPlan_abi_plan_count(ct_program_AbiPlan_get()); k++)                 {
                     struct program_AbiPlan * _ct_tmp450 = ct_program_AbiPlan_get();
                     struct program_AbiMethod * c = ct_program_AbiPlan_abi_plan_at(_ct_tmp450, k);
-                    if (((!c) || (strcmp(c->trait, btrait[i]) != 0)))                     {
+                    if (((!c) || (!ct_Str_eq(ct_Str_from_char_str(c->trait), ct_Str_from_char_str(btrait[i])))))                     {
                         continue;
                     }
-                    if (strcmp(c->type, tn) != 0)                     {
+                    if ((!ct_Str_eq(ct_Str_from_char_str(c->type), ct_Str_from_char_str(tn))))                     {
                         continue;
                     }
-                    if (strcmp(c->method, a->method) != 0)                     {
+                    if ((!ct_Str_eq(ct_Str_from_char_str(c->method), ct_Str_from_char_str(a->method))))                     {
                         continue;
                     }
                     bt = c;
@@ -2402,7 +2402,7 @@ int ct_emit_Emitter_write_abi_source(struct emit_Emitter *self, const char * pat
                     continue;
                 }
                 fprintf(f, "    %s (self->tag == %d) {\n        ", ((t == 0) ? "if" : "else if"), t);
-                if (strcmp(a->ret, "void") != 0)                 {
+                if ((!ct_Str_eq(ct_Str_from_char_str(a->ret), ct_Str_from_char_str("void"))))                 {
                     fputs("return ", f);
                 }
                 fprintf(f, "%s(self->self", bt->cname);
@@ -2410,14 +2410,14 @@ int ct_emit_Emitter_write_abi_source(struct emit_Emitter *self, const char * pat
                     fprintf(f, ", %s", a->pname[k]);
                 }
                 fputs(");\n", f);
-                if (strcmp(a->ret, "void") != 0)                 {
+                if ((!ct_Str_eq(ct_Str_from_char_str(a->ret), ct_Str_from_char_str("void"))))                 {
                     fputs("    }\n", f);
                 }
                 else                 {
                     fputs("        return;\n    }\n", f);
                 }
             }
-            if (strcmp(a->ret, "void") != 0)             {
+            if ((!ct_Str_eq(ct_Str_from_char_str(a->ret), ct_Str_from_char_str("void"))))             {
                 fputs("    return 0;\n", f);
             }
             else             {

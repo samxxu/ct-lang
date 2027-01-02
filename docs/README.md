@@ -61,7 +61,7 @@ v1.2 窗口冻结的新语法与新口径。每行给规范节、可运行样例
 | [bindings-and-patterns.md](bindings-and-patterns.md) · [EN](bindings-and-patterns.en.md) | Bindings 与模式配方：异构值、容器封装与 C 互操作；每条给适用场景 → 最小可复制代码 → 常见错误 → 负例 | 写 bindings / 容器封装 / 调 C |
 | [memory-guide.md](memory-guide.md) · [EN](memory-guide.en.md) | 指针层内存实践：`own` / `borrow` / 工厂 / 池 / arena | 写逃生层或维护旧代码 |
 | [stable-subset.md](stable-subset.md) | 稳定子集三档与改动授权矩阵：哪些已冻结、谁能批、截止版本 | 判断一项改动能不能做、要谁批 |
-| [modern-oo-gap.md](modern-oo-gap.md) | 需求侧评估：以现代化 OO 为参照的差距清单、battle 记录与三档结论 | 判断「还缺哪些语言特性」 |
+| [治理仓 · modern-oo-gap.md](https://github.com/samxxu/ct-governance/blob/main/docs/modern-oo-gap.md) | 需求侧评估：以现代化 OO 为参照的差距清单、battle 记录与三档结论（**已迁治理仓**，`CT-GOV-1`） | 判断「还缺哪些语言特性」 |
 | [package-coding-conventions.md](package-coding-conventions.md) · [EN](package-coding-conventions.en.md) | 包编码通用条款 CG-1…CG-7：命名、对象式调用、能力寄生、三层模型、资源与错误处理、映射唯一实现 | 设计或评审一个包的公开 API |
 | [ct-pkg-index.md](ct-pkg-index.md) · [EN](ct-pkg-index.en.md) | 索引的六字段现行形态、旧五字段兼容、信任边界与发布入口 | 加包、查索引、判断可信度 |
 

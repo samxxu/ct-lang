@@ -58,5 +58,5 @@ check-seed: OK (123 .c + 125 .h, two rebuild rounds byte-identical, hand-edit ne
 
 ## 5 立案与窗口
 
-见 [D-094](../decisions/D-094.md) §2/§3 与 [master-schedule](../planning/master-schedule.md) §5.2/§5.3：
+见 [D-094](../decisions/D-094.md) §2/§3 与 [master-schedule](https://github.com/samxxu/ct-governance/blob/main/docs/planning/master-schedule.md) §5.2/§5.3：
 快赢包 01-13～14（GATE-SEC 窗前置段）、SH-189 02-07～08、SH-190/191/192 触发式。

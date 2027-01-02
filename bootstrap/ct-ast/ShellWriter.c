@@ -164,7 +164,7 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellWriterOps_write
     (void)(_self);
     _self->ctx->host->gen.gprefix = _self->ctx->host->view.units[u].nsprefix;
     {
-        const char * hb = ((strcmp(_self->ctx->host->view.units[u].base, "String") == 0) ? "String_" : _self->ctx->host->view.units[u].base);
+        const char * hb = (ct_Str_eq(ct_Str_from_char_str(_self->ctx->host->view.units[u].base), ct_Str_from_char_str("String")) ? "String_" : _self->ctx->host->view.units[u].base);
         path = ct_source_ct_scratch_fmt("%s/%s.h", (*_self->ctx->host->abi.outdir), hb);
         if (ct_emit_Emitter_header_guard(_self->ctx->host, hb, (&guard)) != 0)         {
             return _self->__emit_shellwriterops_vptr->wfail(_self, "cannot form the header guard");
@@ -242,10 +242,10 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellWriterOps_emit_
                 continue;
             }
             t = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_text(_self->ctx->plan, r);
-            if (((_self->ctx->host->modes.io_mask & 1) && (strcmp(t, "#include <stdio.h>") == 0)))             {
+            if (((_self->ctx->host->modes.io_mask & 1) && ct_Str_eq(ct_Str_from_char_str(t), ct_Str_from_char_str("#include <stdio.h>"))))             {
                 continue;
             }
-            if (((_self->ctx->host->modes.io_mask & 2) && (strcmp(t, "#include <wchar.h>") == 0)))             {
+            if (((_self->ctx->host->modes.io_mask & 2) && ct_Str_eq(ct_Str_from_char_str(t), ct_Str_from_char_str("#include <wchar.h>"))))             {
                 continue;
             }
             fprintf(_self->ctx->host->env.out, "%s\n", t);
@@ -417,7 +417,7 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellWriterOps_emit_
     int nr = _self->ctx->plan->__lir_lmoduleplanops_vptr->row_count(_self->ctx->plan);
     int r;
     for (r = 0; r < nr; r++)     {
-        if ((((_self->ctx->plan->__lir_lmoduleplanops_vptr->row_kind(_self->ctx->plan, r) == LPS_PP) && (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_unit(_self->ctx->plan, r) == _self->ctx->host->view.cur_unit)) && (strcmp(_self->ctx->plan->__lir_lmoduleplanops_vptr->row_text(_self->ctx->plan, r), line) == 0)))         {
+        if ((((_self->ctx->plan->__lir_lmoduleplanops_vptr->row_kind(_self->ctx->plan, r) == LPS_PP) && (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_unit(_self->ctx->plan, r) == _self->ctx->host->view.cur_unit)) && ct_Str_eq(ct_Str_from_char_str(_self->ctx->plan->__lir_lmoduleplanops_vptr->row_text(_self->ctx->plan, r)), ct_Str_from_char_str(line))))         {
             return 1;
         }
     }
@@ -918,7 +918,7 @@ static __attribute__((unused)) const char * ct_emit_ShellWriter_emit_ShellHeader
         if (((jj >= 0) && (jj != ii)))         {
             const char * iname = _self->__emit_shellheaderops_vptr->header_inst_display_at(_self, jj, (depth + 1));
             const char * sp;
-            if ((((!iname) || (!iname[0])) || (strcmp(iname, ins[jj].name) == 0)))             {
+            if ((((!iname) || (!iname[0])) || ct_Str_eq(ct_Str_from_char_str(iname), ct_Str_from_char_str(ins[jj].name))))             {
                 continue;
             }
             sp = ct_source_ct_internf("struct %s", iname);
@@ -1189,7 +1189,7 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellHeaderWriteOps_
             }
             {
                 const char * iname = _self->__emit_shellheaderops_vptr->header_inst_display(_self, ii);
-                if ((_self->__emit_shellheaderops_vptr->header_inst_forward(_self, ii, 0) || ((iname && iname[0]) && (strcmp(iname, ins[ii].name) != 0))))                 {
+                if ((_self->__emit_shellheaderops_vptr->header_inst_forward(_self, ii, 0) || ((iname && iname[0]) && (!ct_Str_eq(ct_Str_from_char_str(iname), ct_Str_from_char_str(ins[ii].name))))))                 {
                     msg = ct_source_ct_scratch_fmt("exported field '%s' uses generic instance '%s' whose layout is not available in this header; use a pointer field (D-037)", f->name, ((iname && iname[0]) ? iname : ins[ii].name));
                     if ((!_self->ctx->host->fails.errmsg[0]))                     {
                         _self->ctx->host->fails.failline = f->line;
@@ -1435,7 +1435,7 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellCellOps_Box_emi
     if ((!base))     {
         return 0;
     }
-    if (((strcmp(base, "String") == 0) || (strcmp(base, "U16String") == 0)))     {
+    if ((ct_Str_eq(ct_Str_from_char_str(base), ct_Str_from_char_str("String")) || ct_Str_eq(ct_Str_from_char_str(base), ct_Str_from_char_str("U16String"))))     {
         fprintf(_self->ctx->host->env.out, "    *(%s) = *(%s);\n", dst, src);
         fprintf(_self->ctx->host->env.out, "    if ((*(%s)).ptr != 0) {\n""        struct StrHdr *_ct_h = (struct StrHdr *)""((char *)(*(%s)).ptr - sizeof(struct StrHdr));\n""        if (_ct_h->refs >= 0) _ct_h->refs = _ct_h->refs + 1;\n""    }\n", src, src);
         return 0;
@@ -1507,7 +1507,7 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellCellOps_Box_emi
     if ((!base))     {
         return 0;
     }
-    if (((strcmp(base, "String") == 0) || (strcmp(base, "U16String") == 0)))     {
+    if ((ct_Str_eq(ct_Str_from_char_str(base), ct_Str_from_char_str("String")) || ct_Str_eq(ct_Str_from_char_str(base), ct_Str_from_char_str("U16String"))))     {
         fprintf(_self->ctx->host->env.out, "    ct_%s_Drop_drop(%s);\n", base, expr);
         return 0;
     }
@@ -1599,7 +1599,7 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellCellOps_Box_typ
     if ((!base))     {
         return 0;
     }
-    if (((strcmp(base, "String") == 0) || (strcmp(base, "U16String") == 0)))     {
+    if ((ct_Str_eq(ct_Str_from_char_str(base), ct_Str_from_char_str("String")) || ct_Str_eq(ct_Str_from_char_str(base), ct_Str_from_char_str("U16String"))))     {
         return 1;
     }
     if (((((strncmp(base, "Vec_", 4) == 0) || (strncmp(base, "Map_", 4) == 0)) || (strncmp(base, "Option_", 7) == 0)) || (strncmp(base, "Result_", 7) == 0)))     {
@@ -1761,12 +1761,12 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellCellOps_elem_ha
                 continue;
             }
             for (m = (*ct_ast_Arena_node(_self->ctx->host->env.arena, im[k].node)).a; m >= 0; m = (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).next)             {
-                if (strcmp((*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).text2, "release") == 0)                 {
+                if (ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).text2), ct_Str_from_char_str("release")))                 {
                     got_rel = 1;
                 }
-                if (((strcmp((*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).text2, "retain") == 0) && (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).text[0]))                 {
+                if ((ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).text2), ct_Str_from_char_str("retain")) && (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).text[0]))                 {
                     const char * ret = ct_emit_EmitTextNs_ret_ctype(_self->ctx->host->env.sym, inst, (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).text);
-                    if ((ret && (strcmp(ret, want) == 0)))                     {
+                    if ((ret && ct_Str_eq(ct_Str_from_char_str(ret), ct_Str_from_char_str(want))))                     {
                         got_r = 1;
                     }
                 }
@@ -1795,10 +1795,10 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellCellOps_elem_ha
             continue;
         }
         for (m = (*ct_ast_Arena_node(_self->ctx->host->env.arena, k)).a; m >= 0; m = (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).next)         {
-            if (strcmp((*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).text2, "release") == 0)             {
+            if (ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).text2), ct_Str_from_char_str("release")))             {
                 got_rel = 1;
             }
-            if ((((strcmp((*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).text2, "retain") == 0) && (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).text[0]) && ((strcmp((*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).text, base) == 0) || (strcmp((*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).text, want) == 0))))             {
+            if (((ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).text2), ct_Str_from_char_str("retain")) && (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).text[0]) && (ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).text), ct_Str_from_char_str(base)) || ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).text), ct_Str_from_char_str(want)))))             {
                 got_r = 1;
             }
         }
@@ -2410,7 +2410,7 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellGlueOps_impl_em
     if (im[ki].use[0])     {
         int first = 1;
         struct symbols_AliasTable * w11_aliases_489 = ct_symbols_Symbols_aliases(_self->ctx->host->env.sym)->table;
-        int builtin = (((strcmp(im[ki].use, "Drop") == 0) || (strcmp(im[ki].use, "Handback") == 0)) && (w11_aliases_489->__symbols_traitops_vptr->find_trait(w11_aliases_489, im[ki].use) < 0));
+        int builtin = ((ct_Str_eq(ct_Str_from_char_str(im[ki].use), ct_Str_from_char_str("Drop")) || ct_Str_eq(ct_Str_from_char_str(im[ki].use), ct_Str_from_char_str("Handback"))) && (w11_aliases_489->__symbols_traitops_vptr->find_trait(w11_aliases_489, im[ki].use) < 0));
         if ((!builtin))         {
             char cuse[TEXT_LIMIT];
             struct symbols_AliasTable * w11_aliases_490 = ct_symbols_Symbols_aliases(_self->ctx->host->env.sym)->table;
@@ -2473,7 +2473,7 @@ static __attribute__((unused)) void ct_emit_ShellWriter_emit_ShellGlueOps_impl_i
     for (pi = 0; pi < nt; pi++)     {
         at = (-1);
         for (k = 0; k < ins[ii].nargs; k++)         {
-            if (((ct_Vec_char_p_get(&im[ki].tparam, pi) && ct_Vec_char_p_get(&im[ki].pat, k)) && (strcmp(ct_Vec_char_p_get(&im[ki].pat, k), ct_Vec_char_p_get(&im[ki].tparam, pi)) == 0)))             {
+            if (((ct_Vec_char_p_get(&im[ki].tparam, pi) && ct_Vec_char_p_get(&im[ki].pat, k)) && ct_Str_eq(ct_Str_from_char_str(ct_Vec_char_p_get(&im[ki].pat, k)), ct_Str_from_char_str(ct_Vec_char_p_get(&im[ki].tparam, pi)))))             {
                 at = k;
                 break;
             }
@@ -2522,7 +2522,7 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellGlueOps_impl_me
             }
         }
         for (m = (*ct_ast_Arena_node(_self->ctx->host->env.arena, im[k].node)).a; m >= 0; m = (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).next)         {
-            if (strcmp((*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).text2, fname) == 0)             {
+            if (ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).text2), ct_Str_from_char_str(fname)))             {
                 return 1;
             }
         }
@@ -2596,19 +2596,19 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellGlueOps_inst_em
     }
     elem = (const char *)(0);
     elem2 = (const char *)(0);
-    if (strcmp(ins[ii].tmpl, "Vec") == 0)     {
+    if (ct_Str_eq(ct_Str_from_char_str(ins[ii].tmpl), ct_Str_from_char_str("Vec")))     {
         elem = ct_Vec_char_p_get(&ins[ii].ctype, 0);
     }
     else     {
-        if (strcmp(ins[ii].tmpl, "Map") == 0)         {
+        if (ct_Str_eq(ct_Str_from_char_str(ins[ii].tmpl), ct_Str_from_char_str("Map")))         {
             elem = ct_Vec_char_p_get(&ins[ii].ctype, 1);
         }
         else         {
-            if (strcmp(ins[ii].tmpl, "Option") == 0)             {
+            if (ct_Str_eq(ct_Str_from_char_str(ins[ii].tmpl), ct_Str_from_char_str("Option")))             {
                 elem = ct_Vec_char_p_get(&ins[ii].ctype, 0);
             }
             else             {
-                if (strcmp(ins[ii].tmpl, "Result") == 0)                 {
+                if (ct_Str_eq(ct_Str_from_char_str(ins[ii].tmpl), ct_Str_from_char_str("Result")))                 {
                     elem = ct_Vec_char_p_get(&ins[ii].ctype, 0);
                     elem2 = ct_Vec_char_p_get(&ins[ii].ctype, 1);
                 }
@@ -2664,7 +2664,7 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellGlueOps_inst_em
         for (m = (*ct_ast_Arena_node(_self->ctx->host->env.arena, k)).a; m >= 0; m = (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).next)         {
             const char * mname = (*ct_ast_Arena_node(_self->ctx->host->env.arena, m)).text2;
             const char * rtype;
-            if (((strcmp(mname, "retain") != 0) && (strcmp(mname, "release") != 0)))             {
+            if (((!ct_Str_eq(ct_Str_from_char_str(mname), ct_Str_from_char_str("retain"))) && (!ct_Str_eq(ct_Str_from_char_str(mname), ct_Str_from_char_str("release")))))             {
                 continue;
             }
             if ((!_self->decl->__emit_declwriterops_vptr->emit_life_proto_once(_self->decl, ct_source_ct_scratch_fmt("%s_%s", base, mname))))             {
@@ -2705,19 +2705,19 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellGlueOps_inst_em
     }
     elem = (const char *)(0);
     elem2 = (const char *)(0);
-    if (strcmp(ins[ii].tmpl, "Vec") == 0)     {
+    if (ct_Str_eq(ct_Str_from_char_str(ins[ii].tmpl), ct_Str_from_char_str("Vec")))     {
         elem = ct_Vec_char_p_get(&ins[ii].ctype, 0);
     }
     else     {
-        if (strcmp(ins[ii].tmpl, "Map") == 0)         {
+        if (ct_Str_eq(ct_Str_from_char_str(ins[ii].tmpl), ct_Str_from_char_str("Map")))         {
             elem = ct_Vec_char_p_get(&ins[ii].ctype, 1);
         }
         else         {
-            if (strcmp(ins[ii].tmpl, "Option") == 0)             {
+            if (ct_Str_eq(ct_Str_from_char_str(ins[ii].tmpl), ct_Str_from_char_str("Option")))             {
                 elem = ct_Vec_char_p_get(&ins[ii].ctype, 0);
             }
             else             {
-                if (strcmp(ins[ii].tmpl, "Result") == 0)                 {
+                if (ct_Str_eq(ct_Str_from_char_str(ins[ii].tmpl), ct_Str_from_char_str("Result")))                 {
                     elem = ct_Vec_char_p_get(&ins[ii].ctype, 0);
                     elem2 = ct_Vec_char_p_get(&ins[ii].ctype, 1);
                 }
@@ -2727,7 +2727,7 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellGlueOps_inst_em
             }
         }
     }
-    if ((((strcmp(ins[ii].tmpl, "Map") == 0) && _self->__emit_shellglueops_vptr->elem_has_life(_self, ct_Vec_char_p_get(&ins[ii].ctype, 0))) && (_self->__emit_shellglueops_vptr->inst_emit_elem_method_protos(_self, ct_Vec_char_p_get(&ins[ii].ctype, 0)) != 0)))     {
+    if (((ct_Str_eq(ct_Str_from_char_str(ins[ii].tmpl), ct_Str_from_char_str("Map")) && _self->__emit_shellglueops_vptr->elem_has_life(_self, ct_Vec_char_p_get(&ins[ii].ctype, 0))) && (_self->__emit_shellglueops_vptr->inst_emit_elem_method_protos(_self, ct_Vec_char_p_get(&ins[ii].ctype, 0)) != 0)))     {
         return (-1);
     }
     if (_self->__emit_shellglueops_vptr->emit_elem_protos(_self, ins[ii].name, "__elem", elem) != 0)     {

@@ -10,7 +10,7 @@ version-minor: 37
 > **文档形态**：`phase37-draft.md`；design window 7/12，不触发归档。
 > **前置**：[phase36-draft.md](../v0-PH-36/card.md)；签名检查独立，不依赖 P31–P36 的语义。
 > **红证**：§2.2 为 2026-11-12 历史探针；S0 在基线 `c6a276b` 上重跑并替换。
-> **关联**：[phase32-draft.md](../v0-PH-32/card.md)、[SH-67](../../../issues/selfhost/sh67-closure-method-arg-silent-invalid-c.md)、[modern-oo-gap.md](../../modern-oo-gap.md) §6.1。
+> **关联**：[phase32-draft.md](../v0-PH-32/card.md)、[SH-67](../../../issues/selfhost/sh67-closure-method-arg-silent-invalid-c.md)、[modern-oo-gap.md](https://github.com/samxxu/ct-governance/blob/main/docs/modern-oo-gap.md) §6.1。
 > **规模**：编译器 100–220；夹具 60–120；文档 30–60；合计 190–400（±40%）。
 > **纪律**：不 bump、不打 tag、不 push；tag/push 按 `AGENTS.md` 0.3 `phase-tag-requires-user-approval` 等用户批准。
 

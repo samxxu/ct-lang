@@ -9,7 +9,7 @@ version-minor: 31
 > **基线**：`v0.30.0` @ `bd91bfe`（`test(release): regenerate the goldens for v0.30.0`；`1564938` 只改版本常量，50 个 golden 到 `bd91bfe` 才重生成），不 bump 版本、不打 tag。
 > **deviation:** G4 `g4-size` 要求单份文档 ≤ 300 行；本卡承载范围裁决、语义表、battle、
 > 判据/负例台账、样例矩阵与估算，约 1,040 行，需需求提出方签字保留单卡、不拆分。
-> 关联：[phase29.md](../v0-PH-29/card.md)（泛型 struct / 内置容器）、[phase30.md](../v0-PH-30/card.md)（接收者语境块）、[modern-oo-gap.md](../../modern-oo-gap.md)（需求侧缺口评估）
+> 关联：[phase29.md](../v0-PH-29/card.md)（泛型 struct / 内置容器）、[phase30.md](../v0-PH-30/card.md)（接收者语境块）、[modern-oo-gap.md](https://github.com/samxxu/ct-governance/blob/main/docs/modern-oo-gap.md)（需求侧缺口评估）
 
 ## 1 目标与范围
 

@@ -2,7 +2,7 @@
 
 - 日期：2026-12-20
 - 状态：**REV PASS（2026-12-20 第四轮）**
-- 依据：[memory-model-roadmap](memory-model-roadmap.md) §1 M2；[master-schedule](master-schedule.md) §5.2
+- 依据：[memory-model-roadmap](memory-model-roadmap.md) §1 M2；[master-schedule](https://github.com/samxxu/ct-governance/blob/main/docs/planning/master-schedule.md) §5.2
 - 复核：[2026-12-20-m2-rev4.md](../reviews/2026-12-20-m2-rev4.md)；修复历程见
   [rev](../reviews/2026-12-20-m2-rev.md) / [rev2](../reviews/2026-12-21-m2-rev2.md) /
   [rev3](../reviews/2026-12-20-m2-rev3.md)

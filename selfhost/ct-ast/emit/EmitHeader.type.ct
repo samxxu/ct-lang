@@ -253,7 +253,7 @@ methods EmitHeaderNs {
     if (!q) return 0;
     nm = source::InternNs::intern_len(nm, q);
     if (!nm) return -1;
-    for (j = 0; j < *ns; j++) if (strcmp(fwd[j], nm) == 0) return 0;
+    for (j = 0; j < *ns; j++) if (Str::eq(Str::from_char_str(fwd[j]), Str::from_char_str( nm))) return 0;
     if (*ns < cap) fwd[(*ns)++] = nm;
     return 0;
 }
@@ -270,10 +270,10 @@ methods EmitHeaderNs {
     int k;
 
     if (a->is_static != b->is_static) return 0;
-    if (strcmp(a->ret, b->ret) != 0) return 0;
+    if (!Str::eq(Str::from_char_str(a->ret), Str::from_char_str( b->ret))) return 0;
     if (a->nparams != b->nparams) return 0;
     for (k = 0; k < a->nparams; k++) {
-        if (strcmp(a->ptype[k], b->ptype[k]) != 0) return 0;
+        if (!Str::eq(Str::from_char_str(a->ptype[k]), Str::from_char_str( b->ptype[k]))) return 0;
         if ((a->pdim[k] ? a->pdim[k] : "")[0]
             != (b->pdim[k] ? b->pdim[k] : "")[0]) return 0;
         if (a->pann[k] != b->pann[k]) return 0;
@@ -294,7 +294,7 @@ methods EmitHeaderNs {
         if (!a || !a->trait[0]) continue;
         seen = 0;
         for (g = 0; g < ng; g++)
-            if (strcmp(btrait[g], a->trait) == 0) seen = 1;
+            if (Str::eq(Str::from_char_str(btrait[g]), Str::from_char_str( a->trait))) seen = 1;
         if (seen) continue;
         if (ng >= ABI_BMAX_GROUPS) return -1;
         btrait[g] = a->trait;
@@ -302,9 +302,9 @@ methods EmitHeaderNs {
         for (j = i; j < n; j++) {
             struct AbiMethod *b = program::AbiPlan::get()->abi_plan_at(j);
             int dup = 0;
-            if (!b || strcmp(b->trait, a->trait) != 0) continue;
+            if (!b || !Str::eq(Str::from_char_str(b->trait), Str::from_char_str( a->trait))) continue;
             for (t = 0; t < nt; t++)
-                if (strcmp(btypes[g * ABI_BTYPE_STRIDE + t], b->type) == 0) dup = 1;
+                if (Str::eq(Str::from_char_str(btypes[g * ABI_BTYPE_STRIDE + t]), Str::from_char_str( b->type))) dup = 1;
             if (dup) continue;
             if (nt >= ABI_BTYPE_STRIDE) return -1;
             btypes[g * ABI_BTYPE_STRIDE + nt] = b->type;
@@ -314,8 +314,8 @@ methods EmitHeaderNs {
         /* sort the participating type names */
         for (j = 0; j < nt; j++)
             for (k = j + 1; k < nt; k++)
-                if (strcmp(btypes[g * ABI_BTYPE_STRIDE + j],
-                           btypes[g * ABI_BTYPE_STRIDE + k]) > 0) {
+                if (str_compare(Str::from_char_str(btypes[g * ABI_BTYPE_STRIDE + j]), Str::from_char_str(
+                           btypes[g * ABI_BTYPE_STRIDE + k])) > 0) {
                     const char *tmp = btypes[g * ABI_BTYPE_STRIDE + j];
                     btypes[g * ABI_BTYPE_STRIDE + j] = btypes[g * ABI_BTYPE_STRIDE + k];
                     btypes[g * ABI_BTYPE_STRIDE + k] = tmp;
@@ -324,18 +324,18 @@ methods EmitHeaderNs {
         for (j = 0; j < n; j++) {
             struct AbiMethod *a0 = program::AbiPlan::get()->abi_plan_at(j);
             int all = 1, rep = j;
-            if (!a0 || strcmp(a0->trait, a->trait) != 0) continue;
-            if (strcmp(a0->type, btypes[g * ABI_BTYPE_STRIDE]) != 0) continue;
+            if (!a0 || !Str::eq(Str::from_char_str(a0->trait), Str::from_char_str( a->trait))) continue;
+            if (!Str::eq(Str::from_char_str(a0->type), Str::from_char_str( btypes[g * ABI_BTYPE_STRIDE]))) continue;
             for (t = 0; t < nm; t++)
-                if (strcmp(bmeth[g * ABI_BMETH_STRIDE + t], a0->method) == 0) all = 0;
+                if (Str::eq(Str::from_char_str(bmeth[g * ABI_BMETH_STRIDE + t]), Str::from_char_str( a0->method))) all = 0;
             if (!all) continue;
             for (t = 1; t < nt && all; t++) {
                 int found = -1;
                 for (k = 0; k < n; k++) {
                     struct AbiMethod *b = program::AbiPlan::get()->abi_plan_at(k);
-                    if (!b || strcmp(b->trait, a->trait) != 0) continue;
-                    if (strcmp(b->type, btypes[g * ABI_BTYPE_STRIDE + t]) != 0) continue;
-                    if (strcmp(b->method, a0->method) == 0) { found = k; break; }
+                    if (!b || !Str::eq(Str::from_char_str(b->trait), Str::from_char_str( a->trait))) continue;
+                    if (!Str::eq(Str::from_char_str(b->type), Str::from_char_str( btypes[g * ABI_BTYPE_STRIDE + t]))) continue;
+                    if (Str::eq(Str::from_char_str(b->method), Str::from_char_str( a0->method))) { found = k; break; }
                 }
                 match (1) {
                     1 if found < 0 => { all = 0; }
@@ -353,8 +353,8 @@ methods EmitHeaderNs {
         /* sort the dispatch rows by method name */
         for (j = 0; j < nm; j++)
             for (k = j + 1; k < nm; k++)
-                if (strcmp(bmeth[g * ABI_BMETH_STRIDE + j],
-                           bmeth[g * ABI_BMETH_STRIDE + k]) > 0) {
+                if (str_compare(Str::from_char_str(bmeth[g * ABI_BMETH_STRIDE + j]), Str::from_char_str(
+                           bmeth[g * ABI_BMETH_STRIDE + k])) > 0) {
                     const char *tm = bmeth[g * ABI_BMETH_STRIDE + j];
                     int tr = bmrow[g * ABI_BMETH_STRIDE + j];
                     bmeth[g * ABI_BMETH_STRIDE + j] = bmeth[g * ABI_BMETH_STRIDE + k];
@@ -412,7 +412,7 @@ pub int emit_proto( int i){
         if (w11_fns_151->fn_at(i)->is_static
             || (!w11_fns_151->fn_at(i)->is_pub
                 && !w11_fns_151->fn_at(i)->is_extern
-                && strcmp(w11_fns_151->fn_at(i)->cname, "main") != 0))
+                && !Str::eq(Str::from_char_str(w11_fns_151->fn_at(i)->cname), Str::from_char_str( "main"))))
             fputs("static __attribute__((unused)) ", self->env.out);
         fprintf(self->env.out, "%s %s(", w11_fns_151->fn_at(i)->ret,
                 w11_fns_151->fn_at(i)->is_extern
@@ -592,7 +592,7 @@ pub int write_model( const char *dest, int prog){
         (void)self;
         (void)prog;
 
-        if (strcmp(dest, "-") == 0) {
+        if (Str::eq(Str::from_char_str(dest), Str::from_char_str( "-"))) {
             f = stdout;
         } else {
             f = source::Scratch::get()->product_open(dest, "w");
@@ -1007,7 +1007,7 @@ pub int write_map( const char *dest, int prog, int u){
         (void)self;
         (void)prog;
 
-        if (strcmp(dest, "-") == 0) {
+        if (Str::eq(Str::from_char_str(dest), Str::from_char_str( "-"))) {
             f = stdout;
         } else {
             f = source::Scratch::get()->product_open(dest, "w");
@@ -1280,7 +1280,7 @@ pub int write_abi_header( const char *path){
         /* stable order: every declaration by C symbol name (D-055 D9) */
         for (i = 0; i < ne; i++)
             for (j = i + 1; j < ne; j++)
-                if (strcmp(ekey[i], ekey[j]) > 0) {
+                if (str_compare(Str::from_char_str(ekey[i]), Str::from_char_str( ekey[j])) > 0) {
                     int ti = ekind[i], di = eidx[i], si = esub[i];
                     const char *ts = ekey[i];
                     ekind[i] = ekind[j]; eidx[i] = eidx[j];
@@ -1288,7 +1288,7 @@ pub int write_abi_header( const char *path){
                     ekind[j] = ti; eidx[j] = di; esub[j] = si; ekey[j] = ts;
                 }
         for (i = 0; i + 1 < ne; i++)
-            if (strcmp(ekey[i], ekey[i + 1]) == 0)
+            if (Str::eq(Str::from_char_str(ekey[i]), Str::from_char_str( ekey[i + 1])))
                 return self->fail(source::ct_scratch_fmt(
                     "ABI wrapper '%s' collides with an existing C symbol", ekey[i]));
         if (root >= *self->view.nunits) return self->fail("bad ABI root unit");
@@ -1426,7 +1426,7 @@ pub int write_abi_header( const char *path){
         }
         for (i = 0; i < ns; i++)
             for (j = i + 1; j < ns; j++)
-                if (strcmp(fwd[i], fwd[j]) > 0) {
+                if (str_compare(Str::from_char_str(fwd[i]), Str::from_char_str( fwd[j])) > 0) {
                     const char *tmp = fwd[i];
                     fwd[i] = fwd[j];
                     fwd[j] = tmp;
@@ -1545,7 +1545,7 @@ pub int write_abi_source( const char *path){
             for (j = i + 1; j < nb; j++) {
                 struct AbiMethod *a = program::AbiPlan::get()->abi_plan_at(bridge_order[i]);
                 struct AbiMethod *b = program::AbiPlan::get()->abi_plan_at(bridge_order[j]);
-                if (strcmp(a->bridge, b->bridge) > 0) {
+                if (str_compare(Str::from_char_str(a->bridge), Str::from_char_str( b->bridge)) > 0) {
                     int t = bridge_order[i]; bridge_order[i] = bridge_order[j]; bridge_order[j] = t;
                 }
             }
@@ -1568,7 +1568,7 @@ pub int write_abi_source( const char *path){
                 for (j = i + 1; j < no; j++) {
                     struct AbiMethod *a = program::AbiPlan::get()->abi_plan_at(order[i]);
                     struct AbiMethod *b = program::AbiPlan::get()->abi_plan_at(order[j]);
-                    if (strcmp(a->cname, b->cname) > 0) {
+                    if (str_compare(Str::from_char_str(a->cname), Str::from_char_str( b->cname)) > 0) {
                         int t = order[i]; order[i] = order[j]; order[j] = t;
                     }
                 }
@@ -1579,7 +1579,7 @@ pub int write_abi_source( const char *path){
                 if (a->nparams == 0 && a->is_static) fputs("void", f);
                 else EmitHeaderNs::write_sig(f, a);
                 fputs(") {\n    ", f);
-                if (strcmp(a->ret, "void") != 0) fputs("return ", f);
+                if (!Str::eq(Str::from_char_str(a->ret), Str::from_char_str( "void"))) fputs("return ", f);
                 fprintf(f, "%s(", a->bridge);
                 if (!a->is_static) fputs("self", f);
                 for (k = 0; k < a->nparams; k++)
@@ -1619,23 +1619,23 @@ pub int write_abi_source( const char *path){
                     const char *tn = btypes[i * ABI_BTYPE_STRIDE + t];
                     for (k = 0; k < program::AbiPlan::get()->abi_plan_count(); k++) {
                         struct AbiMethod *c = program::AbiPlan::get()->abi_plan_at(k);
-                        if (!c || strcmp(c->trait, btrait[i]) != 0) continue;
-                        if (strcmp(c->type, tn) != 0) continue;
-                        if (strcmp(c->method, a->method) != 0) continue;
+                        if (!c || !Str::eq(Str::from_char_str(c->trait), Str::from_char_str( btrait[i]))) continue;
+                        if (!Str::eq(Str::from_char_str(c->type), Str::from_char_str( tn))) continue;
+                        if (!Str::eq(Str::from_char_str(c->method), Str::from_char_str( a->method))) continue;
                         bt = c; break;
                     }
                     if (!bt) continue;
                     fprintf(f, "    %s (self->tag == %d) {\n        ",
                             t == 0 ? "if" : "else if", t);
-                    if (strcmp(a->ret, "void") != 0) fputs("return ", f);
+                    if (!Str::eq(Str::from_char_str(a->ret), Str::from_char_str( "void"))) fputs("return ", f);
                     fprintf(f, "%s(self->self", bt->cname);
                     for (k = 0; k < a->nparams; k++)
                         fprintf(f, ", %s", a->pname[k]);
                     fputs(");\n", f);
-                    if (strcmp(a->ret, "void") != 0) fputs("    }\n", f);
+                    if (!Str::eq(Str::from_char_str(a->ret), Str::from_char_str( "void"))) fputs("    }\n", f);
                     else fputs("        return;\n    }\n", f);
                 }
-                if (strcmp(a->ret, "void") != 0) fputs("    return 0;\n", f);
+                if (!Str::eq(Str::from_char_str(a->ret), Str::from_char_str( "void"))) fputs("    return 0;\n", f);
                 else fputs("    return;\n", f);
                 fputs("}\n\n", f);
             }

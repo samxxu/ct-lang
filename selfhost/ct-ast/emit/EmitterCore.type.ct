@@ -45,7 +45,7 @@ methods EmitName {
     pub static const char * export_name(const char *name)
     {
     if (!name || !name[0]) return name;
-    if (strcmp(name, "main") == 0) return name;
+    if (Str::eq(Str::from_char_str(name), Str::from_char_str( "main"))) return name;
     if (!strncmp(name, "ct_", 3) || !strncmp(name, "_ct_", 4)
         || !strncmp(name, "__ct_", 5)) return name;
     /* a monomorphised instance (`larger__ct1`) is a static copy, not an
@@ -429,7 +429,7 @@ pub void emit_raw_c_text( const char *t, int len){
                 }
                 1 if !member && fi >= 0
                     && !w11_fns_131->fn_at(fi)->is_extern
-                    && strcmp(w11_fns_131->fn_at(fi)->cname, "main") != 0 => {
+                    && !Str::eq(Str::from_char_str(w11_fns_131->fn_at(fi)->cname), Str::from_char_str( "main")) => {
                     fputs(EmitName::export_name(name), self->env.out);
                 }
                 _ => {

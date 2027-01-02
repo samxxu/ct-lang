@@ -1,6 +1,6 @@
 # CRITICAL-FIX · P0/P1 修复排期（2026-12-11 修订）
 
-> **2026-12-13**：本档为压缩排期前的旧档，SEC 日期与"后续"表已过时；现行权威排期与 DEV 派工见 [task-dispatch-2026-12-13](task-dispatch-2026-12-13.md) 与 [master-schedule](master-schedule.md)。B0/A0–B2/A2 的日历缺口已登记于 dispatch §4（REV 12-18～24 裁决）。
+> **2026-12-13**：本档为压缩排期前的旧档，SEC 日期与"后续"表已过时；现行权威排期与 DEV 派工见 [task-dispatch-2026-12-13](task-dispatch-2026-12-13.md) 与 [master-schedule](https://github.com/samxxu/ct-governance/blob/main/docs/planning/master-schedule.md)。B0/A0–B2/A2 的日历缺口已登记于 dispatch §4（REV 12-18～24 裁决）。
 
 | 项 | 值 |
 | --- | --- |

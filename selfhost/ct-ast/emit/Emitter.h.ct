@@ -1119,9 +1119,9 @@ impl EmitOps for Emitter {
                     || self->env.plan->row_unit(r) != -1) continue;
                 t = self->env.plan->row_text(r);
                 if ((self->modes.io_mask & 1)
-                    && strcmp(t, "#include <stdio.h>") == 0) continue;
+                    && Str::eq(Str::from_char_str(t), Str::from_char_str( "#include <stdio.h>"))) continue;
                 if ((self->modes.io_mask & 2)
-                    && strcmp(t, "#include <wchar.h>") == 0) continue;
+                    && Str::eq(Str::from_char_str(t), Str::from_char_str( "#include <wchar.h>"))) continue;
                 fprintf(self->env.out, "%s\n", t);
             }
         }

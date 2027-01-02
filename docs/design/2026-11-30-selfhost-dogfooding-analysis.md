@@ -133,7 +133,7 @@ examples/夹具证明能力可用，selfhost 证明这些能力在旗舰代码�
 | 泛型**整方法体单态化发射** | 每实例化一个 `Vec<T>` 膨胀生成 C/seed 行数（p88 live pin、seed 两轮逐字节） | 未立卡；SH-126 B4 前需实测实例化成本 |
 | match sharp edge：复合字面量不进 `self` 重写、`return` 复字面量缺单元前缀 | match 扩展域（R8 已登记，主语须先绑局部） | 已登记（dogfooding §3.5/§3.6），待 emit 修复 |
 | Z5 类型检查 opt-in | 大规模范式改写没有编译期安全网，只能靠 cc + goldens 兜底 | 语言既定选择，v1.3 靠 `ct check --types` 加严流程缓解 |
-| 容器装不了接口值 / 容器嵌容器（[modern-oo-gap](../modern-oo-gap.md) §0） | 「节点池改 trait 对象」这类真多态路线 | 评估结论，未立项 |
+| 容器装不了接口值 / 容器嵌容器（[modern-oo-gap](https://github.com/samxxu/ct-governance/blob/main/docs/modern-oo-gap.md) §0） | 「节点池改 trait 对象」这类真多态路线 | 评估结论，未立项 |
 
 ### 4.3 合理选择（应保留，不计缺陷）
 
@@ -193,6 +193,6 @@ SH-126 每批次（B0–B4）的验收在既有 S1–S9 之外新增两条判据
 
 - 施工史与旧基线：[dogfooding](../planning/dogfooding.md)、[s8b-remaining-construction](s8b-remaining-construction.md)
 - 拆分设计（怎么搬）：[selfhost-oo-refactor-analysis](2026-11-30-selfhost-oo-refactor-analysis.md)、[SH-126](../../issues/selfhost/sh126-selfhost-large-unit-split-backlog.md)
-- 能力缺口：[modern-oo-gap](../modern-oo-gap.md)、[LANG-36](../../issues/lang/lang-36-owning-aggregate-container-elements.md)、[LANG-32](../../issues/lang/lang-32-variadic-methods-and-print-template.md)
+- 能力缺口：[modern-oo-gap](https://github.com/samxxu/ct-governance/blob/main/docs/modern-oo-gap.md)、[LANG-36](../../issues/lang/lang-36-owning-aggregate-container-elements.md)、[LANG-32](../../issues/lang/lang-32-variadic-methods-and-print-template.md)
 - strict 欠账：REQ-STRICT-1（[requirements-pool](../planning/requirements-pool.md)）、[strict-include-audit](../planning/strict-include-audit.md)
 - 发版链：[s10-closeout](../phases/v1-PH-2/s10-closeout.md) §13（C20/D1/D3）

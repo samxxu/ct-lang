@@ -83,9 +83,9 @@ pub static int c_manifest_boundary(const char *dir)
                          || v[n - 1] == '\n' || v[n - 1] == '\r')) v[--n] = 0;
         n = (int)strlen(k);
         while (n > 0 && (k[n - 1] == ' ' || k[n - 1] == '\t')) k[--n] = 0;
-        if (strcmp(k, "c-boundary") == 0) {
-            if (strcmp(v, "allow") == 0) r = 0;
-            else if (strcmp(v, "strict") == 0) r = 1;
+        if (Str::eq(Str::from_char_str(k), Str::from_char_str( "c-boundary"))) {
+            if (Str::eq(Str::from_char_str(v), Str::from_char_str( "allow"))) r = 0;
+            else if (Str::eq(Str::from_char_str(v), Str::from_char_str( "strict"))) r = 1;
         }
     }
     fclose(f);
@@ -411,9 +411,9 @@ pub static const char *io_header_for(const char *name)
     int i;
 
     for (i = 0; i < 13; i++)
-        if (strcmp(name, stdio_fns[i]) == 0) return "stdio.h";
+        if (Str::eq(Str::from_char_str(name), Str::from_char_str( stdio_fns[i]))) return "stdio.h";
     for (i = 0; i < 6; i++)
-        if (strcmp(name, wchar_fns[i]) == 0) return "wchar.h";
+        if (Str::eq(Str::from_char_str(name), Str::from_char_str( wchar_fns[i]))) return "wchar.h";
     return 0;
 }
 

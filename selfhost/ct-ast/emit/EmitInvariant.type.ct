@@ -207,7 +207,7 @@ impl EmitInvariant for Emitter {
                 return self->fail("lowering invariant I1: a child index is outside the node pool");
             k = (*self->env.arena->node(n)).kind;
             if (k == N_RET || k == N_BREAK || k == N_CONT) {
-                err_exit = strcmp((*self->env.arena->node(n)).text2, "err") == 0;
+                err_exit = Str::eq(Str::from_char_str((*self->env.arena->node(n)).text2), Str::from_char_str( "err"));
                 if (self->invariant_edge((*self->env.arena->node(n)).b, err_exit, n) != 0) return -1;
                 if (k == N_RET) {
                     if ((*self->env.arena->node(n)).aux == 1 && !(*self->env.arena->node(n)).text[0])
@@ -287,9 +287,9 @@ impl EmitInvariant for Emitter {
             er = -1;
             nj = -1;
             match (1) {
-                1 if strcmp(fault, "cleanup-jump") == 0
-                    || strcmp(fault, "cleanup-cycle") == 0
-                    || strcmp(fault, "cleanup-drop-first") == 0 => {
+                1 if Str::eq(Str::from_char_str(fault), Str::from_char_str( "cleanup-jump"))
+                    || Str::eq(Str::from_char_str(fault), Str::from_char_str( "cleanup-cycle"))
+                    || Str::eq(Str::from_char_str(fault), Str::from_char_str( "cleanup-drop-first")) => {
                 for (i = 0; i < self->env.arena->nnode(); i++) {
                     int k = (*self->env.arena->node(i)).kind;
                     if (j < 0 && (k == N_RET || k == N_BREAK || k == N_CONT)
@@ -303,10 +303,10 @@ impl EmitInvariant for Emitter {
                     while ((*self->env.arena->node(tail)).next >= 0)
                         tail = (*self->env.arena->node(tail)).next;
                     match (1) {
-                        1 if strcmp(fault, "cleanup-cycle") == 0 => {
+                        1 if Str::eq(Str::from_char_str(fault), Str::from_char_str( "cleanup-cycle")) => {
                             (*self->env.arena->node((*self->env.arena->node(j)).b)).next = (*self->env.arena->node(j)).b;
                         }
-                        1 if strcmp(fault, "cleanup-jump") == 0 => {
+                        1 if Str::eq(Str::from_char_str(fault), Str::from_char_str( "cleanup-jump")) => {
                             for (i = 0; i < self->env.arena->nnode(); i++)
                                 if (i != j && (*self->env.arena->node(i)).kind == N_RET) {
                                     r = i;
@@ -323,13 +323,13 @@ impl EmitInvariant for Emitter {
                     }
                 }
                 }
-                1 if strcmp(fault, "errdefer-normal") == 0 => {
+                1 if Str::eq(Str::from_char_str(fault), Str::from_char_str( "errdefer-normal")) => {
                 for (i = 0; i < self->env.arena->nnode(); i++) {
                     int k = (*self->env.arena->node(i)).kind;
                     if (er < 0 && k == N_DEFER_RUN && (*self->env.arena->node(i)).aux == 1)
                         er = i;
                     if (k == N_RET
-                        && strcmp((*self->env.arena->node(i)).text2, "err") != 0)
+                        && !Str::eq(Str::from_char_str((*self->env.arena->node(i)).text2), Str::from_char_str( "err")))
                         nj = i;
                 }
                 if (er >= 0 && nj >= 0) {
@@ -374,11 +374,11 @@ impl EmitInvariant for Emitter {
         (void)self;
 
         fault = getenv("CT_EMIT_INVARIANT_FAULT");
-        if (fault && strcmp(fault, "temp-missing") == 0 && self->hoist.nhoist > 0) {
+        if (fault && Str::eq(Str::from_char_str(fault), Str::from_char_str( "temp-missing")) && self->hoist.nhoist > 0) {
             (*self->env.arena->node(self->hoist.hoist_calls.get(0))).text3 = source::InternNs::intern("");
             if (!(*self->env.arena->node(self->hoist.hoist_calls.get(0))).text3) return self->fail("out of memory");
         }
-        if (fault && strcmp(fault, "temp-dup") == 0 && self->hoist.nhoist > 1) {
+        if (fault && Str::eq(Str::from_char_str(fault), Str::from_char_str( "temp-dup")) && self->hoist.nhoist > 1) {
             (*self->env.arena->node(self->hoist.hoist_calls.get(1))).text3 = source::InternNs::intern((*self->env.arena->node(self->hoist.hoist_calls.get(0))).text3);
             if (!(*self->env.arena->node(self->hoist.hoist_calls.get(1))).text3) return self->fail("out of memory");
         }
@@ -388,8 +388,8 @@ impl EmitInvariant for Emitter {
                 return self->fail_from(c,
                     "lowering invariant I4: a hoisted receiver has no temporary name");
             for (j = 0; j < i; j++)
-                if (strcmp((*self->env.arena->node(c)).text3,
-                           (*self->env.arena->node(self->hoist.hoist_calls.get(j))).text3) == 0)
+                if (Str::eq(Str::from_char_str((*self->env.arena->node(c)).text3), Str::from_char_str(
+                           (*self->env.arena->node(self->hoist.hoist_calls.get(j))).text3)))
                     return self->fail_from(c,
                         "lowering invariant I4: two hoisted receivers share a temporary name");
         }
@@ -407,8 +407,8 @@ impl EmitInvariant for Emitter {
         }
         for (i = 0; i < self->hoist.nhoist; i++)
             for (j = 0; j < self->into.ninto; j++)
-                if (strcmp((*self->env.arena->node(self->hoist.hoist_calls.get(i))).text3,
-                           (*self->env.arena->node(self->into.into_nodes.get(j))).text3) == 0)
+                if (Str::eq(Str::from_char_str((*self->env.arena->node(self->hoist.hoist_calls.get(i))).text3), Str::from_char_str(
+                           (*self->env.arena->node(self->into.into_nodes.get(j))).text3)))
                     return self->fail_from(self->hoist.hoist_calls.get(i),
                         "lowering invariant I4: two receivers share a temporary name");
         return 0;

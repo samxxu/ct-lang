@@ -1607,7 +1607,7 @@ static int ct_emit_LirExprLeaf_emit_LirExprLeafOps_expr_9(void *self, struct lir
                             int no_amp = 0;
                             if (e->nkids > 0)                             {
                                 struct lir_Lexpr * r = (&w->cursor.l->exprs[(e->kids[0] - 1)]);
-                                if ((((r->kind == LE_NAME) && r->text) && (strcmp(r->text, "_self") == 0)))                                 {
+                                if ((((r->kind == LE_NAME) && r->text) && ct_Str_eq(ct_Str_from_char_str(r->text), ct_Str_from_char_str("_self"))))                                 {
                                     no_amp = 1;
                                 }
                             }
@@ -1767,7 +1767,7 @@ static int ct_emit_LirExprLeaf_emit_LirExprLeafOps_expr_11(void *self, struct li
                         int no_amp = (e->op & 1);
                         if (((!no_amp) && (e->nkids > 0)))                         {
                             struct lir_Lexpr * r = (&w->cursor.l->exprs[(e->kids[0] - 1)]);
-                            if ((((r->kind == LE_NAME) && r->text) && (strcmp(r->text, "_self") == 0)))                             {
+                            if ((((r->kind == LE_NAME) && r->text) && ct_Str_eq(ct_Str_from_char_str(r->text), ct_Str_from_char_str("_self"))))                             {
                                 no_amp = 1;
                             }
                         }
@@ -1956,7 +1956,7 @@ static int ct_emit_LirExprLeaf_emit_LirExprLeafOps_expr_13(void *self, struct li
             if (e->kind == LE_CALL)             {
                 int fi;
                 for (fi = 0; fi < w->cursor.l->nfuncs; fi++)                 {
-                    if ((w->cursor.l->funcs[fi].cname && (strcmp(w->cursor.l->funcs[fi].cname, cn) == 0)))                     {
+                    if ((w->cursor.l->funcs[fi].cname && ct_Str_eq(ct_Str_from_char_str(w->cursor.l->funcs[fi].cname), ct_Str_from_char_str(cn))))                     {
                         cn = ct_lir_LwExprNs_lw_export_c_name(cn);
                         break;
                     }
@@ -2965,7 +2965,7 @@ static int ct_emit_LirStmtArm_emit_LirStmtArmOps_stmt_5(void *self, struct lir_L
                         }
                     }
                     else                     {
-                        if (strcmp(path, "*") == 0)                         {
+                        if (ct_Str_eq(ct_Str_from_char_str(path), ct_Str_from_char_str("*")))                         {
                             fprintf(w->cursor.out, "(*%s)", m);
                         }
                         else                         {
@@ -3522,7 +3522,7 @@ int ct_emit_LirPrinter_try_body(const char * name, void * out, int ind, int ntmp
         if ((!f->ok))         {
             continue;
         }
-        if (((!f->seam) || (strcmp(f->seam, name) != 0)))         {
+        if (((!f->seam) || (!ct_Str_eq(ct_Str_from_char_str(f->seam), ct_Str_from_char_str(name)))))         {
             continue;
         }
         w->flags.tmp_delta = ntmp;

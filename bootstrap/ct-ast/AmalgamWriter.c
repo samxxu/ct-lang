@@ -270,7 +270,7 @@ static int ct_build_Amal_list_build_AmalgamListOps_has_name(void *self, const ch
     struct build_Amal_list *_self = self;
     int i;
     for (i = 0; i < _self->n; i++)     {
-        if (strcmp(_self->v[i].name, name) == 0)         {
+        if (ct_Str_eq(ct_Str_from_char_str(_self->v[i].name), ct_Str_from_char_str(name)))         {
             return 1;
         }
     }
@@ -288,7 +288,7 @@ static int ct_build_Amal_list_build_AmalgamListOps_decl_seen(void *self, const c
         if (ct_build_AmalgamWriterTextNs_norm_eq(_self->v[i].text, text))         {
             return 1;
         }
-        if (((name[0] && _self->v[i].name[0]) && (strcmp(_self->v[i].name, name) == 0)))         {
+        if (((name[0] && _self->v[i].name[0]) && ct_Str_eq(ct_Str_from_char_str(_self->v[i].name), ct_Str_from_char_str(name))))         {
             return 1;
         }
     }
@@ -312,7 +312,7 @@ static int ct_build_Amal_list_build_AmalgamListOps_has_tag(void *self, const cha
     struct build_Amal_list *_self = self;
     int i;
     for (i = 0; i < _self->n; i++)     {
-        if (strcmp(_self->v[i].name, tag) == 0)         {
+        if (ct_Str_eq(ct_Str_from_char_str(_self->v[i].name), ct_Str_from_char_str(tag)))         {
             return 1;
         }
     }
@@ -415,7 +415,7 @@ static int ct_build_AmalgamWriter_build_AmalgamWriterOps_drop_name(void *self, c
     (void)_self;
     int i;
     for (i = 0; i < ndrop; i++)     {
-        if ((dropnames[i] && (strcmp(dropnames[i], name) == 0)))         {
+        if ((dropnames[i] && ct_Str_eq(ct_Str_from_char_str(dropnames[i]), ct_Str_from_char_str(name))))         {
             return 1;
         }
     }
@@ -507,7 +507,7 @@ static int ct_build_AmalgamWriter_build_AmalgamWriterOps_pp_guard(void *self, co
             return 1;
         }
     }
-    if (strcmp(p, "#endif") == 0)     {
+    if (ct_Str_eq(ct_Str_from_char_str(p), ct_Str_from_char_str("#endif")))     {
         return 1;
     }
     return 0;
@@ -571,7 +571,7 @@ static int ct_build_AmalgamWriter_build_AmalgamWriterOps_uses_by_value(void *sel
             tok[o++] = (*p++);
         }
         tok[o] = 0;
-        if (strcmp(tok, tag) != 0)         {
+        if ((!ct_Str_eq(ct_Str_from_char_str(tok), ct_Str_from_char_str(tag))))         {
             continue;
         }
         while (((*p) && ct_build_AmalgamWriterTextNs_amal_space((unsigned char)((*p)))))         {
@@ -1099,12 +1099,12 @@ static int ct_build_AmalgamWriter_build_AmalgamWriterSingleOps_merge_single_head
                     int j;
                     kj = 0;
                     for (j = 0; j < rt_plain.n; j++)                     {
-                        if (strcmp(rt_plain.v[j].name, keep.v[k].name) == 0)                         {
+                        if (ct_Str_eq(ct_Str_from_char_str(rt_plain.v[j].name), ct_Str_from_char_str(keep.v[k].name)))                         {
                             kj = (&rt_plain.v[j]);
                         }
                     }
                     for (j = 0; ((j < rt_inst.n) && (!kj)); j++)                     {
-                        if (strcmp(rt_inst.v[j].name, keep.v[k].name) == 0)                         {
+                        if (ct_Str_eq(ct_Str_from_char_str(rt_inst.v[j].name), ct_Str_from_char_str(keep.v[k].name)))                         {
                             kj = (&rt_inst.v[j]);
                         }
                     }
@@ -1328,7 +1328,7 @@ static int ct_build_Tr_names_build_TrNamesOps_has(void *self, const char * name)
         return 0;
     }
     for (i = 0; i < _self->n; i++)     {
-        if (strcmp(_self->v[i], name) == 0)         {
+        if (ct_Str_eq(ct_Str_from_char_str(_self->v[i]), ct_Str_from_char_str(name)))         {
             return 1;
         }
     }
@@ -1584,7 +1584,7 @@ static int ct_build_AmalgamTrim_build_AmalgamTrimOps_parse(void *self, const cha
         v[cnt].is_forward = ct_build_AmalgamWriterTextNs_text_is_forward(text);
         v[cnt].is_marker = ((kind == 1) && ((((nlen == 11) && (strncmp((src + start), "/*@ct-lib*/", 11) == 0)) || ((nlen == 12) && (strncmp((src + start), "/*@ct-keep*/", 12) == 0))) || ((nlen == 15) && (strncmp((src + start), "/*@ct-endkeep*/", 15) == 0))));
         v[cnt].marker_kind = ((!v[cnt].is_marker) ? 0 : ((src[(start + 6)] == 'l') ? 1 : ((src[(start + 6)] == 'e') ? 3 : 2)));
-        v[cnt].is_vtable = ((name[0] && (strlen(name) > 7)) && (strcmp(((name + strlen(name)) - 7), "_vtable") == 0));
+        v[cnt].is_vtable = ((name[0] && (strlen(name) > 7)) && ct_Str_eq(ct_Str_from_char_str(((name + strlen(name)) - 7)), ct_Str_from_char_str("_vtable")));
         free(text);
         text = 0;
         cnt++;
@@ -2125,7 +2125,7 @@ static int ct_build_AmalgamTrim_build_AmalgamTrimVtableOps_items_have_def(void *
         return 0;
     }
     for (i = 0; i < _self->cnt; i++)     {
-        if ((((_self->items[i].kind == 2) && _self->items[i].is_def) && (strcmp(_self->items[i].name, name) == 0)))         {
+        if ((((_self->items[i].kind == 2) && _self->items[i].is_def) && ct_Str_eq(ct_Str_from_char_str(_self->items[i].name), ct_Str_from_char_str(name))))         {
             return 1;
         }
     }
@@ -2541,7 +2541,7 @@ static int ct_build_AmalgamTrim_build_AmalgamTrimFileOps_trim_vtables(void *self
     }
     nother = 0;
     for (i = 0; i < nroots; i++)     {
-        if ((roots[i] && (strcmp(roots[i], path) != 0)))         {
+        if ((roots[i] && (!ct_Str_eq(ct_Str_from_char_str(roots[i]), ct_Str_from_char_str(path)))))         {
             other[nother++] = roots[i];
         }
     }
@@ -2841,7 +2841,7 @@ int ct_build_AmalgamWriterTextNs_is_keyword(const char * s) {
     };
     int i;
     for (i = 0; i < (int)((sizeof(kw) / sizeof(kw[0]))); i++)     {
-        if (strcmp(s, kw[i]) == 0)         {
+        if (ct_Str_eq(ct_Str_from_char_str(s), ct_Str_from_char_str(kw[i])))         {
             return 1;
         }
     }

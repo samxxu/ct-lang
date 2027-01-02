@@ -60,7 +60,7 @@ pub const char *emit_try_result_tag( const char *ctype){
     if (inst < 0) return (const char *)0;
     ins = self->env.sym->adt()->regs->inst.ct_insts(&ninst);
     if (!ins || inst >= ninst) return (const char *)0;
-    if (strcmp(ins[inst].tmpl, "Result") != 0 || ins[inst].nargs != 2) return (const char *)0;
+    if (!Str::eq(Str::from_char_str(ins[inst].tmpl), Str::from_char_str( "Result")) || ins[inst].nargs != 2) return (const char *)0;
     if (ins[inst].tmpl_row < 0
         || ins[inst].tmpl_row >= self->env.sym->adt()->builtin_tmpl_hi) return (const char *)0;
     return source::InternNs::intern(buf);
@@ -74,7 +74,7 @@ pub int emit_try_result_cols( int inst, char *val,
     (void)self;
     ins = self->env.sym->adt()->regs->inst.ct_insts(&ninst);
     if (!ins || inst < 0 || inst >= ninst) return 0;
-    if (strcmp(ins[inst].tmpl, "Result") != 0 || ins[inst].nargs != 2) return 0;
+    if (!Str::eq(Str::from_char_str(ins[inst].tmpl), Str::from_char_str( "Result")) || ins[inst].nargs != 2) return 0;
     if (ins[inst].tmpl_row < 0
         || ins[inst].tmpl_row >= self->env.sym->adt()->builtin_tmpl_hi) return 0;
     if (source::TextNs::copy_into(val, vcap, ins[inst].ctype.get(0)) >= vcap) return 0;
@@ -138,7 +138,7 @@ impl EmitterTryOps for Emitter {
                     /* a concrete inherent impl for this struct */
                 }
                 1 if (*self->env.arena->node(n)).aux == -1 && inst >= 0 && inst < ninst
-                       && strcmp((*self->env.arena->node(n)).text, ins[inst].tmpl) == 0 => {
+                       && Str::eq(Str::from_char_str((*self->env.arena->node(n)).text), Str::from_char_str( ins[inst].tmpl)) => {
                     /* the template's inherent impl, applied to this instance */
                 }
                 _ => {
@@ -146,7 +146,7 @@ impl EmitterTryOps for Emitter {
                 }
             }
             for (m = (*self->env.arena->node(n)).a; m >= 0; m = (*self->env.arena->node(m)).next) {
-                if (strcmp((*self->env.arena->node(m)).text2, "release") != 0) continue;
+                if (!Str::eq(Str::from_char_str((*self->env.arena->node(m)).text2), Str::from_char_str( "release"))) continue;
                 /* an instance method: 0 (the empty chain) or -1 means no
                    parameters beyond the receiver */
                 if ((*self->env.arena->node(m)).a > 0 || (*self->env.arena->node(m)).c) continue;

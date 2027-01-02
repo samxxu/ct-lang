@@ -82,12 +82,12 @@ int ct_build_ModuleBoundaryNs_c_manifest_boundary(const char * dir) {
         while (((n > 0) && ((k[(n - 1)] == ' ') || (k[(n - 1)] == '\t'))))         {
             k[--n] = 0;
         }
-        if (strcmp(k, "c-boundary") == 0)         {
-            if (strcmp(v, "allow") == 0)             {
+        if (ct_Str_eq(ct_Str_from_char_str(k), ct_Str_from_char_str("c-boundary")))         {
+            if (ct_Str_eq(ct_Str_from_char_str(v), ct_Str_from_char_str("allow")))             {
                 r = 0;
             }
             else             {
-                if (strcmp(v, "strict") == 0)                 {
+                if (ct_Str_eq(ct_Str_from_char_str(v), ct_Str_from_char_str("strict")))                 {
                     r = 1;
                 }
             }
@@ -440,12 +440,12 @@ const char * ct_build_CstdScanNs_io_header_for(const char * name) {
     };
     int i;
     for (i = 0; i < 13; i++)     {
-        if (strcmp(name, stdio_fns[i]) == 0)         {
+        if (ct_Str_eq(ct_Str_from_char_str(name), ct_Str_from_char_str(stdio_fns[i])))         {
             return "stdio.h";
         }
     }
     for (i = 0; i < 6; i++)     {
-        if (strcmp(name, wchar_fns[i]) == 0)         {
+        if (ct_Str_eq(ct_Str_from_char_str(name), ct_Str_from_char_str(wchar_fns[i])))         {
             return "wchar.h";
         }
     }

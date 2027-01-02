@@ -10,7 +10,7 @@ version-minor: 38
 > **文档形态**：`phase38-draft.md`；design window 7/12，转正时归档当时最老的一张。
 > **前置**：[phase36-draft.md](../v0-PH-36/card.md)（`own`/Drop 的顺序）、[phase34-draft.md](../v0-PH-34/card.md)（`Result` 只作对照，本相不做 `errdefer`）。
 > **红证**：§2.2（2026-11-12，HEAD `bd91bfe`，`v0.30.0` 重建的 `ct-ast`）。
-> **关联**：[modern-oo-gap.md](../../modern-oo-gap.md) §6.2。
+> **关联**：[modern-oo-gap.md](https://github.com/samxxu/ct-governance/blob/main/docs/modern-oo-gap.md) §6.2。
 > **规模**：编译器 260–520；夹具 100–180；文档 50–90；合计 **410–790**（±40%）。
 > **纪律**：收口时 bump `v0.38.0`；tag/push 按 `AGENTS.md` 0.3 `phase-tag-requires-user-approval` 等用户批准。
 

@@ -668,6 +668,7 @@ struct Result_int_int ct_Result_int_int_retain(void *self);
 void ct_Result_char_p_int_release(void *self);
 struct Result_char_p_int ct_Result_char_p_int_retain(void *self);
 
+int ct_str_compare(struct Str, struct Str);
 struct Str ct_Str_from_char_str(const char * p);
 
 int ct_Str_eq(struct Str a, struct Str b);

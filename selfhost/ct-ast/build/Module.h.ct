@@ -541,7 +541,7 @@ pub static int import_file_exists_cs(const char *path)
     d = opendir(dir);
     if (!d) return 0;
     while ((e = readdir(d)) != 0) {
-        if (strcmp(e->d_name, base) == 0) {
+        if (Str::eq(Str::from_char_str(e->d_name), Str::from_char_str( base))) {
             found = 1;
             break;
         }
@@ -693,7 +693,7 @@ impl ModuleOps for Module {
         (void)self;
 
         for (u = 0; u < self->program.unit_table.nunits; u++)
-            if (strcmp(self->program.unit_table.units->at(u)->path, path) == 0) return u;
+            if (Str::eq(Str::from_char_str(self->program.unit_table.units->at(u)->path), Str::from_char_str( path))) return u;
         if (msl->units->lu_register( path, &u, &is_hdr, &is_map) != 0) return -1;
         if (self->read_file(path) != 0) return -1;
         mysrc = (char *)BndCfg::source();
@@ -1071,9 +1071,9 @@ impl ModuleOps for Module {
         size_t pl;
         (void)self;
         pl = strlen(self->path);
-        if (!((pl > 5 && strcmp(self->path + pl - 5, ".h.ct") == 0)
-              || (pl > 8 && strcmp(self->path + pl - 8, ".type.ct") == 0)
-              || (pl > 9 && strcmp(self->path + pl - 9, ".trait.ct") == 0))) return 0;
+        if (!((pl > 5 && Str::eq(Str::from_char_str(self->path + pl - 5), Str::from_char_str( ".h.ct")))
+              || (pl > 8 && Str::eq(Str::from_char_str(self->path + pl - 8), Str::from_char_str( ".type.ct")))
+              || (pl > 9 && Str::eq(Str::from_char_str(self->path + pl - 9), Str::from_char_str( ".trait.ct"))))) return 0;
         if (EmitBoundaryRun::header(outc) != 0) {
             why = EmitBoundaryRun::last_error();
             if (why[0]) return self->fail(why);
@@ -1501,7 +1501,7 @@ impl ModulePathOps for ModulePaths {
     {
         const char *slash;
 
-        if (dir == 0 || strcmp(dir, "/") == 0) return (char *)0;
+        if (dir == 0 || Str::eq(Str::from_char_str(dir), Str::from_char_str( "/"))) return (char *)0;
         slash = strrchr(dir, '/');
         if (slash == 0) return (char *)0;
         if (slash == dir) return program::BuildApiNs::prog_dup("/");
@@ -1598,7 +1598,7 @@ impl ModulePathOps for ModulePaths {
                 *out = cur;
                 return 1;
             }
-            if (strcmp(cur, root) == 0) break;
+            if (Str::eq(Str::from_char_str(cur), Str::from_char_str( root))) break;
             if (strlen(cur) <= strlen(root)) break;
             cand = msl->paths->pkgroot_parent(cur);
             if (cand == 0) break;
@@ -1703,7 +1703,7 @@ impl ModulePathOps for ModulePaths {
             if (!units[i].has_shim) continue;
             for (j = i + 1; j < n; j++) {
                 if (!units[j].has_shim) continue;
-                if (strcmp(units[i].base, units[j].base) != 0) continue;
+                if (!Str::eq(Str::from_char_str(units[i].base), Str::from_char_str( units[j].base))) continue;
                 fprintf(stderr, "ctc: shim base name '%s' is ambiguous: %s, %s\n",
                         units[i].base, units[i].path, units[j].path);
                 return 1;
@@ -1761,8 +1761,8 @@ impl ModulePathOps for ModulePaths {
            operator's explicit statement and is honored. */
         {
             const char *e = getenv("CT_C_BOUNDARY");
-            if (e != 0 && strcmp(e, "allow") == 0) return 0;
-            if (e != 0 && strcmp(e, "strict") == 0) return 1;
+            if (e != 0 && Str::eq(Str::from_char_str(e), Str::from_char_str( "allow"))) return 0;
+            if (e != 0 && Str::eq(Str::from_char_str(e), Str::from_char_str( "strict"))) return 1;
         }
         return 1;
     }
@@ -1777,7 +1777,7 @@ impl ModulePathOps for ModulePaths {
         if (path == 0 || path[0] == 0) return 0;
         if (msl->paths->pkgroot_for(&mm->program.imports.incdirs, mm->program.imports.ninc, path, &root)) {
             if (ModuleBoundaryNs::ct_pkg_key(root, "leaks", &v))
-                return strcmp(v, "error") == 0 ? 1 : 0;
+                return Str::eq(Str::from_char_str(v), Str::from_char_str( "error")) ? 1 : 0;
         }
         return 0;
     }
@@ -1800,7 +1800,7 @@ impl ModulePathOps for ModulePaths {
             if (BndTables::io_known(i)) continue;
             h = CstdScanNs::io_header_for(BndTables::io_name(i));
             if (h == 0) continue;
-            if (strcmp(h, "stdio.h") == 0) mask |= 1;
+            if (Str::eq(Str::from_char_str(h), Str::from_char_str( "stdio.h"))) mask |= 1;
             else mask |= 2;
         }
         return mask;
@@ -1894,13 +1894,13 @@ impl ModuleScanOps for ModuleScan {
                 mm->fail(msg);
                 return -2;
             }
-            if (env_std && env_std[0] && strcmp(env_core, env_std) != 0
+            if (env_std && env_std[0] && !Str::eq(Str::from_char_str(env_core), Str::from_char_str( env_std))
                 && !msl->scan->env_warned) {
                 msl->scan->env_warned = 1;
                 fprintf(stderr, "ctc: warning: CT_STD_DIR is deprecated; use CT_CORE_DIR\n");
             }
             cand = program::prog_fmt("%s/%s", env_core, base);
-            if (strcmp(cand, in) == 0) return -1;
+            if (Str::eq(Str::from_char_str(cand), Str::from_char_str( in))) return -1;
             probe = fopen(cand, "r");
             if (!probe) return -1;
             fclose(probe);
@@ -1916,7 +1916,7 @@ impl ModuleScanOps for ModuleScan {
             }
             if (stat(env_std, &st) == 0 && S_ISDIR(st.st_mode)) {
                 cand = program::prog_fmt("%s/%s", env_std, base);
-                if (strcmp(cand, in) != 0) {
+                if (!Str::eq(Str::from_char_str(cand), Str::from_char_str( in))) {
                     probe = fopen(cand, "r");
                     if (probe) {
                         fclose(probe);
@@ -1931,7 +1931,7 @@ impl ModuleScanOps for ModuleScan {
            ./lib/std / sibling spellings (the old hit never resolves silently; DOC-87 迁移回退). */
         if (stat("lib/core", &st) == 0 && S_ISDIR(st.st_mode)) {
             cand = program::prog_fmt("lib/core/%s", base);
-            if (strcmp(cand, in) != 0) {
+            if (!Str::eq(Str::from_char_str(cand), Str::from_char_str( in))) {
                 probe = fopen(cand, "r");
                 if (probe) {
                     fclose(probe);
@@ -1945,7 +1945,7 @@ impl ModuleScanOps for ModuleScan {
         if (slash) {
             alt = program::prog_fmt("%.*s", (int)(slash - in), in);
             cand = program::prog_fmt("%s/../lib/core/%s", alt, base);
-            if (strcmp(cand, in) != 0) {
+            if (!Str::eq(Str::from_char_str(cand), Str::from_char_str( in))) {
                 probe = fopen(cand, "r");
                 if (probe) {
                     fclose(probe);
@@ -1957,7 +1957,7 @@ impl ModuleScanOps for ModuleScan {
         }
         if (stat("lib/std", &st) == 0 && S_ISDIR(st.st_mode)) { /* DOC-87 迁移回退 */
             cand = program::prog_fmt("lib/std/%s", base); /* DOC-87 迁移回退 */
-            if (strcmp(cand, in) != 0) {
+            if (!Str::eq(Str::from_char_str(cand), Str::from_char_str( in))) {
                 probe = fopen(cand, "r");
                 if (probe) {
                     fclose(probe);
@@ -1973,7 +1973,7 @@ impl ModuleScanOps for ModuleScan {
         }
         if (slash) {
             cand = program::prog_fmt("%s/../lib/std/%s", alt, base); /* DOC-87 迁移回退 */
-            if (strcmp(cand, in) != 0) {
+            if (!Str::eq(Str::from_char_str(cand), Str::from_char_str( in))) {
                 probe = fopen(cand, "r");
                 if (probe) {
                     fclose(probe);
@@ -2008,19 +2008,19 @@ impl ModuleScanOps for ModuleScan {
         n = strlen(name);
         *is_hdr = 0;
         *is_map = 0;
-        if (n > 8 && strcmp(name + n - 8, ".type.ct") == 0) {
+        if (n > 8 && Str::eq(Str::from_char_str(name + n - 8), Str::from_char_str( ".type.ct"))) {
             *is_hdr = 1;
             n -= 8;
-        } else if (n > 9 && strcmp(name + n - 9, ".trait.ct") == 0) {
+        } else if (n > 9 && Str::eq(Str::from_char_str(name + n - 9), Str::from_char_str( ".trait.ct"))) {
             *is_hdr = 1;
             n -= 9;
-        } else if (n > 5 && strcmp(name + n - 5, ".h.ct") == 0) {
+        } else if (n > 5 && Str::eq(Str::from_char_str(name + n - 5), Str::from_char_str( ".h.ct"))) {
             *is_hdr = 1;
             n -= 5;
-        } else if (n > 5 && strcmp(name + n - 5, ".m.ct") == 0) {
+        } else if (n > 5 && Str::eq(Str::from_char_str(name + n - 5), Str::from_char_str( ".m.ct"))) {
             *is_map = 1;
             n -= 5;
-        } else if (n > 3 && strcmp(name + n - 3, ".ct") == 0) {
+        } else if (n > 3 && Str::eq(Str::from_char_str(name + n - 3), Str::from_char_str( ".ct"))) {
             n -= 3;
         }
         if (n + 1 > (size_t)cap) return mm->fail("output name is too long");
@@ -2114,7 +2114,7 @@ impl ModuleScanOps for ModuleScan {
                unit, not an ambiguity; compare the normalised paths. */
             ModuleBoundaryNs::ct_norm_path(fout, &nfout);
             ModuleBoundaryNs::ct_norm_path(pout, &npout);
-            if (strcmp(nfout, npout) == 0) pst = 0;
+            if (Str::eq(Str::from_char_str(nfout), Str::from_char_str( npout))) pst = 0;
         }
         if (fst == 1 && pst == 1) {
             msg = program::prog_fmt(
@@ -2190,10 +2190,10 @@ impl ModuleScanOps for ModuleScan {
                report a clash that is not there. */
             ModuleBoundaryNs::ct_norm_path(cand, &ncand);
             ModuleBoundaryNs::ct_norm_path(first, &nfirst);
-            if (strcmp(ncand, nfirst) == 0) continue;
+            if (Str::eq(Str::from_char_str(ncand), Str::from_char_str( nfirst))) continue;
             ModuleBoundaryNs::ct_norm_path(root, &nroot);
             ModuleBoundaryNs::ct_norm_path(firstroot, &nfirstroot);
-            if (strcmp(nroot, nfirstroot) == 0) continue;
+            if (Str::eq(Str::from_char_str(nroot), Str::from_char_str( nfirstroot))) continue;
             if (first_local) continue;
             msg = program::prog_fmt(
                 "unit '%s' exists in two import roots: '%s' and '%s'",
@@ -2237,7 +2237,7 @@ impl ModuleScanOps for ModuleScan {
                 for (bi = 0; bi < mm->program.unit_table.nunits; bi++) {
                     char *nu;
                     ModuleBoundaryNs::ct_norm_path(mm->program.unit_table.units->at(bi)->path, &nu);
-                    if (strcmp(nb, nu) == 0) {
+                    if (Str::eq(Str::from_char_str(nb), Str::from_char_str( nu))) {
                         *out = mm->program.unit_table.units->at(bi)->path;
                         *is_hdr = mm->program.unit_table.units->at(bi)->is_hdr;
                         *is_map = mm->program.unit_table.units->at(bi)->is_map;
@@ -2675,7 +2675,7 @@ impl ModuleUnitsOps for ModuleUnits {
                 /* Two shim headers with one base keep the PH-65 ambiguity
                    diagnostic (they publish a header, not a `.c` collision). */
                 if (mm->program.unit_table.units->at(k)->is_hdr && is_hdr) continue;
-                if (strcmp(mm->program.unit_table.units->at(k)->base, row->base) == 0) {
+                if (Str::eq(Str::from_char_str(mm->program.unit_table.units->at(k)->base), Str::from_char_str( row->base))) {
                     const char *p1 = strrchr(mm->program.unit_table.units->at(k)->path, '/');
                     const char *p2 = strrchr(path, '/');
                     if (p1) p1++; else p1 = mm->program.unit_table.units->at(k)->path;
@@ -2784,10 +2784,10 @@ impl ModuleUnitsOps for ModuleUnits {
                         continue;
                     bm = BndTables::map_at(mj);
                     bk = CheckBoundaryNs::check_boundary_type_key_text(bm->host_type);
-                    if (!bk || strcmp(bk, pk) != 0) continue;
+                    if (!bk || !Str::eq(Str::from_char_str(bk), Str::from_char_str( pk))) continue;
                     for (bi = 0; bi < pm->nb; bi++)
                         for (bj = 0; bj < bm->nb; bj++)
-                            if (strcmp(pm->b.at(bi)->method, bm->b.at(bj)->method) == 0) {
+                            if (Str::eq(Str::from_char_str(pm->b.at(bi)->method), Str::from_char_str( bm->b.at(bj)->method))) {
                                 struct MapBind *row = pm->b.at(bi);
                                 pm->shadowed = 1;
                                 row->shadowed = 1;
@@ -2861,7 +2861,7 @@ impl ModuleUnitsOps for ModuleUnits {
             if (BndTables::io_known(i)) continue;
             h = CstdScanNs::io_header_for(BndTables::io_name(i));
             if (h == 0) continue;
-            if (strcmp(h, "stdio.h") == 0) mask |= 1;
+            if (Str::eq(Str::from_char_str(h), Str::from_char_str( "stdio.h"))) mask |= 1;
             else mask |= 2;
         }
         return mask;
@@ -2959,11 +2959,11 @@ impl ModuleUnitsOps for ModuleUnits {
             for (j = 0; j < i; j++) {
                 const char *other;
                 if (!ModuleBoundaryNs::ct_pkg_key(m->program.imports.incdirs.get(j), "namespace", &other)) continue;
-                if (strcmp(ns, other) != 0) continue;
+                if (!Str::eq(Str::from_char_str(ns), Str::from_char_str( other))) continue;
                 /* One directory spelled twice (`-I a -I ./a`) is one package, not a
                    clash with itself. */
                 ModuleBoundaryNs::ct_norm_path(m->program.imports.incdirs.get(j), &nother);
-                if (strcmp(nroot, nother) == 0) continue;
+                if (Str::eq(Str::from_char_str(nroot), Str::from_char_str( nother))) continue;
                 *msg = program::prog_fmt(
                     "package namespace '%s' is declared by two import roots: '%s' and '%s'",
                     ns, m->program.imports.incdirs.get(j), m->program.imports.incdirs.get(i));
@@ -3034,7 +3034,7 @@ impl ModuleCcOps for ModuleCc {
             }
             for (i = 0; i < u; i++)
                 if (mm->program.unit_table.units->at(i)->is_map && mm->program.unit_table.units->at(i)->has_shim
-                    && strcmp(mm->program.unit_table.units->at(i)->shim_dir, mdir) == 0)
+                    && Str::eq(Str::from_char_str(mm->program.unit_table.units->at(i)->shim_dir), Str::from_char_str( mdir)))
                     dupd = 1;
             if (!dupd) o->incdirs[o->nincdirs++] = mdir;
         }
@@ -3134,7 +3134,7 @@ impl ModuleCcOps for ModuleCc {
             /* A dead built-in layer has no header in the product. */
             bs = msl->units->builtin_slot( u);
             if (bs >= 0 && !BuiltinLayerNs::builtin_layer_live(&mm->builtins, bs)) continue;
-            hb = strcmp(mm->program.unit_table.units->at(u)->base, "String") == 0
+            hb = Str::eq(Str::from_char_str(mm->program.unit_table.units->at(u)->base), Str::from_char_str( "String"))
                  ? "String_" : mm->program.unit_table.units->at(u)->base;
             hp = program::prog_fmt("%s/%s.h", mm->program.outdir, hb);
             CstdScanNs::ct_cstd_scan_file(hp, &m);
@@ -3152,12 +3152,12 @@ impl ModuleCcOps for ModuleCc {
         what = CstdScanNs::ct_cstd_construct_name(mask);
         if (mm->opts.std_explicit) {
             const char *sf = mm->opts.std_flag ? mm->opts.std_flag : "-std=c99";
-            if (strcmp(sf, "-std=c11") == 0) return 0;
+            if (Str::eq(Str::from_char_str(sf), Str::from_char_str( "-std=c11"))) return 0;
             fprintf(stderr, "ctc: %s: C11 construct '%s' requires C11, but %s was given explicitly; use --std=c11 or drop --std\n",
                     where ? where : "<product>", what ? what : "C11", sf);
             return 1;
         }
-        if (!mm->opts.std_flag || strcmp(mm->opts.std_flag, "-std=c99") == 0) {
+        if (!mm->opts.std_flag || Str::eq(Str::from_char_str(mm->opts.std_flag), Str::from_char_str( "-std=c99"))) {
             mm->opts.std_flag = "-std=c11";
             /* `module_cc_options` already copied the old value into the line. */
             o->std_flag = "-std=c11";
@@ -3250,7 +3250,7 @@ impl ModuleOptionsOps for ModuleOptions {
            `import`, never as a build input, and it never writes an artefact. */
         for (r->i = 0; r->i < r->ninput; r->i++) {
             size_t pl = strlen(r->inputs[r->i]);
-            if (pl > 5 && strcmp(r->inputs[r->i] + pl - 5, ".m.ct") == 0) {
+            if (pl > 5 && Str::eq(Str::from_char_str(r->inputs[r->i] + pl - 5), Str::from_char_str( ".m.ct"))) {
                 fprintf(stderr, "ctc: a .m.ct unit produces no output; import it from a .ct unit\n");
                 { r->rc = 1; return 1; }
             }
@@ -3298,7 +3298,7 @@ impl ModuleOptionsOps for ModuleOptions {
     {
         struct Module *mm = self->m;
         (void)mm;
-        if (strcmp(argv[r->i], "-h") == 0 || strcmp(argv[r->i], "--help") == 0) {
+        if (Str::eq(Str::from_char_str(argv[r->i]), Str::from_char_str( "-h")) || Str::eq(Str::from_char_str(argv[r->i]), Str::from_char_str( "--help"))) {
             printf("usage: %s build <input.ct>... [-o <exe>] [-I <dir>] [--ns-root <dir>]\n"
                    "                 [--locked] [--allow-dev-override]\n"
                    "                 [--emit-c[=multi|single]] [--lib] [--runtime-checks] [--outdir <dir>] [--cc <path>]\n"
@@ -3312,23 +3312,23 @@ impl ModuleOptionsOps for ModuleOptions {
                    mm->opts.prog);
             { r->rc = 0; return -1; }
         }
-        if (strcmp(argv[r->i], "-v") == 0 || strcmp(argv[r->i], "--version") == 0) {
+        if (Str::eq(Str::from_char_str(argv[r->i]), Str::from_char_str( "-v")) || Str::eq(Str::from_char_str(argv[r->i]), Str::from_char_str( "--version"))) {
             printf("%s v%s\n", mm->opts.prog, mm->opts.version);
             { r->rc = 0; return -1; }
         }
-        if (strcmp(argv[r->i], "--emit-c") == 0) {
+        if (Str::eq(Str::from_char_str(argv[r->i]), Str::from_char_str( "--emit-c"))) {
             mm->opts.emit_c = 1;
             mm->opts.emit_layout = 1;
             return 0;
         }
         if (strncmp(argv[r->i], "--emit-c=", 9) == 0) {
             const char *v = argv[r->i] + 9;
-            if (strcmp(v, "multi") == 0) {
+            if (Str::eq(Str::from_char_str(v), Str::from_char_str( "multi"))) {
                 mm->opts.emit_c = 1;
                 mm->opts.emit_layout = 1;
                 return 0;
             }
-            if (strcmp(v, "single") == 0) {
+            if (Str::eq(Str::from_char_str(v), Str::from_char_str( "single"))) {
                 mm->opts.emit_c = 1;
                 mm->opts.emit_layout = 2;
                 return 0;
@@ -3342,42 +3342,42 @@ impl ModuleOptionsOps for ModuleOptions {
            mode (on / shadow / off). */
         if (strncmp(argv[r->i], "--ir=", 5) == 0) {
             const char *v = argv[r->i] + 5;
-            if (strcmp(v, "on") == 0) {
+            if (Str::eq(Str::from_char_str(v), Str::from_char_str( "on"))) {
                 LowerBoundaryNs::lower_boundary_set_switch(1);
                 return 0;
             }
-            if (strcmp(v, "shadow") == 0) {
+            if (Str::eq(Str::from_char_str(v), Str::from_char_str( "shadow"))) {
                 LowerBoundaryNs::lower_boundary_set_switch(2);
                 return 0;
             }
-            if (strcmp(v, "off") == 0) {
+            if (Str::eq(Str::from_char_str(v), Str::from_char_str( "off"))) {
                 LowerBoundaryNs::lower_boundary_set_switch(0);
                 return 0;
             }
             fprintf(stderr, "ctc: unknown --ir mode '%s' (on|off|shadow)\n", v);
             { r->rc = 1; return -1; }
         }
-        if (strcmp(argv[r->i], "--lib") == 0) {
+        if (Str::eq(Str::from_char_str(argv[r->i]), Str::from_char_str( "--lib"))) {
             mm->opts.lib_mode = 1;
             return 0;
         }
-        if (strcmp(argv[r->i], "--runtime-checks") == 0) {
+        if (Str::eq(Str::from_char_str(argv[r->i]), Str::from_char_str( "--runtime-checks"))) {
             mm->opts.runtime_checks = 1;
             return 0;
         }
-        if (strcmp(argv[r->i], "--freestanding") == 0) {
+        if (Str::eq(Str::from_char_str(argv[r->i]), Str::from_char_str( "--freestanding"))) {
             mm->opts.freestanding = 1;
             return 0;
         }
-        if (strcmp(argv[r->i], "--allow-c-boundary") == 0) {
+        if (Str::eq(Str::from_char_str(argv[r->i]), Str::from_char_str( "--allow-c-boundary"))) {
             mm->opts.c_boundary = 0;
             return 0;
         }
-        if (strcmp(argv[r->i], "--show-c-boundary") == 0) {
+        if (Str::eq(Str::from_char_str(argv[r->i]), Str::from_char_str( "--show-c-boundary"))) {
             mm->opts.show_c_boundary = 1;
             return 0;
         }
-        if (strcmp(argv[r->i], "--show-io-headers") == 0) {
+        if (Str::eq(Str::from_char_str(argv[r->i]), Str::from_char_str( "--show-io-headers"))) {
             mm->opts.show_io_headers = 1;
             return 0;
         }
@@ -3391,18 +3391,18 @@ impl ModuleOptionsOps for ModuleOptions {
         (void)mm;
         if (strncmp(argv[r->i], "--c-boundary=", 13) == 0) {
             const char *v = argv[r->i] + 13;
-            if (strcmp(v, "strict") == 0) {
+            if (Str::eq(Str::from_char_str(v), Str::from_char_str( "strict"))) {
                 mm->opts.c_boundary = 1;
                 return 0;
             }
-            if (strcmp(v, "allow") == 0) {
+            if (Str::eq(Str::from_char_str(v), Str::from_char_str( "allow"))) {
                 mm->opts.c_boundary = 0;
                 return 0;
             }
             fprintf(stderr, "ctc: --c-boundary takes strict or allow, not '%s'\n", v);
             { r->rc = 1; return -1; }
         }
-        if (strcmp(argv[r->i], "--alloc") == 0) {
+        if (Str::eq(Str::from_char_str(argv[r->i]), Str::from_char_str( "--alloc"))) {
             if (r->i + 1 >= argc) {
                 fprintf(stderr, "ctc: --alloc needs an argument\n");
                 { r->rc = 1; return -1; }
@@ -3415,7 +3415,7 @@ impl ModuleOptionsOps for ModuleOptions {
             }
             return 0;
         }
-        if (strcmp(argv[r->i], "--outdir") == 0) {
+        if (Str::eq(Str::from_char_str(argv[r->i]), Str::from_char_str( "--outdir"))) {
             if (r->i + 1 >= argc) {
                 fprintf(stderr, "ctc: --outdir needs an argument\n");
                 { r->rc = 1; return -1; }
@@ -3424,7 +3424,7 @@ impl ModuleOptionsOps for ModuleOptions {
             mm->opts.outdir_opt = argv[r->i];
             return 0;
         }
-        if (strcmp(argv[r->i], "--cc") == 0) {
+        if (Str::eq(Str::from_char_str(argv[r->i]), Str::from_char_str( "--cc"))) {
             if (r->i + 1 >= argc) {
                 fprintf(stderr, "ctc: --cc needs an argument\n");
                 { r->rc = 1; return -1; }
@@ -3433,7 +3433,7 @@ impl ModuleOptionsOps for ModuleOptions {
             mm->opts.cc = argv[r->i];
             return 0;
         }
-        if (strcmp(argv[r->i], "--cflags") == 0 || strcmp(argv[r->i], "--ldflags") == 0) {
+        if (Str::eq(Str::from_char_str(argv[r->i]), Str::from_char_str( "--cflags")) || Str::eq(Str::from_char_str(argv[r->i]), Str::from_char_str( "--ldflags"))) {
             int is_cf = argv[r->i][2] == 'c';
             if (r->i + 1 >= argc) {
                 fprintf(stderr, "ctc: %s needs an argument\n", argv[r->i]);
@@ -3455,17 +3455,17 @@ impl ModuleOptionsOps for ModuleOptions {
             }
             return 0;
         }
-        if (strcmp(argv[r->i], "--diag-codes") == 0) {
+        if (Str::eq(Str::from_char_str(argv[r->i]), Str::from_char_str( "--diag-codes"))) {
             mm->opts.diag_codes = 1;
             return 0;
         }
         if (strncmp(argv[r->i], "--diagnostics=", 14) == 0) {
             const char *v = argv[r->i] + 14;
-            if (strcmp(v, "json") == 0) {
+            if (Str::eq(Str::from_char_str(v), Str::from_char_str( "json"))) {
                 mm->opts.diag_json = 1;
                 return 0;
             }
-            if (strcmp(v, "text") == 0) {
+            if (Str::eq(Str::from_char_str(v), Str::from_char_str( "text"))) {
                 mm->opts.diag_json = 0;
                 return 0;
             }
@@ -3474,17 +3474,17 @@ impl ModuleOptionsOps for ModuleOptions {
         }
         if (strncmp(argv[r->i], "--std=", 6) == 0) {
             const char *v = argv[r->i] + 6;
-            if (strcmp(v, "c99") == 0) {
+            if (Str::eq(Str::from_char_str(v), Str::from_char_str( "c99"))) {
                 mm->opts.std_flag = "-std=c99";
                 mm->opts.std_explicit = 1;
                 return 0;
             }
-            if (strcmp(v, "gnu99") == 0) {
+            if (Str::eq(Str::from_char_str(v), Str::from_char_str( "gnu99"))) {
                 mm->opts.std_flag = "-std=gnu99";
                 mm->opts.std_explicit = 1;
                 return 0;
             }
-            if (strcmp(v, "c11") == 0) {
+            if (Str::eq(Str::from_char_str(v), Str::from_char_str( "c11"))) {
                 mm->opts.std_flag = "-std=c11";
                 mm->opts.std_explicit = 1;
                 return 0;
@@ -3492,17 +3492,17 @@ impl ModuleOptionsOps for ModuleOptions {
             fprintf(stderr, "ctc: unknown C standard '%s'\n", v);
             { r->rc = 1; return -1; }
         }
-        if (strcmp(argv[r->i], "--line") == 0) {
+        if (Str::eq(Str::from_char_str(argv[r->i]), Str::from_char_str( "--line"))) {
             mm->opts.line_mode = 1;
             mm->opts.line_force = 1;
             return 0;
         }
-        if (strcmp(argv[r->i], "--no-line") == 0) {
+        if (Str::eq(Str::from_char_str(argv[r->i]), Str::from_char_str( "--no-line"))) {
             mm->opts.line_mode = 0;
             mm->opts.line_force = 0;
             return 0;
         }
-        if (strcmp(argv[r->i], "--emit-map") == 0) {
+        if (Str::eq(Str::from_char_str(argv[r->i]), Str::from_char_str( "--emit-map"))) {
             if (r->i + 1 >= argc) {
                 fprintf(stderr, "ctc: --emit-map needs an argument\n");
                 { r->rc = 1; return -1; }
@@ -3512,7 +3512,7 @@ impl ModuleOptionsOps for ModuleOptions {
             mm->program.have_map = 1;
             return 0;
         }
-        if (strcmp(argv[r->i], "--emit-model") == 0) {
+        if (Str::eq(Str::from_char_str(argv[r->i]), Str::from_char_str( "--emit-model"))) {
             if (r->i + 1 >= argc) {
                 fprintf(stderr, "ctc: --emit-model needs an argument\n");
                 { r->rc = 1; return -1; }
@@ -3533,7 +3533,7 @@ impl ModuleOptionsOps for ModuleOptions {
             mm->opts.model_all = 1;
             return 0;
         }
-        if (strcmp(argv[r->i], "-o") == 0) {
+        if (Str::eq(Str::from_char_str(argv[r->i]), Str::from_char_str( "-o"))) {
             if (r->i + 1 >= argc) {
                 fprintf(stderr, "ctc: -o needs an argument\n");
                 { r->rc = 1; return -1; }
@@ -3542,7 +3542,7 @@ impl ModuleOptionsOps for ModuleOptions {
             r->oarg = argv[r->i];
             return 0;
         }
-        if (strcmp(argv[r->i], "-I") == 0) {
+        if (Str::eq(Str::from_char_str(argv[r->i]), Str::from_char_str( "-I"))) {
             if (r->i + 1 >= argc) {
                 fprintf(stderr, "ctc: -I needs an argument\n");
                 { r->rc = 1; return -1; }
@@ -3556,7 +3556,7 @@ impl ModuleOptionsOps for ModuleOptions {
             mm->program.imports.ninc++;
             return 0;
         }
-        if (strcmp(argv[r->i], "--ns-root") == 0) {
+        if (Str::eq(Str::from_char_str(argv[r->i]), Str::from_char_str( "--ns-root"))) {
             if (r->i + 1 >= argc) {
                 fprintf(stderr, "ctc: --ns-root needs an argument\n");
                 { r->rc = 1; return -1; }
@@ -4248,7 +4248,7 @@ impl ModuleBuildOps for ModuleBuild {
             if (mm->program.unit_table.units->at(u)->is_map) continue;
             bs = msl->units->builtin_slot( u);
             base = mm->program.unit_table.units->at(u)->base;
-            hb = strcmp(base, "String") == 0 ? "String_" : base;
+            hb = Str::eq(Str::from_char_str(base), Str::from_char_str( "String")) ? "String_" : base;
             cpath = program::prog_fmt("%s/%s.c", mm->program.outdir, base);
             hpath = program::prog_fmt("%s/%s.h", mm->program.outdir, hb);
             drop[ndrop++] = program::prog_fmt("%s.h", hb);
@@ -4285,11 +4285,11 @@ impl ModuleBuildOps for ModuleBuild {
                     char *cpath, *hpath;
                     if (mm->program.unit_table.units->at(u)->is_map) continue;
                     base = mm->program.unit_table.units->at(u)->base;
-                    hb = strcmp(base, "String") == 0 ? "String_" : base;
+                    hb = Str::eq(Str::from_char_str(base), Str::from_char_str( "String")) ? "String_" : base;
                     cpath = program::prog_fmt("%s/%s.c", mm->program.outdir, base);
                     hpath = program::prog_fmt("%s/%s.h", mm->program.outdir, hb);
-                    if (strcmp(cpath, outc) != 0) remove(cpath);
-                    if (strcmp(hpath, outc) != 0) remove(hpath);
+                    if (!Str::eq(Str::from_char_str(cpath), Str::from_char_str( outc))) remove(cpath);
+                    if (!Str::eq(Str::from_char_str(hpath), Str::from_char_str( outc))) remove(hpath);
                 }
             }
         } else {
@@ -4313,7 +4313,7 @@ impl ModuleBuildOps for ModuleBuild {
                     if (mm->program.unit_table.units->at(u)->is_map) continue;
                     if (msl->units->builtin_slot( u) < 0) continue;
                     base = mm->program.unit_table.units->at(u)->base;
-                    hb = strcmp(base, "String") == 0 ? "String_" : base;
+                    hb = Str::eq(Str::from_char_str(base), Str::from_char_str( "String")) ? "String_" : base;
                     cpath = program::prog_fmt("%s/%s.c", mm->program.outdir, base);
                     hpath = program::prog_fmt("%s/%s.h", mm->program.outdir, hb);
                     remove(cpath);
@@ -4655,7 +4655,7 @@ impl ModuleLoadOps for ModuleLoad {
                 if (mm->program.unit_table.units->at(BuiltinLayerNs::builtin_layer_unit(&mm->builtins, bi))->is_map) continue;
                 bu[nb] = BuiltinLayerNs::builtin_layer_unit(&mm->builtins, bi);
                 bb = mm->program.unit_table.units->at(bu[nb])->base;
-                bh[nb] = strcmp(bb, "String") == 0 ? "String_" : bb;
+                bh[nb] = Str::eq(Str::from_char_str(bb), Str::from_char_str( "String")) ? "String_" : bb;
                 nb++;
             }
             LowerBoundaryPlanNs::lower_boundary_plan_set_builtin_headers(bu, bh, nb);
@@ -4806,8 +4806,8 @@ impl ModuleLoadOps for ModuleLoad {
                 size_t wl = strlen(want);
                 for (ui = 0; ui < mm->program.unit_table.nunits; ui++) {
                     size_t ul = strlen(mm->program.unit_table.units->at(ui)->path);
-                    if (strcmp(mm->program.unit_table.units->at(ui)->path, want) == 0
-                        || (ul >= wl && strcmp(mm->program.unit_table.units->at(ui)->path + ul - wl, want) == 0)) {
+                    if (Str::eq(Str::from_char_str(mm->program.unit_table.units->at(ui)->path), Str::from_char_str( want))
+                        || (ul >= wl && Str::eq(Str::from_char_str(mm->program.unit_table.units->at(ui)->path + ul - wl), Str::from_char_str( want)))) {
                         entry = ui;
                         break;
                     }
@@ -4853,8 +4853,8 @@ impl ModuleLoadOps for ModuleLoad {
             if (!mm->program.unit_table.units->at(r->u)->is_map || !mm->program.unit_table.units->at(r->u)->has_shim) continue;
             for (k = 0; k < r->u; k++) {
                 if (!mm->program.unit_table.units->at(k)->is_map || !mm->program.unit_table.units->at(k)->has_shim) continue;
-                if (strcmp(mm->program.unit_table.units->at(k)->base, mm->program.unit_table.units->at(r->u)->base) != 0) continue;
-                if (strcmp(mm->program.unit_table.units->at(k)->shim_dir, mm->program.unit_table.units->at(r->u)->shim_dir) == 0) continue;
+                if (!Str::eq(Str::from_char_str(mm->program.unit_table.units->at(k)->base), Str::from_char_str( mm->program.unit_table.units->at(r->u)->base))) continue;
+                if (Str::eq(Str::from_char_str(mm->program.unit_table.units->at(k)->shim_dir), Str::from_char_str( mm->program.unit_table.units->at(r->u)->shim_dir))) continue;
                 fprintf(stderr, "ctc: shim base name '%s' is ambiguous: %s and %s\n",
                         mm->program.unit_table.units->at(r->u)->base,
                         mm->program.unit_table.units->at(k)->shim_dir, mm->program.unit_table.units->at(r->u)->shim_dir);
@@ -4968,7 +4968,7 @@ impl ModuleFinishOps for ModuleFinish {
 
             if (mm->program.unit_table.units->at(u)->is_map) continue;
             base = mm->program.unit_table.units->at(u)->base;
-            hb = strcmp(base, "String") == 0 ? "String_" : base;
+            hb = Str::eq(Str::from_char_str(base), Str::from_char_str( "String")) ? "String_" : base;
             cpath = program::prog_fmt("%s/%s.c", mm->program.outdir, base);
             hpath = program::prog_fmt("%s/%s.h", mm->program.outdir, hb);
             bs = msl->units->builtin_slot( u);

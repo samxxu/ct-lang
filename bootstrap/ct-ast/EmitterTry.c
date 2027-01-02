@@ -91,7 +91,7 @@ static int ct_emit_Emitter_emit_EmitterTryOps_try_release_payload(void *self, co
             }
         }
         if (!_ct_matched398 && (_ct_match398 == 1)) {
-            if ((((((*ct_ast_Arena_node(_self->env.arena, n)).aux == (-1)) && (inst >= 0)) && (inst < ninst)) && (strcmp((*ct_ast_Arena_node(_self->env.arena, n)).text, ins[inst].tmpl) == 0))) {
+            if ((((((*ct_ast_Arena_node(_self->env.arena, n)).aux == (-1)) && (inst >= 0)) && (inst < ninst)) && ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(_self->env.arena, n)).text), ct_Str_from_char_str(ins[inst].tmpl)))) {
                 _ct_matched398 = 1;
                                 {
                 }
@@ -104,7 +104,7 @@ static int ct_emit_Emitter_emit_EmitterTryOps_try_release_payload(void *self, co
             }
         }
         for (m = (*ct_ast_Arena_node(_self->env.arena, n)).a; m >= 0; m = (*ct_ast_Arena_node(_self->env.arena, m)).next)         {
-            if (strcmp((*ct_ast_Arena_node(_self->env.arena, m)).text2, "release") != 0)             {
+            if ((!ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(_self->env.arena, m)).text2), ct_Str_from_char_str("release"))))             {
                 continue;
             }
             if ((((*ct_ast_Arena_node(_self->env.arena, m)).a > 0) || (*ct_ast_Arena_node(_self->env.arena, m)).c))             {
@@ -193,7 +193,7 @@ const char * ct_emit_Emitter_emit_try_result_tag(struct emit_Emitter *self, cons
     if (((!ins) || (inst >= ninst)))     {
         return (const char *)(0);
     }
-    if (((strcmp(ins[inst].tmpl, "Result") != 0) || (ins[inst].nargs != 2)))     {
+    if (((!ct_Str_eq(ct_Str_from_char_str(ins[inst].tmpl), ct_Str_from_char_str("Result"))) || (ins[inst].nargs != 2)))     {
         return (const char *)(0);
     }
     if (((ins[inst].tmpl_row < 0) || (ins[inst].tmpl_row >= ct_symbols_Symbols_adt(_self->env.sym)->builtin_tmpl_hi)))     {
@@ -213,7 +213,7 @@ int ct_emit_Emitter_emit_try_result_cols(struct emit_Emitter *self, int inst, ch
     if ((((!ins) || (inst < 0)) || (inst >= ninst)))     {
         return 0;
     }
-    if (((strcmp(ins[inst].tmpl, "Result") != 0) || (ins[inst].nargs != 2)))     {
+    if (((!ct_Str_eq(ct_Str_from_char_str(ins[inst].tmpl), ct_Str_from_char_str("Result"))) || (ins[inst].nargs != 2)))     {
         return 0;
     }
     if (((ins[inst].tmpl_row < 0) || (ins[inst].tmpl_row >= ct_symbols_Symbols_adt(_self->env.sym)->builtin_tmpl_hi)))     {

@@ -11,7 +11,7 @@
 > **前置**：[phase31.md](../phases/v0-PH-31/card.md)（`v[i]` / `m[k]` 的既有降级路径与 L31-3/L31-4 写保护）、
 > [phase34-draft.md](../phases/v0-PH-34/card.md)（非泛型固有 `impl Name`）。
 > **关联**：[requirements-pool.md](../planning/requirements-pool.md) 的 `REQ-L1`、
-> [modern-oo-gap.md](../modern-oo-gap.md) §6.2（`C1 下标糖`）。
+> [modern-oo-gap.md](https://github.com/samxxu/ct-governance/blob/main/docs/modern-oo-gap.md) §6.2（`C1 下标糖`）。
 > **编号**：不认领 phase 编号；v0-PH-40 已由 errdefer 占用，本提案通过 AN 后按 roadmap 空位排期。
 > **规模**：编译器 120–220；夹具/断言 90–170；文档 40–80；合计 **250–470**（±40%）。
 > **纪律**：不 bump、不打 tag、不 push；只更新本提案。

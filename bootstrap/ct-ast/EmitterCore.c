@@ -57,7 +57,7 @@ const char * ct_emit_EmitName_export_name(const char * name) {
     if (((!name) || (!name[0])))     {
         return name;
     }
-    if (strcmp(name, "main") == 0)     {
+    if (ct_Str_eq(ct_Str_from_char_str(name), ct_Str_from_char_str("main")))     {
         return name;
     }
     if ((((!strncmp(name, "ct_", 3)) || (!strncmp(name, "_ct_", 4))) || (!strncmp(name, "__ct_", 5))))     {
@@ -225,7 +225,7 @@ void ct_emit_Emitter_emit_raw_c_text(struct emit_Emitter *self, const char * t, 
                 }
             }
             if (!_ct_matched362 && (_ct_match362 == 1)) {
-                if (((((!member) && (fi >= 0)) && (!w11_fns_131->__symbols_fnops_vptr->fn_at(w11_fns_131, fi)->is_extern)) && (strcmp(w11_fns_131->__symbols_fnops_vptr->fn_at(w11_fns_131, fi)->cname, "main") != 0))) {
+                if (((((!member) && (fi >= 0)) && (!w11_fns_131->__symbols_fnops_vptr->fn_at(w11_fns_131, fi)->is_extern)) && (!ct_Str_eq(ct_Str_from_char_str(w11_fns_131->__symbols_fnops_vptr->fn_at(w11_fns_131, fi)->cname), ct_Str_from_char_str("main"))))) {
                     _ct_matched362 = 1;
                                         {
                         fputs(ct_emit_EmitName_export_name(name), _self->env.out);

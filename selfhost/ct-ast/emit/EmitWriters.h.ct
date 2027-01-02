@@ -458,15 +458,15 @@ methods EmitWritersNs {
 pub static int cond_ctype_rank(const char *t)
     {
         if (!t) return 0;
-        if (strcmp(t, "long double") == 0) return 9;
-        if (strcmp(t, "double") == 0) return 8;
-        if (strcmp(t, "float") == 0) return 7;
-        if (strcmp(t, "unsigned long long") == 0) return 6;
-        if (strcmp(t, "long long") == 0) return 5;
-        if (strcmp(t, "unsigned long") == 0) return 4;
-        if (strcmp(t, "long") == 0) return 3;
-        if (strcmp(t, "unsigned int") == 0) return 2;
-        if (strcmp(t, "int") == 0) return 1;
+        if (Str::eq(Str::from_char_str(t), Str::from_char_str( "long double"))) return 9;
+        if (Str::eq(Str::from_char_str(t), Str::from_char_str( "double"))) return 8;
+        if (Str::eq(Str::from_char_str(t), Str::from_char_str( "float"))) return 7;
+        if (Str::eq(Str::from_char_str(t), Str::from_char_str( "unsigned long long"))) return 6;
+        if (Str::eq(Str::from_char_str(t), Str::from_char_str( "long long"))) return 5;
+        if (Str::eq(Str::from_char_str(t), Str::from_char_str( "unsigned long"))) return 4;
+        if (Str::eq(Str::from_char_str(t), Str::from_char_str( "long"))) return 3;
+        if (Str::eq(Str::from_char_str(t), Str::from_char_str( "unsigned int"))) return 2;
+        if (Str::eq(Str::from_char_str(t), Str::from_char_str( "int"))) return 1;
         if (strchr(t, '*')) return 20;
         return 30;
     }
@@ -653,7 +653,7 @@ pub static int em_cast_write(struct Emitter *ct_host, int n, int tight)
        release it. Only the direct operand qualifies: `(void)(f()? + 1)`
        uses the value before the cast drops the sum. */
     save_disc = ct_host->fails.try_discard;
-    if (strcmp(ct, "void") == 0 && (*ct_host->env.arena->node(n)).a >= 0
+    if (Str::eq(Str::from_char_str(ct), Str::from_char_str( "void")) && (*ct_host->env.arena->node(n)).a >= 0
         && (*ct_host->env.arena->node((*ct_host->env.arena->node(n)).a)).kind == N_TRY)
         ct_host->fails.try_discard = 1;
     if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) {
@@ -1409,8 +1409,8 @@ impl EmitHoistOps for EmitHoist {
            call result. */
         if (!ok && (*ct_host->env.arena->node(root)).kind == N_BLOCK
             && (*ct_host->env.arena->node(root)).text4
-            && strcmp((*ct_host->env.arena->node(root)).text4,
-                      "_ct_template_format") == 0) ok = 1;
+            && Str::eq(Str::from_char_str((*ct_host->env.arena->node(root)).text4), Str::from_char_str(
+                      "_ct_template_format"))) ok = 1;
         /* Phase 31 O3: a chained subscript (`g[i][j]`, `b.mv()[0]`) puts the
            inner call in receiver position; its result is an rvalue, so it must
            be named before its address is taken. aux 5/6 reuse `text3` for their
@@ -1551,8 +1551,8 @@ impl EmitHoistOps for EmitHoist {
             if (root >= 0
                 && !((*ct_host->env.arena->node(root)).kind == N_BLOCK
                      && (*ct_host->env.arena->node(root)).text4
-                     && strcmp((*ct_host->env.arena->node(root)).text4,
-                               "_ct_template_format") == 0)
+                     && Str::eq(Str::from_char_str((*ct_host->env.arena->node(root)).text4), Str::from_char_str(
+                               "_ct_template_format")))
                 && ewns->slices.hoist->hoist_receiver_root_ok( n, root))
                 return ct_host->fail_from(n, "a method call on a temporary is only allowed at the start of a statement or of an assignment");
         }
@@ -1680,7 +1680,7 @@ impl EmitHoistOps for EmitHoist {
             && ewns->slices.hoist->hoist_stmt_scan( (*ct_host->env.arena->node(n)).next) != 0) return -1;
         if (k == N_BLOCK
             && (*ct_host->env.arena->node(n)).text4
-            && strcmp((*ct_host->env.arena->node(n)).text4, "_ct_template_format") == 0) {
+            && Str::eq(Str::from_char_str((*ct_host->env.arena->node(n)).text4), Str::from_char_str( "_ct_template_format"))) {
             if (!(*ct_host->env.arena->node(n)).text3[0]) {
                 (*ct_host->env.arena->node(n)).text3 =
                     source::ct_internf("_ct_fmt%d", ct_host->into.ntmp);
@@ -1865,8 +1865,8 @@ impl EmitHoistOps for EmitHoist {
                     if (top == 2
                         && !((*ct_host->env.arena->node(root)).kind == N_BLOCK
                              && (*ct_host->env.arena->node(root)).text4
-                             && strcmp((*ct_host->env.arena->node(root)).text4,
-                                       "_ct_template_format") == 0))
+                             && Str::eq(Str::from_char_str((*ct_host->env.arena->node(root)).text4), Str::from_char_str(
+                                       "_ct_template_format"))))
                         break;
                     if (chain.len() >= CAP_LIMIT) {
                         if (chain.len() > 0) chain.release();
@@ -2106,8 +2106,8 @@ impl EmitCondOps for EmitCond {
                 && ((*ct_host->env.arena->node(n)).sflags & SFLAG_LOWERED) != 0)
                 return 0;
             if (k == N_BLOCK && (*ct_host->env.arena->node(n)).text4
-                && strcmp((*ct_host->env.arena->node(n)).text4,
-                          "_ct_template_format") == 0)
+                && Str::eq(Str::from_char_str((*ct_host->env.arena->node(n)).text4), Str::from_char_str(
+                          "_ct_template_format")))
                 return !(*ct_host->env.arena->node(n)).text3[0];
             if ((k == N_CALL || k == N_MCALL)
                 && ((*ct_host->env.arena->node(n)).sflags & 32) == 0
@@ -2168,8 +2168,8 @@ impl EmitCondOps for EmitCond {
                 return 0;
             }
             if (k == N_BLOCK && (*ct_host->env.arena->node(n)).text4
-                && strcmp((*ct_host->env.arena->node(n)).text4,
-                          "_ct_template_format") == 0)
+                && Str::eq(Str::from_char_str((*ct_host->env.arena->node(n)).text4), Str::from_char_str(
+                          "_ct_template_format")))
                 return 0;
             if ((k == N_CALL || k == N_MCALL)
                 && ((*ct_host->env.arena->node(n)).sflags & 32) == 0) {
@@ -2218,7 +2218,7 @@ impl EmitCondOps for EmitCond {
                 if (ta && tb) {
                     int ra = EmitWritersNs::cond_ctype_rank(ta);
                     int rb = EmitWritersNs::cond_ctype_rank(tb);
-                    if (ra == rb && strcmp(ta, tb) != 0) return 0;
+                    if (ra == rb && !Str::eq(Str::from_char_str(ta), Str::from_char_str( tb))) return 0;
                     return rb > ra ? tb : ta;
                 }
                 return ta ? ta : tb;
@@ -2229,7 +2229,7 @@ impl EmitCondOps for EmitCond {
                 if (ta && tb) {
                     int ra = EmitWritersNs::cond_ctype_rank(ta);
                     int rb = EmitWritersNs::cond_ctype_rank(tb);
-                    if (ra == rb && strcmp(ta, tb) != 0) return 0;
+                    if (ra == rb && !Str::eq(Str::from_char_str(ta), Str::from_char_str( tb))) return 0;
                     return rb > ra ? tb : ta;
                 }
                 return ta ? ta : tb;
@@ -2551,7 +2551,7 @@ impl EmitInitOps for EmitInit {
                     struct AdtTable *w11_adt_418 = ct_host->env.sym->adt();
                        /* unexpected designator */
                     for (fi = 0; fi < w11_adt_418->struct_at(si)->nfields; fi++)
-                        if (strcmp(w11_adt_418->struct_field_at(si, fi)->name, fname) == 0) break;
+                        if (Str::eq(Str::from_char_str(w11_adt_418->struct_field_at(si, fi)->name), Str::from_char_str( fname))) break;
                     if (fi >= w11_adt_418->struct_at(si)->nfields) return 0;
                     ne++;
                     while (ne < e0 && (t[ne] == ' ' || t[ne] == '\t')) ne++;
@@ -2874,8 +2874,8 @@ impl EmitExprOps for EmitExpr {
             if (k == N_MCALL
                 && ((*ct_host->env.arena->node(n)).aux == 9 || (*ct_host->env.arena->node(n)).aux == 10)
                 && (*ct_host->env.arena->node(n)).line > 0 && (*ct_host->env.arena->node(n)).num > 0
-                && (strcmp((*ct_host->env.arena->node(n)).text2, "get") == 0
-                    || strcmp((*ct_host->env.arena->node(n)).text2, "at") == 0)
+                && (Str::eq(Str::from_char_str((*ct_host->env.arena->node(n)).text2), Str::from_char_str( "get"))
+                    || Str::eq(Str::from_char_str((*ct_host->env.arena->node(n)).text2), Str::from_char_str( "at")))
                 && (strncmp((*ct_host->env.arena->node(n)).text, "struct Vec_", 11) == 0
                     || strncmp((*ct_host->env.arena->node(n)).text, "Vec_", 4) == 0)) {
                 (*ct_host->env.arena->node(n)).text2 = source::InternNs::intern("at");
@@ -2886,7 +2886,7 @@ impl EmitExprOps for EmitExpr {
                emitted C (`_self`), so `self.bump(self)` must pass `_self`, not
                `&_self` (which would be `S **`). */
             if (k == N_VAR && ct_host->env.sym->ctx()->self_mode
-                && strcmp((*ct_host->env.arena->node(n)).text2, "self") == 0)
+                && Str::eq(Str::from_char_str((*ct_host->env.arena->node(n)).text2), Str::from_char_str( "self")))
                 return ewns->slices.expr->emit_expr( n);
             fputs("&", ct_host->env.out);
             return ewns->slices.expr->emit_expr( n);
@@ -2899,7 +2899,7 @@ impl EmitExprOps for EmitExpr {
             int d = 0;
             int vi;
 
-            if (want && strcmp(want, "struct _ct_slice") == 0 && n >= 0) {
+            if (want && Str::eq(Str::from_char_str(want), Str::from_char_str( "struct _ct_slice")) && n >= 0) {
                 /* SH-190: only this slice test needs the hoist buffer; a
                    per-value scratch block here was 6900+ live 64 KiB chunks. */
                 char t[TEXT_LIMIT];
@@ -2994,8 +2994,8 @@ impl EmitExprOps for EmitExpr {
                     /* LANG-37: a `.format()` value node is one statement
                        expression (alloc + appends + the temporary). */
                     if ((*ct_host->env.arena->node(n)).text4
-                        && strcmp((*ct_host->env.arena->node(n)).text4,
-                                  "_ct_template_format") == 0) {
+                        && Str::eq(Str::from_char_str((*ct_host->env.arena->node(n)).text4), Str::from_char_str(
+                                  "_ct_template_format"))) {
                         /* a method call that takes the sink's address hoists it
                            into a named temporary first (EmitHoist); the raw call
                            bypass writes the full expression for that declaration */
@@ -3009,8 +3009,8 @@ impl EmitExprOps for EmitExpr {
                        reaches a value position was never expanded; it is a
                        statement and has no value. */
                     if ((*ct_host->env.arena->node(n)).text4
-                        && strcmp((*ct_host->env.arena->node(n)).text4,
-                                  "_ct_template_print") == 0)
+                        && Str::eq(Str::from_char_str((*ct_host->env.arena->node(n)).text4), Str::from_char_str(
+                                  "_ct_template_print")))
                         return ct_host->fail_from_col(n, (int)(*ct_host->env.arena->node(n)).num,
                             "a template print is a statement and does not produce a value");
                     return ct_host->fail_from(n, "unknown expression node");
@@ -3201,7 +3201,7 @@ impl EmitExprOps for EmitExpr {
                 if (retsub) rt = retsub;
             }
             rid = -1;
-            if (ret[0] && strcmp(ret, "void") != 0) {
+            if (ret[0] && !Str::eq(Str::from_char_str(ret), Str::from_char_str( "void"))) {
                 rid = ct_host->into.ntmp;
                 ct_host->into.ntmp++;
                 fprintf(ct_host->env.out, "%s _ct_outret%d = ", rt, rid);
@@ -3408,7 +3408,7 @@ impl EmitArgTempOps for EmitArgTemp {
                 const char *rt = ret;
                 const char *retsub = semantics::OwnText::emit_gsub_type_text(own_host(), ret);
                 if (retsub) rt = retsub;
-                if (ret[0] && strcmp(ret, "void") != 0) {
+                if (ret[0] && !Str::eq(Str::from_char_str(ret), Str::from_char_str( "void"))) {
                     rid = ct_host->into.ntmp;
                     ct_host->into.ntmp++;
                     fprintf(ct_host->env.out, "%s _ct_outret%d = ", rt, rid);
@@ -3468,7 +3468,7 @@ impl EmitArgTempOps for EmitArgTemp {
                 const char *retsub = semantics::OwnText::emit_gsub_type_text(own_host(), ret);
                 if (retsub) rt = retsub;
             }
-            if (!discard && ret[0] && strcmp(ret, "void") != 0)
+            if (!discard && ret[0] && !Str::eq(Str::from_char_str(ret), Str::from_char_str( "void")))
                 fprintf(ct_host->env.out, "%s %s = ", rt, (*ct_host->env.arena->node(n)).text3);
             save_bypass = ewns->slices.expr->bypass_node;
             save_raw = ct_host->fails.raw_call;
@@ -3501,7 +3501,7 @@ impl EmitArgTempOps for EmitArgTemp {
             /* A void call (or a discarded statement result) has no value to read
                back. The marker is non-empty so a later expression context prints
                a harmless no-op instead of re-emitting the call. */
-            if (discard || !(ret[0] && strcmp(ret, "void") != 0))
+            if (discard || !(ret[0] && !Str::eq(Str::from_char_str(ret), Str::from_char_str( "void"))))
                 (*ct_host->env.arena->node(n)).text3 =
                     source::InternNs::intern("(void)0");
             return 0;
@@ -4461,7 +4461,7 @@ impl EmitExprKindOps for EmitExprKind {
                 && (*ct_host->env.arena->node(inner)).a >= 0)
                 inner = (*ct_host->env.arena->node(inner)).a;
             if ((*ct_host->env.arena->node(inner)).kind == N_VAR
-                && strcmp((*ct_host->env.arena->node(inner)).text2, "self") == 0) {
+                && Str::eq(Str::from_char_str((*ct_host->env.arena->node(inner)).text2), Str::from_char_str( "self"))) {
                 src = inner;
                 a |= 1;
             }
@@ -4474,8 +4474,8 @@ impl EmitExprKindOps for EmitExprKind {
             found = 0;
             for (i = 0; i < (*ct_host->maps.nmaps); i++)
                 if (ct_host->maps.maps->at(i)->ns_host
-                    && strcmp(ct_host->maps.maps->at(i)->trait, (*ct_host->env.arena->node(n)).text) == 0
-                    && strcmp(ct_host->maps.maps->at(i)->prefix, (*ct_host->env.arena->node(n)).text2) == 0) {
+                    && Str::eq(Str::from_char_str(ct_host->maps.maps->at(i)->trait), Str::from_char_str( (*ct_host->env.arena->node(n)).text))
+                    && Str::eq(Str::from_char_str(ct_host->maps.maps->at(i)->prefix), Str::from_char_str( (*ct_host->env.arena->node(n)).text2))) {
                     found = 1;
                     break;
                 }
@@ -4615,7 +4615,7 @@ impl EmitExprKindOps for EmitExprKind {
            first member access on `self` spells `->`; deeper links keep `.`. */
         int self_arrow = ct_host->env.sym->ctx()->self_mode && a >= 0
                          && (*ct_host->env.arena->node(a)).kind == N_VAR
-                         && strcmp((*ct_host->env.arena->node(a)).text2, "self") == 0;
+                         && Str::eq(Str::from_char_str((*ct_host->env.arena->node(a)).text2), Str::from_char_str( "self"));
         if (EmitWritersNs::em_postfix_base(ct_host, a) != 0) return -1;
         fprintf(ct_host->env.out, "%s%s", self_arrow ? "->" : ".",
                 (*ct_host->env.arena->node(n)).text2);
@@ -4910,49 +4910,49 @@ impl EmitCallOps for EmitCall {
                 if (EmitWritersNs::em_postfix_base(ct_host, (*ct_host->env.arena->node(n)).b) != 0) return -1;
                 fputs("(", ct_host->env.out);
             }
-            1 if strcmp((*ct_host->env.arena->node(n)).text2, "_ct_elem_retain") == 0
-            || strcmp((*ct_host->env.arena->node(n)).text2, "__ct_elem_retain") == 0
+            1 if Str::eq(Str::from_char_str((*ct_host->env.arena->node(n)).text2), Str::from_char_str( "_ct_elem_retain"))
+            || Str::eq(Str::from_char_str((*ct_host->env.arena->node(n)).text2), Str::from_char_str( "__ct_elem_retain"))
                    && ct_host->gen.ginst[0] => {
                 fprintf(ct_host->env.out, "%s__elem_retain(", ct_host->gen.ginst);
             }
-            1 if strcmp((*ct_host->env.arena->node(n)).text2, "_ct_elem_release") == 0
-            || strcmp((*ct_host->env.arena->node(n)).text2, "__ct_elem_release") == 0
+            1 if Str::eq(Str::from_char_str((*ct_host->env.arena->node(n)).text2), Str::from_char_str( "_ct_elem_release"))
+            || Str::eq(Str::from_char_str((*ct_host->env.arena->node(n)).text2), Str::from_char_str( "__ct_elem_release"))
                    && ct_host->gen.ginst[0] => {
                 fprintf(ct_host->env.out, "%s__elem_release(", ct_host->gen.ginst);
             }
-            1 if strcmp((*ct_host->env.arena->node(n)).text2, "_ct_elem2_retain") == 0
-            || strcmp((*ct_host->env.arena->node(n)).text2, "__ct_elem2_retain") == 0
+            1 if Str::eq(Str::from_char_str((*ct_host->env.arena->node(n)).text2), Str::from_char_str( "_ct_elem2_retain"))
+            || Str::eq(Str::from_char_str((*ct_host->env.arena->node(n)).text2), Str::from_char_str( "__ct_elem2_retain"))
                    && ct_host->gen.ginst[0] => {
                 /* LANG-43: `Result<T, E>` binds its error-side element glue to the
                    instance's second helper pair. */
                 fprintf(ct_host->env.out, "%s__elem2_retain(", ct_host->gen.ginst);
             }
-            1 if strcmp((*ct_host->env.arena->node(n)).text2, "_ct_elem2_release") == 0
-            || strcmp((*ct_host->env.arena->node(n)).text2, "__ct_elem2_release") == 0
+            1 if Str::eq(Str::from_char_str((*ct_host->env.arena->node(n)).text2), Str::from_char_str( "_ct_elem2_release"))
+            || Str::eq(Str::from_char_str((*ct_host->env.arena->node(n)).text2), Str::from_char_str( "__ct_elem2_release"))
                    && ct_host->gen.ginst[0] => {
                 fprintf(ct_host->env.out, "%s__elem2_release(", ct_host->gen.ginst);
             }
-            1 if strcmp((*ct_host->env.arena->node(n)).text2, "_ct_Box_payload_release") == 0
-            || strcmp((*ct_host->env.arena->node(n)).text2, "__ct_Box_payload_release") == 0
+            1 if Str::eq(Str::from_char_str((*ct_host->env.arena->node(n)).text2), Str::from_char_str( "_ct_Box_payload_release"))
+            || Str::eq(Str::from_char_str((*ct_host->env.arena->node(n)).text2), Str::from_char_str( "__ct_Box_payload_release"))
                    && ct_host->gen.ginst[0] => {
                 /* PH-81: the Box template's `release` binds to the instance's
                    compiler-generated payload helper. */
                 fprintf(ct_host->env.out, "%s__payload_release(", ct_host->gen.ginst);
             }
-            1 if strcmp((*ct_host->env.arena->node(n)).text2, "_ct_Box_copy") == 0
-            || strcmp((*ct_host->env.arena->node(n)).text2, "__ct_Box_copy") == 0
+            1 if Str::eq(Str::from_char_str((*ct_host->env.arena->node(n)).text2), Str::from_char_str( "_ct_Box_copy"))
+            || Str::eq(Str::from_char_str((*ct_host->env.arena->node(n)).text2), Str::from_char_str( "__ct_Box_copy"))
                    && ct_host->gen.ginst[0] => {
                 fprintf(ct_host->env.out, "%s__copy(", ct_host->gen.ginst);
             }
             1 if ct_host->alloc.alloc_map && ct_host->alloc.alloc_map[0]
-                   && strcmp((*ct_host->env.arena->node(n)).text2, "malloc") == 0 => {
+                   && Str::eq(Str::from_char_str((*ct_host->env.arena->node(n)).text2), Str::from_char_str( "malloc")) => {
                 /* PH-64: `--alloc` renames the allocation calls the source
                    makes too, or the product still carries an undefined
                    `malloc` and cannot link under -nostdlib. */
                 fprintf(ct_host->env.out, "%s(", ct_host->alloc.alloc_m);
             }
             1 if ct_host->alloc.alloc_map && ct_host->alloc.alloc_map[0]
-                   && strcmp((*ct_host->env.arena->node(n)).text2, "free") == 0 => {
+                   && Str::eq(Str::from_char_str((*ct_host->env.arena->node(n)).text2), Str::from_char_str( "free")) => {
                 fprintf(ct_host->env.out, "%s(", ct_host->alloc.alloc_f);
             }
             _ => {
@@ -4961,7 +4961,7 @@ impl EmitCallOps for EmitCall {
                 int cfi = w11_fns_136->find_func(callee);
                 if (cfi >= 0
                     && !w11_fns_136->fn_at(cfi)->is_extern
-                    && strcmp(w11_fns_136->fn_at(cfi)->cname, "main") != 0)
+                    && !Str::eq(Str::from_char_str(w11_fns_136->fn_at(cfi)->cname), Str::from_char_str( "main")))
                     callee = EmitName::export_name(callee);
                 fprintf(ct_host->env.out, "%s(", callee);
             }
@@ -5002,9 +5002,9 @@ impl EmitCallOps for EmitCall {
                 }
                 1 if ct_host->env.sym->ctx()->self_mode && ai == 1
                         && (*ct_host->env.arena->node(n)).aux == 0
-                        && strcmp((*ct_host->env.arena->node(n)).text2, "va_start") == 0
+                        && Str::eq(Str::from_char_str((*ct_host->env.arena->node(n)).text2), Str::from_char_str( "va_start"))
                         && (*ct_host->env.arena->node(c)).kind == N_VAR
-                        && strcmp((*ct_host->env.arena->node(c)).text2, "self") == 0 => {
+                        && Str::eq(Str::from_char_str((*ct_host->env.arena->node(c)).text2), Str::from_char_str( "self")) => {
                     /* D-035 D3.3: `va_start(ap, self)` anchors on the C parameter.
                        In a method body `self` normally spells the derived local
                        `_self`, but C requires the last *named parameter* here, so the
@@ -5059,8 +5059,8 @@ impl EmitCallOps for EmitCall {
         (void)ct_host;
         int a0;
         if ((*ct_host->env.arena->node(n)).text2
-            && (strcmp((*ct_host->env.arena->node(n)).text2, "release") == 0
-                || strcmp((*ct_host->env.arena->node(n)).text2, "drop") == 0)
+            && (Str::eq(Str::from_char_str((*ct_host->env.arena->node(n)).text2), Str::from_char_str( "release"))
+                || Str::eq(Str::from_char_str((*ct_host->env.arena->node(n)).text2), Str::from_char_str( "drop")))
             && (*ct_host->env.arena->node(n)).a >= 0
             && (*ct_host->env.arena->node((*ct_host->env.arena->node(n)).a)).kind == N_VAR)
             /* CQ-4 (SH-132): clear the owning row even when it is not an
@@ -5073,9 +5073,9 @@ impl EmitCallOps for EmitCall {
            argument's reference over (the payload moves); clear the caller's
            owning row so the scope exit does not free it under the payload. */
         if ((*ct_host->env.arena->node(n)).text2
-            && (strcmp((*ct_host->env.arena->node(n)).text2, "set") == 0
-                || strcmp((*ct_host->env.arena->node(n)).text2, "set_ok") == 0
-                || strcmp((*ct_host->env.arena->node(n)).text2, "set_err") == 0)
+            && (Str::eq(Str::from_char_str((*ct_host->env.arena->node(n)).text2), Str::from_char_str( "set"))
+                || Str::eq(Str::from_char_str((*ct_host->env.arena->node(n)).text2), Str::from_char_str( "set_ok"))
+                || Str::eq(Str::from_char_str((*ct_host->env.arena->node(n)).text2), Str::from_char_str( "set_err")))
             && (*ct_host->env.arena->node(n)).a >= 0) {
             const char *rt = semantics::OwnRecHost::sb_expr_type_text(own_host(), (*ct_host->env.arena->node(n)).a);
             if (rt && semantics::OwnType::sb_payload_autodrop_type(own_host(), rt)) {
@@ -5101,9 +5101,9 @@ impl EmitCallOps for EmitCall {
         {
             int keep_owner = 0;
             const char *mname = (*ct_host->env.arena->node(n)).text2;
-            if (mname && (strcmp(mname, "push") == 0
-                          || strcmp(mname, "set") == 0
-                          || strcmp(mname, "put") == 0)) {
+            if (mname && (Str::eq(Str::from_char_str(mname), Str::from_char_str( "push"))
+                          || Str::eq(Str::from_char_str(mname), Str::from_char_str( "set"))
+                          || Str::eq(Str::from_char_str(mname), Str::from_char_str( "put")))) {
                 const char *rt = semantics::OwnRecHost::sb_expr_type_text(own_host(), (*ct_host->env.arena->node(n)).a);
                 /* A field receiver (`h->nested`) has no planner row; the
                    parser recorded the resolved receiver base on the node
@@ -5131,10 +5131,10 @@ impl EmitCallOps for EmitCall {
     for (mi = 0; mi < (*ct_host->maps.nmaps); mi++) {
         if (!ct_host->maps.maps->at(mi)->is_static || ct_host->maps.maps->at(mi)->type_host) continue;
         if (!ewns->slices.recipe->map_visible( mi)) continue;
-        if (strcmp(ct_host->maps.maps->at(mi)->trait, (*ct_host->env.arena->node(n)).text) != 0) continue;
-        if (strcmp(ct_host->maps.maps->at(mi)->inst, (*ct_host->env.arena->node(n)).text3) != 0) continue;
+        if (!Str::eq(Str::from_char_str(ct_host->maps.maps->at(mi)->trait), Str::from_char_str( (*ct_host->env.arena->node(n)).text))) continue;
+        if (!Str::eq(Str::from_char_str(ct_host->maps.maps->at(mi)->inst), Str::from_char_str( (*ct_host->env.arena->node(n)).text3))) continue;
         for (bj = 0; bj < ct_host->maps.maps->at(mi)->nb; bj++)
-            if (strcmp(MapTableNs::bind_at(ct_host->maps.maps, mi, bj)->method, (*ct_host->env.arena->node(n)).text2) == 0) {
+            if (Str::eq(Str::from_char_str(MapTableNs::bind_at(ct_host->maps.maps, mi, bj)->method), Str::from_char_str( (*ct_host->env.arena->node(n)).text2))) {
                 found = mi;
                 bind = bj;
                 break;
@@ -5175,10 +5175,10 @@ impl EmitCallOps for EmitCall {
         if (!ewns->slices.recipe->map_visible( mi)) continue;
         hk = EmitMapTextNs::bind_key_text(ct_host->maps.maps->at(mi)->host_type);
         if (!hk) return ct_host->fail_from(n, "out of memory");
-        if (strcmp(hk, rk) != 0) continue;
+        if (!Str::eq(Str::from_char_str(hk), Str::from_char_str( rk))) continue;
         dk = EmitMapTextNs::bind_key_text(ct_host->maps.maps->at(mi)->bind_dst);
         if (!dk) return ct_host->fail_from(n, "out of memory");
-        if (strcmp(dk, tk) != 0) continue;
+        if (!Str::eq(Str::from_char_str(dk), Str::from_char_str( tk))) continue;
         match (1) {
             1 if cand < 0 => { cand = mi; }
             1 if cand2 < 0 => { cand2 = mi; }
@@ -5226,13 +5226,13 @@ impl EmitCallOps for EmitCall {
         /* P20-01: a qualified call names the trait, so only its map
            is a candidate even when the host type has others. */
         if ((*ct_host->env.arena->node(n)).text3[0]
-            && strcmp(ct_host->maps.maps->at(mi)->trait, (*ct_host->env.arena->node(n)).text3) != 0)
+            && !Str::eq(Str::from_char_str(ct_host->maps.maps->at(mi)->trait), Str::from_char_str( (*ct_host->env.arena->node(n)).text3)))
             continue;
         tk = semantics::TypeCheck::type_key_text(ct_host->maps.maps->at(mi)->host_type);
         if (!tk) return ct_host->fail_from(n, "out of memory");
-        if (strcmp(tk, rk) != 0) continue;
+        if (!Str::eq(Str::from_char_str(tk), Str::from_char_str( rk))) continue;
         for (bj = 0; bj < ct_host->maps.maps->at(mi)->nb; bj++)
-            if (strcmp(MapTableNs::bind_at(ct_host->maps.maps, mi, bj)->method, (*ct_host->env.arena->node(n)).text2) == 0) {
+            if (Str::eq(Str::from_char_str(MapTableNs::bind_at(ct_host->maps.maps, mi, bj)->method), Str::from_char_str( (*ct_host->env.arena->node(n)).text2))) {
                 /* D-036 D4.6: an unqualified call never selects a binding
                    the built-in layer shadows; the qualified spelling
                    (`text3` names the trait) still selects it (D4.4). A
@@ -5274,7 +5274,7 @@ impl EmitCallOps for EmitCall {
            view -- and in a freestanding build that view does not exist
            either, so the second D035-6 line names it. */
         if (ct_host->modes.freestanding && *ct_host->modes.freestanding
-            && strcmp(rk, "char*") == 0) {
+            && Str::eq(Str::from_char_str(rk), Str::from_char_str( "char*"))) {
             if (r >= 0 && (*ct_host->env.arena->node(r)).kind == N_STR
                 && (*ct_host->env.arena->node(r)).aux == 0
                 && ast::StrPool::get()->at( (int)(*ct_host->env.arena->node(r)).num)[0] != '\'') {
@@ -5372,7 +5372,7 @@ impl EmitCallTailOps for EmitCallTail {
     if ((*ct_host->env.arena->node(n)).aux == 7
         && !(ct_host->env.sym->ctx()->self_mode
              && (*ct_host->env.arena->node((*ct_host->env.arena->node(n)).a)).kind == N_VAR
-             && strcmp((*ct_host->env.arena->node((*ct_host->env.arena->node(n)).a)).text2, "self") == 0))
+             && Str::eq(Str::from_char_str((*ct_host->env.arena->node((*ct_host->env.arena->node(n)).a)).text2), Str::from_char_str( "self"))))
         fputs("&", ct_host->env.out);
     if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
     {
@@ -5382,8 +5382,8 @@ impl EmitCallTailOps for EmitCallTail {
         int bm2 = -1, ai = 0, j;
         if (bt2 >= 0)
             for (j = 0; j < ct_host->env.sym->adt()->traits[bt2].nm; j++)
-                if (strcmp(ct_host->env.sym->adt()->traits[bt2].m[j].name,
-                           (*ct_host->env.arena->node(n)).text2) == 0) {
+                if (Str::eq(Str::from_char_str(ct_host->env.sym->adt()->traits[bt2].m[j].name), Str::from_char_str(
+                           (*ct_host->env.arena->node(n)).text2))) {
                     bm2 = j;
                     break;
                 }
@@ -5463,7 +5463,7 @@ impl EmitCallTailOps for EmitCallTail {
     if ((*ct_host->env.arena->node(n)).aux == 9
         && !(ct_host->env.sym->ctx()->self_mode
              && (*ct_host->env.arena->node((*ct_host->env.arena->node(n)).a)).kind == N_VAR
-             && strcmp((*ct_host->env.arena->node((*ct_host->env.arena->node(n)).a)).text2, "self") == 0))
+             && Str::eq(Str::from_char_str((*ct_host->env.arena->node((*ct_host->env.arena->node(n)).a)).text2), Str::from_char_str( "self"))))
         fputs("&", ct_host->env.out);
     if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
     {
@@ -5652,8 +5652,8 @@ impl EmitCallTailOps for EmitCallTail {
                 ti_e = w11_aliases_436->find_trait(tname);
                 for (i_e = 0; ti_e >= 0 && i_e < ct_host->env.sym->adt()->traits[ti_e].nm; i_e++)
                     if (ct_host->env.sym->adt()->traits[ti_e].m[i_e].name
-                        && strcmp(ct_host->env.sym->adt()->traits[ti_e].m[i_e].name,
-                                  (*ct_host->env.arena->node(n)).text2) == 0) {
+                        && Str::eq(Str::from_char_str(ct_host->env.sym->adt()->traits[ti_e].m[i_e].name), Str::from_char_str(
+                                  (*ct_host->env.arena->node(n)).text2))) {
                         mi_e = i_e;
                         break;
                     }
@@ -5756,7 +5756,7 @@ impl EmitCallTailOps for EmitCallTail {
     if (tm2 >= 0)
         for (i = 0; i < ct_host->env.sym->adt()->traits[tm2].nm; i++) {
             const char *sl = semantics::TraitSlot::ct_trait_slot_text(tm2, i);
-            if (sl && strcmp(sl, slot) == 0) {
+            if (sl && Str::eq(Str::from_char_str(sl), Str::from_char_str( slot))) {
                 mm2 = i;
                 break;
             }
@@ -5864,12 +5864,12 @@ impl EmitTryOps for EmitTry {
         for (fi = 0; si >= 0 && fi < w11_adt_438->struct_at(si)->nfields; fi++) {
         struct AdtTable *w11_adt_440 = ct_host->env.sym->adt();
             match (1) {
-                1 if strcmp(w11_adt_440->struct_field_at(si, fi)->name, "value") == 0 => { vty = w11_adt_440->struct_field_at(si, fi)->type; }
-                1 if strcmp(w11_adt_440->struct_field_at(si, fi)->name, "err") == 0 => { ety = w11_adt_440->struct_field_at(si, fi)->type; }
+                1 if Str::eq(Str::from_char_str(w11_adt_440->struct_field_at(si, fi)->name), Str::from_char_str( "value")) => { vty = w11_adt_440->struct_field_at(si, fi)->type; }
+                1 if Str::eq(Str::from_char_str(w11_adt_440->struct_field_at(si, fi)->name), Str::from_char_str( "err")) => { ety = w11_adt_440->struct_field_at(si, fi)->type; }
                 _ => { }
             }
         }
-        if (strcmp(ct_host->fails.cur_ret, "void") != 0) {
+        if (!Str::eq(Str::from_char_str(ct_host->fails.cur_ret), Str::from_char_str( "void"))) {
             rtag = ct_host->emit_try_result_tag( ct_host->fails.cur_ret);
             rval = source::Scratch::get()->scratch_alloc(TEXT_LIMIT);
             rerr = source::Scratch::get()->scratch_alloc(TEXT_LIMIT);
@@ -5878,7 +5878,7 @@ impl EmitTryOps for EmitTry {
                                           rval, TEXT_LIMIT, rerr, TEXT_LIMIT))
                 return ct_host->fail_from(n,
                     "postfix '?' needs a function returning Result");
-            if (strcmp(oerr, rerr) != 0) {
+            if (!Str::eq(Str::from_char_str(oerr), Str::from_char_str( rerr))) {
                 return ct_host->fail_from(n, source::ct_scratch_fmt(
                     "'?': expected error type '%s', got '%s'", rerr, oerr));
             }
@@ -5912,7 +5912,7 @@ impl EmitTryOps for EmitTry {
            When the operand mentions such a host, its payload factory retains
            first, so the host Drop is emitted after the value exists. */
         match (1) {
-            1 if strcmp(ct_host->fails.cur_ret, "void") == 0 => {
+            1 if Str::eq(Str::from_char_str(ct_host->fails.cur_ret), Str::from_char_str( "void")) => {
                 /* D44-5: a void function carries no payload; the error is
                    discarded (released when the type owns something). An aliasing
                    operand is released by the host's Drop instead. */
@@ -6048,12 +6048,12 @@ impl EmitTryOps for EmitTry {
         for (fi = 0; si >= 0 && fi < w11_adt_441->struct_at(si)->nfields; fi++) {
         struct AdtTable *w11_adt_443 = ct_host->env.sym->adt();
             match (1) {
-                1 if strcmp(w11_adt_443->struct_field_at(si, fi)->name, "value") == 0 => { vty = w11_adt_443->struct_field_at(si, fi)->type; }
-                1 if strcmp(w11_adt_443->struct_field_at(si, fi)->name, "err") == 0 => { ety = w11_adt_443->struct_field_at(si, fi)->type; }
+                1 if Str::eq(Str::from_char_str(w11_adt_443->struct_field_at(si, fi)->name), Str::from_char_str( "value")) => { vty = w11_adt_443->struct_field_at(si, fi)->type; }
+                1 if Str::eq(Str::from_char_str(w11_adt_443->struct_field_at(si, fi)->name), Str::from_char_str( "err")) => { ety = w11_adt_443->struct_field_at(si, fi)->type; }
                 _ => { }
             }
         }
-        if (strcmp(ct_host->fails.cur_ret, "void") != 0) {
+        if (!Str::eq(Str::from_char_str(ct_host->fails.cur_ret), Str::from_char_str( "void"))) {
             rtag = ct_host->emit_try_result_tag( ct_host->fails.cur_ret);
             rval = source::Scratch::get()->scratch_alloc(TEXT_LIMIT);
             rerr = source::Scratch::get()->scratch_alloc(TEXT_LIMIT);
@@ -6062,7 +6062,7 @@ impl EmitTryOps for EmitTry {
                                           rval, TEXT_LIMIT, rerr, TEXT_LIMIT))
                 return ct_host->fail_from(n,
                     "postfix '?' needs a function returning Result");
-            if (strcmp(oerr, rerr) != 0)
+            if (!Str::eq(Str::from_char_str(oerr), Str::from_char_str( rerr)))
                 return ct_host->fail_from(n, source::ct_scratch_fmt(
                     "'?': expected error type '%s', got '%s'", rerr, oerr));
         }
@@ -6094,7 +6094,7 @@ impl EmitTryOps for EmitTry {
            `use Drop` host dies here like it does on a source `return err:`.
            The payload factory retains before the host Drop runs. */
         match (1) {
-            1 if strcmp(ct_host->fails.cur_ret, "void") == 0 => {
+            1 if Str::eq(Str::from_char_str(ct_host->fails.cur_ret), Str::from_char_str( "void")) => {
                 if (!vd_alias) {
                     ewns->slices.expr->emit_indent( ind + 1);
                     if (ct_host->try_release_payload(ety, qt, "err") != 0) return -1;
@@ -6189,8 +6189,8 @@ impl EmitStmtDeclOps for EmitStmtDecl {
         /* `T *p = malloc(..)` writes its vptrs on the next line */
         if (tl > 0 && tp[tl - 1] == '*' && (*ct_host->env.arena->node(n)).a >= 0
             && (*ct_host->env.arena->node((*ct_host->env.arena->node(n)).a)).kind == N_CALL
-            && (strcmp((*ct_host->env.arena->node((*ct_host->env.arena->node(n)).a)).text2, "malloc") == 0
-                || strcmp((*ct_host->env.arena->node((*ct_host->env.arena->node(n)).a)).text2, "calloc") == 0))
+            && (Str::eq(Str::from_char_str((*ct_host->env.arena->node((*ct_host->env.arena->node(n)).a)).text2), Str::from_char_str( "malloc"))
+                || Str::eq(Str::from_char_str((*ct_host->env.arena->node((*ct_host->env.arena->node(n)).a)).text2), Str::from_char_str( "calloc"))))
             heap_ptr = 1;
         /* SH-131 A3: a conditional initialiser is lowered before the declaration
            line; the declared name then copies the result temporary. */
@@ -6428,11 +6428,11 @@ impl EmitFuncOps for EmitFunc {
                 struct FnRegistry *w11_fns_145 = ct_host->env.sym->fns();
                     if (!w11_fns_145->fn_at(dfi)->is_pub
                         && !w11_fns_145->fn_at(dfi)->is_extern
-                        && strcmp((*ct_host->env.arena->node(n)).text2, "main") != 0)
+                        && !Str::eq(Str::from_char_str((*ct_host->env.arena->node(n)).text2), Str::from_char_str( "main")))
                         dstatic = 1;
                 }
                 1 if (*ct_host->env.arena->node(n)).d == 0
-                       && strcmp((*ct_host->env.arena->node(n)).text2, "main") != 0 => {
+                       && !Str::eq(Str::from_char_str((*ct_host->env.arena->node(n)).text2), Str::from_char_str( "main")) => {
                     dstatic = 1;
                 }
                 _ => { }
@@ -6451,8 +6451,8 @@ impl EmitFuncOps for EmitFunc {
                 int fi = ct_host->env.plan->abi_export(ai);
                 if (fi < 0) continue;
                 struct FnRegistry *w11_fns_146 = ct_host->env.sym->fns();
-                if (strcmp(w11_fns_146->fn_at(fi)->cname,
-                           (*ct_host->env.arena->node(n)).text2) == 0) {
+                if (Str::eq(Str::from_char_str(w11_fns_146->fn_at(fi)->cname), Str::from_char_str(
+                           (*ct_host->env.arena->node(n)).text2))) {
                     fputs("__attribute__((visibility(\"default\"))) ", ct_host->env.out);
                     break;
                 }
@@ -6716,7 +6716,7 @@ impl EmitFuncOps for EmitFunc {
                 && (*ct_host->env.arena->node(b)).text2[0]) {
                 int v = (*ct_host->env.arena->node(b)).a;
                 if (ct_host->modes.freestanding && *ct_host->modes.freestanding
-                    && strcmp(ct_host->alloc.alloc_m, "malloc") == 0)
+                    && Str::eq(Str::from_char_str(ct_host->alloc.alloc_m), Str::from_char_str( "malloc")))
                     return ct_host->fail_from(n,
                         "boxing needs a heap allocator; pass --alloc <malloc-symbol>,<free-symbol>");
                 ewns->slices.expr->emit_indent( ind);
@@ -7354,7 +7354,7 @@ impl EmitStmtMiscOps for EmitStmtMisc {
             fprintf(ct_host->env.out, ") { ct_%s_Drop_drop(", w11_adt_450->struct_at(si)->name);
             if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
             if (ct_host->modes.freestanding && *ct_host->modes.freestanding
-                && strcmp(ct_host->alloc.alloc_f, "free") == 0)
+                && Str::eq(Str::from_char_str(ct_host->alloc.alloc_f), Str::from_char_str( "free")))
                 return ct_host->fail_from(n,
                     "releasing needs a heap allocator; pass --alloc <malloc-symbol>,<free-symbol>");
             fprintf(ct_host->env.out, "); %s(", ct_host->alloc.alloc_f);
@@ -7372,7 +7372,7 @@ impl EmitStmtMiscOps for EmitStmtMisc {
         fputs("if (", ct_host->env.out);
         if (ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0) return -1;
         if (ct_host->modes.freestanding && *ct_host->modes.freestanding
-            && strcmp(ct_host->alloc.alloc_f, "free") == 0)
+            && Str::eq(Str::from_char_str(ct_host->alloc.alloc_f), Str::from_char_str( "free")))
             return ct_host->fail_from(n,
                 "releasing needs a heap allocator; pass --alloc <malloc-symbol>,<free-symbol>");
         fprintf(ct_host->env.out, ") { %s(", ct_host->alloc.alloc_f);
@@ -7469,8 +7469,8 @@ impl EmitStmtMiscOps for EmitStmtMisc {
             if ((*ct_host->env.arena->node(rn)).kind == N_BLOCK
                 && (*ct_host->env.arena->node(rn)).text4
                 && (*ct_host->env.arena->node(rn)).text3[0]
-                && strcmp((*ct_host->env.arena->node(rn)).text4,
-                          "_ct_template_format") == 0)
+                && Str::eq(Str::from_char_str((*ct_host->env.arena->node(rn)).text4), Str::from_char_str(
+                          "_ct_template_format")))
                 return 0;
         }
         /* a bare `expr into { … };` statement is the block alone: the
@@ -7704,8 +7704,8 @@ impl EmitMatchOps for EmitMatch {
         self_deref = ct_host->env.sym->ctx()->self_mode
             && (*ct_host->env.arena->node(n)).a >= 0
             && (*ct_host->env.arena->node((*ct_host->env.arena->node(n)).a)).kind == N_VAR
-            && strcmp((*ct_host->env.arena->node((*ct_host->env.arena->node(n)).a)).text2,
-                      "self") == 0;
+            && Str::eq(Str::from_char_str((*ct_host->env.arena->node((*ct_host->env.arena->node(n)).a)).text2), Str::from_char_str(
+                      "self"));
         ewns->slices.expr->emit_indent( ind);
         if (nonadt)
             fprintf(ct_host->env.out, "%s%s_ct_match%d __attribute__((unused)) = (",
@@ -8090,7 +8090,7 @@ impl EmitMatchOps for EmitMatch {
         if (!path) path = "";
         if (path[0] != '?') {
             match (1) {
-                1 if strcmp(path, "*") == 0 => { (*ct_host->env.arena->node(raw)).text = source::ct_internf( "(*_ct_match%d)", k); }
+                1 if Str::eq(Str::from_char_str(path), Str::from_char_str( "*")) => { (*ct_host->env.arena->node(raw)).text = source::ct_internf( "(*_ct_match%d)", k); }
                 1 if path[0] => { (*ct_host->env.arena->node(raw)).text = source::ct_internf( "_ct_match%d%s", k, path); }
                 _ => { (*ct_host->env.arena->node(raw)).text = source::ct_internf( "_ct_match%d", k); }
             }
@@ -8283,7 +8283,7 @@ impl EmitMatchOps for EmitMatch {
         self_deref = ct_host->env.sym->ctx()->self_mode
             && (*ct_host->env.arena->node(n)).a >= 0
             && (*ct_host->env.arena->node((*ct_host->env.arena->node(n)).a)).kind == N_VAR
-            && strcmp((*ct_host->env.arena->node((*ct_host->env.arena->node(n)).a)).text2, "self") == 0;
+            && Str::eq(Str::from_char_str((*ct_host->env.arena->node((*ct_host->env.arena->node(n)).a)).text2), Str::from_char_str( "self"));
         match (1) {
             1 if self_deref => { fputs("*(_self)", ct_host->env.out); }
             1 if ewns->slices.expr->emit_expr( (*ct_host->env.arena->node(n)).a) != 0 => { return -1; }
@@ -8291,13 +8291,13 @@ impl EmitMatchOps for EmitMatch {
         }
         if (ind >= 0) {
             fputs(");\n", ct_host->env.out);
-            if (rnorm[0] && strcmp(rnorm, "void") != 0) {
+            if (rnorm[0] && !Str::eq(Str::from_char_str(rnorm), Str::from_char_str( "void"))) {
                 ewns->slices.expr->emit_indent( ind);
                 fprintf(ct_host->env.out, "%s _ct_mres%d = (%s){0};\n", rnorm, k, rnorm);
             }
         } else {
             fputs("); ", ct_host->env.out);
-            if (rnorm[0] && strcmp(rnorm, "void") != 0)
+            if (rnorm[0] && !Str::eq(Str::from_char_str(rnorm), Str::from_char_str( "void")))
                 fprintf(ct_host->env.out, "%s _ct_mres%d = (%s){0}; ", rnorm, k, rnorm);
         }
         narm = 0;
@@ -8467,7 +8467,7 @@ impl EmitMatchOps for EmitMatch {
             if (out && cap > 0) source::TextNs::copy_into(out, cap, source::ct_scratch_fmt("_ct_mres%d", k));
             return 0;
         }
-        if (rnorm[0] && strcmp(rnorm, "void") != 0)
+        if (rnorm[0] && !Str::eq(Str::from_char_str(rnorm), Str::from_char_str( "void")))
             fprintf(ct_host->env.out, "_ct_mres%d; ", k);
         fputs("})", ct_host->env.out);
         return 0;
@@ -8605,7 +8605,7 @@ impl EmitRecipeOps for EmitRecipe {
                an empty tail emits nothing, not a dangling separator. A closure
                cannot be forwarded: the tail has no fixed slot for its two halves
                (D25-5). */
-            if (strcmp(arg, "...") == 0) {
+            if (Str::eq(Str::from_char_str(arg), Str::from_char_str( "..."))) {
                 int k, a;
                 for (k = b->nparams; (a = ewns->slices.recipe->map_actual_span( recv, args,
                                                           m->type_host, k, &hk)) >= 0; k++) {
@@ -8772,7 +8772,7 @@ impl EmitRecipeOps for EmitRecipe {
                 tok = source::InternNs::intern_len(tokstart, n);
                 if (!tok) return -1;
                 /* `sizeof p` -> `sizeof(TP)`: no evaluation */
-                if (strcmp(tok, "sizeof") == 0) {
+                if (Str::eq(Str::from_char_str(tok), Str::from_char_str( "sizeof"))) {
                     const char *q = s;
                     const char *nm;
                     int nn;
@@ -8948,14 +8948,14 @@ impl EmitClosureOps for EmitClosureHost {
                 struct Closure *oc = &ct_host->env.sym->scope()->closures[ct_host->closure.closure_ci - 1];
                 int found = 0;
                 for (j = 0; j < oc->ncap; j++)
-                    if (strcmp(oc->cap_name[j], c->cap_name[k]) == 0) found = 1;
+                    if (Str::eq(Str::from_char_str(oc->cap_name[j]), Str::from_char_str( c->cap_name[k]))) found = 1;
                 if (found) {
                     fprintf(ct_host->env.out, "_ct_cl_e->%s", c->cap_name[k]);
                     continue;
                 }
             }
             /* `self` has no C spelling of its own in an impl body */
-            if (ct_host->env.sym->ctx()->self_mode && strcmp(c->cap_name[k], "self") == 0)
+            if (ct_host->env.sym->ctx()->self_mode && Str::eq(Str::from_char_str(c->cap_name[k]), Str::from_char_str( "self")))
                 fputs("_self", ct_host->env.out);
             else
                 fputs(c->cap_name[k], ct_host->env.out);
@@ -9184,7 +9184,7 @@ impl EmitSupportOps for EmitSupport {
                 /* a TIR metadata copy is not part of the emitted body */
                 if ((*ct_host->env.arena->node(n)).kind == N_DEFER_RUN
                     && (*ct_host->env.arena->node(n)).aux >= 3) continue;
-                if ((*ct_host->env.arena->node(n)).kind == N_VAR && strcmp((*ct_host->env.arena->node(n)).text2, name) == 0)
+                if ((*ct_host->env.arena->node(n)).kind == N_VAR && Str::eq(Str::from_char_str((*ct_host->env.arena->node(n)).text2), Str::from_char_str( name)))
                     return 1;
                 if (ewns->slices.support->node_mentions( (*ct_host->env.arena->node(n)).a, name)) return 1;
                 if (ewns->slices.support->node_mentions( (*ct_host->env.arena->node(n)).b, name)) return 1;
@@ -9203,7 +9203,7 @@ impl EmitSupportOps for EmitSupport {
                  n = (*ct_host->env.arena->node(n)).next)
                 if ((*ct_host->env.arena->node(n)).kind == N_IMPL
                     && (*ct_host->env.arena->node(n)).aux == si
-                    && strcmp((*ct_host->env.arena->node(n)).text2, "Drop") == 0)
+                    && Str::eq(Str::from_char_str((*ct_host->env.arena->node(n)).text2), Str::from_char_str( "Drop")))
                     return 1;
             return 0;
         }
@@ -9263,7 +9263,7 @@ impl EmitSupportOps for EmitSupport {
         int i;
 
         for (i = ct_host->closure.nclvar - 1; i >= 0; i--)
-            if (strcmp(ct_host->closure.clvar[i], name) == 0) return ct_host->closure.clid[i];
+            if (Str::eq(Str::from_char_str(ct_host->closure.clvar[i]), Str::from_char_str( name))) return ct_host->closure.clid[i];
         return -1;
     }
     int em_expr_str(int n, int nk)
@@ -9306,7 +9306,7 @@ impl EmitSupportOps for EmitSupport {
         /* Phase 24: `$` is the index of the element being written. The cast
            is deliberate -- `((int)k)` keeps a `char` or an unsigned element
            printing exactly like a hand-written `(int)k` would. */
-        if (ct_host->closure.range_depth > 0 && strcmp((*ct_host->env.arena->node(n)).text2, "$") == 0) {
+        if (ct_host->closure.range_depth > 0 && Str::eq(Str::from_char_str((*ct_host->env.arena->node(n)).text2), Str::from_char_str( "$"))) {
             fprintf(ct_host->env.out, "((int)%d)", ct_host->closure.range_k);
             return 0;
         }
@@ -9316,13 +9316,13 @@ impl EmitSupportOps for EmitSupport {
         if (ci > 0) {
             struct Closure *cc = &ct_host->env.sym->scope()->closures[ci - 1];
             for (k = 0; k < cc->ncap; k++)
-                if (strcmp(cc->cap_name[k], (*ct_host->env.arena->node(n)).text2) == 0) {
+                if (Str::eq(Str::from_char_str(cc->cap_name[k]), Str::from_char_str( (*ct_host->env.arena->node(n)).text2))) {
                     fprintf(ct_host->env.out, "_ct_cl_e->%s", (*ct_host->env.arena->node(n)).text2);
                     return 0;
                 }
         }
         match (1) {
-            1 if ct_host->env.sym->ctx()->self_mode && strcmp((*ct_host->env.arena->node(n)).text2, "self") == 0 => {
+            1 if ct_host->env.sym->ctx()->self_mode && Str::eq(Str::from_char_str((*ct_host->env.arena->node(n)).text2), Str::from_char_str( "self")) => {
                 fputs("_self", ct_host->env.out);
             }
             1 if (*ct_host->env.arena->node(n)).aux == 2
@@ -9346,7 +9346,7 @@ impl EmitSupportOps for EmitSupport {
                    the name is not the function. */
                 if (vfi >= 0
                     && !w11_fns_141->fn_at(vfi)->is_extern
-                    && strcmp(w11_fns_141->fn_at(vfi)->cname, "main") != 0
+                    && !Str::eq(Str::from_char_str(w11_fns_141->fn_at(vfi)->cname), Str::from_char_str( "main"))
                     && w11_ctx_423->var_type_text(vn) == 0)
                     vn = EmitName::export_name(vn);
                 fputs(vn, ct_host->env.out);

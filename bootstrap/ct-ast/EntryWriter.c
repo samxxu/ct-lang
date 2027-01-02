@@ -435,7 +435,7 @@ static int ct_emit_EntryWriter_emit_EntryLayerOps_ee_io_header_mask(void *self, 
         if (h == 0)         {
             continue;
         }
-        if (strcmp(h, "stdio.h") == 0)         {
+        if (ct_Str_eq(ct_Str_from_char_str(h), ct_Str_from_char_str("stdio.h")))         {
             mask |= 1;
         }
         else         {
@@ -671,10 +671,10 @@ static int ct_emit_EntryWriter_emit_EntryLayerOps_ct_type_string_value(void *sel
         return 0;
     }
     b = ct_emit_EntryText_layout_base(type);
-    if (strcmp(b, "String") == 0)     {
+    if (ct_Str_eq(ct_Str_from_char_str(b), ct_Str_from_char_str("String")))     {
         return 1;
     }
-    if (strcmp(b, "U16String") == 0)     {
+    if (ct_Str_eq(ct_Str_from_char_str(b), ct_Str_from_char_str("U16String")))     {
         return 2;
     }
     struct symbols_AdtTable * _ct_tmp1217 = ct_symbols_Symbols_adt(_self->sym);
@@ -986,7 +986,7 @@ static int ct_emit_EntryWriter_emit_EntryLayerOps_ct_inst_elem_foreign(void *sel
     if (ct_emit_EmitQueryNs_is_builtin_Box(_self->sym, ins[ii].name))     {
         return 1;
     }
-    if ((((((strcmp(ins[ii].tmpl, "Vec") != 0) && (strcmp(ins[ii].tmpl, "Map") != 0)) && (strcmp(ins[ii].tmpl, "MapEntry") != 0)) && (strcmp(ins[ii].tmpl, "Option") != 0)) && (strcmp(ins[ii].tmpl, "Result") != 0)))     {
+    if ((((((!ct_Str_eq(ct_Str_from_char_str(ins[ii].tmpl), ct_Str_from_char_str("Vec"))) && (!ct_Str_eq(ct_Str_from_char_str(ins[ii].tmpl), ct_Str_from_char_str("Map")))) && (!ct_Str_eq(ct_Str_from_char_str(ins[ii].tmpl), ct_Str_from_char_str("MapEntry")))) && (!ct_Str_eq(ct_Str_from_char_str(ins[ii].tmpl), ct_Str_from_char_str("Option")))) && (!ct_Str_eq(ct_Str_from_char_str(ins[ii].tmpl), ct_Str_from_char_str("Result")))))     {
         return 0;
     }
     tmpl = ins[ii].tmpl_row;
@@ -994,7 +994,7 @@ static int ct_emit_EntryWriter_emit_EntryLayerOps_ct_inst_elem_foreign(void *sel
         return 0;
     }
     e1 = ct_Vec_char_p_get(&ins[ii].ctype, 0);
-    e2 = ((((strcmp(ins[ii].tmpl, "Map") == 0) || (strcmp(ins[ii].tmpl, "MapEntry") == 0)) && (ins[ii].nargs > 1)) ? ct_Vec_char_p_get(&ins[ii].ctype, 1) : 0);
+    e2 = (((ct_Str_eq(ct_Str_from_char_str(ins[ii].tmpl), ct_Str_from_char_str("Map")) || ct_Str_eq(ct_Str_from_char_str(ins[ii].tmpl), ct_Str_from_char_str("MapEntry"))) && (ins[ii].nargs > 1)) ? ct_Vec_char_p_get(&ins[ii].ctype, 1) : 0);
     if (ct_emit_EntryMap_elem_foreign(e1, tmpl))     {
         return 1;
     }
@@ -1100,7 +1100,7 @@ static int ct_emit_EntryWriter_emit_EntryShellOps_ct_shell_add_layer_headers(voi
                 continue;
             }
             base = ct_Vec_program__Unit_at(_self->program->unit_table.units, _self->__emit_entrylayerops_vptr->ee_layer_unit(_self, i))->base;
-            if (ct_emit_EntryMap_shell_inc(unit, pos, ct_source_ct_scratch_fmt("#include \"%s.h\"", ((strcmp(base, "String") == 0) ? "String_" : base))) != 0)             {
+            if (ct_emit_EntryMap_shell_inc(unit, pos, ct_source_ct_scratch_fmt("#include \"%s.h\"", (ct_Str_eq(ct_Str_from_char_str(base), ct_Str_from_char_str("String")) ? "String_" : base))) != 0)             {
                 return 1;
             }
         }
@@ -1121,7 +1121,7 @@ static int ct_emit_EntryWriter_emit_EntryShellOps_ct_shell_add_layer_headers(voi
                 continue;
             }
             base = ct_Vec_program__Unit_at(_self->program->unit_table.units, bu)->base;
-            if (ct_emit_EntryMap_shell_inc(unit, pos, ct_source_ct_scratch_fmt("#include \"%s.h\"", ((strcmp(base, "String") == 0) ? "String_" : base))) != 0)             {
+            if (ct_emit_EntryMap_shell_inc(unit, pos, ct_source_ct_scratch_fmt("#include \"%s.h\"", (ct_Str_eq(ct_Str_from_char_str(base), ct_Str_from_char_str("String")) ? "String_" : base))) != 0)             {
                 return 1;
             }
         }
@@ -1137,7 +1137,7 @@ static int ct_emit_EntryWriter_emit_EntryShellOps_ct_shell_add_layer_headers(voi
                 continue;
             }
             base = ct_Vec_program__Unit_at(_self->program->unit_table.units, bu)->base;
-            if (ct_emit_EntryMap_shell_inc(unit, pos, ct_source_ct_scratch_fmt("#include \"%s.h\"", ((strcmp(base, "String") == 0) ? "String_" : base))) != 0)             {
+            if (ct_emit_EntryMap_shell_inc(unit, pos, ct_source_ct_scratch_fmt("#include \"%s.h\"", (ct_Str_eq(ct_Str_from_char_str(base), ct_Str_from_char_str("String")) ? "String_" : base))) != 0)             {
                 return 1;
             }
         }
@@ -1165,7 +1165,7 @@ static int ct_emit_EntryWriter_emit_EntryShellOps_ct_shell_plan_add_includes(voi
             return 1;
         }
         if (uu->is_hdr)         {
-            if (ct_emit_EntryMap_shell_inc(unit, LINC_C_POST, ct_source_ct_scratch_fmt("#include \"%s.h\"", ((strcmp(uu->base, "String") == 0) ? "String_" : uu->base))) != 0)             {
+            if (ct_emit_EntryMap_shell_inc(unit, LINC_C_POST, ct_source_ct_scratch_fmt("#include \"%s.h\"", (ct_Str_eq(ct_Str_from_char_str(uu->base), ct_Str_from_char_str("String")) ? "String_" : uu->base))) != 0)             {
                 return 1;
             }
         }
@@ -1173,7 +1173,7 @@ static int ct_emit_EntryWriter_emit_EntryShellOps_ct_shell_plan_add_includes(voi
             if (ct_Vec_program__Unit_at(_self->program->unit_table.units, ct_Vec_int_get(&uu->depu, i))->is_map)             {
                 continue;
             }
-            if (ct_emit_EntryMap_shell_inc(unit, LINC_C_POST, ct_source_ct_scratch_fmt("#include \"%s.h\"", ((strcmp(ct_Vec_program__Unit_at(_self->program->unit_table.units, ct_Vec_int_get(&uu->depu, i))->base, "String") == 0) ? "String_" : ct_Vec_program__Unit_at(_self->program->unit_table.units, ct_Vec_int_get(&uu->depu, i))->base))) != 0)             {
+            if (ct_emit_EntryMap_shell_inc(unit, LINC_C_POST, ct_source_ct_scratch_fmt("#include \"%s.h\"", (ct_Str_eq(ct_Str_from_char_str(ct_Vec_program__Unit_at(_self->program->unit_table.units, ct_Vec_int_get(&uu->depu, i))->base), ct_Str_from_char_str("String")) ? "String_" : ct_Vec_program__Unit_at(_self->program->unit_table.units, ct_Vec_int_get(&uu->depu, i))->base))) != 0)             {
                 return 1;
             }
         }
@@ -1208,7 +1208,7 @@ static int ct_emit_EntryWriter_emit_EntryShellOps_ct_shell_plan_add_includes(voi
             if ((*ct_ast_Arena_node(ar, n)).kind != N_PP)             {
                 continue;
             }
-            if (strcmp((*ct_ast_Arena_node(ar, n)).text, shimline) == 0)             {
+            if (ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(ar, n)).text), ct_Str_from_char_str(shimline)))             {
                 dup = 1;
                 break;
             }
@@ -1224,7 +1224,7 @@ static int ct_emit_EntryWriter_emit_EntryShellOps_ct_shell_plan_add_includes(voi
         if (ct_Vec_program__Unit_at(_self->program->unit_table.units, ct_Vec_int_get(&uu->depu, i))->is_map)         {
             continue;
         }
-        if (ct_emit_EntryMap_shell_inc(unit, LINC_H_POST, ct_source_ct_scratch_fmt("#include \"%s.h\"", ((strcmp(ct_Vec_program__Unit_at(_self->program->unit_table.units, ct_Vec_int_get(&uu->depu, i))->base, "String") == 0) ? "String_" : ct_Vec_program__Unit_at(_self->program->unit_table.units, ct_Vec_int_get(&uu->depu, i))->base))) != 0)         {
+        if (ct_emit_EntryMap_shell_inc(unit, LINC_H_POST, ct_source_ct_scratch_fmt("#include \"%s.h\"", (ct_Str_eq(ct_Str_from_char_str(ct_Vec_program__Unit_at(_self->program->unit_table.units, ct_Vec_int_get(&uu->depu, i))->base), ct_Str_from_char_str("String")) ? "String_" : ct_Vec_program__Unit_at(_self->program->unit_table.units, ct_Vec_int_get(&uu->depu, i))->base))) != 0)         {
             return 1;
         }
     }
@@ -1319,7 +1319,7 @@ static int ct_emit_EntryWriter_emit_EntryShellOps_ct_plan_hdr_insts(void *self, 
             }
         }
     }
-    if (((strcmp(ins[ii].tmpl, "Map") == 0) && (ins[ii].nargs > 1)))     {
+    if ((ct_Str_eq(ct_Str_from_char_str(ins[ii].tmpl), ct_Str_from_char_str("Map")) && (ins[ii].nargs > 1)))     {
         const char * enc = ct_symbols_TypeInstNs_inst_encode_text("MapEntry", ins[ii].nargs, ct_Vec_char_p_at(&ins[ii].carg, 0));
         int mi = (-1);
         if (enc)         {
@@ -1378,7 +1378,7 @@ static int ct_emit_EntryWriter_emit_EntryShellOps_ct_decl_is_pub(void *self, int
     struct emit_EntryWriter *_self = self;
     int n;
     for (n = 0; n < ct_ast_Arena_nnode(_self->arena); n++)     {
-        if (((((*ct_ast_Arena_node(_self->arena, n)).kind == kind) && ((*ct_ast_Arena_node(_self->arena, n)).d == 1)) && (strcmp((*ct_ast_Arena_node(_self->arena, n)).text2, name) == 0)))         {
+        if (((((*ct_ast_Arena_node(_self->arena, n)).kind == kind) && ((*ct_ast_Arena_node(_self->arena, n)).d == 1)) && ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(_self->arena, n)).text2), ct_Str_from_char_str(name))))         {
             return 1;
         }
     }
@@ -1469,7 +1469,7 @@ static int ct_emit_EntryWriter_emit_EntryShellOps_ct_shell_plan_add_protos(void 
 static int ct_emit_EntryWriter_emit_EntryShellOps_ct_vtable_exported(void *self, int si, const char * tname) {
     struct emit_EntryWriter *_self = self;
     int t;
-    if (((strcmp(tname, "Drop") == 0) || (strcmp(tname, "Handback") == 0)))     {
+    if ((ct_Str_eq(ct_Str_from_char_str(tname), ct_Str_from_char_str("Drop")) || ct_Str_eq(ct_Str_from_char_str(tname), ct_Str_from_char_str("Handback"))))     {
         return 0;
     }
     struct symbols_AliasTable * w11_aliases_604 = ct_symbols_Symbols_aliases(_self->sym)->table;
@@ -1528,7 +1528,7 @@ static int ct_emit_EntryWriter_emit_EntryShellOps_ct_unit_has_drop_impl(void *se
         return 0;
     }
     for (n = (*ct_ast_Arena_node(_self->arena, ct_Vec_program__Unit_at(_self->program->unit_table.units, u)->prog)).a; n >= 0; n = (*ct_ast_Arena_node(_self->arena, n)).next)     {
-        if (((((*ct_ast_Arena_node(_self->arena, n)).kind == N_IMPL) && ((*ct_ast_Arena_node(_self->arena, n)).aux == si)) && (strcmp((*ct_ast_Arena_node(_self->arena, n)).text2, "Drop") == 0)))         {
+        if (((((*ct_ast_Arena_node(_self->arena, n)).kind == N_IMPL) && ((*ct_ast_Arena_node(_self->arena, n)).aux == si)) && ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(_self->arena, n)).text2), ct_Str_from_char_str("Drop"))))         {
             return 1;
         }
     }
@@ -1649,7 +1649,7 @@ static int ct_emit_EntryWriter_emit_EntrySurfaceOps_ct_shell_plan_add_surface(vo
             continue;
         }
         tname = (*ct_ast_Arena_node(_self->arena, n)).text2;
-        if (((strcmp(tname, "Drop") == 0) || (strcmp(tname, "Handback") == 0)))         {
+        if ((ct_Str_eq(ct_Str_from_char_str(tname), ct_Str_from_char_str("Drop")) || ct_Str_eq(ct_Str_from_char_str(tname), ct_Str_from_char_str("Handback"))))         {
             continue;
         }
         if (_self->plan->__lir_lmoduleplanops_vptr->shell_add_stage(_self->plan, LPS_VTBLFWD, unit, si, _self->__emit_entryshellops_vptr->ct_vtable_exported(_self, si, tname), 0, tname) != 0)         {
@@ -1867,7 +1867,7 @@ static int ct_emit_EntryWriter_emit_EntrySurfaceOps_ct_shell_plan_add_program(vo
             if (aux)             {
                 int dup = 0;
                 for (pi = 0; pi < npseen; pi++)                 {
-                    if (strcmp(pseen[pi], t) == 0)                     {
+                    if (ct_Str_eq(ct_Str_from_char_str(pseen[pi]), ct_Str_from_char_str(t)))                     {
                         dup = 1;
                         break;
                     }
@@ -1988,7 +1988,7 @@ static int ct_emit_EntryWriter_emit_EntrySurfaceOps_ct_shell_plan_add_program(vo
             }
             if (w11_adt_623->__symbols_structops_vptr->struct_at(w11_adt_623, si)->has_drop_impl)             {
                 for (n = (*ct_ast_Arena_node(ar, ct_Vec_program__Unit_at(_self->program->unit_table.units, unit)->prog)).a; n >= 0; n = (*ct_ast_Arena_node(ar, n)).next)                 {
-                    if (((((*ct_ast_Arena_node(ar, n)).kind == N_IMPL) && ((*ct_ast_Arena_node(ar, n)).aux == si)) && (strcmp((*ct_ast_Arena_node(ar, n)).text2, "Drop") == 0)))                     {
+                    if (((((*ct_ast_Arena_node(ar, n)).kind == N_IMPL) && ((*ct_ast_Arena_node(ar, n)).aux == si)) && ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(ar, n)).text2), ct_Str_from_char_str("Drop"))))                     {
                         has_body = 1;
                         break;
                     }
@@ -2286,7 +2286,7 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_model_plan_build(void *self,
         if (skip)         {
             continue;
         }
-        if ((((((((strcmp((*ct_ast_Arena_node(_self->arena, n)).text2, "Buf") == 0) || (strcmp((*ct_ast_Arena_node(_self->arena, n)).text2, "Vec") == 0)) || (strcmp((*ct_ast_Arena_node(_self->arena, n)).text2, "Map") == 0)) || (strcmp((*ct_ast_Arena_node(_self->arena, n)).text2, "MapEntry") == 0)) || (strcmp((*ct_ast_Arena_node(_self->arena, n)).text2, "Option") == 0)) || (strcmp((*ct_ast_Arena_node(_self->arena, n)).text2, "Result") == 0)) || (strcmp((*ct_ast_Arena_node(_self->arena, n)).text2, "Str") == 0)))         {
+        if (((((((ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(_self->arena, n)).text2), ct_Str_from_char_str("Buf")) || ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(_self->arena, n)).text2), ct_Str_from_char_str("Vec"))) || ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(_self->arena, n)).text2), ct_Str_from_char_str("Map"))) || ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(_self->arena, n)).text2), ct_Str_from_char_str("MapEntry"))) || ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(_self->arena, n)).text2), ct_Str_from_char_str("Option"))) || ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(_self->arena, n)).text2), ct_Str_from_char_str("Result"))) || ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(_self->arena, n)).text2), ct_Str_from_char_str("Str"))))         {
             continue;
         }
         parent = ct_lir_LModule_lmod_map_plan_count();
@@ -2451,7 +2451,7 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_spell_plan_add_mappro(void *
             const char * shim = ct_source_ct_scratch_fmt("#include \"%s.shim.h\"", ct_Vec_program__Unit_at(_self->program->unit_table.units, d)->base);
             dup = 0;
             for (i = 0; i < ct_Vec_char_p_len(&seen); i++)             {
-                if (strcmp(ct_Vec_char_p_get(&seen, i), shim) == 0)                 {
+                if (ct_Str_eq(ct_Str_from_char_str(ct_Vec_char_p_get(&seen, i)), ct_Str_from_char_str(shim)))                 {
                     dup = 1;
                 }
             }
@@ -2484,15 +2484,15 @@ static int ct_emit_EntryWriter_emit_EntryPlanOps_ct_spell_plan_add_mappro(void *
                 continue;
             }
             t = (*ct_ast_Arena_node(_self->arena, n)).text;
-            if (((io_mask & 1) && (strcmp(t, "#include <stdio.h>") == 0)))             {
+            if (((io_mask & 1) && ct_Str_eq(ct_Str_from_char_str(t), ct_Str_from_char_str("#include <stdio.h>"))))             {
                 continue;
             }
-            if (((io_mask & 2) && (strcmp(t, "#include <wchar.h>") == 0)))             {
+            if (((io_mask & 2) && ct_Str_eq(ct_Str_from_char_str(t), ct_Str_from_char_str("#include <wchar.h>"))))             {
                 continue;
             }
             dup = 0;
             for (i = 0; i < ct_Vec_char_p_len(&seen); i++)             {
-                if (strcmp(ct_Vec_char_p_get(&seen, i), t) == 0)                 {
+                if (ct_Str_eq(ct_Str_from_char_str(ct_Vec_char_p_get(&seen, i)), ct_Str_from_char_str(t)))                 {
                     dup = 1;
                 }
             }
@@ -2790,12 +2790,12 @@ const char * ct_emit_EntryMap_io_header_for(const char * name) {
     };
     int i;
     for (i = 0; i < 13; i++)     {
-        if (strcmp(name, stdio_fns[i]) == 0)         {
+        if (ct_Str_eq(ct_Str_from_char_str(name), ct_Str_from_char_str(stdio_fns[i])))         {
             return "stdio.h";
         }
     }
     for (i = 0; i < 6; i++)     {
-        if (strcmp(name, wchar_fns[i]) == 0)         {
+        if (ct_Str_eq(ct_Str_from_char_str(name), ct_Str_from_char_str(wchar_fns[i])))         {
             return "wchar.h";
         }
     }

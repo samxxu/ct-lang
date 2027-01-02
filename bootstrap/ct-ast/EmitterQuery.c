@@ -44,7 +44,7 @@ int ct_emit_EmitQueryNs_needs_handle_guard(const char * prefix) {
 int ct_emit_EmitQueryNs_writes(struct ast_Arena * arena, int node, const char * name) {
     int m;
     for (m = (*ct_ast_Arena_node(arena, node)).a; m >= 0; m = (*ct_ast_Arena_node(arena, m)).next)     {
-        if (strcmp((*ct_ast_Arena_node(arena, m)).text2, name) == 0)         {
+        if (ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(arena, m)).text2), ct_Str_from_char_str(name)))         {
             return 1;
         }
     }
@@ -55,7 +55,7 @@ int ct_emit_EmitQueryNs_writes(struct ast_Arena * arena, int node, const char * 
 int ct_emit_EmitQueryNs_exists_anywhere(struct ast_Arena * arena, int si, const char * tname) {
     int n;
     for (n = 0; n < ct_ast_Arena_nnode(arena); n++)     {
-        if (((((*ct_ast_Arena_node(arena, n)).kind == N_IMPL) && ((*ct_ast_Arena_node(arena, n)).aux == si)) && (strcmp((*ct_ast_Arena_node(arena, n)).text2, tname) == 0)))         {
+        if (((((*ct_ast_Arena_node(arena, n)).kind == N_IMPL) && ((*ct_ast_Arena_node(arena, n)).aux == si)) && ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(arena, n)).text2), ct_Str_from_char_str(tname))))         {
             return 1;
         }
     }
@@ -95,12 +95,12 @@ const char * ct_emit_EmitQueryNs_missing_field_text(struct ast_Arena * arena, in
         d = (*ct_ast_Arena_node(arena, cur)).d;
         if ((((*ct_ast_Arena_node(arena, cur)).kind == N_ARROW) && (a >= 0)))         {
             int r = a;
-            if ((((*ct_ast_Arena_node(arena, r)).kind == N_VAR) && (strcmp((*ct_ast_Arena_node(arena, r)).text2, "self") == 0)))             {
+            if ((((*ct_ast_Arena_node(arena, r)).kind == N_VAR) && ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(arena, r)).text2), ct_Str_from_char_str("self"))))             {
                 int fi;
                 int found = 0;
                 struct symbols_AdtTable * w11_adt_511 = ct_symbols_Symbols_adt(sym);
                 for (fi = 0; fi < w11_adt_511->__symbols_structops_vptr->struct_at(w11_adt_511, si)->nfields; fi++)                 {
-                    if (strcmp(w11_adt_511->__symbols_structops_vptr->struct_field_at(w11_adt_511, si, fi)->name, (*ct_ast_Arena_node(arena, cur)).text2) == 0)                     {
+                    if (ct_Str_eq(ct_Str_from_char_str(w11_adt_511->__symbols_structops_vptr->struct_field_at(w11_adt_511, si, fi)->name), ct_Str_from_char_str((*ct_ast_Arena_node(arena, cur)).text2)))                     {
                         found = 1;
                     }
                 }
@@ -134,7 +134,7 @@ const char * ct_emit_EmitQueryNs_missing_field_text(struct ast_Arena * arena, in
 int ct_emit_EmitQueryNs_param_index(struct program_MapBind * b, const char * name) {
     int i;
     for (i = 0; i < b->nparams; i++)     {
-        if (strcmp(ct_Vec_char_p_get(&b->params, i), name) == 0)         {
+        if (ct_Str_eq(ct_Str_from_char_str(ct_Vec_char_p_get(&b->params, i)), ct_Str_from_char_str(name)))         {
             return i;
         }
     }
@@ -171,7 +171,7 @@ int ct_emit_EmitQueryNs_is_builtin_Box(struct symbols_Symbols * sym, const char 
     if (((ti < 0) || (!tps)))     {
         return 0;
     }
-    return (((ti < ct_symbols_Symbols_adt(sym)->builtin_tmpl_hi) && (tps[ti].name != 0)) && (strcmp(tps[ti].name, "Box") == 0));
+    return (((ti < ct_symbols_Symbols_adt(sym)->builtin_tmpl_hi) && (tps[ti].name != 0)) && ct_Str_eq(ct_Str_from_char_str(tps[ti].name), ct_Str_from_char_str("Box")));
 }
 
 /* selfhost/ct-ast/emit/EmitterQuery.type.ct:144 */
@@ -184,7 +184,7 @@ int ct_emit_EmitQueryNs_impl_score(struct symbols_StructImpl * im, int ki) {
     for (i = 0; i < im[ki].nargs; i++)     {
         tp = 0;
         for (j = 0; j < im[ki].ntparams; j++)         {
-            if ((ct_Vec_char_p_get(&im[ki].tparam, j) && (strcmp(ct_Vec_char_p_get(&im[ki].pat, i), ct_Vec_char_p_get(&im[ki].tparam, j)) == 0)))             {
+            if ((ct_Vec_char_p_get(&im[ki].tparam, j) && ct_Str_eq(ct_Str_from_char_str(ct_Vec_char_p_get(&im[ki].pat, i)), ct_Str_from_char_str(ct_Vec_char_p_get(&im[ki].tparam, j)))))             {
                 tp = 1;
             }
         }

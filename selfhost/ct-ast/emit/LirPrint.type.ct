@@ -563,7 +563,7 @@ methods LirPrinter {
     for (i = 0; i < l->nfuncs; i++) {
         struct Lfunc *f = &l->funcs[i];
         if (!f->ok) continue;
-        if (!f->seam || strcmp(f->seam, name) != 0) continue;
+        if (!f->seam || !Str::eq(Str::from_char_str(f->seam), Str::from_char_str( name))) continue;
         /* The two walkers number `_ct_*N` from one module-wide counter. A
            generated product between two bodies (an instance body, a vtable
            initialiser) moves the emitter's counter and not the lowering's,
@@ -1504,7 +1504,7 @@ impl LirExprLeafOps for LirExprLeaf {
                     if (e->nkids > 0) {
                         struct Lexpr *r = &w->cursor.l->exprs[e->kids[0] - 1];
                         if (r->kind == LE_NAME && r->text
-                            && strcmp(r->text, "_self") == 0)
+                            && Str::eq(Str::from_char_str(r->text), Str::from_char_str( "_self")))
                             no_amp = 1;
                     }
                     if (!no_amp) fputs("&", w->cursor.out);
@@ -1618,7 +1618,7 @@ impl LirExprLeafOps for LirExprLeaf {
                 if (!no_amp && e->nkids > 0) {
                     struct Lexpr *r = &w->cursor.l->exprs[e->kids[0] - 1];
                     if (r->kind == LE_NAME && r->text
-                        && strcmp(r->text, "_self") == 0)
+                        && Str::eq(Str::from_char_str(r->text), Str::from_char_str( "_self")))
                         no_amp = 1;
                 }
                 if (!no_amp) fputs("&", w->cursor.out);
@@ -1754,7 +1754,7 @@ impl LirExprLeafOps for LirExprLeaf {
                 int fi;
                 for (fi = 0; fi < w->cursor.l->nfuncs; fi++)
                     if (w->cursor.l->funcs[fi].cname
-                        && strcmp(w->cursor.l->funcs[fi].cname, cn) == 0) {
+                        && Str::eq(Str::from_char_str(w->cursor.l->funcs[fi].cname), Str::from_char_str( cn))) {
                         cn = lir::LwExprNs::lw_export_c_name(cn);
                         break;
                     }
@@ -2515,7 +2515,7 @@ impl LirStmtArmOps for LirStmtArm {
                             : (s->body.u.MatchBind.b.aux == 2 ? "U16String" : "String"));
             if (path[0] == '?') {
                 if (self->p->cond.or_bind(m, path + 1, s->body.u.MatchBind.b.text, w->cursor.out) != 0) return -1;
-            } else if (strcmp(path, "*") == 0) {
+            } else if (Str::eq(Str::from_char_str(path), Str::from_char_str( "*"))) {
                 fprintf(w->cursor.out, "(*%s)", m);
             } else {
                 fprintf(w->cursor.out, "%s%s", m, path);

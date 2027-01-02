@@ -613,6 +613,7 @@ static void Result_char_p_int__elem2_release(int *e);
 
 struct Str ct_str_view(const char *, int);
 
+int ct_str_compare(struct Str, struct Str);
 struct Str ct_Str_from_char_str(const char * p);
 
 int ct_Str_eq(struct Str a, struct Str b);
@@ -1261,6 +1262,9 @@ struct Str ct_str_view(const char * p, int len) {
     return v;
 }
 
+int ct_str_compare(struct Str a, struct Str b) {
+    return ct_str_compare_n(a.ptr, a.len, b.ptr, b.len);
+}
 static inline __attribute__((unused)) int _ct_atomic_load_int(_Atomic(int) *p) {
     return __atomic_load_n((int *)p, __ATOMIC_SEQ_CST);
 }

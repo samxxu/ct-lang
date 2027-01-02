@@ -49,7 +49,7 @@ methods EmitQueryNs {
     {
     int m;
     for (m = (*arena->node(node)).a; m >= 0; m = (*arena->node(m)).next)
-        if (strcmp((*arena->node(m)).text2, name) == 0) return 1;
+        if (Str::eq(Str::from_char_str((*arena->node(m)).text2), Str::from_char_str( name))) return 1;
     return 0;
 }
 
@@ -58,7 +58,7 @@ methods EmitQueryNs {
     int n;
     for (n = 0; n < arena->nnode(); n++)
         if ((*arena->node(n)).kind == N_IMPL && (*arena->node(n)).aux == si
-            && strcmp((*arena->node(n)).text2, tname) == 0) return 1;
+            && Str::eq(Str::from_char_str((*arena->node(n)).text2), Str::from_char_str( tname))) return 1;
     return 0;
 }
 
@@ -88,12 +88,12 @@ methods EmitQueryNs {
             if ((*arena->node(cur)).kind == N_ARROW && a >= 0) {
                 int r = a;
                 if ((*arena->node(r)).kind == N_VAR
-                    && strcmp((*arena->node(r)).text2, "self") == 0) {
+                    && Str::eq(Str::from_char_str((*arena->node(r)).text2), Str::from_char_str( "self"))) {
                     int fi, found = 0;
                     struct AdtTable *w11_adt_511 = sym->adt();
                     for (fi = 0; fi < w11_adt_511->struct_at(si)->nfields; fi++)
-                        if (strcmp(w11_adt_511->struct_field_at(si, fi)->name,
-                                   (*arena->node(cur)).text2) == 0) found = 1;
+                        if (Str::eq(Str::from_char_str(w11_adt_511->struct_field_at(si, fi)->name), Str::from_char_str(
+                                   (*arena->node(cur)).text2))) found = 1;
                     if (!found) { hit = (*arena->node(cur)).text2; break; }
                 }
             }
@@ -113,7 +113,7 @@ methods EmitQueryNs {
     {
     int i;
     for (i = 0; i < b->nparams; i++)
-        if (strcmp(b->params.get(i), name) == 0) return i;
+        if (Str::eq(Str::from_char_str(b->params.get(i)), Str::from_char_str( name))) return i;
     return -1;
 }
 
@@ -138,7 +138,7 @@ methods EmitQueryNs {
        spelling, says whether this is the built-in Box template; the name check
        keeps the predicate about `Box` and not every built-in template. */
     return ti < sym->adt()->builtin_tmpl_hi
-        && tps[ti].name != 0 && strcmp(tps[ti].name, "Box") == 0;
+        && tps[ti].name != 0 && Str::eq(Str::from_char_str(tps[ti].name), Str::from_char_str( "Box"));
 }
 
     pub static int impl_score(struct StructImpl *im, int ki)
@@ -148,7 +148,7 @@ methods EmitQueryNs {
     for (i = 0; i < im[ki].nargs; i++) {
         tp = 0;
         for (j = 0; j < im[ki].ntparams; j++)
-            if (im[ki].tparam.get(j) && strcmp(im[ki].pat.get(i), im[ki].tparam.get(j)) == 0) tp = 1;
+            if (im[ki].tparam.get(j) && Str::eq(Str::from_char_str(im[ki].pat.get(i)), Str::from_char_str( im[ki].tparam.get(j)))) tp = 1;
         if (!tp) s++;
     }
     return s;

@@ -241,10 +241,10 @@ static int ct_emit_Emitter_emit_EmitOps_emit_program(void *self, int prog) {
                     continue;
                 }
                 t = _self->env.plan->__lir_lmoduleplanops_vptr->row_text(_self->env.plan, r);
-                if (((_self->modes.io_mask & 1) && (strcmp(t, "#include <stdio.h>") == 0)))                 {
+                if (((_self->modes.io_mask & 1) && ct_Str_eq(ct_Str_from_char_str(t), ct_Str_from_char_str("#include <stdio.h>"))))                 {
                     continue;
                 }
-                if (((_self->modes.io_mask & 2) && (strcmp(t, "#include <wchar.h>") == 0)))                 {
+                if (((_self->modes.io_mask & 2) && ct_Str_eq(ct_Str_from_char_str(t), ct_Str_from_char_str("#include <wchar.h>"))))                 {
                     continue;
                 }
                 fprintf(_self->env.out, "%s\n", t);

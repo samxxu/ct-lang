@@ -262,7 +262,7 @@ impl ShellWriterOps for ShellWriter {
                C unit stays `String.c` (the acceptance name); only its header is
                `String_.h`, so libc's `string.h` is always the real one. */
             {
-                const char *hb = strcmp(self->ctx->host->view.units[u].base, "String") == 0
+                const char *hb = Str::eq(Str::from_char_str(self->ctx->host->view.units[u].base), Str::from_char_str( "String"))
                                  ? "String_" : self->ctx->host->view.units[u].base;
                 path = source::ct_scratch_fmt("%s/%s.h", *self->ctx->host->abi.outdir, hb);
                 if (self->ctx->host->header_guard( hb, &guard) != 0) return self->wfail("cannot form the header guard");
@@ -360,9 +360,9 @@ impl ShellWriterOps for ShellWriter {
                     || self->ctx->plan->row_unit(r) != u) continue;
                 t = self->ctx->plan->row_text(r);
                 if ((self->ctx->host->modes.io_mask & 1)
-                    && strcmp(t, "#include <stdio.h>") == 0) continue;
+                    && Str::eq(Str::from_char_str(t), Str::from_char_str( "#include <stdio.h>"))) continue;
                 if ((self->ctx->host->modes.io_mask & 2)
-                    && strcmp(t, "#include <wchar.h>") == 0) continue;
+                    && Str::eq(Str::from_char_str(t), Str::from_char_str( "#include <wchar.h>"))) continue;
                 fprintf(self->ctx->host->env.out, "%s\n", t);
             }
         }
@@ -546,7 +546,7 @@ impl ShellWriterOps for ShellWriter {
         for (r = 0; r < nr; r++)
             if (self->ctx->plan->row_kind(r) == LPS_PP
                 && self->ctx->plan->row_unit(r) == self->ctx->host->view.cur_unit
-                && strcmp(self->ctx->plan->row_text(r), line) == 0)
+                && Str::eq(Str::from_char_str(self->ctx->plan->row_text(r)), Str::from_char_str( line)))
                 return 1;
         return 0;
     }
@@ -891,7 +891,7 @@ impl ShellHeaderOps for ShellWriter {
             if (jj >= 0 && jj != ii) {
                 const char *iname = self->header_inst_display_at(jj, depth + 1);
                 const char *sp;
-                if (!iname || !iname[0] || strcmp(iname, ins[jj].name) == 0)
+                if (!iname || !iname[0] || Str::eq(Str::from_char_str(iname), Str::from_char_str( ins[jj].name)))
                     continue;
                 sp = source::ct_internf("struct %s", iname);
                 if (!sp) continue;
@@ -1093,7 +1093,7 @@ impl ShellHeaderWriteOps for ShellWriter {
                 {
                     const char *iname = self->header_inst_display(ii);
                     if (self->header_inst_forward(ii, 0)
-                        || (iname && iname[0] && strcmp(iname, ins[ii].name) != 0)) {
+                        || (iname && iname[0] && !Str::eq(Str::from_char_str(iname), Str::from_char_str( ins[ii].name)))) {
                         msg = source::ct_scratch_fmt(
                             "exported field '%s' uses generic instance '%s' whose layout is not available in this header; use a pointer field (D-037)",
                             f->name, iname && iname[0] ? iname : ins[ii].name);
@@ -1324,7 +1324,7 @@ impl ShellCellOps for ShellWriter {
         }
         base = semantics::OwnType::base_type_text(b);
         if (!base) return 0;
-        if (strcmp(base, "String") == 0 || strcmp(base, "U16String") == 0) {
+        if (Str::eq(Str::from_char_str(base), Str::from_char_str( "String")) || Str::eq(Str::from_char_str(base), Str::from_char_str( "U16String"))) {
             fprintf(self->ctx->host->env.out, "    *(%s) = *(%s);\n", dst, src);
             fprintf(self->ctx->host->env.out,
                     "    if ((*(%s)).ptr != 0) {\n"
@@ -1397,7 +1397,7 @@ impl ShellCellOps for ShellWriter {
         if (strncmp(b, "struct ", 7) == 0) b += 7;
         base = semantics::OwnType::base_type_text(b);
         if (!base) return 0;
-        if (strcmp(base, "String") == 0 || strcmp(base, "U16String") == 0) {
+        if (Str::eq(Str::from_char_str(base), Str::from_char_str( "String")) || Str::eq(Str::from_char_str(base), Str::from_char_str( "U16String"))) {
             fprintf(self->ctx->host->env.out, "    ct_%s_Drop_drop(%s);\n", base, expr);
             return 0;
         }
@@ -1475,7 +1475,7 @@ impl ShellCellOps for ShellWriter {
         else if (strncmp(b, "enum ", 5) == 0) return 0;
         base = semantics::OwnType::base_type_text(b);
         if (!base) return 0;
-        if (strcmp(base, "String") == 0 || strcmp(base, "U16String") == 0) return 1;
+        if (Str::eq(Str::from_char_str(base), Str::from_char_str( "String")) || Str::eq(Str::from_char_str(base), Str::from_char_str( "U16String"))) return 1;
         if (strncmp(base, "Vec_", 4) == 0 || strncmp(base, "Map_", 4) == 0
             || strncmp(base, "Option_", 7) == 0
             || strncmp(base, "Result_", 7) == 0)
@@ -1585,11 +1585,11 @@ impl ShellCellOps for ShellWriter {
                 if (!self->ctx->host->env.sym->adt()->regs->impl.ct_impl_matches(k, inst)) continue;
                 for (m = (*self->ctx->host->env.arena->node(im[k].node)).a; m >= 0;
                      m = (*self->ctx->host->env.arena->node(m)).next) {
-                    if (strcmp((*self->ctx->host->env.arena->node(m)).text2, "release") == 0) got_rel = 1;
-                    if (strcmp((*self->ctx->host->env.arena->node(m)).text2, "retain") == 0
+                    if (Str::eq(Str::from_char_str((*self->ctx->host->env.arena->node(m)).text2), Str::from_char_str( "release"))) got_rel = 1;
+                    if (Str::eq(Str::from_char_str((*self->ctx->host->env.arena->node(m)).text2), Str::from_char_str( "retain"))
                         && (*self->ctx->host->env.arena->node(m)).text[0]) {
                         const char *ret = EmitTextNs::ret_ctype(self->ctx->host->env.sym, inst, (*self->ctx->host->env.arena->node(m)).text);
-                        if (ret && strcmp(ret, want) == 0) got_r = 1;
+                        if (ret && Str::eq(Str::from_char_str(ret), Str::from_char_str( want))) got_r = 1;
                     }
                 }
                 if (got_r && got_rel) return 1;
@@ -1610,11 +1610,11 @@ impl ShellCellOps for ShellWriter {
             if ((*self->ctx->host->env.arena->node(k)).text2[0]) continue;  /* trait impl */
             for (m = (*self->ctx->host->env.arena->node(k)).a; m >= 0;
                  m = (*self->ctx->host->env.arena->node(m)).next) {
-                if (strcmp((*self->ctx->host->env.arena->node(m)).text2, "release") == 0) got_rel = 1;
-                if (strcmp((*self->ctx->host->env.arena->node(m)).text2, "retain") == 0
+                if (Str::eq(Str::from_char_str((*self->ctx->host->env.arena->node(m)).text2), Str::from_char_str( "release"))) got_rel = 1;
+                if (Str::eq(Str::from_char_str((*self->ctx->host->env.arena->node(m)).text2), Str::from_char_str( "retain"))
                     && (*self->ctx->host->env.arena->node(m)).text[0]
-                    && (strcmp((*self->ctx->host->env.arena->node(m)).text, base) == 0
-                        || strcmp((*self->ctx->host->env.arena->node(m)).text, want) == 0))
+                    && (Str::eq(Str::from_char_str((*self->ctx->host->env.arena->node(m)).text), Str::from_char_str( base))
+                        || Str::eq(Str::from_char_str((*self->ctx->host->env.arena->node(m)).text), Str::from_char_str( want))))
                     got_r = 1;
             }
             if (got_r && got_rel) return 1;
@@ -2132,7 +2132,7 @@ impl ShellGlueOps for ShellWriter {
             int first = 1;
             struct AliasTable *w11_aliases_489 = self->ctx->host->env.sym->aliases()->table;
 
-            int builtin = (strcmp(im[ki].use, "Drop") == 0 || strcmp(im[ki].use, "Handback") == 0)
+            int builtin = (Str::eq(Str::from_char_str(im[ki].use), Str::from_char_str( "Drop")) || Str::eq(Str::from_char_str(im[ki].use), Str::from_char_str( "Handback")))
                           && w11_aliases_489->find_trait(im[ki].use) < 0;
             /* P36 S1a: the built-in `Drop`/`Handback` have no vptr, no vtable and
                no vtable type, so a generic impl of them emits only the methods. */
@@ -2191,7 +2191,7 @@ impl ShellGlueOps for ShellWriter {
             at = -1;
             for (k = 0; k < ins[ii].nargs; k++)
                 if (im[ki].tparam.get(pi) && im[ki].pat.get(k)
-                    && strcmp(im[ki].pat.get(k), im[ki].tparam.get(pi)) == 0) {
+                    && Str::eq(Str::from_char_str(im[ki].pat.get(k)), Str::from_char_str( im[ki].tparam.get(pi)))) {
                     at = k;
                     break;
                 }
@@ -2225,7 +2225,7 @@ impl ShellGlueOps for ShellWriter {
                 if (EmitQueryNs::impl_score(im, k) <= EmitQueryNs::impl_score(im, ki)) continue;
             }
             for (m = (*self->ctx->host->env.arena->node(im[k].node)).a; m >= 0; m = (*self->ctx->host->env.arena->node(m)).next)
-                if (strcmp((*self->ctx->host->env.arena->node(m)).text2, fname) == 0) return 1;
+                if (Str::eq(Str::from_char_str((*self->ctx->host->env.arena->node(m)).text2), Str::from_char_str( fname))) return 1;
         }
         return 0;
     }
@@ -2277,10 +2277,10 @@ impl ShellGlueOps for ShellWriter {
         if (!ins || ii < 0 || ii >= n) return 0;
         elem = (const char *)0;
         elem2 = (const char *)0;
-        if (strcmp(ins[ii].tmpl, "Vec") == 0) elem = ins[ii].ctype.get(0);
-        else if (strcmp(ins[ii].tmpl, "Map") == 0) elem = ins[ii].ctype.get(1);
-        else if (strcmp(ins[ii].tmpl, "Option") == 0) elem = ins[ii].ctype.get(0);
-        else if (strcmp(ins[ii].tmpl, "Result") == 0) {
+        if (Str::eq(Str::from_char_str(ins[ii].tmpl), Str::from_char_str( "Vec"))) elem = ins[ii].ctype.get(0);
+        else if (Str::eq(Str::from_char_str(ins[ii].tmpl), Str::from_char_str( "Map"))) elem = ins[ii].ctype.get(1);
+        else if (Str::eq(Str::from_char_str(ins[ii].tmpl), Str::from_char_str( "Option"))) elem = ins[ii].ctype.get(0);
+        else if (Str::eq(Str::from_char_str(ins[ii].tmpl), Str::from_char_str( "Result"))) {
             elem = ins[ii].ctype.get(0);
             elem2 = ins[ii].ctype.get(1);
         } else return 0;
@@ -2310,7 +2310,7 @@ impl ShellGlueOps for ShellWriter {
             for (m = (*self->ctx->host->env.arena->node(k)).a; m >= 0; m = (*self->ctx->host->env.arena->node(m)).next) {
                 const char *mname = (*self->ctx->host->env.arena->node(m)).text2;
                 const char *rtype;
-                if (strcmp(mname, "retain") != 0 && strcmp(mname, "release") != 0)
+                if (!Str::eq(Str::from_char_str(mname), Str::from_char_str( "retain")) && !Str::eq(Str::from_char_str(mname), Str::from_char_str( "release")))
                     continue;
                 /* CQ-7 (SH-132): the inherent-method prototype pass declares the
                    same pair after the instance glue; print each once per TU. */
@@ -2352,10 +2352,10 @@ impl ShellGlueOps for ShellWriter {
         if (!ins || ii < 0 || ii >= n) return 0;
         elem = (const char *)0;
         elem2 = (const char *)0;
-        if (strcmp(ins[ii].tmpl, "Vec") == 0) elem = ins[ii].ctype.get(0);
-        else if (strcmp(ins[ii].tmpl, "Map") == 0) elem = ins[ii].ctype.get(1);
-        else if (strcmp(ins[ii].tmpl, "Option") == 0) elem = ins[ii].ctype.get(0);
-        else if (strcmp(ins[ii].tmpl, "Result") == 0) {
+        if (Str::eq(Str::from_char_str(ins[ii].tmpl), Str::from_char_str( "Vec"))) elem = ins[ii].ctype.get(0);
+        else if (Str::eq(Str::from_char_str(ins[ii].tmpl), Str::from_char_str( "Map"))) elem = ins[ii].ctype.get(1);
+        else if (Str::eq(Str::from_char_str(ins[ii].tmpl), Str::from_char_str( "Option"))) elem = ins[ii].ctype.get(0);
+        else if (Str::eq(Str::from_char_str(ins[ii].tmpl), Str::from_char_str( "Result"))) {
             elem = ins[ii].ctype.get(0);
             elem2 = ins[ii].ctype.get(1);
         } else return 0;
@@ -2366,7 +2366,7 @@ impl ShellGlueOps for ShellWriter {
            no header to supply the prototypes, so forward-declare them here too.
            The key is only a plain struct for the `Str` block (the other keys are
            `int`, `long` or `char *`), so the other key blocks are unchanged. */
-        if (strcmp(ins[ii].tmpl, "Map") == 0
+        if (Str::eq(Str::from_char_str(ins[ii].tmpl), Str::from_char_str( "Map"))
             && self->elem_has_life(ins[ii].ctype.get(0))
             && self->inst_emit_elem_method_protos(ins[ii].ctype.get(0)) != 0)
             return -1;

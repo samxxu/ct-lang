@@ -190,7 +190,7 @@ static int ct_emit_Emitter_emit_EmitInvariant_invariant_scan(void *self, int n, 
         }
         k = (*ct_ast_Arena_node(_self->env.arena, n)).kind;
         if ((((k == N_RET) || (k == N_BREAK)) || (k == N_CONT)))         {
-            err_exit = (strcmp((*ct_ast_Arena_node(_self->env.arena, n)).text2, "err") == 0);
+            err_exit = ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(_self->env.arena, n)).text2), ct_Str_from_char_str("err"));
             if (_self->__emit_emitinvariant_vptr->invariant_edge(_self, (*ct_ast_Arena_node(_self->env.arena, n)).b, err_exit, n) != 0)             {
                 return (-1);
             }
@@ -284,7 +284,7 @@ static int ct_emit_Emitter_emit_EmitInvariant_invariant_check(void *self, int pr
         int _ct_match404 __attribute__((unused)) = (1);
         int _ct_matched404 __attribute__((unused)) = 0;
         if (!_ct_matched404 && (_ct_match404 == 1)) {
-            if ((((strcmp(fault, "cleanup-jump") == 0) || (strcmp(fault, "cleanup-cycle") == 0)) || (strcmp(fault, "cleanup-drop-first") == 0))) {
+            if (((ct_Str_eq(ct_Str_from_char_str(fault), ct_Str_from_char_str("cleanup-jump")) || ct_Str_eq(ct_Str_from_char_str(fault), ct_Str_from_char_str("cleanup-cycle"))) || ct_Str_eq(ct_Str_from_char_str(fault), ct_Str_from_char_str("cleanup-drop-first")))) {
                 _ct_matched404 = 1;
                                 {
                     for (i = 0; i < ct_ast_Arena_nnode(_self->env.arena); i++)                     {
@@ -307,7 +307,7 @@ static int ct_emit_Emitter_emit_EmitInvariant_invariant_check(void *self, int pr
                         int _ct_match405 __attribute__((unused)) = (1);
                         int _ct_matched405 __attribute__((unused)) = 0;
                         if (!_ct_matched405 && (_ct_match405 == 1)) {
-                            if ((strcmp(fault, "cleanup-cycle") == 0)) {
+                            if (ct_Str_eq(ct_Str_from_char_str(fault), ct_Str_from_char_str("cleanup-cycle"))) {
                                 _ct_matched405 = 1;
                                                                 {
                                     (*ct_ast_Arena_node(_self->env.arena, (*ct_ast_Arena_node(_self->env.arena, j)).b)).next = (*ct_ast_Arena_node(_self->env.arena, j)).b;
@@ -315,7 +315,7 @@ static int ct_emit_Emitter_emit_EmitInvariant_invariant_check(void *self, int pr
                             }
                         }
                         if (!_ct_matched405 && (_ct_match405 == 1)) {
-                            if ((strcmp(fault, "cleanup-jump") == 0)) {
+                            if (ct_Str_eq(ct_Str_from_char_str(fault), ct_Str_from_char_str("cleanup-jump"))) {
                                 _ct_matched405 = 1;
                                                                 {
                                     for (i = 0; i < ct_ast_Arena_nnode(_self->env.arena); i++)                                     {
@@ -350,7 +350,7 @@ static int ct_emit_Emitter_emit_EmitInvariant_invariant_check(void *self, int pr
             }
         }
         if (!_ct_matched404 && (_ct_match404 == 1)) {
-            if ((strcmp(fault, "errdefer-normal") == 0)) {
+            if (ct_Str_eq(ct_Str_from_char_str(fault), ct_Str_from_char_str("errdefer-normal"))) {
                 _ct_matched404 = 1;
                                 {
                     for (i = 0; i < ct_ast_Arena_nnode(_self->env.arena); i++)                     {
@@ -358,7 +358,7 @@ static int ct_emit_Emitter_emit_EmitInvariant_invariant_check(void *self, int pr
                         if ((((er < 0) && (k == N_DEFER_RUN)) && ((*ct_ast_Arena_node(_self->env.arena, i)).aux == 1)))                         {
                             er = i;
                         }
-                        if (((k == N_RET) && (strcmp((*ct_ast_Arena_node(_self->env.arena, i)).text2, "err") != 0)))                         {
+                        if (((k == N_RET) && (!ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(_self->env.arena, i)).text2), ct_Str_from_char_str("err")))))                         {
                             nj = i;
                         }
                     }
@@ -427,13 +427,13 @@ static int ct_emit_Emitter_emit_EmitInvariant_invariant_temp_check(void *self) {
     int c;
     (void)(_self);
     fault = getenv("CT_EMIT_INVARIANT_FAULT");
-    if (((fault && (strcmp(fault, "temp-missing") == 0)) && (_self->hoist.nhoist > 0)))     {
+    if (((fault && ct_Str_eq(ct_Str_from_char_str(fault), ct_Str_from_char_str("temp-missing"))) && (_self->hoist.nhoist > 0)))     {
         (*ct_ast_Arena_node(_self->env.arena, ct_Vec_int_get(&_self->hoist.hoist_calls, 0))).text3 = ct_source_InternNs_intern("");
         if ((!(*ct_ast_Arena_node(_self->env.arena, ct_Vec_int_get(&_self->hoist.hoist_calls, 0))).text3))         {
             return _self->__emit_emitops_vptr->fail(_self, "out of memory");
         }
     }
-    if (((fault && (strcmp(fault, "temp-dup") == 0)) && (_self->hoist.nhoist > 1)))     {
+    if (((fault && ct_Str_eq(ct_Str_from_char_str(fault), ct_Str_from_char_str("temp-dup"))) && (_self->hoist.nhoist > 1)))     {
         (*ct_ast_Arena_node(_self->env.arena, ct_Vec_int_get(&_self->hoist.hoist_calls, 1))).text3 = ct_source_InternNs_intern((*ct_ast_Arena_node(_self->env.arena, ct_Vec_int_get(&_self->hoist.hoist_calls, 0))).text3);
         if ((!(*ct_ast_Arena_node(_self->env.arena, ct_Vec_int_get(&_self->hoist.hoist_calls, 1))).text3))         {
             return _self->__emit_emitops_vptr->fail(_self, "out of memory");
@@ -445,7 +445,7 @@ static int ct_emit_Emitter_emit_EmitInvariant_invariant_temp_check(void *self) {
             return _self->__emit_emitops_vptr->fail_from(_self, c, "lowering invariant I4: a hoisted receiver has no temporary name");
         }
         for (j = 0; j < i; j++)         {
-            if (strcmp((*ct_ast_Arena_node(_self->env.arena, c)).text3, (*ct_ast_Arena_node(_self->env.arena, ct_Vec_int_get(&_self->hoist.hoist_calls, j))).text3) == 0)             {
+            if (ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(_self->env.arena, c)).text3), ct_Str_from_char_str((*ct_ast_Arena_node(_self->env.arena, ct_Vec_int_get(&_self->hoist.hoist_calls, j))).text3)))             {
                 return _self->__emit_emitops_vptr->fail_from(_self, c, "lowering invariant I4: two hoisted receivers share a temporary name");
             }
         }
@@ -464,7 +464,7 @@ static int ct_emit_Emitter_emit_EmitInvariant_invariant_temp_check(void *self) {
     }
     for (i = 0; i < _self->hoist.nhoist; i++)     {
         for (j = 0; j < _self->into.ninto; j++)         {
-            if (strcmp((*ct_ast_Arena_node(_self->env.arena, ct_Vec_int_get(&_self->hoist.hoist_calls, i))).text3, (*ct_ast_Arena_node(_self->env.arena, ct_Vec_int_get(&_self->into.into_nodes, j))).text3) == 0)             {
+            if (ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(_self->env.arena, ct_Vec_int_get(&_self->hoist.hoist_calls, i))).text3), ct_Str_from_char_str((*ct_ast_Arena_node(_self->env.arena, ct_Vec_int_get(&_self->into.into_nodes, j))).text3)))             {
                 return _self->__emit_emitops_vptr->fail_from(_self, ct_Vec_int_get(&_self->hoist.hoist_calls, i), "lowering invariant I4: two receivers share a temporary name");
             }
         }

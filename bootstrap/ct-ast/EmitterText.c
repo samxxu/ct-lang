@@ -181,7 +181,7 @@ int ct_emit_EmitTextNs_view_ret(const char * t) {
     if (strncmp(t, "struct ", 7) == 0)     {
         t += 7;
     }
-    if ((((strcmp(t, "Str") == 0) || (strcmp(t, "U16Str") == 0)) || (strcmp(t, "_ct_slice") == 0)))     {
+    if (((ct_Str_eq(ct_Str_from_char_str(t), ct_Str_from_char_str("Str")) || ct_Str_eq(ct_Str_from_char_str(t), ct_Str_from_char_str("U16Str"))) || ct_Str_eq(ct_Str_from_char_str(t), ct_Str_from_char_str("_ct_slice"))))     {
         return 1;
     }
     if (strchr(t, '*'))     {

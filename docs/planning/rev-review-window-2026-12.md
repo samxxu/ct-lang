@@ -3,7 +3,7 @@
 | 项 | 值 |
 | --- | --- |
 | Owner | REV `review-p42` |
-| 窗口 | 12-18 ～ 12-24（[master-schedule](master-schedule.md) §5.1） |
+| 窗口 | 12-18 ～ 12-24（[master-schedule](https://github.com/samxxu/ct-governance/blob/main/docs/planning/master-schedule.md) §5.1） |
 | 性质 | 裁决/复核清单，不改源码 |
 | 来源 | 2026-12-12 障碍梳理（USER 批准立卡） |
 
@@ -48,7 +48,7 @@
 | 2 | **SH-181 处置 + 号位理顺**：护栏路径（不 bump）或行为修复（bump，号位顺延至 1.7.16——v1.7.12～15 已被 SH-210/S7 段占用），二选一落定并回链；号位规则修订（V-3）若需改动则呈 USER | [D-091](../decisions/D-091.md) §5、[SH-181](../../issues/selfhost/sh181-strict-boundary-test-helpers.md) 处置段、CHANGELOG v1.7.12～15 | 测试卫生修复收口；版本动作定案 | 护栏文件持续未入库，strict 模式卫生问题开放 |
 | 3 | **CI-22/23 复核回链 → 确认转 verified**（v1.7.15 发布成功已越过原验收要求） | [release-closeout-plan](release-closeout-plan.md)、CI-22/23 终记（`de60e32cf`） | publish 门（01-12）前提 | 发布线阻塞 |
 | 4 | **D-090 复签** | [D-090](../decisions/D-090.md) §4 | DEV 的 TModule 基线单行更新 + 第 94 个方法列名（S1-06 收口内） | type-cap 红着收不了口 |
-| 5 | **GATE-SEC 重叠重排**：快赢包 12 项（01-13～15）与 GATE-SEC 起点 01-15 重叠一天——裁定顺延 GATE-SEC 至 01-16～21，或压缩快赢窗；SH-167/154/B3/A3 相应微调（整体不得越过 01-24 B3/A3 与 01-27 SH-170 边界；若裁决 1 把 M1 塞进 1 月空隙，本项须连带考虑） | [master-schedule](master-schedule.md) §5.2/§5.4 归位补充（2026-12-13 两条） | 1 月源码线日历定案 | 快赢包与 GATE-SEC 撞车，DEV 无所适从 |
+| 5 | **GATE-SEC 重叠重排**：快赢包 12 项（01-13～15）与 GATE-SEC 起点 01-15 重叠一天——裁定顺延 GATE-SEC 至 01-16～21，或压缩快赢窗；SH-167/154/B3/A3 相应微调（整体不得越过 01-24 B3/A3 与 01-27 SH-170 边界；若裁决 1 把 M1 塞进 1 月空隙，本项须连带考虑） | [master-schedule](https://github.com/samxxu/ct-governance/blob/main/docs/planning/master-schedule.md) §5.2/§5.4 归位补充（2026-12-13 两条） | 1 月源码线日历定案 | 快赢包与 GATE-SEC 撞车，DEV 无所适从 |
 | 6 | **B0/A0/B1/A1 归位**（2026-12-12 版清单登记过的日历缺口，重写时遗漏，现补回）：四批次卡仍挂旧 provisional（B0/A0 `2027-01-05～07`、B1/A1 `01-26～30`）而 master-schedule 无行——裁定 tools 并行线归位（盘点/门禁搭建不占 selfhost 单写者，理论上可与源码线并行；B0/A0 与 M2、B1/A1 与 B3/A3 尾+SH-170 的实撞与否按 tools 线认定） | [boot-c-quality](boot-c-quality.md) §B0/B1、[abi-c-audit](abi-c-audit.md) §A0/A1 | BOOT-C/ABI-AUDIT 质量线开工许可 | 四批次持续"无主无窗"，1 月末突然到期无人认领 |
 
 ## 裁决执行状态（2026-12-15 首批，两档协议径行档）

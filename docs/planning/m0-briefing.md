@@ -8,7 +8,7 @@
 | 项 | 值 |
 | --- | --- |
 | 产出 | `docs/memory-model.md`（规范文档；**M0 不写源码**） |
-| 窗口 | 12-15～12-17（[master-schedule](master-schedule.md) §5.1；[memory-model-roadmap](memory-model-roadmap.md) §1） |
+| 窗口 | 12-15～12-17（[master-schedule](https://github.com/samxxu/ct-governance/blob/main/docs/planning/master-schedule.md) §5.1；[memory-model-roadmap](memory-model-roadmap.md) §1） |
 | 双签 | REQ + ARCH（2026-12-12 USER 指派）；签收格式按台账惯例 `- 签收：<角色>（<日期>）` |
 | 下游解锁 | 记忆模型 M1（SH-156/153/155/165-166）；M3–M5 定序（M0 签收时定，[S7 后队列](post-oo-queue-ordering.md) P4）；M6 挂 2.0 |
 

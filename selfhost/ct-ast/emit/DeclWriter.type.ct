@@ -217,7 +217,7 @@ impl DeclWriterOps for DeclWriter {
         const char *k;
         if (!key || !key[0]) return 1;
         for (i = 0; i < self->nlife_proto; i++)
-            if (strcmp(self->life_proto_seen[i], key) == 0) return 0;
+            if (Str::eq(Str::from_char_str(self->life_proto_seen[i]), Str::from_char_str( key))) return 0;
         k = source::InternNs::intern(key);
         if (!k) return 1;
         if (self->nlife_proto < 256) self->life_proto_seen[self->nlife_proto++] = k;
@@ -416,8 +416,8 @@ impl DeclTypeOps for DeclWriter {
             /* CQ-7: the instance forward pass may already have declared this
                handle's retain/release; print each once per TU. */
             if ((*self->ctx->host->env.arena->node(m)).text2
-                && (strcmp((*self->ctx->host->env.arena->node(m)).text2, "retain") == 0
-                    || strcmp((*self->ctx->host->env.arena->node(m)).text2, "release") == 0)
+                && (Str::eq(Str::from_char_str((*self->ctx->host->env.arena->node(m)).text2), Str::from_char_str( "retain"))
+                    || Str::eq(Str::from_char_str((*self->ctx->host->env.arena->node(m)).text2), Str::from_char_str( "release")))
                 && !self->emit_life_proto_once(source::ct_scratch_fmt("%s_%s", tagp,
                                                                   (*self->ctx->host->env.arena->node(m)).text2)))
                 continue;
@@ -896,7 +896,7 @@ impl DeclSurfaceOps for DeclWriter {
 
             for (n = 0; n < self->ctx->host->env.arena->nnode(); n++)
                 if ((*self->ctx->host->env.arena->node(n)).kind == kind && (*self->ctx->host->env.arena->node(n)).d == 1
-                    && strcmp((*self->ctx->host->env.arena->node(n)).text2, name) == 0) return 1;
+                    && Str::eq(Str::from_char_str((*self->ctx->host->env.arena->node(n)).text2), Str::from_char_str( name))) return 1;
             return 0;
         }
 
@@ -979,7 +979,7 @@ impl DeclSurfaceOps for DeclWriter {
                     }
                     fputs(") {\n", self->ctx->host->env.out);
                     fputs("    (void)self;\n", self->ctx->host->env.out);
-                    if (strcmp(sig->ret, "void") != 0)
+                    if (!Str::eq(Str::from_char_str(sig->ret), Str::from_char_str( "void")))
                         fputs("    return ", self->ctx->host->env.out);
                     else
                         fputs("    ", self->ctx->host->env.out);
@@ -1052,7 +1052,7 @@ impl DeclSurfaceOps for DeclWriter {
             int t;
             (void)self;
 
-            if (strcmp(tname, "Drop") == 0 || strcmp(tname, "Handback") == 0) return 0;
+            if (Str::eq(Str::from_char_str(tname), Str::from_char_str( "Drop")) || Str::eq(Str::from_char_str(tname), Str::from_char_str( "Handback"))) return 0;
             struct AliasTable *w11_aliases_521 = self->ctx->host->env.sym->aliases()->table;
 
             t = w11_aliases_521->find_trait(tname);
@@ -1165,8 +1165,8 @@ impl DeclImplOps for DeclWriter {
             tname = (*self->ctx->host->env.arena->node(n)).text2;
             ti = -1;
             for (k = 0; k < self->ctx->host->env.sym->adt()->ntraits; k++)
-                if (strcmp(self->ctx->host->env.sym->adt()->traits[k].name, tname) == 0) ti = k;
-            if (ti < 0 && strcmp(tname, "Drop") != 0 && strcmp(tname, "Handback") != 0)
+                if (Str::eq(Str::from_char_str(self->ctx->host->env.sym->adt()->traits[k].name), Str::from_char_str( tname))) ti = k;
+            if (ti < 0 && !Str::eq(Str::from_char_str(tname), Str::from_char_str( "Drop")) && !Str::eq(Str::from_char_str(tname), Str::from_char_str( "Handback")))
                 return self->dfail_from(n, "impl of an unknown trait");
             sname = (*self->ctx->host->env.arena->node(n)).text;
             for (m = (*self->ctx->host->env.arena->node(n)).a; m >= 0; m = (*self->ctx->host->env.arena->node(m)).next) {
@@ -1202,7 +1202,7 @@ impl DeclImplOps for DeclWriter {
                 if (self->ctx->host->view.cur_unit < 0 && self->ctx->host->view.self_trim
                     && n < self->ctx->host->view.user_node_start)
                     fputs("/*@ct-lib*/\n", self->ctx->host->env.out);
-                if (strcmp(tname, "Drop") == 0 && self->ctx->host->view.cur_unit >= 0) {
+                if (Str::eq(Str::from_char_str(tname), Str::from_char_str( "Drop")) && self->ctx->host->view.cur_unit >= 0) {
                     fprintf(self->ctx->host->env.out, "%s ", mret);
                 } else {
                     fprintf(self->ctx->host->env.out, "static %s ", mret);
@@ -1211,7 +1211,7 @@ impl DeclImplOps for DeclWriter {
                        emitted. The attribute goes before the declarator: clang
                        rejects the trailing position on a definition
                        (-Wgcc-compat). */
-                    if (strcmp(tname, "Drop") == 0 || strcmp(tname, "Handback") == 0)
+                    if (Str::eq(Str::from_char_str(tname), Str::from_char_str( "Drop")) || Str::eq(Str::from_char_str(tname), Str::from_char_str( "Handback")))
                         fputs("__attribute__((unused)) ", self->ctx->host->env.out);
                 }
                 fprintf(self->ctx->host->env.out, "%s(void *self",
@@ -1315,7 +1315,7 @@ impl DeclImplOps for DeclWriter {
                     if (EmitQueryNs::writes(self->ctx->host->env.arena, n, self->ctx->host->env.sym->adt()->traits[ti].m[dm].name)) continue;
                     if (self->emit_default_method(si, sname, ti, dm, n) != 0) return -1;
                 }
-            if (strcmp(tname, "Drop") != 0 && strcmp(tname, "Handback") != 0) {
+            if (!Str::eq(Str::from_char_str(tname), Str::from_char_str( "Drop")) && !Str::eq(Str::from_char_str(tname), Str::from_char_str( "Handback"))) {
             struct AdtTable *w11_adt_527 = self->ctx->host->env.sym->adt();
                 /* a trait nothing dispatches leaves the table unreferenced; an
                    exported one is reachable from the consumer unit instead */
@@ -1785,7 +1785,7 @@ impl DeclImplOps for DeclWriter {
                         for (n = (*self->ctx->host->env.arena->node(prog)).a; n >= 0; n = (*self->ctx->host->env.arena->node(n)).next)
                             if ((*self->ctx->host->env.arena->node(n)).kind == N_IMPL
                                 && (*self->ctx->host->env.arena->node(n)).aux == si
-                                && strcmp((*self->ctx->host->env.arena->node(n)).text2, "Drop") == 0) has = 1;
+                                && Str::eq(Str::from_char_str((*self->ctx->host->env.arena->node(n)).text2), Str::from_char_str( "Drop"))) has = 1;
                     if (has) continue;
                 }
                 /* LANG-27: in build mode every unit carries a static copy of each
@@ -1955,7 +1955,7 @@ impl DeclInstOps for DeclWriter {
                 }
             }
             fputs(") {\n    ", self->ctx->host->env.out);
-            if (strcmp(m->ret, "void") != 0) fputs("return ", self->ctx->host->env.out);
+            if (!Str::eq(Str::from_char_str(m->ret), Str::from_char_str( "void"))) fputs("return ", self->ctx->host->env.out);
             fprintf(self->ctx->host->env.out, "%s(", m->symbol);
             if (!m->is_static) {
                 if (m->trait[0]) fputs("(void *)self", self->ctx->host->env.out);
@@ -2026,10 +2026,10 @@ impl DeclInstOps for DeclWriter {
         int fi;
         const char *mangled;
 
-        if (strcmp(owner, cname) == 0) return 1;
+        if (Str::eq(Str::from_char_str(owner), Str::from_char_str( cname))) return 1;
         struct FnRegistry *w11_fns_161 = self->ctx->host->env.sym->fns();
         fi = w11_fns_161->find_func(owner);
-        if (fi >= 0 && strcmp(w11_fns_161->fn_at(fi)->cname, cname) == 0) return 1;
+        if (fi >= 0 && Str::eq(Str::from_char_str(w11_fns_161->fn_at(fi)->cname), Str::from_char_str( cname))) return 1;
         /* A closure inside a namespaced function records the short name, while the
            function is written under its mangled C spelling (`ns_apply`). Without
            this branch the lookup misses and the products are silently dropped,
@@ -2038,7 +2038,7 @@ impl DeclInstOps for DeclWriter {
            function name is not cut at a 160-byte row. */
         if (self->ctx->host->gen.gprefix && self->ctx->host->gen.gprefix[0]) {
             mangled = source::InternNs::join(self->ctx->host->gen.gprefix, owner);
-            if (mangled && strcmp(mangled, cname) == 0) return 1;
+            if (mangled && Str::eq(Str::from_char_str(mangled), Str::from_char_str( cname))) return 1;
         }
         return 0;
     }
@@ -2094,14 +2094,14 @@ impl DeclInstOps for DeclWriter {
         /* PH-81: a built-in Box instance carries per-instance helpers that need
            the payload spelling, so it is always written by the unit that named it. */
         if (EmitQueryNs::is_builtin_Box(self->ctx->host->env.sym, ins[ii].name)) return 1;
-        if (strcmp(ins[ii].tmpl, "Vec") != 0 && strcmp(ins[ii].tmpl, "Map") != 0
-            && strcmp(ins[ii].tmpl, "MapEntry") != 0
-            && strcmp(ins[ii].tmpl, "Option") != 0 && strcmp(ins[ii].tmpl, "Result") != 0)
+        if (!Str::eq(Str::from_char_str(ins[ii].tmpl), Str::from_char_str( "Vec")) && !Str::eq(Str::from_char_str(ins[ii].tmpl), Str::from_char_str( "Map"))
+            && !Str::eq(Str::from_char_str(ins[ii].tmpl), Str::from_char_str( "MapEntry"))
+            && !Str::eq(Str::from_char_str(ins[ii].tmpl), Str::from_char_str( "Option")) && !Str::eq(Str::from_char_str(ins[ii].tmpl), Str::from_char_str( "Result")))
             return 0;
         tmpl = ins[ii].tmpl_row;
         if (tmpl < 0 || tps[tmpl].owner < 0) return 0;
         e1 = ins[ii].ctype.get(0);
-        e2 = ((strcmp(ins[ii].tmpl, "Map") == 0 || strcmp(ins[ii].tmpl, "MapEntry") == 0)
+        e2 = ((Str::eq(Str::from_char_str(ins[ii].tmpl), Str::from_char_str( "Map")) || Str::eq(Str::from_char_str(ins[ii].tmpl), Str::from_char_str( "MapEntry")))
               && ins[ii].nargs > 1) ? ins[ii].ctype.get(1) : 0;
         /* An interface value (its trait's unit) or an owning instance (its
            template's unit) is judged by the Phase 31 reader. */
@@ -2500,7 +2500,7 @@ impl DeclEmitOps for DeclWriter {
                              s = (*self->ctx->host->env.arena->node(s)).next)
                             if (self->ctx->host->emit_node( s, 1) != 0) { self->ctx->host->closure.nclvar = base_cl; self->ctx->host->closure.closure_ci = 0; return -1; }
                     }
-                    1 if strcmp(c->ret, "void") == 0 => {
+                    1 if Str::eq(Str::from_char_str(c->ret), Str::from_char_str( "void")) => {
                         fputs("    ", self->ctx->host->env.out);
                         if (self->ctx->host->emit_expr( c->body) != 0) { self->ctx->host->closure.nclvar = base_cl; self->ctx->host->closure.closure_ci = 0; return -1; }
                         fputs(";\n", self->ctx->host->env.out);

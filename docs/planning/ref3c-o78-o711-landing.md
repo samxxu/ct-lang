@@ -201,6 +201,8 @@ $ grep -E '^#define CTC_VERSION' selfhost/ct-ast/main.ct
      或 **(B) 当值类型方法化**：`NodeRef::new(a,i)` 静态工厂 +
      `r->index()`/`r->kind()` 实例方法，合并单一 `impl NodeRef` 块，删
      `NodeRefNs`。倾向 (A)：生产路径无引用。
+   - **归属**：本条属"形状收口"类遗留；字符串类型拼写（`char *` → `CharStr`/`Str`/`String`）不在此收，归
+     [SH-227](../../issues/selfhost/sh227-charstr-ratchet.md) 棘轮（迁移随 SH-195 D 域批清）。
 
 ## 8. 提交形状（T-7）
 
