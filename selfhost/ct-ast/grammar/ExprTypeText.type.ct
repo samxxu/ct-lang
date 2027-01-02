@@ -309,14 +309,14 @@ methods ExprTypeTextSubstNs {
         const char *k;
         char *kbuf = 0;
         int kcap = 0, i;
-        char one[2];
+        Vec<char> one;
 
         if (source::TextNs::init(&kbuf, &kcap, 64) != 0) return (const char *)0;
+        one.set(1, 0);
         for (i = 0; spell[i]; i++) {
             if (spell[i] == ' ' || spell[i] == '\t') continue;
-            one[0] = spell[i];
-            one[1] = 0;
-            if (source::TextNs::cat(&kbuf, &kcap, one) != 0) {
+            one.set(0, spell[i]);
+            if (source::TextNs::cat(&kbuf, &kcap, one.at(0)) != 0) {
                 source::TextNs::release(&kbuf, &kcap);
                 return (const char *)0;
             }

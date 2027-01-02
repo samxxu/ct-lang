@@ -852,32 +852,36 @@ methods MatchArmNs {
             "char16_t", "char32_t", (const char *)0
         };
         int i, j;
-        char buf[256];
+        Vec<char> buf;
         int n;
 
         n = (int)strlen(b);
-        if (n <= 0 || n >= (int)sizeof(buf)) return 0;
+        if (n <= 0 || n >= 256) return 0;
         for (i = 0; i <= n; i++) {
             char c = (i < n) ? b[i] : ' ';
-            buf[i] = (c == '\t' || c == '\n' || c == '\r') ? ' ' : c;
+            buf.set(i, (c == '\t' || c == '\n' || c == '\r') ? ' ' : c);
         }
         /* collapse repeated spaces so `unsigned   long` matches the table */
         j = 0;
         for (i = 0; i < n; i++) {
-            if (buf[i] == ' ' && j > 0 && buf[j - 1] == ' ') continue;
-            buf[j++] = buf[i];
+            if (buf.get(i) == ' ' && j > 0 && buf.get(j - 1) == ' ') continue;
+            buf.set(j, buf.get(i));
+            j++;
         }
-        buf[j] = 0;
-        while (j > 0 && buf[j - 1] == ' ') buf[--j] = 0;
+        buf.set(j, 0);
+        while (j > 0 && buf.get(j - 1) == ' ') {
+            j--;
+            buf.set(j, 0);
+        }
         for (i = 0; names[i]; i++)
-            if (Str::eq(Str::from_char_str(buf), Str::from_char_str(names[i]))) return 1;
+            if (Str::eq(Str::from_char_str(buf.at(0)), Str::from_char_str(names[i]))) return 1;
         /* the multi-word integer spellings */
-        if (Str::eq(Str::from_char_str(buf), Str::from_char_str("unsigned int")) || Str::eq(Str::from_char_str(buf), Str::from_char_str("unsigned char"))
-            || Str::eq(Str::from_char_str(buf), Str::from_char_str("unsigned short")) || Str::eq(Str::from_char_str(buf), Str::from_char_str("unsigned long"))
-            || Str::eq(Str::from_char_str(buf), Str::from_char_str("long long")) || Str::eq(Str::from_char_str(buf), Str::from_char_str("unsigned long long"))
-            || Str::eq(Str::from_char_str(buf), Str::from_char_str("signed int")) || Str::eq(Str::from_char_str(buf), Str::from_char_str("signed char"))
-            || Str::eq(Str::from_char_str(buf), Str::from_char_str("signed short")) || Str::eq(Str::from_char_str(buf), Str::from_char_str("signed long"))
-            || Str::eq(Str::from_char_str(buf), Str::from_char_str("long int")) || Str::eq(Str::from_char_str(buf), Str::from_char_str("short int")))
+        if (Str::eq(Str::from_char_str(buf.at(0)), Str::from_char_str("unsigned int")) || Str::eq(Str::from_char_str(buf.at(0)), Str::from_char_str("unsigned char"))
+            || Str::eq(Str::from_char_str(buf.at(0)), Str::from_char_str("unsigned short")) || Str::eq(Str::from_char_str(buf.at(0)), Str::from_char_str("unsigned long"))
+            || Str::eq(Str::from_char_str(buf.at(0)), Str::from_char_str("long long")) || Str::eq(Str::from_char_str(buf.at(0)), Str::from_char_str("unsigned long long"))
+            || Str::eq(Str::from_char_str(buf.at(0)), Str::from_char_str("signed int")) || Str::eq(Str::from_char_str(buf.at(0)), Str::from_char_str("signed char"))
+            || Str::eq(Str::from_char_str(buf.at(0)), Str::from_char_str("signed short")) || Str::eq(Str::from_char_str(buf.at(0)), Str::from_char_str("signed long"))
+            || Str::eq(Str::from_char_str(buf.at(0)), Str::from_char_str("long int")) || Str::eq(Str::from_char_str(buf.at(0)), Str::from_char_str("short int")))
             return 1;
         return 0;
     }
