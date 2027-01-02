@@ -352,7 +352,7 @@ S10 提交里的收口记录（卡 §7 或流水账）必须回答，缺一不�
 | C2 | `roadmap` 的 `v1-PH-2` 行转 ✅ | ✅ | REQ | roadmap v1-PH-2 行已转 ✅（2026-11-28） |
 | C3 | I1 文档：spec §4.79 / 矩阵第 26 行 / stable-subset 冻结行 | ✅ | REQ | `367ba1a8` |
 | C4 | I2 文档：spec 新节 / 矩阵行 / stable-subset 行 | ✅ | REQ/DEV | spec §4.80、glossary、矩阵第 27 行、stable-subset（`c78b5e86` 等） |
-| C5 | 流水账 `v1.2.0` 行与收口记录补 I1/I2 | ✅ | EDITOR / REQ | [phase-log](../../history/phase-log.md) v1.2.0 行已追加；本文 §14 追加收口记录（2026-11-28） |
+| C5 | 流水账 `v1.2.0` 行与收口记录补 I1/I2 | ✅ | EDITOR / REQ | [phase-log](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md) v1.2.0 行已追加；本文 §14 追加收口记录（2026-11-28） |
 | C6 | `examples/README` 补 `70_const_key_fold` 索引行 | 🟡 | REV | `examples/` 不在 REQ 写权限内 |
 | C7 | 文档入口大改：**DOC-101 + DOC-102**（同一批交付） | ✅ | DEV / EDITOR | 两者均 `verified`（DOC-101 `19e1fdbc`、DOC-102 `a4640f46`，EDITOR 签收，非作者）；同批交付的耦合项（章节号、`0.12` 片段引用、8 个片段删除）已随之落地；见 [DOC-101](../../../issues/docs/doc-101-readme-first-impression.md)、[DOC-102](../../../issues/docs/doc-102-tutorial-entry-structure.md) |
 | C8 | spec 纠偏与覆盖总账：**DOC-103** | ✅ | DEV / REQ / REV | 状态 `verified`（`f67acc02`，REV 复核 [2026-11-28-doc-103-105-rev.md](../../reviews/2026-11-28-doc-103-105-rev.md)）；见 [DOC-103](../../../issues/docs/doc-103-spec-generation-and-coverage.md) |

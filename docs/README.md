@@ -99,7 +99,7 @@ v1.2 窗口冻结的新语法与新口径。每行给规范节、可运行样例
 | [planning/post-58-plan.md](planning/post-58-plan.md) | 58 之后的重排评估：在册项矩阵、依赖、顺序与并行、放弃/合并清单、编号断裂与待裁定 | 决定 58 之后先做什么、哪些不做 |
 | [planning/hardware-readiness-requirements.md](planning/hardware-readiness-requirements.md) | 硬件可用性需求（评估会产出，**未立项**）：P0 数组/const vptr、v0-PH-64 freestanding/alloc/const vtable、硬件 pilot；含采纳/延后/不采纳与顺序 | 查看硬件需求与验收 |
 | [planning/post-58-phase-sequence.md](planning/post-58-phase-sequence.md) | 58 之后的正式 phase 序列：包管理器线先收口、语言线按依赖排序、版本位与并行车道 | 照着走的施工顺序 |
-| [history/phase-log.md](history/phase-log.md) | 逐相流水账：Phase 0–42 的详细记录、版本记录、已定决策与待定项 |
+| [history/phase-log.md](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md) | 逐相流水账：Phase 0–42 的详细记录、版本记录、已定决策与待定项 |
 | [history/p88_metrics.md](history/p88_metrics.md) | v0-PH-88 度量与 sharp edge：发射器 76 个 kind 切片、行数/耗时/发射 C 行数、fixpoint 2/3 轮、与 v0-PH-85 spike 对照 | 复核 v0-PH-88 或下一批切片 |
 | [history/v1-pre-evidence.md](history/v1-pre-evidence.md) | v1-pre 证据摘要：v0-PH-84…v0-PH-88 逐相结论、字面 `match` 的承接目标（`v1-PH-0`）与遗留清单 | 进入 v1.0 前 |
 | [phases/v0-PH-20/card.md](phases/v0-PH-20/card.md) · [phases/v0-PH-21/card.md](phases/v0-PH-21/card.md) · [phases/v0-PH-24/card.md](phases/v0-PH-24/card.md) · [phases/v0-PH-25/card.md](phases/v0-PH-25/card.md) · [phases/v0-PH-26/card.md](phases/v0-PH-26/card.md) | 已完成的阶段计划（Phase 20–26）：包支持 / 非逃逸栈闭包 / `loop` 语法糖 / `loop(a..b)` 范围 / 数组 range 初值 / 静态映射调用的闭包实参 / 泛型函数；phase17、phase18、phase19、phase22、phase23 与 phase25–phase31 已按 DOC-66 归档到 [history/design/](history/design/) |
@@ -171,13 +171,13 @@ v1.2 窗口冻结的新语法与新口径。每行给规范节、可运行样例
    路径豁免：`docs/history/reports/**` 里指向当时存在、现已删除的
    `selfhost/ast/**` 与 `selfhost/src/**` 的链接（历史快照，正文不改写）。
 3. **版本标记**：`README.md` 与本文出现的 `vX.Y.Z` 必须是当前版本（取自 `selfhost/ct-ast/main.ct` 的 `CTC_VERSION`）。
-   历史版本只出现在 [history/phase-log.md](history/phase-log.md) 的版本记录与 [history/](history/README.md)。
+   历史版本只出现在 [history/phase-log.md](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md) 的版本记录与 [history/](history/README.md)。
 4. **门禁条数**：`README.md`、本文与 [glossary.md](glossary.md) 写出的硬门禁条数必须等于
    `selfhost/check-all.sh` 实际运行的条数（当前共 13 道硬门禁）。
 5. **阶段状态**：`docs/design/phase*.md` 的状态行（完成 / 实施中 / 规划中）必须与 [roadmap.md](roadmap.md)
-   的简要阶段表一致（✅ / 🟨 / ⬜）；详细证据见 [history/phase-log.md](history/phase-log.md)。
+   的简要阶段表一致（✅ / 🟨 / ⬜）；详细证据见 [history/phase-log.md](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md)。
 6. **路线图与流水账**：[roadmap.md](roadmap.md) 只做简要索引，不写逐相叙述；逐相细节、版本记录与决策全文在
-   [history/phase-log.md](history/phase-log.md)。
+   [history/phase-log.md](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md)。
 7. **ADR 与 battle 的取代关系**：battle 卡头的 `superseded-by` 与 ADR 的 `superseded-battles`
    必须双向一致；缺一边即红（结构化校验，不做自由文本比对）。
 8. **briefing 与 spec 同步**：`docs/idioms.md` 附录里的 briefing 是压缩过的二手事实，

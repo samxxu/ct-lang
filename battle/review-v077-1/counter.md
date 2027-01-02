@@ -87,7 +87,7 @@ error: argument 1: expected 'char *', got 'double'  # 不列候选签名
 | 利 A | [tutorial.md:1903](../../docs/tutorial.md#L1903) | 16 examples vs 51 |
 | 利 A | [session-map.md:21](../../docs/session-map.md#L21) | blockquote 截断表格，PH-66–77 行不再渲染为表行 |
 | 利 A | [AGENTS.md:452](../../AGENTS.md#L452) | `phase=PH-66` |
-| 利 A | [roadmap.md:89](../../docs/roadmap.md#L89) vs [phase-log.md:202-203](../../docs/history/phase-log.md#L202-L203) | Phase 76 写 v0.76.1；实际 v0.76.0（v0.76.1 是 SH-92 fix） |
+| 利 A | [roadmap.md:89](../../docs/roadmap.md#L89) vs [phase-log.md:202-203](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md#L202-L203) | Phase 76 写 v0.76.1；实际 v0.76.0（v0.76.1 是 SH-92 fix） |
 | 利 A | [typecheck-semantic-plan.md:1,5,108-111](../../docs/planning/typecheck-semantic-plan.md#L1)；[docs/README.md:41](../../docs/README.md#L41) | “未开卡” vs PH-68–71 已收口 v0.67.0–v0.70.0；索引还把编号写成 PH-67–70 |
 | 利 A | [phase-migration-blockers.md:6](../../docs/planning/phase-migration-blockers.md#L6)、[spec:6](../../docs/spec/ai-coding-workflow.md#L6) | 迁移未开始；账本不存在；但规范自标“草稿（未落入任何项目）”，PN 生效性待确认 |
 | 不利 A | [language-spec.md:2423](../../docs/language-spec.md#451-泛型-struct固有方法与内置容器phase-29)、[:2743-2746](../../docs/language-spec.md#464-自定义类型下标phase-52仅-ct-ast) | “尚未实现”仍对 A1/A3 成立；但“静默空值，不诊断”已被 PH-72 A2 改成硬错 |

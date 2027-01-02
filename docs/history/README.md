@@ -3,7 +3,7 @@
 > 中文
 >
 > 这里保存**已关闭阶段**的设计记录与评审报告，只作历史索引，不描述现状。当前有效文档见
-> [../README.md](../README.md)，简要阶段表见 [../roadmap.md](../roadmap.md)，逐相流水账见 [phase-log.md](phase-log.md)。
+> [../README.md](../README.md)，简要阶段表见 [../roadmap.md](../roadmap.md)，逐相流水账见 [phase-log.md](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md)。
 
 > **路径提示（DOC-87 迁移）**：2026-11-21 起内置层目录是 `lib/core`（原 `lib/std`）。本目录下的
 > 历史记录保留当时路径，不回改。
@@ -19,7 +19,7 @@
 
 | 记录 | 内容 |
 | --- | --- |
-| [phase-log.md](phase-log.md) | Phase 0–36 的逐相详细记录、版本记录、已定设计决策与待定项；[../roadmap.md](../roadmap.md) 只做简要索引 |
+| [phase-log.md](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md) | Phase 0–36 的逐相详细记录、版本记录、已定设计决策与待定项；[../roadmap.md](../roadmap.md) 只做简要索引 |
 | [p88_metrics.md](p88_metrics.md) | v0-PH-88（v0.88.0）发射器切片度量与 sharp edge：76 个 kind 切片、行数/耗时/发射 C、fixpoint 2/3 轮、v0-PH-85 spike 对照 |
 | [v1-pre-evidence.md](v1-pre-evidence.md) | v1-pre（v0-PH-84…v0-PH-88）逐相结论、承接目标与遗留清单；v1.0 入口前的证据摘要 |
 

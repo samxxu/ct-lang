@@ -591,15 +591,15 @@ FSG-02 的根因在当前代码仍在：`ct install` 的 import 校验只试 `%s
 | --- | --- | --- | --- |
 | Phase 17.5 | 已交付 | 显式索引、`CT_INDEX`/`--index`、五字段 | [phase18.md:51](../phases/v0-PH-18/card.md#L51) |
 | Phase 18.2 / D18-7 | 已交付（历史） | `ct-pkg/index`、五字段、gen/refresh、nightly | [phase18.md:94](../phases/v0-PH-18/card.md#L94)、`:135`、`:177` |
-| Phase 20 P20-05 | 已交付后续 | 索引生成器移出本仓；消费端范围查询后补 | [phase-log.md:31](../history/phase-log.md#L31) |
+| Phase 20 P20-05 | 已交付后续 | 索引生成器移出本仓；消费端范围查询后补 | [phase-log.md:31](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md#L31) |
 | v0-PH-54 S1（v0.55.0） | 已交付 | 六字段、`publisher`/`ns-root`、限定名、歧义硬错、多版本 store | [phase54.md:93-102](../phases/v0-PH-54/card.md#L93-L102) |
 | v0-PH-54 S2/S3/S5/S6 | 已交付 | build 读 lock、verify/migrate/update、双 HOME 复现 | [phase54.md:106-137](../phases/v0-PH-54/card.md#L106-L137) |
 | v0-PH-63 S7（v0.62.0） | 已交付 | 删 `vendor/`；缺身份字段在 store 提交处硬错 | [phase63.md:24-38](../phases/v0-PH-63/card.md#L24-L38) |
-| SH-81（v0.61.1） | 已修 | 无索引时限定名不再被当成 URL，给出解析指引 | [issues/README.md:343](../../issues/README.md#L343)、[phase-log.md:183](../history/phase-log.md#L183) |
+| SH-81（v0.61.1） | 已修 | 无索引时限定名不再被当成 URL，给出解析指引 | [issues/README.md:343](../../issues/README.md#L343)、[phase-log.md:183](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md#L183) |
 | SH-83（v0.61.1） | 已修 | `ct install` v2 不再打印 `-I` | [issues/README.md:345](../../issues/README.md#L345) |
 | PKG-2/4/5/7/8 | 已修 | 包根/同名/缓存键/lock 读取/override 留痕 | [issues/README.md:353-359](../../issues/README.md#L353-L359) |
-| PKG-3 | 已修（issue 内） | 未知键告警，v0.58.3 | issue 状态行 `:10`；[phase-log.md:180](../history/phase-log.md#L180) |
-| PKG-6 | 已修（issue 内） | install 试解析 import，v0.58.2 | issue 状态行 `:10`；[phase-log.md:179](../history/phase-log.md#L179) |
+| PKG-3 | 已修（issue 内） | 未知键告警，v0.58.3 | issue 状态行 `:10`；[phase-log.md:180](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md#L180) |
+| PKG-6 | 已修（issue 内） | install 试解析 import，v0.58.2 | issue 状态行 `:10`；[phase-log.md:179](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md#L179) |
 | PKG-9 | 实际已修 | S7 后缺身份字段直接失败，不再静默退 v1 | [phase63.md:36](../phases/v0-PH-63/card.md#L36) |
 
 ### 6.2 仍 open / 待决策

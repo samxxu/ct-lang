@@ -105,7 +105,7 @@ sample and the terminology entry; see [language-spec](language-spec.en.md) for d
 | [planning/post-58-plan.md（中文）](planning/post-58-plan.md) | Re-sequencing assessment after 58: registered-item matrix, dependencies, order and parallelism, abandon/merge list, numbering breaks and open decisions | Decide what to do after 58 and what not to do |
 | [planning/hardware-readiness-requirements.md（中文）](planning/hardware-readiness-requirements.md) | Hardware-readiness requirements (assessment output, **not chartered**): P0 array/const vptr, v0-PH-64 freestanding/alloc/const vtable, hardware pilot; includes adopt/defer/reject and order | View hardware requirements and acceptance |
 | [planning/post-58-phase-sequence.md（中文）](planning/post-58-phase-sequence.md) | The formal phase sequence after 58: close the package-manager line first, order the language line by dependency, version slots and parallel lanes | The build order to follow |
-| [history/phase-log.md（中文）](history/phase-log.md) | Per-phase log: detailed records for Phase 0–42, version records, settled decisions and open items |
+| [history/phase-log.md（中文）](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md) | Per-phase log: detailed records for Phase 0–42, version records, settled decisions and open items |
 | [history/p88_metrics.md（中文）](history/p88_metrics.md) | v0-PH-88 metrics and sharp edges: 76 kind slices in the emitter, lines/time/emitted C lines, fixpoint 2/3 rounds, comparison with the v0-PH-85 spike | Review v0-PH-88 or the next slice batch |
 | [history/v1-pre-evidence.md（中文）](history/v1-pre-evidence.md) | v1-pre evidence summary: per-phase conclusions for v0-PH-84…v0-PH-88, the follow-up target for literal `match` (`v1-PH-0`) and the residual list | Before entering v1.0 |
 | [phases/v0-PH-20/card.md（中文）](phases/v0-PH-20/card.md) · [phases/v0-PH-21/card.md（中文）](phases/v0-PH-21/card.md) · [phases/v0-PH-24/card.md（中文）](phases/v0-PH-24/card.md) · [phases/v0-PH-25/card.md（中文）](phases/v0-PH-25/card.md) · [phases/v0-PH-26/card.md（中文）](phases/v0-PH-26/card.md) | Completed phase plans (Phase 20–26): package support / non-escaping stack closures / `loop` sugar / `loop(a..b)` ranges / array range initializers / closure arguments to static mapped calls / generic functions; phase17, phase18, phase19, phase22, phase23 and phase25–phase31 were archived to [history/design/（中文）](history/design/) per DOC-66 |
@@ -182,17 +182,17 @@ Directory-level notes: [../selfhost/README.md（中文）](../selfhost/README.md
    `selfhost/ast/**` and `selfhost/src/**` (historical snapshots, the body is not rewritten).
 3. **Version token**: every `vX.Y.Z` in `README.md` and this page must be the current version
    (taken from `CTC_VERSION` in `selfhost/ct-ast/main.ct`).
-   Historical versions appear only in the version records of [history/phase-log.md（中文）](history/phase-log.md)
+   Historical versions appear only in the version records of [history/phase-log.md（中文）](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md)
    and [history/（中文）](history/README.md).
 4. **Hard-gate count**: the hard-gate count written in `README.md`, this page and
    [glossary.md（中文）](glossary.md) must equal the number `selfhost/check-all.sh` actually runs
    (currently 10 hard gates).
 5. **Phase status**: the status line of `docs/design/phase*.md` (done / in progress / planned)
    must agree with the brief phase table in [roadmap.md（中文）](roadmap.md)
-   (✅ / 🟨 / ⬜); detailed evidence is in [history/phase-log.md（中文）](history/phase-log.md).
+   (✅ / 🟨 / ⬜); detailed evidence is in [history/phase-log.md（中文）](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md).
 6. **Roadmap and log**: [roadmap.md（中文）](roadmap.md) is only a brief index and carries no
    per-phase narrative; per-phase details, version records and full decisions are in
-   [history/phase-log.md（中文）](history/phase-log.md).
+   [history/phase-log.md（中文）](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md).
 7. **ADR and battle supersession**: the battle card's `superseded-by` and the ADR's
    `superseded-battles` must agree in both directions; a missing side is red (structured
    check, not free-text comparison).

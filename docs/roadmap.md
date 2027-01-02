@@ -3,7 +3,7 @@
 > 中文
 
 本文只做**简要罗列**：阶段、主题、状态、收口版本、详情入口。逐相流水账、版本记录与已定决策见
-[history/phase-log.md](history/phase-log.md)。当前已实现能力见 [README](../README.md) 与
+[history/phase-log.md](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md)。当前已实现能力见 [README](../README.md) 与
 [language-spec](language-spec.md)。语言稳定性分档与改动授权见 [stable-subset](stable-subset.md)。
 
 **兼容承诺**：v1.0 起不再自称 C 超集；仍接受 C 核心，不承诺全集。弃用窗口见 [spec §1.2](language-spec.md)。
@@ -15,48 +15,48 @@
 
 | 阶段 | 主题 | 状态 | 收口版本 | 详情 |
 | --- | --- | --- | --- | --- |
-| Phase 0 | 完整 OO（trait/接口/派发） | ✅ 完成 | — | [流水账](history/phase-log.md#阶段总览详表) |
-| Phase 0.1 | 缺陷修复与回归 | ✅ 完成 | — | [流水账](history/phase-log.md#阶段总览详表) |
-| Phase 0.2 | 接口多态 | ✅ 完成 | — | [流水账](history/phase-log.md#阶段总览详表) |
-| Phase 0.3 | 剥离越位特性 | ✅ 完成 | — | [流水账](history/phase-log.md#阶段总览详表) |
-| Phase 1 | 自举（L1 逐字节一致） | ✅ 完成 | — | [流水账](history/phase-log.md#阶段总览详表) |
-| Phase 2 | 模块化（namespace/import） | ✅ 完成 | — | [流水账](history/phase-log.md#阶段总览详表) |
-| Phase 3 | 内存（Drop/delete） | ✅ 完成 | — | [流水账](history/phase-log.md#阶段总览详表) |
-| Phase 4 | 诊断与溯源 | ✅ 完成 | v0.4.0 | [流水账](history/phase-log.md#阶段总览详表) |
-| Phase 5 | AutoDrop/泄漏分析/目录即 namespace | ✅ 完成 | v0.5.0 | [流水账](history/phase-log.md#阶段总览详表) |
-| Phase 6 | map/方言/增量缓存 | ✅ 完成 | v0.6.0 | [流水账](history/phase-log.md#阶段总览详表) |
-| Phase 7 | 单入口 `ct` | ✅ 完成 | v0.7.0 | [流水账](history/phase-log.md#阶段总览详表) |
-| Phase 8 | 包管理 ct-pkg | ✅ 完成 | v0.8.0 | [流水账](history/phase-log.md#阶段总览详表) |
-| Phase 9 | AST 版编译器（新主线） | ✅ 完成 | v0.9.0 | [流水账](history/phase-log.md#阶段总览详表) |
-| Phase 10 | 主线切换 ct-ast | ✅ 完成 | v0.10.0 | [流水账](history/phase-log.md#阶段总览详表) |
-| Phase 11 | map 构造 | ✅ 完成 | v0.11.x | [流水账](history/phase-log.md#阶段总览详表) |
-| Phase 12 | bindings + 方言 | ✅ 完成 | v0.12.0 | [流水账](history/phase-log.md#阶段总览详表) |
-| Phase 17 | 工程质量 + std/raw/文档门禁 | ✅ 完成 | v0.17.0 | [流水账](history/phase-log.md#阶段总览详表) |
-| Phase 18 | 生态建设（ct-pkg 包族） | ✅ 完成 | v0.18.0 | [流水账](history/phase-log.md#阶段总览详表) |
-| Phase 19 | 受限语义检查 | ✅ 完成 | v0.19.0 | [流水账](history/phase-log.md#阶段总览详表) |
-| Phase 20 | 包支持 | ✅ 完成 | v0.20.0 | [流水账](history/phase-log.md#阶段总览详表) |
-| Phase 21 | 非逃逸栈闭包 | ✅ 完成 | v0.21.0 | [流水账](history/phase-log.md#阶段总览详表) |
-| Phase 22 | loop(n) | ✅ 完成 | v0.22.0 | [流水账](history/phase-log.md#阶段总览详表) |
-| Phase 23 | loop(a..b) | ✅ 完成 | v0.23.0 | [流水账](history/phase-log.md#阶段总览详表) |
-| Phase 24 | 数组 range 初值 | ✅ 完成 | v0.24.0 | [流水账](history/phase-log.md#阶段总览详表) |
-| Phase 25 | 静态映射闭包实参 | ✅ 完成 | v0.25.0 | [流水账](history/phase-log.md#阶段总览详表) · [设计](phases/v0-PH-25/card.md) |
-| Phase 26 | 泛型函数 | ✅ 完成 | v0.26.x | [流水账](history/phase-log.md#阶段总览详表) · [设计](phases/v0-PH-26/card.md) |
-| Phase 27 | foreach | ✅ 完成 | v0.30.0（合并） | [流水账](history/phase-log.md#阶段总览详表) · [设计](phases/v0-PH-27/card.md) |
-| Phase 28 | 约束泛型 | ✅ 完成 | v0.30.0（合并） | [流水账](history/phase-log.md#阶段总览详表) · [设计](phases/v0-PH-28/card.md) |
-| Phase 29 | 泛型 struct + Vec/Map | ✅ 完成 | v0.30.0（合并） | [流水账](history/phase-log.md#阶段总览详表) · [设计](phases/v0-PH-29/card.md) |
-| Phase 30 | into 块 | ✅ 完成 | v0.30.0（合并） | [流水账](history/phase-log.md#阶段总览详表) · [设计](phases/v0-PH-30/card.md) |
-| Phase 31 | 容器能力补齐 | ✅ 完成 | — | [流水账](history/phase-log.md#阶段总览详表) · [设计](phases/v0-PH-31/card.md) |
-| Phase 32 | `ct check --types` 类型安全检查网 | ✅ 完成 | v0.33.0（合并） | [流水账](history/phase-log.md#阶段总览详表) · [卡](phases/v0-PH-32/card.md) |
-| Phase 33 | 有界泛型 struct + 嵌套 impl | ✅ 完成 | — | [流水账](history/phase-log.md#阶段总览详表) · [卡](phases/v0-PH-33/card.md) |
-| Phase 34 | pub 泛型 / 固有 impl / Option/Result | ✅ 完成 | v0.34.0 | [流水账](history/phase-log.md#阶段总览详表) · [卡](phases/v0-PH-34/card.md) |
-| Phase 35 | 泛型 trait | ✅ 完成 | v0.35.0 | [流水账](history/phase-log.md#阶段总览详表) · [卡](phases/v0-PH-35/card.md) |
-| Phase 36 | 泛型 Drop + Str | ✅ 完成 | v0.36.0 | [流水账](history/phase-log.md#阶段总览详表) · [卡](phases/v0-PH-36/card.md) |
-| Phase 37 | trait 签名硬错 + runtime checks | ✅ 完成 | v0.37.0 | [流水账](history/phase-log.md#阶段总览详表) · [卡](phases/v0-PH-37/card.md) |
-| Phase 38 | defer 块级清理 | ✅ 完成 | v0.38.0 | [流水账](history/phase-log.md#阶段总览详表) · [卡](phases/v0-PH-38/card.md) |
+| Phase 0 | 完整 OO（trait/接口/派发） | ✅ 完成 | — | [流水账](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md#阶段总览详表) |
+| Phase 0.1 | 缺陷修复与回归 | ✅ 完成 | — | [流水账](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md#阶段总览详表) |
+| Phase 0.2 | 接口多态 | ✅ 完成 | — | [流水账](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md#阶段总览详表) |
+| Phase 0.3 | 剥离越位特性 | ✅ 完成 | — | [流水账](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md#阶段总览详表) |
+| Phase 1 | 自举（L1 逐字节一致） | ✅ 完成 | — | [流水账](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md#阶段总览详表) |
+| Phase 2 | 模块化（namespace/import） | ✅ 完成 | — | [流水账](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md#阶段总览详表) |
+| Phase 3 | 内存（Drop/delete） | ✅ 完成 | — | [流水账](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md#阶段总览详表) |
+| Phase 4 | 诊断与溯源 | ✅ 完成 | v0.4.0 | [流水账](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md#阶段总览详表) |
+| Phase 5 | AutoDrop/泄漏分析/目录即 namespace | ✅ 完成 | v0.5.0 | [流水账](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md#阶段总览详表) |
+| Phase 6 | map/方言/增量缓存 | ✅ 完成 | v0.6.0 | [流水账](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md#阶段总览详表) |
+| Phase 7 | 单入口 `ct` | ✅ 完成 | v0.7.0 | [流水账](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md#阶段总览详表) |
+| Phase 8 | 包管理 ct-pkg | ✅ 完成 | v0.8.0 | [流水账](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md#阶段总览详表) |
+| Phase 9 | AST 版编译器（新主线） | ✅ 完成 | v0.9.0 | [流水账](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md#阶段总览详表) |
+| Phase 10 | 主线切换 ct-ast | ✅ 完成 | v0.10.0 | [流水账](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md#阶段总览详表) |
+| Phase 11 | map 构造 | ✅ 完成 | v0.11.x | [流水账](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md#阶段总览详表) |
+| Phase 12 | bindings + 方言 | ✅ 完成 | v0.12.0 | [流水账](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md#阶段总览详表) |
+| Phase 17 | 工程质量 + std/raw/文档门禁 | ✅ 完成 | v0.17.0 | [流水账](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md#阶段总览详表) |
+| Phase 18 | 生态建设（ct-pkg 包族） | ✅ 完成 | v0.18.0 | [流水账](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md#阶段总览详表) |
+| Phase 19 | 受限语义检查 | ✅ 完成 | v0.19.0 | [流水账](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md#阶段总览详表) |
+| Phase 20 | 包支持 | ✅ 完成 | v0.20.0 | [流水账](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md#阶段总览详表) |
+| Phase 21 | 非逃逸栈闭包 | ✅ 完成 | v0.21.0 | [流水账](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md#阶段总览详表) |
+| Phase 22 | loop(n) | ✅ 完成 | v0.22.0 | [流水账](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md#阶段总览详表) |
+| Phase 23 | loop(a..b) | ✅ 完成 | v0.23.0 | [流水账](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md#阶段总览详表) |
+| Phase 24 | 数组 range 初值 | ✅ 完成 | v0.24.0 | [流水账](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md#阶段总览详表) |
+| Phase 25 | 静态映射闭包实参 | ✅ 完成 | v0.25.0 | [流水账](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md#阶段总览详表) · [设计](phases/v0-PH-25/card.md) |
+| Phase 26 | 泛型函数 | ✅ 完成 | v0.26.x | [流水账](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md#阶段总览详表) · [设计](phases/v0-PH-26/card.md) |
+| Phase 27 | foreach | ✅ 完成 | v0.30.0（合并） | [流水账](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md#阶段总览详表) · [设计](phases/v0-PH-27/card.md) |
+| Phase 28 | 约束泛型 | ✅ 完成 | v0.30.0（合并） | [流水账](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md#阶段总览详表) · [设计](phases/v0-PH-28/card.md) |
+| Phase 29 | 泛型 struct + Vec/Map | ✅ 完成 | v0.30.0（合并） | [流水账](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md#阶段总览详表) · [设计](phases/v0-PH-29/card.md) |
+| Phase 30 | into 块 | ✅ 完成 | v0.30.0（合并） | [流水账](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md#阶段总览详表) · [设计](phases/v0-PH-30/card.md) |
+| Phase 31 | 容器能力补齐 | ✅ 完成 | — | [流水账](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md#阶段总览详表) · [设计](phases/v0-PH-31/card.md) |
+| Phase 32 | `ct check --types` 类型安全检查网 | ✅ 完成 | v0.33.0（合并） | [流水账](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md#阶段总览详表) · [卡](phases/v0-PH-32/card.md) |
+| Phase 33 | 有界泛型 struct + 嵌套 impl | ✅ 完成 | — | [流水账](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md#阶段总览详表) · [卡](phases/v0-PH-33/card.md) |
+| Phase 34 | pub 泛型 / 固有 impl / Option/Result | ✅ 完成 | v0.34.0 | [流水账](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md#阶段总览详表) · [卡](phases/v0-PH-34/card.md) |
+| Phase 35 | 泛型 trait | ✅ 完成 | v0.35.0 | [流水账](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md#阶段总览详表) · [卡](phases/v0-PH-35/card.md) |
+| Phase 36 | 泛型 Drop + Str | ✅ 完成 | v0.36.0 | [流水账](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md#阶段总览详表) · [卡](phases/v0-PH-36/card.md) |
+| Phase 37 | trait 签名硬错 + runtime checks | ✅ 完成 | v0.37.0 | [流水账](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md#阶段总览详表) · [卡](phases/v0-PH-37/card.md) |
+| Phase 38 | defer 块级清理 | ✅ 完成 | v0.38.0 | [流水账](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md#阶段总览详表) · [卡](phases/v0-PH-38/card.md) |
 | Phase 39 | C ABI 导出面与库制品 | ✅ 完成 | v0.39.0 | [卡](phases/v0-PH-39/card.md) |
 | Phase 40 | errdefer + err: 错误出口 + 尾随声明 | ✅ 完成 | v0.40.0 | [卡](phases/v0-PH-40/card.md) |
 | Phase 41 | 原子并发能力（`atomic T` + 内建原子操作） | ✅ 完成 | v0.41.0 | [卡](phases/v0-PH-41/card.md) · [D-004](https://github.com/samxxu/ct-governance/blob/main/docs/decisions/D-004.md) |
-| Phase 42 | `impl` 方法可见性（方法级 `pub`，默认私有） | ✅ 完成 | v0.42.0 | [流水账](history/phase-log.md#阶段总览详表) · [卡](phases/v0-PH-42/card.md) |
+| Phase 42 | `impl` 方法可见性（方法级 `pub`，默认私有） | ✅ 完成 | v0.42.0 | [流水账](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md#阶段总览详表) · [卡](phases/v0-PH-42/card.md) |
 | Phase 43 | 错误出口类型契约（`return err:` 载荷检查） | ✅ 完成 | v0.43.0 | [卡](phases/v0-PH-43/card.md) |
 | Phase 44 | `?` 错误传播运算符（后缀 `?`，同 `E`） | ✅ 完成 | v0.44.0 | [卡](phases/v0-PH-44/card.md) |
 | Phase 45 | 类型契约一致性（闭包 `return` 与指针基类型判据） | ✅ 完成 | v0.45.0 | [卡](phases/v0-PH-45/card.md) |
@@ -208,7 +208,7 @@
 > 见 [v1 路线 §6](planning/v1-release-plan.md)，未定前不落计划。
 
 > Phase 13–16 未使用；Phase 27–30 合并为 v0.30.0 发布，Phase 31–33 合并为 v0.33.0 发布（Phase 31 / 33
-> 未单独 bump）。逐相细节与出口证据见 [流水账](history/phase-log.md#阶段总览详表)。
+> 未单独 bump）。逐相细节与出口证据见 [流水账](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md#阶段总览详表)。
 >
 > **Phase 45–52 已收口**（v0.45.0–v0.52.0）；Phase 50–52 的卡面、修法与判据按
 > [裁决记录](reviews/phase46-52-freeze-verdict.md)改定（73 条输入：采纳 67 / 部分 6 / 不采纳 1），
@@ -374,6 +374,6 @@ v0-PH-61 已被 v0-PH-62 吸收。**本轮不重排既有编号**；版本位与
 
 ## 已定决策与待定项
 
-版本记录见 [流水账 §版本记录](history/phase-log.md#版本记录详表)；已定设计决策见
-[流水账 §已定的设计决策](history/phase-log.md#已定的设计决策)；未定项见
-[流水账 §决策待定项](history/phase-log.md#决策待定项)。
+版本记录见 [流水账 §版本记录](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md#版本记录详表)；已定设计决策见
+[流水账 §已定的设计决策](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md#已定的设计决策)；未定项见
+[流水账 §决策待定项](https://github.com/samxxu/ct-governance/blob/main/docs/history/phase-log.md#决策待定项)。
