@@ -865,15 +865,30 @@ int ct_grammar_Mem2WritesNs_mem2_finish_unit(struct ast_Arena * ar, struct symbo
                 wline = (*ct_ast_Arena_node(ar, p)).sflags;
             }
             msg = ct_source_ct_scratch_fmt("call to '%s': parameter '%s' is stored outside the call (write at line %ld); declare the parameter 'borrow'", w11_fns_36->__symbols_fnops_vptr->fn_at(w11_fns_36, callee)->name, (pname ? pname : "?"), wline);
-            if (check_mode)             {
-                ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(cc->line, 1), msg, path);
-                errors++;
-            }
-            else             {
-                if (types_level > 0)                 {
-                    if (ct_diag_DiagBanner_type_fail(ct_source_PosNs_new(cc->line, 1), msg, path) != 0)                     {
+            int _ct_match416 __attribute__((unused)) = (1);
+            int _ct_matched416 __attribute__((unused)) = 0;
+            if (!_ct_matched416 && (_ct_match416 == 1)) {
+                if (check_mode) {
+                    _ct_matched416 = 1;
+                                        {
+                        ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(cc->line, 1), msg, path);
                         errors++;
                     }
+                }
+            }
+            if (!_ct_matched416 && (_ct_match416 == 1)) {
+                if ((types_level > 0)) {
+                    _ct_matched416 = 1;
+                                        {
+                        if (ct_diag_DiagBanner_type_fail(ct_source_PosNs_new(cc->line, 1), msg, path) != 0)                         {
+                            errors++;
+                        }
+                    }
+                }
+            }
+            if (!_ct_matched416 && (1)) {
+                _ct_matched416 = 1;
+                                {
                 }
             }
         }

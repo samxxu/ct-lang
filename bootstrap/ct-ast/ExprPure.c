@@ -51,78 +51,106 @@ int ct_grammar_ExprPureNs_slice_range_ahead(struct lex_TokenStream * ts) {
     int depth = 0;
     while (ct_lex_TokenStream_src(ts)[p])     {
         char c = ct_lex_TokenStream_src(ts)[p];
-        if (((c == '"') || (c == '\'')))         {
-            char q = c;
-            p++;
-            while ((ct_lex_TokenStream_src(ts)[p] && (ct_lex_TokenStream_src(ts)[p] != q)))             {
-                if (((ct_lex_TokenStream_src(ts)[p] == '\\') && ct_lex_TokenStream_src(ts)[(p + 1)]))                 {
+        int _ct_match89 __attribute__((unused)) = (1);
+        int _ct_matched89 __attribute__((unused)) = 0;
+        if (!_ct_matched89 && (_ct_match89 == 1)) {
+            if (((c == '"') || (c == '\''))) {
+                _ct_matched89 = 1;
+                                {
+                    char q = c;
                     p++;
+                    while ((ct_lex_TokenStream_src(ts)[p] && (ct_lex_TokenStream_src(ts)[p] != q)))                     {
+                        if (((ct_lex_TokenStream_src(ts)[p] == '\\') && ct_lex_TokenStream_src(ts)[(p + 1)]))                         {
+                            p++;
+                        }
+                        p++;
+                    }
+                    if (ct_lex_TokenStream_src(ts)[p])                     {
+                        p++;
+                    }
                 }
-                p++;
-            }
-            if (ct_lex_TokenStream_src(ts)[p])             {
-                p++;
             }
         }
-        else         {
-            if (((c == '/') && (ct_lex_TokenStream_src(ts)[(p + 1)] == '*')))             {
-                p += 2;
-                while ((ct_lex_TokenStream_src(ts)[p] && (!((ct_lex_TokenStream_src(ts)[p] == '*') && (ct_lex_TokenStream_src(ts)[(p + 1)] == '/')))))                 {
-                    p++;
-                }
-                if (ct_lex_TokenStream_src(ts)[p])                 {
+        if (!_ct_matched89 && (_ct_match89 == 1)) {
+            if (((c == '/') && (ct_lex_TokenStream_src(ts)[(p + 1)] == '*'))) {
+                _ct_matched89 = 1;
+                                {
                     p += 2;
+                    while ((ct_lex_TokenStream_src(ts)[p] && (!((ct_lex_TokenStream_src(ts)[p] == '*') && (ct_lex_TokenStream_src(ts)[(p + 1)] == '/')))))                     {
+                        p++;
+                    }
+                    if (ct_lex_TokenStream_src(ts)[p])                     {
+                        p += 2;
+                    }
                 }
             }
-            else             {
-                if (((c == '/') && (ct_lex_TokenStream_src(ts)[(p + 1)] == '/')))                 {
+        }
+        if (!_ct_matched89 && (_ct_match89 == 1)) {
+            if (((c == '/') && (ct_lex_TokenStream_src(ts)[(p + 1)] == '/'))) {
+                _ct_matched89 = 1;
+                                {
                     while ((ct_lex_TokenStream_src(ts)[p] && (ct_lex_TokenStream_src(ts)[p] != '\n')))                     {
                         p++;
                     }
                 }
-                else                 {
-                    if ((((c == '(') || (c == '[')) || (c == '{')))                     {
-                        depth++;
-                        p++;
-                    }
-                    else                     {
-                        if (((c == ')') || (c == '}')))                         {
-                            if (depth > 0)                             {
-                                depth--;
-                            }
-                            p++;
-                        }
-                        else                         {
-                            if (c == ']')                             {
-                                if (depth == 0)                                 {
-                                    return 0;
-                                }
-                                depth--;
-                                p++;
-                            }
-                            else                             {
-                                if ((((c == '.') && (ct_lex_TokenStream_src(ts)[(p + 1)] == '.')) && (depth == 0)))                                 {
-                                    return 1;
-                                }
-                                else                                 {
-                                    p++;
-                                }
-                            }
-                        }
-                    }
+            }
+        }
+        if (!_ct_matched89 && (_ct_match89 == 1)) {
+            if ((((c == '(') || (c == '[')) || (c == '{'))) {
+                _ct_matched89 = 1;
+                                {
+                    depth++;
+                    p++;
                 }
+            }
+        }
+        if (!_ct_matched89 && (_ct_match89 == 1)) {
+            if (((c == ')') || (c == '}'))) {
+                _ct_matched89 = 1;
+                                {
+                    if (depth > 0)                     {
+                        depth--;
+                    }
+                    p++;
+                }
+            }
+        }
+        if (!_ct_matched89 && (_ct_match89 == 1)) {
+            if ((c == ']')) {
+                _ct_matched89 = 1;
+                                {
+                    if (depth == 0)                     {
+                        return 0;
+                    }
+                    depth--;
+                    p++;
+                }
+            }
+        }
+        if (!_ct_matched89 && (_ct_match89 == 1)) {
+            if ((((c == '.') && (ct_lex_TokenStream_src(ts)[(p + 1)] == '.')) && (depth == 0))) {
+                _ct_matched89 = 1;
+                                {
+                    return 1;
+                }
+            }
+        }
+        if (!_ct_matched89 && (1)) {
+            _ct_matched89 = 1;
+                        {
+                p++;
             }
         }
     }
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/ExprPure.type.ct:97 */
+/* selfhost/ct-ast/grammar/ExprPure.type.ct:106 */
 int ct_grammar_ExprPureNs_is_range_index(struct ast_Arena * a, int n) {
     return (((n >= 0) && ((*ct_ast_Arena_node(a, n)).kind == N_VAR)) && ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(a, n)).text2), ct_Str_from_char_str("$")));
 }
 
-/* selfhost/ct-ast/grammar/ExprPure.type.ct:102 */
+/* selfhost/ct-ast/grammar/ExprPure.type.ct:111 */
 int ct_grammar_ExprPureNs_closure_capture_index(struct symbols_Closure * c, const char * name) {
     int i;
     for (i = 0; i < c->ncap; i++)     {
@@ -133,7 +161,7 @@ int ct_grammar_ExprPureNs_closure_capture_index(struct symbols_Closure * c, cons
     return (-1);
 }
 
-/* selfhost/ct-ast/grammar/ExprPure.type.ct:111 */
+/* selfhost/ct-ast/grammar/ExprPure.type.ct:120 */
 const char * ct_grammar_ExprPureNs_bind_conv_key_text(const char * in) {
     const char * k = ct_symbols_TypeInstNs_type_key_low(in);
     if ((!k))     {
@@ -151,13 +179,13 @@ const char * ct_grammar_ExprPureNs_bind_conv_key_text(const char * in) {
     return k;
 }
 
-/* selfhost/ct-ast/grammar/ExprPure.type.ct:123 */
+/* selfhost/ct-ast/grammar/ExprPure.type.ct:132 */
 int ct_grammar_ExprPureNs_bind_conv_on(void) {
     const char * v = getenv("CT_BINDING_CONVERSION");
     return (!(v && ct_Str_eq(ct_Str_from_char_str(v), ct_Str_from_char_str("0"))));
 }
 
-/* selfhost/ct-ast/grammar/ExprPure.type.ct:129 */
+/* selfhost/ct-ast/grammar/ExprPure.type.ct:138 */
 int ct_grammar_ExprPureNs_expr_is_builtin_Box_type(struct symbols_Symbols * sym, const char * type) {
     const char * base;
     int inst;
@@ -172,36 +200,36 @@ int ct_grammar_ExprPureNs_expr_is_builtin_Box_type(struct symbols_Symbols * sym,
     if (strncmp(base, "struct ", 7) == 0)     {
         base += 7;
     }
-    struct symbols_AdtTable * _ct_tmp80 = ct_symbols_Symbols_adt(sym);
-    inst = _ct_tmp80->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp80->regs->inst, base);
+    struct symbols_AdtTable * _ct_tmp90 = ct_symbols_Symbols_adt(sym);
+    inst = _ct_tmp90->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp90->regs->inst, base);
     if (inst < 0)     {
         return 0;
     }
-    struct symbols_AdtTable * _ct_tmp81 = ct_symbols_Symbols_adt(sym);
-    ins = _ct_tmp81->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp81->regs->inst, (&tn));
+    struct symbols_AdtTable * _ct_tmp91 = ct_symbols_Symbols_adt(sym);
+    ins = _ct_tmp91->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp91->regs->inst, (&tn));
     if ((!ins))     {
         return 0;
     }
     ti = ins[inst].tmpl_row;
-    struct symbols_AdtTable * _ct_tmp82 = ct_symbols_Symbols_adt(sym);
-    tps = _ct_tmp82->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp82->regs->tmpl, (&tn));
+    struct symbols_AdtTable * _ct_tmp92 = ct_symbols_Symbols_adt(sym);
+    tps = _ct_tmp92->regs->tmpl.__symbols_tmplops_vptr->ct_tmpls(&_ct_tmp92->regs->tmpl, (&tn));
     if (((ti < 0) || (!tps)))     {
         return 0;
     }
     return (((ti < ct_symbols_Symbols_adt(sym)->builtin_tmpl_hi) && (tps[ti].name != 0)) && ct_Str_eq(ct_Str_from_char_str(tps[ti].name), ct_Str_from_char_str("Box")));
 }
 
-/* selfhost/ct-ast/grammar/ExprPure.type.ct:155 */
+/* selfhost/ct-ast/grammar/ExprPure.type.ct:164 */
 int ct_grammar_ExprPureNs_bplus_space(int c) {
     return ((((c == ' ') || (c == '\t')) || (c == '\n')) || (c == '\r'));
 }
 
-/* selfhost/ct-ast/grammar/ExprPure.type.ct:160 */
+/* selfhost/ct-ast/grammar/ExprPure.type.ct:169 */
 int ct_grammar_ExprPureNs_bplus_id(int c) {
     return (((((c >= 'a') && (c <= 'z')) || ((c >= 'A') && (c <= 'Z'))) || ((c >= '0') && (c <= '9'))) || (c == '_'));
 }
 
-/* selfhost/ct-ast/grammar/ExprPure.type.ct:166 */
+/* selfhost/ct-ast/grammar/ExprPure.type.ct:175 */
 const char * ct_grammar_ExprPureNs_bplus_lit_type_text(const char * s, int n, int * is_zero) {
     int i;
     int j;
@@ -297,14 +325,27 @@ const char * ct_grammar_ExprPureNs_bplus_lit_type_text(const char * s, int n, in
     ucount = 0;
     lcount = 0;
     for (k = 0; k < sn; k++)     {
-        if (((suf[k] == 'u') || (suf[k] == 'U')))         {
-            ucount++;
-        }
-        else         {
-            if (((suf[k] == 'l') || (suf[k] == 'L')))             {
-                lcount++;
+        int _ct_match93 __attribute__((unused)) = (1);
+        int _ct_matched93 __attribute__((unused)) = 0;
+        if (!_ct_matched93 && (_ct_match93 == 1)) {
+            if (((suf[k] == 'u') || (suf[k] == 'U'))) {
+                _ct_matched93 = 1;
+                                {
+                    ucount++;
+                }
             }
-            else             {
+        }
+        if (!_ct_matched93 && (_ct_match93 == 1)) {
+            if (((suf[k] == 'l') || (suf[k] == 'L'))) {
+                _ct_matched93 = 1;
+                                {
+                    lcount++;
+                }
+            }
+        }
+        if (!_ct_matched93 && (1)) {
+            _ct_matched93 = 1;
+                        {
                 return (const char *)(0);
             }
         }

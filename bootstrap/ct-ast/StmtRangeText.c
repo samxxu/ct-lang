@@ -107,10 +107,10 @@ int ct_grammar_StmtRangeTextNs_map_brace_target_text(struct symbols_Symbols * sy
     if (strpbrk(base, " *[("))     {
         return 0;
     }
-    struct symbols_AdtTable * _ct_tmp365 = ct_symbols_Symbols_adt(sym);
-    ins = _ct_tmp365->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp365->regs->inst, 0);
-    struct symbols_AdtTable * _ct_tmp366 = ct_symbols_Symbols_adt(sym);
-    ii = _ct_tmp366->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp366->regs->inst, base);
+    struct symbols_AdtTable * _ct_tmp417 = ct_symbols_Symbols_adt(sym);
+    ins = _ct_tmp417->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp417->regs->inst, 0);
+    struct symbols_AdtTable * _ct_tmp418 = ct_symbols_Symbols_adt(sym);
+    ii = _ct_tmp418->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp418->regs->inst, base);
     if (((!ins) || (ii < 0)))     {
         return 0;
     }
@@ -178,37 +178,59 @@ int ct_grammar_StmtRangeTextNs_range_dim_value(const char * dims, long * out) {
 const char * ct_grammar_StmtRangeTextNs_range_element_spelling_text(const char * type) {
     const char * p = type;
     for (; ; )     {
-        if (strncmp(p, "static ", 7) == 0)         {
-            p += 7;
-        }
-        else         {
-            if (strncmp(p, "const ", 6) == 0)             {
-                p += 6;
-            }
-            else             {
-                if (strncmp(p, "extern ", 7) == 0)                 {
+        int _ct_match419 __attribute__((unused)) = (1);
+        int _ct_matched419 __attribute__((unused)) = 0;
+        if (!_ct_matched419 && (_ct_match419 == 1)) {
+            if ((strncmp(p, "static ", 7) == 0)) {
+                _ct_matched419 = 1;
+                                {
                     p += 7;
                 }
-                else                 {
-                    if (strncmp(p, "volatile ", 9) == 0)                     {
-                        p += 9;
-                    }
-                    else                     {
-                        if (strncmp(p, "register ", 9) == 0)                         {
-                            p += 9;
-                        }
-                        else                         {
-                            break;
-                        }
-                    }
+            }
+        }
+        if (!_ct_matched419 && (_ct_match419 == 1)) {
+            if ((strncmp(p, "const ", 6) == 0)) {
+                _ct_matched419 = 1;
+                                {
+                    p += 6;
                 }
+            }
+        }
+        if (!_ct_matched419 && (_ct_match419 == 1)) {
+            if ((strncmp(p, "extern ", 7) == 0)) {
+                _ct_matched419 = 1;
+                                {
+                    p += 7;
+                }
+            }
+        }
+        if (!_ct_matched419 && (_ct_match419 == 1)) {
+            if ((strncmp(p, "volatile ", 9) == 0)) {
+                _ct_matched419 = 1;
+                                {
+                    p += 9;
+                }
+            }
+        }
+        if (!_ct_matched419 && (_ct_match419 == 1)) {
+            if ((strncmp(p, "register ", 9) == 0)) {
+                _ct_matched419 = 1;
+                                {
+                    p += 9;
+                }
+            }
+        }
+        if (!_ct_matched419 && (1)) {
+            _ct_matched419 = 1;
+                        {
+                break;
             }
         }
     }
     return ct_source_InternNs_intern(p);
 }
 
-/* selfhost/ct-ast/grammar/StmtRangeText.type.ct:160 */
+/* selfhost/ct-ast/grammar/StmtRangeText.type.ct:162 */
 int ct_grammar_StmtRangeTextNs_range_vec_target_text(struct symbols_Symbols * sym, const char * type, const char * * elem, const char * * iname) {
     const char * base;
     int ii;
@@ -226,10 +248,10 @@ int ct_grammar_StmtRangeTextNs_range_vec_target_text(struct symbols_Symbols * sy
     if (strpbrk(base, " *[("))     {
         return 0;
     }
-    struct symbols_AdtTable * _ct_tmp367 = ct_symbols_Symbols_adt(sym);
-    ins = _ct_tmp367->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp367->regs->inst, 0);
-    struct symbols_AdtTable * _ct_tmp368 = ct_symbols_Symbols_adt(sym);
-    ii = _ct_tmp368->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp368->regs->inst, base);
+    struct symbols_AdtTable * _ct_tmp420 = ct_symbols_Symbols_adt(sym);
+    ins = _ct_tmp420->regs->inst.__symbols_instops_vptr->ct_insts(&_ct_tmp420->regs->inst, 0);
+    struct symbols_AdtTable * _ct_tmp421 = ct_symbols_Symbols_adt(sym);
+    ii = _ct_tmp421->regs->inst.__symbols_instops_vptr->ct_inst_find(&_ct_tmp421->regs->inst, base);
     if (((!ins) || (ii < 0)))     {
         return 0;
     }
@@ -245,7 +267,7 @@ int ct_grammar_StmtRangeTextNs_range_vec_target_text(struct symbols_Symbols * sy
     return 1;
 }
 
-/* selfhost/ct-ast/grammar/StmtRangeText.type.ct:181 */
+/* selfhost/ct-ast/grammar/StmtRangeText.type.ct:183 */
 int ct_grammar_StmtRangeTextNs_vbrace_type_same(const char * a, const char * b) {
     for (; ; )     {
         while ((((*a) == ' ') || ((*a) == '\t')))         {

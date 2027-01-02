@@ -389,40 +389,69 @@ void ct_lex_Lexer_scan_digit(struct lex_Lexer *self, int c) {
     _self->token.tokfloat = 0;
     _self->token.tokovf = 0;
     ct_lex_Lexer_suffix(_self, _self->cursor.pos, 0);
-    if (((c == '0') && ((_self->cursor.src[(_self->cursor.pos + 1)] == 'x') || (_self->cursor.src[(_self->cursor.pos + 1)] == 'X'))))     {
-        _self->cursor.pos += 2;
-        for (; ; )         {
-            char h = _self->cursor.src[_self->cursor.pos];
-            int dv;
-            if (((h >= '0') && (h <= '9')))             {
-                dv = (h - '0');
-            }
-            else             {
-                if (((h >= 'a') && (h <= 'f')))                 {
-                    dv = ((h - 'a') + 10);
-                }
-                else                 {
-                    if (((h >= 'A') && (h <= 'F')))                     {
-                        dv = ((h - 'A') + 10);
+    int _ct_match71 __attribute__((unused)) = (1);
+    int _ct_matched71 __attribute__((unused)) = 0;
+    if (!_ct_matched71 && (_ct_match71 == 1)) {
+        if ((((c == '0') && (_self->cursor.src[(_self->cursor.pos + 1)] == 'x')) || ((c == '0') && (_self->cursor.src[(_self->cursor.pos + 1)] == 'X')))) {
+            _ct_matched71 = 1;
+                        {
+                _self->cursor.pos += 2;
+                for (; ; )                 {
+                    char h = _self->cursor.src[_self->cursor.pos];
+                    int dv;
+                    int _ct_match72 __attribute__((unused)) = (1);
+                    int _ct_matched72 __attribute__((unused)) = 0;
+                    if (!_ct_matched72 && (_ct_match72 == 1)) {
+                        if (((h >= '0') && (h <= '9'))) {
+                            _ct_matched72 = 1;
+                                                        {
+                                dv = (h - '0');
+                            }
+                        }
                     }
-                    else                     {
-                        break;
+                    if (!_ct_matched72 && (_ct_match72 == 1)) {
+                        if (((h >= 'a') && (h <= 'f'))) {
+                            _ct_matched72 = 1;
+                                                        {
+                                dv = ((h - 'a') + 10);
+                            }
+                        }
                     }
+                    if (!_ct_matched72 && (_ct_match72 == 1)) {
+                        if (((h >= 'A') && (h <= 'F'))) {
+                            _ct_matched72 = 1;
+                                                        {
+                                dv = ((h - 'A') + 10);
+                            }
+                        }
+                    }
+                    if (!_ct_matched72 && (1)) {
+                        _ct_matched72 = 1;
+                                                {
+                            break;
+                        }
+                    }
+                    _self->token.toknum = ct_lex_LexerNs_num_accumulate(_self->token.toknum, 16, dv, (&_self->token.tokovf));
+                    _self->cursor.pos++;
                 }
             }
-            _self->token.toknum = ct_lex_LexerNs_num_accumulate(_self->token.toknum, 16, dv, (&_self->token.tokovf));
-            _self->cursor.pos++;
         }
     }
-    else     {
-        if ((((c == '0') && (_self->cursor.src[(_self->cursor.pos + 1)] >= '0')) && (_self->cursor.src[(_self->cursor.pos + 1)] <= '7')))         {
-            _self->cursor.pos++;
-            while (((_self->cursor.src[_self->cursor.pos] >= '0') && (_self->cursor.src[_self->cursor.pos] <= '7')))             {
-                _self->token.toknum = ct_lex_LexerNs_num_accumulate(_self->token.toknum, 8, (_self->cursor.src[_self->cursor.pos] - '0'), (&_self->token.tokovf));
+    if (!_ct_matched71 && (_ct_match71 == 1)) {
+        if ((((c == '0') && (_self->cursor.src[(_self->cursor.pos + 1)] >= '0')) && (_self->cursor.src[(_self->cursor.pos + 1)] <= '7'))) {
+            _ct_matched71 = 1;
+                        {
                 _self->cursor.pos++;
+                while (((_self->cursor.src[_self->cursor.pos] >= '0') && (_self->cursor.src[_self->cursor.pos] <= '7')))                 {
+                    _self->token.toknum = ct_lex_LexerNs_num_accumulate(_self->token.toknum, 8, (_self->cursor.src[_self->cursor.pos] - '0'), (&_self->token.tokovf));
+                    _self->cursor.pos++;
+                }
             }
         }
-        else         {
+    }
+    if (!_ct_matched71 && (1)) {
+        _ct_matched71 = 1;
+                {
             int isflt = 0;
             while (((_self->cursor.src[_self->cursor.pos] >= '0') && (_self->cursor.src[_self->cursor.pos] <= '9')))             {
                 _self->token.toknum = ct_lex_LexerNs_num_accumulate(_self->token.toknum, 10, (_self->cursor.src[_self->cursor.pos] - '0'), (&_self->token.tokovf));
@@ -470,7 +499,7 @@ void ct_lex_Lexer_scan_digit(struct lex_Lexer *self, int c) {
     return;
 }
 
-/* selfhost/ct-ast/lex/Lexer.type.ct:389 */
+/* selfhost/ct-ast/lex/Lexer.type.ct:395 */
 void ct_lex_Lexer_next_impl(struct lex_Lexer *self) {
     struct lex_Lexer *_self = self;
     int c;
@@ -664,14 +693,14 @@ void ct_lex_Lexer_next_impl(struct lex_Lexer *self) {
     ct_lex_Lexer_tok_view(_self, _self->cursor.tokstart, (_self->cursor.pos - _self->cursor.tokstart));
 }
 
-/* selfhost/ct-ast/lex/Lexer.type.ct:577 */
+/* selfhost/ct-ast/lex/Lexer.type.ct:583 */
 void ct_lex_Lexer_next(struct lex_Lexer *self) {
     struct lex_Lexer *_self = self;
     ct_lex_Lexer_next_impl(_self);
     ct_lex_Lexer_sync(_self);
 }
 
-/* selfhost/ct-ast/lex/Lexer.type.ct:582 */
+/* selfhost/ct-ast/lex/Lexer.type.ct:588 */
 void ct_lex_Lexer_init(struct lex_Lexer *self, const char * src, int len) {
     struct lex_Lexer *_self = self;
     _self->cursor.src = src;
@@ -694,19 +723,19 @@ void ct_lex_Lexer_init(struct lex_Lexer *self, const char * src, int len) {
     ct_lex_Lexer_next(_self);
 }
 
-/* selfhost/ct-ast/lex/Lexer.type.ct:603 */
+/* selfhost/ct-ast/lex/Lexer.type.ct:609 */
 int ct_lex_Lexer_peek(struct lex_Lexer *self) {
     struct lex_Lexer *_self = self;
     return _self->token.tok;
 }
 
-/* selfhost/ct-ast/lex/Lexer.type.ct:607 */
+/* selfhost/ct-ast/lex/Lexer.type.ct:613 */
 const struct lex_LexView * ct_lex_Lexer_view(struct lex_Lexer *self) {
     struct lex_Lexer *_self = self;
     return (&_self->view);
 }
 
-/* selfhost/ct-ast/lex/Lexer.type.ct:611 */
+/* selfhost/ct-ast/lex/Lexer.type.ct:617 */
 void ct_lex_Lexer_patch(struct lex_Lexer *self, const struct lex_LexView * in) {
     struct lex_Lexer *_self = self;
     _self->cursor.src = in->src;
@@ -729,7 +758,7 @@ void ct_lex_Lexer_patch(struct lex_Lexer *self, const struct lex_LexView * in) {
     ct_lex_Lexer_sync(_self);
 }
 
-/* selfhost/ct-ast/lex/Lexer.type.ct:632 */
+/* selfhost/ct-ast/lex/Lexer.type.ct:638 */
 struct lex_Lexer * ct_lex_Lexer_get(void) {
     static struct lex_Lexer lexer_session = { .__lex_lexops_vptr = &ct_lex_Lexer_lex_LexOps_vtable };
     return (&lexer_session);

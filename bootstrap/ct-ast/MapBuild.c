@@ -73,10 +73,10 @@ static int ct_grammar_MapBuild_grammar_MapBuildOps_check_call(void *self, char *
     if (argcap < 2)     {
         argcap = 2;
     }
-    struct source_Scratch * _ct_tmp360 = ct_source_Scratch_get();
-    arg = ct_source_Scratch_scratch_alloc(_ct_tmp360, argcap);
-    struct source_Scratch * _ct_tmp361 = ct_source_Scratch_get();
-    root = ct_source_Scratch_scratch_alloc(_ct_tmp361, argcap);
+    struct source_Scratch * _ct_tmp405 = ct_source_Scratch_get();
+    arg = ct_source_Scratch_scratch_alloc(_ct_tmp405, argcap);
+    struct source_Scratch * _ct_tmp406 = ct_source_Scratch_get();
+    root = ct_source_Scratch_scratch_alloc(_ct_tmp406, argcap);
     p = bb->call;
     for (; ; )     {
         if ((((((*p) == ' ') || ((*p) == '\t')) || ((*p) == '\n')) || ((*p) == '\r')))         {
@@ -154,12 +154,27 @@ static int ct_grammar_MapBuild_grammar_MapBuildOps_check_call(void *self, char *
                 p++;
                 continue;
             }
-            if ((*p) == '(')             {
-                depth++;
+            int _ct_match407 __attribute__((unused)) = (1);
+            int _ct_matched407 __attribute__((unused)) = 0;
+            if (!_ct_matched407 && (_ct_match407 == 1)) {
+                if (((*p) == '(')) {
+                    _ct_matched407 = 1;
+                                        {
+                        depth++;
+                    }
+                }
             }
-            else             {
-                if ((*p) == ')')                 {
-                    depth--;
+            if (!_ct_matched407 && (_ct_match407 == 1)) {
+                if (((*p) == ')')) {
+                    _ct_matched407 = 1;
+                                        {
+                        depth--;
+                    }
+                }
+            }
+            if (!_ct_matched407 && (1)) {
+                _ct_matched407 = 1;
+                                {
                 }
             }
             if ((n + 1) >= argcap)             {
@@ -279,11 +294,11 @@ static int ct_grammar_MapBuild_grammar_MapBuildOps_check_call(void *self, char *
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:334 */
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:337 */
 static int ct_grammar_MapBuild_grammar_MapBuildOps_rewrite_globals(void *self, const char * s, const char * * out) {
     struct grammar_MapBuild *_self = self;
-    struct source_Scratch * _ct_tmp362 = ct_source_Scratch_get();
-    char * o = ct_source_Scratch_scratch_alloc(_ct_tmp362, TEXT_LIMIT);
+    struct source_Scratch * _ct_tmp408 = ct_source_Scratch_get();
+    char * o = ct_source_Scratch_scratch_alloc(_ct_tmp408, TEXT_LIMIT);
     int i = 0;
     int n = 0;
     int prev;
@@ -384,7 +399,7 @@ const struct grammar_MapBuildOps_vtbl ct_grammar_MapBuild_grammar_MapBuildOps_vt
     .rewrite_globals = ct_grammar_MapBuild_grammar_MapBuildOps_rewrite_globals
 };
 
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:421 */
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:424 */
 static int ct_grammar_MapBuild_grammar_MapBuildParseOps_parse_binding(void *self, struct source_Pos srcpos, int unit) {
     struct grammar_MapBuild *_self = self;
     const char * src;
@@ -545,7 +560,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_parse_binding(void *self
     return NO_NODE;
 }
 
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:531 */
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:534 */
 static int ct_grammar_MapBuild_grammar_MapBuildParseOps_parse(void *self, int unit) {
     struct grammar_MapBuild *_self = self;
     const char * tname;
@@ -602,8 +617,8 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_parse(void *self, int un
         }
         rtrait = rtrait_t;
     }
-    struct symbols_AliasExport * _ct_tmp363 = ct_symbols_Symbols_aliases(_self->sym);
-    ti = _ct_tmp363->table->__symbols_traitops_vptr->find_trait(_ct_tmp363->table, rtrait);
+    struct symbols_AliasExport * _ct_tmp409 = ct_symbols_Symbols_aliases(_self->sym);
+    ti = _ct_tmp409->table->__symbols_traitops_vptr->find_trait(_ct_tmp409->table, rtrait);
     if (ti < 0)     {
         return ct_grammar_ParseSupport_ps_fail(_self->sup, "map of an unknown trait");
     }
@@ -624,15 +639,28 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_parse(void *self, int un
     if (_self->__grammar_mapbuildparseops_vptr->host(_self, ti, (&is_static), (&ns_host), (&inst), (&icn), (&hostpath), (&hostcn), (&host_type), ct_source_PosNs_new(line, col), (&type_host)) != 0)     {
         return (-1);
     }
-    if (is_static)     {
-        prefix = "";
-        vt = "";
-    }
-    else     {
-        if (((ns_host && (strncmp(rtrait, icn, strlen(icn)) == 0)) && (rtrait[strlen(icn)] == '_')))         {
-            prefix = rtrait;
+    int _ct_match410 __attribute__((unused)) = (1);
+    int _ct_matched410 __attribute__((unused)) = 0;
+    if (!_ct_matched410 && (_ct_match410 == 1)) {
+        if (is_static) {
+            _ct_matched410 = 1;
+                        {
+                prefix = "";
+                vt = "";
+            }
         }
-        else         {
+    }
+    if (!_ct_matched410 && (_ct_match410 == 1)) {
+        if (((ns_host && (strncmp(rtrait, icn, strlen(icn)) == 0)) && (rtrait[strlen(icn)] == '_'))) {
+            _ct_matched410 = 1;
+                        {
+                prefix = rtrait;
+            }
+        }
+    }
+    if (!_ct_matched410 && (1)) {
+        _ct_matched410 = 1;
+                {
             prefix = ct_source_ct_internf("%s_%s", icn, rtrait);
             if ((!prefix))             {
                 return ct_grammar_ParseSupport_ps_fail(_self->sup, "map symbol name is too long");
@@ -853,7 +881,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_parse(void *self, int un
     return NO_NODE;
 }
 
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:781 */
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:788 */
 static int ct_grammar_MapBuild_grammar_MapBuildParseOps_ensure_maps(void *self, int need) {
     struct grammar_MapBuild *_self = self;
     if (need > CAP_LIMIT)     {
@@ -869,7 +897,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_ensure_maps(void *self, 
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:791 */
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:798 */
 static int ct_grammar_MapBuild_grammar_MapBuildParseOps_ensure_binds(void *self, struct program_MapTable * m, int need) {
     struct grammar_MapBuild *_self = self;
     if (need > CAP_LIMIT)     {
@@ -885,7 +913,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_ensure_binds(void *self,
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:801 */
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:808 */
 static int ct_grammar_MapBuild_grammar_MapBuildParseOps_ensure_params(void *self, struct program_MapBind * b, int need) {
     struct grammar_MapBuild *_self = self;
     if (need > CAP_LIMIT)     {
@@ -905,7 +933,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_ensure_params(void *self
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:811 */
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:818 */
 static int ct_grammar_MapBuild_grammar_MapBuildParseOps_check_static_call(void *self, struct program_MapTable * m, struct program_MapBind * b) {
     struct grammar_MapBuild *_self = self;
     char * tok;
@@ -959,17 +987,32 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_check_static_call(void *
             }
             continue;
         }
-        if ((*p) == '(')         {
-            depth++;
-        }
-        else         {
-            if ((*p) == ')')             {
-                depth--;
-                p++;
-                if (depth == 0)                 {
-                    break;
+        int _ct_match411 __attribute__((unused)) = (1);
+        int _ct_matched411 __attribute__((unused)) = 0;
+        if (!_ct_matched411 && (_ct_match411 == 1)) {
+            if (((*p) == '(')) {
+                _ct_matched411 = 1;
+                                {
+                    depth++;
                 }
-                continue;
+            }
+        }
+        if (!_ct_matched411 && (_ct_match411 == 1)) {
+            if (((*p) == ')')) {
+                _ct_matched411 = 1;
+                                {
+                    depth--;
+                    p++;
+                    if (depth == 0)                     {
+                        break;
+                    }
+                    continue;
+                }
+            }
+        }
+        if (!_ct_matched411 && (1)) {
+            _ct_matched411 = 1;
+                        {
             }
         }
         p++;
@@ -1048,71 +1091,87 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_check_static_call(void *
             after_sizeof = ct_Str_eq(ct_Str_from_char_str(prev), ct_Str_from_char_str("sizeof"));
             after_inc = (ct_Str_eq(ct_Str_from_char_str(prev), ct_Str_from_char_str("++")) || ct_Str_eq(ct_Str_from_char_str(prev), ct_Str_from_char_str("--")));
             i = ct_grammar_MapBuildNs_mapb_param_index(b, tok);
-            if (i >= 0)             {
-                if ((after_inc || after_sizeof))                 {
-                    if (after_inc)                     {
-                        return ct_grammar_ParseSupport_ps_fail(_self->sup, ct_source_ct_scratch_fmt("map recipe modifies binding parameter '%s'", tok));
+            int _ct_match412 __attribute__((unused)) = (1);
+            int _ct_matched412 __attribute__((unused)) = 0;
+            if (!_ct_matched412 && (_ct_match412 == 1)) {
+                if ((i >= 0)) {
+                    _ct_matched412 = 1;
+                                        {
+                        if ((after_inc || after_sizeof))                         {
+                            if (after_inc)                             {
+                                return ct_grammar_ParseSupport_ps_fail(_self->sup, ct_source_ct_scratch_fmt("map recipe modifies binding parameter '%s'", tok));
+                            }
+                            ct_Vec_int_set(&b->sizeofs, i, (ct_Vec_int_get(&b->sizeofs, i) + 1));
+                        }
+                        else                         {
+                            const char * q = p;
+                            while ((((*q) == ' ') || ((*q) == '\t')))                             {
+                                q++;
+                            }
+                            inc = 0;
+                            if ((((*q) == '=') && ((*(q + 1)) != '=')))                             {
+                                inc = 1;
+                            }
+                            if (((((*q) == '+') || ((*q) == '-')) && (((*(q + 1)) == '=') || ((*(q + 1)) == (*q)))))                             {
+                                inc = 1;
+                            }
+                            if (((((((((*q) == '*') || ((*q) == '/')) || ((*q) == '%')) || ((*q) == '&')) || ((*q) == '|')) || ((*q) == '^')) && ((*(q + 1)) == '=')))                             {
+                                inc = 1;
+                            }
+                            if (((((*q) == '<') && ((*(q + 1)) == '<')) && ((*(q + 2)) == '=')))                             {
+                                inc = 1;
+                            }
+                            if (((((*q) == '>') && ((*(q + 1)) == '>')) && ((*(q + 2)) == '=')))                             {
+                                inc = 1;
+                            }
+                            if (inc)                             {
+                                return ct_grammar_ParseSupport_ps_fail(_self->sup, ct_source_ct_scratch_fmt("map recipe modifies binding parameter '%s'", tok));
+                            }
+                            ct_Vec_int_set(&b->uses, i, (ct_Vec_int_get(&b->uses, i) + 1));
+                        }
                     }
-                    ct_Vec_int_set(&b->sizeofs, i, (ct_Vec_int_get(&b->sizeofs, i) + 1));
-                }
-                else                 {
-                    const char * q = p;
-                    while ((((*q) == ' ') || ((*q) == '\t')))                     {
-                        q++;
-                    }
-                    inc = 0;
-                    if ((((*q) == '=') && ((*(q + 1)) != '=')))                     {
-                        inc = 1;
-                    }
-                    if (((((*q) == '+') || ((*q) == '-')) && (((*(q + 1)) == '=') || ((*(q + 1)) == (*q)))))                     {
-                        inc = 1;
-                    }
-                    if (((((((((*q) == '*') || ((*q) == '/')) || ((*q) == '%')) || ((*q) == '&')) || ((*q) == '|')) || ((*q) == '^')) && ((*(q + 1)) == '=')))                     {
-                        inc = 1;
-                    }
-                    if (((((*q) == '<') && ((*(q + 1)) == '<')) && ((*(q + 2)) == '=')))                     {
-                        inc = 1;
-                    }
-                    if (((((*q) == '>') && ((*(q + 1)) == '>')) && ((*(q + 2)) == '=')))                     {
-                        inc = 1;
-                    }
-                    if (inc)                     {
-                        return ct_grammar_ParseSupport_ps_fail(_self->sup, ct_source_ct_scratch_fmt("map recipe modifies binding parameter '%s'", tok));
-                    }
-                    ct_Vec_int_set(&b->uses, i, (ct_Vec_int_get(&b->uses, i) + 1));
                 }
             }
-            else             {
-                if ((ct_Str_eq(ct_Str_from_char_str(tok), ct_Str_from_char_str("sizeof")) || ct_grammar_MapBuildNs_mapb_type_word(tok)))                 {
-                    if (ct_Str_eq(ct_Str_from_char_str(tok), ct_Str_from_char_str("sizeof")))                     {
-                        const char * r = p;
-                        while ((((((*r) == ' ') || ((*r) == '\t')) || ((*r) == '\n')) || ((*r) == '\r')))                         {
-                            r++;
-                        }
-                        if ((*r) == '(')                         {
-                            r++;
+            if (!_ct_matched412 && (_ct_match412 == 1)) {
+                if ((ct_Str_eq(ct_Str_from_char_str(tok), ct_Str_from_char_str("sizeof")) || ct_grammar_MapBuildNs_mapb_type_word(tok))) {
+                    _ct_matched412 = 1;
+                                        {
+                        if (ct_Str_eq(ct_Str_from_char_str(tok), ct_Str_from_char_str("sizeof")))                         {
+                            const char * r = p;
                             while ((((((*r) == ' ') || ((*r) == '\t')) || ((*r) == '\n')) || ((*r) == '\r')))                             {
                                 r++;
                             }
-                            n = 0;
-                            while (ct_grammar_MapBuildNs_mapb_ident((unsigned char)(r[n])))                             {
-                                n++;
-                            }
-                            if (n > 0)                             {
-                                pn = ct_source_ct_scratch_fmt("%.*s", n, r);
-                                if (ct_grammar_MapBuildNs_mapb_param_index(b, pn) >= 0)                                 {
-                                    return ct_grammar_ParseSupport_ps_fail(_self->sup, ct_source_ct_scratch_fmt("map recipe takes 'sizeof %s', not 'sizeof(%s)'", pn, pn));
+                            if ((*r) == '(')                             {
+                                r++;
+                                while ((((((*r) == ' ') || ((*r) == '\t')) || ((*r) == '\n')) || ((*r) == '\r')))                                 {
+                                    r++;
+                                }
+                                n = 0;
+                                while (ct_grammar_MapBuildNs_mapb_ident((unsigned char)(r[n])))                                 {
+                                    n++;
+                                }
+                                if (n > 0)                                 {
+                                    pn = ct_source_ct_scratch_fmt("%.*s", n, r);
+                                    if (ct_grammar_MapBuildNs_mapb_param_index(b, pn) >= 0)                                     {
+                                        return ct_grammar_ParseSupport_ps_fail(_self->sup, ct_source_ct_scratch_fmt("map recipe takes 'sizeof %s', not 'sizeof(%s)'", pn, pn));
+                                    }
                                 }
                             }
                         }
                     }
                 }
-                else                 {
-                    if (((((!seen_callee) || member) || after_type) || ct_grammar_MapBuildNs_mapb_all_caps(tok)))                     {
+            }
+            if (!_ct_matched412 && (_ct_match412 == 1)) {
+                if (((((!seen_callee) || member) || after_type) || ct_grammar_MapBuildNs_mapb_all_caps(tok))) {
+                    _ct_matched412 = 1;
+                                        {
                     }
-                    else                     {
-                        return ct_grammar_ParseSupport_ps_fail(_self->sup, ct_source_ct_scratch_fmt("map recipe names '%s' but it is not a binding parameter", tok));
-                    }
+                }
+            }
+            if (!_ct_matched412 && (1)) {
+                _ct_matched412 = 1;
+                                {
+                    return ct_grammar_ParseSupport_ps_fail(_self->sup, ct_source_ct_scratch_fmt("map recipe names '%s' but it is not a binding parameter", tok));
                 }
             }
             seen_callee = 1;
@@ -1136,7 +1195,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_check_static_call(void *
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:993 */
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:1008 */
 static char * ct_grammar_MapBuild_grammar_MapBuildParseOps_capture(void *self, int * endpos) {
     struct grammar_MapBuild *_self = self;
     const char * src = ct_lex_TokenStream_src(&_self->stream);
@@ -1159,27 +1218,51 @@ static char * ct_grammar_MapBuild_grammar_MapBuildParseOps_capture(void *self, i
         if ((((q == 0) && (depth == 0)) && (c == ';')))         {
             break;
         }
-        if (((q == 0) && ((c == '"') || (c == '\''))))         {
-            q = c;
-        }
-        else         {
-            if (((q != 0) && (c == q)))             {
-                q = 0;
+        int _ct_match413 __attribute__((unused)) = (1);
+        int _ct_matched413 __attribute__((unused)) = 0;
+        if (!_ct_matched413 && (_ct_match413 == 1)) {
+            if ((((q == 0) && (c == '"')) || ((q == 0) && (c == '\'')))) {
+                _ct_matched413 = 1;
+                                {
+                    q = c;
+                }
             }
-            else             {
-                if ((((q != 0) && (c == '\\')) && src[(i + 1)]))                 {
+        }
+        if (!_ct_matched413 && (_ct_match413 == 1)) {
+            if (((q != 0) && (c == q))) {
+                _ct_matched413 = 1;
+                                {
+                    q = 0;
+                }
+            }
+        }
+        if (!_ct_matched413 && (_ct_match413 == 1)) {
+            if ((((q != 0) && (c == '\\')) && src[(i + 1)])) {
+                _ct_matched413 = 1;
+                                {
                     i++;
                 }
-                else                 {
-                    if (((q == 0) && (c == '(')))                     {
-                        depth++;
-                    }
-                    else                     {
-                        if (((q == 0) && (c == ')')))                         {
-                            depth--;
-                        }
-                    }
+            }
+        }
+        if (!_ct_matched413 && (_ct_match413 == 1)) {
+            if (((q == 0) && (c == '('))) {
+                _ct_matched413 = 1;
+                                {
+                    depth++;
                 }
+            }
+        }
+        if (!_ct_matched413 && (_ct_match413 == 1)) {
+            if (((q == 0) && (c == ')'))) {
+                _ct_matched413 = 1;
+                                {
+                    depth--;
+                }
+            }
+        }
+        if (!_ct_matched413 && (1)) {
+            _ct_matched413 = 1;
+                        {
             }
         }
         i++;
@@ -1188,8 +1271,8 @@ static char * ct_grammar_MapBuild_grammar_MapBuildParseOps_capture(void *self, i
     while (((end > start) && ((((src[(end - 1)] == ' ') || (src[(end - 1)] == '\t')) || (src[(end - 1)] == '\n')) || (src[(end - 1)] == '\r'))))     {
         end--;
     }
-    struct source_Scratch * _ct_tmp364 = ct_source_Scratch_get();
-    buf = ct_source_Scratch_scratch_alloc(_ct_tmp364, ((end - start) + 1));
+    struct source_Scratch * _ct_tmp414 = ct_source_Scratch_get();
+    buf = ct_source_Scratch_scratch_alloc(_ct_tmp414, ((end - start) + 1));
     if (end > start)     {
         memcpy(buf, (src + start), (size_t)((end - start)));
     }
@@ -1198,7 +1281,7 @@ static char * ct_grammar_MapBuild_grammar_MapBuildParseOps_capture(void *self, i
     return buf;
 }
 
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:1021 */
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:1039 */
 static int ct_grammar_MapBuild_grammar_MapBuildParseOps_host(void *self, int ti, int * is_static_p, int * ns_host_p, const char * * inst_p, const char * * icn_p, const char * * hostpath_p, const char * * hostcn_p, const char * * host_type_p, struct source_Pos srcpos, int * type_host_out) {
     struct grammar_MapBuild *_self = self;
     int is_static = (*is_static_p);
@@ -1214,85 +1297,98 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_host(void *self, int ti,
     const char * host_type = (*host_type_p);
     (void)(host_type);
     ns_host = 0;
-    if (((ct_lex_TokenStream_peek(&_self->stream) == T_ID) && ct_lex_TokenStream_tok_is(&_self->stream, "instance")))     {
-        if (is_static)         {
-            return ct_grammar_ParseSupport_ps_fail(_self->sup, "a .m.ct unit cannot bind a trait to an instance");
-        }
-        ct_grammar_ParseSupport_ps_lex_next(_self->sup);
-        if (ct_lex_TokenStream_peek(&_self->stream) != T_ID)         {
-            return ct_grammar_ParseSupport_ps_fail(_self->sup, "expected an instance name");
-        }
-        for (; ; )         {
-            inst = ct_source_InternNs_intern_len(ct_lex_TokenStream_text_ptr(&_self->stream), ct_lex_TokenStream_text_len(&_self->stream));
-            if ((!inst))             {
-                return ct_grammar_ParseSupport_ps_fail(_self->sup, "out of memory");
-            }
-            ct_grammar_ParseSupport_ps_lex_next(_self->sup);
-            if (((ct_lex_TokenStream_peek(&_self->stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&_self->stream, "::")))             {
+    int _ct_match415 __attribute__((unused)) = (1);
+    int _ct_matched415 __attribute__((unused)) = 0;
+    if (!_ct_matched415 && (_ct_match415 == 1)) {
+        if (((ct_lex_TokenStream_peek(&_self->stream) == T_ID) && ct_lex_TokenStream_tok_is(&_self->stream, "instance"))) {
+            _ct_matched415 = 1;
+                        {
+                if (is_static)                 {
+                    return ct_grammar_ParseSupport_ps_fail(_self->sup, "a .m.ct unit cannot bind a trait to an instance");
+                }
                 ct_grammar_ParseSupport_ps_lex_next(_self->sup);
                 if (ct_lex_TokenStream_peek(&_self->stream) != T_ID)                 {
-                    return ct_grammar_ParseSupport_ps_fail(_self->sup, "expected a name after '::'");
+                    return ct_grammar_ParseSupport_ps_fail(_self->sup, "expected an instance name");
                 }
-                continue;
+                for (; ; )                 {
+                    inst = ct_source_InternNs_intern_len(ct_lex_TokenStream_text_ptr(&_self->stream), ct_lex_TokenStream_text_len(&_self->stream));
+                    if ((!inst))                     {
+                        return ct_grammar_ParseSupport_ps_fail(_self->sup, "out of memory");
+                    }
+                    ct_grammar_ParseSupport_ps_lex_next(_self->sup);
+                    if (((ct_lex_TokenStream_peek(&_self->stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&_self->stream, "::")))                     {
+                        ct_grammar_ParseSupport_ps_lex_next(_self->sup);
+                        if (ct_lex_TokenStream_peek(&_self->stream) != T_ID)                         {
+                            return ct_grammar_ParseSupport_ps_fail(_self->sup, "expected a name after '::'");
+                        }
+                        continue;
+                    }
+                    break;
+                }
+                struct symbols_ParseCtx * w11_ctx_307 = ct_symbols_Symbols_ctx(_self->sym);
+                k = w11_ctx_307->__symbols_declops_vptr->find_var(w11_ctx_307, inst);
+                if (k < 0)                 {
+                    return ct_grammar_ParseSupport_ps_fail(_self->sup, ct_source_ct_scratch_fmt("map instance '%s' is not declared (use 'void *%s;' as its host)", inst, inst));
+                }
+                struct symbols_Scope * w11_scope_308 = ct_symbols_Symbols_scope(_self->sym);
+                icn = w11_scope_308->__symbols_scopecoreops_vptr->var_at(w11_scope_308, k)->cname;
             }
-            break;
         }
-        struct symbols_ParseCtx * w11_ctx_307 = ct_symbols_Symbols_ctx(_self->sym);
-        k = w11_ctx_307->__symbols_declops_vptr->find_var(w11_ctx_307, inst);
-        if (k < 0)         {
-            return ct_grammar_ParseSupport_ps_fail(_self->sup, ct_source_ct_scratch_fmt("map instance '%s' is not declared (use 'void *%s;' as its host)", inst, inst));
-        }
-        struct symbols_Scope * w11_scope_308 = ct_symbols_Symbols_scope(_self->sym);
-        icn = w11_scope_308->__symbols_scopecoreops_vptr->var_at(w11_scope_308, k)->cname;
     }
-    else     {
-        if (((ct_lex_TokenStream_peek(&_self->stream) == T_ID) && ct_lex_TokenStream_tok_is(&_self->stream, "namespace")))         {
-            ct_grammar_ParseSupport_ps_lex_next(_self->sup);
-            if (ct_lex_TokenStream_peek(&_self->stream) != T_ID)             {
-                return ct_grammar_ParseSupport_ps_fail(_self->sup, "expected a namespace name");
-            }
-            ns_host = 1;
-            for (; ; )             {
-                const char * seg = ct_source_InternNs_intern_len(ct_lex_TokenStream_text_ptr(&_self->stream), ct_lex_TokenStream_text_len(&_self->stream));
-                if ((!seg))                 {
-                    return ct_grammar_ParseSupport_ps_fail(_self->sup, "out of memory");
+    if (!_ct_matched415 && (_ct_match415 == 1)) {
+        if (((ct_lex_TokenStream_peek(&_self->stream) == T_ID) && ct_lex_TokenStream_tok_is(&_self->stream, "namespace"))) {
+            _ct_matched415 = 1;
+                        {
+                ct_grammar_ParseSupport_ps_lex_next(_self->sup);
+                if (ct_lex_TokenStream_peek(&_self->stream) != T_ID)                 {
+                    return ct_grammar_ParseSupport_ps_fail(_self->sup, "expected a namespace name");
                 }
-                if (hostpath[0])                 {
-                    hostpath = ct_source_InternNs_join(hostpath, "::");
+                ns_host = 1;
+                for (; ; )                 {
+                    const char * seg = ct_source_InternNs_intern_len(ct_lex_TokenStream_text_ptr(&_self->stream), ct_lex_TokenStream_text_len(&_self->stream));
+                    if ((!seg))                     {
+                        return ct_grammar_ParseSupport_ps_fail(_self->sup, "out of memory");
+                    }
+                    if (hostpath[0])                     {
+                        hostpath = ct_source_InternNs_join(hostpath, "::");
+                        if ((!hostpath))                         {
+                            return ct_grammar_ParseSupport_ps_fail(_self->sup, "out of memory");
+                        }
+                        hostcn = ct_source_InternNs_join(hostcn, "_");
+                        if ((!hostcn))                         {
+                            return ct_grammar_ParseSupport_ps_fail(_self->sup, "out of memory");
+                        }
+                    }
+                    hostpath = ct_source_InternNs_join(hostpath, seg);
                     if ((!hostpath))                     {
                         return ct_grammar_ParseSupport_ps_fail(_self->sup, "out of memory");
                     }
-                    hostcn = ct_source_InternNs_join(hostcn, "_");
+                    hostcn = ct_source_InternNs_join(hostcn, seg);
                     if ((!hostcn))                     {
                         return ct_grammar_ParseSupport_ps_fail(_self->sup, "out of memory");
                     }
-                }
-                hostpath = ct_source_InternNs_join(hostpath, seg);
-                if ((!hostpath))                 {
-                    return ct_grammar_ParseSupport_ps_fail(_self->sup, "out of memory");
-                }
-                hostcn = ct_source_InternNs_join(hostcn, seg);
-                if ((!hostcn))                 {
-                    return ct_grammar_ParseSupport_ps_fail(_self->sup, "out of memory");
-                }
-                ct_grammar_ParseSupport_ps_lex_next(_self->sup);
-                if (((ct_lex_TokenStream_peek(&_self->stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&_self->stream, "::")))                 {
                     ct_grammar_ParseSupport_ps_lex_next(_self->sup);
-                    if (ct_lex_TokenStream_peek(&_self->stream) != T_ID)                     {
-                        return ct_grammar_ParseSupport_ps_fail(_self->sup, "expected a name after '::'");
+                    if (((ct_lex_TokenStream_peek(&_self->stream) == T_PUNCT) && ct_lex_TokenStream_tok_is(&_self->stream, "::")))                     {
+                        ct_grammar_ParseSupport_ps_lex_next(_self->sup);
+                        if (ct_lex_TokenStream_peek(&_self->stream) != T_ID)                         {
+                            return ct_grammar_ParseSupport_ps_fail(_self->sup, "expected a name after '::'");
+                        }
+                        continue;
                     }
-                    continue;
+                    break;
                 }
-                break;
-            }
-            inst = hostpath;
-            icn = hostcn;
-            if ((is_static && (!ct_Str_eq(ct_Str_from_char_str(ct_symbols_Symbols_adt(_self->sym)->traits[ti].ns), ct_Str_from_char_str(icn)))))             {
-                return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), "a static trait for a namespace host must be declared in that namespace", ct_grammar_PsUtilNs_path());
+                inst = hostpath;
+                icn = hostcn;
+                if ((is_static && (!ct_Str_eq(ct_Str_from_char_str(ct_symbols_Symbols_adt(_self->sym)->traits[ti].ns), ct_Str_from_char_str(icn)))))                 {
+                    return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(line, col), "a static trait for a namespace host must be declared in that namespace", ct_grammar_PsUtilNs_path());
+                }
             }
         }
-        else         {
-            if (((ct_lex_TokenStream_peek(&_self->stream) == T_ID) && ct_lex_TokenStream_tok_is(&_self->stream, "type")))             {
+    }
+    if (!_ct_matched415 && (_ct_match415 == 1)) {
+        if (((ct_lex_TokenStream_peek(&_self->stream) == T_ID) && ct_lex_TokenStream_tok_is(&_self->stream, "type"))) {
+            _ct_matched415 = 1;
+                        {
                 if ((!is_static))                 {
                     return ct_grammar_ParseSupport_ps_fail(_self->sup, "a type host is only allowed in a .m.ct unit");
                 }
@@ -1312,9 +1408,12 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_host(void *self, int ti,
                 inst = host_type;
                 icn = host_type;
             }
-            else             {
-                return ct_grammar_ParseSupport_ps_fail(_self->sup, "expected 'instance', 'namespace' or 'type'");
-            }
+        }
+    }
+    if (!_ct_matched415 && (1)) {
+        _ct_matched415 = 1;
+                {
+            return ct_grammar_ParseSupport_ps_fail(_self->sup, "expected 'instance', 'namespace' or 'type'");
         }
     }
     (*is_static_p) = is_static;
@@ -1328,7 +1427,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_host(void *self, int ti,
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:1138 */
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:1161 */
 static int ct_grammar_MapBuild_grammar_MapBuildParseOps_cover(void *self, struct program_MapTable * m, int ti) {
     struct grammar_MapBuild *_self = self;
     int i;
@@ -1415,14 +1514,14 @@ int ct_grammar_MapBuildNs_mapb_param_index(struct program_MapBind * b, const cha
     return (-1);
 }
 
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:1168 */
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:1191 */
 struct grammar_MapBuild * ct_grammar_MapBuild_get(void) {
     static struct grammar_MapBuild mapbuild_session = { .__grammar_mapbuildops_vptr = &ct_grammar_MapBuild_grammar_MapBuildOps_vtable,
         .__grammar_mapbuildparseops_vptr = &ct_grammar_MapBuild_grammar_MapBuildParseOps_vtable };
     return (&mapbuild_session);
 }
 
-/* selfhost/ct-ast/grammar/MapBuild.h.ct:1177 */
+/* selfhost/ct-ast/grammar/MapBuild.h.ct:1200 */
 void ct_grammar_ct_mapbuild_bind(void * lex, void * sup, void * sym, void * maps, int * nmaps, int * mapcap, int * unit_is_map) {
     struct grammar_MapBuild * mb = ct_grammar_MapBuild_get();
     mb->lex = (struct lex_Lexer *)(lex);

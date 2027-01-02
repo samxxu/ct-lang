@@ -150,12 +150,27 @@ static int ct_grammar_ExprClosureHost_grammar_ExprClosure_formal_is_env_fn(void 
     lp = (-1);
     rp = (-1);
     for (n = 0; n < hn; n++)     {
-        if (t[n] == '(')         {
-            lp = (int)(n);
+        int _ct_match173 __attribute__((unused)) = (1);
+        int _ct_matched173 __attribute__((unused)) = 0;
+        if (!_ct_matched173 && (_ct_match173 == 1)) {
+            if ((t[n] == '(')) {
+                _ct_matched173 = 1;
+                                {
+                    lp = (int)(n);
+                }
+            }
         }
-        else         {
-            if (t[n] == ')')             {
-                rp = (int)(n);
+        if (!_ct_matched173 && (_ct_match173 == 1)) {
+            if ((t[n] == ')')) {
+                _ct_matched173 = 1;
+                                {
+                    rp = (int)(n);
+                }
+            }
+        }
+        if (!_ct_matched173 && (1)) {
+            _ct_matched173 = 1;
+                        {
             }
         }
     }
@@ -177,7 +192,7 @@ static int ct_grammar_ExprClosureHost_grammar_ExprClosure_formal_is_env_fn(void 
     return (item[6] != '*');
 }
 
-/* selfhost/ct-ast/grammar/ExprClosure.type.ct:393 */
+/* selfhost/ct-ast/grammar/ExprClosure.type.ct:396 */
 static int ct_grammar_ExprClosureHost_grammar_ExprClosure_arg_is_closure(void *self, int a) {
     struct grammar_ExprClosureHost *_self = self;
     const char * name;
@@ -198,7 +213,7 @@ static int ct_grammar_ExprClosureHost_grammar_ExprClosure_arg_is_closure(void *s
     return ((vi >= 0) && w11_scope_38->__symbols_scopecoreops_vptr->var_at(w11_scope_38, vi)->is_closure);
 }
 
-/* selfhost/ct-ast/grammar/ExprClosure.type.ct:408 */
+/* selfhost/ct-ast/grammar/ExprClosure.type.ct:411 */
 static int ct_grammar_ExprClosureHost_grammar_ExprClosure_closure_arg_count(void *self, int args) {
     struct grammar_ExprClosureHost *_self = self;
     int cur;
@@ -214,7 +229,7 @@ static int ct_grammar_ExprClosureHost_grammar_ExprClosure_closure_arg_count(void
     return n;
 }
 
-/* selfhost/ct-ast/grammar/ExprClosure.type.ct:421 */
+/* selfhost/ct-ast/grammar/ExprClosure.type.ct:424 */
 static int ct_grammar_ExprClosureHost_grammar_ExprClosure_closure_arg_check(void *self, struct source_Pos srcpos, const char * callee, int args, int fi) {
     struct grammar_ExprClosureHost *_self = self;
     const char * e8;
@@ -280,7 +295,7 @@ static int ct_grammar_ExprClosureHost_grammar_ExprClosure_closure_arg_check(void
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/ExprClosure.type.ct:483 */
+/* selfhost/ct-ast/grammar/ExprClosure.type.ct:486 */
 static int ct_grammar_ExprClosureHost_grammar_ExprClosure_map_closure_check(void *self, struct source_Pos srcpos, int args, int ti, int mi) {
     struct grammar_ExprClosureHost *_self = self;
     const char * ft;
@@ -334,7 +349,7 @@ static int ct_grammar_ExprClosureHost_grammar_ExprClosure_map_closure_check(void
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/ExprClosure.type.ct:541 */
+/* selfhost/ct-ast/grammar/ExprClosure.type.ct:544 */
 static int ct_grammar_ExprClosureHost_grammar_ExprClosure_decl_type_compat(void *self, const char * formal, const char * actual) {
     struct grammar_ExprClosureHost *_self = self;
     const char * fb;
@@ -349,7 +364,7 @@ static int ct_grammar_ExprClosureHost_grammar_ExprClosure_decl_type_compat(void 
     return r;
 }
 
-/* selfhost/ct-ast/grammar/ExprClosure.type.ct:555 */
+/* selfhost/ct-ast/grammar/ExprClosure.type.ct:558 */
 static int ct_grammar_ExprClosureHost_grammar_ExprClosure_closure_bind(void *self, int ci, const char * host, const char * vname) {
     struct grammar_ExprClosureHost *_self = self;
     int vi;
@@ -370,13 +385,13 @@ static int ct_grammar_ExprClosureHost_grammar_ExprClosure_closure_bind(void *sel
     return 0;
 }
 
-/* selfhost/ct-ast/grammar/ExprClosure.type.ct:573 */
+/* selfhost/ct-ast/grammar/ExprClosure.type.ct:576 */
 static int ct_grammar_ExprClosureHost_grammar_ExprClosure_closure_arg_bind(void *self, int ci, const char * ftype) {
     struct grammar_ExprClosureHost *_self = self;
     return ct_grammar_Expr_closure_match(_self->e, ci, ftype, 1, 1);
 }
 
-/* selfhost/ct-ast/grammar/ExprClosure.type.ct:578 */
+/* selfhost/ct-ast/grammar/ExprClosure.type.ct:581 */
 static int ct_grammar_ExprClosureHost_grammar_ExprClosure_parse_closure(void *self) {
     struct grammar_ExprClosureHost *_self = self;
     const char * typebuf;
@@ -625,8 +640,8 @@ int ct_grammar_Expr_closure_walk(struct grammar_Expr *self, int ci, int n, int p
             struct symbols_Scope * w11_scope_34 = ct_symbols_Symbols_scope(_self->wire.sym);
             if (((((vi >= 0) && (vi < pstart)) && (!w11_scope_34->__symbols_scopecoreops_vptr->var_at(w11_scope_34, vi)->is_global)) && w11_scope_34->__symbols_scopecoreops_vptr->var_at(w11_scope_34, vi)->is_closure))             {
                 ct_Vec_int_release(&todo);
-                int _ct_retval149 = ct_grammar_Expr_closure_capture_error(_self, nd->line, "a closure cannot capture another closure");
-                return _ct_retval149;
+                int _ct_retval174 = ct_grammar_Expr_closure_capture_error(_self, nd->line, "a closure cannot capture another closure");
+                return _ct_retval174;
             }
         }
         if (nd->kind == N_VAR)         {
@@ -642,8 +657,8 @@ int ct_grammar_Expr_closure_walk(struct grammar_Expr *self, int ci, int n, int p
             rc = ct_grammar_Expr_closure_capture_add(_self, ci, vi, nd->line);
             if (rc != 0)             {
                 ct_Vec_int_release(&todo);
-                int _ct_retval150 = rc;
-                return _ct_retval150;
+                int _ct_retval175 = rc;
+                return _ct_retval175;
             }
             continue;
         }
@@ -666,8 +681,8 @@ int ct_grammar_Expr_closure_walk(struct grammar_Expr *self, int ci, int n, int p
     if (ct_Vec_int_len(&todo) > 0)     {
         ct_Vec_int_release(&todo);
     }
-    int _ct_retval151 = 0;
-    return _ct_retval151;
+    int _ct_retval176 = 0;
+    return _ct_retval176;
 }
 
 /* selfhost/ct-ast/grammar/ExprClosure.type.ct:255 */
@@ -692,8 +707,8 @@ int ct_grammar_Expr_closure_walk_shadow(struct grammar_Expr *self, int ci, int n
                 if (ct_Str_eq(ct_Str_from_char_str(c->cap_name[k]), ct_Str_from_char_str(nd->text2)))                 {
                     msg = ct_source_ct_scratch_fmt("a local cannot shadow the captured '%s'", nd->text2);
                     ct_Vec_int_release(&todo);
-                    int _ct_retval152 = ct_grammar_Expr_closure_capture_error(_self, nd->line, msg);
-                    return _ct_retval152;
+                    int _ct_retval177 = ct_grammar_Expr_closure_capture_error(_self, nd->line, msg);
+                    return _ct_retval177;
                 }
             }
         }
@@ -716,8 +731,8 @@ int ct_grammar_Expr_closure_walk_shadow(struct grammar_Expr *self, int ci, int n
     if (ct_Vec_int_len(&todo) > 0)     {
         ct_Vec_int_release(&todo);
     }
-    int _ct_retval153 = 0;
-    return _ct_retval153;
+    int _ct_retval178 = 0;
+    return _ct_retval178;
 }
 
 /* selfhost/ct-ast/grammar/ExprClosure.type.ct:287 */
@@ -737,18 +752,18 @@ int ct_grammar_Expr_closure_walk_mutate(struct grammar_Expr *self, int ci, int n
         }
         if (((((nd->kind == N_ASSIGN) && (nd->a >= 0)) && ((*ct_ast_Arena_node(_self->wire.arena, nd->a)).kind == N_VAR)) && (ct_grammar_ExprPureNs_closure_capture_index(c, (*ct_ast_Arena_node(_self->wire.arena, nd->a)).text2) >= 0)))         {
             ct_Vec_int_release(&todo);
-            int _ct_retval154 = ct_grammar_Expr_closure_capture_error(_self, (*ct_ast_Arena_node(_self->wire.arena, nd->a)).line, "a captured variable cannot be reassigned inside a closure");
-            return _ct_retval154;
+            int _ct_retval179 = ct_grammar_Expr_closure_capture_error(_self, (*ct_ast_Arena_node(_self->wire.arena, nd->a)).line, "a captured variable cannot be reassigned inside a closure");
+            return _ct_retval179;
         }
         if ((((((nd->kind == N_PRE) || (nd->kind == N_POST)) && (nd->a >= 0)) && ((*ct_ast_Arena_node(_self->wire.arena, nd->a)).kind == N_VAR)) && (ct_grammar_ExprPureNs_closure_capture_index(c, (*ct_ast_Arena_node(_self->wire.arena, nd->a)).text2) >= 0)))         {
             ct_Vec_int_release(&todo);
-            int _ct_retval155 = ct_grammar_Expr_closure_capture_error(_self, (*ct_ast_Arena_node(_self->wire.arena, nd->a)).line, "a captured variable cannot be reassigned inside a closure");
-            return _ct_retval155;
+            int _ct_retval180 = ct_grammar_Expr_closure_capture_error(_self, (*ct_ast_Arena_node(_self->wire.arena, nd->a)).line, "a captured variable cannot be reassigned inside a closure");
+            return _ct_retval180;
         }
         if (((((nd->kind == N_ADDR) && (nd->a >= 0)) && ((*ct_ast_Arena_node(_self->wire.arena, nd->a)).kind == N_VAR)) && (ct_grammar_ExprPureNs_closure_capture_index(c, (*ct_ast_Arena_node(_self->wire.arena, nd->a)).text2) >= 0)))         {
             ct_Vec_int_release(&todo);
-            int _ct_retval156 = ct_grammar_Expr_closure_capture_error(_self, (*ct_ast_Arena_node(_self->wire.arena, nd->a)).line, "the address of a captured variable cannot be taken inside a closure");
-            return _ct_retval156;
+            int _ct_retval181 = ct_grammar_Expr_closure_capture_error(_self, (*ct_ast_Arena_node(_self->wire.arena, nd->a)).line, "the address of a captured variable cannot be taken inside a closure");
+            return _ct_retval181;
         }
         if (nd->next >= 0)         {
             ct_Vec_int_push(&todo, nd->next);
@@ -769,8 +784,8 @@ int ct_grammar_Expr_closure_walk_mutate(struct grammar_Expr *self, int ci, int n
     if (ct_Vec_int_len(&todo) > 0)     {
         ct_Vec_int_release(&todo);
     }
-    int _ct_retval157 = 0;
-    return _ct_retval157;
+    int _ct_retval182 = 0;
+    return _ct_retval182;
 }
 
 /* selfhost/ct-ast/grammar/ExprClosure.type.ct:348 */
