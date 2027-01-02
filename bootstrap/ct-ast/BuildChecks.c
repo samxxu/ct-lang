@@ -123,7 +123,7 @@ static __attribute__((unused)) int ct_semantics_BuildChecksNs_bc_cycle_Box_targe
     int _ct_match1189 __attribute__((unused)) = (1);
     int _ct_matched1189 __attribute__((unused)) = 0;
     if (!_ct_matched1189 && (_ct_match1189 == 1)) {
-        if ((strncmp(t, "struct Box_", 11) == 0)) {
+        if (strncmp(t, "struct Box_", 11) == 0) {
             _ct_matched1189 = 1;
                         {
                 t += 7;
@@ -131,7 +131,7 @@ static __attribute__((unused)) int ct_semantics_BuildChecksNs_bc_cycle_Box_targe
         }
     }
     if (!_ct_matched1189 && (_ct_match1189 == 1)) {
-        if ((strncmp(t, "Box_", 4) != 0)) {
+        if (strncmp(t, "Box_", 4) != 0) {
             _ct_matched1189 = 1;
                         {
                 return (-1);
@@ -178,7 +178,7 @@ static __attribute__((unused)) int ct_semantics_BuildChecksNs_bc_cycle_Box_targe
     int _ct_match1190 __attribute__((unused)) = (1);
     int _ct_matched1190 __attribute__((unused)) = 0;
     if (!_ct_matched1190 && (_ct_match1190 == 1)) {
-        if ((strncmp(t, "struct ", 7) == 0)) {
+        if (strncmp(t, "struct ", 7) == 0) {
             _ct_matched1190 = 1;
                         {
                 t += 7;
@@ -186,7 +186,7 @@ static __attribute__((unused)) int ct_semantics_BuildChecksNs_bc_cycle_Box_targe
         }
     }
     if (!_ct_matched1190 && (_ct_match1190 == 1)) {
-        if ((strncmp(t, "union ", 6) == 0)) {
+        if (strncmp(t, "union ", 6) == 0) {
             _ct_matched1190 = 1;
                         {
                 t += 6;
@@ -476,7 +476,7 @@ int ct_semantics_BuildChecksNs_build_checks_lib_scan(struct program_Program * pr
                     int _ct_match1194 __attribute__((unused)) = (1);
                     int _ct_matched1194 __attribute__((unused)) = 0;
                     if (!_ct_matched1194 && (_ct_match1194 == 1)) {
-                        if ((strncmp(base, "struct ", 7) == 0)) {
+                        if (strncmp(base, "struct ", 7) == 0) {
                             _ct_matched1194 = 1;
                                                         {
                                 base += 7;
@@ -484,7 +484,7 @@ int ct_semantics_BuildChecksNs_build_checks_lib_scan(struct program_Program * pr
                         }
                     }
                     if (!_ct_matched1194 && (_ct_match1194 == 1)) {
-                        if ((strncmp(base, "union ", 6) == 0)) {
+                        if (strncmp(base, "union ", 6) == 0) {
                             _ct_matched1194 = 1;
                                                         {
                                 base += 6;
@@ -929,7 +929,7 @@ static __attribute__((unused)) const char * ct_semantics_BuildChecksAbiNs_bca_ty
     int _ct_match1200 __attribute__((unused)) = (1);
     int _ct_matched1200 __attribute__((unused)) = 0;
     if (!_ct_matched1200 && (_ct_match1200 == 1)) {
-        if ((strncmp(base, "struct ", 7) == 0)) {
+        if (strncmp(base, "struct ", 7) == 0) {
             _ct_matched1200 = 1;
                         {
                 base += 7;
@@ -937,7 +937,7 @@ static __attribute__((unused)) const char * ct_semantics_BuildChecksAbiNs_bca_ty
         }
     }
     if (!_ct_matched1200 && (_ct_match1200 == 1)) {
-        if ((strncmp(base, "union ", 6) == 0)) {
+        if (strncmp(base, "union ", 6) == 0) {
             _ct_matched1200 = 1;
                         {
                 base += 6;
@@ -1063,7 +1063,7 @@ static __attribute__((unused)) int ct_semantics_BuildChecksAbiNs_bca_one_method(
     int _ct_match1201 __attribute__((unused)) = (1);
     int _ct_matched1201 __attribute__((unused)) = 0;
     if (!_ct_matched1201 && (_ct_match1201 == 1)) {
-        if ((ti >= 0)) {
+        if (ti >= 0) {
             _ct_matched1201 = 1;
                         {
                 if (strchr(trait, '<') != 0)                 {

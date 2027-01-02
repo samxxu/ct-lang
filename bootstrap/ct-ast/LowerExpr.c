@@ -200,7 +200,7 @@ static int ct_lir_LwStep_lir_LwStepOps_lw_eb_binary(void *self, struct tir_Texpr
     int _ct_match1265 __attribute__((unused)) = (1);
     int _ct_matched1265 __attribute__((unused)) = 0;
     if (!_ct_matched1265 && (_ct_match1265 == 1)) {
-        if ((t->kind == TK_BINARY)) {
+        if (t->kind == TK_BINARY) {
             _ct_matched1265 = 1;
                         {
                 e = ct_lir_LmodBody_lmod_new_expr(st->cursor.l, LE_BINARY, t->span.file, ct_source_PosNs_new(t->span.line, t->span.col));
@@ -208,7 +208,7 @@ static int ct_lir_LwStep_lir_LwStepOps_lw_eb_binary(void *self, struct tir_Texpr
         }
     }
     if (!_ct_matched1265 && (_ct_match1265 == 1)) {
-        if ((t->kind == TK_ASSIGN)) {
+        if (t->kind == TK_ASSIGN) {
             _ct_matched1265 = 1;
                         {
                 e = ct_lir_LmodBody_lmod_new_expr(st->cursor.l, LE_ASSIGN, t->span.file, ct_source_PosNs_new(t->span.line, t->span.col));
@@ -340,7 +340,7 @@ static int ct_lir_LwStep_lir_LwStepOps_lw_eb_call_generic(void *self, struct tir
     int _ct_match1266 __attribute__((unused)) = (1);
     int _ct_matched1266 __attribute__((unused)) = 0;
     if (!_ct_matched1266 && (_ct_match1266 == 1)) {
-        if ((t->target_kind == RT_DIRECT)) {
+        if (t->target_kind == RT_DIRECT) {
             _ct_matched1266 = 1;
                         {
                 int d = ct_lir_LowerSession_lw_call_name(st, t);
@@ -558,7 +558,7 @@ static int ct_lir_LwStep_lir_LwStepOps_lw_eb_compound(void *self, struct tir_Tex
                 int _ct_match1267 __attribute__((unused)) = (1);
                 int _ct_matched1267 __attribute__((unused)) = 0;
                 if (!_ct_matched1267 && (_ct_match1267 == 1)) {
-                    if ((i == rw_kid)) {
+                    if (i == rw_kid) {
                         _ct_matched1267 = 1;
                                                 {
                             int ke = ct_lir_LmodBody_lmod_new_expr(st->cursor.l, LE_RAW, t->span.file, ct_source_PosNs_new(t->span.line, t->span.col));
@@ -576,7 +576,7 @@ static int ct_lir_LwStep_lir_LwStepOps_lw_eb_compound(void *self, struct tir_Tex
                     }
                 }
                 if (!_ct_matched1267 && (_ct_match1267 == 1)) {
-                    if ((_self->__lir_lwstepops_vptr->lw_expr_kid(_self, e, t->kids[i]) != 0)) {
+                    if (_self->__lir_lwstepops_vptr->lw_expr_kid(_self, e, t->kids[i]) != 0) {
                         _ct_matched1267 = 1;
                                                 {
                             return 0;
@@ -1027,7 +1027,7 @@ static int ct_lir_LwStep_lir_LwStepOps_lw_eb_unary(void *self, struct tir_Texpr 
     int _ct_match1268 __attribute__((unused)) = (1);
     int _ct_matched1268 __attribute__((unused)) = 0;
     if (!_ct_matched1268 && (_ct_match1268 == 1)) {
-        if ((t->kind == TK_INDEX)) {
+        if (t->kind == TK_INDEX) {
             _ct_matched1268 = 1;
                         {
                 e = ct_lir_LmodBody_lmod_new_expr(st->cursor.l, LE_INDEX, t->span.file, ct_source_PosNs_new(t->span.line, t->span.col));
@@ -1035,7 +1035,7 @@ static int ct_lir_LwStep_lir_LwStepOps_lw_eb_unary(void *self, struct tir_Texpr 
         }
     }
     if (!_ct_matched1268 && (_ct_match1268 == 1)) {
-        if ((t->kind == TK_DEREF)) {
+        if (t->kind == TK_DEREF) {
             _ct_matched1268 = 1;
                         {
                 e = ct_lir_LmodBody_lmod_new_expr(st->cursor.l, LE_DEREF, t->span.file, ct_source_PosNs_new(t->span.line, t->span.col));
@@ -1043,7 +1043,7 @@ static int ct_lir_LwStep_lir_LwStepOps_lw_eb_unary(void *self, struct tir_Texpr 
         }
     }
     if (!_ct_matched1268 && (_ct_match1268 == 1)) {
-        if ((t->kind == TK_ADDR)) {
+        if (t->kind == TK_ADDR) {
             _ct_matched1268 = 1;
                         {
                 e = ct_lir_LmodBody_lmod_new_expr(st->cursor.l, LE_ADDR, t->span.file, ct_source_PosNs_new(t->span.line, t->span.col));
@@ -1051,7 +1051,7 @@ static int ct_lir_LwStep_lir_LwStepOps_lw_eb_unary(void *self, struct tir_Texpr 
         }
     }
     if (!_ct_matched1268 && (_ct_match1268 == 1)) {
-        if ((t->kind == TK_UNARY)) {
+        if (t->kind == TK_UNARY) {
             _ct_matched1268 = 1;
                         {
                 e = ct_lir_LmodBody_lmod_new_expr(st->cursor.l, LE_UNARY, t->span.file, ct_source_PosNs_new(t->span.line, t->span.col));
@@ -1571,7 +1571,7 @@ int ct_lir_LowerSession_lw_eb_into_self(struct lir_LowerSession *self, struct ti
         int _ct_match1270 __attribute__((unused)) = (1);
         int _ct_matched1270 __attribute__((unused)) = 0;
         if (!_ct_matched1270 && (_ct_match1270 == 1)) {
-            if ((t->aux == 1)) {
+            if (t->aux == 1) {
                 _ct_matched1270 = 1;
                                 {
                     _self->cursor.l->exprs[(e - 1)].op = 0;
@@ -1579,7 +1579,7 @@ int ct_lir_LowerSession_lw_eb_into_self(struct lir_LowerSession *self, struct ti
             }
         }
         if (!_ct_matched1270 && (_ct_match1270 == 1)) {
-            if ((ct_lir_LowerSession_lw_hoist_into_cat(_self, owner) == 2)) {
+            if (ct_lir_LowerSession_lw_hoist_into_cat(_self, owner) == 2) {
                 _ct_matched1270 = 1;
                                 {
                     _self->cursor.l->exprs[(e - 1)].op = 1;
@@ -1626,7 +1626,7 @@ int ct_lir_LowerSession_lw_eb_literal(struct lir_LowerSession *self, struct tir_
     int _ct_match1271 __attribute__((unused)) = (1);
     int _ct_matched1271 __attribute__((unused)) = 0;
     if (!_ct_matched1271 && (_ct_match1271 == 1)) {
-        if ((t->op == 1)) {
+        if (t->op == 1) {
             _ct_matched1271 = 1;
                         {
                 e = ct_lir_LmodBody_lmod_new_expr(_self->cursor.l, LE_NUM, t->span.file, ct_source_PosNs_new(t->span.line, t->span.col));
@@ -1634,7 +1634,7 @@ int ct_lir_LowerSession_lw_eb_literal(struct lir_LowerSession *self, struct tir_
         }
     }
     if (!_ct_matched1271 && (_ct_match1271 == 1)) {
-        if ((t->op == 2)) {
+        if (t->op == 2) {
             _ct_matched1271 = 1;
                         {
                 e = ct_lir_LmodBody_lmod_new_expr(_self->cursor.l, LE_FNUM, t->span.file, ct_source_PosNs_new(t->span.line, t->span.col));
@@ -1823,7 +1823,7 @@ const char * ct_lir_LowerSession_lw_rewrite_raw(struct lir_LowerSession *self, c
                     }
                 }
                 if (!_ct_matched1272 && (_ct_match1272 == 1)) {
-                    if ((t[i] == q)) {
+                    if (t[i] == q) {
                         _ct_matched1272 = 1;
                                                 {
                             i++;

@@ -152,7 +152,7 @@ void ct_emit_Emitter_emit_raw_c_text(struct emit_Emitter *self, const char * t, 
                     }
                 }
                 if (!_ct_matched409 && (_ct_match409 == 1)) {
-                    if ((t[i] == q)) {
+                    if (t[i] == q) {
                         _ct_matched409 = 1;
                                                 {
                             i++;

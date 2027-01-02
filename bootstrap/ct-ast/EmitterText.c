@@ -138,7 +138,7 @@ int ct_emit_EmitTextNs_is_place(const char * e) {
                 int _ct_match398 __attribute__((unused)) = (1);
                 int _ct_matched398 __attribute__((unused)) = 0;
                 if (!_ct_matched398 && (_ct_match398 == 1)) {
-                    if (((*p) == '[')) {
+                    if ((*p) == '[') {
                         _ct_matched398 = 1;
                                                 {
                             n++;
@@ -146,7 +146,7 @@ int ct_emit_EmitTextNs_is_place(const char * e) {
                     }
                 }
                 if (!_ct_matched398 && (_ct_match398 == 1)) {
-                    if (((*p) == ']')) {
+                    if ((*p) == ']') {
                         _ct_matched398 = 1;
                                                 {
                             n--;
@@ -228,7 +228,7 @@ int ct_emit_EmitTextNs_has_elem_groups(const char * t) {
         int _ct_match400 __attribute__((unused)) = (1);
         int _ct_matched400 __attribute__((unused)) = 0;
         if (!_ct_matched400 && (_ct_match400 == 1)) {
-            if ((t[i] == '{')) {
+            if (t[i] == '{') {
                 _ct_matched400 = 1;
                                 {
                     depth++;
@@ -239,7 +239,7 @@ int ct_emit_EmitTextNs_has_elem_groups(const char * t) {
             }
         }
         if (!_ct_matched400 && (_ct_match400 == 1)) {
-            if ((t[i] == '}')) {
+            if (t[i] == '}') {
                 _ct_matched400 = 1;
                                 {
                     depth--;

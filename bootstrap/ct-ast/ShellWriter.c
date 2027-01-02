@@ -276,7 +276,7 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellWriterOps_emit_
             int _ct_match1121 __attribute__((unused)) = (1);
             int _ct_matched1121 __attribute__((unused)) = 0;
             if (!_ct_matched1121 && (_ct_match1121 == 1)) {
-                if ((_self->ctx->plan->__lir_lmoduleplanops_vptr->row_kind(_self->ctx->plan, r) == LPS_RAW)) {
+                if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_kind(_self->ctx->plan, r) == LPS_RAW) {
                     _ct_matched1121 = 1;
                                         {
                         if (_self->__emit_shellwriterops_vptr->emit_raw_text(_self, _self->ctx->plan->__lir_lmoduleplanops_vptr->row_node(_self->ctx->plan, r)) != 0)                         {
@@ -286,7 +286,7 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellWriterOps_emit_
                 }
             }
             if (!_ct_matched1121 && (_ct_match1121 == 1)) {
-                if ((_self->ctx->plan->__lir_lmoduleplanops_vptr->row_kind(_self->ctx->plan, r) == LPS_TYPE)) {
+                if (_self->ctx->plan->__lir_lmoduleplanops_vptr->row_kind(_self->ctx->plan, r) == LPS_TYPE) {
                     _ct_matched1121 = 1;
                                         {
                         if (((_self->ctx->plan->__lir_lmoduleplanops_vptr->row_aux(_self->ctx->plan, r) & 1) && _self->ctx->host->view.units[u].is_hdr))                         {
@@ -698,7 +698,7 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellHeaderOps_heade
     int _ct_match1126 __attribute__((unused)) = (1);
     int _ct_matched1126 __attribute__((unused)) = 0;
     if (!_ct_matched1126 && (_ct_match1126 == 1)) {
-        if ((strncmp(b, "struct ", 7) == 0)) {
+        if (strncmp(b, "struct ", 7) == 0) {
             _ct_matched1126 = 1;
                         {
                 b += 7;
@@ -706,7 +706,7 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellHeaderOps_heade
         }
     }
     if (!_ct_matched1126 && (_ct_match1126 == 1)) {
-        if ((strncmp(b, "union ", 6) == 0)) {
+        if (strncmp(b, "union ", 6) == 0) {
             _ct_matched1126 = 1;
                         {
                 b += 6;
@@ -714,7 +714,7 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellHeaderOps_heade
         }
     }
     if (!_ct_matched1126 && (_ct_match1126 == 1)) {
-        if ((strncmp(b, "enum ", 5) == 0)) {
+        if (strncmp(b, "enum ", 5) == 0) {
             _ct_matched1126 = 1;
                         {
                 b += 5;
@@ -830,7 +830,7 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellHeaderOps_heade
     int _ct_match1130 __attribute__((unused)) = (1);
     int _ct_matched1130 __attribute__((unused)) = 0;
     if (!_ct_matched1130 && (_ct_match1130 == 1)) {
-        if ((strncmp(b, "struct ", 7) == 0)) {
+        if (strncmp(b, "struct ", 7) == 0) {
             _ct_matched1130 = 1;
                         {
                 b += 7;
@@ -838,7 +838,7 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellHeaderOps_heade
         }
     }
     if (!_ct_matched1130 && (_ct_match1130 == 1)) {
-        if ((strncmp(b, "union ", 6) == 0)) {
+        if (strncmp(b, "union ", 6) == 0) {
             _ct_matched1130 = 1;
                         {
                 b += 6;
@@ -846,7 +846,7 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellHeaderOps_heade
         }
     }
     if (!_ct_matched1130 && (_ct_match1130 == 1)) {
-        if ((strncmp(b, "enum ", 5) == 0)) {
+        if (strncmp(b, "enum ", 5) == 0) {
             _ct_matched1130 = 1;
                         {
                 b += 5;
@@ -948,7 +948,7 @@ static __attribute__((unused)) const char * ct_emit_ShellWriter_emit_ShellHeader
         int _ct_match1135 __attribute__((unused)) = (1);
         int _ct_matched1135 __attribute__((unused)) = 0;
         if (!_ct_matched1135 && (_ct_match1135 == 1)) {
-            if ((strncmp(b, "struct ", 7) == 0)) {
+            if (strncmp(b, "struct ", 7) == 0) {
                 _ct_matched1135 = 1;
                                 {
                     b += 7;
@@ -957,7 +957,7 @@ static __attribute__((unused)) const char * ct_emit_ShellWriter_emit_ShellHeader
             }
         }
         if (!_ct_matched1135 && (_ct_match1135 == 1)) {
-            if ((strncmp(b, "union ", 6) == 0)) {
+            if (strncmp(b, "union ", 6) == 0) {
                 _ct_matched1135 = 1;
                                 {
                     b += 6;
@@ -966,7 +966,7 @@ static __attribute__((unused)) const char * ct_emit_ShellWriter_emit_ShellHeader
             }
         }
         if (!_ct_matched1135 && (_ct_match1135 == 1)) {
-            if ((strncmp(b, "enum ", 5) == 0)) {
+            if (strncmp(b, "enum ", 5) == 0) {
                 _ct_matched1135 = 1;
                                 {
                     b += 5;
@@ -1066,7 +1066,7 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellHeaderOps_heade
         int _ct_match1138 __attribute__((unused)) = (1);
         int _ct_matched1138 __attribute__((unused)) = 0;
         if (!_ct_matched1138 && (_ct_match1138 == 1)) {
-            if ((strncmp(b, "struct ", 7) == 0)) {
+            if (strncmp(b, "struct ", 7) == 0) {
                 _ct_matched1138 = 1;
                                 {
                     b += 7;
@@ -1075,7 +1075,7 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellHeaderOps_heade
             }
         }
         if (!_ct_matched1138 && (_ct_match1138 == 1)) {
-            if ((strncmp(b, "union ", 6) == 0)) {
+            if (strncmp(b, "union ", 6) == 0) {
                 _ct_matched1138 = 1;
                                 {
                     b += 6;
@@ -1084,7 +1084,7 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellHeaderOps_heade
             }
         }
         if (!_ct_matched1138 && (_ct_match1138 == 1)) {
-            if ((strncmp(b, "enum ", 5) == 0)) {
+            if (strncmp(b, "enum ", 5) == 0) {
                 _ct_matched1138 = 1;
                                 {
                     b += 5;
@@ -1533,7 +1533,7 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellCellOps_Box_emi
     int _ct_match1144 __attribute__((unused)) = (1);
     int _ct_matched1144 __attribute__((unused)) = 0;
     if (!_ct_matched1144 && (_ct_match1144 == 1)) {
-        if ((strncmp(b, "struct ", 7) == 0)) {
+        if (strncmp(b, "struct ", 7) == 0) {
             _ct_matched1144 = 1;
                         {
                 b += 7;
@@ -1723,7 +1723,7 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellCellOps_Box_typ
     int _ct_match1146 __attribute__((unused)) = (1);
     int _ct_matched1146 __attribute__((unused)) = 0;
     if (!_ct_matched1146 && (_ct_match1146 == 1)) {
-        if ((strncmp(b, "struct ", 7) == 0)) {
+        if (strncmp(b, "struct ", 7) == 0) {
             _ct_matched1146 = 1;
                         {
                 b += 7;
@@ -1731,7 +1731,7 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellCellOps_Box_typ
         }
     }
     if (!_ct_matched1146 && (_ct_match1146 == 1)) {
-        if ((strncmp(b, "union ", 6) == 0)) {
+        if (strncmp(b, "union ", 6) == 0) {
             _ct_matched1146 = 1;
                         {
                 return 0;
@@ -1739,7 +1739,7 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellCellOps_Box_typ
         }
     }
     if (!_ct_matched1146 && (_ct_match1146 == 1)) {
-        if ((strncmp(b, "enum ", 5) == 0)) {
+        if (strncmp(b, "enum ", 5) == 0) {
             _ct_matched1146 = 1;
                         {
                 return 0;
@@ -2098,7 +2098,7 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellCellOps_emit_Bo
             }
         }
         if (!_ct_matched1152 && (_ct_match1152 == 1)) {
-            if ((_self->__emit_shellcellops_vptr->Box_emit_release_at(_self, ctype, "p", 0) != 0)) {
+            if (_self->__emit_shellcellops_vptr->Box_emit_release_at(_self, ctype, "p", 0) != 0) {
                 _ct_matched1152 = 1;
                                 {
                     return (-1);
@@ -2428,7 +2428,7 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellGlueOps_impl_em
     int _ct_match1159 __attribute__((unused)) = (1);
     int _ct_matched1159 __attribute__((unused)) = 0;
     if (!_ct_matched1159 && (_ct_match1159 == 1)) {
-        if ((ins[ii].layout_owner >= 0)) {
+        if (ins[ii].layout_owner >= 0) {
             _ct_matched1159 = 1;
                         {
                 if (ins[ii].layout_owner != _self->ctx->host->view.cur_unit)                 {
@@ -2563,7 +2563,7 @@ static __attribute__((unused)) int ct_emit_ShellWriter_emit_ShellGlueOps_impl_em
             }
         }
         if (!_ct_matched1161 && (_ct_match1161 == 1)) {
-            if ((ct_emit_Emitter_emit_type_name_dims(_self->ctx->host, (*ct_ast_Arena_node(_self->ctx->host->env.arena, k)).text, (*ct_ast_Arena_node(_self->ctx->host->env.arena, k)).text2, (*ct_ast_Arena_node(_self->ctx->host->env.arena, k)).text3) != 0)) {
+            if (ct_emit_Emitter_emit_type_name_dims(_self->ctx->host, (*ct_ast_Arena_node(_self->ctx->host->env.arena, k)).text, (*ct_ast_Arena_node(_self->ctx->host->env.arena, k)).text2, (*ct_ast_Arena_node(_self->ctx->host->env.arena, k)).text3) != 0) {
                 _ct_matched1161 = 1;
                                 {
                     return (-1);

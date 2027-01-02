@@ -877,7 +877,7 @@ int ct_grammar_Mem2WritesNs_mem2_finish_unit(struct ast_Arena * ar, struct symbo
                 }
             }
             if (!_ct_matched525 && (_ct_match525 == 1)) {
-                if ((types_level > 0)) {
+                if (types_level > 0) {
                     _ct_matched525 = 1;
                                         {
                         if (ct_diag_DiagBanner_type_fail(ct_source_PosNs_new(cc->line, 1), msg, path) != 0)                         {

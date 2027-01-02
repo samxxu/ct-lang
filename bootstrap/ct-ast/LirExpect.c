@@ -620,7 +620,7 @@ int ct_lir_LverNs2_lver_tmp_prefix_ok(struct lir_LverNs2 *self, const char * nm)
     int _ct_match1307 __attribute__((unused)) = (1);
     int _ct_matched1307 __attribute__((unused)) = 0;
     if (!_ct_matched1307 && (_ct_match1307 == 1)) {
-        if ((strncmp(p, "tmp", 3) == 0)) {
+        if (strncmp(p, "tmp", 3) == 0) {
             _ct_matched1307 = 1;
                         {
                 p += 3;
@@ -628,7 +628,7 @@ int ct_lir_LverNs2_lver_tmp_prefix_ok(struct lir_LverNs2 *self, const char * nm)
         }
     }
     if (!_ct_matched1307 && (_ct_match1307 == 1)) {
-        if ((strncmp(p, "recv", 4) == 0)) {
+        if (strncmp(p, "recv", 4) == 0) {
             _ct_matched1307 = 1;
                         {
                 p += 4;
@@ -636,7 +636,7 @@ int ct_lir_LverNs2_lver_tmp_prefix_ok(struct lir_LverNs2 *self, const char * nm)
         }
     }
     if (!_ct_matched1307 && (_ct_match1307 == 1)) {
-        if ((strncmp(p, "opt", 3) == 0)) {
+        if (strncmp(p, "opt", 3) == 0) {
             _ct_matched1307 = 1;
                         {
                 p += 3;
@@ -644,7 +644,7 @@ int ct_lir_LverNs2_lver_tmp_prefix_ok(struct lir_LverNs2 *self, const char * nm)
         }
     }
     if (!_ct_matched1307 && (_ct_match1307 == 1)) {
-        if ((strncmp(p, "retval", 6) == 0)) {
+        if (strncmp(p, "retval", 6) == 0) {
             _ct_matched1307 = 1;
                         {
                 p += 6;
@@ -652,7 +652,7 @@ int ct_lir_LverNs2_lver_tmp_prefix_ok(struct lir_LverNs2 *self, const char * nm)
         }
     }
     if (!_ct_matched1307 && (_ct_match1307 == 1)) {
-        if ((strncmp(p, "ret", 3) == 0)) {
+        if (strncmp(p, "ret", 3) == 0) {
             _ct_matched1307 = 1;
                         {
                 p += 3;
@@ -660,7 +660,7 @@ int ct_lir_LverNs2_lver_tmp_prefix_ok(struct lir_LverNs2 *self, const char * nm)
         }
     }
     if (!_ct_matched1307 && (_ct_match1307 == 1)) {
-        if ((strncmp(p, "sret", 4) == 0)) {
+        if (strncmp(p, "sret", 4) == 0) {
             _ct_matched1307 = 1;
                         {
                 p += 4;
@@ -668,7 +668,7 @@ int ct_lir_LverNs2_lver_tmp_prefix_ok(struct lir_LverNs2 *self, const char * nm)
         }
     }
     if (!_ct_matched1307 && (_ct_match1307 == 1)) {
-        if ((strncmp(p, "new", 3) == 0)) {
+        if (strncmp(p, "new", 3) == 0) {
             _ct_matched1307 = 1;
                         {
                 p += 3;
@@ -676,7 +676,7 @@ int ct_lir_LverNs2_lver_tmp_prefix_ok(struct lir_LverNs2 *self, const char * nm)
         }
     }
     if (!_ct_matched1307 && (_ct_match1307 == 1)) {
-        if (((*p) == 'q')) {
+        if ((*p) == 'q') {
             _ct_matched1307 = 1;
                         {
                 p += 1;
@@ -684,7 +684,7 @@ int ct_lir_LverNs2_lver_tmp_prefix_ok(struct lir_LverNs2 *self, const char * nm)
         }
     }
     if (!_ct_matched1307 && (_ct_match1307 == 1)) {
-        if ((strncmp(p, "match", 5) == 0)) {
+        if (strncmp(p, "match", 5) == 0) {
             _ct_matched1307 = 1;
                         {
                 p += 5;
@@ -692,7 +692,7 @@ int ct_lir_LverNs2_lver_tmp_prefix_ok(struct lir_LverNs2 *self, const char * nm)
         }
     }
     if (!_ct_matched1307 && (_ct_match1307 == 1)) {
-        if ((strncmp(p, "sold", 4) == 0)) {
+        if (strncmp(p, "sold", 4) == 0) {
             _ct_matched1307 = 1;
                         {
                 p += 4;
@@ -779,7 +779,7 @@ int ct_lir_LverNs2_lver_v5(struct lir_LverNs2 *self, struct lir_LModule * l) {
             int _ct_match1308 __attribute__((unused)) = (1);
             int _ct_matched1308 __attribute__((unused)) = 0;
             if (!_ct_matched1308 && (_ct_match1308 == 1)) {
-                if ((b->ret_temp > l->ntemps)) {
+                if (b->ret_temp > l->ntemps) {
                     _ct_matched1308 = 1;
                                         {
                         ct_lir_LverNs1_lfail(_self->owner, l, b->span.file, ct_source_PosNs_new(b->span.line, b->span.col), "E-IR-105", "a return names a temporary that does not exist");
@@ -787,7 +787,7 @@ int ct_lir_LverNs2_lver_v5(struct lir_LverNs2 *self, struct lir_LModule * l) {
                 }
             }
             if (!_ct_matched1308 && (_ct_match1308 == 1)) {
-                if ((l->temps[(b->ret_temp - 1)].decl_block != b->id)) {
+                if (l->temps[(b->ret_temp - 1)].decl_block != b->id) {
                     _ct_matched1308 = 1;
                                         {
                         ct_lir_LverNs1_lfail(_self->owner, l, b->span.file, ct_source_PosNs_new(b->span.line, b->span.col), "E-IR-105", "a temporary is used outside its declaring block");

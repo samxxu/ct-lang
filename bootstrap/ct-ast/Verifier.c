@@ -183,7 +183,7 @@ int ct_tir_Verifier_check_targets(struct tir_Verifier *self, struct tir_TModule 
         int _ct_match1218 __attribute__((unused)) = (1);
         int _ct_matched1218 __attribute__((unused)) = 0;
         if (!_ct_matched1218 && (_ct_match1218 == 1)) {
-            if ((e->target_kind == RT_VIRTUAL)) {
+            if (e->target_kind == RT_VIRTUAL) {
                 _ct_matched1218 = 1;
                                 {
                     int slot;
@@ -191,7 +191,7 @@ int ct_tir_Verifier_check_targets(struct tir_Verifier *self, struct tir_TModule 
                     int _ct_match1219 __attribute__((unused)) = (1);
                     int _ct_matched1219 __attribute__((unused)) = 0;
                     if (!_ct_matched1219 && (_ct_match1219 == 1)) {
-                        if ((ct_tir_Verifier_decl_kind(_self, m, e->target_a) != TD_TRAIT)) {
+                        if (ct_tir_Verifier_decl_kind(_self, m, e->target_a) != TD_TRAIT) {
                             _ct_matched1219 = 1;
                                                         {
                                 ct_tir_Verifier_fail(_self, m, e->span.file, ct_source_PosNs_new(e->span.line, e->span.col), "E-IR-103", "virtual target is not a trait");
@@ -215,7 +215,7 @@ int ct_tir_Verifier_check_targets(struct tir_Verifier *self, struct tir_TModule 
             }
         }
         if (!_ct_matched1218 && (_ct_match1218 == 1)) {
-            if ((e->target_kind == RT_DIRECT)) {
+            if (e->target_kind == RT_DIRECT) {
                 _ct_matched1218 = 1;
                                 {
                     int k;
@@ -227,7 +227,7 @@ int ct_tir_Verifier_check_targets(struct tir_Verifier *self, struct tir_TModule 
             }
         }
         if (!_ct_matched1218 && (_ct_match1218 == 1)) {
-            if ((e->target_kind == RT_RECIPE)) {
+            if (e->target_kind == RT_RECIPE) {
                 _ct_matched1218 = 1;
                                 {
                     if (((!e->target_key) || (!e->target_key[0])))                     {
@@ -237,7 +237,7 @@ int ct_tir_Verifier_check_targets(struct tir_Verifier *self, struct tir_TModule 
             }
         }
         if (!_ct_matched1218 && (_ct_match1218 == 1)) {
-            if ((e->target_kind == RT_INDIRECT)) {
+            if (e->target_kind == RT_INDIRECT) {
                 _ct_matched1218 = 1;
                                 {
                     if (e->target_a <= 0)                     {

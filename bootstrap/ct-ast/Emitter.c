@@ -279,7 +279,7 @@ static int ct_emit_Emitter_emit_EmitOps_emit_program(void *self, int prog) {
                 int _ct_match1177 __attribute__((unused)) = (1);
                 int _ct_matched1177 __attribute__((unused)) = 0;
                 if (!_ct_matched1177 && (_ct_match1177 == 1)) {
-                    if ((_self->env.plan->__lir_lmoduleplanops_vptr->row_kind(_self->env.plan, r) == LPS_RAW)) {
+                    if (_self->env.plan->__lir_lmoduleplanops_vptr->row_kind(_self->env.plan, r) == LPS_RAW) {
                         _ct_matched1177 = 1;
                                                 {
                             if (sw.__emit_shellwriterops_vptr->emit_raw_text(&sw, _self->env.plan->__lir_lmoduleplanops_vptr->row_node(_self->env.plan, r)) != 0)                             {
@@ -289,7 +289,7 @@ static int ct_emit_Emitter_emit_EmitOps_emit_program(void *self, int prog) {
                     }
                 }
                 if (!_ct_matched1177 && (_ct_match1177 == 1)) {
-                    if ((_self->env.plan->__lir_lmoduleplanops_vptr->row_kind(_self->env.plan, r) == LPS_TYPE)) {
+                    if (_self->env.plan->__lir_lmoduleplanops_vptr->row_kind(_self->env.plan, r) == LPS_TYPE) {
                         _ct_matched1177 = 1;
                                                 {
                             if (dw.__emit_decltypeops_vptr->emit_type_decl(&dw, _self->env.plan->__lir_lmoduleplanops_vptr->row_node(_self->env.plan, r), 0, 1) != 0)                             {
@@ -537,7 +537,7 @@ static __attribute__((unused)) void ct_emit_Emitter_emit_sync_alloc(struct emit_
             int _ct_match1179 __attribute__((unused)) = (1);
             int _ct_matched1179 __attribute__((unused)) = 0;
             if (!_ct_matched1179 && (_ct_match1179 == 1)) {
-                if ((which == 0)) {
+                if (which == 0) {
                     _ct_matched1179 = 1;
                                         {
                         _self->alloc.alloc_m = tok;
@@ -545,7 +545,7 @@ static __attribute__((unused)) void ct_emit_Emitter_emit_sync_alloc(struct emit_
                 }
             }
             if (!_ct_matched1179 && (_ct_match1179 == 1)) {
-                if ((which == 1)) {
+                if (which == 1) {
                     _ct_matched1179 = 1;
                                         {
                         _self->alloc.alloc_f = tok;
@@ -553,7 +553,7 @@ static __attribute__((unused)) void ct_emit_Emitter_emit_sync_alloc(struct emit_
                 }
             }
             if (!_ct_matched1179 && (_ct_match1179 == 1)) {
-                if ((which == 2)) {
+                if (which == 2) {
                     _ct_matched1179 = 1;
                                         {
                         _self->alloc.alloc_r = tok;

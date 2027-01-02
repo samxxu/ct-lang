@@ -775,7 +775,7 @@ static int ct_emit_EntryWriter_emit_EntryLayerOps_ct_inst_layout_owner_rec(void 
                     int _ct_match1372 __attribute__((unused)) = (1);
                     int _ct_matched1372 __attribute__((unused)) = 0;
                     if (!_ct_matched1372 && (_ct_match1372 == 1)) {
-                        if ((owner == (-2))) {
+                        if (owner == (-2)) {
                             _ct_matched1372 = 1;
                                                         {
                                 owner = o;
@@ -783,7 +783,7 @@ static int ct_emit_EntryWriter_emit_EntryLayerOps_ct_inst_layout_owner_rec(void 
                         }
                     }
                     if (!_ct_matched1372 && (_ct_match1372 == 1)) {
-                        if ((owner != o)) {
+                        if (owner != o) {
                             _ct_matched1372 = 1;
                                                         {
                                 return (-1);
@@ -823,7 +823,7 @@ static int ct_emit_EntryWriter_emit_EntryLayerOps_ct_inst_layout_owner_rec(void 
         int _ct_match1373 __attribute__((unused)) = (1);
         int _ct_matched1373 __attribute__((unused)) = 0;
         if (!_ct_matched1373 && (_ct_match1373 == 1)) {
-            if ((owner == (-2))) {
+            if (owner == (-2)) {
                 _ct_matched1373 = 1;
                                 {
                     owner = o;
@@ -831,7 +831,7 @@ static int ct_emit_EntryWriter_emit_EntryLayerOps_ct_inst_layout_owner_rec(void 
             }
         }
         if (!_ct_matched1373 && (_ct_match1373 == 1)) {
-            if ((owner != o)) {
+            if (owner != o) {
                 _ct_matched1373 = 1;
                                 {
                     return (-1);
@@ -1719,7 +1719,7 @@ static int ct_emit_EntryWriter_emit_EntrySurfaceOps_ct_shell_plan_add_surface(vo
         int _ct_match1389 __attribute__((unused)) = (1);
         int _ct_matched1389 __attribute__((unused)) = 0;
         if (!_ct_matched1389 && (_ct_match1389 == 1)) {
-            if ((unit < 0)) {
+            if (unit < 0) {
                 _ct_matched1389 = 1;
                                 {
                     kind = 0;
@@ -1736,7 +1736,7 @@ static int ct_emit_EntryWriter_emit_EntrySurfaceOps_ct_shell_plan_add_surface(vo
             }
         }
         if (!_ct_matched1389 && (_ct_match1389 == 1)) {
-            if ((owner == unit)) {
+            if (owner == unit) {
                 _ct_matched1389 = 1;
                                 {
                     struct symbols_AdtTable * w11_adt_616 = ct_symbols_Symbols_adt(_self->sym);
@@ -1836,7 +1836,7 @@ static int ct_emit_EntryWriter_emit_EntrySurfaceOps_ct_shell_plan_add_surface(vo
         int _ct_match1390 __attribute__((unused)) = (1);
         int _ct_matched1390 __attribute__((unused)) = 0;
         if (!_ct_matched1390 && (_ct_match1390 == 1)) {
-            if ((k == N_IMPL)) {
+            if (k == N_IMPL) {
                 _ct_matched1390 = 1;
                                 {
                     int _ct_match1391 __attribute__((unused)) = (1);
@@ -1943,7 +1943,7 @@ static int ct_emit_EntryWriter_emit_EntrySurfaceOps_ct_shell_plan_add_program(vo
         int _ct_match1392 __attribute__((unused)) = (1);
         int _ct_matched1392 __attribute__((unused)) = 0;
         if (!_ct_matched1392 && (_ct_match1392 == 1)) {
-            if ((k == N_PP)) {
+            if (k == N_PP) {
                 _ct_matched1392 = 1;
                                 {
                     const char * t = (*ct_ast_Arena_node(ar, n)).text;
@@ -1970,7 +1970,7 @@ static int ct_emit_EntryWriter_emit_EntrySurfaceOps_ct_shell_plan_add_program(vo
             }
         }
         if (!_ct_matched1392 && (_ct_match1392 == 1)) {
-            if ((k == N_RAW_TEXT)) {
+            if (k == N_RAW_TEXT) {
                 _ct_matched1392 = 1;
                                 {
                     if (_self->plan->__lir_lmoduleplanops_vptr->shell_add(_self->plan, LPS_RAW, unit, n, 0, 0) != 0)                     {
@@ -1995,7 +1995,7 @@ static int ct_emit_EntryWriter_emit_EntrySurfaceOps_ct_shell_plan_add_program(vo
             }
         }
         if (!_ct_matched1392 && (_ct_match1392 == 1)) {
-            if ((k == N_GLOBAL)) {
+            if (k == N_GLOBAL) {
                 _ct_matched1392 = 1;
                                 {
                     int aux = ((((*ct_ast_Arena_node(ar, n)).d == 1) ? 1 : 0) | (((*ct_ast_Arena_node(ar, n)).aux == 2) ? 2 : 0));
@@ -2006,7 +2006,7 @@ static int ct_emit_EntryWriter_emit_EntrySurfaceOps_ct_shell_plan_add_program(vo
             }
         }
         if (!_ct_matched1392 && (_ct_match1392 == 1)) {
-            if ((k == N_SASSERT)) {
+            if (k == N_SASSERT) {
                 _ct_matched1392 = 1;
                                 {
                     if (_self->plan->__lir_lmoduleplanops_vptr->shell_add(_self->plan, LPS_SASSERT, unit, n, 0, 0) != 0)                     {
@@ -2016,7 +2016,7 @@ static int ct_emit_EntryWriter_emit_EntrySurfaceOps_ct_shell_plan_add_program(vo
             }
         }
         if (!_ct_matched1392 && (_ct_match1392 == 1)) {
-            if ((k == N_FUNC)) {
+            if (k == N_FUNC) {
                 _ct_matched1392 = 1;
                                 {
                     struct symbols_FnRegistry * w11_fns_167 = ct_symbols_Symbols_fns(_self->sym);
@@ -2766,7 +2766,7 @@ static int ct_emit_EntryWriter_emit_EntryGlueOps_ct_shell_plan_add_glue(void *se
                 int _ct_match1404 __attribute__((unused)) = (1);
                 int _ct_matched1404 __attribute__((unused)) = 0;
                 if (!_ct_matched1404 && (_ct_match1404 == 1)) {
-                    if ((ins[i].layout_owner >= 0)) {
+                    if (ins[i].layout_owner >= 0) {
                         _ct_matched1404 = 1;
                                                 {
                             if (((unit >= 0) && (ins[i].layout_owner != unit)))                             {
@@ -2991,7 +2991,7 @@ const char * ct_emit_EntryText_layout_base(const char * ctype) {
     int _ct_match1406 __attribute__((unused)) = (1);
     int _ct_matched1406 __attribute__((unused)) = 0;
     if (!_ct_matched1406 && (_ct_match1406 == 1)) {
-        if ((strncmp(b, "struct ", 7) == 0)) {
+        if (strncmp(b, "struct ", 7) == 0) {
             _ct_matched1406 = 1;
                         {
                 b += 7;
@@ -2999,7 +2999,7 @@ const char * ct_emit_EntryText_layout_base(const char * ctype) {
         }
     }
     if (!_ct_matched1406 && (_ct_match1406 == 1)) {
-        if ((strncmp(b, "union ", 6) == 0)) {
+        if (strncmp(b, "union ", 6) == 0) {
             _ct_matched1406 = 1;
                         {
                 b += 6;
@@ -3007,7 +3007,7 @@ const char * ct_emit_EntryText_layout_base(const char * ctype) {
         }
     }
     if (!_ct_matched1406 && (_ct_match1406 == 1)) {
-        if ((strncmp(b, "enum ", 5) == 0)) {
+        if (strncmp(b, "enum ", 5) == 0) {
             _ct_matched1406 = 1;
                         {
                 b += 5;
@@ -3053,7 +3053,7 @@ const char * ct_emit_EntryText_base_type_text(const char * type) {
     int _ct_match1407 __attribute__((unused)) = (1);
     int _ct_matched1407 __attribute__((unused)) = 0;
     if (!_ct_matched1407 && (_ct_match1407 == 1)) {
-        if ((strncmp(b, "struct ", 7) == 0)) {
+        if (strncmp(b, "struct ", 7) == 0) {
             _ct_matched1407 = 1;
                         {
                 b += 7;
@@ -3061,7 +3061,7 @@ const char * ct_emit_EntryText_base_type_text(const char * type) {
         }
     }
     if (!_ct_matched1407 && (_ct_match1407 == 1)) {
-        if ((strncmp(b, "union ", 6) == 0)) {
+        if (strncmp(b, "union ", 6) == 0) {
             _ct_matched1407 = 1;
                         {
                 b += 6;
@@ -3069,7 +3069,7 @@ const char * ct_emit_EntryText_base_type_text(const char * type) {
         }
     }
     if (!_ct_matched1407 && (_ct_match1407 == 1)) {
-        if ((strncmp(b, "enum ", 5) == 0)) {
+        if (strncmp(b, "enum ", 5) == 0) {
             _ct_matched1407 = 1;
                         {
                 b += 5;

@@ -2502,7 +2502,7 @@ static __attribute__((unused)) int ct_symbols_CNameTable_symbols_CNameOps_cname_
         int _ct_match44 __attribute__((unused)) = (1);
         int _ct_matched44 __attribute__((unused)) = 0;
         if (!_ct_matched44 && (_ct_match44 == 1)) {
-            if ((r->unit == _self->owner->scope.cur_unit)) {
+            if (r->unit == _self->owner->scope.cur_unit) {
                 _ct_matched44 = 1;
                                 {
                     if (ct_Str_eq(ct_Str_from_char_str(r->src), ct_Str_from_char_str(src)))                     {

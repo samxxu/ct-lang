@@ -1018,7 +1018,7 @@ static const char * ct_grammar_ExprConvert_grammar_ExprConvertOps_argtemp_c_type
         }
     }
     if (!_ct_matched316 && (_ct_match316 == 1)) {
-        if ((strncmp(ft, "struct ", 7) != 0)) {
+        if (strncmp(ft, "struct ", 7) != 0) {
             _ct_matched316 = 1;
                         {
                 const char * b = ft;
@@ -1113,7 +1113,7 @@ static int ct_grammar_ExprConvert_grammar_ExprConvertOps_bind_outconv_rewrite(vo
     int _ct_match317 __attribute__((unused)) = (kind);
     int _ct_matched317 __attribute__((unused)) = 0;
     if (!_ct_matched317 && (_ct_match317 == 0)) {
-        if ((a >= 0)) {
+        if (a >= 0) {
             _ct_matched317 = 1;
                         {
                 struct symbols_FnRegistry * w11_fns_41 = ct_symbols_Symbols_fns(h_expr->wire.sym);
@@ -1174,7 +1174,7 @@ static int ct_grammar_ExprConvert_grammar_ExprConvertOps_bind_outconv_rewrite(vo
     int _ct_match320 __attribute__((unused)) = (1);
     int _ct_matched320 __attribute__((unused)) = 0;
     if (!_ct_matched320 && (_ct_match320 == 1)) {
-        if ((kind == 0)) {
+        if (kind == 0) {
             _ct_matched320 = 1;
                         {
                 ret = w11_fns_44->__symbols_fnops_vptr->fn_at(w11_fns_44, a)->ret;
@@ -1182,7 +1182,7 @@ static int ct_grammar_ExprConvert_grammar_ExprConvertOps_bind_outconv_rewrite(vo
         }
     }
     if (!_ct_matched320 && (_ct_match320 == 1)) {
-        if ((kind == 1)) {
+        if (kind == 1) {
             _ct_matched320 = 1;
                         {
                 ret = ct_symbols_Symbols_adt(h_expr->wire.sym)->traits[a].m[b].ret;
@@ -1461,7 +1461,7 @@ static int ct_grammar_ExprConvert_grammar_ExprConvertOps_strview_rewrite(void *s
         }
     }
     if (!_ct_matched337 && (_ct_match337 == 1)) {
-        if ((kind == 2)) {
+        if (kind == 2) {
             _ct_matched337 = 1;
                         {
                 for (pi = a; ((pi > 0) && (np < 16)); pi = (*ct_ast_Arena_node(h_expr->wire.arena, pi)).next)                 {
@@ -1869,7 +1869,7 @@ static int ct_grammar_ExprScan_grammar_ExprScanOps_ref_arg_place(void *self, int
         int _ct_match349 __attribute__((unused)) = (1);
         int _ct_matched349 __attribute__((unused)) = 0;
         if (!_ct_matched349 && (_ct_match349 == 1)) {
-            if ((sk == 2)) {
+            if (sk == 2) {
                 _ct_matched349 = 1;
                                 {
                     if (k != N_ARROW)                     {
@@ -1954,7 +1954,7 @@ static int ct_grammar_ExprScan_grammar_ExprScanOps_type_is_owning(void *self, co
     int _ct_match350 __attribute__((unused)) = (1);
     int _ct_matched350 __attribute__((unused)) = 0;
     if (!_ct_matched350 && (_ct_match350 == 1)) {
-        if ((strncmp(base, "struct ", 7) == 0)) {
+        if (strncmp(base, "struct ", 7) == 0) {
             _ct_matched350 = 1;
                         {
                 base += 7;
@@ -1962,7 +1962,7 @@ static int ct_grammar_ExprScan_grammar_ExprScanOps_type_is_owning(void *self, co
         }
     }
     if (!_ct_matched350 && (_ct_match350 == 1)) {
-        if ((strncmp(base, "union ", 6) == 0)) {
+        if (strncmp(base, "union ", 6) == 0) {
             _ct_matched350 = 1;
                         {
                 base += 6;
@@ -2488,7 +2488,7 @@ static int ct_grammar_ExprAtom_grammar_ExprAtomOps_pp_number(void *self) {
             }
         }
         if (!_ct_matched353 && (_ct_match353 == 1)) {
-            if ((nl == 2)) {
+            if (nl == 2) {
                 _ct_matched353 = 1;
                                 {
                     (*ct_ast_Arena_node(h_expr->wire.arena, n)).text = ct_source_InternNs_intern("LL");
@@ -2496,7 +2496,7 @@ static int ct_grammar_ExprAtom_grammar_ExprAtomOps_pp_number(void *self) {
             }
         }
         if (!_ct_matched353 && (_ct_match353 == 1)) {
-            if ((nl == 1)) {
+            if (nl == 1) {
                 _ct_matched353 = 1;
                                 {
                     (*ct_ast_Arena_node(h_expr->wire.arena, n)).text = ct_source_InternNs_intern("L");
@@ -2598,7 +2598,7 @@ static int ct_grammar_ExprAtom_grammar_ExprAtomOps_pp_offsetof(void *self) {
     int _ct_match356 __attribute__((unused)) = (1);
     int _ct_matched356 __attribute__((unused)) = 0;
     if (!_ct_matched356 && (_ct_match356 == 1)) {
-        if ((strncmp(bp, "struct ", 7) == 0)) {
+        if (strncmp(bp, "struct ", 7) == 0) {
             _ct_matched356 = 1;
                         {
                 bp += 7;
@@ -2606,7 +2606,7 @@ static int ct_grammar_ExprAtom_grammar_ExprAtomOps_pp_offsetof(void *self) {
         }
     }
     if (!_ct_matched356 && (_ct_match356 == 1)) {
-        if ((strncmp(bp, "union ", 6) == 0)) {
+        if (strncmp(bp, "union ", 6) == 0) {
             _ct_matched356 = 1;
                         {
                 kw = "union";
@@ -2788,7 +2788,7 @@ static int ct_grammar_ExprAtom_grammar_ExprAtomOps_pp_struct_static(void *self, 
             int _ct_match357 __attribute__((unused)) = (1);
             int _ct_matched357 __attribute__((unused)) = 0;
             if (!_ct_matched357 && (_ct_match357 == 1)) {
-                if ((w11_adt_90->__symbols_structops_vptr->find_struct(w11_adt_90, sqn2) >= 0)) {
+                if (w11_adt_90->__symbols_structops_vptr->find_struct(w11_adt_90, sqn2) >= 0) {
                     _ct_matched357 = 1;
                                         {
                         sres2 = sqn2;
@@ -2812,7 +2812,7 @@ static int ct_grammar_ExprAtom_grammar_ExprAtomOps_pp_struct_static(void *self, 
         int _ct_match358 __attribute__((unused)) = (1);
         int _ct_matched358 __attribute__((unused)) = 0;
         if (!_ct_matched358 && (_ct_match358 == 1)) {
-            if ((w11_adt_89->__symbols_structops_vptr->find_struct(w11_adt_89, sres2) >= 0)) {
+            if (w11_adt_89->__symbols_structops_vptr->find_struct(w11_adt_89, sres2) >= 0) {
                 _ct_matched358 = 1;
                                 {
                     int sp2;
@@ -3502,7 +3502,7 @@ static int ct_grammar_ExprAtom_grammar_ExprAtomNameOps_pp_atomic(void *self, int
             int _ct_match360 __attribute__((unused)) = (1);
             int _ct_matched360 __attribute__((unused)) = 0;
             if (!_ct_matched360 && (_ct_match360 == 1)) {
-                if (((*ct_ast_Arena_node(h_expr->wire.arena, a1)).kind == N_ADDR)) {
+                if ((*ct_ast_Arena_node(h_expr->wire.arena, a1)).kind == N_ADDR) {
                     _ct_matched360 = 1;
                                         {
                         int ain = (*ct_ast_Arena_node(h_expr->wire.arena, a1)).a;
@@ -3539,7 +3539,7 @@ static int ct_grammar_ExprAtom_grammar_ExprAtomNameOps_pp_atomic(void *self, int
                 }
             }
             if (!_ct_matched360 && (_ct_match360 == 1)) {
-                if (((*ct_ast_Arena_node(h_expr->wire.arena, a1)).kind == N_VAR)) {
+                if ((*ct_ast_Arena_node(h_expr->wire.arena, a1)).kind == N_VAR) {
                     _ct_matched360 = 1;
                                         {
                         struct symbols_ParseCtx * w11_ctx_233 = ct_symbols_Symbols_ctx(h_expr->wire.sym);
@@ -3625,7 +3625,7 @@ static int ct_grammar_ExprAtom_grammar_ExprAtomNameOps_pp_atomic(void *self, int
                 int _ct_match363 __attribute__((unused)) = (1);
                 int _ct_matched363 __attribute__((unused)) = 0;
                 if (!_ct_matched363 && (_ct_match363 == 1)) {
-                    if ((vk == N_NUM)) {
+                    if (vk == N_NUM) {
                         _ct_matched363 = 1;
                                                 {
                             const char * s = (*ct_ast_Arena_node(h_expr->wire.arena, valarg)).text;
@@ -3634,7 +3634,7 @@ static int ct_grammar_ExprAtom_grammar_ExprAtomNameOps_pp_atomic(void *self, int
                     }
                 }
                 if (!_ct_matched363 && (_ct_match363 == 1)) {
-                    if ((vk == N_FNUM)) {
+                    if (vk == N_FNUM) {
                         _ct_matched363 = 1;
                                                 {
                             vt = ct_source_InternNs_intern("double");
@@ -4104,7 +4104,7 @@ static int ct_grammar_ExprAtom_grammar_ExprAtomPathOps_pp_name_value(void *self,
                                 int _ct_match364 __attribute__((unused)) = (1);
                                 int _ct_matched364 __attribute__((unused)) = 0;
                                 if (!_ct_matched364 && (_ct_match364 == 1)) {
-                                    if ((gsrc[gp] == '<')) {
+                                    if (gsrc[gp] == '<') {
                                         _ct_matched364 = 1;
                                                                                 {
                                             gd++;
@@ -4112,7 +4112,7 @@ static int ct_grammar_ExprAtom_grammar_ExprAtomPathOps_pp_name_value(void *self,
                                     }
                                 }
                                 if (!_ct_matched364 && (_ct_match364 == 1)) {
-                                    if ((gsrc[gp] == '>')) {
+                                    if (gsrc[gp] == '>') {
                                         _ct_matched364 = 1;
                                                                                 {
                                             if (gd == 0)                                             {
@@ -4327,7 +4327,7 @@ static int ct_grammar_ExprAtom_grammar_ExprAtomQualOps_pp_ident(void *self) {
             }
         }
         if (!_ct_matched365 && (_ct_match365 == 1)) {
-            if ((ct_lex_TokenStream_src(&h_expr->wire.stream)[pi] == '.')) {
+            if (ct_lex_TokenStream_src(&h_expr->wire.stream)[pi] == '.') {
                 _ct_matched365 = 1;
                                 {
                     pi++;
@@ -5256,7 +5256,7 @@ static int ct_grammar_ExprPostfix_grammar_ExprCallOps_pf_member_call(void *self,
         }
     }
     if (!_ct_matched369 && (_ct_match369 == 1)) {
-        if ((ct_grammar_ParseSupport_ps_expr_type_text(h_expr->wire.sup, n, (&rtype)) == 0)) {
+        if (ct_grammar_ParseSupport_ps_expr_type_text(h_expr->wire.sup, n, (&rtype)) == 0) {
             _ct_matched369 = 1;
                         {
                 size_t il;
@@ -5292,7 +5292,7 @@ static int ct_grammar_ExprPostfix_grammar_ExprCallOps_pf_member_call(void *self,
                     }
                 }
                 if (!_ct_matched370 && (_ct_match370 == 1)) {
-                    if (((inm = h_expr->slices.instantiate->__grammar_exprinstantiatecallops_vptr->inst_inherent_method(h_expr->slices.instantiate, ibase, fname)) == (-2))) {
+                    if ((inm = h_expr->slices.instantiate->__grammar_exprinstantiatecallops_vptr->inst_inherent_method(h_expr->slices.instantiate, ibase, fname)) == (-2)) {
                         _ct_matched370 = 1;
                                                 {
                             return ct_diag_DiagBanner_sem_error(ct_source_PosNs_new(mline, mcol), "method is private to its unit", ct_grammar_PsUtilNs_path());
@@ -5300,7 +5300,7 @@ static int ct_grammar_ExprPostfix_grammar_ExprCallOps_pf_member_call(void *self,
                     }
                 }
                 if (!_ct_matched370 && (_ct_match370 == 1)) {
-                    if ((inm >= 0)) {
+                    if (inm >= 0) {
                         _ct_matched370 = 1;
                                                 {
                             if (_self->__grammar_exprmemberops_vptr->pf_call_inherent(_self, n, m, fname, (&args), ibase, inm, piface, mline, mcol, arrow) != 0)                             {
@@ -5369,7 +5369,7 @@ static int ct_grammar_ExprPostfix_grammar_ExprCallOps_pf_member_call(void *self,
                     int _ct_match371 __attribute__((unused)) = (1);
                     int _ct_matched371 __attribute__((unused)) = 0;
                     if (!_ct_matched371 && (_ct_match371 == 1)) {
-                        if (((*ct_ast_Arena_node(h_expr->wire.arena, ca)).kind == N_CLOSURE)) {
+                        if ((*ct_ast_Arena_node(h_expr->wire.arena, ca)).kind == N_CLOSURE) {
                             _ct_matched371 = 1;
                                                         {
                                 is_cl = 1;
@@ -5378,7 +5378,7 @@ static int ct_grammar_ExprPostfix_grammar_ExprCallOps_pf_member_call(void *self,
                         }
                     }
                     if (!_ct_matched371 && (_ct_match371 == 1)) {
-                        if (((*ct_ast_Arena_node(h_expr->wire.arena, ca)).kind == N_VAR)) {
+                        if ((*ct_ast_Arena_node(h_expr->wire.arena, ca)).kind == N_VAR) {
                             _ct_matched371 = 1;
                                                         {
                                 struct symbols_ParseCtx * w11_ctx_261 = ct_symbols_Symbols_ctx(h_expr->wire.sym);
@@ -5486,7 +5486,7 @@ static int ct_grammar_ExprPostfix_grammar_ExprCallOps_pf_call_generic(void *self
         }
     }
     if (!_ct_matched372 && (_ct_match372 == 1)) {
-        if ((h_expr->slices.call_check->__grammar_exprbinding_vptr->arity_check(h_expr->slices.call_check, ct_source_PosNs_new(mline, mcol), fname, bgot, ct_symbols_Symbols_adt(h_expr->wire.sym)->traits[bt].m[bmi].nparams) != 0)) {
+        if (h_expr->slices.call_check->__grammar_exprbinding_vptr->arity_check(h_expr->slices.call_check, ct_source_PosNs_new(mline, mcol), fname, bgot, ct_symbols_Symbols_adt(h_expr->wire.sym)->traits[bt].m[bmi].nparams) != 0) {
             _ct_matched372 = 1;
                         {
                 return (-1);
@@ -5603,7 +5603,7 @@ static int ct_grammar_ExprPostfix_grammar_ExprMemberOps_pf_call_inherent(void *s
             }
         }
         if (!_ct_matched373 && (_ct_match373 == 1)) {
-            if ((h_expr->slices.call_check->__grammar_exprbinding_vptr->arity_check(h_expr->slices.call_check, ct_source_PosNs_new(mline, mcol), fname, got, want) != 0)) {
+            if (h_expr->slices.call_check->__grammar_exprbinding_vptr->arity_check(h_expr->slices.call_check, ct_source_PosNs_new(mline, mcol), fname, got, want) != 0) {
                 _ct_matched373 = 1;
                                 {
                     return (-1);
@@ -5752,7 +5752,7 @@ static int ct_grammar_ExprPostfix_grammar_ExprMemberOps_pf_call_trait(void *self
         }
     }
     if (!_ct_matched374 && (_ct_match374 == 1)) {
-        if (((trtext = w11_imports_106->__symbols_methops_vptr->method_trait_text(w11_imports_106, rtype, fname)) != 0)) {
+        if ((trtext = w11_imports_106->__symbols_methops_vptr->method_trait_text(w11_imports_106, rtype, fname)) != 0) {
             _ct_matched374 = 1;
                         {
                 const char * tr2;
@@ -6162,7 +6162,7 @@ static int ct_grammar_ExprPostfix_grammar_ExprPostfixTailOps_pf_callptr(void *se
                 }
             }
             if (!_ct_matched377 && (_ct_match377 == 1)) {
-                if (((*ct_ast_Arena_node(h_expr->wire.arena, n)).kind == N_DEREF)) {
+                if ((*ct_ast_Arena_node(h_expr->wire.arena, n)).kind == N_DEREF) {
                     _ct_matched377 = 1;
                                         {
                         int dn = (*ct_ast_Arena_node(h_expr->wire.arena, n)).a;
@@ -6186,7 +6186,7 @@ static int ct_grammar_ExprPostfix_grammar_ExprPostfixTailOps_pf_callptr(void *se
                 int _ct_match378 __attribute__((unused)) = (1);
                 int _ct_matched378 __attribute__((unused)) = 0;
                 if (!_ct_matched378 && (_ct_match378 == 1)) {
-                    if (((*ct_ast_Arena_node(h_expr->wire.arena, n)).kind == N_VAR)) {
+                    if ((*ct_ast_Arena_node(h_expr->wire.arena, n)).kind == N_VAR) {
                         _ct_matched378 = 1;
                                                 {
                             lbl = (*ct_ast_Arena_node(h_expr->wire.arena, n)).text2;
@@ -6455,7 +6455,7 @@ static int ct_grammar_ExprChain_grammar_ExprChainOps_expr_parse_mul(void *self) 
         int _ct_match380 __attribute__((unused)) = (1);
         int _ct_matched380 __attribute__((unused)) = 0;
         if (!_ct_matched380 && (_ct_match380 == 1)) {
-            if ((ct_lex_TokenStream_tok_first(&h_expr->wire.stream) == '/')) {
+            if (ct_lex_TokenStream_tok_first(&h_expr->wire.stream) == '/') {
                 _ct_matched380 = 1;
                                 {
                     op = B_DIV;
@@ -6463,7 +6463,7 @@ static int ct_grammar_ExprChain_grammar_ExprChainOps_expr_parse_mul(void *self) 
             }
         }
         if (!_ct_matched380 && (_ct_match380 == 1)) {
-            if ((ct_lex_TokenStream_tok_first(&h_expr->wire.stream) == '%')) {
+            if (ct_lex_TokenStream_tok_first(&h_expr->wire.stream) == '%') {
                 _ct_matched380 = 1;
                                 {
                     op = B_MOD;
@@ -6996,7 +6996,7 @@ static int ct_grammar_Expr_grammar_ExprParseOps_parse_expr_inner(void *self) {
         int _ct_match389 __attribute__((unused)) = (1);
         int _ct_matched389 __attribute__((unused)) = 0;
         if (!_ct_matched389 && (_ct_match389 == 1)) {
-            if ((oc == '+')) {
+            if (oc == '+') {
                 _ct_matched389 = 1;
                                 {
                     op = 1;
@@ -7004,7 +7004,7 @@ static int ct_grammar_Expr_grammar_ExprParseOps_parse_expr_inner(void *self) {
             }
         }
         if (!_ct_matched389 && (_ct_match389 == 1)) {
-            if ((oc == '-')) {
+            if (oc == '-') {
                 _ct_matched389 = 1;
                                 {
                     op = 2;
@@ -7012,7 +7012,7 @@ static int ct_grammar_Expr_grammar_ExprParseOps_parse_expr_inner(void *self) {
             }
         }
         if (!_ct_matched389 && (_ct_match389 == 1)) {
-            if ((oc == '*')) {
+            if (oc == '*') {
                 _ct_matched389 = 1;
                                 {
                     op = 3;
@@ -7020,7 +7020,7 @@ static int ct_grammar_Expr_grammar_ExprParseOps_parse_expr_inner(void *self) {
             }
         }
         if (!_ct_matched389 && (_ct_match389 == 1)) {
-            if ((oc == '/')) {
+            if (oc == '/') {
                 _ct_matched389 = 1;
                                 {
                     op = 4;
@@ -7028,7 +7028,7 @@ static int ct_grammar_Expr_grammar_ExprParseOps_parse_expr_inner(void *self) {
             }
         }
         if (!_ct_matched389 && (_ct_match389 == 1)) {
-            if ((oc == '%')) {
+            if (oc == '%') {
                 _ct_matched389 = 1;
                                 {
                     op = 5;
@@ -7036,7 +7036,7 @@ static int ct_grammar_Expr_grammar_ExprParseOps_parse_expr_inner(void *self) {
             }
         }
         if (!_ct_matched389 && (_ct_match389 == 1)) {
-            if ((oc == '&')) {
+            if (oc == '&') {
                 _ct_matched389 = 1;
                                 {
                     op = 6;
@@ -7044,7 +7044,7 @@ static int ct_grammar_Expr_grammar_ExprParseOps_parse_expr_inner(void *self) {
             }
         }
         if (!_ct_matched389 && (_ct_match389 == 1)) {
-            if ((oc == '|')) {
+            if (oc == '|') {
                 _ct_matched389 = 1;
                                 {
                     op = 7;
@@ -7052,7 +7052,7 @@ static int ct_grammar_Expr_grammar_ExprParseOps_parse_expr_inner(void *self) {
             }
         }
         if (!_ct_matched389 && (_ct_match389 == 1)) {
-            if ((oc == '^')) {
+            if (oc == '^') {
                 _ct_matched389 = 1;
                                 {
                     op = 8;
@@ -7060,7 +7060,7 @@ static int ct_grammar_Expr_grammar_ExprParseOps_parse_expr_inner(void *self) {
             }
         }
         if (!_ct_matched389 && (_ct_match389 == 1)) {
-            if ((oc == '<')) {
+            if (oc == '<') {
                 _ct_matched389 = 1;
                                 {
                     op = 9;
@@ -7068,7 +7068,7 @@ static int ct_grammar_Expr_grammar_ExprParseOps_parse_expr_inner(void *self) {
             }
         }
         if (!_ct_matched389 && (_ct_match389 == 1)) {
-            if ((oc == '>')) {
+            if (oc == '>') {
                 _ct_matched389 = 1;
                                 {
                     op = 10;
@@ -7154,7 +7154,7 @@ static int ct_grammar_Expr_grammar_ExprIntoOps_into_tail(void *self, int left, i
         int _ct_match390 __attribute__((unused)) = (1);
         int _ct_matched390 __attribute__((unused)) = 0;
         if (!_ct_matched390 && (_ct_match390 == 1)) {
-            if ((kind == N_INDEX)) {
+            if (kind == N_INDEX) {
                 _ct_matched390 = 1;
                                 {
                     if (ct_grammar_ParseSupport_ps_expr_type_text(_self->wire.sup, recv, (&type)) != 0)                     {
@@ -7164,7 +7164,7 @@ static int ct_grammar_Expr_grammar_ExprIntoOps_into_tail(void *self, int left, i
             }
         }
         if (!_ct_matched390 && (_ct_match390 == 1)) {
-            if ((ct_grammar_ParseSupport_ps_expr_ctype_text(_self->wire.sup, recv, (&type)) != 0)) {
+            if (ct_grammar_ParseSupport_ps_expr_ctype_text(_self->wire.sup, recv, (&type)) != 0) {
                 _ct_matched390 = 1;
                                 {
                     type = "";
@@ -7229,7 +7229,7 @@ static int ct_grammar_Expr_grammar_ExprIntoOps_into_block(void *self, int recv, 
         int _ct_match391 __attribute__((unused)) = (1);
         int _ct_matched391 __attribute__((unused)) = 0;
         if (!_ct_matched391 && (_ct_match391 == 1)) {
-            if ((kind == N_INTO)) {
+            if (kind == N_INTO) {
                 _ct_matched391 = 1;
                                 {
                     cat = (*ct_ast_Arena_node(_self->wire.arena, recv)).aux;
@@ -8061,7 +8061,7 @@ static int ct_grammar_Expr_grammar_ExprQualArgsOps_parse_qual_path(void *self, c
             int _ct_match396 __attribute__((unused)) = (1);
             int _ct_matched396 __attribute__((unused)) = 0;
             if (!_ct_matched396 && (_ct_match396 == 1)) {
-                if ((nseg == 2)) {
+                if (nseg == 2) {
                     _ct_matched396 = 1;
                                         {
                         struct symbols_BareTable * w11_bares_24 = ct_symbols_Symbols_bares(_self->wire.sym);
@@ -8078,7 +8078,7 @@ static int ct_grammar_Expr_grammar_ExprQualArgsOps_parse_qual_path(void *self, c
                 }
             }
             if (!_ct_matched396 && (_ct_match396 == 1)) {
-                if ((ct_source_ct_text_fmt((&tq), 64, "%s", qpath) == 0)) {
+                if (ct_source_ct_text_fmt((&tq), 64, "%s", qpath) == 0) {
                     _ct_matched396 = 1;
                                         {
                         struct symbols_AliasTable * w11_aliases_82 = ct_symbols_Symbols_aliases(_self->wire.sym)->table;
@@ -8707,7 +8707,7 @@ const char * ct_grammar_ExprNs_tmpl_type_key(const char * t) {
     int _ct_match397 __attribute__((unused)) = (1);
     int _ct_matched397 __attribute__((unused)) = 0;
     if (!_ct_matched397 && (_ct_match397 == 1)) {
-        if ((strncmp(p, "struct ", 7) == 0)) {
+        if (strncmp(p, "struct ", 7) == 0) {
             _ct_matched397 = 1;
                         {
                 p += 7;
@@ -8715,7 +8715,7 @@ const char * ct_grammar_ExprNs_tmpl_type_key(const char * t) {
         }
     }
     if (!_ct_matched397 && (_ct_match397 == 1)) {
-        if ((strncmp(p, "union ", 6) == 0)) {
+        if (strncmp(p, "union ", 6) == 0) {
             _ct_matched397 = 1;
                         {
                 p += 6;

@@ -419,7 +419,7 @@ int ct_semantics_TypeInitRewriteNs_tc_rewrite_init_names(struct semantics_TypeCh
             int _ct_match896 __attribute__((unused)) = (1);
             int _ct_matched896 __attribute__((unused)) = 0;
             if (!_ct_matched896 && (_ct_match896 == 1)) {
-                if ((fn_hits == 0)) {
+                if (fn_hits == 0) {
                     _ct_matched896 = 1;
                                         {
                         fn_cn = w11_fns_116->__symbols_fnops_vptr->fn_at(w11_fns_116, fi)->cname;
@@ -565,7 +565,7 @@ int ct_semantics_TypeInitRewriteNs_tc_rewrite_init_text(struct semantics_TypeChe
                 }
             }
             if (!_ct_matched897 && (_ct_match897 == 1)) {
-                if ((c == '"')) {
+                if (c == '"') {
                     _ct_matched897 = 1;
                                         {
                         in_str = 0;

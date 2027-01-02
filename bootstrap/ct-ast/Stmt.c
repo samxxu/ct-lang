@@ -620,7 +620,7 @@ static int ct_grammar_StmtOwn_grammar_StmtOwnOps_check_borrow_store(void *self, 
         int _ct_match639 __attribute__((unused)) = (1);
         int _ct_matched639 __attribute__((unused)) = 0;
         if (!_ct_matched639 && (_ct_match639 == 1)) {
-            if (((*ct_ast_Arena_node(h_e->wire.arena, rhs)).kind == N_VAR)) {
+            if ((*ct_ast_Arena_node(h_e->wire.arena, rhs)).kind == N_VAR) {
                 _ct_matched639 = 1;
                                 {
                     bv = w11_ctx_110->__symbols_declops_vptr->find_var(w11_ctx_110, (*ct_ast_Arena_node(h_e->wire.arena, rhs)).text2);
@@ -878,7 +878,7 @@ static int ct_grammar_StmtOwn_grammar_StmtOwnOps_str_escape_op(void *self, int o
             }
         }
         if (!_ct_matched640 && (_ct_match640 == 1)) {
-            if (((*ct_ast_Arena_node(ar, e)).kind == N_VAR)) {
+            if ((*ct_ast_Arena_node(ar, e)).kind == N_VAR) {
                 _ct_matched640 = 1;
                                 {
                     struct symbols_ParseCtx * w11_ctx_124 = ct_symbols_Symbols_ctx(h_e->wire.sym);
@@ -1117,7 +1117,7 @@ static int ct_grammar_StmtBrace_grammar_StmtBraceOps_map_decode_str_text(void *s
                 int _ct_match645 __attribute__((unused)) = (1);
                 int _ct_matched645 __attribute__((unused)) = 0;
                 if (!_ct_matched645 && (_ct_match645 == 1)) {
-                    if ((c == 'n')) {
+                    if (c == 'n') {
                         _ct_matched645 = 1;
                                                 {
                             c = '\n';
@@ -1125,7 +1125,7 @@ static int ct_grammar_StmtBrace_grammar_StmtBraceOps_map_decode_str_text(void *s
                     }
                 }
                 if (!_ct_matched645 && (_ct_match645 == 1)) {
-                    if ((c == 't')) {
+                    if (c == 't') {
                         _ct_matched645 = 1;
                                                 {
                             c = '\t';
@@ -1133,7 +1133,7 @@ static int ct_grammar_StmtBrace_grammar_StmtBraceOps_map_decode_str_text(void *s
                     }
                 }
                 if (!_ct_matched645 && (_ct_match645 == 1)) {
-                    if ((c == 'r')) {
+                    if (c == 'r') {
                         _ct_matched645 = 1;
                                                 {
                             c = '\r';
@@ -1141,7 +1141,7 @@ static int ct_grammar_StmtBrace_grammar_StmtBraceOps_map_decode_str_text(void *s
                     }
                 }
                 if (!_ct_matched645 && (_ct_match645 == 1)) {
-                    if ((c == 'a')) {
+                    if (c == 'a') {
                         _ct_matched645 = 1;
                                                 {
                             c = 7;
@@ -1149,7 +1149,7 @@ static int ct_grammar_StmtBrace_grammar_StmtBraceOps_map_decode_str_text(void *s
                     }
                 }
                 if (!_ct_matched645 && (_ct_match645 == 1)) {
-                    if ((c == 'b')) {
+                    if (c == 'b') {
                         _ct_matched645 = 1;
                                                 {
                             c = 8;
@@ -1157,7 +1157,7 @@ static int ct_grammar_StmtBrace_grammar_StmtBraceOps_map_decode_str_text(void *s
                     }
                 }
                 if (!_ct_matched645 && (_ct_match645 == 1)) {
-                    if ((c == 'f')) {
+                    if (c == 'f') {
                         _ct_matched645 = 1;
                                                 {
                             c = 12;
@@ -1165,7 +1165,7 @@ static int ct_grammar_StmtBrace_grammar_StmtBraceOps_map_decode_str_text(void *s
                     }
                 }
                 if (!_ct_matched645 && (_ct_match645 == 1)) {
-                    if ((c == 'v')) {
+                    if (c == 'v') {
                         _ct_matched645 = 1;
                                                 {
                             c = 11;
@@ -1173,7 +1173,7 @@ static int ct_grammar_StmtBrace_grammar_StmtBraceOps_map_decode_str_text(void *s
                     }
                 }
                 if (!_ct_matched645 && (_ct_match645 == 1)) {
-                    if ((c == 'x')) {
+                    if (c == 'x') {
                         _ct_matched645 = 1;
                                                 {
                             int hv = 0;
@@ -1291,7 +1291,7 @@ static int ct_grammar_StmtBrace_grammar_StmtBraceOps_map_dup_key(void *self, str
     int _ct_match650 __attribute__((unused)) = (1);
     int _ct_matched650 __attribute__((unused)) = 0;
     if (!_ct_matched650 && (_ct_match650 == 1)) {
-        if (((*ct_ast_Arena_node(h_e->wire.arena, n)).kind == N_STR)) {
+        if ((*ct_ast_Arena_node(h_e->wire.arena, n)).kind == N_STR) {
             _ct_matched650 = 1;
                         {
                 if ((!_self->__grammar_stmtbraceops_vptr->map_decode_str_text(_self, n, (&sbuf))))                 {
@@ -1343,7 +1343,7 @@ static int ct_grammar_StmtBrace_grammar_StmtBraceOps_map_dup_key(void *self, str
         int _ct_match651 __attribute__((unused)) = (1);
         int _ct_matched651 __attribute__((unused)) = 0;
         if (!_ct_matched651 && (_ct_match651 == 1)) {
-            if ((kind == 1)) {
+            if (kind == 1) {
                 _ct_matched651 = 1;
                                 {
                     if ((h_e->slices.switch_->__grammar_stmtswitch_vptr->map_fold_num(h_e->slices.switch_, ct_Vec_int_get(keys, j), (&pv)) && (pv == nv)))                     {
@@ -1354,7 +1354,7 @@ static int ct_grammar_StmtBrace_grammar_StmtBraceOps_map_dup_key(void *self, str
             }
         }
         if (!_ct_matched651 && (_ct_match651 == 1)) {
-            if ((kind == 2)) {
+            if (kind == 2) {
                 _ct_matched651 = 1;
                                 {
                     const char * pb;
@@ -1838,7 +1838,7 @@ static int ct_grammar_StmtAssign_grammar_StmtAssignOps_pdn_slice_init(void *self
                     }
                 }
                 if (!_ct_matched676 && (_ct_match676 == 1)) {
-                    if ((svi >= 0)) {
+                    if (svi >= 0) {
                         _ct_matched676 = 1;
                                                 {
                             sroot = w11_scope_148->__symbols_scopecoreops_vptr->var_at(w11_scope_148, svi)->slice_escape;
@@ -1969,7 +1969,7 @@ static int ct_grammar_StmtAssign_grammar_StmtAssignOps_pes_compound(void *self, 
     int _ct_match677 __attribute__((unused)) = (1);
     int _ct_matched677 __attribute__((unused)) = 0;
     if (!_ct_matched677 && (_ct_match677 == 1)) {
-        if ((oc == '+')) {
+        if (oc == '+') {
             _ct_matched677 = 1;
                         {
                 op = 1;
@@ -1977,7 +1977,7 @@ static int ct_grammar_StmtAssign_grammar_StmtAssignOps_pes_compound(void *self, 
         }
     }
     if (!_ct_matched677 && (_ct_match677 == 1)) {
-        if ((oc == '-')) {
+        if (oc == '-') {
             _ct_matched677 = 1;
                         {
                 op = 2;
@@ -1985,7 +1985,7 @@ static int ct_grammar_StmtAssign_grammar_StmtAssignOps_pes_compound(void *self, 
         }
     }
     if (!_ct_matched677 && (_ct_match677 == 1)) {
-        if ((oc == '*')) {
+        if (oc == '*') {
             _ct_matched677 = 1;
                         {
                 op = 3;
@@ -1993,7 +1993,7 @@ static int ct_grammar_StmtAssign_grammar_StmtAssignOps_pes_compound(void *self, 
         }
     }
     if (!_ct_matched677 && (_ct_match677 == 1)) {
-        if ((oc == '/')) {
+        if (oc == '/') {
             _ct_matched677 = 1;
                         {
                 op = 4;
@@ -2001,7 +2001,7 @@ static int ct_grammar_StmtAssign_grammar_StmtAssignOps_pes_compound(void *self, 
         }
     }
     if (!_ct_matched677 && (_ct_match677 == 1)) {
-        if ((oc == '%')) {
+        if (oc == '%') {
             _ct_matched677 = 1;
                         {
                 op = 5;
@@ -2009,7 +2009,7 @@ static int ct_grammar_StmtAssign_grammar_StmtAssignOps_pes_compound(void *self, 
         }
     }
     if (!_ct_matched677 && (_ct_match677 == 1)) {
-        if ((oc == '&')) {
+        if (oc == '&') {
             _ct_matched677 = 1;
                         {
                 op = 6;
@@ -2017,7 +2017,7 @@ static int ct_grammar_StmtAssign_grammar_StmtAssignOps_pes_compound(void *self, 
         }
     }
     if (!_ct_matched677 && (_ct_match677 == 1)) {
-        if ((oc == '|')) {
+        if (oc == '|') {
             _ct_matched677 = 1;
                         {
                 op = 7;
@@ -2025,7 +2025,7 @@ static int ct_grammar_StmtAssign_grammar_StmtAssignOps_pes_compound(void *self, 
         }
     }
     if (!_ct_matched677 && (_ct_match677 == 1)) {
-        if ((oc == '^')) {
+        if (oc == '^') {
             _ct_matched677 = 1;
                         {
                 op = 8;
@@ -2033,7 +2033,7 @@ static int ct_grammar_StmtAssign_grammar_StmtAssignOps_pes_compound(void *self, 
         }
     }
     if (!_ct_matched677 && (_ct_match677 == 1)) {
-        if ((oc == '<')) {
+        if (oc == '<') {
             _ct_matched677 = 1;
                         {
                 op = 9;
@@ -2121,7 +2121,7 @@ static int ct_grammar_StmtAssign_grammar_StmtAssignBodyOps_pes_plain_assign(void
     int _ct_match678 __attribute__((unused)) = (1);
     int _ct_matched678 __attribute__((unused)) = 0;
     if (!_ct_matched678 && (_ct_match678 == 1)) {
-        if ((k == N_VAR)) {
+        if (k == N_VAR) {
             _ct_matched678 = 1;
                         {
                 struct symbols_ParseCtx * w11_ctx_161 = ct_symbols_Symbols_ctx(h_e->wire.sym);
@@ -2513,7 +2513,7 @@ static int ct_grammar_StmtSpecial_grammar_StmtSpecialOps_stmt_ps_return(void *se
         int _ct_match680 __attribute__((unused)) = (1);
         int _ct_matched680 __attribute__((unused)) = 0;
         if (!_ct_matched680 && (_ct_match680 == 1)) {
-            if (((*ct_ast_Arena_node(h_e->wire.arena, e)).kind == N_VAR)) {
+            if ((*ct_ast_Arena_node(h_e->wire.arena, e)).kind == N_VAR) {
                 _ct_matched680 = 1;
                                 {
                     lvi = w11_ctx_180->__symbols_declops_vptr->find_var(w11_ctx_180, (*ct_ast_Arena_node(h_e->wire.arena, e)).text2);
@@ -2609,7 +2609,7 @@ static int ct_grammar_StmtSpecial_grammar_StmtSpecialOps_stmt_ps_return(void *se
                     }
                 }
                 if (!_ct_matched682 && (_ct_match682 == 1)) {
-                    if ((ct_grammar_TypeChkNs_chk_assignable(ct_symbols_Symbols_ctx(h_e->wire.sym)->ret_type, out, is_zero, 3) != 0)) {
+                    if (ct_grammar_TypeChkNs_chk_assignable(ct_symbols_Symbols_ctx(h_e->wire.sym)->ret_type, out, is_zero, 3) != 0) {
                         _ct_matched682 = 1;
                                                 {
                             return (-1);
@@ -3048,7 +3048,7 @@ static int ct_grammar_StmtSpecial_grammar_StmtSpecialAttrOps_stmt_ps_alignas(voi
             }
         }
         if (!_ct_matched685 && (_ct_match685 == 1)) {
-            if ((h_e->wire.ex->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(h_e->wire.ex->slices.type_parse, dpx, TEXT_LIMIT, (&np), ct_lex_TokenStream_tok_cstr(&h_e->wire.stream)) != 0)) {
+            if (h_e->wire.ex->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(h_e->wire.ex->slices.type_parse, dpx, TEXT_LIMIT, (&np), ct_lex_TokenStream_tok_cstr(&h_e->wire.stream)) != 0) {
                 _ct_matched685 = 1;
                                 {
                     free(dpx);
@@ -4406,7 +4406,7 @@ static int ct_grammar_Stmt_grammar_StmtDeclNodeOps_parse_decl_node(void *self) {
             int _ct_match688 __attribute__((unused)) = (1);
             int _ct_matched688 __attribute__((unused)) = 0;
             if (!_ct_matched688 && (_ct_match688 == 1)) {
-                if ((ta >= 0)) {
+                if (ta >= 0) {
                     _ct_matched688 = 1;
                                         {
                         (*ct_ast_Arena_node(_self->wire.arena, n)).attr = ta;
@@ -4414,7 +4414,7 @@ static int ct_grammar_Stmt_grammar_StmtDeclNodeOps_parse_decl_node(void *self) {
                 }
             }
             if (!_ct_matched688 && (_ct_match688 == 1)) {
-                if ((ap >= 0)) {
+                if (ap >= 0) {
                     _ct_matched688 = 1;
                                         {
                         (*ct_ast_Arena_node(_self->wire.arena, n)).attr = ap;
@@ -4581,7 +4581,7 @@ static int ct_grammar_Stmt_grammar_StmtDeclNodeOps_string_raw_write_check(void *
     int _ct_match690 __attribute__((unused)) = (1);
     int _ct_matched690 __attribute__((unused)) = 0;
     if (!_ct_matched690 && (_ct_match690 == 1)) {
-        if ((k == N_MEMBER)) {
+        if (k == N_MEMBER) {
             _ct_matched690 = 1;
                         {
                 if ((!ct_Str_eq(ct_Str_from_char_str((*ct_ast_Arena_node(_self->wire.arena, e)).text2), ct_Str_from_char_str("ptr"))))                 {
@@ -4592,7 +4592,7 @@ static int ct_grammar_Stmt_grammar_StmtDeclNodeOps_string_raw_write_check(void *
         }
     }
     if (!_ct_matched690 && (_ct_match690 == 1)) {
-        if ((k == N_INDEX)) {
+        if (k == N_INDEX) {
             _ct_matched690 = 1;
                         {
                 b = (*ct_ast_Arena_node(_self->wire.arena, e)).a;
@@ -4830,7 +4830,7 @@ static int ct_grammar_Stmt_grammar_StmtDeclNodeOps_parse_expr_stmt_node(void *se
         }
     }
     if (!_ct_matched691 && (_ct_match691 == 1)) {
-        if (((*ct_ast_Arena_node(_self->wire.arena, e)).kind == N_POST)) {
+        if ((*ct_ast_Arena_node(_self->wire.arena, e)).kind == N_POST) {
             _ct_matched691 = 1;
                         {
                 n = e;
@@ -4926,7 +4926,7 @@ const char * ct_grammar_StmtAggNs_agg_span_end(const char * p) {
         int _ct_match693 __attribute__((unused)) = (1);
         int _ct_matched693 __attribute__((unused)) = 0;
         if (!_ct_matched693 && (_ct_match693 == 1)) {
-            if ((c == '{')) {
+            if (c == '{') {
                 _ct_matched693 = 1;
                                 {
                     depth++;
@@ -4934,7 +4934,7 @@ const char * ct_grammar_StmtAggNs_agg_span_end(const char * p) {
             }
         }
         if (!_ct_matched693 && (_ct_match693 == 1)) {
-            if ((c == '}')) {
+            if (c == '}') {
                 _ct_matched693 = 1;
                                 {
                     depth--;

@@ -1270,7 +1270,7 @@ int ct_semantics_TypeInferNode_tc_expr_str(struct semantics_TypeCheck * h, int n
     int _ct_match419 __attribute__((unused)) = (1);
     int _ct_matched419 __attribute__((unused)) = 0;
     if (!_ct_matched419 && (_ct_match419 == 1)) {
-        if ((w11_aux == 1)) {
+        if (w11_aux == 1) {
             _ct_matched419 = 1;
                         {
                 t = "String";
@@ -1278,7 +1278,7 @@ int ct_semantics_TypeInferNode_tc_expr_str(struct semantics_TypeCheck * h, int n
         }
     }
     if (!_ct_matched419 && (_ct_match419 == 1)) {
-        if ((w11_aux == 2)) {
+        if (w11_aux == 2) {
             _ct_matched419 = 1;
                         {
                 t = "Str";

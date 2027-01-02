@@ -689,7 +689,7 @@ static __attribute__((unused)) int ct_grammar_ExprInstantiateHost_grammar_ExprIn
                     }
                 }
                 if (!_ct_matched231 && (_ct_match231 == 1)) {
-                    if ((w11_aliases_135->__symbols_traitops_vptr->impl_use_concrete(w11_aliases_135, im3[ii3].use, nargs, args, cargs, _self->e->modes.cur_unit, cuse, TEXT_LIMIT) != 0)) {
+                    if (w11_aliases_135->__symbols_traitops_vptr->impl_use_concrete(w11_aliases_135, im3[ii3].use, nargs, args, cargs, _self->e->modes.cur_unit, cuse, TEXT_LIMIT) != 0) {
                         _ct_matched231 = 1;
                                                 {
                             return ct_grammar_ParseSupport_ps_fail(_self->e->wire.sup, "type is too long");

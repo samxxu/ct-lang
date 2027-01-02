@@ -163,7 +163,7 @@ static int ct_grammar_ExprAdtCtor_grammar_ExprNew_new_ahead(void *self) {
         }
     }
     if (!_ct_matched123 && (_ct_match123 == 1)) {
-        if ((ct_lex_TokenStream_peek(&_self->e->wire.stream) != T_ID)) {
+        if (ct_lex_TokenStream_peek(&_self->e->wire.stream) != T_ID) {
             _ct_matched123 = 1;
                         {
                 res = 0;
@@ -195,7 +195,7 @@ static int ct_grammar_ExprAdtCtor_grammar_ExprNew_new_ahead(void *self) {
         }
     }
     if (!_ct_matched123 && (_ct_match123 == 1)) {
-        if ((ct_symbols_Symbols_adt(_self->e->wire.sym)->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&ct_symbols_Symbols_adt(_self->e->wire.sym)->regs->tmpl, ct_lex_TokenStream_tok_cstr(&_self->e->wire.stream), _self->e->modes.cur_unit) >= 0)) {
+        if (ct_symbols_Symbols_adt(_self->e->wire.sym)->regs->tmpl.__symbols_tmplops_vptr->ct_tmpl_find(&ct_symbols_Symbols_adt(_self->e->wire.sym)->regs->tmpl, ct_lex_TokenStream_tok_cstr(&_self->e->wire.stream), _self->e->modes.cur_unit) >= 0) {
             _ct_matched123 = 1;
                         {
                 res = 1;
@@ -203,7 +203,7 @@ static int ct_grammar_ExprAdtCtor_grammar_ExprNew_new_ahead(void *self) {
         }
     }
     if (!_ct_matched123 && (_ct_match123 == 1)) {
-        if ((w11_alias_export_18->__symbols_typealiasops_vptr->find_type_alias(w11_alias_export_18, ct_lex_TokenStream_tok_cstr(&_self->e->wire.stream)) >= 0)) {
+        if (w11_alias_export_18->__symbols_typealiasops_vptr->find_type_alias(w11_alias_export_18, ct_lex_TokenStream_tok_cstr(&_self->e->wire.stream)) >= 0) {
             _ct_matched123 = 1;
                         {
                 res = 1;
@@ -396,7 +396,7 @@ static int ct_grammar_ExprAdtCtor_grammar_ExprNew_adt_ctor_ahead(void *self) {
             int _ct_match126 __attribute__((unused)) = (1);
             int _ct_matched126 __attribute__((unused)) = 0;
             if (!_ct_matched126 && (_ct_match126 == 1)) {
-                if (((*p) == '<')) {
+                if ((*p) == '<') {
                     _ct_matched126 = 1;
                                         {
                         depth++;
@@ -404,7 +404,7 @@ static int ct_grammar_ExprAdtCtor_grammar_ExprNew_adt_ctor_ahead(void *self) {
                 }
             }
             if (!_ct_matched126 && (_ct_match126 == 1)) {
-                if (((*p) == '>')) {
+                if ((*p) == '>') {
                     _ct_matched126 = 1;
                                         {
                         depth--;

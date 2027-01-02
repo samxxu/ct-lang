@@ -738,7 +738,7 @@ static int ct_grammar_StmtMatchHost_grammar_StmtMatchPatternOps_pat_classify(voi
             int _ct_match534 __attribute__((unused)) = (1);
             int _ct_matched534 __attribute__((unused)) = 0;
             if (!_ct_matched534 && (_ct_match534 == 1)) {
-                if ((strncmp(r, "struct ", 7) == 0)) {
+                if (strncmp(r, "struct ", 7) == 0) {
                     _ct_matched534 = 1;
                                         {
                         r += 7;
@@ -746,7 +746,7 @@ static int ct_grammar_StmtMatchHost_grammar_StmtMatchPatternOps_pat_classify(voi
                 }
             }
             if (!_ct_matched534 && (_ct_match534 == 1)) {
-                if ((strncmp(r, "union ", 6) == 0)) {
+                if (strncmp(r, "union ", 6) == 0) {
                     _ct_matched534 = 1;
                                         {
                         r += 6;
@@ -754,7 +754,7 @@ static int ct_grammar_StmtMatchHost_grammar_StmtMatchPatternOps_pat_classify(voi
                 }
             }
             if (!_ct_matched534 && (_ct_match534 == 1)) {
-                if ((strncmp(r, "enum ", 5) == 0)) {
+                if (strncmp(r, "enum ", 5) == 0) {
                     _ct_matched534 = 1;
                                         {
                         r += 5;
@@ -783,7 +783,7 @@ static int ct_grammar_StmtMatchHost_grammar_StmtMatchPatternOps_pat_classify(voi
         int _ct_match535 __attribute__((unused)) = (1);
         int _ct_matched535 __attribute__((unused)) = 0;
         if (!_ct_matched535 && (_ct_match535 == 1)) {
-            if ((strncmp(b, "struct ", 7) == 0)) {
+            if (strncmp(b, "struct ", 7) == 0) {
                 _ct_matched535 = 1;
                                 {
                     const char * base = (b + 7);
@@ -833,7 +833,7 @@ static int ct_grammar_StmtMatchHost_grammar_StmtMatchPatternOps_pat_classify(voi
     int _ct_match536 __attribute__((unused)) = (1);
     int _ct_matched536 __attribute__((unused)) = 0;
     if (!_ct_matched536 && (_ct_match536 == 1)) {
-        if ((adt >= 0)) {
+        if (adt >= 0) {
             _ct_matched536 = 1;
                         {
                 result = PAT_K_ADT;
@@ -841,7 +841,7 @@ static int ct_grammar_StmtMatchHost_grammar_StmtMatchPatternOps_pat_classify(voi
         }
     }
     if (!_ct_matched536 && (_ct_match536 == 1)) {
-        if ((si >= 0)) {
+        if (si >= 0) {
             _ct_matched536 = 1;
                         {
                 result = PAT_K_STRUCT;
@@ -1102,7 +1102,7 @@ static int ct_grammar_StmtMatchHost_grammar_StmtMatchPatternOps_pat_parse_atom(v
                 int _ct_match547 __attribute__((unused)) = (1);
                 int _ct_matched547 __attribute__((unused)) = 0;
                 if (!_ct_matched547 && (_ct_match547 == 1)) {
-                    if (((*gp) == '<')) {
+                    if ((*gp) == '<') {
                         _ct_matched547 = 1;
                                                 {
                             gd++;
@@ -1110,7 +1110,7 @@ static int ct_grammar_StmtMatchHost_grammar_StmtMatchPatternOps_pat_parse_atom(v
                     }
                 }
                 if (!_ct_matched547 && (_ct_match547 == 1)) {
-                    if (((*gp) == '>')) {
+                    if ((*gp) == '>') {
                         _ct_matched547 = 1;
                                                 {
                             gd--;
@@ -1385,7 +1385,7 @@ static int ct_grammar_StmtMatchHost_grammar_StmtMatch_match_ahead(void *self) {
         int _ct_match551 __attribute__((unused)) = (1);
         int _ct_matched551 __attribute__((unused)) = 0;
         if (!_ct_matched551 && (_ct_match551 == 1)) {
-            if (((*p) == '(')) {
+            if ((*p) == '(') {
                 _ct_matched551 = 1;
                                 {
                     depth++;
@@ -1393,7 +1393,7 @@ static int ct_grammar_StmtMatchHost_grammar_StmtMatch_match_ahead(void *self) {
             }
         }
         if (!_ct_matched551 && (_ct_match551 == 1)) {
-            if (((*p) == ')')) {
+            if ((*p) == ')') {
                 _ct_matched551 = 1;
                                 {
                     depth--;
@@ -1662,7 +1662,7 @@ static int ct_grammar_StmtMatchHost_grammar_StmtMatch_parse_match(void *self) {
     int _ct_match552 __attribute__((unused)) = (1);
     int _ct_matched552 __attribute__((unused)) = 0;
     if (!_ct_matched552 && (_ct_match552 == 1)) {
-        if ((adt >= 0)) {
+        if (adt >= 0) {
             _ct_matched552 = 1;
                         {
                 int _ct_match553 __attribute__((unused)) = (1);
@@ -1791,7 +1791,7 @@ static int ct_grammar_StmtMatchHost_grammar_StmtMatchExprOps_expr_match_ahead(vo
         int _ct_match554 __attribute__((unused)) = (1);
         int _ct_matched554 __attribute__((unused)) = 0;
         if (!_ct_matched554 && (_ct_match554 == 1)) {
-            if (((*p) == '(')) {
+            if ((*p) == '(') {
                 _ct_matched554 = 1;
                                 {
                     depth++;
@@ -1799,7 +1799,7 @@ static int ct_grammar_StmtMatchHost_grammar_StmtMatchExprOps_expr_match_ahead(vo
             }
         }
         if (!_ct_matched554 && (_ct_match554 == 1)) {
-            if (((*p) == ')')) {
+            if ((*p) == ')') {
                 _ct_matched554 = 1;
                                 {
                     depth--;
@@ -2223,7 +2223,7 @@ int ct_grammar_StmtMatchNs_bridge_adt(struct grammar_StmtMatchHost * host, const
     int _ct_match557 __attribute__((unused)) = (1);
     int _ct_matched557 __attribute__((unused)) = 0;
     if (!_ct_matched557 && (_ct_match557 == 1)) {
-        if ((strncmp(p, "Option_", 7) == 0)) {
+        if (strncmp(p, "Option_", 7) == 0) {
             _ct_matched557 = 1;
                         {
                 kind = 1;
@@ -2231,7 +2231,7 @@ int ct_grammar_StmtMatchNs_bridge_adt(struct grammar_StmtMatchHost * host, const
         }
     }
     if (!_ct_matched557 && (_ct_match557 == 1)) {
-        if ((strncmp(p, "Result_", 7) == 0)) {
+        if (strncmp(p, "Result_", 7) == 0) {
             _ct_matched557 = 1;
                         {
                 kind = 2;
@@ -2266,7 +2266,7 @@ int ct_grammar_StmtMatchNs_bridge_adt(struct grammar_StmtMatchHost * host, const
         int _ct_match561 __attribute__((unused)) = (1);
         int _ct_matched561 __attribute__((unused)) = 0;
         if (!_ct_matched561 && (_ct_match561 == 1)) {
-            if ((strncmp(f->name, "value", 16) == 0)) {
+            if (strncmp(f->name, "value", 16) == 0) {
                 _ct_matched561 = 1;
                                 {
                     val_type = f->type;
@@ -2274,7 +2274,7 @@ int ct_grammar_StmtMatchNs_bridge_adt(struct grammar_StmtMatchHost * host, const
             }
         }
         if (!_ct_matched561 && (_ct_match561 == 1)) {
-            if ((strncmp(f->name, "err", 16) == 0)) {
+            if (strncmp(f->name, "err", 16) == 0) {
                 _ct_matched561 = 1;
                                 {
                     err_type = f->type;
@@ -2400,7 +2400,7 @@ const char * ct_grammar_StmtMatchNs_match_expr_type_key_text(const char * in) {
     int _ct_match571 __attribute__((unused)) = (1);
     int _ct_matched571 __attribute__((unused)) = 0;
     if (!_ct_matched571 && (_ct_match571 == 1)) {
-        if ((strncmp(k, "struct", 6) == 0)) {
+        if (strncmp(k, "struct", 6) == 0) {
             _ct_matched571 = 1;
                         {
                 k += 6;
@@ -2408,7 +2408,7 @@ const char * ct_grammar_StmtMatchNs_match_expr_type_key_text(const char * in) {
         }
     }
     if (!_ct_matched571 && (_ct_match571 == 1)) {
-        if ((strncmp(k, "union", 5) == 0)) {
+        if (strncmp(k, "union", 5) == 0) {
             _ct_matched571 = 1;
                         {
                 k += 5;
@@ -2416,7 +2416,7 @@ const char * ct_grammar_StmtMatchNs_match_expr_type_key_text(const char * in) {
         }
     }
     if (!_ct_matched571 && (_ct_match571 == 1)) {
-        if ((strncmp(k, "enum", 4) == 0)) {
+        if (strncmp(k, "enum", 4) == 0) {
             _ct_matched571 = 1;
                         {
                 k += 4;
@@ -2554,7 +2554,7 @@ int ct_grammar_StmtMatchNs_ppa_variant(struct grammar_StmtMatchHost * host, cons
                 }
             }
             if (!_ct_matched579 && (_ct_match579 == 1)) {
-                if ((adts[adt].variants[v].nfields > 0)) {
+                if (adts[adt].variants[v].nfields > 0) {
                     _ct_matched579 = 1;
                                         {
                         return ct_grammar_ParseSupport_ps_fail(host->e->wire.sup, "expected '(' after a variant name");
@@ -3217,7 +3217,7 @@ int ct_grammar_MatchArmNs_pat_arm_finish(int * arm_num) {
         int _ct_match588 __attribute__((unused)) = (1);
         int _ct_matched588 __attribute__((unused)) = 0;
         if (!_ct_matched588 && (_ct_match588 == 1)) {
-            if ((firstv < 0)) {
+            if (firstv < 0) {
                 _ct_matched588 = 1;
                                 {
                     firstv = grp[i].root_variant;
@@ -3225,7 +3225,7 @@ int ct_grammar_MatchArmNs_pat_arm_finish(int * arm_num) {
             }
         }
         if (!_ct_matched588 && (_ct_match588 == 1)) {
-            if ((firstv != grp[i].root_variant)) {
+            if (firstv != grp[i].root_variant) {
                 _ct_matched588 = 1;
                                 {
                     all_same = 0;
@@ -3735,7 +3735,7 @@ int ct_grammar_Stmt_pme_arm_asg(struct grammar_Stmt *self, int pushed, int body,
             int _ct_match600 __attribute__((unused)) = (1);
             int _ct_matched600 __attribute__((unused)) = 0;
             if (!_ct_matched600 && (_ct_match600 == 1)) {
-                if ((yk == N_NUM)) {
+                if (yk == N_NUM) {
                     _ct_matched600 = 1;
                                         {
                         ylit = 1;

@@ -1053,7 +1053,7 @@ int ct_grammar_Expr_tp_fnptr(struct grammar_Expr *self, char * out, int cap, int
                 int _ct_match286 __attribute__((unused)) = (1);
                 int _ct_matched286 __attribute__((unused)) = 0;
                 if (!_ct_matched286 && (_ct_match286 == 1)) {
-                    if ((ct_lex_TokenStream_peek(&_self->wire.stream) == T_NUM)) {
+                    if (ct_lex_TokenStream_peek(&_self->wire.stream) == T_NUM) {
                         _ct_matched286 = 1;
                                                 {
                             dim = ct_source_ct_internf("[%ld]", ct_lex_TokenStream_toknum(&_self->wire.stream));
@@ -1061,7 +1061,7 @@ int ct_grammar_Expr_tp_fnptr(struct grammar_Expr *self, char * out, int cap, int
                     }
                 }
                 if (!_ct_matched286 && (_ct_match286 == 1)) {
-                    if ((ct_lex_TokenStream_peek(&_self->wire.stream) == T_ID)) {
+                    if (ct_lex_TokenStream_peek(&_self->wire.stream) == T_ID) {
                         _ct_matched286 = 1;
                                                 {
                             dim = ct_source_ct_internf("[%.*s]", ct_lex_TokenStream_text_len(&_self->wire.stream), ct_lex_TokenStream_text_ptr(&_self->wire.stream));
@@ -1218,7 +1218,7 @@ int ct_grammar_Expr_tp_align(struct grammar_Expr *self, char * out, int cap, int
             }
         }
         if (!_ct_matched287 && (_ct_match287 == 1)) {
-            if ((_self->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(_self->slices.type_parse, out, cap, n, ct_lex_TokenStream_tok_cstr(&_self->wire.stream)) != 0)) {
+            if (_self->slices.type_parse->__grammar_exprtypeparse_vptr->type_append(_self->slices.type_parse, out, cap, n, ct_lex_TokenStream_tok_cstr(&_self->wire.stream)) != 0) {
                 _ct_matched287 = 1;
                                 {
                     return (-1);
@@ -1286,7 +1286,7 @@ int ct_grammar_Expr_tp_qualified(struct grammar_Expr *self, char * out, int cap,
                 int _ct_match288 __attribute__((unused)) = (1);
                 int _ct_matched288 __attribute__((unused)) = 0;
                 if (!_ct_matched288 && (_ct_match288 == 1)) {
-                    if ((strncmp(qn, "core_utf16_", 11) == 0)) {
+                    if (strncmp(qn, "core_utf16_", 11) == 0) {
                         _ct_matched288 = 1;
                                                 {
                             resq = (qn + 11);
@@ -1294,7 +1294,7 @@ int ct_grammar_Expr_tp_qualified(struct grammar_Expr *self, char * out, int cap,
                     }
                 }
                 if (!_ct_matched288 && (_ct_match288 == 1)) {
-                    if ((strncmp(qn, "core_", 5) == 0)) {
+                    if (strncmp(qn, "core_", 5) == 0) {
                         _ct_matched288 = 1;
                                                 {
                             resq = (qn + 5);
@@ -1418,7 +1418,7 @@ int ct_grammar_Expr_tp_ident_bare(struct grammar_Expr *self, char * out, int cap
                 int _ct_match290 __attribute__((unused)) = (1);
                 int _ct_matched290 __attribute__((unused)) = 0;
                 if (!_ct_matched290 && (_ct_match290 == 1)) {
-                    if (((*bp) == '<')) {
+                    if ((*bp) == '<') {
                         _ct_matched290 = 1;
                                                 {
                             bd++;
@@ -1426,7 +1426,7 @@ int ct_grammar_Expr_tp_ident_bare(struct grammar_Expr *self, char * out, int cap
                     }
                 }
                 if (!_ct_matched290 && (_ct_match290 == 1)) {
-                    if (((*bp) == '>')) {
+                    if ((*bp) == '>') {
                         _ct_matched290 = 1;
                                                 {
                             if (bd == 0)                             {
@@ -1471,7 +1471,7 @@ int ct_grammar_Expr_tp_ident_bare(struct grammar_Expr *self, char * out, int cap
                 int _ct_match291 __attribute__((unused)) = (1);
                 int _ct_matched291 __attribute__((unused)) = 0;
                 if (!_ct_matched291 && (_ct_match291 == 1)) {
-                    if (((*bp) == '<')) {
+                    if ((*bp) == '<') {
                         _ct_matched291 = 1;
                                                 {
                             bd++;
@@ -1479,7 +1479,7 @@ int ct_grammar_Expr_tp_ident_bare(struct grammar_Expr *self, char * out, int cap
                     }
                 }
                 if (!_ct_matched291 && (_ct_match291 == 1)) {
-                    if (((*bp) == '>')) {
+                    if ((*bp) == '>') {
                         _ct_matched291 = 1;
                                                 {
                             if (bd == 0)                             {
@@ -1532,7 +1532,7 @@ int ct_grammar_Expr_tp_ident_bare(struct grammar_Expr *self, char * out, int cap
                 int _ct_match292 __attribute__((unused)) = (1);
                 int _ct_matched292 __attribute__((unused)) = 0;
                 if (!_ct_matched292 && (_ct_match292 == 1)) {
-                    if (((*bp) == '<')) {
+                    if ((*bp) == '<') {
                         _ct_matched292 = 1;
                                                 {
                             bd++;
@@ -1540,7 +1540,7 @@ int ct_grammar_Expr_tp_ident_bare(struct grammar_Expr *self, char * out, int cap
                     }
                 }
                 if (!_ct_matched292 && (_ct_match292 == 1)) {
-                    if (((*bp) == '>')) {
+                    if ((*bp) == '>') {
                         _ct_matched292 = 1;
                                                 {
                             if (bd == 0)                             {

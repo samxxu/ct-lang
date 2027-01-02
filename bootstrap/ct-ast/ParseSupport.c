@@ -744,7 +744,7 @@ const char * ct_grammar_PsUtilNs_opaque_type_base(const char * t) {
         int _ct_match93 __attribute__((unused)) = (1);
         int _ct_matched93 __attribute__((unused)) = 0;
         if (!_ct_matched93 && (_ct_match93 == 1)) {
-            if ((strncmp(b, "struct ", 7) == 0)) {
+            if (strncmp(b, "struct ", 7) == 0) {
                 _ct_matched93 = 1;
                                 {
                     b += 7;
@@ -752,7 +752,7 @@ const char * ct_grammar_PsUtilNs_opaque_type_base(const char * t) {
             }
         }
         if (!_ct_matched93 && (_ct_match93 == 1)) {
-            if ((strncmp(b, "union ", 6) == 0)) {
+            if (strncmp(b, "union ", 6) == 0) {
                 _ct_matched93 = 1;
                                 {
                     b += 6;
@@ -760,7 +760,7 @@ const char * ct_grammar_PsUtilNs_opaque_type_base(const char * t) {
             }
         }
         if (!_ct_matched93 && (_ct_match93 == 1)) {
-            if ((strncmp(b, "enum ", 5) == 0)) {
+            if (strncmp(b, "enum ", 5) == 0) {
                 _ct_matched93 = 1;
                                 {
                     b += 5;
@@ -768,7 +768,7 @@ const char * ct_grammar_PsUtilNs_opaque_type_base(const char * t) {
             }
         }
         if (!_ct_matched93 && (_ct_match93 == 1)) {
-            if ((strncmp(b, "const ", 6) == 0)) {
+            if (strncmp(b, "const ", 6) == 0) {
                 _ct_matched93 = 1;
                                 {
                     b += 6;
@@ -1643,7 +1643,7 @@ int ct_grammar_ParseSupport_ps_report(struct grammar_ParseSupport *self) {
         }
     }
     if (!_ct_matched95 && (_ct_match95 == 1)) {
-        if ((_self->diag.errline > 0)) {
+        if (_self->diag.errline > 0) {
             _ct_matched95 = 1;
                         {
                 fprintf(stderr, "%s:%d:%d: error: %s\n", _self->diag.errfile, _self->diag.errline, _self->diag.errcol, _self->diag.errmsg);
@@ -1919,7 +1919,7 @@ int ct_grammar_ParseSupport_ps_attr_pool(struct grammar_ParseSupport *self, int 
                     }
                 }
                 if (!_ct_matched98 && (_ct_match98 == 1)) {
-                    if ((pc == ',')) {
+                    if (pc == ',') {
                         _ct_matched98 = 1;
                                                 {
                             sep = 1;
@@ -2365,7 +2365,7 @@ int ct_grammar_ParseSupport_ps_init_raw(struct grammar_ParseSupport *self, char 
         int _ct_match101 __attribute__((unused)) = (1);
         int _ct_matched101 __attribute__((unused)) = 0;
         if (!_ct_matched101 && (_ct_match101 == 1)) {
-            if ((c == '{')) {
+            if (c == '{') {
                 _ct_matched101 = 1;
                                 {
                     depth++;
@@ -2373,7 +2373,7 @@ int ct_grammar_ParseSupport_ps_init_raw(struct grammar_ParseSupport *self, char 
             }
         }
         if (!_ct_matched101 && (_ct_match101 == 1)) {
-            if ((c == '}')) {
+            if (c == '}') {
                 _ct_matched101 = 1;
                                 {
                     depth--;
@@ -2613,7 +2613,7 @@ static __attribute__((unused)) void ct_put_json_parse(FILE * f, const char * s) 
             }
         }
         if (!_ct_matched102 && (_ct_match102 == 1)) {
-            if (((*s) == '\n')) {
+            if ((*s) == '\n') {
                 _ct_matched102 = 1;
                                 {
                     fputs("\\n", f);
@@ -2621,7 +2621,7 @@ static __attribute__((unused)) void ct_put_json_parse(FILE * f, const char * s) 
             }
         }
         if (!_ct_matched102 && (_ct_match102 == 1)) {
-            if (((*s) == '\t')) {
+            if ((*s) == '\t') {
                 _ct_matched102 = 1;
                                 {
                     fputs("\\t", f);
@@ -2629,7 +2629,7 @@ static __attribute__((unused)) void ct_put_json_parse(FILE * f, const char * s) 
             }
         }
         if (!_ct_matched102 && (_ct_match102 == 1)) {
-            if (((unsigned char)((*s)) < 32)) {
+            if ((unsigned char)((*s)) < 32) {
                 _ct_matched102 = 1;
                                 {
                     fputc('?', f);

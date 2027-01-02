@@ -137,7 +137,7 @@ int ct_emit_EmitHeaderNs_emit_nodes_for_unit(struct emit_Emitter * em, FILE * f,
         int _ct_match456 __attribute__((unused)) = (1);
         int _ct_matched456 __attribute__((unused)) = 0;
         if (!_ct_matched456 && (_ct_match456 == 1)) {
-            if ((k == N_IF)) {
+            if (k == N_IF) {
                 _ct_matched456 = 1;
                                 {
                     kind = "if";
@@ -145,7 +145,7 @@ int ct_emit_EmitHeaderNs_emit_nodes_for_unit(struct emit_Emitter * em, FILE * f,
             }
         }
         if (!_ct_matched456 && (_ct_match456 == 1)) {
-            if ((k == N_SWITCH)) {
+            if (k == N_SWITCH) {
                 _ct_matched456 = 1;
                                 {
                     kind = "switch";
@@ -153,7 +153,7 @@ int ct_emit_EmitHeaderNs_emit_nodes_for_unit(struct emit_Emitter * em, FILE * f,
             }
         }
         if (!_ct_matched456 && (_ct_match456 == 1)) {
-            if ((k == N_MATCH)) {
+            if (k == N_MATCH) {
                 _ct_matched456 = 1;
                                 {
                     kind = "match";
@@ -161,7 +161,7 @@ int ct_emit_EmitHeaderNs_emit_nodes_for_unit(struct emit_Emitter * em, FILE * f,
             }
         }
         if (!_ct_matched456 && (_ct_match456 == 1)) {
-            if ((k == N_FOR)) {
+            if (k == N_FOR) {
                 _ct_matched456 = 1;
                                 {
                     kind = "for";
@@ -169,7 +169,7 @@ int ct_emit_EmitHeaderNs_emit_nodes_for_unit(struct emit_Emitter * em, FILE * f,
             }
         }
         if (!_ct_matched456 && (_ct_match456 == 1)) {
-            if ((k == N_WHILE)) {
+            if (k == N_WHILE) {
                 _ct_matched456 = 1;
                                 {
                     kind = "while";
@@ -177,7 +177,7 @@ int ct_emit_EmitHeaderNs_emit_nodes_for_unit(struct emit_Emitter * em, FILE * f,
             }
         }
         if (!_ct_matched456 && (_ct_match456 == 1)) {
-            if ((k == N_CALL)) {
+            if (k == N_CALL) {
                 _ct_matched456 = 1;
                                 {
                     kind = "call";
@@ -185,7 +185,7 @@ int ct_emit_EmitHeaderNs_emit_nodes_for_unit(struct emit_Emitter * em, FILE * f,
             }
         }
         if (!_ct_matched456 && (_ct_match456 == 1)) {
-            if ((k == N_FIELD)) {
+            if (k == N_FIELD) {
                 _ct_matched456 = 1;
                                 {
                     kind = "field";
@@ -193,7 +193,7 @@ int ct_emit_EmitHeaderNs_emit_nodes_for_unit(struct emit_Emitter * em, FILE * f,
             }
         }
         if (!_ct_matched456 && (_ct_match456 == 1)) {
-            if ((k == N_INDEX)) {
+            if (k == N_INDEX) {
                 _ct_matched456 = 1;
                                 {
                     kind = "subscript";
@@ -201,7 +201,7 @@ int ct_emit_EmitHeaderNs_emit_nodes_for_unit(struct emit_Emitter * em, FILE * f,
             }
         }
         if (!_ct_matched456 && (_ct_match456 == 1)) {
-            if ((k == N_CAST)) {
+            if (k == N_CAST) {
                 _ct_matched456 = 1;
                                 {
                     kind = "cast";
@@ -209,7 +209,7 @@ int ct_emit_EmitHeaderNs_emit_nodes_for_unit(struct emit_Emitter * em, FILE * f,
             }
         }
         if (!_ct_matched456 && (_ct_match456 == 1)) {
-            if ((k == N_RET)) {
+            if (k == N_RET) {
                 _ct_matched456 = 1;
                                 {
                     kind = "return";
@@ -217,7 +217,7 @@ int ct_emit_EmitHeaderNs_emit_nodes_for_unit(struct emit_Emitter * em, FILE * f,
             }
         }
         if (!_ct_matched456 && (_ct_match456 == 1)) {
-            if ((k == N_GOTO)) {
+            if (k == N_GOTO) {
                 _ct_matched456 = 1;
                                 {
                     kind = "goto";
@@ -225,7 +225,7 @@ int ct_emit_EmitHeaderNs_emit_nodes_for_unit(struct emit_Emitter * em, FILE * f,
             }
         }
         if (!_ct_matched456 && (_ct_match456 == 1)) {
-            if ((k == N_ASSIGN)) {
+            if (k == N_ASSIGN) {
                 _ct_matched456 = 1;
                                 {
                     kind = "assignment";
@@ -256,7 +256,7 @@ int ct_emit_EmitHeaderNs_emit_nodes_for_unit(struct emit_Emitter * em, FILE * f,
                 }
             }
             if (!_ct_matched457 && (_ct_match457 == 1)) {
-                if (((*ps) == '\n')) {
+                if ((*ps) == '\n') {
                     _ct_matched457 = 1;
                                         {
                         fputs("\\n", f);
@@ -264,7 +264,7 @@ int ct_emit_EmitHeaderNs_emit_nodes_for_unit(struct emit_Emitter * em, FILE * f,
                 }
             }
             if (!_ct_matched457 && (_ct_match457 == 1)) {
-                if (((*ps) == '\t')) {
+                if ((*ps) == '\t') {
                     _ct_matched457 = 1;
                                         {
                         fputs("\\t", f);
@@ -272,7 +272,7 @@ int ct_emit_EmitHeaderNs_emit_nodes_for_unit(struct emit_Emitter * em, FILE * f,
                 }
             }
             if (!_ct_matched457 && (_ct_match457 == 1)) {
-                if (((unsigned char)((*ps)) < 32)) {
+                if ((unsigned char)((*ps)) < 32) {
                     _ct_matched457 = 1;
                                         {
                         fputc('?', f);
@@ -381,7 +381,7 @@ int ct_emit_EmitHeaderNs_fwd_add(const char * tp, const char * * fwd, int * ns, 
     int _ct_match458 __attribute__((unused)) = (1);
     int _ct_matched458 __attribute__((unused)) = 0;
     if (!_ct_matched458 && (_ct_match458 == 1)) {
-        if ((strncmp(tp, "struct ", 7) == 0)) {
+        if (strncmp(tp, "struct ", 7) == 0) {
             _ct_matched458 = 1;
                         {
                 nm = ct_source_ct_internf("struct %s", (tp + 7));
@@ -389,7 +389,7 @@ int ct_emit_EmitHeaderNs_fwd_add(const char * tp, const char * * fwd, int * ns, 
         }
     }
     if (!_ct_matched458 && (_ct_match458 == 1)) {
-        if ((strncmp(tp, "union ", 6) == 0)) {
+        if (strncmp(tp, "union ", 6) == 0) {
             _ct_matched458 = 1;
                         {
                 nm = ct_source_ct_internf("union %s", (tp + 6));
@@ -397,7 +397,7 @@ int ct_emit_EmitHeaderNs_fwd_add(const char * tp, const char * * fwd, int * ns, 
         }
     }
     if (!_ct_matched458 && (_ct_match458 == 1)) {
-        if ((strncmp(tp, "enum ", 5) == 0)) {
+        if (strncmp(tp, "enum ", 5) == 0) {
             _ct_matched458 = 1;
                         {
                 nm = ct_source_ct_internf("enum %s", (tp + 5));
@@ -575,7 +575,7 @@ int ct_emit_EmitHeaderNs_build_groups(const char * * btrait, const char * * bobj
                 int _ct_match464 __attribute__((unused)) = (1);
                 int _ct_matched464 __attribute__((unused)) = 0;
                 if (!_ct_matched464 && (_ct_match464 == 1)) {
-                    if ((found < 0)) {
+                    if (found < 0) {
                         _ct_matched464 = 1;
                                                 {
                             all = 0;
@@ -722,7 +722,7 @@ int ct_emit_Emitter_emit_vtable_fwd(struct emit_Emitter *self, int prog) {
         int _ct_match466 __attribute__((unused)) = (1);
         int _ct_matched466 __attribute__((unused)) = 0;
         if (!_ct_matched466 && (_ct_match466 == 1)) {
-            if ((kind == LPS_VTBLFWD)) {
+            if (kind == LPS_VTBLFWD) {
                 _ct_matched466 = 1;
                                 {
                     struct symbols_AdtTable * w11_adt_514 = ct_symbols_Symbols_adt(_self->env.sym);
@@ -740,7 +740,7 @@ int ct_emit_Emitter_emit_vtable_fwd(struct emit_Emitter *self, int prog) {
             }
         }
         if (!_ct_matched466 && (_ct_match466 == 1)) {
-            if ((kind == LPS_DROPPROTO)) {
+            if (kind == LPS_DROPPROTO) {
                 _ct_matched466 = 1;
                                 {
                     struct symbols_AdtTable * w11_adt_516 = ct_symbols_Symbols_adt(_self->env.sym);
@@ -753,7 +753,7 @@ int ct_emit_Emitter_emit_vtable_fwd(struct emit_Emitter *self, int prog) {
                     int _ct_match467 __attribute__((unused)) = (1);
                     int _ct_matched467 __attribute__((unused)) = 0;
                     if (!_ct_matched467 && (_ct_match467 == 1)) {
-                        if ((_self->env.plan->__lir_lmoduleplanops_vptr->row_aux(_self->env.plan, r) == 2)) {
+                        if (_self->env.plan->__lir_lmoduleplanops_vptr->row_aux(_self->env.plan, r) == 2) {
                             _ct_matched467 = 1;
                                                         {
                                 fprintf(_self->env.out, "void ct_%s_Drop_drop(void *self);\n", w11_adt_516->__symbols_structops_vptr->struct_at(w11_adt_516, si)->name);
@@ -761,7 +761,7 @@ int ct_emit_Emitter_emit_vtable_fwd(struct emit_Emitter *self, int prog) {
                         }
                     }
                     if (!_ct_matched467 && (_ct_match467 == 1)) {
-                        if ((_self->env.plan->__lir_lmoduleplanops_vptr->row_aux(_self->env.plan, r) == 3)) {
+                        if (_self->env.plan->__lir_lmoduleplanops_vptr->row_aux(_self->env.plan, r) == 3) {
                             _ct_matched467 = 1;
                                                         {
                                 fprintf(_self->env.out, "extern void ct_%s_Drop_drop(void *self);\n", w11_adt_516->__symbols_structops_vptr->struct_at(w11_adt_516, si)->name);
@@ -778,7 +778,7 @@ int ct_emit_Emitter_emit_vtable_fwd(struct emit_Emitter *self, int prog) {
             }
         }
         if (!_ct_matched466 && (_ct_match466 == 1)) {
-            if ((kind == LPS_HANDBAK)) {
+            if (kind == LPS_HANDBAK) {
                 _ct_matched466 = 1;
                                 {
                     if (((si < 0) || (si >= ct_symbols_Symbols_adt(_self->env.sym)->nstructs)))                     {
@@ -900,7 +900,7 @@ int ct_emit_Emitter_emit_json_str(struct emit_Emitter *self, FILE * f, const cha
             }
         }
         if (!_ct_matched470 && (_ct_match470 == 1)) {
-            if (((*s) == '\n')) {
+            if ((*s) == '\n') {
                 _ct_matched470 = 1;
                                 {
                     fputs("\\n", f);
@@ -908,7 +908,7 @@ int ct_emit_Emitter_emit_json_str(struct emit_Emitter *self, FILE * f, const cha
             }
         }
         if (!_ct_matched470 && (_ct_match470 == 1)) {
-            if (((*s) == '\t')) {
+            if ((*s) == '\t') {
                 _ct_matched470 = 1;
                                 {
                     fputs("\\t", f);
@@ -916,7 +916,7 @@ int ct_emit_Emitter_emit_json_str(struct emit_Emitter *self, FILE * f, const cha
             }
         }
         if (!_ct_matched470 && (_ct_match470 == 1)) {
-            if (((unsigned char)((*s)) < 32)) {
+            if ((unsigned char)((*s)) < 32) {
                 _ct_matched470 = 1;
                                 {
                     fputc('?', f);
@@ -1918,7 +1918,7 @@ int ct_emit_Emitter_write_abi_header(struct emit_Emitter *self, const char * pat
         int _ct_match478 __attribute__((unused)) = (1);
         int _ct_matched478 __attribute__((unused)) = 0;
         if (!_ct_matched478 && (_ct_match478 == 1)) {
-            if ((ekind[i] == 0)) {
+            if (ekind[i] == 0) {
                 _ct_matched478 = 1;
                                 {
                     struct lir_LSpellRow * fr0 = ct_lir_LModule_lmod_spell_row(eidx[i]);
@@ -1950,7 +1950,7 @@ int ct_emit_Emitter_write_abi_header(struct emit_Emitter *self, const char * pat
             }
         }
         if (!_ct_matched478 && (_ct_match478 == 1)) {
-            if ((ekind[i] == 1)) {
+            if (ekind[i] == 1) {
                 _ct_matched478 = 1;
                                 {
                     struct program_AbiPlan * _ct_tmp479 = ct_program_AbiPlan_get();
@@ -1987,7 +1987,7 @@ int ct_emit_Emitter_write_abi_header(struct emit_Emitter *self, const char * pat
         int _ct_match480 __attribute__((unused)) = (1);
         int _ct_matched480 __attribute__((unused)) = 0;
         if (!_ct_matched480 && (_ct_match480 == 1)) {
-            if ((ekind[i] == 0)) {
+            if (ekind[i] == 0) {
                 _ct_matched480 = 1;
                                 {
                     fr = ct_lir_LModule_lmod_spell_row(eidx[i]);
@@ -2011,7 +2011,7 @@ int ct_emit_Emitter_write_abi_header(struct emit_Emitter *self, const char * pat
             }
         }
         if (!_ct_matched480 && (_ct_match480 == 1)) {
-            if ((ekind[i] == 1)) {
+            if (ekind[i] == 1) {
                 _ct_matched480 = 1;
                                 {
                     struct program_AbiPlan * _ct_tmp481 = ct_program_AbiPlan_get();
@@ -2035,7 +2035,7 @@ int ct_emit_Emitter_write_abi_header(struct emit_Emitter *self, const char * pat
             }
         }
         if (!_ct_matched480 && (_ct_match480 == 1)) {
-            if ((ekind[i] == 2)) {
+            if (ekind[i] == 2) {
                 _ct_matched480 = 1;
                                 {
                     const char * rt = ct_source_ct_internf("struct %s", btypes[((eidx[i] * ABI_BTYPE_STRIDE) + esub[i])]);
@@ -2052,7 +2052,7 @@ int ct_emit_Emitter_write_abi_header(struct emit_Emitter *self, const char * pat
             }
         }
         if (!_ct_matched480 && (_ct_match480 == 1)) {
-            if ((ekind[i] == 3)) {
+            if (ekind[i] == 3) {
                 _ct_matched480 = 1;
                                 {
                     struct program_AbiPlan * _ct_tmp482 = ct_program_AbiPlan_get();
@@ -2072,7 +2072,7 @@ int ct_emit_Emitter_write_abi_header(struct emit_Emitter *self, const char * pat
             }
         }
         if (!_ct_matched480 && (_ct_match480 == 1)) {
-            if ((ekind[i] == 4)) {
+            if (ekind[i] == 4) {
                 _ct_matched480 = 1;
                                 {
                     if (ct_emit_EmitHeaderNs_fwd_add(ct_source_ct_internf("struct %s", bobj[eidx[i]]), fwd, (&ns), 256) != 0)                     {
@@ -2123,7 +2123,7 @@ int ct_emit_Emitter_write_abi_header(struct emit_Emitter *self, const char * pat
         int _ct_match484 __attribute__((unused)) = (1);
         int _ct_matched484 __attribute__((unused)) = 0;
         if (!_ct_matched484 && (_ct_match484 == 1)) {
-            if ((ekind[i] == 0)) {
+            if (ekind[i] == 0) {
                 _ct_matched484 = 1;
                                 {
                     fr = ct_lir_LModule_lmod_spell_row(eidx[i]);
@@ -2149,7 +2149,7 @@ int ct_emit_Emitter_write_abi_header(struct emit_Emitter *self, const char * pat
             }
         }
         if (!_ct_matched484 && (_ct_match484 == 1)) {
-            if ((ekind[i] == 1)) {
+            if (ekind[i] == 1) {
                 _ct_matched484 = 1;
                                 {
                     struct program_AbiPlan * _ct_tmp485 = ct_program_AbiPlan_get();
@@ -2166,7 +2166,7 @@ int ct_emit_Emitter_write_abi_header(struct emit_Emitter *self, const char * pat
             }
         }
         if (!_ct_matched484 && (_ct_match484 == 1)) {
-            if ((ekind[i] == 2)) {
+            if (ekind[i] == 2) {
                 _ct_matched484 = 1;
                                 {
                     const char * tn = btypes[((eidx[i] * ABI_BTYPE_STRIDE) + esub[i])];
@@ -2176,7 +2176,7 @@ int ct_emit_Emitter_write_abi_header(struct emit_Emitter *self, const char * pat
             }
         }
         if (!_ct_matched484 && (_ct_match484 == 1)) {
-            if ((ekind[i] == 3)) {
+            if (ekind[i] == 3) {
                 _ct_matched484 = 1;
                                 {
                     struct program_AbiPlan * _ct_tmp486 = ct_program_AbiPlan_get();

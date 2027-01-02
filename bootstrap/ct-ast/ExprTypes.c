@@ -282,7 +282,7 @@ static __attribute__((unused)) int ct_grammar_ExprTypesHost_grammar_ExprTry_q_su
         }
     }
     if (!_ct_matched177 && (_ct_match177 == 1)) {
-        if ((ct_lex_TokenStream_peek(&_self->e->wire.stream) == T_PUNCT)) {
+        if (ct_lex_TokenStream_peek(&_self->e->wire.stream) == T_PUNCT) {
             _ct_matched177 = 1;
                         {
                 if ((((((((((ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "(") || ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "-")) || ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "!")) || ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "~")) || ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "&")) || ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "*")) || ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "++")) || ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "--")) || ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "&&")) || ct_lex_TokenStream_tok_is(&_self->e->wire.stream, "||")))                 {
@@ -339,7 +339,7 @@ static __attribute__((unused)) const char * ct_grammar_ExprTypesHost_grammar_Exp
     int _ct_match178 __attribute__((unused)) = (1);
     int _ct_matched178 __attribute__((unused)) = 0;
     if (!_ct_matched178 && (_ct_match178 == 1)) {
-        if ((strncmp(buf, "struct ", 7) == 0)) {
+        if (strncmp(buf, "struct ", 7) == 0) {
             _ct_matched178 = 1;
                         {
                 buf += 7;
@@ -457,7 +457,7 @@ int ct_grammar_Expr_closure_match(struct grammar_Expr *self, int ci, const char 
         int _ct_match182 __attribute__((unused)) = (1);
         int _ct_matched182 __attribute__((unused)) = 0;
         if (!_ct_matched182 && (_ct_match182 == 1)) {
-            if ((host[n] == '(')) {
+            if (host[n] == '(') {
                 _ct_matched182 = 1;
                                 {
                     lp = (int)(n);
@@ -465,7 +465,7 @@ int ct_grammar_Expr_closure_match(struct grammar_Expr *self, int ci, const char 
             }
         }
         if (!_ct_matched182 && (_ct_match182 == 1)) {
-            if ((host[n] == ')')) {
+            if (host[n] == ')') {
                 _ct_matched182 = 1;
                                 {
                     rp = (int)(n);
@@ -645,7 +645,7 @@ int ct_grammar_ExprTypesHost_ck_assignable(struct grammar_ExprTypesHost *self, c
     int _ct_match183 __attribute__((unused)) = (1);
     int _ct_matched183 __attribute__((unused)) = 0;
     if (!_ct_matched183 && (_ct_match183 == 1)) {
-        if ((r == 2)) {
+        if (r == 2) {
             _ct_matched183 = 1;
                         {
                 struct symbols_AdtTable * w11_adt_164 = ct_symbols_Symbols_adt(_self->e->wire.sym);
@@ -658,7 +658,7 @@ int ct_grammar_ExprTypesHost_ck_assignable(struct grammar_ExprTypesHost *self, c
         }
     }
     if (!_ct_matched183 && (_ct_match183 == 1)) {
-        if ((r != 1)) {
+        if (r != 1) {
             _ct_matched183 = 1;
                         {
                 return 0;
@@ -673,7 +673,7 @@ int ct_grammar_ExprTypesHost_ck_assignable(struct grammar_ExprTypesHost *self, c
     int _ct_match184 __attribute__((unused)) = (1);
     int _ct_matched184 __attribute__((unused)) = 0;
     if (!_ct_matched184 && (_ct_match184 == 1)) {
-        if ((diag == 6)) {
+        if (diag == 6) {
             _ct_matched184 = 1;
                         {
                 msg = ct_source_ct_scratch_fmt("argument %d: expected '%s', got '%s'", ct_grammar_TypeChkNs_chk_pos_arg((&_self->e->slices.static_type->pos)), formal, actual);
@@ -681,7 +681,7 @@ int ct_grammar_ExprTypesHost_ck_assignable(struct grammar_ExprTypesHost *self, c
         }
     }
     if (!_ct_matched184 && (_ct_match184 == 1)) {
-        if ((diag == 8)) {
+        if (diag == 8) {
             _ct_matched184 = 1;
                         {
                 msg = ct_source_ct_scratch_fmt("'$' target: expected '%s', got '%s'", formal, actual);
@@ -1151,7 +1151,7 @@ int ct_grammar_ExprTypesHost_ck_mcall_args(struct grammar_ExprTypesHost *self, c
                 int _ct_match191 __attribute__((unused)) = (1);
                 int _ct_matched191 __attribute__((unused)) = 0;
                 if (!_ct_matched191 && (_ct_match191 == 1)) {
-                    if (((*ct_ast_Arena_node(_self->e->wire.arena, ca)).kind == N_CLOSURE)) {
+                    if ((*ct_ast_Arena_node(_self->e->wire.arena, ca)).kind == N_CLOSURE) {
                         _ct_matched191 = 1;
                                                 {
                             is_cl = 1;
@@ -1160,7 +1160,7 @@ int ct_grammar_ExprTypesHost_ck_mcall_args(struct grammar_ExprTypesHost *self, c
                     }
                 }
                 if (!_ct_matched191 && (_ct_match191 == 1)) {
-                    if (((*ct_ast_Arena_node(_self->e->wire.arena, ca)).kind == N_VAR)) {
+                    if ((*ct_ast_Arena_node(_self->e->wire.arena, ca)).kind == N_VAR) {
                         _ct_matched191 = 1;
                                                 {
                             struct symbols_ParseCtx * w11_ctx_311 = ct_symbols_Symbols_ctx(_self->e->wire.sym);

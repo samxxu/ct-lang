@@ -153,7 +153,7 @@ static int ct_grammar_ExprClosureHost_grammar_ExprClosure_formal_is_env_fn(void 
         int _ct_match202 __attribute__((unused)) = (1);
         int _ct_matched202 __attribute__((unused)) = 0;
         if (!_ct_matched202 && (_ct_match202 == 1)) {
-            if ((t[n] == '(')) {
+            if (t[n] == '(') {
                 _ct_matched202 = 1;
                                 {
                     lp = (int)(n);
@@ -161,7 +161,7 @@ static int ct_grammar_ExprClosureHost_grammar_ExprClosure_formal_is_env_fn(void 
             }
         }
         if (!_ct_matched202 && (_ct_match202 == 1)) {
-            if ((t[n] == ')')) {
+            if (t[n] == ')') {
                 _ct_matched202 = 1;
                                 {
                     rp = (int)(n);

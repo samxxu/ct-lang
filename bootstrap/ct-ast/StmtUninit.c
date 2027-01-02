@@ -157,7 +157,7 @@ static int ct_grammar_StmtUninitHost_grammar_StmtUninit_u_add(void *self, int wh
     int _ct_match636 __attribute__((unused)) = (1);
     int _ct_matched636 __attribute__((unused)) = 0;
     if (!_ct_matched636 && (_ct_match636 == 1)) {
-        if ((which == 0)) {
+        if (which == 0) {
             _ct_matched636 = 1;
                         {
                 names = _self->e->slices.uninit->u_decl;
@@ -166,7 +166,7 @@ static int ct_grammar_StmtUninitHost_grammar_StmtUninit_u_add(void *self, int wh
         }
     }
     if (!_ct_matched636 && (_ct_match636 == 1)) {
-        if ((which == 1)) {
+        if (which == 1) {
             _ct_matched636 = 1;
                         {
                 names = _self->e->slices.uninit->u_asg;
@@ -175,7 +175,7 @@ static int ct_grammar_StmtUninitHost_grammar_StmtUninit_u_add(void *self, int wh
         }
     }
     if (!_ct_matched636 && (_ct_match636 == 1)) {
-        if ((which == 2)) {
+        if (which == 2) {
             _ct_matched636 = 1;
                         {
                 names = _self->e->slices.uninit->u_rd;

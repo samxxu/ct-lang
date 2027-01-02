@@ -158,7 +158,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildOps_check_call(void *self, char *
             int _ct_match504 __attribute__((unused)) = (1);
             int _ct_matched504 __attribute__((unused)) = 0;
             if (!_ct_matched504 && (_ct_match504 == 1)) {
-                if (((*p) == '(')) {
+                if ((*p) == '(') {
                     _ct_matched504 = 1;
                                         {
                         depth++;
@@ -166,7 +166,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildOps_check_call(void *self, char *
                 }
             }
             if (!_ct_matched504 && (_ct_match504 == 1)) {
-                if (((*p) == ')')) {
+                if ((*p) == ')') {
                     _ct_matched504 = 1;
                                         {
                         depth--;
@@ -997,7 +997,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_check_static_call(void *
         int _ct_match511 __attribute__((unused)) = (1);
         int _ct_matched511 __attribute__((unused)) = 0;
         if (!_ct_matched511 && (_ct_match511 == 1)) {
-            if (((*p) == '(')) {
+            if ((*p) == '(') {
                 _ct_matched511 = 1;
                                 {
                     depth++;
@@ -1005,7 +1005,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_check_static_call(void *
             }
         }
         if (!_ct_matched511 && (_ct_match511 == 1)) {
-            if (((*p) == ')')) {
+            if ((*p) == ')') {
                 _ct_matched511 = 1;
                                 {
                     depth--;
@@ -1107,7 +1107,7 @@ static int ct_grammar_MapBuild_grammar_MapBuildParseOps_check_static_call(void *
             int _ct_match516 __attribute__((unused)) = (1);
             int _ct_matched516 __attribute__((unused)) = 0;
             if (!_ct_matched516 && (_ct_match516 == 1)) {
-                if ((i >= 0)) {
+                if (i >= 0) {
                     _ct_matched516 = 1;
                                         {
                         if ((after_inc || after_sizeof))                         {

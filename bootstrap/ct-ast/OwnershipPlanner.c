@@ -1845,7 +1845,7 @@ int ct_semantics_OwnText_sb_scalar_text(const char * t) {
     int _ct_match429 __attribute__((unused)) = (1);
     int _ct_matched429 __attribute__((unused)) = 0;
     if (!_ct_matched429 && (_ct_match429 == 1)) {
-        if ((strncmp(b, "struct ", 7) == 0)) {
+        if (strncmp(b, "struct ", 7) == 0) {
             _ct_matched429 = 1;
                         {
                 b += 7;
@@ -1853,7 +1853,7 @@ int ct_semantics_OwnText_sb_scalar_text(const char * t) {
         }
     }
     if (!_ct_matched429 && (_ct_match429 == 1)) {
-        if ((strncmp(b, "union ", 6) == 0)) {
+        if (strncmp(b, "union ", 6) == 0) {
             _ct_matched429 = 1;
                         {
                 b += 6;
@@ -2224,7 +2224,7 @@ const char * ct_semantics_OwnType_base_type_text(const char * type) {
     int _ct_match433 __attribute__((unused)) = (1);
     int _ct_matched433 __attribute__((unused)) = 0;
     if (!_ct_matched433 && (_ct_match433 == 1)) {
-        if ((strncmp(b, "struct ", 7) == 0)) {
+        if (strncmp(b, "struct ", 7) == 0) {
             _ct_matched433 = 1;
                         {
                 b += 7;
@@ -2232,7 +2232,7 @@ const char * ct_semantics_OwnType_base_type_text(const char * type) {
         }
     }
     if (!_ct_matched433 && (_ct_match433 == 1)) {
-        if ((strncmp(b, "union ", 6) == 0)) {
+        if (strncmp(b, "union ", 6) == 0) {
             _ct_matched433 = 1;
                         {
                 b += 6;
@@ -2240,7 +2240,7 @@ const char * ct_semantics_OwnType_base_type_text(const char * type) {
         }
     }
     if (!_ct_matched433 && (_ct_match433 == 1)) {
-        if ((strncmp(b, "enum ", 5) == 0)) {
+        if (strncmp(b, "enum ", 5) == 0) {
             _ct_matched433 = 1;
                         {
                 b += 5;
@@ -2401,7 +2401,7 @@ const char * ct_semantics_OwnType_sb_value_drop_base(struct semantics_OwnHost * 
     int _ct_match434 __attribute__((unused)) = (1);
     int _ct_matched434 __attribute__((unused)) = 0;
     if (!_ct_matched434 && (_ct_match434 == 1)) {
-        if ((strncmp(b, "struct ", 7) == 0)) {
+        if (strncmp(b, "struct ", 7) == 0) {
             _ct_matched434 = 1;
                         {
                 b += 7;
@@ -2409,7 +2409,7 @@ const char * ct_semantics_OwnType_sb_value_drop_base(struct semantics_OwnHost * 
         }
     }
     if (!_ct_matched434 && (_ct_match434 == 1)) {
-        if ((strncmp(b, "union ", 6) == 0)) {
+        if (strncmp(b, "union ", 6) == 0) {
             _ct_matched434 = 1;
                         {
                 return 0;
@@ -3191,7 +3191,7 @@ int ct_semantics_OwnHost_sb_assign(struct semantics_OwnHost *self, int n, int in
         }
     }
     if (!_ct_matched439 && (_ct_match439 == 1)) {
-        if ((_self->emit_expr(_self->ctx, rhs) != 0)) {
+        if (_self->emit_expr(_self->ctx, rhs) != 0) {
             _ct_matched439 = 1;
                         {
                 return (-1);
@@ -3452,7 +3452,7 @@ int ct_semantics_OwnHost_sb_decl(struct semantics_OwnHost *self, int n, int ind)
             }
         }
         if (!_ct_matched440 && (_ct_match440 == 1)) {
-            if ((init >= 0)) {
+            if (init >= 0) {
                 _ct_matched440 = 1;
                                 {
                     int ik = (*ct_ast_Arena_node(_self->arena, init)).kind;
@@ -3460,7 +3460,7 @@ int ct_semantics_OwnHost_sb_decl(struct semantics_OwnHost *self, int n, int ind)
                     int _ct_match441 __attribute__((unused)) = (1);
                     int _ct_matched441 __attribute__((unused)) = 0;
                     if (!_ct_matched441 && (_ct_match441 == 1)) {
-                        if ((ik == N_VAR)) {
+                        if (ik == N_VAR) {
                             _ct_matched441 = 1;
                                                         {
                                 ct_semantics_OwnType_sb_autodrop_clear_name(_self, (*ct_ast_Arena_node(_self->arena, init)).text2);
@@ -3478,7 +3478,7 @@ int ct_semantics_OwnHost_sb_decl(struct semantics_OwnHost *self, int n, int ind)
                         }
                     }
                     if (!_ct_matched441 && (_ct_match441 == 1)) {
-                        if ((ik == N_INIT_RANGE)) {
+                        if (ik == N_INIT_RANGE) {
                             _ct_matched441 = 1;
                                                         {
                                 delegate = 2;
@@ -3691,7 +3691,7 @@ int ct_semantics_OwnHost_sb_struct_assign_check(struct semantics_OwnHost *self, 
         int _ct_match442 __attribute__((unused)) = (1);
         int _ct_matched442 __attribute__((unused)) = 0;
         if (!_ct_matched442 && (_ct_match442 == 1)) {
-            if ((lk == N_VAR)) {
+            if (lk == N_VAR) {
                 _ct_matched442 = 1;
                                 {
                     const char * ln = (*ct_ast_Arena_node(_self->arena, lhs)).text2;

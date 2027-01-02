@@ -303,7 +303,7 @@ static int ct_lir_LwTypesStep_lir_LwTypesRec_lw_struct_needs_init(void *self, co
         int _ct_match1238 __attribute__((unused)) = (1);
         int _ct_matched1238 __attribute__((unused)) = 0;
         if (!_ct_matched1238 && (_ct_match1238 == 1)) {
-            if ((strncmp(fs, "struct ", 7) == 0)) {
+            if (strncmp(fs, "struct ", 7) == 0) {
                 _ct_matched1238 = 1;
                                 {
                     ftag = (fs + 7);
@@ -311,7 +311,7 @@ static int ct_lir_LwTypesStep_lir_LwTypesRec_lw_struct_needs_init(void *self, co
             }
         }
         if (!_ct_matched1238 && (_ct_match1238 == 1)) {
-            if ((strncmp(fs, "union ", 6) == 0)) {
+            if (strncmp(fs, "union ", 6) == 0) {
                 _ct_matched1238 = 1;
                                 {
                     ftag = (fs + 6);
@@ -415,7 +415,7 @@ static int ct_lir_LwTypesStep_lir_LwTypesRec_lw_vptr_items(void *self, const cha
         int _ct_match1240 __attribute__((unused)) = (1);
         int _ct_matched1240 __attribute__((unused)) = 0;
         if (!_ct_matched1240 && (_ct_match1240 == 1)) {
-            if ((strncmp(fs, "struct ", 7) == 0)) {
+            if (strncmp(fs, "struct ", 7) == 0) {
                 _ct_matched1240 = 1;
                                 {
                     ftag = (fs + 7);
@@ -423,7 +423,7 @@ static int ct_lir_LwTypesStep_lir_LwTypesRec_lw_vptr_items(void *self, const cha
             }
         }
         if (!_ct_matched1240 && (_ct_match1240 == 1)) {
-            if ((strncmp(fs, "union ", 6) == 0)) {
+            if (strncmp(fs, "union ", 6) == 0) {
                 _ct_matched1240 = 1;
                                 {
                     ftag = (fs + 6);
@@ -497,7 +497,7 @@ static int ct_lir_LwTypesStep_lir_LwTypesRec_lw_vptr_stmts(void *self, const cha
         int _ct_match1241 __attribute__((unused)) = (1);
         int _ct_matched1241 __attribute__((unused)) = 0;
         if (!_ct_matched1241 && (_ct_match1241 == 1)) {
-            if ((strncmp(fs, "struct ", 7) == 0)) {
+            if (strncmp(fs, "struct ", 7) == 0) {
                 _ct_matched1241 = 1;
                                 {
                     ftag = (fs + 7);
@@ -505,7 +505,7 @@ static int ct_lir_LwTypesStep_lir_LwTypesRec_lw_vptr_stmts(void *self, const cha
             }
         }
         if (!_ct_matched1241 && (_ct_match1241 == 1)) {
-            if ((strncmp(fs, "union ", 6) == 0)) {
+            if (strncmp(fs, "union ", 6) == 0) {
                 _ct_matched1241 = 1;
                                 {
                     ftag = (fs + 6);
@@ -849,7 +849,7 @@ int ct_lir_LowerSession_lw_spelling_is_trait(struct lir_LowerSession *self, cons
     int _ct_match1242 __attribute__((unused)) = (1);
     int _ct_matched1242 __attribute__((unused)) = 0;
     if (!_ct_matched1242 && (_ct_match1242 == 1)) {
-        if ((strncmp(b, "struct ", 7) == 0)) {
+        if (strncmp(b, "struct ", 7) == 0) {
             _ct_matched1242 = 1;
                         {
                 b += 7;
@@ -857,7 +857,7 @@ int ct_lir_LowerSession_lw_spelling_is_trait(struct lir_LowerSession *self, cons
         }
     }
     if (!_ct_matched1242 && (_ct_match1242 == 1)) {
-        if ((strncmp(b, "union ", 6) == 0)) {
+        if (strncmp(b, "union ", 6) == 0) {
             _ct_matched1242 = 1;
                         {
                 b += 6;
@@ -951,7 +951,7 @@ const char * ct_lir_LowerSession_lw_result_tag(struct lir_LowerSession *self, co
     int _ct_match1243 __attribute__((unused)) = (1);
     int _ct_matched1243 __attribute__((unused)) = 0;
     if (!_ct_matched1243 && (_ct_match1243 == 1)) {
-        if ((strncmp(buf, "struct ", 7) == 0)) {
+        if (strncmp(buf, "struct ", 7) == 0) {
             _ct_matched1243 = 1;
                         {
                 buf += 7;
@@ -1422,7 +1422,7 @@ int ct_lir_LowerSession_lw_value_drop_local(struct lir_LowerSession *self, const
     int _ct_match1247 __attribute__((unused)) = (1);
     int _ct_matched1247 __attribute__((unused)) = 0;
     if (!_ct_matched1247 && (_ct_match1247 == 1)) {
-        if ((strncmp(b, "struct ", 7) == 0)) {
+        if (strncmp(b, "struct ", 7) == 0) {
             _ct_matched1247 = 1;
                         {
                 b += 7;
@@ -1430,7 +1430,7 @@ int ct_lir_LowerSession_lw_value_drop_local(struct lir_LowerSession *self, const
         }
     }
     if (!_ct_matched1247 && (_ct_match1247 == 1)) {
-        if ((strncmp(b, "union ", 6) == 0)) {
+        if (strncmp(b, "union ", 6) == 0) {
             _ct_matched1247 = 1;
                         {
                 return 0;
@@ -1495,7 +1495,7 @@ int ct_lir_LowerSession_lw_assign_brace(struct lir_LowerSession *self, int lhs_t
     int _ct_match1248 __attribute__((unused)) = (1);
     int _ct_matched1248 __attribute__((unused)) = 0;
     if (!_ct_matched1248 && (_ct_match1248 == 1)) {
-        if ((strncmp(bt, "struct ", 7) == 0)) {
+        if (strncmp(bt, "struct ", 7) == 0) {
             _ct_matched1248 = 1;
                         {
                 bt += 7;
@@ -1503,7 +1503,7 @@ int ct_lir_LowerSession_lw_assign_brace(struct lir_LowerSession *self, int lhs_t
         }
     }
     if (!_ct_matched1248 && (_ct_match1248 == 1)) {
-        if ((strncmp(bt, "union ", 6) == 0)) {
+        if (strncmp(bt, "union ", 6) == 0) {
             _ct_matched1248 = 1;
                         {
                 bt += 6;
@@ -1511,7 +1511,7 @@ int ct_lir_LowerSession_lw_assign_brace(struct lir_LowerSession *self, int lhs_t
         }
     }
     if (!_ct_matched1248 && (_ct_match1248 == 1)) {
-        if ((strncmp(bt, "enum ", 5) == 0)) {
+        if (strncmp(bt, "enum ", 5) == 0) {
             _ct_matched1248 = 1;
                         {
                 bt += 5;
@@ -1603,7 +1603,7 @@ int ct_lir_LowerSession_lw_type_needs_init(struct lir_LowerSession *self, int ti
     int _ct_match1249 __attribute__((unused)) = (1);
     int _ct_matched1249 __attribute__((unused)) = 0;
     if (!_ct_matched1249 && (_ct_match1249 == 1)) {
-        if ((strncmp(sp, "struct ", 7) == 0)) {
+        if (strncmp(sp, "struct ", 7) == 0) {
             _ct_matched1249 = 1;
                         {
                 tag = (sp + 7);
@@ -1611,7 +1611,7 @@ int ct_lir_LowerSession_lw_type_needs_init(struct lir_LowerSession *self, int ti
         }
     }
     if (!_ct_matched1249 && (_ct_match1249 == 1)) {
-        if ((strncmp(sp, "union ", 6) == 0)) {
+        if (strncmp(sp, "union ", 6) == 0) {
             _ct_matched1249 = 1;
                         {
                 tag = (sp + 6);
@@ -1763,7 +1763,7 @@ int ct_lir_LwTypesNs1_lw_spelling_tag(const char * sp, char * out, int cap) {
     int _ct_match1250 __attribute__((unused)) = (1);
     int _ct_matched1250 __attribute__((unused)) = 0;
     if (!_ct_matched1250 && (_ct_match1250 == 1)) {
-        if ((strncmp(b, "struct ", 7) == 0)) {
+        if (strncmp(b, "struct ", 7) == 0) {
             _ct_matched1250 = 1;
                         {
                 b += 7;
@@ -1771,7 +1771,7 @@ int ct_lir_LwTypesNs1_lw_spelling_tag(const char * sp, char * out, int cap) {
         }
     }
     if (!_ct_matched1250 && (_ct_match1250 == 1)) {
-        if ((strncmp(b, "union ", 6) == 0)) {
+        if (strncmp(b, "union ", 6) == 0) {
             _ct_matched1250 = 1;
                         {
                 b += 6;
@@ -1877,7 +1877,7 @@ int ct_lir_LwTypesNs2_lw_text_place(const char * e) {
                 int _ct_match1251 __attribute__((unused)) = (1);
                 int _ct_matched1251 __attribute__((unused)) = 0;
                 if (!_ct_matched1251 && (_ct_match1251 == 1)) {
-                    if (((*p) == '[')) {
+                    if ((*p) == '[') {
                         _ct_matched1251 = 1;
                                                 {
                             n++;
@@ -1885,7 +1885,7 @@ int ct_lir_LwTypesNs2_lw_text_place(const char * e) {
                     }
                 }
                 if (!_ct_matched1251 && (_ct_match1251 == 1)) {
-                    if (((*p) == ']')) {
+                    if ((*p) == ']') {
                         _ct_matched1251 = 1;
                                                 {
                             n--;

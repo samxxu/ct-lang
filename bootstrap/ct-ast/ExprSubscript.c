@@ -463,7 +463,7 @@ static __attribute__((unused)) int ct_grammar_ExprSubscriptHost_grammar_ExprSubs
     int _ct_match136 __attribute__((unused)) = (1);
     int _ct_matched136 __attribute__((unused)) = 0;
     if (!_ct_matched136 && (_ct_match136 == 1)) {
-        if ((strncmp(base, "struct ", 7) == 0)) {
+        if (strncmp(base, "struct ", 7) == 0) {
             _ct_matched136 = 1;
                         {
                 base += 7;
@@ -471,7 +471,7 @@ static __attribute__((unused)) int ct_grammar_ExprSubscriptHost_grammar_ExprSubs
         }
     }
     if (!_ct_matched136 && (_ct_match136 == 1)) {
-        if ((strncmp(base, "union ", 6) == 0)) {
+        if (strncmp(base, "union ", 6) == 0) {
             _ct_matched136 = 1;
                         {
                 base += 6;
@@ -887,7 +887,7 @@ int ct_grammar_ExprSubscriptNs_ci_emit_failure(struct grammar_Expr * host, int c
     int _ct_match142 __attribute__((unused)) = (1);
     int _ct_matched142 __attribute__((unused)) = 0;
     if (!_ct_matched142 && (_ct_match142 == 1)) {
-        if ((code == CI_PRIVATE)) {
+        if (code == CI_PRIVATE) {
             _ct_matched142 = 1;
                         {
                 if (writable)                 {
@@ -900,7 +900,7 @@ int ct_grammar_ExprSubscriptNs_ci_emit_failure(struct grammar_Expr * host, int c
         }
     }
     if (!_ct_matched142 && (_ct_match142 == 1)) {
-        if ((code == CI_STATIC)) {
+        if (code == CI_STATIC) {
             _ct_matched142 = 1;
                         {
                 msg = ct_source_ct_scratch_fmt("type '%s' has no subscript: '%s' must be an instance method", label, name);
@@ -908,7 +908,7 @@ int ct_grammar_ExprSubscriptNs_ci_emit_failure(struct grammar_Expr * host, int c
         }
     }
     if (!_ct_matched142 && (_ct_match142 == 1)) {
-        if ((code == CI_ARITY)) {
+        if (code == CI_ARITY) {
             _ct_matched142 = 1;
                         {
                 if (writable)                 {
@@ -921,7 +921,7 @@ int ct_grammar_ExprSubscriptNs_ci_emit_failure(struct grammar_Expr * host, int c
         }
     }
     if (!_ct_matched142 && (_ct_match142 == 1)) {
-        if ((code == CI_INFER)) {
+        if (code == CI_INFER) {
             _ct_matched142 = 1;
                         {
                 msg = ct_source_ct_scratch_fmt("type '%s' has no subscript: cannot infer the subscript type; bind it to a local first", label);

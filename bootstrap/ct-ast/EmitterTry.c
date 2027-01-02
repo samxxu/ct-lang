@@ -84,7 +84,7 @@ static int ct_emit_Emitter_emit_EmitterTryOps_try_release_payload(void *self, co
         int _ct_match446 __attribute__((unused)) = (1);
         int _ct_matched446 __attribute__((unused)) = 0;
         if (!_ct_matched446 && (_ct_match446 == 1)) {
-            if (((*ct_ast_Arena_node(_self->env.arena, n)).aux == si)) {
+            if ((*ct_ast_Arena_node(_self->env.arena, n)).aux == si) {
                 _ct_matched446 = 1;
                                 {
                 }
@@ -163,7 +163,7 @@ const char * ct_emit_Emitter_emit_try_result_tag(struct emit_Emitter *self, cons
     int _ct_match448 __attribute__((unused)) = (1);
     int _ct_matched448 __attribute__((unused)) = 0;
     if (!_ct_matched448 && (_ct_match448 == 1)) {
-        if ((strncmp(buf, "struct ", 7) == 0)) {
+        if (strncmp(buf, "struct ", 7) == 0) {
             _ct_matched448 = 1;
                         {
                 memmove(buf, (buf + 7), (strlen((buf + 7)) + 1));

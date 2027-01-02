@@ -116,7 +116,7 @@ int ct_grammar_ExprPureNs_slice_range_ahead(struct lex_TokenStream * ts) {
             }
         }
         if (!_ct_matched118 && (_ct_match118 == 1)) {
-            if ((c == ']')) {
+            if (c == ']') {
                 _ct_matched118 = 1;
                                 {
                     if (depth == 0)                     {

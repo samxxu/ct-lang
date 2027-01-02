@@ -615,7 +615,7 @@ static int ct_lir_LwStmtStep_lir_LwStmtRec_lw_stmt_decl(void *self, struct tir_T
                     int _ct_match1275 __attribute__((unused)) = (1);
                     int _ct_matched1275 __attribute__((unused)) = 0;
                     if (!_ct_matched1275 && (_ct_match1275 == 1)) {
-                        if ((iused == 0)) {
+                        if (iused == 0) {
                             _ct_matched1275 = 1;
                                                         {
                                 inject = 0;
@@ -623,7 +623,7 @@ static int ct_lir_LwStmtStep_lir_LwStmtRec_lw_stmt_decl(void *self, struct tir_T
                         }
                     }
                     if (!_ct_matched1275 && (_ct_match1275 == 1)) {
-                        if ((s->nkids == 0)) {
+                        if (s->nkids == 0) {
                             _ct_matched1275 = 1;
                                                         {
                                 inject = 1;
@@ -1354,7 +1354,7 @@ static int ct_lir_LwStmtStep_lir_LwStmtRec_lw_stmt_ret(void *self, struct tir_Ts
         int _ct_match1287 __attribute__((unused)) = (1);
         int _ct_matched1287 __attribute__((unused)) = 0;
         if (!_ct_matched1287 && (_ct_match1287 == 1)) {
-            if ((active > 0)) {
+            if (active > 0) {
                 _ct_matched1287 = 1;
                                 {
                     if ((!void_ret))                     {
@@ -1585,7 +1585,7 @@ int ct_lir_LowerSession_lw_block_new(struct lir_LowerSession *self, int tsid, in
         }
     }
     if (!_ct_matched1296 && (_ct_match1296 == 1)) {
-        if ((kind == LB_SWITCH)) {
+        if (kind == LB_SWITCH) {
             _ct_matched1296 = 1;
                         {
                 if (ct_lir_CleanupPlanner_lw_push_break(_self, blk) != 0)                 {
@@ -1759,7 +1759,7 @@ int ct_lir_LowerSession_lw_stmt_delete(struct lir_LowerSession *self, struct tir
     int _ct_match1297 __attribute__((unused)) = (1);
     int _ct_matched1297 __attribute__((unused)) = 0;
     if (!_ct_matched1297 && (_ct_match1297 == 1)) {
-        if ((strncmp(sp, "struct ", 7) == 0)) {
+        if (strncmp(sp, "struct ", 7) == 0) {
             _ct_matched1297 = 1;
                         {
                 sp += 7;
@@ -1767,7 +1767,7 @@ int ct_lir_LowerSession_lw_stmt_delete(struct lir_LowerSession *self, struct tir
         }
     }
     if (!_ct_matched1297 && (_ct_match1297 == 1)) {
-        if ((strncmp(sp, "union ", 6) == 0)) {
+        if (strncmp(sp, "union ", 6) == 0) {
             _ct_matched1297 = 1;
                         {
                 sp += 6;
@@ -2052,7 +2052,7 @@ int ct_lir_LowerSession_lw_match_arm_block(struct lir_LowerSession *self, int ar
                 }
             }
             if (!_ct_matched1305 && (_ct_match1305 == 1)) {
-                if ((lwstmt->__lir_lwstmtrec_vptr->lw_one_stmt(lwstmt, body->kids[i], inner, (&sid)) != 0)) {
+                if (lwstmt->__lir_lwstmtrec_vptr->lw_one_stmt(lwstmt, body->kids[i], inner, (&sid)) != 0) {
                     _ct_matched1305 = 1;
                                         {
                         return 0;

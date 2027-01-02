@@ -272,7 +272,7 @@ static int ct_emit_Init_emit_InitOps_emit_field_vptrs(void *self, int si, int st
             int _ct_match85 __attribute__((unused)) = (1);
             int _ct_matched85 __attribute__((unused)) = 0;
             if (!_ct_matched85 && (_ct_match85 == 1)) {
-                if ((started == 2)) {
+                if (started == 2) {
                     _ct_matched85 = 1;
                                         {
                         fputs(", ", f);

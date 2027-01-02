@@ -181,7 +181,7 @@ const char * ct_grammar_StmtRangeTextNs_range_element_spelling_text(const char *
         int _ct_match528 __attribute__((unused)) = (1);
         int _ct_matched528 __attribute__((unused)) = 0;
         if (!_ct_matched528 && (_ct_match528 == 1)) {
-            if ((strncmp(p, "static ", 7) == 0)) {
+            if (strncmp(p, "static ", 7) == 0) {
                 _ct_matched528 = 1;
                                 {
                     p += 7;
@@ -189,7 +189,7 @@ const char * ct_grammar_StmtRangeTextNs_range_element_spelling_text(const char *
             }
         }
         if (!_ct_matched528 && (_ct_match528 == 1)) {
-            if ((strncmp(p, "const ", 6) == 0)) {
+            if (strncmp(p, "const ", 6) == 0) {
                 _ct_matched528 = 1;
                                 {
                     p += 6;
@@ -197,7 +197,7 @@ const char * ct_grammar_StmtRangeTextNs_range_element_spelling_text(const char *
             }
         }
         if (!_ct_matched528 && (_ct_match528 == 1)) {
-            if ((strncmp(p, "extern ", 7) == 0)) {
+            if (strncmp(p, "extern ", 7) == 0) {
                 _ct_matched528 = 1;
                                 {
                     p += 7;
@@ -205,7 +205,7 @@ const char * ct_grammar_StmtRangeTextNs_range_element_spelling_text(const char *
             }
         }
         if (!_ct_matched528 && (_ct_match528 == 1)) {
-            if ((strncmp(p, "volatile ", 9) == 0)) {
+            if (strncmp(p, "volatile ", 9) == 0) {
                 _ct_matched528 = 1;
                                 {
                     p += 9;
@@ -213,7 +213,7 @@ const char * ct_grammar_StmtRangeTextNs_range_element_spelling_text(const char *
             }
         }
         if (!_ct_matched528 && (_ct_match528 == 1)) {
-            if ((strncmp(p, "register ", 9) == 0)) {
+            if (strncmp(p, "register ", 9) == 0) {
                 _ct_matched528 = 1;
                                 {
                     p += 9;

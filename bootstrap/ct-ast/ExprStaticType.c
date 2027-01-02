@@ -219,7 +219,7 @@ static __attribute__((unused)) int ct_grammar_ExprStaticTypeHost_grammar_ExprSta
                     }
                 }
                 if (!_ct_matched295 && (_ct_match295 == 1)) {
-                    if ((ch == '[')) {
+                    if (ch == '[') {
                         _ct_matched295 = 1;
                                                 {
                             depth++;
@@ -228,7 +228,7 @@ static __attribute__((unused)) int ct_grammar_ExprStaticTypeHost_grammar_ExprSta
                     }
                 }
                 if (!_ct_matched295 && (_ct_match295 == 1)) {
-                    if ((ch == ']')) {
+                    if (ch == ']') {
                         _ct_matched295 = 1;
                                                 {
                             if (depth == 0)                             {
@@ -251,7 +251,7 @@ static __attribute__((unused)) int ct_grammar_ExprStaticTypeHost_grammar_ExprSta
         int _ct_match296 __attribute__((unused)) = (1);
         int _ct_matched296 __attribute__((unused)) = 0;
         if (!_ct_matched296 && (_ct_match296 == 1)) {
-            if ((ct_lex_TokenStream_peek(&_self->e->wire.stream) == T_NUM)) {
+            if (ct_lex_TokenStream_peek(&_self->e->wire.stream) == T_NUM) {
                 _ct_matched296 = 1;
                                 {
                     dim = ct_source_ct_internf("[%ld]", ct_lex_TokenStream_toknum(&_self->e->wire.stream));
@@ -259,7 +259,7 @@ static __attribute__((unused)) int ct_grammar_ExprStaticTypeHost_grammar_ExprSta
             }
         }
         if (!_ct_matched296 && (_ct_match296 == 1)) {
-            if ((ct_lex_TokenStream_peek(&_self->e->wire.stream) == T_ID)) {
+            if (ct_lex_TokenStream_peek(&_self->e->wire.stream) == T_ID) {
                 _ct_matched296 = 1;
                                 {
                     const char * tok = ct_source_InternNs_intern_len(ct_lex_TokenStream_text_ptr(&_self->e->wire.stream), ct_lex_TokenStream_text_len(&_self->e->wire.stream));
@@ -311,7 +311,7 @@ static __attribute__((unused)) int ct_grammar_ExprStaticTypeHost_grammar_ExprSta
                         int _ct_match298 __attribute__((unused)) = (1);
                         int _ct_matched298 __attribute__((unused)) = 0;
                         if (!_ct_matched298 && (_ct_match298 == 1)) {
-                            if ((ch == '[')) {
+                            if (ch == '[') {
                                 _ct_matched298 = 1;
                                                                 {
                                     d2++;
@@ -319,7 +319,7 @@ static __attribute__((unused)) int ct_grammar_ExprStaticTypeHost_grammar_ExprSta
                             }
                         }
                         if (!_ct_matched298 && (_ct_match298 == 1)) {
-                            if ((ch == ']')) {
+                            if (ch == ']') {
                                 _ct_matched298 = 1;
                                                                 {
                                     if (d2 == 0)                                     {
@@ -349,7 +349,7 @@ static __attribute__((unused)) int ct_grammar_ExprStaticTypeHost_grammar_ExprSta
             }
         }
         if (!_ct_matched297 && (_ct_match297 == 1)) {
-            if ((ct_grammar_ParseSupport_ps_expect(_self->e->wire.sup, "]") != 0)) {
+            if (ct_grammar_ParseSupport_ps_expect(_self->e->wire.sup, "]") != 0) {
                 _ct_matched297 = 1;
                                 {
                     return (-1);
@@ -456,7 +456,7 @@ static __attribute__((unused)) int ct_grammar_ExprStaticTypeHost_grammar_ExprSta
                             int _ct_match300 __attribute__((unused)) = (1);
                             int _ct_matched300 __attribute__((unused)) = 0;
                             if (!_ct_matched300 && (_ct_match300 == 1)) {
-                                if ((ct_lex_TokenStream_src(&_self->e->wire.stream)[p2] == '<')) {
+                                if (ct_lex_TokenStream_src(&_self->e->wire.stream)[p2] == '<') {
                                     _ct_matched300 = 1;
                                                                         {
                                         d2++;
@@ -464,7 +464,7 @@ static __attribute__((unused)) int ct_grammar_ExprStaticTypeHost_grammar_ExprSta
                                 }
                             }
                             if (!_ct_matched300 && (_ct_match300 == 1)) {
-                                if ((ct_lex_TokenStream_src(&_self->e->wire.stream)[p2] == '>')) {
+                                if (ct_lex_TokenStream_src(&_self->e->wire.stream)[p2] == '>') {
                                     _ct_matched300 = 1;
                                                                         {
                                         if (d2 == 0)                                         {
@@ -766,7 +766,7 @@ static __attribute__((unused)) const char * ct_grammar_ExprStaticTypeHost_gramma
         int _ct_match302 __attribute__((unused)) = (1);
         int _ct_matched302 __attribute__((unused)) = 0;
         if (!_ct_matched302 && (_ct_match302 == 1)) {
-            if ((i == 0)) {
+            if (i == 0) {
                 _ct_matched302 = 1;
                                 {
                     if ((!((((c >= 'A') && (c <= 'Z')) || ((c >= 'a') && (c <= 'z'))) || (c == '_'))))                     {
@@ -834,7 +834,7 @@ static __attribute__((unused)) const char * ct_grammar_ExprStaticTypeHost_gramma
         int _ct_match303 __attribute__((unused)) = (1);
         int _ct_matched303 __attribute__((unused)) = 0;
         if (!_ct_matched303 && (_ct_match303 == 1)) {
-            if (((*q) == '(')) {
+            if ((*q) == '(') {
                 _ct_matched303 = 1;
                                 {
                     depth++;
@@ -842,7 +842,7 @@ static __attribute__((unused)) const char * ct_grammar_ExprStaticTypeHost_gramma
             }
         }
         if (!_ct_matched303 && (_ct_match303 == 1)) {
-            if (((*q) == ')')) {
+            if ((*q) == ')') {
                 _ct_matched303 = 1;
                                 {
                     depth--;
@@ -1605,7 +1605,7 @@ int ct_grammar_ExprStaticTypeNs_fnptr_sig_parts(const char * t, const char * * r
         int _ct_match305 __attribute__((unused)) = (1);
         int _ct_matched305 __attribute__((unused)) = 0;
         if (!_ct_matched305 && (_ct_match305 == 1)) {
-            if (((*q) == '(')) {
+            if ((*q) == '(') {
                 _ct_matched305 = 1;
                                 {
                     depth++;
@@ -1613,7 +1613,7 @@ int ct_grammar_ExprStaticTypeNs_fnptr_sig_parts(const char * t, const char * * r
             }
         }
         if (!_ct_matched305 && (_ct_match305 == 1)) {
-            if (((*q) == ')')) {
+            if ((*q) == ')') {
                 _ct_matched305 = 1;
                                 {
                     depth--;

@@ -1046,7 +1046,7 @@ int ct_tir_Layers_tg_instances(struct tir_Layers *self, struct tir_TGraph * g, s
             int _ct_match1216 __attribute__((unused)) = (1);
             int _ct_matched1216 __attribute__((unused)) = 0;
             if (!_ct_matched1216 && (_ct_match1216 == 1)) {
-                if ((s == _self->s_str)) {
+                if (s == _self->s_str) {
                     _ct_matched1216 = 1;
                                         {
                         hit = (ct_tir_Layers_tg_word(_self, ct_Vec_char_p_get(&ins[i].ctype, 0), "Str") || ct_tir_Layers_tg_word(_self, ct_Vec_char_p_get(&ins[i].carg, 0), "Str"));
@@ -1054,7 +1054,7 @@ int ct_tir_Layers_tg_instances(struct tir_Layers *self, struct tir_TGraph * g, s
                 }
             }
             if (!_ct_matched1216 && (_ct_match1216 == 1)) {
-                if ((s == _self->s_u16string)) {
+                if (s == _self->s_u16string) {
                     _ct_matched1216 = 1;
                                         {
                         hit = (ct_tir_Layers_tg_word(_self, ct_Vec_char_p_get(&ins[i].ctype, 0), "U16String") || ct_tir_Layers_tg_word(_self, ct_Vec_char_p_get(&ins[i].carg, 0), "U16String"));
