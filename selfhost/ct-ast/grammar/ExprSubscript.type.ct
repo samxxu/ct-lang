@@ -927,8 +927,11 @@ fail:
         if (!fname[0]) return 0;
         if (!ExprSubscriptLookupNs::ckf_receiver_ok(self->e,  recv)) return 0;
         base = bty;
-        if (strncmp(base, "struct ", 7) == 0) base += 7;
-        else if (strncmp(base, "union ", 6) == 0) base += 6;
+        match (1) {
+            1 if strncmp(base, "struct ", 7) == 0 => { base += 7; }
+            1 if strncmp(base, "union ", 6) == 0 => { base += 6; }
+            _ => { }
+        }
         if (ExprSubscriptLookupNs::ckf_builtin_base(base)) return 0;
         /* LANG-51 / D-037: a mixed-visibility exported type is opaque in the
            public header even when the project owns its field rows, so the
