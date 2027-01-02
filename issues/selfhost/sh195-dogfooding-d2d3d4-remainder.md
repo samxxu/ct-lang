@@ -2302,3 +2302,34 @@ SH-195 当前窗不关闭。B（接受边界）按 §7.9 `rejected`，C 不采�
   `DEV_LOOP_TASK_ID=SH195-D2-EMIT bash tools/check.sh ws-scope` → OK（W4，1 changed，
   0 module-owned，changed 为他席共享区文档，不在本任务提交集合）。
 - 纯文档 + 台账，未改编译器源码，无需 seed/golden 重签。
+
+## D3S emit + build 域（SH195-D3S-EMIT，2027-01-02，D-136 批清分片）
+
+- 范围：`selfhost/ct-ast/emit/**` 12 个单元 273 处 + `selfhost/ct-ast/build/**` 3 个单元
+  104 处，合计 **15 文件 / 377 处 Mode 3 干净调用点**（356 代码行；队列行 256+101 为
+  分析期按行旧数）。其中 371 处 `strcmp(a, b) == 0` / `!= 0` 机械改为
+  `Str::eq(Str::from_char_str(a), Str::from_char_str(b))` / `!Str::eq(...)`；
+  emit 域 `EmitHeader.type.ct` 6 处排序比较 `strcmp(a, b) > 0` 改为
+  `str_compare(Str::from_char_str(a), Str::from_char_str(b)) > 0`（`str_compare` 与
+  `strcmp` 同为无符号字节序，-1/0/1 与负/零/正等价），行为不变。
+- 红证（T-7）：`baseline: e36190fff`（红提交 `f5ef92f62`），夹具
+  `test/gates/sh195_d3s_emit.sh`（已接入 `selfhost/check-ast.sh` gate 8）。
+  - 命令：`sh test/gates/sh195_d3s_emit.sh .`
+  - 原始输出：`FAIL sh195_d3s_emit: emit/ still has 273 clean strcmp calls; build/ still has 104 clean strcmp calls; emit/ Str::eq calls = 0 (expected 267); build/ Str::eq calls = 0 (expected 104); emit/ str_compare calls = 0 (expected 6)`
+  - 退出码：1
+- 绿证：`sh test/gates/sh195_d3s_emit.sh .` →
+  `sh195_d3s_emit: OK (emit strcmp=0 Str::eq=267 str_compare=6; build strcmp=0 Str::eq=104)`；
+  `sh test/gates/sh195_d3_named_output.sh .temp/ct-d3semit .` →
+  `3 golden corpora byte-identical`。
+- 棘轮：`tools/gates/libc-ratchet-baseline.tsv` 仅收缩本片 15 个文件的 `strcmp` 列清零；
+  `bash tools/check.sh ratchets` 全绿（libc `strcmp=216`、d2-tags B=7 C=10 等）；
+  `fmt-lock` OK（1963 canonical）；`DEV_LOOP_TASK_ID=SH195-D3S-EMIT bash tools/check.sh ws-scope`
+  → OK（W4）。`sh selfhost/seed-ct.sh build .temp/ct-d3semit` rc=0。
+- seed：`bash selfhost/gen-seed.sh` 重签 130 `.c` + 133 `.h` / 157,910 行；
+  `bash selfhost/check-seed.sh` 的 manifest / 两轮逐字节 / 负例 OK（运行超时前落日志），
+  仅 warning-free 步因在途继承的 `emit/DeclWriter.type.ct:1881` `-Wparentheses-equality`
+  报红（本片未改该行，留 W4/CI-HEAD-FIX）。
+- **流程事故登记**：本片转换在提交前被并发席位的 `docs(gov): CT-GOV-1 批A`（`3760d6e84`）
+  以宽范围 add 扫入其提交（同批含本片源码 15 文件、`libc-ratchet-baseline.tsv` 与重签 seed）。
+  该提交已推送，按「不改写已推历史」保留；本段为 D3S-EMIT 的交付记录，红提交 `f5ef92f62`
+  仍在 HEAD 祖先中。后续席位须遵守只 `git add` 本任务文件，禁止 `git add -A` 代提交他席 WIP。
