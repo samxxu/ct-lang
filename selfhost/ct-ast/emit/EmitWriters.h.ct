@@ -8031,7 +8031,7 @@ impl EmitMatchOps for EmitMatch {
             if (ewns->slices.hoist->em_hoist_matches( guard, ind) != 0) return -1;
             ewns->slices.expr->emit_indent( ind);
             fputs("if (", ct_host->env.out);
-            if (ewns->slices.expr->emit_expr( guard) != 0) return -1;
+            if (ewns->slices.expr->emit_cond( guard) != 0) return -1;
             fputs(") {\n", ct_host->env.out);
             level = ind + 1;
         }

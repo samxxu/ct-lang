@@ -2590,7 +2590,7 @@ impl LirStmtArmOps for LirStmtArm {
             if (s->body.u.MatchWrap.w.expr > 0) {
                 self->p->cond.ind(ind, w->cursor.out);
                 fputs("if (", w->cursor.out);
-                if (self->p->ex.expr(s->body.u.MatchWrap.w.expr, PW_EXPR) != 0) return -1;
+                if (self->p->ex.expr(s->body.u.MatchWrap.w.expr, PW_COND) != 0) return -1;
                 fputs(") {\n", w->cursor.out);
                 level = ind + 1;
             }
